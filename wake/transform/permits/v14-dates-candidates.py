@@ -61,6 +61,13 @@ def request(r):
         return out
     return req(url + ('?' + q if q else ''))
 
+# D34 unit links match a unit to its complex's record by permit number; a second record with the same number on the complex
+# (or a src_pin) makes the number ambiguous and the v13 unit link is dropped, so such rows are held out (keeps v14 a superset of v13)
+unit_nums = C.defaultdict(set)
+for l in open(TB / 'v12/unit-links.ndjson'):
+    if l.strip():
+        u = json.loads(l)
+        for p in {u['pin'], *(u.get('src_pins') or [])}: unit_nums[p].update(u['numbers'])
 fates = C.Counter(); keep = {}; held = []
 def drop(r, why): fates[why] += 1; held.append({'source_key': r['source_key'], 'property_cid': r['property_cid'], 'pin': r['pin'], 'permit_number': r['permit_number'], 'reason': why})
 for r in rd(SNAP / 'dates.csv'):
@@ -73,6 +80,7 @@ for r in rd(SNAP / 'dates.csv'):
     k = norm(num)
     if k in dated_v13[cid]: drop(r, 'already dated in v13 (same property + number)'); continue
     if (cid, k) in kept0315: drop(r, 'already added from recheck 0315'); continue
+    if num in unit_nums.get(pin, ()): drop(r, 'number of a v13 unit link on this complex (would make the unit link ambiguous)'); continue
     first = good.get('issue_date') or good.get('application_date') or min(good.values())
     key = (cid, k, first)
     if key in keep: drop(r, 'cross-source duplicate within snapshot'); keep[key]['_also'].append(r['source_key']); continue
