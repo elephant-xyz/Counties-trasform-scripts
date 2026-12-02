@@ -1,0 +1,108 @@
+{
+ "deed_1": {
+  "deed_type": "Trustee's Deed",
+  "instrument_number": "20260028625",
+  "request_identifier": "426080",
+  "source_http_request": {
+   "method": "GET",
+   "multiValueQueryString": {
+    "department": [
+     "RP"
+    ],
+    "docTypes": [
+     "DEED"
+    ],
+    "limit": [
+     "250"
+    ],
+    "offset": [
+     "0"
+    ],
+    "recordedDateRange": [
+     "20260218,20260218"
+    ],
+    "searchType": [
+     "advancedSearch"
+    ]
+   },
+   "url": "https://bexar.tx.publicsearch.us/results"
+  }
+ },
+ "file_1": {
+  "document_type": "ConveyanceDeed",
+  "file_format": null,
+  "ipfs_url": null,
+  "name": "Bexar County Clerk DEED 20260028625",
+  "original_url": "https://bexar.tx.publicsearch.us/doc/293412159",
+  "request_identifier": "426080",
+  "source_http_request": {
+   "method": "GET",
+   "multiValueQueryString": {
+    "department": [
+     "RP"
+    ],
+    "docTypes": [
+     "DEED"
+    ],
+    "limit": [
+     "250"
+    ],
+    "offset": [
+     "0"
+    ],
+    "recordedDateRange": [
+     "20260218,20260218"
+    ],
+    "searchType": [
+     "advancedSearch"
+    ]
+   },
+   "url": "https://bexar.tx.publicsearch.us/results"
+  }
+ },
+ "relationship_deed_1_file_1": {
+  "from": {
+   "/": "./deed_1.json"
+  },
+  "to": {
+   "/": "./file_1.json"
+  }
+ },
+ "relationship_sales_history_1_deed_1": {
+  "from": {
+   "/": "./sales_history_1.json"
+  },
+  "to": {
+   "/": "./deed_1.json"
+  }
+ },
+ "sales_history_1": {
+  "ownership_transfer_date": "2026-02-13",
+  "request_identifier": "426080",
+  "sale_type": "TrusteeNonJudicialForeclosureSale",
+  "source_http_request": {
+   "method": "GET",
+   "multiValueQueryString": {
+    "department": [
+     "RP"
+    ],
+    "docTypes": [
+     "DEED"
+    ],
+    "limit": [
+     "250"
+    ],
+    "offset": [
+     "0"
+    ],
+    "recordedDateRange": [
+     "20260218,20260218"
+    ],
+    "searchType": [
+     "advancedSearch"
+    ]
+   },
+   "url": "https://bexar.tx.publicsearch.us/results"
+  }
+ }
+}

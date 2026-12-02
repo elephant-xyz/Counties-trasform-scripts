@@ -1,0 +1,5013 @@
+{
+  "detail_2021": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2021"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2021,
+        "RcNum": 0,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 104750,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 241110,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 345860,
+        "AssessedValue": 345860,
+        "Market": 345860,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": 0,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 0,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 211560,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 92060,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 47990,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 21960,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 7510,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 80,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 104750,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 7694.16,
+        "EstimatedTaxesWithoutExemptions": 7168.34,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 345860,
+            "freeze_ceiling": null,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.023668,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 342860,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 75.33,
+            "EstimatedTaxWithoutExemptions": 75.33
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.01858,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 335860,
+            "freeze_ceiling": null,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 62.4,
+            "EstimatedTaxWithoutExemptions": 64.26
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.14915,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 315860,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 335860,
+            "freeze_ceiling": null,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 927.76,
+            "EstimatedTaxWithoutExemptions": 955.39
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.276331,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 295860,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 752.55,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.524899,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 306274,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2021,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 1.2525,
+            "total_market": 345860,
+            "total_appraised_val": 345860,
+            "total_assessed_val": 345860,
+            "appraised_val": 345860,
+            "assessed_val": 345860,
+            "taxable_val": 297530,
+            "freeze_ceiling": 3520.8,
+            "homesite_val": 345860,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 0,
+            "an_market_val": 345860,
+            "an_appraised_val": 345860,
+            "EstimatedTax": 3520.8,
+            "EstimatedTaxWithoutExemptions": 3520.8
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "detail_2022": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2022"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2022,
+        "RcNum": 240,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 125820,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 296560,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 422380,
+        "AssessedValue": 380446,
+        "Market": 422380,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": null,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 41934,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 264460,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 106920,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 56070,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 23860,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 8150,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 90,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 125820,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 7749.54,
+        "EstimatedTaxesWithoutExemptions": 7393,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 380446,
+            "freeze_ceiling": null,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.023668,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 292970,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 69.34,
+            "EstimatedTaxWithoutExemptions": 75.33
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.01836,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 358551,
+            "freeze_ceiling": null,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 65.83,
+            "EstimatedTaxWithoutExemptions": 77.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.14915,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 350446,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 350446,
+            "freeze_ceiling": null,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 968.05,
+            "EstimatedTaxWithoutExemptions": 1166.76
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.276331,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 245970,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 679.69,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.508688,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 333208,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2022,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 1.1822,
+            "total_market": 422380,
+            "total_appraised_val": 422380,
+            "total_assessed_val": 380446,
+            "appraised_val": 422380,
+            "assessed_val": 380446,
+            "taxable_val": 317116,
+            "freeze_ceiling": 3520.8,
+            "homesite_val": 380446,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 240,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 3520.8,
+            "EstimatedTaxWithoutExemptions": 3520.8
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "detail_2023": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2023"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2023,
+        "RcNum": 254,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 138310,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 274400,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 412710,
+        "AssessedValue": 412710,
+        "Market": 412710,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": null,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 0,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 246330,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 114350,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60110,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 20860,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 7130,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 80,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 138310,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 7372.09,
+        "EstimatedTaxesWithoutExemptions": 5748.71,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 412710,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.023668,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 327168,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 75.33,
+            "EstimatedTaxWithoutExemptions": 75.33
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.018,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 391202,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 70.42,
+            "EstimatedTaxWithoutExemptions": 74.29
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.14915,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 357710,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 362074,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1000.18,
+            "EstimatedTaxWithoutExemptions": 1140.05
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.276331,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 280168,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 752.55,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.543658,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 366439,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2023,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 1.0105,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 289380,
+            "freeze_ceiling": 1906.48,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 254,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1906.48,
+            "EstimatedTaxWithoutExemptions": 1906.48
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "detail_2024": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2024"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2024,
+        "RcNum": 267,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 138310,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 274400,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 412710,
+        "AssessedValue": 412710,
+        "Market": 412710,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": null,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 0,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 246330,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 114350,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60110,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 20860,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 7130,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 80,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 138310,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 7161.24,
+        "EstimatedTaxesWithoutExemptions": 5719.81,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 412710,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.023668,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 327168,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 75.33,
+            "EstimatedTaxWithoutExemptions": 75.33
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.01787,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 391202,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 69.91,
+            "EstimatedTaxWithoutExemptions": 73.75
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.14915,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 357710,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 300168,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 829.17,
+            "EstimatedTaxWithoutExemptions": 1140.05
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.276331,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 280168,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 752.55,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.540661,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 366439,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2024,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 1.0007,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 289380,
+            "freeze_ceiling": 1878.12,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 267,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1878.12,
+            "EstimatedTaxWithoutExemptions": 1878.12
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "detail_2025": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2025"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2025,
+        "RcNum": 284,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 138310,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 274400,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 412710,
+        "AssessedValue": 412710,
+        "Market": 412710,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": null,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 0,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 246330,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 114350,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60110,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 20860,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 7130,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 80,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 138310,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 6365.33,
+        "EstimatedTaxesWithoutExemptions": 4784.07,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 412710,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.023668,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 327168,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 75.33,
+            "EstimatedTaxWithoutExemptions": 75.33
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.0183,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 391202,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 71.59,
+            "EstimatedTaxWithoutExemptions": 75.53
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.14915,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 357710,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 300168,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 829.17,
+            "EstimatedTaxWithoutExemptions": 1140.05
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.276331,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 280168,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 752.55,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.578846,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 366439,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2025,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 0.9822,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 199380,
+            "freeze_ceiling": 940.6,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 284,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 940.6,
+            "EstimatedTaxWithoutExemptions": 940.6
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "detail_2026": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
+      "multiValueQueryString": {
+        "PropertyId": [
+          "348368"
+        ],
+        "Year": [
+          "2026"
+        ]
+      }
+    },
+    "response": {
+      "PropertyId": 348368,
+      "PropertyTypeCode": {
+        "Code": "R",
+        "Description": "Real"
+      },
+      "RefId1": null,
+      "RefId2": null,
+      "GeoId": "05682-051-0170",
+      "PropertyCreatedDate": null,
+      "PropertyComment": "2014 NBHD Aerial Review \\\\",
+      "PropertySicCode": null,
+      "DbaName": null,
+      "AltDbaName": null,
+      "ReferenceFlag": null,
+      "ReferenceDescription": null,
+      "ZoningCode": "OCL",
+      "Location": {
+        "PropertyId": 348368,
+        "SitusId": 1,
+        "StreetNumber": "205",
+        "StreetPrefix": "",
+        "StreetName": "ANTLER DR",
+        "StreetSuffix": null,
+        "UnitNumber": null,
+        "City": "CASTLE HILLS",
+        "State": "TX",
+        "Zip": "78213",
+        "FullAddress": "205 ANTLER DR \r\nCASTLE HILLS, TX 78213"
+      },
+      "Owner": {
+        "PropertyId": 348368,
+        "OwnerId": 381530,
+        "FirstName": null,
+        "LastName": null,
+        "FullName": "WREN JOHN H",
+        "PercentOwnership": 100,
+        "AddressLine1": null,
+        "AddressLine2": "205 ANTLER DR",
+        "AddressLine3": null,
+        "AddressCity": "CASTLE HILLS",
+        "AddressState": "TX",
+        "CountryCode": "US   ",
+        "AddressZip": "78213-3302",
+        "AddressZip4": null,
+        "ConfidentialFlag": "F",
+        "ConfidentialFullName": null,
+        "ConfidentialFirstName": null,
+        "ConfidentialLastName": null,
+        "WebSuppression": "N",
+        "PhoneDetails": [],
+        "IsUserAuthorized": false
+      },
+      "Values": {
+        "PropertyId": 348368,
+        "Year": 2026,
+        "RcNum": 297,
+        "LegalDescription": "CB 5682E CHCB 100 OR BLK 1 LOT 17 ",
+        "LegalDescription2": null,
+        "LegalAcreage": 0,
+        "AbsSubdvCode": {
+          "Code": "A05682",
+          "Description": "conv A/S code"
+        },
+        "NeighborhoodCode": {
+          "Code": "92404",
+          "Description": "CASTLE HILLS SEG 4"
+        },
+        "Block": "051",
+        "TractOrLot": "17",
+        "MblHmPark": null,
+        "MblHmSpace": null,
+        "RegionCode": {
+          "Code": "0900",
+          "Description": "Region 0900"
+        },
+        "SubsetCode": null,
+        "MapId": null,
+        "Mapsco": "582B1",
+        "SubMarketCode": null,
+        "PropertyUseCode": {
+          "Code": "001",
+          "Description": "Single Family"
+        },
+        "VisibilityAccessCode": null,
+        "ChangeDate": "2004-09-09T00:50:08.733",
+        "NoticeMailDate": null,
+        "RollCode": "RES|Residential",
+        "StateCode": null,
+        "LandHstdValue": 138310,
+        "LandNonHstdValue": 0,
+        "ImprvHstdValue": 274400,
+        "ImprvNonHstdValue": 0,
+        "AppraisedValue": 412710,
+        "AssessedValue": 412710,
+        "Market": 412710,
+        "AgUseValue": 0,
+        "AgMarket": 0,
+        "AgLoss": 0,
+        "AgLateLoss": 0,
+        "Timber78": null,
+        "TimberMarket": 0,
+        "TimberUse": 0,
+        "TimberLoss": 0,
+        "TimberLateLoss": 0,
+        "RenderedValue": null,
+        "RenderedYear": null,
+        "NewValue": null,
+        "NewYear": null,
+        "NewValueHs": 0,
+        "NewValueNhs": 0,
+        "NewValueP": null,
+        "EffectiveSizeAcres": null,
+        "CircuitBreakerValue": 0,
+        "HsCapLoss": 0,
+        "UdiParent": null,
+        "UdiParentPropertyId": null,
+        "UdiStatus": null,
+        "UdiChildLegalDescription": false,
+        "UdiOriginalPropertyId": null,
+        "AppraisalMethod": {
+          "Code": "C",
+          "Description": "Cost"
+        },
+        "HasActiveRollCorrection": false
+      },
+      "UdiOwners": null,
+      "Improvements": [
+        {
+          "PropertyId": 348368,
+          "ImprvId": 3025845,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Bldcde: DO",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1.5",
+          "MiscCode": null,
+          "ImprvValue": 246330,
+          "ArbValue": null,
+          "DistValue": 111200,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245468,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA",
+                "Description": "Living Area"
+              },
+              "ImprvDetDescription": "Living Area",
+              "ImprvDetArea": 1511,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 114350,
+              "IsMainArea": true
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245469,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "PAC",
+                "Description": "Terrace with cover"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 298,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 2790,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245470,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "AG",
+                "Description": "Attached Garage"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 495,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 7920,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245471,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "ADD",
+                "Description": "Addition"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "OP",
+                "Description": "Attached Open Porch"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 140,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 1440,
+              "IsMainArea": false
+            },
+            {
+              "PropertyId": 348368,
+              "ImprvId": 3025845,
+              "ImprvDetailId": 7245472,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "R1.5",
+                "Description": "1.5  story res"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "LA2",
+                "Description": "Living Area 2nd Level"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 822,
+              "YearBuilt": 1969,
+              "ImprvDetSubClassCode": {
+                "Code": "BW",
+                "Description": "Brick/Stone/Wood"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60110,
+              "IsMainArea": true
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530832,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Swimming Pool",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 20860,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530832,
+              "ImprvDetailId": 19492841,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RSW",
+                "Description": "Swimming Pool"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 392,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 15800,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8530833,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Spa",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 7130,
+          "ArbValue": null,
+          "DistValue": null,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8530833,
+              "ImprvDetailId": 19492842,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "SPA",
+                "Description": "Spa/Hot Tub/Jacuzzi"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1989,
+              "ImprvDetSubClassCode": {
+                "Code": "C",
+                "Description": "Detached Subclass"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 1,
+              "ImprvDetValue": 5400,
+              "IsMainArea": false
+            }
+          ]
+        },
+        {
+          "PropertyId": 348368,
+          "ImprvId": 8558641,
+          "ImprvTypeCode": "R    ",
+          "ImprvDescription": "Shed",
+          "ImprvStateCode": {
+            "Code": "A1",
+            "Description": "SINGLE FAMILY RES"
+          },
+          "ImprvHomesite": "Y",
+          "HsPercent": 100,
+          "PrimaryImprv": null,
+          "Stories": "1",
+          "MiscCode": null,
+          "ImprvValue": 80,
+          "ArbValue": null,
+          "DistValue": 300,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null,
+          "Details": [
+            {
+              "PropertyId": 348368,
+              "ImprvId": 8558641,
+              "ImprvDetailId": 8693571,
+              "SeqNumber": null,
+              "ImprvDetClassCode": {
+                "Code": "A",
+                "Description": "Average"
+              },
+              "ImprvDetMethCode": {
+                "Code": "DET",
+                "Description": "Detached Structures"
+              },
+              "ImprvDetTypeCode": {
+                "Code": "RMS",
+                "Description": "Residential Misc Shed"
+              },
+              "ImprvDetDescription": null,
+              "ImprvDetArea": 1,
+              "YearBuilt": 1990,
+              "ImprvDetSubClassCode": {
+                "Code": "NO",
+                "Description": "NO"
+              },
+              "NumberUnits": 1,
+              "NumberStories": 0,
+              "ImprvDetValue": 60,
+              "IsMainArea": false
+            }
+          ]
+        }
+      ],
+      "Land": [
+        {
+          "PropertyId": 348368,
+          "LandSegmentId": 2552016,
+          "LandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandSegDescription": null,
+          "StateCode": "A1   ",
+          "LandSegHomesite": "T",
+          "HsPercent": null,
+          "SizeAcres": 0.3224,
+          "SizeSquareFeet": 14042,
+          "EffectiveSizeAcres": 0,
+          "EffectiveFront": 118,
+          "EffectiveDepth": 119,
+          "SizeUseableAcres": null,
+          "SizeUseableSquareFeet": null,
+          "AgApply": "F",
+          "AgUseCode": null,
+          "AgLandTypeCode": {
+            "Code": "RES",
+            "Description": "R/1 Family not Farm Single"
+          },
+          "LandClassCode": null,
+          "LandInfluenceCode": null,
+          "LandSoilCode": null,
+          "LandSegMktValue": 138310,
+          "AgLoss": 0,
+          "AgValue": 0,
+          "ArbValue": null,
+          "DistValue": 28400,
+          "DistIncomeValue": null,
+          "DistSpecialValue": null
+        }
+      ],
+      "Exemptions": [
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "HS   ",
+          "QualifyYear": 2016
+        },
+        {
+          "PropertyId": 348368,
+          "OwnerId": 381530,
+          "ExemptionTypeCode": "OV65 ",
+          "QualifyYear": 2019
+        }
+      ],
+      "Appeals": [],
+      "PersonalProperty": [],
+      "TaxingJurisdictions": {
+        "EstimatedTaxes": 6598,
+        "EstimatedTaxesWithoutExemptions": 4757.23,
+        "Details": [
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 101,
+            "entity_cd": "CAD  ",
+            "entity_file_as_name": "BEXAR CENTRAL APPRAISAL DISTRICT",
+            "tax_rate": 0,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 412710,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 0,
+            "EstimatedTaxWithoutExemptions": 0
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 102,
+            "entity_cd": "06   ",
+            "entity_file_as_name": "BEXAR CO RD & FLOOD",
+            "tax_rate": 0.014036,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 327168,
+            "freeze_ceiling": 75.33,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 45.92,
+            "EstimatedTaxWithoutExemptions": 57.93
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 103,
+            "entity_cd": "08   ",
+            "entity_file_as_name": "SA RIVER AUTH",
+            "tax_rate": 0.0193,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 391202,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 75.5,
+            "EstimatedTaxWithoutExemptions": 79.65
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 104,
+            "entity_cd": "09   ",
+            "entity_file_as_name": "ALAMO COM COLLEGE",
+            "tax_rate": 0.16665,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 357710,
+            "freeze_ceiling": 434.41,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 434.41,
+            "EstimatedTaxWithoutExemptions": 434.41
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 105,
+            "entity_cd": "10   ",
+            "entity_file_as_name": "UNIVERSITY HEALTH",
+            "tax_rate": 0.276235,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 300168,
+            "freeze_ceiling": null,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": null,
+            "use_freeze": null,
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 829.17,
+            "EstimatedTaxWithoutExemptions": 1140.05
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 106,
+            "entity_cd": "11   ",
+            "entity_file_as_name": "BEXAR COUNTY",
+            "tax_rate": 0.285963,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 280168,
+            "freeze_ceiling": 752.55,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 752.55,
+            "EstimatedTaxWithoutExemptions": 752.55
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 117,
+            "entity_cd": "24   ",
+            "entity_file_as_name": "CITY OF CASTLE HILLS",
+            "tax_rate": 0.629125,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 366439,
+            "freeze_ceiling": 1365.6,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 1365.6,
+            "EstimatedTaxWithoutExemptions": 1365.6
+          },
+          {
+            "prop_id": 348368,
+            "sup_yr": 2026,
+            "owner_id": 381530,
+            "entity_id": 144,
+            "entity_cd": "55   ",
+            "entity_file_as_name": "NORTH EAST ISD",
+            "tax_rate": 0.9754,
+            "total_market": 412710,
+            "total_appraised_val": 412710,
+            "total_assessed_val": 412710,
+            "appraised_val": 412710,
+            "assessed_val": 412710,
+            "taxable_val": 199380,
+            "freeze_ceiling": 927.04,
+            "homesite_val": 412710,
+            "nonhomesite_val": 0,
+            "weed_taxable_acres": null,
+            "freeze_yr": 2019,
+            "use_freeze": "T",
+            "sup_num": 297,
+            "an_market_val": null,
+            "an_appraised_val": null,
+            "EstimatedTax": 927.04,
+            "EstimatedTaxWithoutExemptions": 927.04
+          }
+        ]
+      },
+      "RollHistory": [
+        {
+          "Year": 2021,
+          "ImprovementValue": 241110,
+          "LandValue": 104750,
+          "MarketValue": 345860,
+          "AgUseValue": 0,
+          "AppraisedValue": 345860,
+          "AssessedValue": 345860,
+          "TaxableValue": 2575964,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2022,
+          "ImprovementValue": 296560,
+          "LandValue": 125820,
+          "MarketValue": 422380,
+          "AgUseValue": 0,
+          "AppraisedValue": 422380,
+          "AssessedValue": 380446,
+          "TaxableValue": 2629153,
+          "HomesteadCap": 41934,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2023,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2786851,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2024,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2724945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2025,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2026,
+          "ImprovementValue": 274400,
+          "LandValue": 138310,
+          "MarketValue": 412710,
+          "AgUseValue": 0,
+          "AppraisedValue": 412710,
+          "AssessedValue": 412710,
+          "TaxableValue": 2634945,
+          "HomesteadCap": 0,
+          "CircuitBreakerCap": 0
+        },
+        {
+          "Year": 2027,
+          "ImprovementValue": null,
+          "LandValue": null,
+          "MarketValue": null,
+          "AgUseValue": null,
+          "AppraisedValue": null,
+          "AssessedValue": null,
+          "TaxableValue": null,
+          "HomesteadCap": null,
+          "CircuitBreakerCap": null
+        }
+      ],
+      "Agent": null,
+      "GroupCodes": "EXUP2011,R"
+    }
+  },
+  "deeds": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-deed-history",
+      "multiValueQueryString": {
+        "propertyId": [
+          "348368"
+        ]
+      }
+    },
+    "response": [
+      {
+        "prop_id": 348368,
+        "seq_num": 7,
+        "deed_dt": "07/18/2002",
+        "deed_type_cd": "Deed      ",
+        "deed_type_desc": "Deed",
+        "grantor": null,
+        "grantee": "VALDO, ALBERTO A & OPAL S",
+        "deed_book_id": "9483                ",
+        "deed_book_page": "2212                ",
+        "deed_num": "0"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 6,
+        "deed_dt": "08/15/2006",
+        "deed_type_cd": "Deed      ",
+        "deed_type_desc": "Deed",
+        "grantor": "VALDO OPAL S TRUST",
+        "grantee": "VALDO ALBERTO S &",
+        "deed_book_id": "12371               ",
+        "deed_book_page": "0275                ",
+        "deed_num": "20060214692"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 5,
+        "deed_dt": "08/15/2006",
+        "deed_type_cd": "Deed      ",
+        "deed_type_desc": "Deed",
+        "grantor": "VALDO ALBERTO S &",
+        "grantee": "VALDO OPAL S",
+        "deed_book_id": "12371               ",
+        "deed_book_page": "0281                ",
+        "deed_num": "20060214693"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 4,
+        "deed_dt": "01/13/2014",
+        "deed_type_cd": "STD       ",
+        "deed_type_desc": "Substitute Trustees Deed",
+        "grantor": "VALDO OPAL S",
+        "grantee": "BANK OF AMERICA NA",
+        "deed_book_id": "16511               ",
+        "deed_book_page": "2423                ",
+        "deed_num": "20140005240"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 3,
+        "deed_dt": "06/20/2014",
+        "deed_type_cd": "SWD       ",
+        "deed_type_desc": "Special Warranty Deed",
+        "grantor": "BANK OF AMERICA NA",
+        "grantee": "HALE JOHN D",
+        "deed_book_id": "16775               ",
+        "deed_book_page": "2120                ",
+        "deed_num": "20140121047"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 2,
+        "deed_dt": "08/13/2014",
+        "deed_type_cd": "Deed      ",
+        "deed_type_desc": "Deed",
+        "grantor": "HALE JOHN D",
+        "grantee": "JD HALE HOMES LLC",
+        "deed_book_id": "16847               ",
+        "deed_book_page": "550                 ",
+        "deed_num": "20140150215"
+      },
+      {
+        "prop_id": 348368,
+        "seq_num": 0,
+        "deed_dt": "01/28/2015",
+        "deed_type_cd": "WD        ",
+        "deed_type_desc": "Warranty Deed",
+        "grantor": "JD HALE HOMES LLC",
+        "grantee": "WREN JOHN H",
+        "deed_book_id": "17066               ",
+        "deed_book_page": "235                 ",
+        "deed_num": "20150015498"
+      }
+    ]
+  }
+}
