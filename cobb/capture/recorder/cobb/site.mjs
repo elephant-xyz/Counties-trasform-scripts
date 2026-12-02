@@ -17,7 +17,8 @@ export function classifyLandmark({ url, title, body, captcha, acceptVisible }) {
   if (/Server Error in '\/LandmarkWeb' Application|Runtime Error|HTTP Error 50\d|Service Unavailable|Bad Gateway|502 Bad|503 Service|504 Gateway/i.test(text)) return "down";
   if (captcha) return "captcha";
   if (acceptVisible) return "plain";
-  if (!/\/LandmarkWeb/i.test(url)) return "offsite"; // clerk WordPress pages: go back to the app
+  // The app is served at /LandmarkWeb/... and (since 2026-11-30) its home page also at /landmark; clerk WordPress pages: go back to the app.
+  if (!/^https:\/\/[^/]+\/landmark(web)?(\/|$|[?#])/i.test(url)) return "offsite";
   return "ready";
 }
 
