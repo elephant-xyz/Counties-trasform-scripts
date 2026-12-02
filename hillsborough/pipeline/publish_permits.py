@@ -139,6 +139,10 @@ def full_tables_import(tables_dir, car, troot, label):
     every part block and the archive's blocks in one complete CAR."""
     full = tables_dir.rstrip("/") + "-full"
     subprocess.run(["rm", "-rf", full])
+    # The part files must be on Filebase first: tables_full_car.py reads them back from the gateway. elephant-cli
+    # uploads them and then fails at dag/import (incomplete DAG); that failure is expected here.
+    subprocess.run([CLI, "upload", tables_dir, "--api", "https://rpc.filebase.io", "--timeout", "1800"], env=env(),
+                   stdout=open(f"{tables_dir.rstrip('/')}.parts-upload.log", "w"), stderr=subprocess.STDOUT)
     r = subprocess.run([sys.executable, f"{HERE}/tables_full_car.py", tables_dir, full, GW.rsplit("/ipfs/", 1)[0]], capture_output=True, text=True)
     if r.returncode != 0:
         log(label, "complete tables CAR failed", r.stdout[-200:], r.stderr[-200:]); return False
