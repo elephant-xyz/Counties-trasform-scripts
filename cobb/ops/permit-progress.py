@@ -35,12 +35,12 @@ STATUS = os.environ.get("HARVEST_STATUS_FILE", "harvest-status.json")
 LOG = os.environ.get("HARVEST_WATCHDOG_LOG", "harvest-watchdog.log")
 PUSH_UNIT = "cobb-permit-progress-push.service"
 
-# What Atlas holds per source: elephant-xyz/atlas #186 (county group, qPublic) and #234 (permits group,
-# superset of #191/#219/#231, merged 2026-11-30), recounted by source_http_request prefix on 2026-12-02. Dates = earliest of
+# What Atlas holds per source: elephant-xyz/atlas #186 (county group, qPublic) and #265 (permits group,
+# superset of #191/#219/#231/#234, merged 2026-12-02), recounted by source_http_request prefix on 2026-12-02. Dates = earliest of
 # issue/application/completion per row, clamped to <= today.
-ATLAS_AT = "2026-12-02T13:30:00Z"
+ATLAS_AT = "2026-12-02T13:46:43Z"
 ATLAS = {
-    "cobb-unincorporated-accela": (23583, 18114, "2023-06-15", "2026-11-26", "#219 #231 #234"),
+    "cobb-unincorporated-accela": (29588, 22323, "2022-11-05", "2026-11-26", "#219 #231 #234 #265"),
     "cobb-smyrna-opengov": (8594, 5038, "2022-04-27", "2026-11-27", "#219 #231 #234"),
     "cobb-austell-opengov": (3332, 1345, "2012-01-04", "2026-11-25", "#219"),
     "cobb-smyrna-legacy-arcgis": (1271, 1143, "2015-04-20", "2020-11-24", "#219"),
