@@ -1,0 +1,851 @@
+// Cobb County, GA (FIPS 13067) — qPublic AppID 1051 parcel report transform.
+// Scripts-mode bundle (same five-script interface as clay/), run by
+// `elephant-cli transform --scripts-zip`.
+//
+// Reads (working directory):
+//   input.html                 the captured parcel report (Application.aspx ... PageID=9969&KeyValue=<PARID>):
+//                              the full page, or the trimmed capture (<title> + main#maincontent); both
+//                              give the same output
+//   property_seed.json         seed: parcel_id, request_identifier, source_http_request
+//   unnormalized_address.json  seed: full_address
+// Writes data/*.json (lexicon entities and relationship files) and
+// data/source_payload.ndjson (every parsed page fact, including lexicon gaps and
+// raw codes, outside lexicon validation).
+//
+// Parse once: the page is parsed a single time here, with htmlparser2
+// (cheerio's `xml: { xmlMode: false }` mode, about 3x faster than parse5 on
+// QuickJS), and the owner, structure, layout and utility mappings run on that
+// one document as modules (`require("./ownerMapping.js")`, ...). The four
+// mapping scripts the CLI runs before this one define their functions and do
+// nothing else. Every report module is a `section[id$="_mSection"]` inside
+// `main#maincontent`; lookups are scoped to that element when it is present.
+//
+// Every entity carries the seed's source_http_request (GET of the report URL,
+// no headers) and the PARID as request_identifier. Unmapped source codes are
+// kept raw with a warning and never abort the parcel. The parcel aborts only
+// when the capture is not a report for the seed's parcel.
+
+const fs = require("fs");
+const path = require("path");
+const cheerio = require("cheerio");
+const { mapOwners } = require("./ownerMapping.js");
+const { mapStructures } = require("./structureMapping.js");
+const { mapLayouts } = require("./layoutMapping.js");
+const { mapUtilities } = require("./utilityMapping.js");
+
+const PARSER_VERSION = "cobb-qpublic-v1.0.0";
+const MAPPING_VERSION = "cobb-luc-class-2026-11-26";
+// The lexicon's address.county_name enum has no Georgia county yet. When the
+// enum gains "Cobb", set this to "Cobb"; every situs address then carries it.
+const COUNTY_NAME = null;
+const DATA_DIR = path.join(process.cwd(), "data");
+
+const txt = (s) => (s == null ? "" : String(s)).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+
+function readJSON(name) {
+  const p = path.join(process.cwd(), name);
+  if (!fs.existsSync(p)) return null;
+  return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+function writeJSON(name, obj) {
+  fs.writeFileSync(path.join(DATA_DIR, name), JSON.stringify(obj, null, 2), "utf8");
+}
+
+function writeRel(name, fromFile, toFile) {
+  writeJSON(name, { from: { "/": `./${fromFile}` }, to: { "/": `./${toFile}` } });
+}
+
+// Body rows of a grid table as an HTML5 tree builder (parse5, browsers) sees
+// them: every <tr> below the table that sits in a <tbody>, including the rows
+// a tree builder wraps in an implied <tbody> (a <tr> directly under a
+// <table>). htmlparser2 inserts no <tbody>, so `find("tbody tr")` would miss
+// the rows of a table written without one. Same rows as parse5's
+// `find("tbody tr")`, whichever parser built the tree.
+function bodyRows($, table) {
+  const root = $(table).get(0);
+  return $(table)
+    .find("tr")
+    .filter((i, tr) => {
+      for (let n = tr; n && n !== root; n = n.parent) {
+        if (n.name === "tbody") return true;
+        if (n.name === "tr" && n.parent && n.parent.name === "table") return true;
+      }
+      return false;
+    });
+}
+
+// Header cells and body rows of a grid; `withLinks` adds each row's hrefs as
+// `__links` (sales deed links).
+function grid($, table, withLinks) {
+  const headRow = $(table).find("thead tr").first();
+  const headers = (headRow.length ? headRow : $(table).find("tr").first())
+    .children("th,td")
+    .map((i, c) => txt($(c).text()))
+    .get();
+  const rows = [];
+  bodyRows($, table).each((i, tr) => {
+    const cells = $(tr).children("th,td");
+    if (!cells.length) return;
+    const row = {};
+    cells.each((j, c) => {
+      row[headers[j] || `col${j}`] = txt($(c).text());
+    });
+    if (Object.values(row).every((v) => v === "")) return;
+    if (withLinks) {
+      row.__links = $(tr)
+        .find("a[href]")
+        .map((k, a) => $(a).attr("href"))
+        .get();
+    }
+    rows.push(row);
+  });
+  return { headers, rows };
+}
+
+function twoColumn($, sec) {
+  const out = {};
+  if (!sec) return out;
+  sec.find("table.tabular-data-two-column tr").each((i, tr) => {
+    const cells = $(tr).children("th,td");
+    if (cells.length < 2) return;
+    out[txt($(cells[0]).text())] = txt($(cells[cells.length - 1]).text());
+  });
+  return out;
+}
+
+// Improvement cards: one or more two-column tables; a "Card" row starts a new card.
+function cards($, sec) {
+  const out = [];
+  if (!sec) return out;
+  let cur = null;
+  sec.find("table.tabular-data-two-column").each((i, t) => {
+    $(t)
+      .find("tr")
+      .each((j, tr) => {
+        const cells = $(tr).children("th,td");
+        if (cells.length < 2) return;
+        const label = txt($(cells[0]).text());
+        const value = txt($(cells[cells.length - 1]).text());
+        if (label === "Card") {
+          cur = { Card: value };
+          out.push(cur);
+          return;
+        }
+        if (!cur) {
+          cur = {};
+          out.push(cur);
+        }
+        cur[label] = value;
+      });
+  });
+  return out;
+}
+
+// Nested per-card grids (Additions, Accessory Information) carry their card
+// number in a sibling span ending in _lblCard.
+function cardGrids($, sec, idSuffix) {
+  const out = [];
+  if (!sec) return out;
+  sec.find(`table[id$="${idSuffix}"]`).each((i, t) => {
+    const holder = $(t).closest("td");
+    const cardTxt = txt(holder.find('span[id$="_lblCard"]').first().text());
+    const card = parseInt(cardTxt, 10);
+    out.push({ card: Number.isFinite(card) ? card : 1, rows: grid($, t, false).rows });
+  });
+  return out;
+}
+
+// Parse the report once and index its modules. htmlparser2 builds the tree as
+// written (no implied <html>/<body>/<tbody>, no misnesting repair); the
+// helpers above do not depend on either. Report modules are looked up inside
+// main#maincontent when the page has it (the trimmed capture is exactly that
+// element), so page chrome around it can never be mistaken for a module.
+function readPage(html) {
+  const $ = cheerio.load(html, { xml: { xmlMode: false, decodeEntities: true } });
+  const main = $("main#maincontent").first();
+  const scope = main.length ? main : $.root();
+  const modules = scope
+    .find('section[id$="_mSection"]')
+    .toArray()
+    .map((el) => ({ title: txt($(el).find(".title").first().text()).toLowerCase(), el }));
+  // The first module whose title starts with `prefix` (case-insensitive), or null.
+  const section = (prefix) => {
+    const p = prefix.toLowerCase();
+    const hit = modules.find((m) => m.title.startsWith(p));
+    return hit ? $(hit.el) : null;
+  };
+  return {
+    $,
+    scope,
+    section,
+    grid: (table, withLinks = false) => grid($, table, withLinks),
+    cards: (sec) => cards($, sec),
+    cardGrids: (sec, idSuffix) => cardGrids($, sec, idSuffix),
+    twoColumn: (sec) => twoColumn($, sec),
+  };
+}
+
+// The mappings hand their results over in memory; the JSON round trip keeps
+// exactly what the five-script bundle passed through owners/*.json files.
+const viaJson = (value) => JSON.parse(JSON.stringify(value));
+
+const money = (v) => {
+  const s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
+  if (s === "" || !/^-?\d+(\.\d+)?$/.test(s)) return null;
+  return Math.round(parseFloat(s) * 100) / 100;
+};
+const toInt = (v) => {
+  const n = parseInt(String(v || "").replace(/[,$\s]/g, ""), 10);
+  return Number.isFinite(n) ? n : null;
+};
+const toNum = (v) => {
+  const n = parseFloat(String(v || "").replace(/[,$\s]/g, ""));
+  return Number.isFinite(n) ? n : null;
+};
+function isoDate(v) {
+  const m = txt(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  return `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+}
+
+// ---------------------------------------------------------------------------
+// Code mappings. Keys are Cobb LUC (land use) codes as printed in the
+// Appraised Values table; the Class column (R3, C4, E1, ...) is the Georgia
+// digest class and strata. Unknown LUCs fall back to the class letter with a
+// warning.
+// ---------------------------------------------------------------------------
+const LUC = {
+  "100": { property_type: "VacantLand", property_usage_type: "Residential", build_status: "VacantLand" },
+  "101": { property_type: "SingleFamily", property_usage_type: "Residential", build_status: "Improved", structure_form: "SingleFamilyDetached", number_of_units_type: "One", number_of_units: 1 },
+  "102": { property_type: "Duplex", property_usage_type: "Residential", build_status: "Improved", structure_form: "Duplex", number_of_units_type: "Two", number_of_units: 2 },
+  "106": { property_type: "Condominium", property_usage_type: "Residential", build_status: "Improved", structure_form: "ApartmentUnit", ownership_estate_type: "Condominium", number_of_units_type: "One", number_of_units: 1 },
+  // Condominium (fee simple): attached owned units; a TOWNHOME style still
+  // overrides to Townhouse below.
+  "107": { property_type: "Condominium", property_usage_type: "Residential", build_status: "Improved", number_of_units_type: "One", number_of_units: 1 },
+  "211": { property_type: "Apartment", property_usage_type: "Residential", build_status: "Improved", structure_form: "MultiFamily5Plus" },
+  "211A": { property_type: "Apartment", property_usage_type: "Residential", build_status: "Improved", structure_form: "MultiFamily5Plus" },
+  "211C": { property_type: "Apartment", property_usage_type: "Residential", build_status: "Improved", structure_form: "MultiFamily5Plus" },
+  "300": { property_type: "LandParcel", property_usage_type: "Commercial", build_status: "VacantLand" },
+  // A house on commercially classed land: commercial usage, residential form.
+  "301": { property_type: "SingleFamily", property_usage_type: "Commercial", build_status: "Improved", structure_form: "SingleFamilyDetached" },
+  "343": { property_type: "Building", property_usage_type: "ShoppingCenterCommunity", build_status: "Improved" },
+  // 344 is "Strip Shopping Center" on the page (corrected from RetailStore).
+  "320": { property_type: "LandParcel", property_usage_type: null, build_status: "Improved", usageFromClass: true }, // auxiliary site improvements only (paving); usage from the class letter
+  "325": { property_type: "Building", property_usage_type: "Restaurant", build_status: "Improved" }, // franchise food
+  "344": { property_type: "Building", property_usage_type: "ShoppingCenterCommunity", build_status: "Improved" },
+  "345": { property_type: "Building", property_usage_type: "DepartmentStore", build_status: "Improved" },
+  "348": { property_type: "Building", property_usage_type: "RetailStore", build_status: "Improved" }, // convenience food market
+  "349": { property_type: "Building", property_usage_type: "MedicalOffice", build_status: "Improved" },
+  "351": { property_type: "Building", property_usage_type: "FinancialInstitution", build_status: "Improved" },
+  "354A": { property_type: "Building", property_usage_type: "OfficeBuilding", build_status: "Improved" }, // office, class A high-rise
+  "355": { property_type: "Unit", property_usage_type: "OfficeBuilding", build_status: "Improved", ownership_estate_type: "Condominium" }, // office condominium
+  "373": { property_type: "Building", property_usage_type: "RetailStore", build_status: "Improved" }, // retail, single occupancy
+  "393": { property_type: "Building", property_usage_type: "OfficeBuilding", build_status: "Improved" }, // office flex
+  "396": { property_type: "Building", property_usage_type: "Warehouse", build_status: "Improved" },
+  "396B": { property_type: "Building", property_usage_type: "Warehouse", build_status: "Improved" },
+  "397": { property_type: "Building", property_usage_type: "LightManufacturing", build_status: "Improved" }, // flex: no flex/office-warehouse enum
+  "399": { property_type: "Building", property_usage_type: "Warehouse", build_status: "Improved" },
+  "420": { property_type: "Building", property_usage_type: "MineralProcessing", build_status: "Improved" }, // concrete manufacturing (cement/concrete plants)
+  // CUVA (Georgia conservation-use covenant: agricultural or timber land), large tracts.
+  "503": { property_type: "LandParcel", property_usage_type: "Agricultural", build_status: null },
+  "601": { property_type: "LandParcel", property_usage_type: "MortuaryCemetery", build_status: null },
+  "603": { property_type: null, property_usage_type: "GovernmentProperty", build_status: null }, // public property (government)
+  "604": { property_type: null, property_usage_type: "NonProfitCharity", build_status: null }, // public charity
+  "605": { property_type: "Building", property_usage_type: "SanitariumConvalescentHome", build_status: "Improved" }, // residential care facility
+  "613": { property_type: "LandParcel", property_usage_type: "Conservation", build_status: "VacantLand" },
+  "620": { property_type: null, property_usage_type: "Church", build_status: null }, // places of worship
+  "717": { property_type: "LandParcel", property_usage_type: "Commercial", build_status: null }, // billboard parcel
+  "9000": { property_type: null, property_usage_type: "Utility", build_status: null }, // electric utility
+  // "National Park": private improvements on leased Corps of Engineers lake
+  // land. Classified by the improvement below (classify614); this entry is the
+  // vacant case.
+  "614": { property_type: "LandParcel", property_usage_type: "ForestParkRecreation", build_status: "VacantLand" },
+};
+
+// LUC 614: the land label says nothing about the improvement. A single-wide
+// accessory is a manufactured home; a residential card is a single-family
+// dwelling; either way the private owner holds a lease of the lot. An exempt
+// (E) class 614 parcel is the government's own land, never a leasehold.
+function classify614(resCards, accessoryDescs, hasImprovement, warn, classCode) {
+  const lease = /^E/.test(classCode || "") ? {} : { ownership_estate_type: "Leasehold" };
+  if (accessoryDescs.includes("SINGLE WID")) {
+    return { property_type: "ManufacturedHousingSingleWide", property_usage_type: "Residential", build_status: "Improved", structure_form: "ManufacturedHousingSingleWide", ...lease, number_of_units_type: "One", number_of_units: 1 };
+  }
+  if (resCards.length) {
+    return { property_type: "SingleFamily", property_usage_type: "Residential", build_status: "Improved", structure_form: "SingleFamilyDetached", ...lease, number_of_units_type: "One", number_of_units: 1 };
+  }
+  if (hasImprovement) {
+    warn("LUC", "614", "improvement type not identifiable; property_type Building, usage ForestParkRecreation");
+    return { property_type: "Building", property_usage_type: "ForestParkRecreation", build_status: "Improved", ...lease };
+  }
+  return { ...LUC["614"] };
+}
+// Usage from the digest class when the LUC is not mapped. Exempt strata follow
+// the O.C.G.A. 48-5-41 order, confirmed by the page labels: E1 public property
+// (Greenspace, National Park, Public Property), E2 places of worship, E3 public
+// charity, E4 cemetery. Other E strata (E0, E5 to E9: E6 reads only "Exempt
+// Improved") say nothing about the use and stay Unknown with a warning.
+const CLASS_CODE = {
+  E1: "GovernmentProperty",
+  E2: "Church",
+  E3: "NonProfitCharity",
+  E4: "MortuaryCemetery",
+};
+// V is the conservation-use covenant (CUVA, agricultural or timber land; page
+// label "V5 - CUVA/LARGE TRACTS/V5"). W, B and H are not confirmed by any page
+// and stay Unknown with a warning.
+const CLASS_LETTER = {
+  R: "Residential",
+  C: "Commercial",
+  I: "Industrial",
+  A: "Agricultural",
+  V: "Agricultural",
+  U: "Utility",
+};
+// Residential style overrides the LUC's property type for attached product.
+const STYLE_PROPERTY = {
+  TOWNHOME: { property_type: "Townhouse", structure_form: "TownhouseRowhouse" },
+  CONDOMINIUM: { property_type: "Condominium", structure_form: "ApartmentUnit", ownership_estate_type: "Condominium" },
+};
+
+const DEED_TYPE = {
+  WD: "Warranty Deed",
+  LD: "Special Warranty Deed", // Georgia limited warranty deed
+  QC: "Quitclaim Deed",
+  DOG: "Gift Deed", // deed of gift
+  DLF: "Deed in Lieu of Foreclosure",
+  ESTD: "Personal Representative Deed", // estate deed by an executor or administrator
+  JTD: "Joint Tenancy Deed", // joint tenancy (with survivorship) deed
+  // Left raw: MP (multi-parcel sale marker, never a qualified sale; not a deed
+  // type), GOV (a government party, no deed form), and TD, SW, EX, DBT, DCTV,
+  // CTC, CTIT, ITCT, DOC, AF, DP, FTF, LISP, WS whose meaning is not certain.
+  // TOD is left raw: Georgia has no transfer-on-death deed statute, so the
+  // code's meaning is not certain.
+};
+const DEED_FILE_TYPE = {
+  ESTD: "ConveyanceDeed",
+  WD: "ConveyanceDeedWarrantyDeed",
+  QC: "ConveyanceDeedQuitClaimDeed",
+  LD: "ConveyanceDeed",
+  DOG: "ConveyanceDeed",
+  DLF: "ConveyanceDeed",
+  JTD: "ConveyanceDeed",
+};
+
+const PERMIT_PURPOSE = {
+  "TENANT FIN": { improvement_type: "CommercialConstruction", improvement_action: "Alteration" },
+  REMODEL: { improvement_type: "GeneralBuilding", improvement_action: "Alteration" },
+  "NEW BLDG": { improvement_type: "GeneralBuilding", improvement_action: "New" },
+  "HOUSE, NEW": { improvement_type: "ResidentialConstruction", improvement_action: "New" },
+  ADDITION: { improvement_type: "BuildingAddition", improvement_action: "Addition" },
+  DECK: { improvement_type: "BuildingAddition", improvement_action: "Addition" },
+  CARPORT: { improvement_type: "BuildingAddition", improvement_action: "Addition" },
+  GARAGE: { improvement_type: "GeneralBuilding", improvement_action: null },
+  "STRG BLDG": { improvement_type: "GeneralBuilding", improvement_action: "New" },
+  FINBSMT: { improvement_type: "GeneralBuilding", improvement_action: "Alteration" },
+  "FIRE REPAI": { improvement_type: "GeneralBuilding", improvement_action: "Repair" },
+  REPAIR: { improvement_type: "GeneralBuilding", improvement_action: "Repair" },
+  "TRUSS/ROOF": { improvement_type: "Roofing", improvement_action: null },
+  RETAINING: { improvement_type: "SiteDevelopment", improvement_action: null },
+  "RET WALL": { improvement_type: "SiteDevelopment", improvement_action: null },
+  GRADING: { improvement_type: "SiteDevelopment", improvement_action: null },
+  "INT DEMO": { improvement_type: "Demolition", improvement_action: "Remove" },
+  "INT IMPRV": { improvement_type: "GeneralBuilding", improvement_action: "Alteration" },
+  REHAB: { improvement_type: "GeneralBuilding", improvement_action: "Alteration" },
+  "FIRE DAMAG": { improvement_type: "GeneralBuilding", improvement_action: "Repair" },
+  SIDING: { improvement_type: "ExteriorOpeningsAndFinishes", improvement_action: null },
+  DEMOLITION: { improvement_type: "Demolition", improvement_action: "Remove" },
+  "INGRD POOL": { improvement_type: "PoolSpaInstallation", improvement_action: "New" },
+  // No lexicon improvement type: sign permits, tenant move-in (occupancy)
+  // certificates, re-issued permits and acreage/plat map filings.
+  SIGN: { improvement_type: null, improvement_action: null, unmapped: true },
+  "MOVE IN": { improvement_type: null, improvement_action: null, unmapped: true },
+  REPERMIT: { improvement_type: null, improvement_action: null, unmapped: true },
+  "MAP-ACRES": { improvement_type: null, improvement_action: null, unmapped: true },
+};
+
+const MUNICIPAL_DISTRICTS = {
+  "1": "Acworth",
+  "2": "Austell",
+  "3": "Kennesaw",
+  "4": "Marietta",
+  "5": "Powder Springs",
+  "6": "Smyrna",
+  M: "Mableton",
+};
+
+// Tax district codes: a base (1 to 6 and M the cities, 7 and 8 the
+// unincorporated CIDs, 9 unincorporated county) and an optional suffix for a
+// special district inside it (4F Marietta CID, 6 A Smyrna TAD, 1 A Acworth,
+// MX Six Flags SSD in Mableton, 7Y Cumberland CID, 9F no fire district,
+// 9Y county CSSD). The seed's "-N" suffix is not printed on the page; it is
+// stripped here if it ever is.
+function normDistrict(code) {
+  return (code || "").replace(/\s*-N$/i, "").replace(/\s+/g, " ").trim().toUpperCase();
+}
+function districtCity(code) {
+  const c = normDistrict(code);
+  return c ? MUNICIPAL_DISTRICTS[c.charAt(0)] || null : null;
+}
+function districtType(code, name) {
+  const c = normDistrict(code);
+  if (!c) return null;
+  const base = c.charAt(0);
+  const suffix = c.slice(1).trim();
+  const n = (name || "").toUpperCase();
+  if (!suffix) {
+    if (MUNICIPAL_DISTRICTS[base]) return "Municipal";
+    if (base === "9") return "County";
+  }
+  if (/\bT?CID\b/.test(n)) return "Improvement District";
+  if (/\bTAD\b/.test(n) || /\bC?SSD\d*\b/.test(n)) return "Special District";
+  if (base === "9" && /\bUNINCORPORATED\b/.test(n)) return "County"; // e.g. 9F: unincorporated, no fire district
+  return null;
+}
+
+function main() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const seed = readJSON("property_seed.json") || readJSON("parcel.json");
+  const seedAddr = readJSON("unnormalized_address.json") || readJSON("address.json") || {};
+  if (!seed) throw new Error("property_seed.json (or parcel.json) is missing from the input");
+  const seedParcel = String(seed.parcel_id || seed.parcel_identifier || seed.request_identifier || "");
+  const req = seed.source_http_request;
+  const requestId = String(seed.request_identifier || seedParcel);
+  const prov = () => ({ source_http_request: req, request_identifier: requestId });
+
+  const page = readPage(fs.readFileSync(path.join(process.cwd(), "input.html"), "utf8"));
+  const { $ } = page;
+  const summary = page.twoColumn(page.section("Composite Summary"));
+  const pageParcel = txt(summary["ParcelNumber"]);
+  // Fail closed on captures that are not this parcel's report (challenge page,
+  // retired parcel with no summary, wrong key). Codes never reach this throw.
+  if (!pageParcel) throw new Error(`input.html has no Composite Summary/ParcelNumber; not a parcel report for ${seedParcel}`);
+  if (seedParcel && pageParcel !== seedParcel) {
+    throw new Error(`input.html is the report for ${pageParcel}, not the seed parcel ${seedParcel}`);
+  }
+
+  const owners = viaJson(mapOwners(page));
+  const structures = viaJson(mapStructures(page));
+  const layouts = viaJson(mapLayouts(page));
+  const utilities = viaJson(mapUtilities(page));
+  const warnings = [];
+  const warn = (field, raw, reason) => warnings.push({ field, raw, reason });
+
+  // ---- valuation history (Appraised = fair market; Assessed = 40%) ----
+  const apprSec = page.section("Appraised Values");
+  const asmtSec = page.section("Assessed Values");
+  const pickTable = (sec, histSuffix, curSuffix) => {
+    if (!sec) return [];
+    let t = sec.find(`table[id$="${histSuffix}"]`).first();
+    if (!t.length) t = sec.find(`table[id$="${curSuffix}"]`).first();
+    return t.length ? page.grid(t, true).rows : [];
+  };
+  const appraised = pickTable(apprSec, "gvValuationHistoricalAppr", "gvValuationAppr");
+  const assessed = pickTable(asmtSec, "gvValuationHistoricalAsmt", "gvValuationAsmt");
+  const years = new Map();
+  appraised.forEach((r) => {
+    const y = toInt(r["Year"]);
+    if (y) years.set(y, { ...(years.get(y) || {}), appr: r });
+  });
+  assessed.forEach((r) => {
+    const y = toInt(r["Year"]);
+    if (y) years.set(y, { ...(years.get(y) || {}), asmt: r });
+  });
+  const sortedYears = [...years.keys()].sort((a, b) => b - a);
+  const current = sortedYears.length ? years.get(sortedYears[0]).appr || {} : {};
+
+  // ---- property classification ----
+  const classRaw = txt(summary["Class"]); // "R3 - Residential 1 family"
+  const classCode = txt(current["Property Class"]) || (classRaw.match(/^([A-Z]\w*)\s*-/) || [])[1] || null;
+  const landUseDesc = (classRaw.match(/^\S+\s*-\s*(.*)$/) || [])[1] || null;
+  const luc = txt(current["LUC"]) || null;
+  const resCards = structures.residential_cards || [];
+  const comCards = structures.commercial_cards || [];
+  const hasImprovement = resCards.length + comCards.length > 0 || (money(current["Appraised Building Value"]) || 0) > 0;
+  let cls;
+  const accessoryDescs = (layouts.accessories || []).flatMap((a) => (a.rows || []).map((r) => txt(r["Description"]).toUpperCase()));
+  if (luc === "614") {
+    cls = classify614(resCards, accessoryDescs, hasImprovement, warn, classCode);
+  } else if (luc && LUC[luc]) {
+    cls = { ...LUC[luc] };
+    // Entries with a null type or status take it from the improvement data.
+    if (cls.property_type == null) cls.property_type = hasImprovement ? "Building" : "LandParcel";
+    if (cls.build_status == null) cls.build_status = hasImprovement ? "Improved" : "VacantLand";
+    if (cls.usageFromClass) {
+      const letter = (classCode || "").charAt(0);
+      cls.property_usage_type = CLASS_CODE[classCode] || CLASS_LETTER[letter] || "Unknown";
+      if (cls.property_usage_type === "Unknown") warn("Property Class", classCode, "class has no usage mapping; property_usage_type Unknown");
+      delete cls.usageFromClass;
+    }
+  } else {
+    warn("LUC", luc, `unmapped land use code (${landUseDesc || "no description"}); classified from class`);
+    const letter = (classCode || "").charAt(0);
+    const usage = CLASS_CODE[classCode] || CLASS_LETTER[letter] || "Unknown";
+    if (usage === "Unknown") warn("Property Class", classCode, "class has no usage mapping; property_usage_type Unknown");
+    cls = {
+      property_type: hasImprovement ? "Building" : letter === "R" ? "VacantLand" : "LandParcel",
+      property_usage_type: usage,
+      build_status: hasImprovement ? "Improved" : "VacantLand",
+    };
+  }
+  const style = resCards.length ? txt(resCards[0]["Style"]).toUpperCase() : "";
+  if (STYLE_PROPERTY[style] && cls.property_usage_type === "Residential" && cls.build_status === "Improved") {
+    Object.assign(cls, STYLE_PROPERTY[style]);
+  }
+
+  const builtYears = [...resCards, ...comCards].map((c) => toInt(c["Year Built"])).filter((y) => y && y > 1000);
+  const livable = resCards.map((c) => toInt(c["Res Sq Ft"]) || 0).reduce((a, b) => a + b, 0);
+  const commercialArea = comCards.map((c) => toInt(c["Sqft"]) || 0).reduce((a, b) => a + b, 0);
+
+  const property = {
+    ...prov(),
+    parcel_identifier: pageParcel,
+    property_type: cls.property_type,
+    property_usage_type: cls.property_usage_type,
+    build_status: cls.build_status,
+    structure_form: cls.structure_form || null,
+    ownership_estate_type: cls.ownership_estate_type || null,
+    number_of_units_type: cls.number_of_units_type || null,
+    number_of_units: cls.number_of_units || null,
+    property_legal_description_text: null,
+    subdivision: txt(summary["SubdivisionName"]) || null,
+    property_structure_built_year: builtYears.length ? Math.min(...builtYears) : null,
+    livable_floor_area: livable >= 10 ? String(livable) : null,
+    total_area: commercialArea >= 10 ? String(commercialArea) : null,
+  };
+  writeJSON("property.json", property);
+  writeJSON("parcel.json", { ...prov(), parcel_identifier: pageParcel });
+
+  // ---- situs address (county_name only once the lexicon enum has it; see COUNTY_NAME) ----
+  const situs = txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null;
+  const district = txt(summary["TaxDistrict"]); // "(4) MARIETTA"
+  const dm = district.match(/^\(([^)]+)\)\s*(.*)$/);
+  const districtCode = dm ? dm[1] : null;
+  const districtName = dm ? txt(dm[2]) : district || null;
+  writeJSON("address.json", {
+    ...prov(),
+    unnormalized_address: situs,
+    ...(COUNTY_NAME ? { county_name: COUNTY_NAME } : {}),
+    state_code: "GA",
+    country_code: "US",
+    municipality_name: districtCity(districtCode),
+  });
+
+  // ---- lot ----
+  const acres = toNum(summary["Acres"]);
+  const landSf = toInt(summary["LandSquareFootage"]);
+  const lotFx = layouts.lot || {};
+  const lot = {
+    ...prov(),
+    lot_type: acres && acres > 0 ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
+    lot_length_feet: null,
+    lot_width_feet: null,
+    lot_area_sqft: landSf && landSf > 0 ? landSf : null,
+    lot_size_acre: acres && acres > 0 ? acres : null,
+    landscaping_features: null,
+    view: null,
+    fencing_type: lotFx.fencing_type || null,
+    fence_height: null,
+    fence_length: null,
+    driveway_material: null,
+    driveway_condition: null,
+    lot_condition_issues: null,
+  };
+  if (lotFx.paving_type) {
+    lot.paving_type = lotFx.paving_type;
+    if (lotFx.paving_area_sqft) lot.paving_area_sqft = lotFx.paving_area_sqft;
+  }
+  // An all-null lot says nothing; Cobb prints Acres 0 / LandSquareFootage 0
+  // on most residential parcels.
+  const lotFacts = Object.entries(lot).filter(([k, v]) => !["source_http_request", "request_identifier"].includes(k) && v != null);
+  if (lotFacts.length) writeJSON("lot.json", lot);
+
+  // ---- tax (one per year on the page) ----
+  sortedYears.forEach((y) => {
+    const { appr = {}, asmt = {} } = years.get(y);
+    const tax = {
+      ...prov(),
+      tax_year: y,
+      property_building_amount: money(appr["Appraised Building Value"]),
+      property_land_amount: money(appr["Appraised Land"]),
+      monthly_tax_amount: null,
+      period_start_date: null,
+      period_end_date: null,
+    };
+    const mv = money(appr["Total Appraised Value"]);
+    if (mv != null) tax.property_market_value_amount = mv;
+    const av = money(asmt["Total Assessed Value"]);
+    if (av != null) tax.property_assessed_value_amount = av;
+    writeJSON(`tax_${y}.json`, tax);
+  });
+
+  // ---- taxing district of the current year ----
+  if (districtName && sortedYears.length) {
+    const jtype = districtType(districtCode, districtName);
+    if (!jtype) warn("TaxDistrict", district, "unmapped tax district type; jurisdiction_type null");
+    writeJSON("tax_jurisdiction.json", { ...prov(), jurisdiction_name: districtName, jurisdiction_type: jtype });
+    writeRel(`relationship_tax_${sortedYears[0]}_has_tax_jurisdiction.json`, `tax_${sortedYears[0]}.json`, "tax_jurisdiction.json");
+  }
+
+  // ---- sales, deeds, deed documents, buyers ----
+  const salesSec = page.section("Sales Information");
+  const sales = salesSec ? page.grid(salesSec.find("table[id$='gvwSales']").first(), true).rows : [];
+  const personKeys = new Map();
+  const companyKeys = new Map();
+  let personN = 0;
+  let companyN = 0;
+  const partyFile = (p) => {
+    if (p.type === "company") {
+      const key = p.name.toUpperCase();
+      if (!companyKeys.has(key)) {
+        companyN += 1;
+        companyKeys.set(key, `company_${companyN}.json`);
+        writeJSON(`company_${companyN}.json`, { ...prov(), name: p.name, sunbiz_document_number: null });
+      }
+      return companyKeys.get(key);
+    }
+    const key = [p.first_name, p.middle_name, p.last_name, p.suffix_name].join("|");
+    if (!personKeys.has(key)) {
+      personN += 1;
+      personKeys.set(key, `person_${personN}.json`);
+      writeJSON(`person_${personN}.json`, {
+        ...prov(),
+        birth_date: null,
+        first_name: p.first_name,
+        last_name: p.last_name,
+        middle_name: p.middle_name || null,
+        prefix_name: null,
+        suffix_name: p.suffix_name || null,
+        us_citizenship_status: null,
+        veteran_status: null,
+      });
+    }
+    return personKeys.get(key);
+  };
+
+  const owner = owners.owner || null;
+  const saleParties = owners.sales_parties || [];
+  const normName = (s) => txt(s).toUpperCase().replace(/[^A-Z0-9&]/g, "");
+  // Latest sale by date; the current owner is linked through it when the
+  // latest grantee is the current owner (a 40-character grantee may be a
+  // prefix of the owner's full name).
+  let latestIdx = -1;
+  sales.forEach((r, i) => {
+    const d = isoDate(r["Sale Date"]);
+    if (d && (latestIdx < 0 || d > isoDate(sales[latestIdx]["Sale Date"]))) latestIdx = i;
+  });
+  let ownerLinkedVia = null;
+  if (owner && latestIdx >= 0) {
+    const g = normName(sales[latestIdx]["Grantee"]);
+    const o = normName(owner.full_name);
+    if (g && o && (o === g || (g.length >= 30 && o.startsWith(g)))) ownerLinkedVia = latestIdx;
+  }
+
+  const linkedOwnerFiles = [];
+  sales.forEach((r, i) => {
+    const n = i + 1;
+    const date = isoDate(r["Sale Date"]);
+    if (!date) {
+      warn("Sale Date", r["Sale Date"], "unparseable sale date; sale kept raw only");
+      return;
+    }
+    const sh = { ...prov(), ownership_transfer_date: date };
+    const price = money(r["Sale Price"]);
+    if (price != null) sh.purchase_price_amount = price;
+    const validity = txt(r["Sales Validity"]).toUpperCase();
+    if (validity === "VALID SALE") sh.sale_type = "TypicallyMotivated";
+    else if (validity) warn("Sales Validity", validity, "unmapped sales validity; kept raw");
+    writeJSON(`sales_history_${n}.json`, sh);
+
+    const instr = txt(r["Instrument"]).toUpperCase();
+    const book = txt(r["Deed Book"]);
+    const page = txt(r["Deed Page"]);
+    if (instr && !DEED_TYPE[instr]) warn("Instrument", instr, "unmapped instrument code; deed_type omitted, kept raw");
+    if (book || page || instr) {
+      const deed = { ...prov() };
+      if (DEED_TYPE[instr]) deed.deed_type = DEED_TYPE[instr];
+      if (book) deed.book = book;
+      if (page) deed.page = page;
+      writeJSON(`deed_${n}.json`, deed);
+      writeRel(`relationship_sales_history_${n}_has_deed_${n}.json`, `sales_history_${n}.json`, `deed_${n}.json`);
+      const link = (r.__links || []).find((h) => /cobbsuperiorcourtclerk\.com\/Document\//i.test(h));
+      if (link) {
+        writeJSON(`file_${n}.json`, {
+          ...prov(),
+          document_type: DEED_FILE_TYPE[instr] || null,
+          file_format: null,
+          ipfs_url: null,
+          name: `Cobb County deed book ${book} page ${page}`,
+          original_url: link,
+        });
+        writeRel(`relationship_deed_${n}_has_file_${n}.json`, `deed_${n}.json`, `file_${n}.json`);
+      }
+    }
+
+    // Buyers: the owner's parsed names replace a cut grantee on the sale that
+    // made the current owner; other sales use the grantee string.
+    const sp = saleParties.find((s) => s.index === n) || { grantee_parties: [] };
+    const parties = ownerLinkedVia === i && owner.parties && owner.parties.length ? owner.parties : sp.grantee_parties || [];
+    parties.forEach((p) => {
+      const f = partyFile(p);
+      if (f.startsWith("person_")) writeRel(`relationship_sales_history_${n}_has_person_${f.match(/\d+/)[0]}.json`, `sales_history_${n}.json`, f);
+      else writeRel(`relationship_sales_history_${n}_has_company_${f.match(/\d+/)[0]}.json`, `sales_history_${n}.json`, f);
+    });
+  });
+
+  // Owner parties that were written as buyers (on the sale that made the
+  // current owner, or on an earlier sale) carry the owner's mailing address.
+  if (owner) {
+    (owner.parties || []).forEach((p) => {
+      const key = p.type === "company" ? p.name.toUpperCase() : [p.first_name, p.middle_name, p.last_name, p.suffix_name].join("|");
+      const f = p.type === "company" ? companyKeys.get(key) : personKeys.get(key);
+      if (f) linkedOwnerFiles.push(f);
+    });
+  }
+
+  // ---- owner mailing address, linked to the owner parties written above ----
+  if (owner && linkedOwnerFiles.length && owner.mailing_address && (owner.mailing_address.line_1 || owner.mailing_address.city_state_zip)) {
+    const ma = owner.mailing_address;
+    const lines = [ma.line_1, ma.line_2, ma.city_state_zip].filter(Boolean).join(", ");
+    const mailing = { ...prov(), unnormalized_address: lines };
+    if (ma.city && /^[A-Z\s\-']+$/.test(ma.city)) mailing.city_name = ma.city;
+    if (ma.state) mailing.state_code = ma.state;
+    if (ma.zip) mailing.postal_code = ma.zip;
+    if (ma.zip4) mailing.plus_four_postal_code = ma.zip4;
+    if (ma.state) mailing.country_code = "US";
+    writeJSON("mailing_address_1.json", mailing);
+    [...new Set(linkedOwnerFiles)].forEach((f) => {
+      const kind = f.startsWith("person_") ? "person" : "company";
+      const num = f.match(/\d+/)[0];
+      writeRel(`relationship_${kind}_${num}_has_mailing_address_1.json`, f, "mailing_address_1.json");
+    });
+  }
+
+  // ---- layouts and structures ----
+  let layoutN = 0;
+  const writeLayout = (l) => {
+    layoutN += 1;
+    const name = `layout_${layoutN}.json`;
+    writeJSON(name, { ...prov(), ...l });
+    return { name, n: layoutN };
+  };
+  const structByCard = new Map((structures.structures || []).map((s) => [s.card, s.structure]));
+  let structN = 0;
+  (layouts.buildings || []).forEach((b) => {
+    const bl = writeLayout(b.layout);
+    (b.children || []).forEach((ch) => {
+      const cl = writeLayout(ch.layout);
+      writeRel(`relationship_layout_${bl.n}_has_layout_${cl.n}.json`, bl.name, cl.name);
+    });
+    if (b.kind === "residential" && structByCard.has(b.card)) {
+      structN += 1;
+      writeJSON(`structure_${structN}.json`, { ...prov(), ...structByCard.get(b.card) });
+      writeRel(`relationship_layout_${bl.n}_has_structure_${structN}.json`, bl.name, `structure_${structN}.json`);
+    }
+  });
+  (layouts.loose_accessories || []).forEach((a) => writeLayout(a.layout));
+
+  // ---- permits listed by the assessor ----
+  const permitSec = page.section("Permits");
+  const permits = permitSec ? page.grid(permitSec.find("table[id$='gvwPermits']").first(), true).rows : [];
+  let permitN = 0;
+  permits.forEach((r) => {
+    const purpose = txt(r["Purpose"]).toUpperCase();
+    const def = PERMIT_PURPOSE[purpose];
+    if (!def) warn("Permit Purpose", purpose || "(blank)", "unmapped permit purpose; improvement_type null, kept raw");
+    else if (def.unmapped) warn("Permit Purpose", purpose, "no lexicon improvement type; improvement_type null, kept raw");
+    permitN += 1;
+    let itype = def ? def.improvement_type : null;
+    if (purpose === "NEW BLDG") itype = (classCode || "").startsWith("R") ? "ResidentialConstruction" : "CommercialConstruction";
+    writeJSON(`property_improvement_${permitN}.json`, {
+      ...prov(),
+      permit_number: txt(r["Number"]) || null,
+      permit_issue_date: isoDate(r["Date"]),
+      improvement_type: itype,
+      improvement_action: def ? def.improvement_action : null,
+      improvement_status: "Permitted",
+      completion_date: null,
+      contractor_type: "Unknown",
+      permit_required: true,
+    });
+  });
+
+  // ---- sidecar: every parsed page fact, gaps and raw codes ----
+  const appeals = (() => {
+    const sec = page.section("Appeals");
+    return sec ? page.grid(sec.find("table").first(), true).rows.map(({ __links, ...r }) => r) : [];
+  })();
+  const notices = (() => {
+    const sec = page.section("Notice of Assessment");
+    if (!sec) return [];
+    return sec
+      .find("input[value]")
+      .map((i, el) => txt($(el).attr("value")))
+      .get()
+      .filter(Boolean);
+  })();
+  // An <img> inside <noscript> is markup to htmlparser2 but text to parse5
+  // and browsers (scripting on); it is not a photo or sketch on the page.
+  const countImgs = (prefix) => {
+    const sec = page.section(prefix);
+    return sec ? sec.find("img").filter((i, el) => !$(el).closest("noscript").length).length : 0;
+  };
+  const stripLinks = (rows) => rows.map(({ __links, ...r }) => r);
+  const payload = {
+    parser_version: PARSER_VERSION,
+    mapping_version: MAPPING_VERSION,
+    county: "Cobb",
+    state: "GA",
+    fips: "13067",
+    request_identifier: requestId,
+    composite_summary: {
+      parcel_number: pageParcel,
+      property_address: txt(summary["PropertyAddress"]) || null,
+      class_raw: classRaw || null,
+      class_code: classCode,
+      land_use_code: luc,
+      land_use_description: landUseDesc,
+      acres: summary["Acres"] ?? null,
+      land_square_footage: summary["LandSquareFootage"] ?? null,
+      neighborhood: summary["Neighborhood"] || null,
+      tax_district: district || null,
+      subdivision_name: summary["SubdivisionName"] || null,
+    },
+    owner: owner
+      ? {
+          name_line_1: owner.name_line_1,
+          name_line_2: owner.name_line_2,
+          care_of: owner.care_of,
+          mailing_address: owner.mailing_address,
+          owner_info_last_updated: owner.owner_info_last_updated,
+          other_lines: owner.other_lines || {},
+          unparsed: owner.unparsed,
+          linked_via_sale: ownerLinkedVia == null ? null : ownerLinkedVia + 1,
+        }
+      : null,
+    appraised_values: stripLinks(appraised),
+    assessed_values: stripLinks(assessed),
+    residential_cards: resCards,
+    commercial_cards: comCards,
+    additions: layouts.additions || [],
+    accessories: layouts.accessories || [],
+    layout_raw_kept: layouts.raw_kept || [],
+    permits: stripLinks(permits),
+    sales: stripLinks(sales).map((s, i) => ({ ...s, grantee_unparsed: (saleParties[i] || {}).grantee_unparsed || [] })),
+    appeals,
+    notice_of_assessment_years: notices,
+    photo_count: countImgs("Photos"),
+    sketch_count: countImgs("Sketches"),
+    warnings: [
+      ...warnings,
+      ...(structures.warnings || []),
+      ...(layouts.warnings || []),
+      ...(utilities.warnings || []),
+    ],
+  };
+  fs.writeFileSync(path.join(DATA_DIR, "source_payload.ndjson"), `${JSON.stringify(payload)}\n`, "utf8");
+  payload.warnings.forEach((w) => console.warn(`[cobb ${requestId}] WARN ${w.field}=${w.raw}: ${w.reason}`));
+}
+
+main();

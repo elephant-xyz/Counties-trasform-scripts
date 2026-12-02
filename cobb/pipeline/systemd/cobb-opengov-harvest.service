@@ -1,0 +1,22 @@
+[Unit]
+Description=Cobb - OpenGov permit harvest (Austell austellga, Smyrna smyrnaga) over CDP
+After=cobb-us-socks.service cobb-permit-browser.service
+Wants=cobb-us-socks.service
+# More than 5 starts in 2 h is a crash loop: stay failed so the watchdog alerts instead of hammering the site.
+StartLimitIntervalSec=2h
+StartLimitBurst=5
+
+[Service]
+EnvironmentFile=%E/cobb-oracle/cobb.env
+
+ExecStart=/bin/sh -c 'cd "$COBB_CODE_DIR/capture/permits" && exec node opengov-harvest.mjs --job permits-browser-20261127 --portals austell,smyrna'
+Restart=on-failure
+RestartSec=300
+# SIGTERM -> checkpoint + summary; let an in-flight paced request finish (page.goto 90 s + pacer wait).
+TimeoutStopSec=180
+# JSON log lines go to $ORACLE_RUNTIME_DIR/data/logs/<name>.log; keep stdout out of the journal.
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=default.target

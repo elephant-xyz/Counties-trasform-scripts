@@ -1,0 +1,14 @@
+[Unit]
+Description=Cobb - US egress SOCKS5 tunnel (127.0.0.1:1080) for the permit browser and harvesters
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%E/cobb-oracle/cobb.env
+ExecStart=/usr/bin/ssh -N -D 127.0.0.1:1080 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o BatchMode=yes -o StrictHostKeyChecking=yes ${COBB_EGRESS_SSH}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=Cobb - services process (Restate endpoint :19080)
+After=cobb-restate.service
+Wants=cobb-restate.service
+
+[Service]
+Type=simple
+EnvironmentFile=%E/cobb-oracle/cobb.env
+# Filebase upload (PublishGroup): add a drop-in with EnvironmentFile=<the FILEBASE_ENV_FILE path> (systemd does
+# not expand variables in EnvironmentFile=). The CLI targets a local Kubo node unless IPFS_API is set.
+Environment=IPFS_API=https://rpc.filebase.io
+ExecStart=/bin/sh -c 'cd "$ORACLE_RUNTIME_DIR" && exec node --env-file-if-exists=.env services/app.ts >>data/logs/services.log 2>&1'
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

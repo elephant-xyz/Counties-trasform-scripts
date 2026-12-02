@@ -1,0 +1,1 @@
+{"name":"cobb-publish-tools","private":true,"type":"module","dependencies":{"@ipld/car":"^5.4.7","blockstore-core":"^5.0.4","ipfs-unixfs-importer":"^15.4.0","multiformats":"^14.0.5"}}
