@@ -1,0 +1,238 @@
+county: Mecklenburg
+state: NC
+slug: mecklenburg
+fips: "37119"
+snapshot_time: "2026-11-27T00:30:00Z"
+scope: gap sources only (sales history, tax, permits); published county and property_improvement groups are the base
+execution_egress: local; US since 2026-11-26 (earlier the same day a non-US egress got Cloudflare HTTP 403 on every county host)
+
+parcel:
+  canonical_source: Mecklenburg County Assessor CAMA (CamaDataTables/FeatureServer/3)
+  gis_feature_count: 429928
+  assessed_parcel_count: 430035
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: 107 Assessor parcels have no row in the TaxParcel_camadata layer (0.02%); counts are from the 2026-11-11 repair-job capture and could not be re-read on 2026-11-26 because the county host blocks this egress
+  separately_assessed_without_geometry: acknowledged
+  identifier_proven: true
+  identifier_name: parcelid
+  identifier_format: 8 characters, text, leading zeros kept
+  published_property_count: 429928
+
+sales_history:
+  published: one row per property (latest transfer) from TaxParcel_camadata
+  source_decision: county GIS layer TaxParcelSales/FeatureServer/0 (same server as the published groups); Spatialest record cards and Register of Deeds not used
+  source: https://meckgis.mecklenburgcountync.gov/server/rest/services/TaxParcelSales/FeatureServer/0
+  reported_count: 1605719
+  enumeration_strategy: objectid ranges of 2000, one request at a time, 1.5 s apart, returnGeometry=false
+  join_key: parcelid = published parcel request_identifier
+  pilot: 25 parcels, 25 of 25 published sales matched by date and book-page, 74 transfers added, validate 0 errors, CAR 6 checks 0 errors, 25 of 25 property ids equal published
+  not_used:
+    - name: Property record cards (property.spatialest.com/nc/mecklenburg)
+      status: automation-prohibited
+      note: vendor Software Terms prohibit robots, screen scraping and data mining tools (https://www.schneidergis.com/legal-information/software-terms)
+    - name: Register of Deeds web access (meckrod.manatron.com)
+      status: automation-prohibited
+      note: robots.txt is "User-agent * Disallow /"
+
+tax:
+  published: one row per property, tax year 2026, values only; no taxable value or bill amount
+  gis_finding: no bill amount, taxable value or prior-year field in CamaDataTables (tb_allparceldata, tb_landvalues) or TaxParcel_Camaownershipvalues; only yearid, exemption and tax district codes
+  decision: tax stays as published; the tax bill search was measured on 25 parcels only and is not harvested
+  candidate_sources:
+    - name: Tax bill search (taxbill.co.mecklenburg.nc.us/publicwebaccess)
+      status: reachable-not-harvested
+      note: search by parcel number, tax years 2018-2026; no CAPTCHA or terms text on the search page; robots.txt allows * with Content-Signal search=yes, ai-train=no and disallows named AI training crawlers
+
+permits:
+  expected_jurisdiction_count: 11
+  assumes_unified_countywide_history: false
+  issuer_finding: Mecklenburg County LUESA Code Enforcement issues building and trade (electrical, mechanical, plumbing) permits for Charlotte, Cornelius, Davidson, Huntersville, Matthews, Mint Hill, Pineville and the unincorporated county. Evidence 2026-11-27 - the county legacy portal's address search lists exactly those cities; tax_jurisdiction in the county's own Accela data carries all of them; code.mecknc.gov "Customer Tools" names AccelaMeck as the main portal, a status portal for projects from Jan 2024 and WebPermit for projects before Jan 2024.
+  separately_issued_kinds: zoning, rezoning, historic-district and land-development approvals in Charlotte are City of Charlotte records (aca-prod.accela.com/CHARLOTTE); town zoning compliance is each town's planning office; these are not building or trade permits and are not part of this group.
+  jurisdictions:
+    - jurisdiction: County Code Enforcement issuer portal - Accela Citizen Access (records from 2024-01, all eight jurisdictions)
+      key: county-accela-portal
+      source_role: primary
+      status: blocked
+      vendor: accela
+      portal_kind: historical-search
+      portal: https://aca-prod.accela.com/MECKLENBURG/Cap/CapHome.aspx?module=Building&TabName=Building
+      historical_records: true
+      anonymous_access: true
+      earliest_record_date: "2024-01"
+      issuer_sample: 2026-11-27, Building module, search plus "Download results" export - 2015-01-01..2023-12-31 no records; 2024-01-01..2024-06-30 452; 2025-02-11 21; 2025-06-10 461; 2026-03-10 720; 2026-10-13 684
+      holds_beyond_published: licensed professional and licence number, fees, inspections, applicant (detail pages); no additional permits and no earlier history
+      blocker: registration terms of use on the portal say commercial use of site materials is prohibited without the Agency's prior written permission; no automation clause, no robots.txt, no CAPTCHA or login on search and detail. Harvest for republication is held until that clause is decided by the data owner or permission is obtained.
+      full_run_estimate: about 245,000 detail pages of about 300 KB; about 3 days at one request per second
+      records_request:
+        recipient_office: Mecklenburg County Public Information (public records) for LUESA Code Enforcement
+        request_portal_url: https://pi.mecknc.gov/Services/Public-Records-Requests
+        system_scope: Accela permit records from 2024-01 with licensed professional, licence number and fees, or written permission for the portal
+        route: api-first
+    - jurisdiction: County Code Enforcement issuer portal - WebPermit / POSSE (projects before Jan 2024 and legacy projects still open, all eight jurisdictions)
+      key: county-webpermit-portal
+      source_role: primary
+      status: supported
+      vendor: posse-webpermit
+      portal_kind: historical-search
+      portal: https://webpermit.mecklenburgcountync.gov/Default.aspx?PosseMenuName=ViewPermits
+      historical_records: true
+      anonymous_access: true
+      search: by address, by parcel number, by project name, by project number, by permit number; no date-range listing
+      robots_txt: Allow / for all agents; Content-Signal search=yes, ai-train=no
+      probe: 2026-11-27 parcel 22318852 - address page lists three projects; project NR0715153 lists electrical, mechanical and plumbing permits issued 2021-02-25 that the published group does not have
+      holds_beyond_published: trade permits and equipment change-outs before 2025, project grouping, contacts, inspection results
+      implementation_status: capture/webpermit.py (client), capture/webpermit_pilot.py (25-parcel pilot run 2026-11-27), capture/webpermit_harvest.py (listing harvest, finished 2026-11-27, 72,404 listing requests), transform/webpermit_join.py (address join), published in Atlas PR 200
+      enumeration_strategy: permit-number prefix search (letter + 5 digits returns the up to 100 permits of that number block with issue date and address); numbers 3,200,000 to 4,850,000, letters E, M, P, B first, then Z and S; parcel from the county master address table (MasterAddressPoints num_addr / num_parent_parcel), checked against the parcel number printed on sampled permit pages
+      earliest_record_date: "2016-10"
+      earliest_record_note: issue dates in the harvested listing start 2016-10-04; sparse before 2020-08
+      pilot: 25 parcels, 62 requests (2.5 per parcel), median 0.68 s; 35 permits on the portal against 34 published legacy permits, 7 in common, 28 new (electrical, mechanical, plumbing, zoning)
+      safe_rate: 30 requests each at 1, 2 and 4 parallel - 0.98, 1.77 and 3.0 requests per second, median latency 0.98, 1.04 and 1.19 s, no errors; harvest runs 3 workers
+      full_run_estimate: about 66,000 listing requests for E, M, P, B; 5 workers, about 3.7 requests per second, about 5 hours
+      rate_probe: with the harvest running at 3 workers, 6 and 8 extra parallel requests gave median 1.93 s and 1.64 s (95th percentile 3.4 s), no errors; held at 5 workers to stay near 1 s
+      parcel_join: county master address table (MasterAddressPoints, 679,544 rows) rebuilt in the portal's address form; 97.5 percent of listed permits join to exactly one parcel; 60 of 60 sampled permit pages print the same parcel number
+      permit_status_note: not on the listing; improvement_status is nullable in the lexicon, so permits are written without it (known gap; a permit page costs about 1.7 s)
+      zoning_and_sign_permits: Z and S numbers are not harvested; the lexicon has no property_improvement type for a zoning-compliance or sign permit
+      provenance_note: the listing is a form POST; the record carries the form's own fields for the request; the page's per-session state token is not reproducible and is left out
+    - jurisdiction: County GIS layer AccelaAllPermits (issuer's open-data copy of its Accela records; feeds the county status portal)
+      key: county-gis-accela
+      source_role: secondary
+      status: supported
+      vendor: arcgis
+      portal_kind: open-data-mirror
+      portal: https://meckgis.mecklenburgcountync.gov/server/rest/services/AccelaAllPermits/FeatureServer/0
+      historical_records: false
+      issuer_portal_minable: false
+      issuer_portal_minable_evidence: the issuer portal (county-accela-portal) is held by its terms-of-use clause on commercial use; see that row
+      reported_count: 244395
+      comparison_with_issuer: 1,886 portal records sampled on four days and one half-year; 1,693 are in the layer; the 193 others are inspection requests (BLDG-RDP, HA, HP), contractor resignations and unsubmitted TMP applications, plus 4 amendment records and 2 utility records; history starts 2024-01 in both
+      missing_against_issuer: licence numbers, licensed professional, fees, inspections
+    - jurisdiction: County GIS layer BuildingPermits (issuer's open-data copy of legacy building permits 1990-2025; no trade permits)
+      key: county-gis-legacy
+      source_role: secondary
+      status: supported
+      vendor: arcgis
+      portal_kind: open-data-mirror
+      portal: https://meckgis.mecklenburgcountync.gov/server/rest/services/BuildingPermits/FeatureServer/0
+      historical_records: false
+      issuer_portal_minable: false
+      issuer_portal_minable_evidence: 2026-11-27 - the issuer's legacy portal (county-webpermit-portal) only returns permits numbered from about 3,200,000 (2017-2018) upward; permit-number searches below that (B10000, B30000, B09047, E05000..E30000, M10000, P20000) answer "No permits were found", and address pages list no project for parcels whose only permits are older. For the period the portal does not serve, this layer is the only public issuer publication. Inside the portal's window the portal is the source and this layer is the cross-check.
+      reported_count: 482358
+      missing_against_issuer: inside the portal's window - every trade permit and equipment change-out, contacts, inspections
+    - jurisdiction: Charlotte
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Cornelius
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Davidson
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Huntersville
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Matthews
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Mint Hill
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Pineville
+      status: delegated
+      vendor: accela
+      source_role: primary
+      historical_records: true
+  coverage_published:
+    availability: supported_partial
+    by_jurisdiction_accela_layer: {CHARLOTTE: 194795, HUNTERSVILLE: 18716, CORNELIUS: 8702, MATTHEWS: 6987, MINT HILL: 6241, DAVIDSON: 4725, PINEVILLE: 3490, MECKLENBURG: 447}
+    by_jurisdiction_legacy_layer: {CHARLOTTE: 353234, MECKLENBURG: 39827, HUNTERSVILLE: 34192, CORNELIUS: 17709, MATTHEWS: 11903, MINT HILL: 10669, DAVIDSON: 8397, PINEVILLE: 6377}
+    history_start_legacy_layer: "1990-01-04"
+    history_start_accela_layer: "2024-01-25"
+
+  supporting_sources:
+    - name: County GWS permitted wells
+      key: county-gws-wells
+      status: supported
+      vendor: arcgis
+      portal: https://edmsgis.mecklenburgcountync.gov/server/rest/services/GWS/Wells_Permitted/FeatureServer/0
+      use: issued well permits (Permit_Issued = Y) as WellPermit on the parcel the record prints; 3,043 published, 1,129 records with no issued permit left out
+      code: capture/fetch-edms-layer.py, transform/wells-records.mjs
+    - name: County Certificate of Occupancy layer
+      key: county-gis-co
+      status: supported
+      vendor: arcgis
+      portal: https://meckgis.mecklenburgcountync.gov/server/rest/services/CertificateOfOccupancy/FeatureServer/0
+      use: join fallback only - the parcel printed for the same permit number, when the portal address matches no single parcel; nothing from it is published as a record
+      code: capture/fetch-layer.mjs, transform/webpermit_join.py (CO_JOIN=1)
+    - name: County master address table
+      key: county-gis-master-address
+      status: supported
+      vendor: arcgis
+      portal: https://meckgis.mecklenburgcountync.gov/server/rest/services/MasterAddressPoints/FeatureServer/0
+      reported_count: 679544
+      use: address to parcel join for portal permits and for legacy-layer permits on retired parcels; nothing from it is published as a record
+      code: capture/fetch-layer.mjs, transform/webpermit_join.py, transform/address_canon.py, transform/legacy-recover.py
+    - name: County Septic_Permitted layer
+      key: county-gws-septic
+      status: not-applicable
+      note: no lexicon type for septic systems
+
+identity_baseline:
+  corporate_registry: North Carolina Secretary of State (sosnc.gov) - HTTP 403 from this egress
+  licensing_authority: NC Licensing Board for General Contractors and the state electrical, plumbing/heating boards - not loaded
+  status: not loaded; no contractor, person or licence may be written until it is
+
+base_reconstruction:
+  decision: published blocks are recovered from the published Atlas tables and proven by CID; the gateway is used only for blocks that fail the proof
+  method: each record is rebuilt from its table row, encoded canonically and hashed; it is kept only when the hash equals the CID in the published table; a property is kept only when its County root reproduces the published root CID
+  result: 429,913 of 429,928 properties and 15,427,048 blocks proven in 153 s; 15 properties (lot record) and 1,838 address blocks read back from the gateway by CID instead
+  address_note: the published address table has no data columns (exported before elephant-cli 259); address blocks are regenerated from an attributes-only read of TaxParcel_camadata (capture/verify-TaxParcel_camadata) exactly as the published transform formed them and kept only on CID equality; nothing from that read is published as new data
+  routes_rejected: single-file archive CID (gateway 504), bucket object over S3 (connection closed), local Kubo over Bitswap (about 42 blocks/s), per-property gateway exports (about 1.4 requests/s, 60-80 h)
+
+mapping_decisions:
+  - blank disqualification reason (naldesc and salesvalidity blank) -> sale_type TypicallyMotivated; PROBATE -> ProbateSale; other reasons -> no sale_type
+  - grantee written as the buyer (person or company); grantor not written (no seller relationship in the County group)
+  - a permit listed on several parcels is attached to each parcel
+  - deed type from deeddescription only for Warranty, Special Warranty, Quit Claim, Trustees, Correction; other descriptions -> no deed_type
+  - Accela record families BLDG-RESIGN, C-EJ/R-EJ, FIRE-* are not permits on a property and are not written
+  - UTIL-CON and APP-UTIL records -> improvement_type UtilitiesConnection
+  - no contractor, person or licence is written on permits (no NC identity baseline)
+  - archives are published PACKED (hash without --linked, elephant-cli 2 build 94db3af, the build Atlas pins), as the kit requires for an archive that supersedes one; not_packed 0 for both groups; property CIDs equal the published ones in both layouts; the linked builds of the same data were validated first and their table row counts equal the packed builds
+
+stack:
+  orchestrator: restate
+  restate_admin_url: http://localhost:9070
+  services_registered: true
+  verified_at: "2026-11-27T06:58:11Z"
+  note: Restate 1.7.9 (compose project oracle-mecklenburg) and the bundled services process from kit 0.203.0 in runtime/; npm run register reported all seven services and none missing. The WebPermit harvest itself ran as a standalone script (capture/webpermit_harvest.py), not through these services.
+  publication:
+    in_scope: true
+    upload_node: https://rpc.filebase.io (bucket elephant-oracle-county-repair)
+
+publication:
+  registry: atlas
+  county_page: counties/NC/mecklenburg.json
+  atlas_push_access: true
+  upload_credentials: available at call time from the team secret store; never stored here
+
+approved_exceptions: []
+
+findings_terms:
+  - county GIS layers (meckgis FeatureServer): no licence on the layers; county Data Center states the right to redistribute (recorded with the first publication)
+  - Spatialest property record cards: not used; vendor terms forbid robots, scraping and data mining
+  - Register of Deeds web access: not used; robots.txt disallows all automated access
+  - Accela Citizen Access portal: not used; registration disclaimer forbids commercial use without written permission; the county GIS layer AccelaAllPermits carries the same records
+  - tax bill search: reachable, not harvested in this run
+uploads:
+  rule: one big upload at a time; a failed upload step is retried after 15, 30 and 60 minutes, then stopped and reported
