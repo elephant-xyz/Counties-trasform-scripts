@@ -39,6 +39,8 @@ Nothing here holds a credential.
 | `ct/` | Tables exported from the published County group (`elephant-cli export-tables`) |
 | `work/`, `out*/` | Intermediate files and build output |
 
+The Persist checks read `PERSIST_GREMLIN_FUNCTION` (the System product-call Lambda name) and `PERSIST_REGION`.
+
 Tools: Python 3, Node 22, `duckdb` on `PATH`, `elephant-cli` for validate, hash and export.
 
 ## Runs

@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const [tsv, pub, chunk = "4000", concurrency = "8"] = process.argv.slice(2);
+const FUNCTION = process.env.PERSIST_GREMLIN_FUNCTION;
+if (!FUNCTION) throw new Error("Set PERSIST_GREMLIN_FUNCTION to the System product-call Lambda name");
 const ids = [...new Set(readFileSync(tsv, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")[0]))];
 const dir = mkdtempSync(path.join(tmpdir(), "fm-"));
 let n = 0;
@@ -15,7 +17,7 @@ function gremlin(query) {
   const out = `${file}.out`;
   writeFileSync(file, JSON.stringify({ method: "POST", path: "/persist/gremlin", body: { gremlin: query } }));
   return new Promise((resolve, reject) =>
-    execFile("aws", ["lambda", "invoke", "--region", "us-east-2", "--function-name", "System-ProductCallFn533A6740-eNiyan7PrMMp", "--cli-binary-format", "raw-in-base64-out", "--payload", `file://${file}`, out], (err) => {
+    execFile("aws", ["lambda", "invoke", "--region", process.env.PERSIST_REGION || "us-east-2", "--function-name", FUNCTION, "--cli-binary-format", "raw-in-base64-out", "--payload", `file://${file}`, out], (err) => {
       if (err) return reject(err);
       const body = JSON.parse(readFileSync(out, "utf8"));
       if (!body.ok) return reject(new Error(JSON.stringify(body).slice(0, 400)));

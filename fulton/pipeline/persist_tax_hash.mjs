@@ -59,7 +59,7 @@ function handle(name, text) {
 
 const fetchBatch = (uri) =>
   new Promise((resolve, reject) =>
-    execFile("aws", ["s3", "cp", uri, "-", "--region", "us-east-2"], { maxBuffer: 64 << 20 }, (err, stdout) => (err ? reject(err) : resolve(stdout))),
+    execFile("aws", ["s3", "cp", uri, "-", "--region", process.env.PERSIST_REGION || "us-east-2"], { maxBuffer: 64 << 20 }, (err, stdout) => (err ? reject(err) : resolve(stdout))),
   );
 
 let next = 0;
