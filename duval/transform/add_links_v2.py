@@ -14,7 +14,7 @@ links_path, props, summary_out = sys.argv[1:4]
 SEED = "bafkreibhurphpjdq33ysit57jtzmdldgngepsdbsw4vm7esawth2ezgaxu"
 PI = "bafkreicyzywzwhmguojpi2otgrwsyi37le3u4lnavljbxu76cnrudxaxfu"
 # the published mapping code: everything in convert_permits.py above its "identity" section
-src = open(W + "/scripts/convert_permits.py").read()
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert_permits.py")).read()
 head = src[:src.index("# ---- identity ----")]
 g = {}
 argv = sys.argv
