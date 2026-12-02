@@ -12,9 +12,9 @@ test("details cover every year from the 1995 floor; extras off by default", () =
 });
 
 test("inspection row HTML: the bold span is the result, even when the type starts upper-case", () => {
-  const html = '<td><span style="font-size:1.1em;font-weight:bold;">PASS</span> <span style="font-size:1.2em;">HVAC Final (2546435)</span><br><span>Result by: Jody Christopher on 02/11/2022 at 09:04 AM</span></td>';
+  const html = '<td><span style="font-size:1.1em;font-weight:bold;">PASS</span> <span style="font-size:1.2em;">HVAC Final (2546435)</span><br><span>Result by: Lee Sample on 02/11/2022 at 09:04 AM</span></td>';
   const r = parseInspectionRowHtml(html);
-  assert.deepEqual([r.result, r.inspectionType, r.inspectionId, r.inspector, r.inspectionDate], ["PASS", "HVAC Final", "2546435", "Jody Christopher", "2022-02-11"]);
+  assert.deepEqual([r.result, r.inspectionType, r.inspectionId, r.inspector, r.inspectionDate], ["PASS", "HVAC Final", "2546435", "Lee Sample", "2022-02-11"]);
   const legacy = parseInspectionRowHtml('<span style="font-weight:bold">FAIL0</span> <span>Electrical Final (324719)</span><br><span>Result by: unassigned on 06/19/2006 at 05:16 PM</span>');
   assert.deepEqual([legacy.result, legacy.inspectionType, legacy.inspectionDate], ["FAIL0", "Electrical Final", "2006-06-19"]);
 });
@@ -31,13 +31,13 @@ test("list window adapts between 7 and 31 days and at most doubles", () => {
 });
 
 test("inspection rows", () => {
-  assert.deepEqual(parseInspectionRow("PASS Plumbing Rough (3483107) Result by: Anthony Hancock on 10/27/2026 at 10:29 AM"), {
+  assert.deepEqual(parseInspectionRow("PASS Plumbing Rough (3483107) Result by: Pat Sample on 10/27/2026 at 10:29 AM"), {
     inspectionType: "Plumbing Rough",
     inspectionId: "3483107",
     result: "PASS",
-    inspector: "Anthony Hancock",
+    inspector: "Pat Sample",
     inspectionDate: "2026-10-27",
-    raw: "PASS Plumbing Rough (3483107) Result by: Anthony Hancock on 10/27/2026 at 10:29 AM",
+    raw: "PASS Plumbing Rough (3483107) Result by: Pat Sample on 10/27/2026 at 10:29 AM",
   });
   const p = parseInspectionRow("PARTIAL PASS Building Final (1) Result by: A B on 1/2/2005 at 9:00 AM");
   assert.equal(p.result, "PARTIAL PASS");
@@ -47,20 +47,20 @@ test("inspection rows", () => {
 
 test("primary and additional licensed professionals", () => {
   const lp = [
-    "CLAUD GARRETT a@b.com",
-    "GARRETT ELECTRICAL LLC",
+    "ALEX SAMPLE a@b.com",
+    "SAMPLE ELECTRIC LLC",
     "1162",
-    "373 DUNAHOO ROAD",
-    "WINDER, GA, 30680",
-    "Company Phone: 6789636303",
-    "ELEC EN217361",
+    "100 MAIN ST",
+    "ANYTOWN, GA, 30000",
+    "Company Phone: 5550100000",
+    "ELEC EN000001",
     "View Additional Licensed Professionals>>",
-    "1) PRESTON LEE DAULT",
-    "LANDMARK URBAN CONSTRUCTION ATLANTA LLC",
-    "BOC-0001091259",
+    "1) JORDAN EXAMPLE",
+    "EXAMPLE BUILDERS LLC",
+    "BOC-0000000001",
     "PO BOX 315",
     "ATHENS, GA, 30601",
-    "BLDR GCCO009399",
+    "BLDR GCCO000002",
     "2) JOE SMITH",
     "SMITH LAWN",
     "PO BOX 12",
@@ -69,11 +69,11 @@ test("primary and additional licensed professionals", () => {
   const c = parseLicensedProfessionals(lp);
   assert.equal(c.length, 3);
   assert.deepEqual(c.map((x) => [x.businessName, x.licenseNumber, x.sourceRole, x.additional ?? false]), [
-    ["GARRETT ELECTRICAL LLC", "EN217361", "licensed professional (ELEC)", false],
-    ["LANDMARK URBAN CONSTRUCTION ATLANTA LLC", "GCCO009399", "licensed professional (BLDR)", true],
+    ["SAMPLE ELECTRIC LLC", "EN000001", "licensed professional (ELEC)", false],
+    ["EXAMPLE BUILDERS LLC", "GCCO000002", "licensed professional (BLDR)", true],
     ["SMITH LAWN", "SP-SMITHLAWN", "licensed professional (BLDR)", true],
   ]);
-  assert.equal(c[0].phone, "6789636303");
+  assert.equal(c[0].phone, "5550100000");
   // A PO BOX line is never taken for a license.
   assert.equal(parseLicensedProfessionals("JOE\nJOE CO\nPO BOX 12\nATLANTA, GA, 30301")[0].licenseNumber, null);
 });
@@ -83,10 +83,10 @@ const PAGE = `<html><body>
 <span id="ctl00_PlaceHolderMain_lblPermitType" class="span-permittype">Building/Residential/Addition/NA</span>
 <span id="ctl00_PlaceHolderMain_lblRecordStatus">Finaled</span>
 <div id="tab-record_detail" class="record-tab-content show">
-<div><h1>Work Location</h1></div><div>3017 CANTON PINES *</div>
-<div><h1>Licensed Professional:</h1></div><div>BRIAN DANH<br>DANH BUILDERS<br>3017 CANTON PINES PL<br>MARIETTA, GA, 30068<br>Company Phone: 4049900156<br>BLDR HB-DANH3017</div>
+<div><h1>Work Location</h1></div><div>200 SAMPLE *</div>
+<div><h1>Licensed Professional:</h1></div><div>SAM BUILDER<br>SAMPLE BUILDERS<br>200 SAMPLE PL<br>MARIETTA, GA, 30068<br>Company Phone: 5550100001<br>BLDR HB-SAMPLE200</div>
 <div><h1>Project Description:</h1></div><div>ADDITION<br>CONVERT EXISTING DECK INTO SUNROOM &amp; PORCH</div>
-<div><h1>Owner:</h1></div><div>MAI THAO &amp;DANH BRIAN *<br>3017 CANTON PINES PL<br>MARIETTA GA 30068</div>
+<div><h1>Owner:</h1></div><div>OWNER ONE &amp;OWNER TWO *<br>200 SAMPLE PL<br>MARIETTA GA 30068</div>
 <div><h1>More Details</h1></div>
 <table><tr id="TRMoreDetail" style="display: none;"><td>Application Information GENERAL INFORMATION ConstructionValue: 45,000 Square Footage: 300 Parcel Information Parcel Number:16119800540 Block:16 Lot:1198</td></tr></table>
 <div>Print/View Permit</div>
@@ -94,8 +94,8 @@ const PAGE = `<html><body>
 <div id="tab-inspections" class="record-tab-content">
 <span id="ctl00_PlaceHolderMain_InspectionList_lblInspectionCompleted">Completed (2)</span>
 <table id="ctl00_PlaceHolderMain_InspectionList_gvListCompleted"><tbody>
-<tr class="InspectionListRow"><td><span style="font-weight:bold;">PASS</span> <span>Building Final (111)</span><br><span>Result by: Ann Lee on 03/04/2020 at 10:29 AM</span></td><td><a id="1" href="javascript:void(0)" onclick="x('a','b')" title="View Details">View Details</a></td></tr>
-<tr class="InspectionListRow"><td><span style="font-weight:bold;">FAIL</span> <span>Framing (110)</span><br><span>Result by: Ann Lee on 01/02/2020 at 9:00 AM</span></td><td><a id="2" title="View Details">View Details</a></td></tr>
+<tr class="InspectionListRow"><td><span style="font-weight:bold;">PASS</span> <span>Building Final (111)</span><br><span>Result by: Kim Sample on 03/04/2020 at 10:29 AM</span></td><td><a id="1" href="javascript:void(0)" onclick="x('a','b')" title="View Details">View Details</a></td></tr>
+<tr class="InspectionListRow"><td><span style="font-weight:bold;">FAIL</span> <span>Framing (110)</span><br><span>Result by: Kim Sample on 01/02/2020 at 9:00 AM</span></td><td><a id="2" title="View Details">View Details</a></td></tr>
 </tbody></table></div></div></div>
 <!--Attachment--><div id="tab-attachments"></div>
 </body></html>`;
@@ -111,12 +111,12 @@ test("parseDetailHtml + applyDetail: owner, work location, valuation, license, i
   const r = applyDetail({ sourceRecordId: "19BHM-00000-01", permitNumber: "2019-009205", raw: { project: "ADDITION" }, dates: { applied: "2019-09-25" } }, d, "https://x/CapDetail.aspx", { inspectionsLoaded: true, fetchedAt: "t" });
   assert.equal(r.description, "CONVERT EXISTING DECK INTO SUNROOM & PORCH");
   assert.equal(r.valuation, 45000);
-  assert.equal(r.workLocation, "3017 CANTON PINES");
-  assert.deepEqual(r.owner, { name: "MAI THAO &DANH BRIAN", address: "3017 CANTON PINES PL, MARIETTA GA 30068" });
-  assert.equal(r.contractors[0].licenseNumber, "HB-DANH3017");
+  assert.equal(r.workLocation, "200 SAMPLE");
+  assert.deepEqual(r.owner, { name: "OWNER ONE &OWNER TWO", address: "200 SAMPLE PL, MARIETTA GA 30068" });
+  assert.equal(r.contractors[0].licenseNumber, "HB-SAMPLE200");
   assert.deepEqual(r.inspections.map((i) => [i.result, i.inspectionType, i.inspectionDate, i.inspector]), [
-    ["PASS", "Building Final", "2020-03-04", "Ann Lee"],
-    ["FAIL", "Framing", "2020-01-02", "Ann Lee"],
+    ["PASS", "Building Final", "2020-03-04", "Kim Sample"],
+    ["FAIL", "Framing", "2020-01-02", "Kim Sample"],
   ]);
   assert.equal(r.inspectionsLoaded, true);
   assert.equal(r.inspectionsTruncated, false);

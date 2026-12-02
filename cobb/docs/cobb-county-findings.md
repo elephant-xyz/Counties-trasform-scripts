@@ -201,7 +201,7 @@ Result 2026-11-25: **BLOCKED** (exit 1).
 ## Update 2026-11-25: access through Mullvad VPN (Atlanta exit)
 
 The VM's own IP (Latitude.sh, AS396356, New York) is refused at TCP level by Cobb's servers.
-Through the Mullvad CLI (relay us-atl-wg-407, exit 23.234.111.91, Tzulo) they respond:
+Through a Mullvad VPN exit in Atlanta they respond:
 
 - **Official GIS layer** `gis.cobbcounty.gov/gisserver/rest/services/tax/taxassessorsdaily/MapServer/0`:
   HTTP 200, layer `CobbParcels`, maxRecordCount 1000, **280,023 features** (count query, 2026-11-25).
@@ -232,7 +232,7 @@ qPublic is blocked for every browser from both the datacenter IP and the Mullvad
 
 `https://qpublic.schneidercorp.com/Application.aspx?AppID=1051&LayerID=23951&PageTypeID=4&PageID=9969&KeyValue=<PIN>`.
 `KeyValue` is the bare 11-digit PIN (e.g. `20000300270`). The user's link also carried `Q=1877216091`, which looks like a session or search token.
-Headless Chrome loading this exact link got 403 and a Cloudflare verification that never cleared, from both the VM IP and Mullvad (us-atl-wg-401).
+Headless Chrome loading this exact link got 403 and a Cloudflare verification that never cleared, from both the VM IP and the Mullvad Atlanta exit.
 
 ### qPublic opens with elephant-cli's browser setup (2026-11-25)
 
