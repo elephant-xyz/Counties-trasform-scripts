@@ -92,7 +92,7 @@ python3 -m unittest discover -s mecklenburg/tests
 
 They are the scripts as they ran, with machine paths replaced by the settings above and the folder layout above; nothing else was changed. All were syntax-checked after that change (`node --check`, `py_compile`, `bash -n`). The listing parser and `transform/webpermit_join.py` were run again from this folder by the tests above; the other scripts were not.
 
-The scripts in `transform/legacy-*`, `transform/accela-map.mjs`, `transform/wells-records.mjs`, `transform/analysis/`, `capture/single_hits.py`, `capture/probes/webpermit_single_probe.py` and `pipeline/upload-tables-full.sh` lived in the run's work folder, which was cleared after publication. They were restored from the run log, as last written; any later in-place edit made with a shell command is not in them. `transform/accela-map.mjs` was generated during the run from the head of `transform/permits-build.mjs` and is regenerated here the same way; importing it gives the same four exports.
+The scripts in `transform/legacy-*`, `transform/accela-map.mjs`, `transform/wells-records.mjs`, `transform/analysis/`, `capture/single_hits.py`, `capture/probes/webpermit_single_probe.py` and `pipeline/upload-tables-full.sh` lived in the run's work folder, which was cleared after publication. They were restored from the run log in their final form: the log shows no later edit to any of them. `transform/accela-map.mjs` was generated during the run from the head of `transform/permits-build.mjs` and is regenerated here the same way; importing it gives the same four exports.
 
 The `pipeline/*.sh` files still carry the run's archive and schema CIDs.
 
