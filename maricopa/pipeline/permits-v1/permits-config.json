@@ -1,0 +1,16 @@
+{
+  "page": "AZ/maricopa",
+  "state": "AZ",
+  "county": "maricopa",
+  "fips": "04013",
+  "submission": "new permits group, PARTIAL: City of Mesa Building Permits (Socrata dzpk-hxfb) and City of Scottsdale Building Permits (OpenData_Tabular/MapServer/12), exact APN join to the Assessor Secured Master; no prior submission",
+  "transform": "transforms/maricopa-az-permits/transform.mjs",
+  "source": { "file": "source", "url": "https://data.mesaaz.gov/resource/dzpk-hxfb.json ; https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12", "fetch": "node repair/permits/fetch-socrata.mjs maricopa-az-permits https://data.mesaaz.gov/resource/dzpk-hxfb.json --name mesa ; node repair/permits/fetch-arcgis.mjs maricopa-az-permits https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12 --name scottsdale" },
+  "data_groups": ["Seed", "Property_Improvement"],
+  "heap_gb": 10,
+  "work_gb": 25,
+  "coverage": { "share_of_county_parcels_pct": 17.8, "basis": "2025 Abstract per-city parcel counts (Mesa 179,555 + Scottsdale 130,398 of 1,740,754)", "jurisdictions_included": ["Mesa (issued 1987-10 to 2026-11)", "Scottsdale (issued 1998 on)"], "jurisdictions_missing": ["Phoenix (needs a new module for its PDD export tool)", "Gilbert, Chandler, Tempe, Glendale, Peoria, Surprise and the other cities", "unincorporated Maricopa County"] },
+  "join": "exact APN (dashes removed) equal to a Secured Master FolioKey",
+  "terms": "Mesa: dataset licence 'See Terms of Use', attribution Development Services. Scottsdale: layer licence and copyright text empty.",
+  "decisions": "2026-11-23 (brief): permits only where a free bulk layer keyed by parcel exists (Mesa, Scottsdale); Phoenix skipped; conversion only, no uploads or PRs; no contractor or licence data."
+}
