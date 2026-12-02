@@ -66,7 +66,14 @@ Upload, any group: `pipeline/upload_group.sh` with `CAR`, `TABLES`, `ROOT`, `TRO
 
 ## State of these scripts
 
-They are the scripts as they ran, with machine paths replaced by the settings above. After that change only the permit converter was run again; the others were syntax-checked.
+They are the scripts as they ran, with machine paths replaced by the settings above. After that change these were run again from this folder and compared with the original output:
 
-- `tests/smoke_convert.sh` converts the fixture in `fixtures/` (120 source records from one harvested page, with owner names, project contact and comments blanked) and checks the counts: 118 permits on 99 properties.
-- On one full page of 2,000 source records the converter reproduced 1,717 of 1,879 permits exactly as published. The other 162 differ only in completion and close date, because the bulk-stamp rule for those dates looks at the whole dataset. `upload_group.sh` is the county upload script with the archive, tables and group turned into settings. The three `pipeline/*_pipeline*.sh` files still carry Duval's snapshot date and schema CIDs.
+| Script | Test | Result |
+|---|---|---|
+| `transform/convert_permits.py` | One full page of 2,000 source records | 1,717 of 1,879 permits identical to the published ones. The other 162 differ only in completion and close date, because the bulk-stamp rule for those dates looks at the whole dataset |
+| `transform/link_v2.py` | The full linking run | All 2,811 links identical: same permit, parcel and method |
+| `transform/rebuild_county.py` | The 30 pilot parcels (`--pins`) | All 30 properties identical file for file |
+
+`tests/smoke_convert.sh` converts the fixture in `fixtures/` (120 source records from one harvested page, with owner names, project contact and comments blanked) and checks the counts: 118 permits on 99 properties.
+
+Not run again, syntax-checked only: the capture scripts, `transform/extract_identity.py`, `transform/link_no_re.py`, `transform/add_links_v2.py`, and everything in `pipeline/`. `upload_group.sh` is the county upload script with the archive, tables and group turned into settings. The three `pipeline/*_pipeline*.sh` files still carry Duval's snapshot date and schema CIDs.
