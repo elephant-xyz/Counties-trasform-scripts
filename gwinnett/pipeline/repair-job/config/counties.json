@@ -1,0 +1,12 @@
+{
+  "gwinnett-ga-permits-v2": {
+    "state": "GA",
+    "county": "gwinnett",
+    "fips": "13135"
+  },
+  "gwinnett-ga-permits-v3": {
+    "state": "GA",
+    "county": "gwinnett",
+    "fips": "13135"
+  }
+}
