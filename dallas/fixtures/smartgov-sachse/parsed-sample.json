@@ -1,0 +1,50 @@
+[
+ {
+  "account": "48000500030020000",
+  "address": "2330 2ND ST",
+  "number": "DEV-2026-0011",
+  "type": "Site/Civil Plan",
+  "status": "Resubmittal required",
+  "submitted": "2026-07-23",
+  "issued": null,
+  "closed": null,
+  "description": "REDACTED",
+  "case_url": "https://ci-sachse-tx.smartgovcommunity.com/PermittingPublic/PermitLandingPagePublic/Index/930098f1-7cca-4785-b1ca-b45d003e772b",
+  "request": {
+   "url": "https://ci-sachse-tx.smartgovcommunity.com/Parcels/ParcelDetail/Index/04174765-fb7e-494c-b826-b1d40148bbf6",
+   "method": "GET"
+  }
+ },
+ {
+  "account": "48000500030020000",
+  "address": "2330 2ND ST",
+  "number": "PLAT-2026-0012",
+  "type": "Replat",
+  "status": "Letter of Conditional Approval Issued",
+  "submitted": "2026-07-23",
+  "issued": null,
+  "closed": null,
+  "description": "REDACTED",
+  "case_url": "https://ci-sachse-tx.smartgovcommunity.com/PermittingPublic/PermitLandingPagePublic/Index/2282dab7-fadf-4ddc-9499-b48800f3e9df",
+  "request": {
+   "url": "https://ci-sachse-tx.smartgovcommunity.com/Parcels/ParcelDetail/Index/04174765-fb7e-494c-b826-b1d40148bbf6",
+   "method": "GET"
+  }
+ },
+ {
+  "account": "48000500030020000",
+  "address": "2330 2ND ST",
+  "number": "20250880",
+  "type": "Demolition",
+  "status": "Permit Complete",
+  "submitted": "2025-07-01",
+  "issued": "2025-07-01",
+  "closed": "2025-08-06",
+  "description": "REDACTED",
+  "case_url": "https://ci-sachse-tx.smartgovcommunity.com/PermittingPublic/PermitLandingPagePublic/Index/b30b04eb-21b2-43df-a605-b33100ddccb7",
+  "request": {
+   "url": "https://ci-sachse-tx.smartgovcommunity.com/Parcels/ParcelDetail/Index/04174765-fb7e-494c-b826-b1d40148bbf6",
+   "method": "GET"
+  }
+ }
+]

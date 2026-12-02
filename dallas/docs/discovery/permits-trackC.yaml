@@ -1,0 +1,290 @@
+# Dallas County, TX (FIPS 48113) - permit source discovery, track C (north/central small cities)
+# Stage 1, local only. Probed 2026-11-26 from a US residential/office egress (ipinfo: US, AS211192 NetWave Inc.).
+# Raw captures live under dallas-tx/captures/permits/<key>/{raw/,receipts.jsonl}. Nothing transformed.
+# Approved browser profile (source-access.md s3): Playwright headless-shell was installed, but running it
+# was denied by the local tool-permission classifier, so no browser probe was made. Every
+# "blocked" below still needs that step (operator approval) before it is final.
+# Alternate egress was NOT tried (prohibited for this run).
+
+- jurisdiction: City of Richardson (Dallas County portion)
+  key: richardson
+  in_dallas_county: partial   # mostly Dallas County; the northern part is in Collin County
+  status: blocked
+  vendor: unknown (cor.net "Online Permits" uses contractor accounts; vendor not named in search snippets). Monthly building-permit report PDFs are on cor.net
+  portal_kind: application-intake (contractor accounts for misc. MEP permits only); historical = monthly PDF reports
+  portal: https://www.cor.net/departments/building-inspection/online-permits
+  bulk_portal: https://www.cor.net/departments/building-inspection/monthly-reports
+  historical_records: true    # monthly "CITY OF RICHARDSON BUILDING PERMITS" PDFs, about 2014 to 2025 per search index
+  anonymous_access: unknown   # 403 from this egress
+  adapter: pdf-monthly-report (proposed)
+  implementation_status: not-started
+  enumeration_status: not-enumerated
+  reported_count: null
+  received_count: 0
+  location_fields: [street address (per report columns)]
+  license_number_printed: unknown   # the reports carry a contractor name column; whether a license number is printed is not verified
+  failure_classification: >-
+    www.cor.net returns an Akamai "Access Denied" 403 (errors.edgesuite.net reference, no challenge page) to plain HTTP.
+    cor.net apex redirects (301) to www. Closest source-access s1 row: "403 from every egress and every browser, no challenge page".
+    It is unconfirmed: only one egress was tried, and the browser profile was not run (permission denied).
+  checklist: {cookbook: none for vendor, symptom_row: "403 no challenge (Akamai)", redirect_checked: true, browser_profile: not-run-permission-denied, alternate_egress: not-tried-prohibited}
+  other_sources_checked: >-
+    City ArcGIS (maps.cor.gov/arcgis/rest/services, also registered as pan.cor.gov) is anonymous, but no permit layer is in the
+    OpenData/DevelopmentServices/CIS folders. DevelopmentStatus and DevelopmentProjects_* are planning projects, not building permits.
+  known_exclusions: Collin County part of the city
+  publication_rights: unknown (city site terms not readable from this egress)
+  capture_dir: null
+  records_request:
+    recipient_office: City Secretary (Public Information Officer); Building Inspection holds the permit system
+    request_portal_url: https://www.cor.net/government/city-secretary/public-information-open-records
+    request_email: AskRichardsonBuildingInspection@cor.gov   # Building Inspection; permits@cor.gov is listed for permit submittals
+    request_phone: "972-744-4290 (City Secretary); 972-744-4180 (Building Inspection)"
+    system_scope: >-
+      Native export of all building/trade permits (Dallas and Collin portions) from the permit system of record and its predecessors,
+      with permit no., type, status, issue/final dates, address, DCAD/CCAD account, valuation, contractor name and license.
+      Also all monthly permit-report PDFs/XLS.
+    route: records-first
+  notes: >-
+    Highest-value target in track C. Next step: the operator approves the approved-browser-profile probe of www.cor.net.
+    If the page clears, harvest the monthly-report PDFs (anonymous documents). Otherwise file the records request.
+    The city appears to be moving to the cor.gov domain (permits@cor.gov). www.cor.gov did not resolve on 2026-11-26.
+
+- jurisdiction: City of University Park
+  key: university-park
+  in_dallas_county: entirely
+  status: supported
+  vendor: MyGov (Tyler) - public portal tenant universitypark_tx (iCityId 125)
+  portal_kind: historical-search (Address Lookup) + application-intake
+  portal: https://public.mygov.us/universitypark_tx/lookup
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: mygov-public-address-lookup
+  endpoints:
+    - POST https://public.mygov.us/universitypark_tx/getLookupResults  {address_search}   -> [{address, location_id}]
+    - POST https://public.mygov.us/oac/home/getLocationModules  {location_id}            -> [{module:'pi', total_projects}]
+    - POST https://public.mygov.us/oac/home/getLocationModuleProjects  {module:'pi', location_id} -> projects[] (code_id, title, status, dates, description)
+    - POST https://public.mygov.us/oac/home/getModuleProjectDetails  {id, module, location_id} -> detail + audit trail (+documents on some tenants)
+    - session cookie from GET /universitypark_tx/lookup scopes the tenant
+  implementation_status: raw-captured-pilot
+  enumeration_status: address-driven (no list-all endpoint). Enumerate addresses via street-name lookups or a DCAD situs list; location_ids here are global MyGov ids (about 2.13M)
+  reported_count: "about 12,800 projects (estimate: max project id 12,760; permit nos. YY-NNNNNN, about 1,700-2,000 per year)"
+  received_count: 25 permit details (+ 26 project-list rows, 81 responses total)
+  date_range: {first: "2021-06 (21-000289 / project id 863 seen; MyGov go-live about early 2021)", last: "2026-11-02"}
+  location_fields: [MyGov location address string, location_id (MyGov internal)]   # no DCAD account or parcel id in the JSON
+  license_number_printed: false   # no contractor name/license in the public JSON; trade contractors are "collaborators", not exposed
+  throughput: {s_per_record: "1.09 s per detail request (first 0.85 s); 0.75 s per list call; pilot 81 requests in 95 s with 1 worker", est_full_run: "about 7 h, 1 worker (about 8k locations x 2 list calls + about 12.8k detail calls)"}
+  failure_classification: none
+  known_exclusions: pre-MyGov (pre-2021) permits; fire permits partly handled by phone; no valuation or contractor in public JSON
+  publication_rights: MyGov portal shows Terms/Privacy modals (not a click-through gate). Public data under the Texas PIA; vendor terms not reviewed
+  capture_dir: dallas-tx/captures/permits/university-park/
+  notes: Pilot was Daniel Ave addresses (SMU / commercial heavy). Statuses seen are permit_issued, archived, in_review; in-review rows were skipped in the pilot.
+
+- jurisdiction: Town of Highland Park
+  key: highland-park
+  in_dallas_county: entirely
+  status: blocked
+  vendor: OpenGov Permitting & Licensing (ViewPoint Cloud) since Dec 2024; MyGov before that (older docs). Old MyGov tenant not found at public.mygov.us
+  portal_kind: application-intake (public record search gated by Turnstile)
+  portal: https://highlandparktx.portal.opengov.com/
+  bulk_portal: null
+  historical_records: true (in OpenGov, behind gated search)
+  anonymous_access: false
+  adapter: opengov-viewpointcloud (not usable anonymously)
+  implementation_status: not-started
+  enumeration_status: not-enumerated
+  reported_count: null
+  received_count: 0
+  location_fields: unknown
+  license_number_printed: unknown
+  failure_classification: >-
+    Row "Visible CAPTCHA, Turnstile widget": the OpenGov app bundle attaches a Cloudflare Turnstile token (cf-turnstile-token) to every
+    /search_results request ("TURNSTILE_PROTECTED_PATH = 'search_results'"). The anonymous api-east.viewpointcloud.com/v2/highlandparktx/search_results
+    returns 403 {"errors":["forbidden"]}. categories and record_types are anonymous (200) but hold no records.
+  checklist: {cookbook: none, symptom_row: Turnstile interactive challenge, redirect_checked: true, browser_profile: not-applicable (interactive challenge, stop), alternate_egress: not-applicable}
+  known_exclusions: pre-Dec-2024 MyGov history
+  publication_rights: unknown
+  capture_dir: null
+  records_request:
+    recipient_office: Town Secretary's Office (Building Inspection holds OpenGov)
+    request_portal_url: https://hptx.org/index.aspx?NID=334
+    request_phone: "214-559-9409 (Building Inspection)"
+    system_scope: Complete OpenGov PLC record export (all permit record types) since Dec 2024, plus the predecessor MyGov permit history and its cutover date; include address, DCAD account, contractor and license, dates, valuation, status
+    route: records-first   # api-first only if Town IT issues a scoped OpenGov API key
+  notes: The Online Services page also links highlandparktowntx.genasys.com (emergency alerts, not permits).
+
+- jurisdiction: City of Cockrell Hill
+  key: cockrell-hill
+  in_dallas_county: entirely
+  status: blocked
+  vendor: iWorQ Citizen Portal (tenant COCKRELLHILL)
+  portal_kind: historical-search (permit search) - gated by reCAPTCHA
+  portal: https://portal.iworq.net/COCKRELLHILL/permits/600
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: false   # the search form needs a reCAPTCHA token (onCaptchaSubmit / g-recaptcha); the default table is empty
+  adapter: iworq-portal
+  implementation_status: not-started
+  enumeration_status: not-enumerated
+  reported_count: null
+  received_count: 0
+  location_fields: [project address (column "Project Address")]
+  license_number_printed: unknown
+  failure_classification: Row "Visible CAPTCHA, Turnstile widget, reCAPTCHA" - stop. The same gate is on the code-enforcement cases search (/COCKRELLHILL/cases/400)
+  checklist: {cookbook: none, symptom_row: reCAPTCHA, redirect_checked: true (portal home https://portal.iworq.net/portalhome/cockrellhill), browser_profile: not-applicable, alternate_egress: not-applicable}
+  known_exclusions: none known
+  publication_rights: unknown
+  capture_dir: null
+  records_request:
+    recipient_office: City Secretary / City Hall (no official city website found; the cockrell-hill.tx.us certificate does not match)
+    request_email: not published (none found)
+    request_portal_url: https://portal.iworq.net/portalhome/cockrellhill   # only official online channel found; request by phone (214) 330-6333 / in person 4125 W Clarendon Dr
+    system_scope: Complete iWorQ permit-module export (all permit types and years), with address, parcel/DCAD account, contractor and license, issue/final dates, status
+    route: records-first
+  notes: Permit types seen in the inspection dropdown include Accessory Building, Electrical, Fence, Mechanical, New SFR, Plumbing, Roof, Remodel/Addition and Swimming Pool.
+
+- jurisdiction: City of Glenn Heights (Dallas County portion)
+  key: glenn-heights
+  in_dallas_county: partial   # Dallas + Ellis; the Vertex rows carry a county field (about 228 Dallas vs about 153 Ellis)
+  status: supported   # partial: anonymous project list only; permit detail needs a login
+  vendor: Vertex Plans (vertexplans.com, organization_id 4)
+  portal_kind: application-intake (login); public inspection-scheduling page exposes a project autocomplete
+  portal: https://glennheightstx.vertexplans.com/   # redirects to /users/sign_in
+  bulk_portal: https://vertexplans.com/p/projects/search?organization_id=4&query=   # empty query returns the full schedulable project list (JSON)
+  historical_records: partial   # only Vertex-era projects (2025 to 2026) eligible for inspection scheduling; no dates or status
+  anonymous_access: true (list endpoint); false (detail, login wall)
+  adapter: vertexplans-project-search
+  implementation_status: raw-captured-full   # full set the anonymous endpoint returns; not the full permit ledger
+  enumeration_status: complete for endpoint (empty query = 384 rows; union of 22 other queries = the same 384 ids)
+  reported_count: "not reported by source; permit sequence reaches Glennheightstx-*-2026-1522, so the city ledger is larger than 384"
+  received_count: 384
+  date_range: {first: "2025 (Glennheightstx-S-2025-086; 35 rows with 2025 numbers)", last: "2026 (348 rows)"}
+  location_fields: [street, suite, city, zip_code, county (free text, mixed case)]   # no DCAD account or parcel id seen
+  license_number_printed: false   # no contractor in the list payload
+  throughput: {s_per_record: "0.39 s per query (20 back to back); 1 request returns all 384", est_full_run: "about 1 s (single request)"}
+  failure_classification: detail and permit records need a login (Vertex sign-in), so only the list was captured
+  known_exclusions: Ellis County rows (filter on county); pre-Vertex history (system before 2025 unknown); closed or finaled projects may drop out of the schedulable list
+  publication_rights: unknown (vendor terms not reviewed)
+  capture_dir: dallas-tx/captures/permits/glenn-heights/   # canonical full set: raw/0023_full_organization_id_4_query_.json
+  records_request:
+    recipient_office: Planning & Development Services (Permit Division)
+    request_email: permits@glennheightstx.gov
+    request_phone: "972-223-1690 ext. 451"
+    system_scope: Complete Vertex Plans permit export (all statuses, with issue/final dates, contractor and license, parcel) plus the predecessor permit system history and its cutover date
+    route: records-first
+  notes: >-
+    The /p/projects/search endpoint feeds the select2 project picker on the public inspection-request page
+    (https://vertexplans.com/inspections/glennheightstx). reCAPTCHA v3 protects only the inspection submit, which was not used.
+    This is not a substitute for the full ledger.
+
+- jurisdiction: City of Ovilla (Dallas County portion)
+  key: ovilla
+  in_dallas_county: partial   # mostly Ellis County, small Dallas County portion
+  status: custodian-only
+  vendor: GovPilot (online application forms only); paper PDF applications
+  portal_kind: application-intake
+  portal: https://www.govpilot.com/forms/main/9d877c44-37f/Residential-Building-Permit/Ovilla-City/TX/9219/0
+  bulk_portal: null
+  historical_records: false (no public search found)
+  anonymous_access: n/a
+  adapter: none
+  implementation_status: not-started
+  enumeration_status: n/a
+  reported_count: null
+  received_count: 0
+  location_fields: n/a
+  license_number_printed: unknown
+  failure_classification: no online historical source (not a block). Tenant probes on MyGov and iWorQ found nothing
+  known_exclusions: Ellis County part
+  publication_rights: n/a
+  capture_dir: null
+  records_request:
+    recipient_office: City Secretary (Development Services / Code Enforcement issues permits)
+    request_portal_url: https://cityofovilla.org/168/The-Public-Information-Act
+    request_email: mlilley@cityofovilla.org   # City Secretary per the city site; confirm, as older pages list other addresses
+    request_phone: "972-617-7262"
+    system_scope: Complete building-permit log/export (GovPilot records plus any prior ledger), with address, parcel, contractor and license, dates; flag Dallas-County parcels
+    route: records-first
+
+- jurisdiction: City of Ferris (Dallas County portion)
+  key: ferris
+  in_dallas_county: partial   # mostly Ellis County; small northern Dallas County portion
+  status: supported
+  vendor: MyGov (Tyler) public portal tenant ferris_tx (iCityId 385). The city site also lists an iWorQ portal as "coming soon" (ferristxportal.portal.iworq.net shows "Portal home not set up")
+  portal_kind: historical-search (Address Lookup) + application-intake
+  portal: https://public.mygov.us/ferris_tx/lookup
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: mygov-public-address-lookup
+  implementation_status: raw-captured-pilot
+  enumeration_status: address-driven; location_ids are small per-tenant integers (max seen 7,348)
+  reported_count: "about 2,450 projects (estimate: max project id 2,441); MyGov go-live about 2026-04 with records imported 2026-04-23 ('Imported ... Permit', 'Permit IMD:nnnn imported')"
+  received_count: 25 permit details (67 responses)
+  date_range: {first: "2024 (imported 24-000013)", last: "2026-11-05"}
+  location_fields: [MyGov location address string, location_id]
+  license_number_printed: false   # not in the JSON; generated certificate PDFs are listed under documents (not captured)
+  throughput: {s_per_record: "1.75 s per detail request (first 2.33 s; detail payloads 6-27 KB); 0.84 s per list call", est_full_run: "about 4.6 h, 1 worker (about 7.3k locations x 2 + about 2.4k details)"}
+  failure_classification: none (the city website ferristexas.gov returns a Cloudflare 'Attention Required' block page to curl, but the MyGov portal is open)
+  known_exclusions: Ellis County addresses (most of the city), so filter by DCAD situs; pre-2024 history not imported
+  publication_rights: unknown (vendor terms not reviewed)
+  capture_dir: dallas-tx/captures/permits/ferris/
+  notes: >-
+    Imported legacy rows have null last_project_status. Detail rows include a documents[] list with
+    /elements/download?file=... paths (Certificate of Completion PDFs); these were not fetched.
+    The MyGov tenant is not yet tied to the city site, which was not readable from this egress.
+
+- jurisdiction: City of Hutchins
+  key: hutchins
+  in_dallas_county: entirely
+  status: custodian-only
+  vendor: iWorQ (tenant HUTCHINS), but only business-license search is public; no permit module exposed
+  portal_kind: none for permits (licenses search only)
+  portal: https://portal.iworq.net/portalhome/hutchins
+  bulk_portal: null
+  historical_records: false (not public)
+  anonymous_access: n/a
+  adapter: none
+  implementation_status: not-started
+  enumeration_status: n/a
+  reported_count: null
+  received_count: 0
+  location_fields: n/a
+  license_number_printed: unknown
+  failure_classification: >-
+    No online permit source. The city website (cityofhutchins.org, which redirects to cityofhutchinstx.gov) shows a Cloudflare managed challenge
+    ("Just a moment"). The browser-profile probe was not run (permission denied). iWorQ /HUTCHINS/permits/600 and /permits/100 return "Page Can Not Be Found".
+  known_exclusions: n/a
+  publication_rights: n/a
+  capture_dir: null
+  records_request:
+    recipient_office: City Secretary (Public Information Officer); Building Inspections holds permits
+    request_portal_url: https://www.cityofhutchins.org/city-secretary/page/public-information-requests
+    request_phone: "972-225-6121 (Building Official ext. 111)"
+    system_scope: Complete building-permit export from the permit system (likely iWorQ), all years, with address, parcel/DCAD account, contractor and license, issue/final dates, valuation
+    route: records-first
+
+- jurisdiction: City of Wilmer
+  key: wilmer
+  in_dallas_county: entirely
+  status: supported
+  vendor: MyGov (Tyler) public portal tenant wilmer_tx (iCityId 161)
+  portal_kind: historical-search (Address Lookup) + application-intake
+  portal: https://public.mygov.us/wilmer_tx/lookup
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: mygov-public-address-lookup
+  implementation_status: raw-captured-pilot
+  enumeration_status: address-driven; location_ids are small per-tenant integers (max seen 7,503)
+  reported_count: "about 6,000 projects (estimate: max project id seen 6,030; permit nos. 23-000275 to 26-001098 seen)"
+  received_count: 25 permit details (103 responses)
+  date_range: {first: "2023-04 (23-000275 seen)", last: "2026-09-23"}
+  location_fields: [MyGov location address string, location_id, "DCAD account sometimes embedded in title text, e.g. 'Zoning Verification (Parcel #:65037980010020100)'"]
+  license_number_printed: false
+  throughput: {s_per_record: "0.82 s per detail request (first 0.70 s); 0.97 s per list call", est_full_run: "about 5.4 h, 1 worker (about 7.5k locations x 2 + about 6k details)"}
+  failure_classification: none (the city website cityofwilmer.net returns a Cloudflare 'Attention Required' block page to curl; the MyGov portal is open)
+  known_exclusions: pre-MyGov history; many rows are ROW, zoning verification and meter releases (filter to building permit types)
+  publication_rights: unknown (vendor terms not reviewed)
+  capture_dir: dallas-tx/captures/permits/wilmer/
+  notes: Planning contact is planning@cityofwilmer.net (city pre-application survey). The MyGov tenant could not be confirmed from the city website because Cloudflare blocks it.

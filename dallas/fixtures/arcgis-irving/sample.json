@@ -1,0 +1,82 @@
+{
+ "objectIdFieldName": "REDACTED",
+ "uniqueIdField": {
+  "name": "REDACTED",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "REDACTED",
+   "type": "esriFieldTypeDate",
+   "alias": "issued",
+   "sqlType": "sqlTypeTimestamp2",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null,
+   "description": "REDACTED"
+  },
+  {
+   "name": "REDACTED",
+   "type": "esriFieldTypeString",
+   "alias": "Permit No",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 4000,
+   "domain": null,
+   "defaultValue": null,
+   "description": "REDACTED"
+  },
+  {
+   "name": "REDACTED",
+   "type": "esriFieldTypeString",
+   "alias": "permittype",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 4000,
+   "domain": null,
+   "defaultValue": null,
+   "description": "REDACTED"
+  }
+ ],
+ "exceededTransferLimit": true,
+ "features": [
+  {
+   "attributes": {
+    "issued": 1601269200000,
+    "Permit_No": "B2009-0395",
+    "permittype": "RESIDENTIAL BUILDING",
+    "description": "REDACTED",
+    "permitsubtype": "SINGLE FAM DWELLING",
+    "site_addr": "4122 DOUBLE OAK LN",
+    "SITE_ZIP": 750616140,
+    "JOBVALUE": "8890",
+    "ObjectId": 7001
+   }
+  },
+  {
+   "attributes": {
+    "issued": 1602738000000,
+    "Permit_No": "B2009-0398",
+    "permittype": "RESIDENTIAL BUILDING",
+    "description": "REDACTED",
+    "permitsubtype": "SINGLE FAM DWELLING",
+    "site_addr": "1815 DURHAM ST",
+    "SITE_ZIP": 750623565,
+    "JOBVALUE": "10000",
+    "ObjectId": 7002
+   }
+  },
+  {
+   "attributes": {
+    "issued": 1601614800000,
+    "Permit_No": "B2009-0399",
+    "permittype": "RESIDENTIAL BUILDING",
+    "description": "REDACTED",
+    "permitsubtype": "SINGLE FAM DWELLING",
+    "site_addr": "907 E GRAUWYLER RD",
+    "SITE_ZIP": 75061,
+    "JOBVALUE": "8000",
+    "ObjectId": 7003
+   }
+  }
+ ]
+}

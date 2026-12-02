@@ -1,0 +1,51 @@
+{
+ "snapshot_time": "2026-11-26T08:00:00Z",
+ "parcel": {
+  "canonical_source": "DCAD 2026 current appraisal roll (DCAD2026_CURRENT.ZIP, files dated 2026-11-09), RES+COM divisions",
+  "assessed_parcel_count": 760355,
+  "published_query_table_count": 760355,
+  "count_difference": 0,
+  "certified_2026_real_property_count": 705536,
+  "working_roll_2027_real_property_count": 761924,
+  "working_roll_2027_new_accounts": 2140,
+  "working_roll_2027_retired_published_accounts": 571,
+  "gis_feature_count": null,
+  "gis_note": "DCAD GIS parcel-layer feature count not retrieved in this run; the published county group carries geometry on 695,570 of 760,355 properties (condo units and other separately assessed accounts share or lack a polygon). Seed is the assessed roll, never GIS.",
+  "discrepancy_threshold_pct": 2.0,
+  "separately_assessed_without_geometry": "acknowledged",
+  "identifier_proven": true,
+  "identifier_name": "DCAD ACCOUNT_NUM",
+  "identifier_format": "17-character string, e.g. 00000100006000000 (keep as text; letters occur)",
+  "join_rule": "exact string match on ACCOUNT_NUM; permits join by EnerGov MainParcelNumber (DCAD account) or exact unique situs address",
+  "seed_decision": "reuse published seed roots byte-for-byte; new 2027 accounts get a new seed from the 2027 working roll"
+ },
+ "appraisal": {
+  "source": "https://www.dallascad.org/DataProducts.aspx",
+  "access": "anonymous GET of ZIP exports via ViewPDFs.aspx; no terms click-through; one concurrent download per egress (a parallel request returned IIS 403)",
+  "exports_used": [
+   "DCAD2022..2026 CERTIFIED",
+   "DCAD2026_CURRENT.ZIP",
+   "DCAD2027_CURRENT.zip"
+  ],
+  "throughput": "~1-2 MB/s per file; 7 exports (~1.3 GB) in ~10 min"
+ },
+ "tax_office": {
+  "source": "https://www.dallascounty.org/departments/tax/tax-roll.php",
+  "file": "TRW weekly tax roll trwfile.761953.zip (Last-Modified 2026-11-23)",
+  "coverage": "levies for jurisdictions collected by the Dallas County Tax Office only (TRW-03 entity list); not Garland, Richardson ISD, Irving ISD, Garland ISD, Carrollton-FB ISD, Plano ISD, etc.",
+  "rule": "yearly_tax_amount written only when every taxing unit of the account is DCTO-collected"
+ },
+ "sales": {
+  "price_source": "none: Texas is a non-disclosure state; neither DCAD exports nor county deed records publish sale prices",
+  "prior_transfers_source": "DCAD certified rolls 2022-2026 DEED_TXFR_DATE history",
+  "county_clerk": "https://dallas.tx.publicsearch.us/ (Cloudflare managed challenge, cf-mitigated: challenge; approved browser profile not run in this session)"
+ },
+ "dallas_permits": {
+  "source_rows": 398530,
+  "delta": {
+   "window": "issued 2026-11-15..2026-11-25, not in published",
+   "rows": 1887,
+   "linked_exact_unique_situs": 1475
+  }
+ }
+}
