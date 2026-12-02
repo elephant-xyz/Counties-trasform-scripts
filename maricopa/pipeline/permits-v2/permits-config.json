@@ -1,0 +1,20 @@
+{
+  "page": "AZ/maricopa",
+  "state": "AZ",
+  "county": "maricopa",
+  "fips": "04013",
+  "submission": "follow-up permits group (v2), PARTIAL: Mesa and Scottsdale (as in maricopa-az-permits) plus Phoenix (PDD Issued Permit export), Gilbert (EnerGov table), Maricopa County unincorporated (Planning & Development building permits), Peoria (Accela current permits), exact APN join to the Assessor Secured Master; Tempe by exact situs-address join",
+  "transform": "transforms/maricopa-az-permits-v2/transform.mjs",
+  "source": {
+    "file": "source",
+    "url": "https://data.mesaaz.gov/resource/dzpk-hxfb.json ; https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12 ; https://apps-secure.phoenix.gov/PDD/Search/IssuedPermit/ExportToCSV ; https://maps.gilbertaz.gov/arcgis/rest/services/OD/Growth_Development_Tables_1/MapServer/3 ; https://services.arcgis.com/ykpntM6e3tHvzKRJ/arcgis/rest/services/Building_Permits_(view)/FeatureServer/0 ; https://gis.peoriaaz.gov/arcgis/rest/services/Accela/Peoria_Building_Permit_All/FeatureServer/3 ; https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0",
+    "fetch": "source/mesa and source/scottsdale are symlinks to repair/maricopa-az-permits/source (not refetched) ; node repair/maricopa-az-permits-v2/scripts/fetch-phoenix-pdd.mjs 1991 2026 ; node repair/permits/fetch-arcgis.mjs maricopa-az-permits-v2 <layer> --name gilbert|county|peoria|tempe --delay-ms 1500 ; source/phoenix/permit-types.json = the permit type list of the PDD search form (https://apps-secure.phoenix.gov/PDD/Search/IssuedPermit)"
+  },
+  "county_tables": "repair/maricopa-az-permits-v2/county-tables",
+  "data_groups": ["Seed", "Property_Improvement"],
+  "heap_gb": 16,
+  "work_gb": 20,
+  "join": "exact APN (dashes and spaces removed, upper case) equal to a Secured Master FolioKey (Mesa, Scottsdale, Phoenix, Gilbert, County, Peoria); Tempe: house number + normalised street + ZIP equal to exactly one Secured Master situs address with SitusCity TEMPE",
+  "terms": "Mesa: dataset licence 'See Terms of Use', attribution Development Services. Scottsdale: layer licence and copyright text empty. Phoenix: public PDD Issued Permit Data Search export, no login or CAPTCHA, no robots.txt on apps-secure.phoenix.gov; no licence text on the tool (Phoenix Open Data portal datasets are ODC-By / CC-BY). Gilbert, Maricopa County, Peoria: public ArcGIS REST layers, licence and copyright text empty. Tempe: open data hub 'Permits Issued by Building Safety', CC BY 4.0 (per data.gov catalog).",
+  "decisions": "2026-11-24 (coordinator): v2 adds cities to v1 in a new slug; v1 (maricopa-az-permits) untouched. No contractor, owner, applicant or valuation data. Phoenix days 2002-06-25, 2002-07-19, 2002-10-11 refused by the export (server error on every window containing them) and are missing."
+}

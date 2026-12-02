@@ -1,0 +1,202 @@
+# Maricopa County, AZ source catalog.
+# Two files: this one (parcel roll, county-group sources and the first permit scope, as recorded 2026-11-23)
+# and maricopa-permit-sources.yaml (one row per permit-issuing jurisdiction, as recorded 2026-11-26 to
+# 2026-11-29). Both are kept as they were written during the run; `repair/<slug>/...` paths in them are
+# folders of the retired county-repair-job checkout (see the README, "Settings", for where they live now).
+# The block `status_2026_12_02` at the end of this file lists what changed after the catalogs were written.
+county: Maricopa
+state: AZ
+slug: maricopa-az
+fips: "04013"
+snapshot_time: "2026-11-23T23:50:00Z"
+verified_at: "2026-11-24T00:10:00Z"
+required_history_boundary: "current secured roll; sales as far back as the free Sales Affidavits file goes; permits as far back as each city's bulk layer goes"
+parcel:
+  canonical_source: tax_roll
+  canonical_source_ref: "Maricopa County Assessor, 2025 Abstract FCV for Bond Purposes, Maricopa County row (real property parcels 1,740,754): https://mcassessor.maricopa.gov/file/reports/2025-Abstract-FCV-for-Bond-Purposes.pdf (2026 abstract not posted, 404 on 2026-11-23)"
+  tax_roll_year: 2025
+  tax_roll_status: "2025 Abstract (latest posted). The roll file used for the seed is the Assessor's Secured Master bulk file, modified 2026-11-18."
+  assessed_parcel_count: 1740754
+  assessed_parcel_count_evidence: "2025 Abstract FCV for Bond Purposes, Maricopa County row, real property parcel count. Denominator per the brief (not Opendoor's ~2.0M homes figure)."
+  geometry_source: "Maricopa County Assessor Parcels shapefile, ArcGIS item c937f17330f64e64abd41976fc8bb17f (owner MaricopaAssessorGIS, access public, modified 2026-11-23)"
+  gis_feature_count: 1742671
+  gis_feature_count_evidence: "Parcel_Data_View FeatureServer/0 returnCountOnly 2026-11-23 (discovery notes). Assessor Parcels MapServer/0: 1,763,230. Shapefile count recorded in transforms/maricopa-az/findings.md after download."
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "GIS layer is 1,917 rows (0.11%) above the 2025 abstract count; the abstract is a year older than the live layer (new splits and subdivisions since). Below the 2% threshold."
+  separately_assessed_without_geometry: none
+  seed_decision: "Seed from the Secured Master roll file (the Assessor's own roll, one row per APN), not from GIS. Geometry joined by APN where the shapefile has it."
+  identifier_format: "APN, book(3)+map(2)+item(3) plus optional letter suffix; stored without dashes (e.g. 10101010, 10101001C), displayed 101-01-010."
+  identifier_proven: false
+  pagination: "none: bulk ZIP files, one GET each (repair/maricopa-az/scripts/fetch-bulk.sh, resumable, receipt per file)"
+  safe_concurrency: 1
+  full_run_estimate: "~650 MB of ZIP downloads at ~0.4 MB/s: about 30 minutes; transform local"
+  publication_rights: "Data Downloads page: free, no form, login or fee for these files. The page also says commercial use must comply with Arizona law on commercial use of public records and links a Commercial Purpose request form. User decision 2026-11-23: 'Maricopa: proceed without' the Commercial Purpose form; do not file it; use only the freely downloadable files."
+permits:
+  in_scope: true
+  expected_jurisdiction_count: 26
+  assumes_unified_countywide_history: false
+  note: "No countywide permit source. Scope set by the brief (2026-11-23): permits only where a free bulk layer keyed by parcel exists (Mesa, Scottsdale). Phoenix excluded (needs a new module for its PDD export tool). Every other jurisdiction excluded for this task: no bulk parcel-keyed source catalogued. Parcel shares from the 2025 Abstract per-city counts."
+  jurisdictions:
+    - jurisdiction: "Mesa"
+      status: "supported"
+      historical_records: true
+      source: "https://data.mesaaz.gov/resource/dzpk-hxfb.json (Socrata Building Permits, 156,934 rows, issued 1987-10 to 2026-11, parcel_number)"
+      parcel_share_pct: 10.3
+    - jurisdiction: "Scottsdale"
+      status: "supported"
+      historical_records: true
+      source: "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12 (Building Permits, 288,211 rows, APN)"
+      parcel_share_pct: 7.5
+    - jurisdiction: "Phoenix"
+      status: "excluded"
+      historical_records: false
+      note: "PDD Issued Permit Data Search form export (CSV) and SHAPE PHX; needs a new module; excluded by the brief"
+      parcel_share_pct: 30.0
+    - jurisdiction: "Gilbert"
+      status: "excluded"
+      historical_records: false
+      note: "One Stop Shop permit-number search only; no bulk source catalogued"
+    - jurisdiction: "Chandler"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Tempe"
+      status: "excluded"
+      historical_records: false
+      note: "ArcGIS building_permits layer has no parcel field (address only); out of scope"
+    - jurisdiction: "Glendale"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Peoria"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Surprise"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Buckeye"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Goodyear"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Avondale"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Queen Creek"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "El Mirage"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Fountain Hills"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Paradise Valley"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Cave Creek"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Carefree"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Litchfield Park"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Tolleson"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Wickenburg"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Youngtown"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Guadalupe"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Gila Bend"
+      status: "excluded"
+      historical_records: false
+      note: "no bulk source catalogued"
+    - jurisdiction: "Apache Junction (Maricopa County part)"
+      status: "excluded"
+      historical_records: false
+      note: "city mostly in Pinal County; no bulk source catalogued"
+    - jurisdiction: "unincorporated Maricopa County"
+      status: "excluded"
+      historical_records: false
+      portal_kind: ""
+      note: "Permit Center (Tyler EnerGov since June 2024, per-parcel search, projects from 2009); no bulk export; out of scope"
+destination:
+  writes_in_scope: false
+  note: "No Query DB writes and no publication in this job; output is local lexicon folders, CAR and tables only."
+publication:
+  in_scope: false
+  rights_decision: "Commercial Purpose form not filed (user decision 2026-11-23: proceed without it); publication itself is out of scope for this task."
+approved_exceptions: []
+# ---- County notes (2026-11-23) ----
+# Decision 2026-11-23 (user, relayed by the coordinator): "Maricopa: proceed without" the Arizona Commercial
+#   Purpose Public Record Request form. Not filed or submitted. Only files freely downloadable with no form,
+#   login or fee are used; none of the files used was gated.
+# Sources: Secured Master, Residential Master, Sales Affidavits, Parcels shapefile (also Commercial and
+#   Apartment Master, downloaded, not mapped); one GET each of the ArcGIS item data URL; receipts in source/.
+# Sales Affidavits depth: one row per parcel, the LAST recorded affidavit (file spec), 897,490 parcels, sale
+#   years 1926-2026 (2,155 before 1993; 264,978 in 1993-2015; 500,432 in 2016-2024; 72,357 in 2025; 57,321
+#   in 2026). Not current-tax-year only, but not a multi-sale history either.
+# Tax year: Secured Master values are valuation year 2027 (LPV 5% above the live layer's 2026 values).
+# Parcels: Secured Master 1,762,180 (denominator 1,740,754 from the 2025 Abstract; +1.2%).
+# Owners / mailing / grantor-grantee people not written. Deed types mapped only for WD, SD, QD, TD.
+# Full conversion in 18 parts of 100,000 (scripts/run-parts.mjs): per-part hash + CAR validate + tables.
+
+# ---- Status on 2026-12-02 (after the catalogs above were written) ----
+status_2026_12_02:
+  county_group:
+    published: "Atlas PR 171 (2026-11-25), republished with roll deeds in Atlas PR 209 (2026-11-27)"
+    properties: 1762180
+    parcels_with_dated_sale: 1705674
+    sources_used:
+      - "Secured Master (Assessor bulk file, valuation year 2027)"
+      - "Residential Master"
+      - "Sales Affidavits (one row per parcel, the last recorded affidavit)"
+      - "Parcels shapefile (geometry)"
+    tax_year_2026:
+      source: "https://services.arcgis.com/ykpntM6e3tHvzKRJ/ArcGIS/rest/services/Parcel_Data_View/FeatureServer/0 (ParcelValuationYear 2026)"
+      fetcher: capture/county/fetch-pdv2026.mjs
+      status: "second tax record (tax_2.json, tax year 2026) added to transform/maricopa-az/transform.mjs on 2026-11-30; 300-property sample converted; not published"
+  permits_group:
+    published: "Atlas PR 256 (2026-12-01): 789,843 properties, 2,345,105 permits"
+    pending: "Atlas PR 261 (open on 2026-12-02): 794,331 properties, 2,362,713 permits"
+    sources_added_after_the_permit_catalog:
+      - {source: "Chandler Accela (aca-prod.accela.com/CHANDLER)", status: "harvest running, newest year first; 78,618 permits in PR 261"}
+      - {source: "Goodyear Accela (aca-prod.accela.com/GOODYEAR)", status: "harvest running; 81,519 permits in PR 261"}
+      - {source: "Peoria Accela (devservices.peoriaaz.gov/devservices)", status: "complete from 1990, refreshed through 2026-11-30; 72,387 permits in PR 261"}
+      - {source: "Tempe ePermits (epermits.tempe.gov/CitizenAccess)", status: "slow harvest running (120 s gap, 300 s after a 429), 2016-03 to 2018-12 collected; 5,945 permits published"}
+      - {source: "Scottsdale My_Neighborhood building permits layer", status: "68,559 permits, mainly 1988-1997"}
+      - {source: "Mesa Building Inspections - Public dataset", status: "5,368 permits not held elsewhere"}
+      - {source: "Maricopa County Permit History points", status: "5,860 permits (building, pool, grading, septic, floodplain case types)"}
+      - {source: "Glendale BP505 monthly reports 2003-01 to 2004-02 (Internet Archive copies)", status: "2,616 permits; 2003-11 missing"}
+    login_required_skipped:
+      - {jurisdiction: "Avondale", portal: "https://aca-prod.accela.com/AVONDALE", finding: "Building search redirects to the Accela login page; the home page asks visitors to register", decision: "skipped; no records request (2026-12-01)"}
+      - {jurisdiction: "Paradise Valley", portal: "https://aca-prod.accela.com/PARADISEVLY", finding: "Building search redirects to the Accela login page", decision: "skipped; no records request (2026-12-01)"}
+      - {jurisdiction: "Queen Creek", portal: "https://aca-prod.accela.com/QC", finding: "every page redirects to the login page; the Building search returns Error.aspx", decision: "skipped; no records request (2026-12-01)"}
+    internet_archive_copies:
+      rule: "Where a city's live site blocks scripts, Internet Archive (id_) copies of the city's own permit reports are used; the live site is not contacted (decision 2026-11-27)"
+      used_for: ["Glendale", "Avondale", "Surprise", "Tempe", "Maricopa County weekly reports 2009 and 2014-2016"]
