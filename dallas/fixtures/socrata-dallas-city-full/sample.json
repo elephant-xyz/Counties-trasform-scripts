@@ -1,0 +1,50 @@
+[
+ {
+  ":id": "row-j8u5-kcri.r6pp",
+  ":created_at": "2026-11-29T12:03:09.438Z",
+  ":updated_at": "2026-11-29T12:03:09.438Z",
+  ":version": "rv-x7ww~ntm4.b4ng",
+  "permit_number": "1801013002",
+  "permit_type": "Plumbing (PL) Single Family  Alteration",
+  "issued_date": "01/01/18",
+  "mapsco": "56-C",
+  "contractor": "REDACTED",
+  "value": "2796",
+  "work_description": "REDACTED",
+  "land_use": "SINGLE FAMILY DWELLING",
+  "street_address": "2646 ELSIE FAYE HEGGINS ST",
+  "zip_code": "75215"
+ },
+ {
+  ":id": "row-xmhc~ezx7.qgwy",
+  ":created_at": "2026-11-29T12:03:09.438Z",
+  ":updated_at": "2026-11-29T12:03:09.438Z",
+  ":version": "rv-k2zp_vppq.rwzc",
+  "permit_number": "1801013004",
+  "permit_type": "Plumbing (PL) Single Family  Alteration",
+  "issued_date": "01/01/18",
+  "mapsco": "59-Q",
+  "contractor": "REDACTED",
+  "value": "1",
+  "work_description": "REDACTED",
+  "land_use": "SINGLE FAMILY DWELLING",
+  "street_address": "832 WOODROCK DR",
+  "zip_code": "75217"
+ },
+ {
+  ":id": "row-2wsy.crs2-sn9p",
+  ":created_at": "2026-11-29T12:03:09.438Z",
+  ":updated_at": "2026-11-29T12:03:09.438Z",
+  ":version": "rv-krt4~tw99~32kp",
+  "permit_number": "1801013003",
+  "permit_type": "Electrical (EL) Single Family  Alteration",
+  "issued_date": "01/01/18",
+  "mapsco": "39-N",
+  "contractor": "REDACTED",
+  "value": "9",
+  "work_description": "REDACTED",
+  "land_use": "SINGLE FAMILY DWELLING",
+  "street_address": "2825 MATERHORN DR",
+  "zip_code": "75228"
+ }
+]

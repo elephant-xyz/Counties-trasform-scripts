@@ -1,0 +1,45 @@
+[
+ {
+  ":id": "row-pbzg-dind_hnxm",
+  ":created_at": "2026-11-25T12:04:01.330Z",
+  ":updated_at": "2026-11-25T12:04:01.330Z",
+  ":version": "rv-kiiz~6bmt-a25k",
+  "permit_number": "2403081133_188277828-003_EL_1",
+  "permit_type": "Commercial Electrical Permit",
+  "issued_date": "11/02/26",
+  "contractor": "REDACTED",
+  "value": "500000.00",
+  "work_description": "REDACTED",
+  "street_address": "5814 RIDGECREST RD, Dallas, TX"
+ },
+ {
+  ":id": "row-njfw-qx8d.4xc4",
+  ":created_at": "2026-11-25T12:04:01.330Z",
+  ":updated_at": "2026-11-25T12:04:01.330Z",
+  ":version": "rv-q3su~zw97_7grf",
+  "permit_number": "2408211098_192752016-001",
+  "permit_type": "Commercial New Construction Permit",
+  "issued_date": "11/02/26",
+  "contractor": "REDACTED",
+  "value": "4994289.92",
+  "area": "638656",
+  "work_description": "REDACTED",
+  "land_use": "SHELL BUILDING",
+  "street_address": "3900 LEMMON AVE, Dallas, TX"
+ },
+ {
+  ":id": "row-m44x~dshx.bq63",
+  ":created_at": "2026-11-25T12:04:01.330Z",
+  ":updated_at": "2026-11-25T12:04:01.330Z",
+  ":version": "rv-kukb~y93n_7897",
+  "permit_number": "2409171025_193231384-001",
+  "permit_type": "Commercial Alteration Addition Permit",
+  "issued_date": "11/02/26",
+  "contractor": "REDACTED",
+  "value": "4000000.00",
+  "area": "9899",
+  "work_description": "REDACTED",
+  "land_use": "PUBLIC OR PRIVATE SCHOOL",
+  "street_address": "2001 E KIEST BLVD, Dallas, TX"
+ }
+]

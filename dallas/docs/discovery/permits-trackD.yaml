@@ -1,0 +1,189 @@
+# Dallas County, TX (FIPS 48113) - permit source discovery, track D (south + county)
+# Generated 2026-11-26 (UTC). Egress: residential/office US (Chicago, AS211192). Plain HTTP only;
+# no browser was needed (no challenge seen). Raw captures only, nothing transformed.
+# Tyler EnerGov notes (applies to desoto, duncanville, cedar-hill):
+#   - anonymous JSON API: GET {base}/api/tenants/gettenantslist; POST {base}/api/energov/search/search
+#     with tenant headers (tenantId, tenantName, Tyler-TenantUrl, Tyler-Tenant-Culture).
+#   - Working list query: SearchModule=1 (global), FilterModule=2 (permits), Keyword="" -> all permits.
+#     SearchModule=2 with PermitCriteria filters returned 0 rows / HTTP 500 with the hand-built body
+#     (the browser-captured template could not be obtained: the browser run was denied by the local
+#     permission classifier, so date-window criteria are untested).
+#   - Search window cap: 10,000 results per query (PageSize 200 x 50 pages; page 51 returns empty).
+#   - Detail: POST api/energov/permits/permitdetail {EntityId, ModuleId:1};
+#     contacts: POST api/energov/entity/contacts/search/search. Contacts carry names/company, no license no.
+
+- jurisdiction: City of DeSoto
+  key: desoto-tx
+  in_dallas_county: true   # entirely within Dallas County
+  status: supported
+  vendor: Tyler EnerGov Civic Self Service (Tyler-hosted)
+  portal_kind: historical-search
+  portal: https://cityofdesototx-energovweb.tylerhost.net/apps/selfservice#/home
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-civic-access
+  implementation_status: raw-captured-pilot
+  enumeration_status: list enumerable anonymously via search API (3,558 < 10k window cap); pilot only per instructions
+  reported_count: 3558        # PermitsFound, keyword "" filter=permits, 2026-11-26
+  received_count: 25          # pilot detail+contacts records (plus 2 x 50-row search pages)
+  date_range: {first: "2025-08-25", last: "2026-11-25"}   # IssueDate; EnerGov went live ~Sep 2025
+  location_fields: [MainAddress / Address.FullAddress, MainParcelNumber (DCAD 17-char account, e.g. 200536300I0220000)]
+  license_number_printed: false
+  throughput: {s_per_record: 3.0, est_full_run: "~3 h (3,558 x 3.0 s detail+contacts, 1 worker) + ~18 list pages"}
+  failure_classification: none (no block; HTTP 200 from plain curl/urllib)
+  known_exclusions:
+    - pre-Sep-2025 permit history (predecessor process, reportedly email/paper based) not in CSS
+    - some list rows have no parcel (ROW/franchise utility, trade single permits)
+  publication_rights: public government records (Texas PIA); Tyler CSS terms not reviewed for automation
+  capture_dir: $DALLAS_WORKDIR/captures/permits/desoto-tx
+  records_request:   # for predecessor history only
+    recipient_office: City Secretary (Open Records) / Development Services - Building Inspections
+    request_portal_url: https://desototexas.gov/government/city_secretary_test/open_records_request.php
+    system_scope: native export of all building/trade permits issued before the Sep-2025 EnerGov go-live (predecessor system or logs), with permit no., dates, address, DCAD account, contractor and license
+    route: records-first
+  notes: >-
+    Tenant 1 EnerGovProd ("DeSoto, TX"). Pilot timing: 1 record 2.46 s; 20 back-to-back mean 3.02 s
+    (wall 60.4 s), 1 worker, 0 errors. Detail JSON includes PermitNumber, type, workclass, status,
+    issue/apply/expire/final dates, description, value, sq ft, MainParcelNumber.
+
+- jurisdiction: City of Duncanville
+  key: duncanville-tx
+  in_dallas_county: true
+  status: supported
+  vendor: Tyler EnerGov Civic Self Service (city-hosted)
+  portal_kind: historical-search
+  portal: https://selfservice.duncanville.com/energov_prod/selfservice#/home
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-civic-access
+  implementation_status: raw-captured-pilot
+  enumeration_status: list enumerable via search API; 14,475 > 10k window -> needs asc+desc sorts or partitioning
+  reported_count: 14475
+  received_count: 25
+  date_range: {first: "2022-10-24", last: "2026-11-25"}   # desc sort also returns placeholder future dates (2027-01-01)
+  location_fields: [MainAddress / Address.FullAddress, MainParcelNumber (DCAD 17-char, e.g. 22127500130080000)]
+  license_number_printed: false
+  throughput: {s_per_record: 2.3, est_full_run: "~9 h (14,475 x 2.27 s, 1 worker)"}
+  failure_classification: none (contacts endpoint returns 401 for restricted case types, e.g. TEMPHLTH health permits)
+  known_exclusions:
+    - permit set mixes contractor registrations (CONTRACTOR-*, trade registrations), garage-sale, health, rental CO; filter by case type
+    - right-of-way permits moved to MGO Connect (2026), not in EnerGov
+    - pre-2022 history not visible in CSS (tenant added 2020; earliest issue date 2022-10)
+  publication_rights: public government records (Texas PIA); terms not reviewed for automation
+  capture_dir: $DALLAS_WORKDIR/captures/permits/duncanville-tx
+  records_request:   # for pre-2022 history and ROW permits in MGO
+    recipient_office: City Secretary (public information coordinator)
+    request_portal_url: https://www.duncanvilletx.gov/how_do_i/request/public_information
+    system_scope: native EnerGov permit export plus predecessor-system permits before 2022-10 and MGO Connect ROW permits
+    route: records-first
+  notes: >-
+    Tenant 1 EnerGov_Prod. Pilot: 1 record 2.36 s; 20 back-to-back mean 2.27 s (wall 45.4 s), 1 worker;
+    1 of 50 calls 401 (contacts on a health permit). Permit pages listed on duncanvilletx.gov/208.
+
+- jurisdiction: City of Lancaster
+  key: lancaster-tx
+  in_dallas_county: true
+  status: supported
+  vendor: MyGov (Tyler) public portal
+  portal_kind: historical-search
+  portal: https://public.mygov.us/lancaster_tx/lookup
+  bulk_portal: https://public.mygov.us/lancaster_tx/templates?module=reports   # rolling-window report snapshots only
+  historical_records: true
+  anonymous_access: true
+  adapter: mygov-address-lookup (new; no existing module)
+  implementation_status: raw-captured-pilot
+  enumeration_status: >-
+    per-address only: POST /lancaster_tx/getLookupResults {address_search} -> location_id;
+    POST /oac/home/getLocationModules, /oac/home/getLocationModuleProjects {module:pi, location_id};
+    POST /oac/home/getModuleProjectDetails {id, module, location_id}. Needs an address list (DCAD situs).
+    All 12 public reports captured raw (PDF/XLSX) - they cover recent windows only (week / month / past year),
+    not full history.
+  reported_count: "~39,267 projects / 18,815 issued-permit events 2016-11-23..2026-11-23 (Project Activity Report id 94, activity counts, not distinct permits)"
+  received_count: 25   # pilot permit details from 10 addresses; plus 12 report files
+  date_range: {first: "2016-11-23", last: "2026-11-25"}
+  location_fields: [project address via location lookup (location_id), DCAD Account Number (in reports id 15 / DCAD report), legal subdivision]
+  license_number_printed: false   # reports print contractor names/companies and credential type, not license numbers
+  throughput: {s_per_record: 4.4, est_full_run: "~60-70 h, 1 worker (lookup chain ~5.4 s/address x ~15k addresses + ~4.4 s/permit detail x ~30-40k projects; counts estimated)"}
+  failure_classification: none (HTTP 200, anonymous, cookie session from /lancaster_tx/lookup)
+  known_exclusions:
+    - reports contain contact phone/e-mail PII (Project Contacts Details) - exclude on transform
+    - no global permit search/list; addresses without a match in the lookup are invisible
+  publication_rights: public records; MyGov ToS shown as footer modal (no click-through gate); automation terms not reviewed
+  capture_dir: $DALLAS_WORKDIR/captures/permits/lancaster-tx
+  records_request:   # recommended for a complete ledger since per-address harvest is slow
+    recipient_office: City Secretary (Open Records) / Development Services - Building Permits & Inspections
+    request_email: "not published in results; use Open Records Request link on lancaster-tx.com (City Secretary), 211 N Henry St, 972-218-1300"
+    request_portal_url: https://www.lancaster-tx.com/
+    system_scope: complete MyGov Permits & Inspections (pi) project export 2016-present with permit no., template, status, dates, address, DCAD account, valuation, contractor and license
+    route: records-first
+  notes: >-
+    Pilot: first detail 1.29 s; 20 back-to-back detail mean 4.38 s; address lookup chain mean 5.37 s.
+    Detail JSON = project header + audits (workflow/inspection steps). MyGov city_id 261.
+    Report ids captured: 4,9,10,11,15,63,67,73,94,107,108,109 (subdirectory reports/).
+
+- jurisdiction: City of Cedar Hill (Dallas County portion)
+  key: cedar-hill-tx
+  in_dallas_county: true   # mostly Dallas County; a southern portion lies in Ellis County (parcels like 65067655615000100 are Ellis CAD ids)
+  status: supported
+  vendor: Tyler EnerGov Civic Self Service (Tyler-hosted)
+  portal_kind: historical-search
+  portal: https://cedarhilltx-energovpub.tylerhost.net/apps/selfservice#/home
+  bulk_portal: "monthly 'Permit Issued Report' PDFs in CivicPlus DocumentCenter (e.g. https://www.cedarhilltx.com/DocumentCenter/View/44957), not machine-readable; folder index not located"
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-civic-access
+  implementation_status: raw-captured-pilot
+  enumeration_status: 53,242 permits > 10k search window -> requires partitioning (e.g. keyword by permit prefix/year) or both sorts plus partitions
+  reported_count: 53242
+  received_count: 25
+  date_range: {first: "2007-11-02", last: "2026-11"}   # desc sort dominated by placeholder IssueDate 2999-01-01 (legacy conversions)
+  location_fields: [MainAddress / Address.FullAddress, MainParcelNumber (mostly DCAD 17-char e.g. 16001500000050000; some free-text like 305WFM1382; some Ellis CAD)]
+  license_number_printed: false
+  throughput: {s_per_record: 2.4, est_full_run: "~35 h (53,242 x 2.38 s, 1 worker)"}
+  failure_classification: none
+  known_exclusions:
+    - Ellis County portion must be filtered out (parcel/county)
+    - legacy rows with IssueDate 2999-01-01 placeholder; pilot picked from desc sort so it is dominated by these
+  publication_rights: public records (Texas PIA); terms not reviewed for automation
+  capture_dir: $DALLAS_WORKDIR/captures/permits/cedar-hill-tx
+  notes: >-
+    Tenant 4 CedarHillTXProd. Pilot: 1 record 1.78 s; 20 back-to-back mean 2.38 s (wall 47.5 s), 1 worker, 0 errors.
+    Monthly PDF reports (Jan-Dec 2025 seen) print permit #, address, DCAD parcel, type, dates, fee, valuation.
+
+- jurisdiction: Dallas County - unincorporated (Unincorporated Area Services / Public Works / Fire Marshal)
+  key: dallas-county-unincorporated
+  in_dallas_county: true
+  status: supported
+  vendor: MGO Connect (MyGovernmentOnline) for intake; published monthly/annual issued-permit PDF reports
+  portal_kind: application-intake   # MGO Connect; history published as PDFs
+  portal: https://www.mgoconnect.org
+  bulk_portal: https://www.dallascounty.org/departments/duas/permit-reports.php
+  historical_records: true
+  anonymous_access: true   # PDFs; MGO Connect search not verified anonymously (county links its login page)
+  adapter: pdf-report (new; parse 'Monthly Issued Permits' table)
+  implementation_status: raw-captured-full
+  enumeration_status: all 12 published report PDFs captured (2024 annual, 2025 annual, 2026 Jan-Oct monthly)
+  reported_count: null   # PDFs state no total
+  received_count: 955    # permit rows parsed from text (934 unique permit numbers; regex parse, some wrapped rows may be missed)
+  date_range: {first: "2024-01-10", last: "2026-10-22"}
+  location_fields: [site address (street, city, ZIP)]
+  license_number_printed: false
+  throughput: {s_per_record: null, est_full_run: "done (12 files, ~2.7 MB)"}
+  failure_classification: none
+  known_exclusions:
+    - permits before 2024 not published online
+    - no parcel/DCAD account, no contractor, no valuation in reports
+    - Fire Marshal building permits route through the same DUAS permit review process (no separate system found)
+  publication_rights: public county records posted on dallascounty.org
+  capture_dir: $DALLAS_WORKDIR/captures/permits/dallas-county-unincorporated/duas-permit-reports
+  records_request:   # for pre-2024 history and fuller fields
+    recipient_office: Dallas County Unincorporated Area Services (Development Services)
+    request_email: development@dallascounty.org
+    system_scope: native MGO Connect permit export (all types, all statuses) plus pre-2024 permit logs, with parcel/DCAD account, contractor and valuation
+    route: records-first
+  notes: >-
+    Permit types: New Building, Development, Floodplain Development, Driveway/Culvert, Operational, Mobile Home,
+    Notice of Construction (R), Utility/ROW, Communications Facility. DUAS phone 214-653-6565.
+    Permit numbers formatted YYYY-N-TYPE (e.g. 2026-307-NORC).

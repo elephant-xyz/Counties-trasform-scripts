@@ -1,0 +1,277 @@
+# Dallas County, TX (FIPS 48113) - permit source discovery, track B (north/west)
+# Stage 1 local only. Generated 2026-11-26. Raw captures only; nothing transformed.
+# Egress: US residential/office (ipinfo org AS211192 NetWave Inc). No VPN/proxy used.
+# Browser: the approved headless-shell profile was NOT run (the browser launch was refused
+# by this session's permission policy), so every Cloudflare/Akamai-fronted city website
+# page was read via plain HTTP or a web-fetch tool only. Section-6 checklist status is
+# stated per entry.
+#
+# EnerGov note (applies to grand-prairie, coppell, addison, farmers-branch, dfw-airport):
+#   Tyler EnerGov CSS exposes an anonymous JSON backend (no login, no CAPTCHA):
+#     GET  <base>/api/energov/search/criteria                 (criteria template)
+#     POST <base>/api/energov/search/search                   (list; headers tenantId:1,
+#          tenantName/Tyler-TenantUrl:<tenant>). SearchModule=1+FilterModule=2 gives the
+#          permit total; SearchModule=2+FilterModule=1 with PermitTypeId/PermitStatusId="none"
+#          honours Issue/Apply date filters (TotalFound). Page size up to 1000, but
+#          Elasticsearch max window = 10,000 rows per query -> partition by date window.
+#     POST <base>/api/energov/permits/permitdetail  {EntityId:<CaseId>, ModuleId:1}
+#     POST <base>/api/energov/entity/contacts/search/search {EntityId, ModuleId:1, PageNumber, PageSize}
+#   Treated as an interactive portal backend (not a published bulk source), so only a
+#   25-record pilot + throughput ladder steps 1-2 were run. A full list-level harvest
+#   (~N/1000 requests per tenant) was attempted but refused by this session's permission
+#   policy; it needs operator approval before it is run.
+
+- jurisdiction: Irving
+  key: irving
+  in_dallas_county: true   # entirely Dallas County
+  status: supported
+  vendor: Esri ArcGIS Online (open data hub, owner cityofirving) for history; MGO Connect (MyGovernmentOnline) is the live system of record
+  portal_kind: historical-search
+  portal: https://www.mgoconnect.org/cp/search  (jurisdictionID 245; login required)
+  bulk_portal: https://services3.arcgis.com/OfsJXUlu8pSkbl7B/ArcGIS/rest/services
+  historical_records: true
+  anonymous_access: true    # ArcGIS layers; MGO Connect search is NOT anonymous
+  adapter: arcgis-featureserver (history) / mgo-connect (live, blocked)
+  implementation_status: raw-captured-full
+  enumeration_status: complete for every published permit layer (counts match)
+  reported_count: 39391
+  received_count: 39391
+  layers:
+    - {name: Residential_Permits_Issued_Feb_15_2022_Present, reported: 15481, received: 15481, issued: "2022-02-15..2025-02-28"}
+    - {name: Residential_Permits_Issued_Jan_1_2018_Feb_14_2022, reported: 9640, received: 9640, issued: "2018-01-02..2022-02-14"}
+    - {name: Commercial_Permits_Issued_2_15_22_Present, reported: 6679, received: 6679, issued: "2022-02-15..2025-02-28"}
+    - {name: "Commercial Permits Issued Jan 1 2018 - Feb 14 2022 (CSV item 9f3f8836b32c4d59b3bcf8478a110253)", reported: 4745, received: 4745}
+    - {name: "Cert of Occupancy Permits Issued 2018/2019/2020/2021/2022", reported: 2570, received: 2570}
+    - {name: DevelopmentPermitActivity, reported: 276, received: 276, issued: "2020-02..2024-11"}
+  date_range: {first: "2018-01-02", last: "2025-02-28"}
+  location_fields: [Address / site_addr + SITE_ZIP (street address only), geometry point (WGS84)]
+  license_number_printed: false   # CO 2018-2020 layers carry CONTRACTOR_NAME only
+  throughput: {s_per_record: n/a (bulk, 1000 rows/request), est_full_run: "~1 min"}
+  failure_classification: "irvingtx.gov website: Cloudflare managed challenge (row 3) - not needed for the ArcGIS bulk path. MGO Connect api.mgoconnect.org/api/v3/cp/project/search-projects -> 401 'Unauthorized access' (login wall, row 4)"
+  known_exclusions: "Open data stops at 2025-02-28 (layers no longer refreshed); permits after that, pre-2018 history, trade permits not in the residential/commercial layers, and contractor data live only in MGO Connect"
+  publication_rights: City of Irving open data hub (ArcGIS Hub); no license text captured - confirm hub terms
+  capture_dir: $DALLAS_WORKDIR/captures/permits/irving
+  records_request:
+    recipient_office: City of Irving Inspections Department (permit system of record, MGO Connect); City Secretary for public records
+    request_portal_url: https://www.irvingtx.gov/  (Public Information Request link on City Secretary page; not reachable by plain HTTP from this egress - Cloudflare)
+    system_scope: complete MGO Connect permit export 2018-present (incl. 2025-03 onward not in open data) plus predecessor system export pre-2018, with contractor name and license
+    route: records-first
+  notes: "Inspections dept 825 W Irving Blvd 2nd fl (address from city page via search). Phone numbers vary across third-party sources; not verified on official page."
+
+- jurisdiction: Grand Prairie (Dallas-County portion)
+  key: grand-prairie
+  in_dallas_county: partial  # city spans Dallas, Tarrant and Ellis counties
+  status: supported
+  vendor: "Legacy: in-house ASP.NET 'Building Permits Report' (ravingfans.gptx.org) with anonymous 'Download Report' export; Current: Tyler EnerGov CSS (tenant GrandPrairieTXProd)"
+  portal_kind: historical-search
+  portal: https://egov.gptx.org/EnerGov_Prod/SelfService#/search
+  bulk_portal: https://ravingfans.gptx.org/GPTX/EconomicDevelopment/PermitsReport/default.aspx
+  historical_records: true
+  anonymous_access: true
+  adapter: "gp-legacy-permitsreport (postback export by type x year) + tyler-energov-css"
+  implementation_status: raw-captured-full   # legacy report; EnerGov is pilot only
+  enumeration_status: "legacy: all 9 permit types x years 1980-2026 queried; data only 2000-2023. EnerGov: pilot only"
+  reported_count: {legacy_grid_items: 142738, energov_permits_total: 670840, energov_issued_any: 422813}
+  received_count: {legacy_data_rows: 142557, energov_pilot_details: 25}
+  legacy_by_type: {resident: 61554, plumbing: 16922, commercial: 13717, certificate-of-occupancy: 13674, irrigation: 10663, mechanical: 8544, electrical: 8261, sign: 6775, multi-family: 2628}
+  date_range: {first: "2000 (legacy) / 1919-12-02 earliest migrated IssueDate in EnerGov", last: "2023 (legacy) / 2026-11-25 (EnerGov)"}
+  location_fields:
+    - "legacy: PI_ADDRESS, PI_ZIP_CODE, PI_PARCEL_ID (GP format 28-02170-003-005-0000), PI_ATERNATE_ID (17-char DCAD-style account, residential export), PI_LOCATION_ID, PI_SUBDIVISON"
+    - "EnerGov: MainAddress, MainParcelNumber (GP internal id e.g. 287178, not DCAD)"
+  license_number_printed: false   # legacy prints CI_CONTRACTOR_NAME/address/phone; EnerGov contacts hidden (412 'You must be a contact on this record')
+  throughput: {s_per_record: 0.43, est_full_run: "EnerGov details ~80 h single worker for 670,840 (list-level only: ~700 requests of 1000 rows, date-partitioned)"}
+  failure_classification: "gptx.org website: Akamai 'Access Denied' 403 to plain curl (no challenge page; reachable via web-fetch tool) - not needed; ravingfans + EnerGov hosts load fine"
+  known_exclusions: "Legacy export rows are grid rows (multiple contractors can duplicate a permit: 142557 rows vs 134821 unique type+permit). Tarrant/Ellis-county parcels are mixed in - filter by DCAD account / county later. Post-2023 history only in EnerGov (pilot only)."
+  publication_rights: public municipal report, no terms gate on the export button
+  capture_dir: '$DALLAS_WORKDIR/captures/permits/grand-prairie-legacy  (EnerGov pilot: .../grand-prairie-energov)'
+  notes: "Legacy export saved as 181 TSV '.xls' files (application/vnd.ms-excel) + search HTML per type-year; receipts.jsonl per request. EnerGov tenant includes migrated legacy cases (permit numbers like SP08-2009-05565-0-0-0)."
+
+- jurisdiction: Coppell
+  key: coppell
+  in_dallas_county: true   # Dallas County (a sliver touches Denton County)
+  status: supported
+  vendor: Tyler EnerGov CSS / Civic Access (tenant CoppellTXCSSProd)
+  portal_kind: historical-search
+  portal: https://energovcss.coppelltx.gov/EnerGovProd/SelfService#/search
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-energov-css
+  implementation_status: raw-captured-pilot
+  enumeration_status: totals measured; list harvest not run (needs approval)
+  reported_count: {permits_total: 85907, issued_any: 74764, issued_before_2010: 12644, issued_2010_2019: 42302, issued_2020_2026: 19818}
+  received_count: 25
+  date_range: {first: "2002-07-23", last: "2026-11-25"}
+  location_fields: [MainAddress, MainParcelNumber (17-char DCAD account e.g. 1810550000BR30000)]
+  license_number_printed: false   # contacts endpoint anonymous: role + company + person names, no license field
+  throughput: {s_per_record: 0.58, est_full_run: "~14 h details+contacts single worker for 85,907; list-level ~90 requests"}
+  failure_classification: none (HTTP 200, anonymous)
+  known_exclusions: "Search hits capped at 10,000 per query (ES window) - date partition required"
+  publication_rights: public portal; Tyler CSS terms not reviewed
+  capture_dir: $DALLAS_WORKDIR/captures/permits/coppell
+
+- jurisdiction: Carrollton (Dallas-County portion)
+  key: carrollton
+  in_dallas_county: partial   # Dallas, Denton and Collin counties
+  status: supported
+  vendor: CityView Portal (Municipal Software / Harris) "CityServe"
+  portal_kind: historical-search
+  portal: https://cityserve.cityofcarrollton.com/CityViewPortal/Permit/Locator
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: cityview-portal (Permit/Status?permitId=<int>; Permit/LocatorResults?searchValue=<address|number> JSON)
+  implementation_status: raw-captured-pilot
+  enumeration_status: "permitId is a sequential integer (1000 -> PR11-2016, 50000 -> PR03-3166, 239532 latest seen); gaps return 'Permit Not Found' (1 of 21 in pilot). Full run = enumerate 1..~240,000"
+  reported_count: "~240,000 permitId space (no total published)"
+  received_count: 24   # 25 detail pages fetched, 24 valid records, 1 not-found gap
+  date_range: {first: "2003 or earlier (PR03-3166 applied 2003-07-10)", last: "2026-11"}
+  location_fields: [Address, Property (17-char DCAD account e.g. 14016540010010000), Structure Land ID Number]
+  license_number_printed: false   # contacts/fees/conditions require sign-in; detail shows owner name only
+  throughput: {s_per_record: 4.81, est_full_run: "~320 h (~13 days) single worker for ~240k ids"}
+  failure_classification: "cityofcarrollton.com website: Akamai/edge 403 to plain HTTP (no challenge); CityServe host itself loads anonymously"
+  known_exclusions: "No contractor/contacts anonymously; Denton/Collin-county parcels mixed in"
+  publication_rights: public portal; CityView terms not reviewed
+  capture_dir: $DALLAS_WORKDIR/captures/permits/carrollton
+  records_request:
+    recipient_office: City of Carrollton Building Inspection (1945 E Jackson Rd, 972-466-3225) / City Secretary public records
+    request_portal_url: https://www.cityofcarrollton.com/  (public information request page; not reachable by plain HTTP from this egress)
+    system_scope: native CityView permit export (all permit types, with contractor name and license) as an alternative to ~13-day enumeration
+    route: records-first
+
+- jurisdiction: Farmers Branch
+  key: farmers-branch
+  in_dallas_county: true
+  status: supported
+  vendor: "OpenGov Open Data (CKAN, farmersbranchtxprod.ogopendata.com) + Tyler EnerGov CSS (tenant 'Home', Civic Access Public)"
+  portal_kind: historical-search
+  portal: https://egselfservice.farmersbranchtx.gov/EnerGov_Prod/SelfService#/search
+  bulk_portal: https://farmersbranchtxprod.ogopendata.com/dataset/permits
+  historical_records: true
+  anonymous_access: true
+  adapter: ckan-csv (rolling) + tyler-energov-css (history)
+  implementation_status: raw-captured-full   # for the published CSVs; EnerGov history is pilot only
+  enumeration_status: "CSV downloaded whole (building_permits_daily.csv 2284 rows, rolling ~12 months: IssuedDate 2025-11-03..2026-11-24). Also inspections (102,455 rows, DCAD 'Parcel Number', requested 2021-01..2026-11), GC listing (893) and trade-contractor listing (1374, LICENSE populated on 1288)."
+  reported_count: {open_data_permits_csv: 2284, energov_permits_total: 33653, energov_issued_any: 30591}
+  received_count: {open_data_permits_csv: 2284, inspections_csv: 102455, energov_pilot_details: 25}
+  date_range: {first: "2009-10-20 (EnerGov earliest issue; bulk of data 2020+)", last: "2026-11-25"}
+  location_fields: ["CSV: Address (no parcel)", "inspections CSV: Parcel Number (17-char DCAD)", "EnerGov: MainParcelNumber (17-char DCAD e.g. 24232050000010000)"]
+  license_number_printed: false   # permits CSV has no contractor; contractor LICENSE only in separate contractor-listing CSVs; EnerGov contacts hidden (412)
+  throughput: {s_per_record: 0.49, est_full_run: "~4.6 h details for 33,653"}
+  failure_classification: none
+  known_exclusions: "Permits CSV is a rolling recent window, not full history; pre-2020 permits largely absent from EnerGov (only 79 issued before 2020) -> predecessor system history not online"
+  publication_rights: City open data portal (OpenGov); license metadata in package_search.json
+  capture_dir: '$DALLAS_WORKDIR/captures/permits/farmers-branch  (EnerGov pilot: .../farmers-branch-energov)'
+  notes: "Data Portal linked from https://www.farmersbranchtx.gov/building-permitting"
+
+- jurisdiction: Addison (Town of)
+  key: addison
+  in_dallas_county: true
+  status: supported
+  vendor: "Tyler EnerGov CSS (tenant EnerGovProd, 'Town of Addison') + monthly Commercial Building Permit Report PDFs (OpenCities site)"
+  portal_kind: historical-search
+  portal: https://egov.addisontx.gov/energov_prod/selfservice#/search
+  bulk_portal: https://developmentservices.addisontx.gov/Data-Reports/Commercial-Building-Permit-Reports
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-energov-css (+ pdf-monthly-report)
+  implementation_status: raw-captured-pilot
+  enumeration_status: "EnerGov totals measured; 18 pilot details (17 issued in 2026 + 1 earlier run). 82 monthly PDF links (2019 annual, 2020-01..2026-09) identified but NOT captured"
+  reported_count: {permits_total: 18844, issued_any: 17191, issued_before_2010: 9224, issued_2010_2019: 7615, issued_2020_2026: 352}
+  received_count: 18
+  date_range: {first: "2002-09-11", last: "2026-11-25"}
+  location_fields: [MainAddress, MainParcelNumber (17-char DCAD e.g. 10000935220050000)]
+  license_number_printed: false   # contacts anonymous (role/company/name) but no license field; PDF report titles suggest contractor listing (not verified)
+  throughput: {s_per_record: 0.34, est_full_run: "~2 h for 18,844"}
+  failure_classification: "developmentservices.addisontx.gov (report page + PDFs): Akamai 'Access Denied' 403 to plain HTTP from this egress, no challenge page; the page is readable through a web-fetch tool (different egress). Browser profile not run (refused by session policy). Row: 403 no-challenge -> retry from alternate egress / approved browser before calling blocked"
+  known_exclusions: "Only 352 permits issued 2020-2026 in CSS: most plan-reviewed permits are filed offline (town page says new builds, finish-outs, remodels, roofs, fences are not online) -> recent history only in PDF reports / internal system"
+  publication_rights: public town reports; EnerGov CSS terms not reviewed
+  capture_dir: $DALLAS_WORKDIR/captures/permits/addison
+  records_request:
+    recipient_office: Town of Addison Development Services - Building Safety (16801 Westgrove Dr, 972-450-2880)
+    request_email: registrations@addisontx.gov   # published on town CSS page for portal help; use the Town public-information request route for records
+    system_scope: native export of all building permits 2020-present including offline/plan-reviewed permits not in CSS, with contractor name and license; plus pre-2020 system
+    route: records-first
+
+- jurisdiction: Grapevine (Dallas-County portion)
+  key: grapevine
+  in_dallas_county: partial   # city is mostly Tarrant; small Dallas and Denton county portions (mostly DFW Airport land)
+  status: blocked
+  vendor: OpenGov Permitting & Licensing (ViewPoint Cloud) - grapevinetx.portal.opengov.com
+  portal_kind: application-intake
+  portal: https://grapevinetx.portal.opengov.com/
+  bulk_portal: null
+  historical_records: null
+  anonymous_access: false
+  adapter: opengov-plc
+  implementation_status: not-started
+  enumeration_status: none
+  reported_count: null
+  received_count: 0
+  location_fields: unknown
+  license_number_printed: unknown
+  failure_classification: "api-east.viewpointcloud.com/v2/grapevinetx/* -> 403 {'errors':['forbidden']} without a challenge page (row 6 'deliberate block' for anonymous API); portal config carries Turnstile + reCAPTCHA site keys. Browser profile not tried (refused by session policy); alternate egress not tried (not approved)."
+  known_exclusions: Dallas-County share of Grapevine permits is expected to be tiny
+  publication_rights: OpenGov terms prohibit automated harvesting on comparable tenants (verify)
+  capture_dir: null
+  records_request:
+    recipient_office: City of Grapevine Building Inspection (Building Services; 817-410-3165 per city FAQ) / City Secretary public records
+    request_portal_url: https://grapevinetexas.gov/136/Applications-Permits
+    system_scope: OpenGov PLC permit export plus MyGov/predecessor history, filtered to parcels in Dallas County (DCAD accounts)
+    route: records-first
+
+- jurisdiction: Lewisville (Dallas-County portion)
+  key: lewisville
+  in_dallas_county: partial   # mostly Denton County; small Dallas County portion
+  status: blocked
+  vendor: MGO Connect (MyGovernmentOnline), jurisdictionID 212
+  portal_kind: application-intake
+  portal: https://www.mgoconnect.org/cp/search
+  bulk_portal: null
+  historical_records: true   # per city instructions, search after login
+  anonymous_access: false
+  adapter: mgo-connect
+  implementation_status: not-started
+  enumeration_status: none
+  reported_count: null
+  received_count: 0
+  location_fields: unknown
+  license_number_printed: unknown
+  failure_classification: "api.mgoconnect.org/api/v3/cp/project/search-projects -> 401 'Unauthorized access'; /api/v3/cp/session -> 401 'User is not authenticated' (login wall, row 4). cityoflewisville.com: edge 403 to plain HTTP."
+  known_exclusions: Dallas-County share small
+  publication_rights: unknown
+  capture_dir: null
+  records_request:
+    recipient_office: City of Lewisville Building Services (972-219-3470) / City Secretary public records
+    request_portal_url: https://www.cityoflewisville.com/for-business/building-services/building-permits
+    system_scope: MGO Connect permit export (and predecessor MyGovernmentOnline history) for parcels in Dallas County, with contractor name and license
+    route: records-first
+
+- jurisdiction: DFW International Airport (delegated building authority on airport land)
+  key: dfw-airport
+  in_dallas_county: partial   # airport straddles the Dallas/Tarrant county line
+  status: delegated
+  vendor: Tyler EnerGov CSS (tenant DFWAirportTXProd) - DFW Design, Code & Construction (Code Compliance) issues airport permits
+  portal_kind: historical-search
+  portal: https://dfwairporttx-energovpub.tylerhost.net/Apps/SelfService#/search
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-energov-css
+  implementation_status: raw-captured-pilot
+  enumeration_status: totals measured; pilot 25
+  reported_count: {permits_total: 18408, issued_any: 12595, issued_before_2010: 6169, issued_2010_2019: 3074, issued_2020_2026: 3352}
+  received_count: 25
+  date_range: {first: "1909-02-16 (placeholder date on migrated record 99-084)", last: "2026-11-25"}
+  location_fields: [MainAddress (e.g. '2141 S. International Pkwy Unit/Suite: Terminal B'), ProjectName; no parcel number]
+  license_number_printed: false   # contacts hidden (412)
+  throughput: {s_per_record: 0.32, est_full_run: "~1.6 h for 18,408"}
+  failure_classification: none
+  known_exclusions: "No parcel id -> county split needs geocoding of terminal/site addresses"
+  publication_rights: public portal; DFW records requests go via JustFOIA
+  capture_dir: $DALLAS_WORKDIR/captures/permits/dfw-airport
+  records_request:
+    recipient_office: DFW Airport Design, Code & Construction - Code Compliance (Permit Department); public records via DFW JustFOIA
+    request_portal_url: https://dfwairport.justfoia.com/publicportal/home/newrequest
+    system_scope: EnerGov permit export with contractor name/license, if contractor detail is needed
+    route: records-first

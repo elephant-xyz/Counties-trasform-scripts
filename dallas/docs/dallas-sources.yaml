@@ -1,0 +1,1538 @@
+county: Dallas
+state: TX
+slug: dallas
+fips: '48113'
+snapshot_time: '2026-11-26T08:00:00Z'
+required_history_boundary: DCAD certified rolls 2022-2026 + current; permits per jurisdiction as published
+parcel:
+  canonical_source: DCAD 2026 current appraisal roll (DCAD2026_CURRENT.ZIP, files dated 2026-11-09), RES+COM divisions
+  assessed_parcel_count: 760355
+  published_query_table_count: 760355
+  count_difference: 0
+  certified_2026_real_property_count: 705536
+  working_roll_2027_real_property_count: 761924
+  working_roll_2027_new_accounts: 2140
+  working_roll_2027_retired_published_accounts: 571
+  gis_feature_count: null
+  gis_note: DCAD GIS parcel-layer feature count not retrieved in this run; the published county group carries geometry on 695,570 of 760,355 properties (condo units and other separately assessed accounts
+    share or lack a polygon). Seed is the assessed roll, never GIS.
+  discrepancy_threshold_pct: 2.0
+  separately_assessed_without_geometry: acknowledged
+  identifier_proven: true
+  identifier_name: DCAD ACCOUNT_NUM
+  identifier_format: 17-character string, e.g. 00000100006000000 (keep as text; letters occur)
+  join_rule: exact string match on ACCOUNT_NUM; permits join by EnerGov MainParcelNumber (DCAD account) or exact unique situs address
+  seed_decision: reuse published seed roots byte-for-byte; new 2027 accounts get a new seed from the 2027 working roll
+appraisal:
+  source: https://www.dallascad.org/DataProducts.aspx
+  access: anonymous GET of ZIP exports via ViewPDFs.aspx; no terms click-through; one concurrent download per egress (a parallel request returned IIS 403)
+  exports_used:
+  - DCAD2022..2026 CERTIFIED
+  - DCAD2026_CURRENT.ZIP
+  - DCAD2027_CURRENT.zip
+  throughput: ~1-2 MB/s per file; 7 exports (~1.3 GB) in ~10 min
+tax_office:
+  source: https://www.dallascounty.org/departments/tax/tax-roll.php
+  file: TRW weekly tax roll trwfile.761953.zip (Last-Modified 2026-11-23)
+  coverage: levies for jurisdictions collected by the Dallas County Tax Office only (TRW-03 entity list); not Garland, Richardson ISD, Irving ISD, Garland ISD, Carrollton-FB ISD, Plano ISD, etc.
+  rule: yearly_tax_amount written only when every taxing unit of the account is DCTO-collected
+sales:
+  price_source: 'none: Texas is a non-disclosure state; neither DCAD exports nor county deed records publish sale prices'
+  prior_transfers_source: DCAD certified rolls 2022-2026 DEED_TXFR_DATE history
+  county_clerk: 'https://dallas.tx.publicsearch.us/ (Cloudflare managed challenge, cf-mitigated: challenge; approved browser profile not run in this session)'
+permits:
+  expected_jurisdiction_count: 33
+  expected_jurisdictions_basis: 31 DCAD PROPERTY_CITY municipalities + NO TOWN (unincorporated) + DFW Airport delegated authority
+  assumes_unified_countywide_history: false
+  jurisdictions:
+  - jurisdiction: City of Dallas
+    key: dallas
+    in_dallas_county: true
+    status: supported
+    vendor: Socrata (Dallas OpenData)
+    portal_kind: historical-search
+    portal: https://www.dallasopendata.com/d/e7gq-4sah
+    bulk_portal: https://www.dallasopendata.com/resource/e7gq-4sah.json
+    historical_records: true
+    anonymous_access: true
+    adapter: socrata
+    implementation_status: published-on-atlas (PR 161/163); delta raw-captured
+    reported_count: 398530
+    published_count: 314191
+    delta:
+      window: issued 2026-11-15..2026-11-25, not in published
+      rows: 1887
+      linked_exact_unique_situs: 1475
+    date_range:
+      first: '2018-01-01'
+      last: '2026-11-25'
+    location_fields: street_address + zip_code (exact join to DCAD situs)
+    license_number_printed: false
+    known_exclusions: dataset starts 2018-01-01; ~21% of rows do not join exactly to a DCAD situs address
+    capture_dir: $DALLAS_WORKDIR/captures/permits/dallas-city-delta
+    historical_fiscal_year_datasets:
+      found: '2026-11-27 (Socrata catalog search; missed by discovery)'
+      datasets:
+      - {id: azf5-sdcr, name: Building Permits for Fiscal Year 2011 - 2012, rows: 84245, with_address: 1413, span: 2010-10-01..2012-09-28}
+      - {id: fs84-rv8z, name: Building Permits for Fiscal Year 2013 - 2014, rows: 81277, with_address: 1673, span: 2012-10-01..2014-09-30}
+      - {id: rzm4-tcqx, name: Building Permits for Fiscal Year 2015 - 2016, rows: 87291, with_address: 1968, span: 2014-10-01..2016-09-30}
+      - {id: w2uy-zn9f, name: Building Permits for Fiscal Year 2017 - 2018, rows: 91792, with_address: 1835, span: 2016-10-04..2018-09-28}
+      reported_count: 344605
+      known_exclusions: 337,716 rows carry no street_address (only a MAPSCO grid cell) and cannot be linked to a parcel; not captured
+      captured: 6889
+      capture_dir: $DALLAS_WORKDIR/captures/permits/dallas-historical
+      dedup_already_published: 494 (2018 rows also in e7gq-4sah, same permit number)
+      linked_new: 5215
+      linked_properties: 4987
+      linked_by_unique_situs: 5215
+      unlinked: {ambiguous_situs: 211, no_situs_match: 970}
+      wave: 3 (dry run work/wave3test-dallas-hist; normalize key dallas-historical)
+    wave2:
+      harvested: '2026-11-27'
+      adapter: existing capture
+      reported_count: 412
+      captured: 412
+      excluded_non_property: 0
+      dedup_already_published: 0
+      linked_new: 10
+      linked_properties: 10
+      linked_by_dcad_account: 0
+      linked_by_unique_situs: 10
+      unlinked:
+        parcel_address_conflict: 0
+        ambiguous_situs: 134
+        no_match_or_out_of_county: 268
+      published_in: wave 2 property_improvement CAR
+      notes: Only the Nov-2026 delta capture (1,887 rows) exists locally; its 412 unlinked rows were re-linked with addr_std (10 newly linked). The ~84k unpublished 2018+ Socrata rows were never captured
+        locally (no raw file in this workspace), so they could not be re-normalized without a re-fetch, which this task forbids.
+  - jurisdiction: Garland
+    key: garland
+    in_dallas_county: true
+    status: custodian-only
+    vendor: unknown internal "permitting system" (city audit 202601 names no vendor); no public portal
+    portal_kind: application-intake
+    portal: https://www.garlandtx.gov/2152/Building-Permit
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: false
+    adapter: none
+    implementation_status: not-started
+    enumeration_status: none - no public listing, search, GIS layer or open-data dataset found
+    reported_count: 18,102 permits issued 2023-10 to 2025-07 (City Auditor report 202601, https://www.garlandtx.gov/DocumentCenter/View/23677)
+    received_count: 0
+    date_range:
+      first: null
+      last: null
+    location_fields: unknown (not published)
+    license_number_printed: false
+    throughput: null
+    failure_classification: no online source (not a block) - checked garlandtx.gov Development & Permitting Center pages, sitemap, maps.garlandtx.gov ArcGIS REST (no permit layers), maps2 portal search,
+      DNS for permits/etrakit/energov/css/aca subdomains (none resolve); E-ASSIST (garland.my.site.com) is a 311/service-request site
+    known_exclusions: all
+    publication_rights: Texas Public Information Act (Gov. Code ch. 552); no published license
+    capture_dir: null
+    records_request:
+      recipient_office: City of Garland Building Inspection Department via City Secretary public information request
+      request_portal_url: https://garlandtx.justfoia.com/Forms/Launch/d705cbd6-1396-49b7-939e-8d86c5a87deb
+      system_scope: native electronic export (CSV/XLSX) of the full Building Inspection permitting system - all permit types/statuses, permit number, type/work class, description, apply/issue/final/expire
+        dates, site address, DCAD account/parcel, valuation, contractor name and registration/license, inspections; plus data dictionary and earliest retained date
+      route: records-first
+    notes: 'Garland''s permit pages offer only downloadable PDF applications submitted by e-mail/in person. Third-party claims of "etrakit.garlandtx.gov" are false (host does not resolve).
+
+      '
+  - jurisdiction: Mesquite
+    key: mesquite
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov Citizen Self Service (CSS)
+    portal_kind: historical-search
+    portal: https://energov.cityofmesquite.com/EnerGov_Prod/SelfService
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-energov-css
+    implementation_status: raw-captured-pilot
+    enumeration_status: 'Anonymous JSON search POST /api/energov/search/search (headers tenantId=1, tenantName=MesquiteTX, Tyler-TenantUrl=MesquiteTX; body = GET /api/energov/search/criteria with SearchModule=1,
+      FilterModule=2, Keyword="") returns PermitsFound=129,398 with PageSize up to 500. Paging is capped at the Elasticsearch 10,000-row window (page 21 x 500 returns Result=null), and IssueDateFrom/To
+      is ignored by global search, so a full list needs partitioning (sort asc+desc, PermitTypeId/WorkClass filters from /api/energov/permits/search/setup). Detail: POST /api/energov/permits/permitdetail
+      {EntityId,ModuleId:1}; contacts: POST /api/energov/entity/contacts/search/search.
+
+      '
+    reported_count: 129398
+    received_count: 21
+    date_range:
+      first: 1997-12-17 (oldest IssueDate; dense data from ~2012)
+      last: 2026-11-30 (future-dated issue date present)
+    location_fields:
+    - MainAddress / AddressDisplay (street address)
+    - MainParcel / MainParcelNumber (DCAD 17-char account
+    - e.g. 38153520010030000)
+    license_number_printed: false
+    throughput:
+      step1_one_record_s: 2.6
+      step2_20_records_1_worker:
+        complete: 20
+        total: 20
+        retries: 0
+        wall_s: 75.1
+        s_per_record: 3.75
+      list_page_500_rows_s: 8.5
+      s_per_record: 3.75
+      est_full_run: 'details: 129,398 x 3.75 s = ~135 h (~5.6 days) at 1 worker; list-only: ~260 pages x ~8.5 s = ~40 min (needs type partitioning)'
+    failure_classification: none (HTTP 200, no challenge)
+    known_exclusions: Plans, inspections, code cases not captured; ROW/franchise-utility permits are in the same Permit module (filter by PermitType)
+    publication_rights: Texas Public Information Act; Tyler CSS public search has no terms click-through
+    capture_dir: $DALLAS_WORKDIR/captures/permits/mesquite
+    notes: 'Pilot files: bootstrap/ (CSS shell, tenant list, search criteria), list/ (newest 100, oldest 100, deep-window failure proof), detail/<PermitNumber>_permitdetail.json and _contacts.json (21 issued
+      permits). Not scaled beyond pilot per brief; full list harvest (~40 min) is the cheap next step.
+
+      '
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 129399
+      captured: 129399
+      excluded_non_property: 561
+      dedup_already_published: 0
+      linked_new: 118653
+      linked_properties: 32871
+      linked_by_dcad_account: 110384
+      linked_by_unique_situs: 8269
+      unlinked:
+        parcel_address_conflict: 632
+        ambiguous_situs: 629
+        no_match_or_out_of_county: 8924
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: Rowlett (Dallas County portion)
+    key: rowlett
+    in_dallas_county: true
+    status: supported
+    vendor: MyGov (public portal public.mygov.us/rowlett_tx)
+    portal_kind: historical-search
+    portal: https://public.mygov.us/rowlett_tx/lookup
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: mygov-address-lookup (new family)
+    implementation_status: raw-captured-pilot
+    enumeration_status: 'No list/export endpoint. Enumerate by address: POST /rowlett_tx/getLookupResults {address_search} (>=3 chars, max 100 hits per query) -> location_id; POST /oac/home/getLocationModules
+      {location_id}; POST /oac/home/getLocationModuleProjects {module:pi, location_id}; detail POST /oac/home/getModuleProjectDetails {id, module:pi, location_id}. Session cookie from /rowlett_tx/lookup
+      carries the city. Seed addresses from DCAD situs (Rowlett, both counties).
+
+      '
+    reported_count: not reported; project ids ~25,800-62,145 and case codes YY-NNNNNN suggest ~35-40k projects (permits+plans+registrations), 2016 onward (imported history)
+    received_count: 21
+    date_range:
+      first: 2016-12 (imported historical projects)
+      last: '2026-11-02'
+    location_fields:
+    - address string from lookup (street address; some include "Property# <DCAD 17-char account>")
+    - location_id
+    license_number_printed: false
+    throughput:
+      step1_one_record_s: 0.78
+      step2_20_records_1_worker:
+        complete: 20
+        total: 20
+        retries: 0
+        wall_s: 25.2
+        s_per_record: 1.26
+      s_per_record: 1.26
+      est_full_run: ~24 h at 1 worker (~25k DCAD addresses x ~1.6 s lookup/modules/projects + ~37k details x 1.26 s)
+    failure_classification: none (HTTP 200, no challenge)
+    known_exclusions: Contractor identity not exposed; pre-2016 paper/legacy permits not in MyGov; Rockwall-County addresses must be filtered out
+    publication_rights: Texas Public Information Act; MyGov SaaS Terms of Use linked in portal footer (no click-through gate)
+    capture_dir: $DALLAS_WORKDIR/captures/permits/rowlett
+    notes: 'Detail payloads are thin (permit title is the type, e.g. "Residential Re-Roof"; status complete/active/expired/other). For contractor and issue dates a records request is still useful: City
+      Secretary JustFOIA https://rowlett.justfoia.com/publicportal/home/newrequest.
+
+      '
+    wave2:
+      status_wave2: queued in the single-worker MyGov run, not in wave 2
+  - jurisdiction: Sachse (Dallas County portion)
+    key: sachse
+    in_dallas_county: true
+    status: blocked
+    vendor: Granicus SmartGov (ci-sachse-tx.smartgovcommunity.com)
+    portal_kind: historical-search
+    portal: https://ci-sachse-tx.smartgovcommunity.com/Public/Home
+    bulk_portal: https://www.cityofsachse.com/483/Development-Reports (monthly Development Report PDFs 2018-01..2026-10, image-only, aggregate stats)
+    historical_records: true
+    anonymous_access: false
+    adapter: granicus-smartgov
+    implementation_status: not-started
+    enumeration_status: '/ApplicationPublic/ApplicationSearchAdvanced (and basic /ApplicationPublic/ApplicationSearch) accept anonymous POSTs (ValidateFormEntries -> success) but every query (module, status,
+      type, street, issued-date range, keywords) returns "No results found"; the portal''s Reports list is empty. Records appear visible only to signed-in users.
+
+      '
+    reported_count: null
+    received_count: 0
+    date_range:
+      first: null
+      last: null
+    location_fields:
+    - site address
+    - parcel number (search fields exist)
+    license_number_printed: false
+    throughput: null
+    failure_classification: login wall (section 1 row 'Visible CAPTCHA ... or login wall') - search returns no records without an account; approved browser profile could not be run this session
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: null
+    records_request:
+      recipient_office: City of Sachse City Secretary (records) for Development Services / Building Permits & Inspections
+      request_portal_url: https://cityofsachse.justfoia.com/publicportal/home/newrequest
+      system_scope: native SmartGov export of all permit applications (all types/statuses) with permit number, type, status, submitted/issued/finaled dates, site address, parcel/DCAD account, valuation,
+        contractor and contractor registration; plus predecessor system and cutover date
+      route: records-first
+    notes: Retry the SmartGov search once in the approved browser profile before filing (to rule out a JS-only search path).
+    recheck_2026_11_27:
+      result: supported (anonymous parcel route); the login wall applies only to the application search
+      route: GET /Parcels/ParcelSearch?query=<situs address> -> DCAD 17-char account + detail GUID; GET /Parcels/ParcelDetail/Index/<guid>
+        -> applications (number, type, status, submitted/issued/closed dates, project description). Plain HTTP works (no challenge).
+      identifier: parcel number is the DCAD ACCOUNT_NUM (e.g. 480012000D0070000), so links are exact
+      history: sample of 45 random Dallas-County parcels -> 10 applications, all submitted 2025-2026 (SmartGov cutover; older history not online)
+      estimated_permits: ~1,500 (0.23 per parcel x 6,773 Dallas-County parcels)
+      est_full_run: ~4 h at 1 request/s, 2 requests per parcel, seeded from DCAD situs
+      adapter: none yet (smartgov-parcel, new family)
+  - jurisdiction: Wylie (Dallas County portion)
+    key: wylie
+    in_dallas_county: true
+    status: manual-only
+    vendor: Citizenserve (per city page)
+    portal_kind: application-intake
+    portal: https://www.citizenserve.com/wylie
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: false
+    adapter: citizenserve
+    implementation_status: not-started
+    enumeration_status: 'Rechecked 2026-11-30 in a real browser: citizenserve.com/wylie redirects (after a JS verification page) to www4.citizenserve.com/Portal/PortalController?installationID=435. Anonymous portal has only apply/view-your-own-permits and three reports (required inspections, message history, food trucks); search actions return 401 or the login page. No public permit search.'
+    reported_count: null
+    received_count: 0
+    date_range:
+      first: null
+      last: null
+    location_fields: unknown
+    license_number_printed: false
+    throughput: null
+    failure_classification: no reachable online source (broken portal link, HTTP 404) - not a block
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: null
+    records_request:
+      recipient_office: City of Wylie City Secretary (public information) for Building Inspection Department (permits@wylietexas.gov)
+      request_portal_url: https://wylietexas.justfoia.com/publicportal/home/newrequest
+      request_email: permits@wylietexas.gov
+      system_scope: native Citizenserve export of building permits for parcels in Dallas County (or all), permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation,
+        contractor and registration number; plus the public Citizenserve portal URL/installation ID
+      route: records-first
+    notes: Ask Building Inspection (972-516-6100 opt 3) for the current Citizenserve portal URL; Dallas-County footprint of Wylie is very small.
+  - jurisdiction: Sunnyvale
+    key: sunnyvale
+    in_dallas_county: true
+    status: supported
+    vendor: iWorQ (sunnyvalepermits.portal.iworq.net)
+    portal_kind: historical-search
+    portal: https://sunnyvalepermits.portal.iworq.net/portalhome/sunnyvalepermits
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: false
+    adapter: iworq
+    implementation_status: published-on-atlas (PR 225, wave 4)
+    enumeration_status: 'Search result tables are empty until a search is submitted through a Google reCAPTCHA callback (onCaptchaSubmit / g-recaptcha-response). Columns offered: Permit #, Date, Permit
+      Type, Owner, Parcel Address, Parcel #, Legal, Applicant, Business Name, Site Address, Square Feet, Valuation, Status.'
+    reported_count: null
+    received_count: 9437
+    date_range:
+      first: '2013-01-02'
+      last: '2026-11-25'
+    location_fields:
+    - parcel address
+    - parcel number
+    - site address
+    - legal description
+    license_number_printed: false
+    throughput: null
+    failure_classification: 'Invisible Google reCAPTCHA (data-size=invisible, callback onCaptchaSubmit) on the Search button of portal.iworq.net/SUNNYVALE/permits/600 (before 10/07/2024) and /603 (after). No puzzle shown to a person, but it is still bot detection: Claude does not click Search. Route: a person clicks Search, then the results are read; or records request.'
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: captures/permits/sunnyvale
+    published:
+      published_in: wave 4 property_improvement CAR (atlas#225, merged 2026-11-30)
+      captured: 9437
+      excluded_non_property: 1923
+      dedup_already_published: 0
+      linked_new: 6244
+      linked_properties: 2539
+      linked_by_dcad_account: 3504
+      linked_by_unique_situs: 2740
+      unlinked:
+        parcel_address_conflict: 14
+        ambiguous_situs: 235
+        no_match_or_out_of_county: 1021
+    records_request:
+      recipient_office: Town of Sunnyvale Town Secretary (public information) for Building Permit & Inspection Division
+      request_portal_url: https://townofsunnyvale.govqa.us/WEBAPP/_rs/
+      system_scope: native iWorQ export of all permits (search screens 600 and 603) with permit number, date, type, status, owner, parcel number, parcel/site address, legal, valuation, square feet, contractor/business
+        name and registration; plus earliest retained date
+      route: records-first
+    notes: 'Loads only on a US connection (403 otherwise). Capture 2026-11-28/29: a person ran each reCAPTCHA search in the browser; the result page links (?page=N, same token) were then followed in-page and each page saved (scripts/iworq_capture.py). Each search allowed 14-90 page loads before HTTP 202 (a per-search cap, independent of pace), so it took 22 searches. Pages 1-330 of the main 600 search came from the Claude browser pane until reCAPTCHA there refused searches ("Your identity could not be verified"); everything after came from the user''s own Chrome (Claude in Chrome), where the same search passes; pages moved to disk via the clipboard (pbpaste with a UTF-8 locale, length checked). Playwright window failed reCAPTCHA outright (scripts/iworq_harvest.py, unused). Searches, all complete: screen 600 Permit Date 1990-01-01..2024-07-10 (503 pages, 7,541 permits, oldest 2013-01-02, none dated 2014) and 2024-07-11..2024-10-07 (15 pages, 218); screen 603 2020-01-01..2026-11-29 (112 pages, 1,678, 2024-10-02..2026-11-25). 9,437 permits, no permit number repeated within or across screens. Parcel # on screen 600 is the DCAD account; screen 603 has no parcel number, so it links by situs only. Dry run on 9,437: 1,923 excluded, 6,244 linked on 2,539 properties (3,504 by account, 2,740 by situs), 1,270 unlinked (865 no situs match, 235 ambiguous situs, 139 parcel not in DCAD, 17 no address, 14 parcel/address conflict), 0 already published. Records-request draft: docs/sunnyvale-records-request.md (not sent, not needed).'
+  - jurisdiction: Balch Springs
+    key: balch-springs
+    in_dallas_county: true
+    status: supported
+    vendor: CivicPlus CivicGov (Community Development 4.0 Citizen Portal)
+    portal_kind: project-list
+    portal: https://www.civicgov4.com/tx_balchsprings/portal/
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: true (index.php?r=permits/index list and r=permits/view&id=N detail); false (search, inspections)
+    adapter: civicgov
+    implementation_status: raw-captured-full (2026-11-30, scripts/civicgov_harvest.py; dry link work/wave6dry-balch -> wave 6)
+    enumeration_status: 'Rechecked 2026-11-30: r=permits/index lists 2,079 applications anonymously (10/page, Permits_page=1..208) with DCAD 17-char parcel number, application/permit number, status, date; r=permits/view&id=N gives location, permit type, file/issue/expire dates, contractor. Records start 2026 (system went live 2026).'
+      # (previously: only inspections/search was probed, which returns 401)
+    reported_count: null
+    received_count: 2079
+    date_range:
+      first: null
+      last: null
+    location_fields: unknown
+    license_number_printed: false
+    throughput: null
+    failure_classification: none - public list + detail (2026 only); older permits need a records request
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: null
+    records_request:
+      recipient_office: City of Balch Springs City Secretary (open records) for Permits & Inspections Division
+      request_email: cgross@balchspringstx.gov
+      system_scope: native CivicGov export of all building permits with permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation, contractor and registration; plus
+        paper/predecessor logs and cutover date
+      route: records-first
+    notes: 'Open Records Request form (PDF): https://www.cityofbalchsprings.com/DocumentCenter/View/3328/2021_Open-Records-Request-PDF; e-mail is the City Secretary address published on /154/City-Secretary
+      (no named-role confirmation).'
+  - jurisdiction: Seagoville
+    key: seagoville
+    in_dallas_county: true
+    status: blocked
+    vendor: GOGov (GovOutreach) Permits
+    portal_kind: application-intake
+    portal: https://app.govoutreach.com/seagovilletx/public/permits
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: false
+    adapter: gogov
+    implementation_status: not-started
+    enumeration_status: SPA; the permit list/search API (/core/permits/public, /core/permits/search) is marked secure (login). Only GET /core/permits/public/{id} is unauthenticated (requires known ids).
+      The city's OpenGov portal (seagovilletx.portal.opengov.com) exposes zero record types and search returns 403.
+    reported_count: null
+    received_count: 0
+    date_range:
+      first: null
+      last: null
+    location_fields: unknown
+    license_number_printed: false
+    throughput: null
+    failure_classification: 'login wall - section 1 row 4: stop, records request'
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: null
+    records_request:
+      recipient_office: City of Seagoville City Secretary (Records Request Center) for Community Development - Building Inspections/Permitting
+      request_portal_url: https://seagovilletx.govqa.us/WEBAPP/_rs/SupportHome.aspx
+      request_email: citysecretary@seagoville.us
+      system_scope: native GOGov permits export (and any predecessor system) - permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation, contractor and registration
+      route: records-first
+    notes: null
+  - jurisdiction: Combine (Dallas County portion)
+    key: combine
+    in_dallas_county: true
+    status: custodian-only
+    vendor: none (JotForm application intake; paper/PDF permit packets)
+    portal_kind: application-intake
+    portal: https://www.combinetx.com/new_page/index.php
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: false
+    adapter: none
+    implementation_status: not-started
+    enumeration_status: none - no searchable permit records online
+    reported_count: null
+    received_count: 0
+    date_range:
+      first: null
+      last: null
+    location_fields: unknown
+    license_number_printed: false
+    throughput: null
+    failure_classification: no online source (not a block)
+    known_exclusions: all
+    publication_rights: Texas Public Information Act
+    capture_dir: null
+    records_request:
+      recipient_office: City of Combine City Hall (City Secretary)
+      request_portal_url: https://www.combinetx.com/departments___services/city_hall.php
+      system_scope: permit log/register (any electronic list or spreadsheet) of building permits issued for properties in Dallas County, with permit number, type, issue/final dates, site address, owner,
+        valuation, contractor and registration
+      route: records-first
+    notes: 'Phone published on City Hall page: (972) 476-1532; e-mail not published - send by the City Hall contact route.'
+  - jurisdiction: Irving
+    key: irving
+    in_dallas_county: true
+    status: supported
+    vendor: Esri ArcGIS Online (open data hub, owner cityofirving) for history; MGO Connect (MyGovernmentOnline) is the live system of record
+    portal_kind: historical-search
+    portal: https://www.mgoconnect.org/cp/search  (jurisdictionID 245; login required)
+    bulk_portal: https://services3.arcgis.com/OfsJXUlu8pSkbl7B/ArcGIS/rest/services
+    historical_records: true
+    anonymous_access: true
+    adapter: arcgis-featureserver (history) / mgo-connect (live, blocked)
+    implementation_status: raw-captured-full
+    enumeration_status: complete for every published permit layer (counts match)
+    reported_count: 39391
+    received_count: 39391
+    layers:
+    - name: Residential_Permits_Issued_Feb_15_2022_Present
+      reported: 15481
+      received: 15481
+      issued: 2022-02-15..2025-02-28
+    - name: Residential_Permits_Issued_Jan_1_2018_Feb_14_2022
+      reported: 9640
+      received: 9640
+      issued: 2018-01-02..2022-02-14
+    - name: Commercial_Permits_Issued_2_15_22_Present
+      reported: 6679
+      received: 6679
+      issued: 2022-02-15..2025-02-28
+    - name: Commercial Permits Issued Jan 1 2018 - Feb 14 2022 (CSV item 9f3f8836b32c4d59b3bcf8478a110253)
+      reported: 4745
+      received: 4745
+    - name: Cert of Occupancy Permits Issued 2018/2019/2020/2021/2022
+      reported: 2570
+      received: 2570
+    - name: DevelopmentPermitActivity
+      reported: 276
+      received: 276
+      issued: 2020-02..2024-11
+    date_range:
+      first: '2018-01-02'
+      last: '2025-02-28'
+    location_fields:
+    - Address / site_addr + SITE_ZIP (street address only)
+    - geometry point (WGS84)
+    license_number_printed: false
+    throughput:
+      s_per_record: n/a (bulk
+      1000 rows/request): null
+      est_full_run: ~1 min
+    failure_classification: 'irvingtx.gov website: Cloudflare managed challenge (row 3) - not needed for the ArcGIS bulk path. MGO Connect api.mgoconnect.org/api/v3/cp/project/search-projects -> 401 ''Unauthorized
+      access'' (login wall, row 4)'
+    known_exclusions: Open data stops at 2025-02-28 (layers no longer refreshed); permits after that, pre-2018 history, trade permits not in the residential/commercial layers, and contractor data live only
+      in MGO Connect
+    publication_rights: City of Irving open data hub (ArcGIS Hub); no license text captured - confirm hub terms
+    capture_dir: $DALLAS_WORKDIR/captures/permits/irving
+    records_request:
+      recipient_office: City of Irving Inspections Department (permit system of record, MGO Connect); City Secretary for public records
+      request_portal_url: https://www.irvingtx.gov/  (Public Information Request link on City Secretary page; not reachable by plain HTTP from this egress - Cloudflare)
+      system_scope: complete MGO Connect permit export 2018-present (incl. 2025-03 onward not in open data) plus predecessor system export pre-2018, with contractor name and license
+      route: records-first
+    mgo_harvest: 'irving-mgo (wave 3, Atlas PR elephant-xyz/atlas#218): scripts/mgo_harvest.py, MGO Connect customer-portal search grid with a team sign-in done by a person, 30-day windows 2015-01..2026-11 per designation; 1,015 windows, 176,512 rows; 97,313 new permits linked; 5 windows short by ~140 rows (re-fetch later). Capture: captures/permits/irving-mgo/.'
+    notes: Inspections dept 825 W Irving Blvd 2nd fl (address from city page via search). Phone numbers vary across third-party sources; not verified on official page.
+  - jurisdiction: Grand Prairie (Dallas-County portion)
+    key: grand-prairie
+    in_dallas_county: partial
+    status: supported
+    vendor: 'Legacy: in-house ASP.NET ''Building Permits Report'' (ravingfans.gptx.org) with anonymous ''Download Report'' export; Current: Tyler EnerGov CSS (tenant GrandPrairieTXProd)'
+    portal_kind: historical-search
+    portal: https://egov.gptx.org/EnerGov_Prod/SelfService#/search
+    bulk_portal: https://ravingfans.gptx.org/GPTX/EconomicDevelopment/PermitsReport/default.aspx
+    historical_records: true
+    anonymous_access: true
+    adapter: gp-legacy-permitsreport (postback export by type x year) + tyler-energov-css
+    implementation_status: raw-captured-full
+    enumeration_status: 'legacy: all 9 permit types x years 1980-2026 queried; data only 2000-2023. EnerGov: pilot only'
+    reported_count:
+      legacy_grid_items: 142738
+      energov_permits_total: 670840
+      energov_issued_any: 422813
+    received_count:
+      legacy_data_rows: 142557
+      energov_pilot_details: 25
+    legacy_by_type:
+      resident: 61554
+      plumbing: 16922
+      commercial: 13717
+      certificate-of-occupancy: 13674
+      irrigation: 10663
+      mechanical: 8544
+      electrical: 8261
+      sign: 6775
+      multi-family: 2628
+    date_range:
+      first: 2000 (legacy) / 1919-12-02 earliest migrated IssueDate in EnerGov
+      last: 2023 (legacy) / 2026-11-25 (EnerGov)
+    location_fields:
+    - 'legacy: PI_ADDRESS, PI_ZIP_CODE, PI_PARCEL_ID (GP format 28-02170-003-005-0000), PI_ATERNATE_ID (17-char DCAD-style account, residential export), PI_LOCATION_ID, PI_SUBDIVISON'
+    - 'EnerGov: MainAddress, MainParcelNumber (GP internal id e.g. 287178, not DCAD)'
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.43
+      est_full_run: 'EnerGov details ~80 h single worker for 670,840 (list-level only: ~700 requests of 1000 rows, date-partitioned)'
+    failure_classification: 'gptx.org website: Akamai ''Access Denied'' 403 to plain curl (no challenge page; reachable via web-fetch tool) - not needed; ravingfans + EnerGov hosts load fine'
+    known_exclusions: 'Legacy export rows are grid rows (multiple contractors can duplicate a permit: 142557 rows vs 134821 unique type+permit). Tarrant/Ellis-county parcels are mixed in - filter by DCAD
+      account / county later. Post-2023 history only in EnerGov (pilot only).'
+    publication_rights: public municipal report, no terms gate on the export button
+    capture_dir: '$DALLAS_WORKDIR/captures/permits/grand-prairie-legacy  (EnerGov pilot: .../grand-prairie-energov)'
+    notes: Legacy export saved as 181 TSV '.xls' files (application/vnd.ms-excel) + search HTML per type-year; receipts.jsonl per request. EnerGov tenant includes migrated legacy cases (permit numbers like
+      SP08-2009-05565-0-0-0).
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 670841
+      captured: 670841
+      excluded_non_property: 205064
+      dedup_already_published: 131829
+      linked_new: 126402
+      linked_properties: 23682
+      linked_by_dcad_account: 119369
+      linked_by_unique_situs: 7033
+      unlinked:
+        parcel_address_conflict: 8728
+        ambiguous_situs: 4734
+        no_match_or_out_of_county: 194084
+      published_in: wave 2 property_improvement CAR
+      notes: EnerGov list harvest (670,841 cases, 100% of reported) with 3 workers on egov.gptx.org after a latency check (4.3-4.9 s/page, no 429/5xx). Excluded 'VAL?-' Legacy-Legacy valuation sub-records
+        and non-property case types; deduped against the published legacy report by account + YY/sequence number and by account + same issue date (conservative). Non-Dallas-County (Tarrant/Ellis) cases
+        have no DCAD account/situs and stay unlinked.
+  - jurisdiction: Coppell
+    key: coppell
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov CSS / Civic Access (tenant CoppellTXCSSProd)
+    portal_kind: historical-search
+    portal: https://energovcss.coppelltx.gov/EnerGovProd/SelfService#/search
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-energov-css
+    implementation_status: raw-captured-pilot
+    enumeration_status: totals measured; list harvest not run (needs approval)
+    reported_count:
+      permits_total: 85907
+      issued_any: 74764
+      issued_before_2010: 12644
+      issued_2010_2019: 42302
+      issued_2020_2026: 19818
+    received_count: 25
+    date_range:
+      first: '2002-07-23'
+      last: '2026-11-25'
+    location_fields:
+    - MainAddress
+    - MainParcelNumber (17-char DCAD account e.g. 1810550000BR30000)
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.58
+      est_full_run: ~14 h details+contacts single worker for 85,907; list-level ~90 requests
+    failure_classification: none (HTTP 200, anonymous)
+    known_exclusions: Search hits capped at 10,000 per query (ES window) - date partition required
+    publication_rights: public portal; Tyler CSS terms not reviewed
+    capture_dir: $DALLAS_WORKDIR/captures/permits/coppell
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 85907
+      captured: 85907
+      excluded_non_property: 15127
+      dedup_already_published: 0
+      linked_new: 63154
+      linked_properties: 11836
+      linked_by_dcad_account: 53698
+      linked_by_unique_situs: 9456
+      unlinked:
+        parcel_address_conflict: 462
+        ambiguous_situs: 1278
+        no_match_or_out_of_county: 5886
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: Carrollton (Dallas-County portion)
+    key: carrollton
+    in_dallas_county: partial
+    status: supported
+    vendor: CityView Portal (Municipal Software / Harris) "CityServe"
+    portal_kind: historical-search
+    portal: https://cityserve.cityofcarrollton.com/CityViewPortal/Permit/Locator
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: cityview-portal (Permit/Status?permitId=<int>; Permit/LocatorResults?searchValue=<address|number> JSON)
+    implementation_status: raw-captured-pilot
+    enumeration_status: permitId is a sequential integer (1000 -> PR11-2016, 50000 -> PR03-3166, 239532 latest seen); gaps return 'Permit Not Found' (1 of 21 in pilot). Full run = enumerate 1..~240,000
+    reported_count: ~240,000 permitId space (no total published)
+    received_count: 24
+    date_range:
+      first: 2003 or earlier (PR03-3166 applied 2003-07-10)
+      last: 2026-11
+    location_fields:
+    - Address
+    - Property (17-char DCAD account e.g. 14016540010010000)
+    - Structure Land ID Number
+    license_number_printed: false
+    throughput:
+      s_per_record: 4.81
+      est_full_run: ~320 h (~13 days) single worker for ~240k ids
+    failure_classification: 'cityofcarrollton.com website: Akamai/edge 403 to plain HTTP (no challenge); CityServe host itself loads anonymously'
+    known_exclusions: No contractor/contacts anonymously; Denton/Collin-county parcels mixed in
+    publication_rights: public portal; CityView terms not reviewed
+    capture_dir: $DALLAS_WORKDIR/captures/permits/carrollton
+    records_request:
+      recipient_office: City of Carrollton Building Inspection (1945 E Jackson Rd, 972-466-3225) / City Secretary public records
+      request_portal_url: https://www.cityofcarrollton.com/  (public information request page; not reachable by plain HTTP from this egress)
+      system_scope: native CityView permit export (all permit types, with contractor name and license) as an alternative to ~13-day enumeration
+      route: records-first
+    wave2:
+      status_wave2: locator pass done (20,931 applications, 20,063 at Dallas-County situs); status-page pass (~2 s/page, ~12 h single worker) running via scripts/cityview_harvest.py status, then parse;
+        not in wave 2
+  - jurisdiction: Farmers Branch
+    key: farmers-branch
+    in_dallas_county: true
+    status: supported
+    vendor: OpenGov Open Data (CKAN, farmersbranchtxprod.ogopendata.com) + Tyler EnerGov CSS (tenant 'Home', Civic Access Public)
+    portal_kind: historical-search
+    portal: https://egselfservice.farmersbranchtx.gov/EnerGov_Prod/SelfService#/search
+    bulk_portal: https://farmersbranchtxprod.ogopendata.com/dataset/permits
+    historical_records: true
+    anonymous_access: true
+    adapter: ckan-csv (rolling) + tyler-energov-css (history)
+    implementation_status: raw-captured-full
+    enumeration_status: 'CSV downloaded whole (building_permits_daily.csv 2284 rows, rolling ~12 months: IssuedDate 2025-11-03..2026-11-24). Also inspections (102,455 rows, DCAD ''Parcel Number'', requested
+      2021-01..2026-11), GC listing (893) and trade-contractor listing (1374, LICENSE populated on 1288).'
+    reported_count:
+      open_data_permits_csv: 2284
+      energov_permits_total: 33653
+      energov_issued_any: 30591
+    received_count:
+      open_data_permits_csv: 2284
+      inspections_csv: 102455
+      energov_pilot_details: 25
+    date_range:
+      first: 2009-10-20 (EnerGov earliest issue; bulk of data 2020+)
+      last: '2026-11-25'
+    location_fields:
+    - 'CSV: Address (no parcel)'
+    - 'inspections CSV: Parcel Number (17-char DCAD)'
+    - 'EnerGov: MainParcelNumber (17-char DCAD e.g. 24232050000010000)'
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.49
+      est_full_run: ~4.6 h details for 33,653
+    failure_classification: none
+    known_exclusions: Permits CSV is a rolling recent window, not full history; pre-2020 permits largely absent from EnerGov (only 79 issued before 2020) -> predecessor system history not online
+    publication_rights: City open data portal (OpenGov); license metadata in package_search.json
+    capture_dir: '$DALLAS_WORKDIR/captures/permits/farmers-branch  (EnerGov pilot: .../farmers-branch-energov)'
+    notes: Data Portal linked from https://www.farmersbranchtx.gov/building-permitting
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 33653
+      captured: 33653
+      excluded_non_property: 3567
+      dedup_already_published: 1443
+      linked_new: 27818
+      linked_properties: 7308
+      linked_by_dcad_account: 26714
+      linked_by_unique_situs: 1104
+      unlinked:
+        parcel_address_conflict: 317
+        ambiguous_situs: 59
+        no_match_or_out_of_county: 451
+      published_in: wave 2 property_improvement CAR
+      notes: EnerGov history deduped against the published open-data CSV by permit number (1,443 already published).
+  - jurisdiction: Addison (Town of)
+    key: addison
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov CSS (tenant EnerGovProd, 'Town of Addison') + monthly Commercial Building Permit Report PDFs (OpenCities site)
+    portal_kind: historical-search
+    portal: https://egov.addisontx.gov/energov_prod/selfservice#/search
+    bulk_portal: https://developmentservices.addisontx.gov/Data-Reports/Commercial-Building-Permit-Reports
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-energov-css (+ pdf-monthly-report)
+    implementation_status: raw-captured-pilot
+    enumeration_status: EnerGov totals measured; 18 pilot details (17 issued in 2026 + 1 earlier run). 82 monthly PDF links (2019 annual, 2020-01..2026-09) identified but NOT captured
+    reported_count:
+      permits_total: 18844
+      issued_any: 17191
+      issued_before_2010: 9224
+      issued_2010_2019: 7615
+      issued_2020_2026: 352
+    received_count: 18
+    date_range:
+      first: '2002-09-11'
+      last: '2026-11-25'
+    location_fields:
+    - MainAddress
+    - MainParcelNumber (17-char DCAD e.g. 10000935220050000)
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.34
+      est_full_run: ~2 h for 18,844
+    failure_classification: 'developmentservices.addisontx.gov (report page + PDFs): Akamai ''Access Denied'' 403 to plain HTTP from this egress, no challenge page; the page is readable through a web-fetch
+      tool (different egress). Browser profile not run (refused by session policy). Row: 403 no-challenge -> retry from alternate egress / approved browser before calling blocked'
+    known_exclusions: 'Only 352 permits issued 2020-2026 in CSS: most plan-reviewed permits are filed offline (town page says new builds, finish-outs, remodels, roofs, fences are not online) -> recent history
+      only in PDF reports / internal system'
+    publication_rights: public town reports; EnerGov CSS terms not reviewed
+    capture_dir: $DALLAS_WORKDIR/captures/permits/addison
+    records_request:
+      recipient_office: Town of Addison Development Services - Building Safety (16801 Westgrove Dr, 972-450-2880)
+      request_email: registrations@addisontx.gov
+      system_scope: native export of all building permits 2020-present including offline/plan-reviewed permits not in CSS, with contractor name and license; plus pre-2020 system
+      route: records-first
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 18844
+      captured: 18844
+      excluded_non_property: 233
+      dedup_already_published: 0
+      linked_new: 15422
+      linked_properties: 1789
+      linked_by_dcad_account: 14152
+      linked_by_unique_situs: 1270
+      unlinked:
+        parcel_address_conflict: 206
+        ambiguous_situs: 190
+        no_match_or_out_of_county: 2793
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: Grapevine (Dallas-County portion)
+    key: grapevine
+    in_dallas_county: partial
+    status: supported
+    vendor: OpenGov Permitting & Licensing (ViewPoint Cloud) - grapevinetx.portal.opengov.com
+    portal_kind: historical-search
+    portal: https://grapevinetx.portal.opengov.com/
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true   # public /search + /locations pages, no account; API 403s to scripts (Turnstile)
+    adapter: opengov-plc (scripts/opengov_capture.py, page-read in user's Chrome via Claude in Chrome)
+    implementation_status: published-on-atlas (PR 225, wave 4)
+    enumeration_status: complete   # all 37 DCAD real-property accounts searched; 21 portal locations map to DCAD accounts
+    reported_count: null
+    received_count: 614   # Dallas-County records (637 captured incl. 23 on Tarrant parcels), 1999-2026
+    location_fields: street address + unit + lat/long + mbl (= DCAD account number)
+    license_number_printed: false   # no contractor/applicant/valuation in public view
+    failure_classification: api-east.viewpointcloud.com/v2/grapevinetx/* -> 403 {'errors':['forbidden']} without a challenge page (row 6 'deliberate block' for anonymous API); portal config carries Turnstile
+      + reCAPTCHA site keys. Browser profile not tried (refused by session policy); alternate egress not tried (not approved).
+    known_exclusions: Dallas-County share of Grapevine permits is expected to be tiny
+    publication_rights: OpenGov terms prohibit automated harvesting on comparable tenants (verify)
+    capture_dir: captures/permits/grapevine
+    published:
+      published_in: wave 4 property_improvement CAR (atlas#225, merged 2026-11-30)
+      captured: 637
+      excluded_non_property: 136
+      dedup_already_published: 0
+      linked_new: 501
+      linked_properties: 16
+      linked_by_dcad_account: 396
+      linked_by_unique_situs: 105
+      unlinked:
+        parcel_address_conflict: 0
+        ambiguous_situs: 0
+        no_match_or_out_of_county: 0
+    records_request:
+      recipient_office: City of Grapevine Building Inspection (Building Services; 817-410-3165 per city FAQ) / City Secretary public records
+      request_portal_url: https://grapevinetexas.gov/136/Applications-Permits
+      system_scope: OpenGov PLC permit export plus MyGov/predecessor history, filtered to parcels in Dallas County (DCAD accounts)
+      route: records-first
+  - jurisdiction: Lewisville (Dallas-County portion)
+    key: lewisville
+    in_dallas_county: partial
+    status: blocked
+    vendor: MGO Connect (MyGovernmentOnline), jurisdictionID 212
+    portal_kind: historical-search
+    portal: https://www.mgoconnect.org/cp/search
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: false
+    adapter: mgo-connect
+    implementation_status: not-started
+    enumeration_status: none
+    reported_count: null
+    received_count: 0
+    location_fields: unknown
+    license_number_printed: unknown
+    failure_classification: 'api.mgoconnect.org/api/v3/cp/project/search-projects -> 401 ''Unauthorized access''; /api/v3/cp/session -> 401 ''User is not authenticated'' (login wall, row 4). cityoflewisville.com:
+      edge 403 to plain HTTP.'
+    known_exclusions: Dallas-County share small
+    publication_rights: unknown
+    capture_dir: null
+    records_request:
+      recipient_office: City of Lewisville Building Services (972-219-3470) / City Secretary public records
+      request_portal_url: https://www.cityoflewisville.com/for-business/building-services/building-permits
+      system_scope: MGO Connect permit export (and predecessor MyGovernmentOnline history) for parcels in Dallas County, with contractor name and license
+      route: records-first
+  - jurisdiction: DFW International Airport (delegated building authority on airport land)
+    key: dfw-airport
+    in_dallas_county: partial
+    status: delegated
+    vendor: Tyler EnerGov CSS (tenant DFWAirportTXProd) - DFW Design, Code & Construction (Code Compliance) issues airport permits
+    portal_kind: historical-search
+    portal: https://dfwairporttx-energovpub.tylerhost.net/Apps/SelfService#/search
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-energov-css
+    implementation_status: raw-captured-pilot
+    enumeration_status: totals measured; pilot 25
+    reported_count:
+      permits_total: 18408
+      issued_any: 12595
+      issued_before_2010: 6169
+      issued_2010_2019: 3074
+      issued_2020_2026: 3352
+    received_count: 25
+    date_range:
+      first: 1909-02-16 (placeholder date on migrated record 99-084)
+      last: '2026-11-25'
+    location_fields:
+    - MainAddress (e.g. '2141 S. International Pkwy Unit/Suite: Terminal B')
+    - ProjectName; no parcel number
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.32
+      est_full_run: ~1.6 h for 18,408
+    failure_classification: none
+    known_exclusions: No parcel id -> county split needs geocoding of terminal/site addresses
+    publication_rights: public portal; DFW records requests go via JustFOIA
+    capture_dir: $DALLAS_WORKDIR/captures/permits/dfw-airport
+    records_request:
+      recipient_office: DFW Airport Design, Code & Construction - Code Compliance (Permit Department); public records via DFW JustFOIA
+      request_portal_url: https://dfwairport.justfoia.com/publicportal/home/newrequest
+      system_scope: EnerGov permit export with contractor name/license, if contractor detail is needed
+      route: records-first
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 18408
+      captured: 18408
+      excluded_non_property: 0
+      dedup_already_published: 0
+      linked_new: 243
+      linked_properties: 24
+      linked_by_dcad_account: 0
+      linked_by_unique_situs: 243
+      unlinked:
+        parcel_address_conflict: 0
+        ambiguous_situs: 14
+        no_match_or_out_of_county: 18151
+      published_in: wave 2 property_improvement CAR
+      notes: Airport land has almost no DCAD situs; 18,151 cases stay unlinked (no_situs_match/no_address) as expected.
+  - jurisdiction: City of Richardson (Dallas County portion)
+    key: richardson
+    in_dallas_county: partial
+    status: blocked
+    vendor: unknown (cor.net "Online Permits" uses contractor accounts; vendor not named in search snippets). Monthly building-permit report PDFs are on cor.net
+    portal_kind: published-reports
+    portal: https://www.cor.net/departments/building-inspection/online-permits
+    bulk_portal: https://www.cor.net/departments/building-inspection/monthly-reports
+    historical_records: true
+    anonymous_access: unknown
+    adapter: pdf-monthly-report (proposed)
+    implementation_status: not-started
+    enumeration_status: not-enumerated
+    reported_count: null
+    received_count: 0
+    location_fields:
+    - street address (per report columns)
+    license_number_printed: unknown
+    failure_classification: 'www.cor.net returns an Akamai "Access Denied" 403 (errors.edgesuite.net reference, no challenge page) to plain HTTP. cor.net apex redirects (301) to www. Closest source-access
+      s1 row: "403 from every egress and every browser, no challenge page". It is unconfirmed: only one egress was tried, and the browser profile was not run (permission denied).'
+    checklist:
+      cookbook: none for vendor
+      symptom_row: 403 no challenge (Akamai)
+      redirect_checked: true
+      browser_profile: not-run-permission-denied
+      alternate_egress: not-tried-prohibited
+    other_sources_checked: City ArcGIS (maps.cor.gov/arcgis/rest/services, also registered as pan.cor.gov) is anonymous, but no permit layer is in the OpenData/DevelopmentServices/CIS folders. DevelopmentStatus
+      and DevelopmentProjects_* are planning projects, not building permits.
+    known_exclusions: Collin County part of the city
+    publication_rights: unknown (city site terms not readable from this egress)
+    capture_dir: null
+    records_request:
+      recipient_office: City Secretary (Public Information Officer); Building Inspection holds the permit system
+      request_portal_url: https://www.cor.net/government/city-secretary/public-information-open-records
+      request_email: AskRichardsonBuildingInspection@cor.gov
+      request_phone: 972-744-4290 (City Secretary); 972-744-4180 (Building Inspection)
+      system_scope: Native export of all building/trade permits (Dallas and Collin portions) from the permit system of record and its predecessors, with permit no., type, status, issue/final dates, address,
+        DCAD/CCAD account, valuation, contractor name and license. Also all monthly permit-report PDFs/XLS.
+      route: records-first
+    notes: 'Highest-value target in track C. Next step: the operator approves the approved-browser-profile probe of www.cor.net. If the page clears, harvest the monthly-report PDFs (anonymous documents).
+      Otherwise file the records request. The city appears to be moving to the cor.gov domain (permits@cor.gov). www.cor.gov did not resolve on 2026-11-26.'
+    recheck_2026_11_27:
+      result: supported via the built-in browser; plain HTTP from this egress still gets the Akamai 403
+      portal: https://www.cor.net/departments/building-inspection/monthly-reports (year pages 2014-2025 linked from it)
+      documents: Building Permits report PN-RBP4002, one PDF per month (2026) or per half-month (2014), text-based (Flate content
+        streams, no OCR needed); also Certificates of Occupancy, Single Family Homes and Swimming Pools reports per month
+      fields_per_application: 'application number, type, zoning, location (street address), construction area, valuation, alt address/tenant,
+        suite, owner, property (subdivision), legal (BLK/LOT), county (DALLAS COUNTY / COLLIN COUNTY), general contractor and contractor number;
+        then one PERMIT line per permit (type, issued date, status)'
+      samples:
+        2026-10: 637 applications / 756 permit lines (DALLAS COUNTY 498, COLLIN COUNTY 139)
+        2014-01-01..15: 227 applications (DALLAS COUNTY 175, COLLIN COUNTY 52)
+      estimated_dallas_county_applications: 55,000-75,000 (2014-01 .. 2026-10 at ~350-500 per month)
+      linking: exact unique DCAD situs (no account printed); filter on the printed county
+      contractor: printed contractor is not an official identity source; do not write contractor edges from it
+      capture_route_open_question: the PDFs open only in a browser session; capture needs browser downloads (raw PDF bytes kept) or
+        another egress that Akamai does not block
+    harvest_2026_11_27:
+      route: built-in browser session; 166 Building Permits PDFs (2014-01 .. 2026-10; half-monthly in 2014) fetched in-page,
+        sha256 recorded in-page, saved by browser download and moved after a byte-for-byte sha256 check (166/166 verified)
+      capture_dir: $DALLAS_WORKDIR/captures/permits/richardson (reports/ + receipts.jsonl)
+      parser: scripts/richardson_parse.py -> parsed.jsonl (one row per PERMIT line; contractor fields not kept)
+      parsed: {files: 166, files_with_zero_rows: 0, permit_rows: 104679, applications: 73082, applications_dallas_county: 55833,
+        applications_collin_county: 17249, rows_without_location: 0, rows_without_issue_date: 0}
+      dallas_county_permit_rows: 78452
+      link_dry_run: {work_dir: work/wave3test-richardson, unique_permits: 103471, excluded_collin_county: 25652, linked_new: 64774,
+        linked_properties: 16382, by_unique_situs: 64774, ambiguous_situs: 2166, no_situs_match: 10879}
+      wave: 3 (normalize key richardson)
+  - jurisdiction: City of University Park
+    key: university-park
+    in_dallas_county: entirely
+    status: supported
+    vendor: MyGov (Tyler) - public portal tenant universitypark_tx (iCityId 125)
+    portal_kind: historical-search
+    portal: https://public.mygov.us/universitypark_tx/lookup
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: mygov-public-address-lookup
+    endpoints:
+    - POST https://public.mygov.us/universitypark_tx/getLookupResults  {address_search}   -> [{address, location_id}]
+    - POST https://public.mygov.us/oac/home/getLocationModules  {location_id}            -> [{module:'pi', total_projects}]
+    - POST https://public.mygov.us/oac/home/getLocationModuleProjects  {module:'pi', location_id} -> projects[] (code_id, title, status, dates, description)
+    - POST https://public.mygov.us/oac/home/getModuleProjectDetails  {id, module, location_id} -> detail + audit trail (+documents on some tenants)
+    - session cookie from GET /universitypark_tx/lookup scopes the tenant
+    implementation_status: raw-captured-pilot
+    enumeration_status: address-driven (no list-all endpoint). Enumerate addresses via street-name lookups or a DCAD situs list; location_ids here are global MyGov ids (about 2.13M)
+    reported_count: 'about 12,800 projects (estimate: max project id 12,760; permit nos. YY-NNNNNN, about 1,700-2,000 per year)'
+    received_count: 25 permit details (+ 26 project-list rows, 81 responses total)
+    date_range:
+      first: 2021-06 (21-000289 / project id 863 seen; MyGov go-live about early 2021)
+      last: '2026-11-02'
+    location_fields:
+    - MyGov location address string
+    - location_id (MyGov internal)
+    license_number_printed: false
+    throughput:
+      s_per_record: 1.09 s per detail request (first 0.85 s); 0.75 s per list call; pilot 81 requests in 95 s with 1 worker
+      est_full_run: about 7 h, 1 worker (about 8k locations x 2 list calls + about 12.8k detail calls)
+    failure_classification: none
+    known_exclusions: pre-MyGov (pre-2021) permits; fire permits partly handled by phone; no valuation or contractor in public JSON
+    publication_rights: MyGov portal shows Terms/Privacy modals (not a click-through gate). Public data under the Texas PIA; vendor terms not reviewed
+    capture_dir: dallas-tx/captures/permits/university-park/
+    notes: Pilot was Daniel Ave addresses (SMU / commercial heavy). Statuses seen are permit_issued, archived, in_review; in-review rows were skipped in the pilot.
+    wave2:
+      status_wave2: queued behind Wilmer in the single-worker MyGov run (shared host public.mygov.us), not in wave 2
+  - jurisdiction: Town of Highland Park
+    key: highland-park
+    in_dallas_county: entirely
+    status: captured
+    vendor: OpenGov Permitting & Licensing (ViewPoint Cloud) since Dec 2024; MyGov history (2003+) migrated into the same tenant as "MyGov ..." record types
+    portal_kind: location-pages (public record search turned off)
+    portal: https://highlandparktx.portal.opengov.com/
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: partial (location pages and migrated record pages render; search off; native record pages 403)
+    adapter: opengov location-id sweep in the user's Chrome (scripts/hp_opengov_page.js + scripts/hp_opengov_capture.py)
+    implementation_status: "normalized + linked as wave 5 (work/wave5, wave_normalize.py highland-park): 60,894 of 63,446 linked to 3,018 properties (59,144 by DCAD account, 1,750 by situs); 1,979 excluded (ROW, planning, tent, backflow, addenda); 424 account/address conflicts, 21 ambiguous, 128 unmatched left unlinked. Built 2026-11-30 on wave 4 (out/wave5): 303,398 properties, 1,127,651 permits, validate + CAR validate clean, archive baguqeeraa2eayvbsimf47yk5ye2mrxvdajulg4qcy3xkf6v6u7kjwurlsjga, tables baguqeera5webzqnnmwqcilgrgx4kuavzbybxxp6lwx6lddlajkrtaz6c6evq. Uploaded to Filebase (both roots pinned, gateway readback ok, atlas npm run verify ok); Atlas PR elephant-xyz/atlas#232 open, not merged."
+    enumeration_status: "complete 2026-11-29 - location ids 13000-18700 swept (4079 locations; live ids 13970-18055; sparse probe to 60000 above)"
+    reported_count: null
+    received_count: 63446  # records on 4079 location pages, 1986-2026; 0 duplicate record ids; 0 table-row mismatches
+    location_fields: [fullAddress, streetNo, streetName, postalCode, latitude, longitude, mbl (17-char DCAD account), zoning, owner]
+    license_number_printed: false (location rows carry applicantFullName only; contractor license not exposed)
+    failure_classification: 'Search is turned off (no box on /search; the anonymous search_results API is Turnstile-gated and 403). /records/<id> opens migrated MyGov records (ids ~1k-74k) but returns 403 for native records (~74.5k-89k). /locations/<id> lists every record at the address, native included, with number, type, status, created/submitted/expiry dates, applicant name, DCAD account and owner.'
+    checklist:
+      cookbook: none
+      symptom_row: search disabled; enumerate location ids instead
+      redirect_checked: true
+      browser_profile: user Chrome (Claude in Chrome); the signed-in citizen account adds no record access
+      alternate_egress: not-applicable
+    known_exclusions: native record bodies (description, valuation, contractor license) are 403; location-less records (contractor registrations) not reached by the sweep
+    publication_rights: unknown
+    capture_dir: dallas-tx/captures/permits/highland-park/
+    records_request:
+      recipient_office: Town Secretary's Office (Building Inspection holds OpenGov)
+      request_portal_url: https://hptx.org/index.aspx?NID=334
+      request_phone: 214-559-9409 (Building Inspection)
+      system_scope: Only if description, valuation or contractor license are needed for Dec 2024+ permits
+      route: scrape-first
+    notes: 'Coverage vs DCAD 2026 Highland Park accounts: 3064/3767 have a location (single-family classes 97-100%); gaps are condo units (20/329, filed under the building) and 289 class-less accounts (likely BPP). Native BP numbering: 2025 1220/1261, 2026 1328/1329. The Online Services page also links highlandparktowntx.genasys.com (emergency alerts, not permits).'
+  - jurisdiction: City of Cockrell Hill
+    key: cockrell-hill
+    in_dallas_county: entirely
+    status: supported
+    vendor: iWorQ Citizen Portal (tenant COCKRELLHILL)
+    portal_kind: historical-search
+    portal: https://portal.iworq.net/COCKRELLHILL/permits/600
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: "false (each Project Address search runs an invisible reCAPTCHA: a person clicks Search; the result pages of that search are then fetched in-page)"
+    adapter: iworq-portal
+    implementation_status: raw-captured-full (2026-11-30, 19 address searches run by the user in Chrome, pages fetched in-page 3 s apart; bundles/cockrell_hill_iworq_full.json; dry link work/wave7dry-cockrell-hill)
+    enumeration_status: 'Permit numbers 1-6404; 5,601 captured. Missing number 6016 is an Animal Control permit with no address, so the ~800 gaps are taken to be addressless non-building permits (one checked). Searches need 3+ characters; Permit # search is exact; date search returns nothing.'
+    reported_count: null
+    received_count: 5601
+    location_fields:
+    - project address (column "Project Address")
+    license_number_printed: unknown
+    failure_classification: Row "Visible CAPTCHA, Turnstile widget, reCAPTCHA" - stop. The same gate is on the code-enforcement cases search (/COCKRELLHILL/cases/400)
+    checklist:
+      cookbook: none
+      symptom_row: reCAPTCHA
+      redirect_checked: true (portal home https://portal.iworq.net/portalhome/cockrellhill)
+      browser_profile: not-applicable
+      alternate_egress: not-applicable
+    known_exclusions: none known
+    publication_rights: unknown
+    capture_dir: captures/permits/cockrell-hill
+    records_request:
+      recipient_office: City Secretary / City Hall (no official city website found; the cockrell-hill.tx.us certificate does not match)
+      request_email: not published (none found)
+      request_portal_url: https://portal.iworq.net/portalhome/cockrellhill
+      system_scope: Complete iWorQ permit-module export (all permit types and years), with address, parcel/DCAD account, contractor and license, issue/final dates, status
+      route: records-first
+    notes: Permit types seen in the inspection dropdown include Accessory Building, Electrical, Fence, Mechanical, New SFR, Plumbing, Roof, Remodel/Addition and Swimming Pool.
+  - jurisdiction: City of Glenn Heights (Dallas County portion)
+    key: glenn-heights
+    in_dallas_county: partial
+    status: supported
+    vendor: Vertex Plans (vertexplans.com, organization_id 4)
+    portal_kind: project-list
+    portal: https://glennheightstx.vertexplans.com/
+    bulk_portal: https://vertexplans.com/p/projects/search?organization_id=4&query=
+    historical_records: false
+    anonymous_access: true (list endpoint); false (detail, login wall)
+    adapter: vertexplans-project-search
+    implementation_status: raw-captured-full
+    enumeration_status: complete for endpoint (empty query = 384 rows; union of 22 other queries = the same 384 ids)
+    reported_count: not reported by source; permit sequence reaches Glennheightstx-*-2026-1522, so the city ledger is larger than 384
+    received_count: 384
+    date_range:
+      first: 2025 (Glennheightstx-S-2025-086; 35 rows with 2025 numbers)
+      last: 2026 (348 rows)
+    location_fields:
+    - street
+    - suite
+    - city
+    - zip_code
+    - county (free text
+    - mixed case)
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.39 s per query (20 back to back); 1 request returns all 384
+      est_full_run: about 1 s (single request)
+    failure_classification: detail and permit records need a login (Vertex sign-in), so only the list was captured
+    known_exclusions: Ellis County rows (filter on county); pre-Vertex history (system before 2025 unknown); closed or finaled projects may drop out of the schedulable list
+    publication_rights: unknown (vendor terms not reviewed)
+    capture_dir: dallas-tx/captures/permits/glenn-heights/
+    records_request:
+      recipient_office: Planning & Development Services (Permit Division)
+      request_email: permits@glennheightstx.gov
+      request_phone: 972-223-1690 ext. 451
+      system_scope: Complete Vertex Plans permit export (all statuses, with issue/final dates, contractor and license, parcel) plus the predecessor permit system history and its cutover date
+      route: records-first
+    notes: The /p/projects/search endpoint feeds the select2 project picker on the public inspection-request page (https://vertexplans.com/inspections/glennheightstx). reCAPTCHA v3 protects only the inspection
+      submit, which was not used. This is not a substitute for the full ledger.
+    wave2:
+      harvested: '2026-11-27'
+      adapter: existing capture
+      reported_count: 384
+      captured: 384
+      excluded_non_property: 154
+      dedup_already_published: 0
+      linked_new: 139
+      linked_properties: 110
+      linked_by_dcad_account: 0
+      linked_by_unique_situs: 139
+      unlinked:
+        parcel_address_conflict: 0
+        ambiguous_situs: 2
+        no_match_or_out_of_county: 89
+      published_in: wave 2 property_improvement CAR
+      notes: Existing Vertex Plans capture (384 rows) linked by unique standardized situs; Ellis/Harris-county rows excluded; rows carry no dates or status.
+  - jurisdiction: City of Ovilla (Dallas County portion)
+    key: ovilla
+    in_dallas_county: partial
+    status: custodian-only
+    vendor: GovPilot (online application forms only); paper PDF applications
+    portal_kind: application-intake
+    portal: https://www.govpilot.com/forms/main/9d877c44-37f/Residential-Building-Permit/Ovilla-City/TX/9219/0
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: n/a
+    adapter: none
+    implementation_status: not-started
+    enumeration_status: n/a
+    reported_count: null
+    received_count: 0
+    location_fields: n/a
+    license_number_printed: unknown
+    failure_classification: no online historical source (not a block). Tenant probes on MyGov and iWorQ found nothing
+    known_exclusions: Ellis County part
+    publication_rights: n/a
+    capture_dir: null
+    records_request:
+      recipient_office: City Secretary (Development Services / Code Enforcement issues permits)
+      request_portal_url: https://cityofovilla.org/168/The-Public-Information-Act
+      request_email: mlilley@cityofovilla.org
+      request_phone: 972-617-7262
+      system_scope: Complete building-permit log/export (GovPilot records plus any prior ledger), with address, parcel, contractor and license, dates; flag Dallas-County parcels
+      route: records-first
+  - jurisdiction: City of Ferris (Dallas County portion)
+    key: ferris
+    in_dallas_county: partial
+    status: supported
+    vendor: MyGov (Tyler) public portal tenant ferris_tx (iCityId 385). The city site also lists an iWorQ portal as "coming soon" (ferristxportal.portal.iworq.net shows "Portal home not set up")
+    portal_kind: historical-search
+    portal: https://public.mygov.us/ferris_tx/lookup
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: mygov-public-address-lookup
+    implementation_status: raw-captured-pilot
+    enumeration_status: address-driven; location_ids are small per-tenant integers (max seen 7,348)
+    reported_count: 'about 2,450 projects (estimate: max project id 2,441); MyGov go-live about 2026-04 with records imported 2026-04-23 (''Imported ... Permit'', ''Permit IMD:nnnn imported'')'
+    received_count: 25 permit details (67 responses)
+    date_range:
+      first: 2024 (imported 24-000013)
+      last: '2026-11-05'
+    location_fields:
+    - MyGov location address string
+    - location_id
+    license_number_printed: false
+    throughput:
+      s_per_record: 1.75 s per detail request (first 2.33 s; detail payloads 6-27 KB); 0.84 s per list call
+      est_full_run: about 4.6 h, 1 worker (about 7.3k locations x 2 + about 2.4k details)
+    failure_classification: none (the city website ferristexas.gov returns a Cloudflare 'Attention Required' block page to curl, but the MyGov portal is open)
+    known_exclusions: Ellis County addresses (most of the city), so filter by DCAD situs; pre-2024 history not imported
+    publication_rights: unknown (vendor terms not reviewed)
+    capture_dir: dallas-tx/captures/permits/ferris/
+    notes: Imported legacy rows have null last_project_status. Detail rows include a documents[] list with /elements/download?file=... paths (Certificate of Completion PDFs); these were not fetched. The
+      MyGov tenant is not yet tied to the city site, which was not readable from this egress.
+    wave2:
+      wave2: 'harvested 2026-11-27 (scripts/mygov_harvest.py): 64 MyGov locations for the 17 Dallas-County situs addresses, 0 permit projects - empty for the Dallas County portion'
+  - jurisdiction: City of Hutchins
+    key: hutchins
+    in_dallas_county: entirely
+    status: custodian-only
+    vendor: iWorQ (tenant HUTCHINS), but only business-license search is public; no permit module exposed
+    portal_kind: none
+    portal: https://portal.iworq.net/portalhome/hutchins
+    bulk_portal: null
+    historical_records: false
+    anonymous_access: n/a
+    adapter: none
+    implementation_status: not-started
+    enumeration_status: n/a
+    reported_count: null
+    received_count: 0
+    location_fields: n/a
+    license_number_printed: unknown
+    failure_classification: No online permit source. The city website (cityofhutchins.org, which redirects to cityofhutchinstx.gov) shows a Cloudflare managed challenge ("Just a moment"). The browser-profile
+      probe was not run (permission denied). iWorQ /HUTCHINS/permits/600 and /permits/100 return "Page Can Not Be Found".
+    known_exclusions: n/a
+    publication_rights: n/a
+    capture_dir: null
+    records_request:
+      recipient_office: City Secretary (Public Information Officer); Building Inspections holds permits
+      request_portal_url: https://www.cityofhutchins.org/city-secretary/page/public-information-requests
+      request_phone: 972-225-6121 (Building Official ext. 111)
+      system_scope: Complete building-permit export from the permit system (likely iWorQ), all years, with address, parcel/DCAD account, contractor and license, issue/final dates, valuation
+      route: records-first
+  - jurisdiction: City of Wilmer
+    key: wilmer
+    in_dallas_county: entirely
+    status: supported
+    vendor: MyGov (Tyler) public portal tenant wilmer_tx (iCityId 161)
+    portal_kind: historical-search
+    portal: https://public.mygov.us/wilmer_tx/lookup
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: mygov-public-address-lookup
+    implementation_status: raw-captured-pilot
+    enumeration_status: address-driven; location_ids are small per-tenant integers (max seen 7,503)
+    reported_count: 'about 6,000 projects (estimate: max project id seen 6,030; permit nos. 23-000275 to 26-001098 seen)'
+    received_count: 25 permit details (103 responses)
+    date_range:
+      first: 2023-04 (23-000275 seen)
+      last: '2026-09-23'
+    location_fields:
+    - MyGov location address string
+    - location_id
+    - 'DCAD account sometimes embedded in title text, e.g. ''Zoning Verification (Parcel #:65037980010020100)'''
+    license_number_printed: false
+    throughput:
+      s_per_record: 0.82 s per detail request (first 0.70 s); 0.97 s per list call
+      est_full_run: about 5.4 h, 1 worker (about 7.5k locations x 2 + about 6k details)
+    failure_classification: none (the city website cityofwilmer.net returns a Cloudflare 'Attention Required' block page to curl; the MyGov portal is open)
+    known_exclusions: pre-MyGov history; many rows are ROW, zoning verification and meter releases (filter to building permit types)
+    publication_rights: unknown (vendor terms not reviewed)
+    capture_dir: dallas-tx/captures/permits/wilmer/
+    notes: Planning contact is planning@cityofwilmer.net (city pre-application survey). The MyGov tenant could not be confirmed from the city website because Cloudflare blocks it.
+    wave2:
+      status_wave2: 'in progress: MyGov harvest running (scripts/mygov_harvest.py, resumable), not in wave 2'
+  - jurisdiction: City of DeSoto
+    key: desoto-tx
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov Civic Self Service (Tyler-hosted)
+    portal_kind: historical-search
+    portal: https://cityofdesototx-energovweb.tylerhost.net/apps/selfservice#/home
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-civic-access
+    implementation_status: raw-captured-pilot
+    enumeration_status: list enumerable anonymously via search API (3,558 < 10k window cap); pilot only per instructions
+    reported_count: 3558
+    received_count: 25
+    date_range:
+      first: '2025-08-25'
+      last: '2026-11-25'
+    location_fields:
+    - MainAddress / Address.FullAddress
+    - MainParcelNumber (DCAD 17-char account
+    - e.g. 200536300I0220000)
+    license_number_printed: false
+    throughput:
+      s_per_record: 3.0
+      est_full_run: ~3 h (3,558 x 3.0 s detail+contacts, 1 worker) + ~18 list pages
+    failure_classification: none (no block; HTTP 200 from plain curl/urllib)
+    known_exclusions:
+    - pre-Sep-2025 permit history (predecessor process, reportedly email/paper based) not in CSS
+    - some list rows have no parcel (ROW/franchise utility, trade single permits)
+    publication_rights: public government records (Texas PIA); Tyler CSS terms not reviewed for automation
+    capture_dir: $DALLAS_WORKDIR/captures/permits/desoto-tx
+    records_request:
+      recipient_office: City Secretary (Open Records) / Development Services - Building Inspections
+      request_portal_url: https://desototexas.gov/government/city_secretary_test/open_records_request.php
+      system_scope: native export of all building/trade permits issued before the Sep-2025 EnerGov go-live (predecessor system or logs), with permit no., dates, address, DCAD account, contractor and license
+      route: records-first
+    notes: 'Tenant 1 EnerGovProd ("DeSoto, TX"). Pilot timing: 1 record 2.46 s; 20 back-to-back mean 3.02 s (wall 60.4 s), 1 worker, 0 errors. Detail JSON includes PermitNumber, type, workclass, status,
+      issue/apply/expire/final dates, description, value, sq ft, MainParcelNumber.'
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 3558
+      captured: 3558
+      excluded_non_property: 0
+      dedup_already_published: 0
+      linked_new: 3260
+      linked_properties: 2400
+      linked_by_dcad_account: 2804
+      linked_by_unique_situs: 456
+      unlinked:
+        parcel_address_conflict: 19
+        ambiguous_situs: 13
+        no_match_or_out_of_county: 266
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: City of Duncanville
+    key: duncanville-tx
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov Civic Self Service (city-hosted)
+    portal_kind: historical-search
+    portal: https://selfservice.duncanville.com/energov_prod/selfservice#/home
+    bulk_portal: null
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-civic-access
+    implementation_status: raw-captured-pilot
+    enumeration_status: list enumerable via search API; 14,475 > 10k window -> needs asc+desc sorts or partitioning
+    reported_count: 14475
+    received_count: 25
+    date_range:
+      first: '2022-10-24'
+      last: '2026-11-25'
+    location_fields:
+    - MainAddress / Address.FullAddress
+    - MainParcelNumber (DCAD 17-char
+    - e.g. 22127500130080000)
+    license_number_printed: false
+    throughput:
+      s_per_record: 2.3
+      est_full_run: ~9 h (14,475 x 2.27 s, 1 worker)
+    failure_classification: none (contacts endpoint returns 401 for restricted case types, e.g. TEMPHLTH health permits)
+    known_exclusions:
+    - permit set mixes contractor registrations (CONTRACTOR-*, trade registrations), garage-sale, health, rental CO; filter by case type
+    - right-of-way permits moved to MGO Connect (2026), not in EnerGov
+    - pre-2022 history not visible in CSS (tenant added 2020; earliest issue date 2022-10)
+    publication_rights: public government records (Texas PIA); terms not reviewed for automation
+    capture_dir: $DALLAS_WORKDIR/captures/permits/duncanville-tx
+    records_request:
+      recipient_office: City Secretary (public information coordinator)
+      request_portal_url: https://www.duncanvilletx.gov/how_do_i/request/public_information
+      system_scope: native EnerGov permit export plus predecessor-system permits before 2022-10 and MGO Connect ROW permits
+      route: records-first
+    notes: 'Tenant 1 EnerGov_Prod. Pilot: 1 record 2.36 s; 20 back-to-back mean 2.27 s (wall 45.4 s), 1 worker; 1 of 50 calls 401 (contacts on a health permit). Permit pages listed on duncanvilletx.gov/208.'
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 14476
+      captured: 14476
+      excluded_non_property: 8018
+      dedup_already_published: 0
+      linked_new: 5872
+      linked_properties: 2848
+      linked_by_dcad_account: 4984
+      linked_by_unique_situs: 888
+      unlinked:
+        parcel_address_conflict: 16
+        ambiguous_situs: 13
+        no_match_or_out_of_county: 557
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: City of Lancaster
+    key: lancaster-tx
+    in_dallas_county: true
+    status: supported
+    vendor: MyGov (Tyler) public portal
+    portal_kind: historical-search
+    portal: https://public.mygov.us/lancaster_tx/lookup
+    bulk_portal: https://public.mygov.us/lancaster_tx/templates?module=reports
+    historical_records: true
+    anonymous_access: true
+    adapter: mygov-address-lookup (new; no existing module)
+    implementation_status: raw-captured-pilot
+    enumeration_status: 'per-address only: POST /lancaster_tx/getLookupResults {address_search} -> location_id; POST /oac/home/getLocationModules, /oac/home/getLocationModuleProjects {module:pi, location_id};
+      POST /oac/home/getModuleProjectDetails {id, module, location_id}. Needs an address list (DCAD situs). All 12 public reports captured raw (PDF/XLSX) - they cover recent windows only (week / month /
+      past year), not full history.'
+    reported_count: ~39,267 projects / 18,815 issued-permit events 2016-11-23..2026-11-23 (Project Activity Report id 94, activity counts, not distinct permits)
+    received_count: 25
+    date_range:
+      first: '2016-11-23'
+      last: '2026-11-25'
+    location_fields:
+    - project address via location lookup (location_id)
+    - DCAD Account Number (in reports id 15 / DCAD report)
+    - legal subdivision
+    license_number_printed: false
+    throughput:
+      s_per_record: 4.4
+      est_full_run: ~60-70 h, 1 worker (lookup chain ~5.4 s/address x ~15k addresses + ~4.4 s/permit detail x ~30-40k projects; counts estimated)
+    failure_classification: none (HTTP 200, anonymous, cookie session from /lancaster_tx/lookup)
+    known_exclusions:
+    - reports contain contact phone/e-mail PII (Project Contacts Details) - exclude on transform
+    - no global permit search/list; addresses without a match in the lookup are invisible
+    publication_rights: public records; MyGov ToS shown as footer modal (no click-through gate); automation terms not reviewed
+    capture_dir: $DALLAS_WORKDIR/captures/permits/lancaster-tx
+    records_request:
+      recipient_office: City Secretary (Open Records) / Development Services - Building Permits & Inspections
+      request_email: not published in results; use Open Records Request link on lancaster-tx.com (City Secretary), 211 N Henry St, 972-218-1300
+      request_portal_url: https://www.lancaster-tx.com/
+      system_scope: complete MyGov Permits & Inspections (pi) project export 2016-present with permit no., template, status, dates, address, DCAD account, valuation, contractor and license
+      route: records-first
+    notes: 'Pilot: first detail 1.29 s; 20 back-to-back detail mean 4.38 s; address lookup chain mean 5.37 s. Detail JSON = project header + audits (workflow/inspection steps). MyGov city_id 261. Report
+      ids captured: 4,9,10,11,15,63,67,73,94,107,108,109 (subdirectory reports/).'
+    wave2:
+      status_wave2: queued in the single-worker MyGov run, not in wave 2
+  - jurisdiction: City of Cedar Hill (Dallas County portion)
+    key: cedar-hill-tx
+    in_dallas_county: true
+    status: supported
+    vendor: Tyler EnerGov Civic Self Service (Tyler-hosted)
+    portal_kind: historical-search
+    portal: https://cedarhilltx-energovpub.tylerhost.net/apps/selfservice#/home
+    bulk_portal: monthly 'Permit Issued Report' PDFs in CivicPlus DocumentCenter (e.g. https://www.cedarhilltx.com/DocumentCenter/View/44957), not machine-readable; folder index not located
+    historical_records: true
+    anonymous_access: true
+    adapter: tyler-civic-access
+    implementation_status: raw-captured-pilot
+    enumeration_status: 53,242 permits > 10k search window -> requires partitioning (e.g. keyword by permit prefix/year) or both sorts plus partitions
+    reported_count: 53242
+    received_count: 25
+    date_range:
+      first: '2007-11-02'
+      last: 2026-11
+    location_fields:
+    - MainAddress / Address.FullAddress
+    - MainParcelNumber (mostly DCAD 17-char e.g. 16001500000050000; some free-text like 305WFM1382; some Ellis CAD)
+    license_number_printed: false
+    throughput:
+      s_per_record: 2.4
+      est_full_run: ~35 h (53,242 x 2.38 s, 1 worker)
+    failure_classification: none
+    known_exclusions:
+    - Ellis County portion must be filtered out (parcel/county)
+    - legacy rows with IssueDate 2999-01-01 placeholder; pilot picked from desc sort so it is dominated by these
+    publication_rights: public records (Texas PIA); terms not reviewed for automation
+    capture_dir: $DALLAS_WORKDIR/captures/permits/cedar-hill-tx
+    notes: 'Tenant 4 CedarHillTXProd. Pilot: 1 record 1.78 s; 20 back-to-back mean 2.38 s (wall 47.5 s), 1 worker, 0 errors. Monthly PDF reports (Jan-Dec 2025 seen) print permit #, address, DCAD parcel,
+      type, dates, fee, valuation.'
+    wave2:
+      harvested: '2026-11-27'
+      adapter: scripts/energov_harvest.py
+      reported_count: 53243
+      captured: 53243
+      excluded_non_property: 1440
+      dedup_already_published: 0
+      linked_new: 45542
+      linked_properties: 13069
+      linked_by_dcad_account: 41061
+      linked_by_unique_situs: 4481
+      unlinked:
+        parcel_address_conflict: 536
+        ambiguous_situs: 202
+        no_match_or_out_of_county: 5523
+      published_in: wave 2 property_improvement CAR
+  - jurisdiction: Dallas County - unincorporated (Unincorporated Area Services / Public Works / Fire Marshal)
+    key: dallas-county-unincorporated
+    in_dallas_county: true
+    status: supported
+    vendor: MGO Connect (MyGovernmentOnline) for intake; published monthly/annual issued-permit PDF reports
+    portal_kind: published-reports
+    portal: https://www.mgoconnect.org
+    bulk_portal: https://www.dallascounty.org/departments/duas/permit-reports.php
+    historical_records: true
+    anonymous_access: true
+    adapter: pdf-report (new; parse 'Monthly Issued Permits' table)
+    implementation_status: raw-captured-full
+    enumeration_status: all 12 published report PDFs captured (2024 annual, 2025 annual, 2026 Jan-Oct monthly)
+    reported_count: null
+    received_count: 955
+    date_range:
+      first: '2024-01-10'
+      last: '2026-10-22'
+    location_fields:
+    - site address (street
+    - city
+    - ZIP)
+    license_number_printed: false
+    throughput:
+      s_per_record: null
+      est_full_run: done (12 files, ~2.7 MB)
+    failure_classification: none
+    known_exclusions:
+    - permits before 2024 not published online
+    - no parcel/DCAD account, no contractor, no valuation in reports
+    - Fire Marshal building permits route through the same DUAS permit review process (no separate system found)
+    publication_rights: public county records posted on dallascounty.org
+    capture_dir: $DALLAS_WORKDIR/captures/permits/dallas-county-unincorporated/duas-permit-reports
+    records_request:
+      recipient_office: Dallas County Unincorporated Area Services (Development Services)
+      request_email: development@dallascounty.org
+      system_scope: native MGO Connect permit export (all types, all statuses) plus pre-2024 permit logs, with parcel/DCAD account, contractor and valuation
+      route: records-first
+    notes: 'Permit types: New Building, Development, Floodplain Development, Driveway/Culvert, Operational, Mobile Home, Notice of Construction (R), Utility/ROW, Communications Facility. DUAS phone 214-653-6565.
+      Permit numbers formatted YYYY-N-TYPE (e.g. 2026-307-NORC).'
+destination:
+  writes_in_scope: false
+  reason: 'stage 1 local only: no Query DB / Persist load, no upload, no Atlas PR'
+publication:
+  in_scope: false
+  registry: atlas
+  county_page: counties/TX/dallas.json
+  data_groups:
+  - county
+  - property_improvement
