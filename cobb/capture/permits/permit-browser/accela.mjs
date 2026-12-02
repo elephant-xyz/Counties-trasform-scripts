@@ -500,7 +500,7 @@ export function parseInspectionRowHtml(rowHtml) {
   return parseInspectionRow(all);
 }
 
-/** "PASS Plumbing Rough (3483107) Result by: Anthony Hancock on 10/27/2026 at 10:29 AM" */
+/** "PASS Plumbing Rough (3483107) Result by: Pat Sample on 10/27/2026 at 10:29 AM" */
 export function parseInspectionRow(rowText) {
   const t = text(rowText);
   if (!t) return null;
