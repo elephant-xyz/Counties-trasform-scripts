@@ -50,7 +50,7 @@ Acworth has no portal: its permits are paper forms, and only a records request w
 | `capture/probes/` | The portal probes run from the US desktop on 2026-11-27 |
 | `capture/recorder/` | The Landmark Web recorder harvester (`cobb/`) and its shared engine (`wc-lib/`) |
 | `transform/appraiser/` | Builds prepare-shaped inputs from captures, and measures field coverage |
-| `transform/permits/` | The superset builders behind Atlas #219, #231 and #234, with their shared source mapping |
+| `transform/permits/` | The superset builders behind Atlas #219, #231, #234 and #265, with their shared source mapping |
 | `pipeline/` | Publish-when-ready for the county group, the permit enqueue tick, the CAR tools, the raw-capture backup, and example systemd units |
 | `ops/` | The qPublic flow-control ramp, the capture benchmark, a run monitor, and per-source permit progress |
 | `workflows/` | Oracle runtime files added or changed for Cobb, on top of team-kit 0.198.0. See [`workflows/README.md`](workflows/README.md) |
@@ -162,7 +162,7 @@ and writes a linked bulk snapshot every 20 minutes to
 Accela needs a logged-in session. Run `accela-account.mjs` (`--login-only`, or `--reuse-tab` to log
 in again in the harvester's tab).
 
-**Permit supersets (Atlas #219, #231, #234).**
+**Permit supersets (Atlas #219, #231, #234, #265).**
 
 1. Freeze a snapshot. Copy the bulk folders into `data/publish/cobb/<run>/snapshot/` right after a
    `snapshot_written` log line; do not run `--snapshot-only` while a harvester is running.
@@ -171,6 +171,12 @@ in again in the harvester's tab).
    - The builder keeps every record of the base group byte for byte.
    - It adds a permit only if its number, its parcel, and its date and type are all new.
    - `superset-check.mjs` confirms the base is kept. `accela-detail.mjs` maps a held CapDetail page.
+   - From `permits-20261202` (#265) on, use `build-superset-20261202.mjs`, `accela-detail-20261202.mjs`
+     and `superset-check-20261202.mjs`. A CapDetail-mapped Accela record keeps its list row's application
+     date (#234 had dropped it on 69 records, now restored). The page's processing status fills
+     `permit_issue_date` (Permit Issuance, Issued) and `completion_date` (Certificate of Occupancy or
+     Completion) only. Copy `permit-browser/accela/raw/workflow/<capID>.html` into
+     `snapshot/accela-workflow-html/` beside `accela-detail-html/` when freezing.
 3. Validate, hash, export and upload as for #191. Check that `hash` used the latest lexicon schema
    CIDs. The lexicon changed between #219 and #234.
 
