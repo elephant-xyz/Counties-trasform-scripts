@@ -7,7 +7,7 @@ Reads only completed capture items (lib/extract_full.py: SmartGov details with r
 "ready": true and matching sha256; Leon Valley PDFs, Cloudpermit pages and SWQ pages with an
 HTTP 200 receipt whose sha256 matches the file). Needs pdfplumber + pyarrow (permits-venv).
 
-Pipeline (vendor/oracle-bexar/city-permits; see CHANGES.md):
+Pipeline (vendor/oracle-bexar/city-permits; see the city-permits changes in ../../README.md):
   1. extract  lib/extract_full.py (vendored parsers, full-capture file layout)
   2. link     vendor link/link_bcad.py, unchanged, --atlas-tables = local Atlas county tables
               (SWQ never linked, operator default)

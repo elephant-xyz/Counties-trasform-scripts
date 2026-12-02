@@ -3,7 +3,7 @@
 
   build <capture-root> <work-dir>
 
-<capture-root> is one BuildSA capture part (tools/aca-run.mjs): window exports <Module>_<start>_<end>.csv, each
+<capture-root> is one BuildSA capture part (capture/permits/buildsa-accela/buildsa.mjs run): window exports <Module>_<start>_<end>.csv, each
 with a .receipt.json, in <capture-root>/buildsa-raw/ or directly in <capture-root>; state.json is optional (its
 `failed` windows that never completed are reported). Every window whose CSV sha256 and row count equal its
 receipt is read; others are skipped and listed. Parts are built one at a time, each appended to the group of

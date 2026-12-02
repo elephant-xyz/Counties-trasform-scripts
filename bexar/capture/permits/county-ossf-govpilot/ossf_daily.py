@@ -1,6 +1,6 @@
 """Daily Bexar OSSF (GovPilot layer 308) delta, Oracle ruling 2 (2026-12-02). One GET per run, 1 worker; the raw
 response is kept with its sha256 as the receipt. Records whose Reference No is in no earlier snapshot are linked and
-staged with Oracle's link_delta.py / stage_delta.py rules (addrmatch number+street unique or suffix-unique; a real
+staged with Oracle's link-delta / stage-delta rules (transform/permits/county-ossf-govpilot/ossf.py) (addrmatch number+street unique or suffix-unique; a real
 FADDRESS geocode must agree; no Renew-only; issued statuses only; a date required), deduped by permit_number against
 #257, the 2026-12-02 delta and earlier daily rows, and appended to ossf/daily/ossf_daily_staged.jsonl.
 usage: ossf_daily.py   (refuses a second pull on the same UTC date)

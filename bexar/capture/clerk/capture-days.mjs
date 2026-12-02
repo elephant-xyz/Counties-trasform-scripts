@@ -1,3 +1,32 @@
+// Bexar County Clerk deed-index capture (publicsearch.us), with the approved browser profile in this file.
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import zlib from 'zlib';
+import crypto from 'crypto';
+import os from 'os';
+import { execFileSync } from 'child_process';
+
+// ---- was profile.mjs
+// Approved browser profile (source-access.md §3)
+// Resolve playwright from PLAYWRIGHT_NODE_MODULES (a node_modules dir) or from this file.
+const require = createRequire(process.env.PLAYWRIGHT_NODE_MODULES ? process.env.PLAYWRIGHT_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
+const { chromium } = require('playwright');
+export const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
+const EXE = process.env.HS || `${process.env.HOME}/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
+export async function launch(extra = {}) {
+  // extra.proxy = { server: 'socks5://<relay>:1080' } routes this browser through one exit
+  // (Chromium resolves DNS through a socks5 proxy).
+  return chromium.launch({ executablePath: EXE, headless: true, args: ['--no-sandbox','--disable-web-security','--disable-features=site-per-process','--hide-scrollbars'], ...extra });
+}
+export async function freshContext(browser) {
+  const ctx = await browser.newContext({ userAgent: UA, extraHTTPHeaders: { 'Accept-Language': 'en-US,en;q=0.9' } });
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => undefined }));
+  await ctx.route('**/*', r => ['image','stylesheet','font','media','websocket'].includes(r.request().resourceType()) ? r.abort() : r.continue());
+  return ctx;
+}
+
+// ---- was capture-days.mjs
 // Resumable Bexar County Clerk deed-index day-page capture, optionally over several exits.
 //
 //   node capture-days.mjs --out $BEXAR_DATA_DIR/clerk [--from 2000-01-01] [--to YYYY-MM-DD]
@@ -8,7 +37,7 @@
 //
 // Exits: `direct` is the machine's own route (max 3 workers); `proxyN` is the Nth optional
 // SOCKS5 egress proxy in CAPTURE_PROXIES (comma list of socks5h://host:port URLs; empty = direct
-// only; max 2 workers). Each worker has its own browser (approved profile, profile.mjs) and opens
+// only; max 2 workers). Each worker has its own browser (approved profile, freshContext above) and opens
 // one results page per fresh context. Every exit is checked with an IP-echo request
 // (https://api.ipify.org?format=json, DNS through the proxy) before use; its address is written
 // into each receipt.
@@ -35,9 +64,6 @@
 // receipts/<YYYY>/..json, days/<YYYY>/<YYYYMMDD>.json (done), failed/, events.log,
 // switches.log, progress.json (every 60 s), capture.lock. Resume skips finished days and
 // ready pages.
-import { launch, freshContext } from './profile.mjs';
-import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import crypto from 'crypto'; import os from 'os';
-import { execFileSync } from 'child_process';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('out', path.join(process.env.BEXAR_DATA_DIR || '.', 'clerk')).replace(/^~/, os.homedir()));

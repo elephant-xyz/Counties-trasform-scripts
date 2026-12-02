@@ -3,7 +3,7 @@
 Situs TSV lines (common/atlas_index.write_situs_tsv): street key, zip, BCAD prop_id, property_cid.
 
 Rules in order; a rule runs only when the earlier ones found no candidate, so an ambiguous match is
-never resolved by a looser rule (see CHANGES.md, 2026-11-27):
+never resolved by a looser rule (see the sa-permits changes in ../../../README.md, 2026-11-27):
   1. street+zip, or street-unique-no-zip for a row without a zip, on the raw street key
   2. the same two rules on USPS Pub 28 normalized keys (addr_norm.norm)      match "norm"
   3. bare street key (addr_norm.bare) + zip, exactly one property in the zip  match "norm+bare"

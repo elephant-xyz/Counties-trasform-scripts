@@ -4,7 +4,7 @@
 Windows: 7-day issued-date windows from --start to --end (default 1998-01-01 .. 2021-12-31),
 never crossing --boundary-after (2020-11-29): rows issued from 2020-11-30 on are the post-cutover
 legacy rows that are checked against the published permits later (sa_dedupe.py).
-Each window runs `node lpdp-capture.mjs export "<MM/DD/YYYY - MM/DD/YYYY>"` (approved browser
+Each window runs `node lpdp.mjs export "<MM/DD/YYYY - MM/DD/YYYY>"` (approved browser
 profile, one browser per call). Completeness: the XLSX row count must equal the portal's
 reported item count; a short or failed multi-day window is split into single days and requeued,
 so no export is silently truncated. A single day with no rows is recorded as empty (holidays).
@@ -18,11 +18,12 @@ after successes.
 usage: python3 -I full_capture.py --root $BEXAR_DATA_DIR/sa-permits [--workers 4]
 """
 import argparse, datetime as dt, json, os, re, subprocess, sys, threading, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "transform", "converter", "vendor",
+                                "oracle-bexar", "sa-permits", "scripts"))  # the vendored XLSX reader
 from xlsx_rows import rows as xlsx_rows
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CAPTURE = os.path.join(HERE, "lpdp-capture.mjs")
+CAPTURE = os.path.join(HERE, "lpdp.mjs")
 REFUSAL = re.compile(r"\b(429|403)\b|rate.?limit|too many|access denied|forbidden", re.I)
 
 

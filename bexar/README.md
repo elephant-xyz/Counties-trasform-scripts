@@ -21,7 +21,7 @@ Atlas PRs: County 187, 190, 197, 215; Permits 188, 196, 199, 202, 214, 236, 257 
 |---|---|
 | `scripts/` | The BCAD appraiser page transform (`data_extractor.js` and the mapping stubs) as used for the County build, with its test and change log. The converter packs this folder (`transform/county/patch_light.py`) |
 | `capture/` | Source fetchers, one folder per source. Raw responses are stored byte for byte with a receipt per request |
-| `transform/` | The converter (`transform/converter/`), and linkers and stagers per source. See [`transform/README.md`](transform/README.md) |
+| `transform/` | The converter (`transform/converter/`, see [its README](transform/converter/README.md)), and linkers and stagers per source (see Transform below) |
 | `pipeline/` | Build and upload recipes of the final builds: `county/` (County Atlas 197 and the Sales/Tax gap fill, Atlas 215), `permits/` (the last permits build, Atlas 263) |
 | `workflows/` | No Restate runtime file was changed for Bexar. The README there says how that was checked |
 | `docs/` | `bexar-sources.yaml` (every source, vendor and access notes) and `bexar-county-findings.md` (counts, gaps, per-source facts, publishing steps, which numbers came from one-off checks) |
@@ -45,28 +45,29 @@ The scripts read their locations from the environment. Nothing here holds a cred
 | `PYTHON` | Python with `pyarrow`, `duckdb`, `shapely`, `pdfplumber`, `pymupdf` (default `$BEXAR_DATA_DIR/venv/bin/python3`) |
 | `BEXAR_ATLAS_DIR`, `BEXAR_SEEDS`, `BEXAR_SITUS_TSV`, `BEXAR_PUBLISHED_PI_DIR`, `BEXAR_SCHEMA_CACHE`, `BEXAR_SEED_CID` | Per-build inputs of the permit tracks: published County tables, published seeds, BCAD situs index, the published permits group appended to, the lexicon schema cache, and the Seed data-group CID |
 | `CAPTURE_PROXIES` | Optional egress proxies for the collectors: a comma list of `socks5h://host:port` URLs; empty or unset means direct. The Tax Office, Clerk and SmartGov collectors name them `proxy1`, `proxy2`, ... and check each with an IP-echo request (`https://api.ipify.org?format=json`) before use |
-| `LPDP_PROXY`, `SG_PROXY` | One proxy URL for a single browser run (SA legacy portal, SmartGov detail browser); `smartgov/full_capture.py` sets `SG_PROXY` from `CAPTURE_PROXIES` |
+| `LPDP_PROXY`, `SG_PROXY` | One proxy URL for a single browser run (SA legacy portal, SmartGov detail browser); `smartgov/smartgov.py full` sets `SG_PROXY` from `CAPTURE_PROXIES` |
 
 ## Runs
 
 County, Sales and Tax:
 
 1. `capture/bcad/account_list.py`: the account list from BCAD's advanced search, one call per neighbourhood code.
-2. `capture/bcad/capture_http.py` (with `capture.py`, the request definitions): every account, 2021-2026 detail, taxing units and deed history. `missing-ids/` probes account numbers outside the list and captures the hits.
+2. `capture/bcad/capture_http.py` (with `capture.py`, the request definitions): every account, 2021-2026 detail, taxing units and deed history. `missing_ids.py probe` tries account numbers outside the list and `missing_ids.py capture-found` captures the hits.
 3. `capture/tax-office/full_capture.py`: the Tax Office "jurisdiction detail" page per account (2003-2026 levies).
 4. `capture/clerk/capture-days.mjs`: the County Clerk deed index, one recording day at a time.
 5. `transform/converter/runner/convert.py`: BCAD and Tax Office conversion (`transform/county/patch_light.py` packs `scripts/` and attaches the Tax Office levy text). The Clerk track (`transform/converter/tracks/clerk/`) joins Clerk deeds to BCAD deed history by instrument number (or volume and page).
 6. `pipeline/county/stream_pr2b.py`: Atlas 197, merge, validate, hash, export tables and upload in chunks (the CAR is never whole on disk).
-7. Sales and Tax gap fill (Atlas 215): `transform/sales/` stages the gap sales, `pipeline/county/gapfill_fetch.py`, `transform/sales/gapfill_merge.py`, `pipeline/county/gapfill_shards.py`, `gapfill_tables.py`, `gap_upload.py`.
+   It calls `upload.py range-get`, `unpack.py merge`, `car.mjs parts`, `build.py merge-tables`, `car.mjs tables` and `upload.py readback` in the same folder.
+7. Sales and Tax gap fill (Atlas 215): `transform/sales/sales.py` stages the gap sales (`gapfill_classify.mjs` sorts them), then `pipeline/county/build.py gapfill-fetch`, `transform/sales/sales.py gapfill-merge`, `pipeline/county/build.py gapfill-shards`, `build.py gapfill-tables`, `car.mjs gapfill-tables` and `upload.py gap-upload`.
 
 Permits, last build (Atlas 263):
 
 1. Capture per source with `capture/permits/<source>/`.
 2. Link and stage per source with `transform/permits/<source>/`. Each linker writes a staged link file.
-3. `pipeline/permits/p8_sources.py`: the staged-sources configuration over the published group.
-4. `pipeline/permits/p8_rekey.sh`, `p8_pub_tables.py`: re-key the published group to the live lexicon and apply removals.
-5. `pipeline/permits/p8_final.sh`: convert (`drive.py`), finalize (`converter/publish/finalize_pi.py`).
-6. `pipeline/permits/p8_upload.sh`: build the tables CAR and upload to Filebase.
+3. `pipeline/permits/build.py sources`: the staged-sources configuration over the published group (`build.py schema-cache` builds the lexicon schema cache).
+4. `pipeline/permits/p8.sh rekey`, `build.py pub-tables`: re-key the published group to the live lexicon and apply removals.
+5. `pipeline/permits/p8.sh final`: convert (`build.py drive`), finalize (`converter/publish/finalize_pi.py`).
+6. `pipeline/permits/p8.sh upload`: build the tables CAR (`car.mjs part-cars`, `car.mjs full-tables`) and upload to Filebase.
 
 ## Permit sources
 
@@ -85,11 +86,34 @@ Permits, last build (Atlas 263):
 | Lytle CivicGov | `capture/permits/lytle-civicgov/` | `transform/permits/lytle-civicgov/` |
 | County OSSF septic (GovPilot layer) | `capture/permits/county-ossf-govpilot/` | `transform/permits/county-ossf-govpilot/` |
 | County stormwater (SWQ) | `capture/permits/county-stormwater/` | `transform/permits/county-stormwater/` |
-| County Fire Marshal occupancies | `capture/permits/county-fire-marshal/` | the same folder (`stage_fm.py`) |
+| County Fire Marshal occupancies | `capture/permits/county-fire-marshal/` | the same file (`fire_marshal.py stage`) |
 | TDHCA manufactured homes, TWDB wells, RRC wells, Trinity Glen Rose GCD wells | `capture/permits/state/` | `transform/permits/state/` |
-| TCEQ PST (data.texas.gov download) | none (one CSV download) | `transform/permits/sa-arcgis/pst_link.py`, `stage_demo_pst.py` |
+| TCEQ PST (data.texas.gov download) | none (one CSV download) | `transform/permits/sa-arcgis/sa_arcgis.py pst-link`, `stage-demo-pst` |
 
 Every staged source ends in `converter/tracks/staged-sources` (`lib/sources.py` has one loader per source).
+
+## Transform
+
+Raw captures to lexicon records, and the linking of permits to BCAD properties.
+
+| Folder | Holds |
+|---|---|
+| `transform/converter/` | The Bexar converter as used for the last permits build (Atlas PR 263, "part 8"), plus the County build and the Clerk deed track. One self-contained folder; its README has the layout, how to swap in a newer converter, and one section per track |
+| `transform/county/` | County-group helpers: Tax Office levy index, the patch that packs `scripts/` into the converter and attaches the levy text |
+| `transform/sales/` | Sales gap levers: Clerk deeds joined by legal description or grantee name, TDHCA manufactured-home transfers, the merge into published properties |
+| `transform/permits/<source>/` | The final linker and stager per permit source. Their output is a staged link file that `converter/tracks/staged-sources` (or the SA tracks) turns into records |
+| `transform/permits/common/` | `addrmatch.py`, the unique number-and-street matcher shared by the OSSF, Fair Oaks Ranch and TCEQ PST linkers |
+| `transform/permits/rulings/` | The cross-method conflict sweep and the shared-campus removal applied before the last build |
+
+Scripts outside the converter reach it through `BEXAR_CONVERT_DIR`, which must point at `transform/converter`
+(or at a newer copy of it).
+
+## Combined modules
+
+Each source keeps one capture file and one transform file (two when it has a Python and a JavaScript part).
+The scripts that ran as separate files are subcommands now, with the same arguments and outputs:
+`python3 <file> <subcommand> <args>` or `node <file> <subcommand> <args>`. Run a file with `--help` for its
+subcommands; each section in the file starts with `# ---- <subcommand>: was <old file name>`.
 
 ## Pacing that held
 
@@ -106,10 +130,10 @@ Every staged source ends in `converter/tracks/staged-sources` (`lib/sources.py` 
 
 ## Reuse notes
 
-- **MGO Connect "Change Jurisdiction".** A city whose search seems to need a contractor licence (Helotes) was only showing the previous city's session. Switch with Home > Change Jurisdiction (`capture/permits/mgo-connect/set-juris.mjs`), then search.
-- **Seed blocks re-emitted unchanged.** Every track writes the published Seed group byte for byte, so new records attach to the published property CIDs. Re-key the published group when the lexicon manifest changes (`pipeline/permits/p8_rekey.sh`) and never mix keys in one build.
-- **Large County archives.** The County CAR was about 45 GB; `pipeline/county/stream*.py` streams it as an S3 multipart upload chunk by chunk, and merges table parts to at most 1 GB.
-- **Linking rules.** Every link rule was measured on a holdout of rows with a known link before use, and a permit linked to different parcels by two methods is dropped from both (`transform/permits/rulings/cross_method_sweep_gaps.py`).
+- **MGO Connect "Change Jurisdiction".** A city whose search seems to need a contractor licence (Helotes) was only showing the previous city's session. Switch with Home > Change Jurisdiction (`node capture/permits/mgo-connect/mgo_connect.mjs set-juris <city>`), then search.
+- **Seed blocks re-emitted unchanged.** Every track writes the published Seed group byte for byte, so new records attach to the published property CIDs. Re-key the published group when the lexicon manifest changes (`pipeline/permits/p8.sh rekey`) and never mix keys in one build.
+- **Large County archives.** The County CAR was about 45 GB; `pipeline/county/stream_pr2b.py` streams it as an S3 multipart upload chunk by chunk, and merges table parts to at most 1 GB.
+- **Linking rules.** Every link rule was measured on a holdout of rows with a known link before use, and a permit linked to different parcels by two methods is dropped from both (`transform/permits/rulings/rulings.py cross-method-sweep`).
 
 ## State of these scripts
 

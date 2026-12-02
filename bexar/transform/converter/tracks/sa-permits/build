@@ -9,7 +9,7 @@ Running, pending, retry, failed and split-parent windows are ignored, so in-prog
 never read. Optional detail pages (raw/detail/<A/P#>.html) are used only when their receipt exists
 and its sha256 matches.
 
-Pipeline (vendor/oracle-bexar/sa-permits, see CHANGES.md for every difference):
+Pipeline (vendor/oracle-bexar/sa-permits, see the sa-permits changes in ../../README.md for every difference):
   1. dedupe    = scripts/sa_dedupe.py rules (one row per A/P #, first window wins; drop rows whose
                  A/P # is a published permit_number / request_identifier in
                  pi_property_improvement.parquet; list Accela copies of Legacy permits)

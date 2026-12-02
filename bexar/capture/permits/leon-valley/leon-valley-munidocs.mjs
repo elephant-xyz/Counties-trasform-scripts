@@ -1,13 +1,13 @@
 // Leon Valley MuniDocs "Monthly Permit Reports": HEADED browser, a human solves the Cloudflare check by hand,
 // then (same session) list every report and download months before 2021-11 that are not already saved.
 //   node leon-valley-munidocs.mjs   (log to stdout; run with nohup)
-// Same settings as profile.mjs freshContext (UA, Accept-Language, webdriver init script, args) except:
+// Same settings as the approved browser profile's freshContext (capture/permits/sa-legacy/lpdp.mjs) (UA, Accept-Language, webdriver init script, args) except:
 // headed full Chromium instead of headless-shell, and no resource blocking, so the person can see and use the check.
 // No solvers, no cookie/token handling: the script only waits and reads the page.
 import { createRequire } from 'module';
 import fs from 'fs';
 import crypto from 'crypto';
-import { UA } from '../sa-legacy/profile.mjs';
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';  // the approved browser profile's user agent (sa-legacy/lpdp.mjs)
 const require = createRequire(process.env.BEXAR_NODE_MODULES ? process.env.BEXAR_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright');
 

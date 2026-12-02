@@ -416,7 +416,7 @@ def swq(cfg, linker=None):
 
 def mgo(cfg, linker=None):
     """MGO Connect search results of the cities on that portal (Live Oak, Alamo Heights, Terrell Hills, Windcrest,
-    Shavano Park, Olmos Park, Hill Country Village), linked by the sender (mgo_city_link.py: parcel id + address, or a unique exact address in the
+    Shavano Park, Olmos Park, Hill Country Village), linked by the sender (transform/permits/mgo-connect/mgo_connect.py city-link: parcel id + address, or a unique exact address in the
     city's zips). Each raw window file must match its city's receipt (HTTP 200); the request is that search POST.
     Only rows the sender classed as issued (Permit Issued, Project Closed/Complete); statuses that do not show
     issuance (Expired, Closed, Open) are left out. projectName and description (owner names) are not copied; a row the

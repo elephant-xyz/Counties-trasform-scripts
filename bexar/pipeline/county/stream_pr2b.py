@@ -5,7 +5,7 @@ and the 2,742 probe-found accounts; streamed like stream.py (the county CAR is n
     name (the CLI's order), in chunks of CHUNK (a multiple of 5,000)
   per chunk k:
     1 every #190 chunk j it needs is range-read from #190's CAR (gateway, retried) and turned back into property ZIPs by
-      unpack_merge.py (re-hash proven byte-identical on chunk 0) with the Clerk deeds merged (merge_county.py rule); the
+      `unpack.py merge` (re-hash proven byte-identical on chunk 0) with the Clerk deeds merged (merge_county.py rule); the
       chunk group = those ZIPs (moved, same disk) + its probe ZIPs. While chunk k validates, hashes and exports, the #190
       chunks that chunk k+1 needs are read and unpacked in the background (one chunk ahead; upload order unchanged)
     2-5 as stream.py: validate online (0 error rows), hash, CAR validate offline, export-tables, multipart upload of the
@@ -16,7 +16,7 @@ Any failed check: PIPELINE-FAILED; nothing is completed.
 import base64, collections, concurrent.futures as cf, csv, json, math, os, shutil, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mpu
+from upload import mpu
 
 DATA_DIR = os.environ["BEXAR_DATA_DIR"]
 CONVERT_DIR = os.environ["BEXAR_CONVERT_DIR"]
@@ -150,12 +150,12 @@ def fetch(j):
     os.makedirs(f"{P}/dl", exist_ok=True)
     lg = open(f"{P}/dl/body-{j:03d}.log", "w")
     TIMES[j]["dl_start"] = time.time()
-    DL[j] = subprocess.Popen([sys.executable, "-I", f"{HERE}/range_get.py", CAR190, str(OFF[j]["start"]), str(OFF[j]["end"]), o],
+    DL[j] = subprocess.Popen([sys.executable, "-I", f"{HERE}/upload.py", "range-get", CAR190, str(OFF[j]["start"]), str(OFF[j]["end"]), o],
                              stdout=lg, stderr=lg)
 
 
 def staged(j):
-    """#190 chunk j as property ZIPs with the Clerk deeds merged, in STAGE/<j>; returns its unpack_merge report."""
+    """#190 chunk j as property ZIPs with the Clerk deeds merged, in STAGE/<j>; returns its `unpack.py merge` report."""
     rp = f"{STAGE}/{j:03d}.json"
     if os.path.exists(rp):
         return json.load(open(rp))
@@ -175,10 +175,10 @@ def staged(j):
     guard(f"staging #190 chunk {j}")
     d = f"{STAGE}/{j:03d}"
     shutil.rmtree(d, ignore_errors=True)
-    c, out, e = run([sys.executable, "-I", f"{HERE}/unpack_merge.py", o, f"{OLD}/c{j:03d}.csv", d, rp + ".tmp",
+    c, out, e = run([sys.executable, "-I", f"{HERE}/unpack.py", "merge", o, f"{OLD}/c{j:03d}.csv", d, rp + ".tmp",
                      "--clerk-root", f"{WORK_DIR}/incoming/clerk/x/clerk-out/props", "--workers", str(UNPACK_WORKERS)])
     if c:
-        fail(f"unpack_merge #190 chunk {j}: {(out + e)[-800:]}")
+        fail(f"unpack merge #190 chunk {j}: {(out + e)[-800:]}")
     r = json.load(open(rp + ".tmp"))
     want_ids = sorted(old_names[j * CHUNK:(j + 1) * CHUNK])
     if r["ids"] != want_ids:
@@ -206,9 +206,9 @@ def stage_ahead(k):
 
 
 def body(car, root):
-    c, o, e = run(["node", f"{HERE}/car-parts.mjs", "body", car, root], cwd=HERE)
+    c, o, e = run(["node", f"{HERE}/car.mjs", "parts", "body", car, root], cwd=HERE)
     if c:
-        fail(f"car-parts body {car}: {e[-400:]}")
+        fail(f"car.mjs parts body {car}: {e[-400:]}")
     return json.loads(o)
 
 
@@ -424,7 +424,7 @@ p1 = (f"{OUT}/part1-body.bin",)
 save()
 
 # ---- CountyIndex, counts gate
-args = ["node", f"{HERE}/car-parts.mjs", "index", str(SHARD), f"{OUT}/header.bin", f"{OUT}/index.bin"]
+args = ["node", f"{HERE}/car.mjs", "parts", "index", str(SHARD), f"{OUT}/header.bin", f"{OUT}/index.bin"]
 for cs, r in zip(csvs, roots):
     args += [cs, r]
 c, o, e = run(args, cwd=HERE)
@@ -476,9 +476,9 @@ say(f"CAR uploads complete: {json.dumps(done)}")
 
 # ---- tables
 TD = f"{OUT}/tables"
-c, o, e = run([sys.executable, "-I", f"{HERE}/merge_tables.py", ROOT, TD, str(1 << 30), "--consume"] + [f"{OUT}/tables-{k:03d}" for k in range(len(chunks))])
+c, o, e = run([sys.executable, "-I", f"{HERE}/build.py", "merge-tables", ROOT, TD, str(1 << 30), "--consume"] + [f"{OUT}/tables-{k:03d}" for k in range(len(chunks))])
 if c:
-    fail("merge_tables: " + (o + e)[-800:])
+    fail("build.py merge-tables: " + (o + e)[-800:])
 mt = json.loads(o.strip().splitlines()[-1])
 TROOT = mt["root"]
 REP["tables"] = mt
@@ -487,13 +487,13 @@ if mt["countyRoot"] != ROOT or mt["tables"]["properties"]["rows"] != after:
     fail("tables root/rows check")
 for k in range(len(chunks)):
     shutil.rmtree(f"{OUT}/tables-{k:03d}", ignore_errors=True)
-c, o, e = run(["node", f"{HERE}/tables-car.mjs", TD, TROOT, f"{OUT}/tables-import.car"], cwd=HERE)
+c, o, e = run(["node", f"{HERE}/car.mjs", "tables", TD, TROOT, f"{OUT}/tables-import.car"], cwd=HERE)
 if c:
     fail("tables import CAR: " + e[-600:])
 REP["tables_car"] = json.loads(o.strip().splitlines()[-1])
 save()
 TKEY = f"{KEY}/{TROOT}.tables.import.car"
-c, o, e = run([mpu.S3, "s3", "cp", f"{OUT}/tables-import.car", f"s3://{mpu.BUCKET}/{TKEY}", "--only-show-errors", "--metadata", "import=car"])
+c, o, e = run([*mpu.S3, "s3", "cp", f"{OUT}/tables-import.car", f"s3://{mpu.BUCKET}/{TKEY}", "--only-show-errors", "--metadata", "import=car"])
 if c:
     fail("tables upload: " + e[-400:])
 say("tables import CAR uploaded")
@@ -532,7 +532,7 @@ REP["pin_ls"] = pins
 save()
 if not all("recursive" in pins[x] for x in (ROOT, TROOT)):
     fail("pin/ls")
-c, o, e = run([sys.executable, "-I", f"{HERE}/readback.py", ROOT, TROOT])
+c, o, e = run([sys.executable, "-I", f"{HERE}/upload.py", "readback", ROOT, TROOT])
 open(f"{OUT}/readback.txt", "w").write(o + e)
 if c:
     fail("readback: " + (o + e)[-400:])

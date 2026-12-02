@@ -3,7 +3,7 @@
 
   build <sources.json> <work-dir>
 
-<sources.json> names each source's staged files (see README.md); lib/sources.py loads them (receipt
+<sources.json> names each source's staged files (see the staged-sources section of ../../README.md); lib/sources.py loads them (receipt
 sha256 checks, scope, PII withheld) and links them (TDHCA and Olmos Park by address, lib/linker.py;
 the others carry the sender's BCAD link). Then:
   - a record is dropped when its BCAD account has no published County record (not on the roll);
