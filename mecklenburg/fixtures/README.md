@@ -5,7 +5,7 @@ One small capture per source, in the work-folder layout the scripts read (`MECKL
 | Path | Source | Content |
 |---|---|---|
 | `capture/TaxParcelSales/` | County GIS `TaxParcelSales/FeatureServer/0` | First 120 rows of the first page; grantor and grantee replaced with `BLANKED` |
-| `capture/BuildingPermits/` | County GIS `BuildingPermits/FeatureServer/0` | First 20 rows; project name and every owner field (name, address, city, state, ZIP) replaced with `BLANKED` |
+| `capture/BuildingPermits/` | County GIS `BuildingPermits/FeatureServer/0` | First 20 rows; project name and every owner field (name, city, state, ZIP) replaced with `BLANKED` |
 | `capture/AccelaAllPermits/` | County GIS `AccelaAllPermits/FeatureServer/0` | First 20 rows; owner fields replaced with `BLANKED` |
 | `capture/webpermit-listing/` | County WebPermit portal, search by permit number | Four listing pages (`E40000`, `B30400`, `B48123`, `B47972`) with their receipts, the 57 rows the harvest parsed from them (`rows.ndjson`) and the parcels the published run joined them to (`expected-parcels.json`) |
 | `capture/MasterAddressPoints/` | County GIS `MasterAddressPoints/FeatureServer/0` | The 585 address records on the streets of those 57 permits; the staff fields `id_add_by` and `id_upd_by` replaced with `BLANKED` |
