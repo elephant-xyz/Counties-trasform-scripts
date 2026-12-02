@@ -1,0 +1,953 @@
+# Harris County, TX (FIPS 48201): source catalog.
+# Part 1 (county .. permits.jurisdictions) is the readiness permits catalog as generated on 2026-11-27 by
+# transform/permits/v2/write-catalog.py from the v2 transform counts (Oracle team kit 0.203.0): one row per issuing
+# jurisdiction. Primary = harvested from the issuer's own portal. Secondary = HCAD permits.txt, used only where the
+# issuer portal cannot be mined (named blocker) and for issuer history before the issuer portal's earliest record.
+# parcel_count: HCAD situs postal-city counts (approximate). Counts in part 1 are the v2 run's; the published counts
+# per build are in harris-county-findings.md.
+# Part 2 (county_group, sales_and_owners, tax, permit_sources_added_after_v2, source_status) was written on
+# 2026-12-02 from the findings files, the Atlas pull requests and the per-source progress records of the Oracle run.
+county: "Harris"
+state: "TX"
+slug: "harris-tx"
+fips: "48201"
+snapshot_time: "2026-11-27T19:10:43Z"
+parcel:
+  canonical_source: "tax_roll"
+  gis_feature_count: null
+  assessed_parcel_count: 1628388
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "HCAD real_acct.txt 2026 is the canonical roll; GIS parcel count not re-read for this permits catalog"
+  identifier_proven: true
+permits:
+  expected_jurisdiction_count: 35
+  assumes_unified_countywide_history: false
+  peer_median_rows_per_1000_parcels: 2580
+  secondary_fallback:
+    source: "HCAD permits.txt in Real_acct_owner.zip (https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip)"
+    source_role: "secondary"
+    portal_kind: "appraisal-derived"
+    used_for: "jurisdictions with issuer_portal_minable false, and issuer history before the issuer portal's earliest record"
+  jurisdictions:
+    - jurisdiction: "City of Houston"
+      status: "supported"
+      vendor: "custom"
+      platform: "custom (Houston Permitting Center weekly Web eReport xlsx, ILMS)"
+      portal_url: "https://www.houstonpermittingcenter.org/sold-permits-search"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: false
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "061"
+      rows_harvested: 18251
+      rows_joined: 13542
+      earliest_record_year: 2026
+      latest_record: "2026-11-22"
+      harvested_from_year: 2026
+      secondary_hcad_rows_kept_before_issuer_start: 484145
+      hcad_rows_superseded: 24
+      hcad_v1_rows: 484169
+      parcel_count: 332222
+      share_basis: "hcad-jurs-061"
+      parcel_share_pct: 20.4
+      note: "parcel_count = real_acct.txt accounts whose jurs list holds 061 (situs postal city HOUSTON = 961,846, mostly unincorporated MUDs)"
+      blocker: "Issuer publishes only the current year's weekly Web eReport files (46 weeks, 2026-01-05..2026-11-22, building and demolition permits; no trade permits, no parcel). The eReport archive under houstontx.gov/planning/DevelopRegs/docs_pdfs/Permit_eReport/ now returns 404; iPermits (pdinet.pd.houstontx.gov/iPermits) is an obfuscated applicant portal with login; the WebFOCUS 'Sold Permits' reports on cohtora.houstontx.gov are aggregate counts by week, not records. Pre-2026 history therefore comes from HCAD permits.txt (secondary) until a records request is answered."
+      records_request:
+        recipient_office: "Houston Permitting Center, Open Records (Houston Public Works)"
+        system_scope: "ILMS issued permits, all years, with project number, permit number, address and HCAD account"
+        route: "records-first"
+        request_portal_url: "https://www.houstonpermittingcenter.org/open-records"
+      rows_per_1000_parcels: 1498
+      weak_flag: "issuer history starts 2026-01-05 while the issuer (ILMS) holds records from about 1988 (HCAD copy from 1998); pre-2026 rows are the HCAD secondary copy"
+    - jurisdiction: "Harris County (unincorporated)"
+      status: "supported"
+      vendor: "arcgis"
+      platform: "ArcGIS FeatureServer (OCE Permits/IssuedPermits, Harris County Engineering ePermits)"
+      portal_url: "https://www.gis.hctx.net/arcgishcpid/rest/services/Permits/IssuedPermits/FeatureServer/0"
+      portal_kind: "issuer-open-data"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "040"
+      rows_harvested: 1079535
+      rows_joined: 411596
+      earliest_record_year: 1976
+      latest_record: "2026-11-26"
+      harvested_from_year: 1976
+      secondary_hcad_rows_kept_before_issuer_start: 440
+      hcad_rows_superseded: 407969
+      hcad_v1_rows: 408409
+      parcel_count: 1262935
+      share_basis: "remainder-estimate"
+      parcel_share_pct: 77.56
+      note: "parcel_count = accounts with no city code in jurs (upper bound; jurs undercounts some cities)"
+      rows_per_1000_parcels: 326
+      weak_flag: "none"
+    - jurisdiction: "City of Pasadena"
+      status: "supported"
+      vendor: "energov"
+      platform: "Tyler EnerGov Citizen Self Service"
+      portal_url: "https://pasadenatx-energovweb.tylerhost.net/apps/selfservice"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "074"
+      rows_harvested: 213446
+      rows_joined: 154871
+      earliest_record_year: 1991
+      latest_record: "2026-11-25"
+      harvested_from_year: 1991
+      secondary_hcad_rows_kept_before_issuer_start: 37
+      hcad_rows_superseded: 9266
+      hcad_v1_rows: 9303
+      parcel_count: 41481
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 2.55
+      rows_per_1000_parcels: 3734
+      weak_flag: "none"
+    - jurisdiction: "City of Baytown"
+      status: "supported"
+      vendor: "energov"
+      platform: "Tyler EnerGov Citizen Self Service"
+      portal_url: "https://css.baytown.org/EnerGov_Prod/SelfService"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "051"
+      rows_harvested: 112930
+      rows_joined: 101941
+      earliest_record_year: 1998
+      latest_record: "2026-11-25"
+      harvested_from_year: 1998
+      secondary_hcad_rows_kept_before_issuer_start: 40
+      hcad_rows_superseded: 14173
+      hcad_v1_rows: 14213
+      parcel_count: 38007
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 2.33
+      rows_per_1000_parcels: 2683
+      weak_flag: "none"
+    - jurisdiction: "City of Katy (Harris part)"
+      status: "supported"
+      vendor: "energov"
+      platform: "Tyler EnerGov Citizen Self Service"
+      portal_url: "https://energov2.cityofkaty.com/energov_prod/selfservice"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "063"
+      rows_harvested: 47919
+      rows_joined: 11031
+      earliest_record_year: 2016
+      latest_record: "2026-11-25"
+      harvested_from_year: 2016
+      secondary_hcad_rows_kept_before_issuer_start: 1781
+      hcad_rows_superseded: 1377
+      hcad_v1_rows: null
+      parcel_count: 96196
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 5.91
+      rows_per_1000_parcels: 133
+      weak_flag: "133 rows/1000 parcels is more than 50% below the peer median 2580"
+    - jurisdiction: "City of Deer Park"
+      status: "supported"
+      vendor: "energov"
+      platform: "Tyler EnerGov Citizen Self Service"
+      portal_url: "https://cityofdeerparktx-energovweb.tylerhost.net/apps/selfservice"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "054"
+      rows_harvested: 27518
+      rows_joined: 27204
+      earliest_record_year: 2013
+      latest_record: "2026-11-25"
+      harvested_from_year: 2013
+      secondary_hcad_rows_kept_before_issuer_start: 3029
+      hcad_rows_superseded: 3422
+      hcad_v1_rows: 6451
+      parcel_count: 11720
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.72
+      rows_per_1000_parcels: 2580
+      weak_flag: "none"
+    - jurisdiction: "City of La Porte"
+      status: "supported"
+      vendor: "energov"
+      platform: "Tyler EnerGov Citizen Self Service (live from 2024-06)"
+      portal_url: "https://laportetx-energovweb.tylerhost.net/apps/selfservice"
+      portal_kind: "issuer-portal"
+      source_role: "primary"
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      hcad_agency_code: "071"
+      rows_harvested: 6386
+      rows_joined: 6374
+      earliest_record_year: 2024
+      latest_record: "2026-11-25"
+      harvested_from_year: 2024
+      secondary_hcad_rows_kept_before_issuer_start: 7444
+      hcad_rows_superseded: 194
+      hcad_v1_rows: 7638
+      parcel_count: 16985
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 1.04
+      rows_per_1000_parcels: 814
+      weak_flag: "814 rows/1000 parcels is more than 50% below the peer median 2580; EnerGov history starts 2024-06 (system go-live); earlier permits only in the HCAD copy"
+    - jurisdiction: "City of Tomball"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Granicus SmartGov"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://ci-tomball-tx.smartgovcommunity.com/Public/Home"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "robots.txt (User-agent: *) disallows /PermittingPublic/, /ApplicationPublic/, /Public/Report*"
+      hcad_agency_code: "083"
+      rows_secondary: 7706
+      hcad_v1_rows: 7706
+      parcel_count: 50407
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 3.1
+      rows_per_1000_parcels: 153
+      weak_flag: "153 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Bellaire"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Granicus SmartGov"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://ci-bellaire-tx.smartgovcommunity.com/Public/Home"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "robots.txt (User-agent: *) disallows /PermittingPublic/, /ApplicationPublic/, /Parcels/, /Public/Report*"
+      hcad_agency_code: "052"
+      rows_secondary: 6717
+      hcad_v1_rows: 6717
+      parcel_count: 6722
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.41
+      rows_per_1000_parcels: 999
+      weak_flag: "999 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "West University Place"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (paper applications; ArcGIS hub has no permit layer)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://gisdatahub-westutx.hub.arcgis.com"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search or dataset; records request only"
+      hcad_agency_code: "085"
+      rows_secondary: 4309
+      hcad_v1_rows: 4309
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      records_request:
+        recipient_office: "West University Place city secretary / building department"
+        system_scope: "issued building permits, all years, with address and HCAD account"
+        route: "records-first"
+        request_portal_url: "https://westuniversitytx.justfoia.com"
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of South Houston"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (PDF applications)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://southhoustontx.gov/163/Permits-Inspection"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no online permit records"
+      hcad_agency_code: "078"
+      rows_secondary: 4275
+      hcad_v1_rows: 4275
+      parcel_count: 5456
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.34
+      rows_per_1000_parcels: 784
+      weak_flag: "784 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Webster"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Camino (app.oncamino.com); old ArcGIS layer holds Mar-Jun 2023 only"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://app.oncamino.com/webster_tx/login"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "login required; robots.txt disallows all"
+      hcad_agency_code: "084"
+      rows_secondary: 2822
+      hcad_v1_rows: 2822
+      parcel_count: 5760
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.35
+      rows_per_1000_parcels: 490
+      weak_flag: "490 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Jacinto City"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.jacintocity-tx.gov"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no online permit records (2026 site rebuild removed the old permit lists)"
+      hcad_agency_code: "066"
+      rows_secondary: 2794
+      hcad_v1_rows: 2794
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Hunters Creek Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (in-person / email)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://cityofhunterscreek.com/permits/"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "065"
+      rows_secondary: 2532
+      hcad_v1_rows: 2532
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Jersey Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: VertexPlans (current); MyGov (older)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://vertexplans.com/permit"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "VertexPlans requires login; public.mygov.us robots.txt disallows all but /"
+      hcad_agency_code: "070"
+      rows_secondary: 2270
+      hcad_v1_rows: 2270
+      parcel_count: 1691
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.1
+      rows_per_1000_parcels: 1342
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Spring Valley Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Granicus SmartGov; monthly \"Permits Issued\" PDFs on springvalleytx.com DocumentCenter (from about 2023-03)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://ci-springvalleyvillage-tx.smartgovcommunity.com/Public/Home"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "SmartGov robots.txt disallows permit paths; the monthly PDFs (about 3 years, no index page, document ids found only by search) are not harvested in this pass - deferred"
+      hcad_agency_code: "080"
+      rows_secondary: 2201
+      hcad_v1_rows: 2201
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Seabrook"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (PDF forms, permits@ email)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.seabrooktx.gov/152/Permits"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search; records request only"
+      hcad_agency_code: "076"
+      rows_secondary: 2184
+      hcad_v1_rows: 2184
+      parcel_count: 9956
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.61
+      rows_per_1000_parcels: 219
+      records_request:
+        recipient_office: "City of Seabrook city secretary / building department"
+        system_scope: "issued building permits, all years, with address and HCAD account"
+        route: "records-first"
+        request_email: "permits@seabrooktx.gov"
+      weak_flag: "219 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Galena Park"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (PDF forms, permits@ email)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://cityofgalenapark-tx.gov/2156/Permits-Inspections"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no online permit records"
+      hcad_agency_code: "057"
+      rows_secondary: 2065
+      hcad_v1_rows: 2065
+      parcel_count: 3092
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.19
+      rows_per_1000_parcels: 668
+      records_request:
+        recipient_office: "City of Galena Park city secretary / building department"
+        system_scope: "issued building permits, all years, with address and HCAD account"
+        route: "records-first"
+        request_email: "permits@cityofgalenapark-tx.gov"
+      weak_flag: "668 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Piney Point Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.cityofpineypoint.com/page/city.permits"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "075"
+      rows_secondary: 1984
+      hcad_v1_rows: 1984
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Humble"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: iWorQ"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://humble2.portal.iworq.net/portalhome/humble2"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "server answers 403 to a non-browser user agent, robots.txt included (no spoofing)"
+      hcad_agency_code: "062"
+      rows_secondary: 1496
+      hcad_v1_rows: 1496
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Bunker Hill Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: unknown (site behind ModSecurity)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.bunkerhilltx.gov"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "web firewall answers 406 to scripts, robots.txt included"
+      hcad_agency_code: "053"
+      rows_secondary: 1311
+      hcad_v1_rows: 1311
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Hedwig Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (PDF forms, permits@ email)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.thecityofhedwigvillage.com/page/services_bldgpermits"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "055"
+      rows_secondary: 1106
+      hcad_v1_rows: 1106
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      records_request:
+        recipient_office: "Hedwig Village city secretary / building department"
+        system_scope: "issued building permits, all years, with address and HCAD account"
+        route: "records-first"
+        request_email: "permits@hedwigtx.gov"
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Southside Place"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://southsideplacetx.gov"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "079"
+      rows_secondary: 860
+      hcad_v1_rows: 860
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Taylor Lake Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: unknown"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.taylorlakevillage.us"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "Cloudflare challenge (not bypassed)"
+      hcad_agency_code: "082"
+      rows_secondary: 651
+      hcad_v1_rows: 651
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of El Lago"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: unknown"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.ellago-tx.com"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "SiteGround CAPTCHA (not bypassed)"
+      hcad_agency_code: "056"
+      rows_secondary: 607
+      hcad_v1_rows: 607
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Waller (Harris part)"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: MyGov (per city RFQ)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.wallertexas.gov"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "site answers 403 to scripts; public.mygov.us robots.txt disallows all but /"
+      hcad_agency_code: "086"
+      rows_secondary: 507
+      hcad_v1_rows: 507
+      parcel_count: 6040
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.37
+      rows_per_1000_parcels: 84
+      weak_flag: "84 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "Hilshire Village"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none (email the clerk)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.hilshirevillagetexas.com/page/permit_info"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "060"
+      rows_secondary: 419
+      hcad_v1_rows: 419
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Pearland (Harris part)"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Cityworks PublicAccess (from 2025-01; eTRAKiT before)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://cityworks.pearlandtx.gov/publicportal/"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "portal allowGuest: false (login required); city site behind Akamai 403"
+      hcad_agency_code: "059"
+      rows_secondary: 390
+      hcad_v1_rows: 390
+      parcel_count: 3236
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.2
+      rows_per_1000_parcels: 121
+      weak_flag: "121 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Morgans Point"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none found"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.morganspoint-tx.com"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search"
+      hcad_agency_code: "072"
+      rows_secondary: 281
+      hcad_v1_rows: 281
+      parcel_count: 185
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.01
+      rows_per_1000_parcels: 1519
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Nassau Bay"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: MyGov"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://public.mygov.us/nassau_bay_tx"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "public.mygov.us robots.txt disallows all but /"
+      hcad_agency_code: "073"
+      rows_secondary: 216
+      hcad_v1_rows: 216
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Friendswood (Harris part)"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Cityworks PublicAccess"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://cityworks.friendswood.com/PublicPortal/"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "portal allowGuest: false (login required)"
+      hcad_agency_code: "058"
+      rows_secondary: 189
+      hcad_v1_rows: 189
+      parcel_count: 7997
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.49
+      rows_per_1000_parcels: 24
+      weak_flag: "24 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Missouri City (Harris part)"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: probably Tyler EnerGov (unconfirmed)"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.missouricitytx.gov"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "Cloudflare challenge (not bypassed)"
+      hcad_agency_code: "064"
+      rows_secondary: 4
+      hcad_v1_rows: 4
+      parcel_count: 466
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.03
+      rows_per_1000_parcels: 9
+      weak_flag: "9 rows/1000 parcels is more than 50% below the peer median 2580; secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of League City (Harris part)"
+      status: "supported"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: Tyler Civic Access"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://tylerenergovweb.leaguecitytx.gov/energov_prod/civic-access-public/home"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "API answers {\"errorCode\":\"challenge-required\"} (bot challenge, not bypassed)"
+      hcad_agency_code: "067"
+      rows_secondary: 0
+      hcad_v1_rows: null
+      parcel_count: null
+      share_basis: "unknown (situs postal city HOUSTON)"
+      parcel_share_pct: null
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Shoreacres"
+      status: "unavailable"
+      vendor: "appraisal-district-open-data"
+      platform: "HCAD permits.txt (Real_acct_owner.zip); issuer platform: none found"
+      portal_url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      issuer_portal_url: "https://www.shoreacres.org"
+      portal_kind: "appraisal-derived"
+      source_role: "secondary"
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: "no public permit search found; HCAD has no Shoreacres agency code (no fallback rows)"
+      hcad_agency_code: null
+      rows_secondary: 0
+      hcad_v1_rows: null
+      parcel_count: 885
+      share_basis: "situs-city-approx"
+      parcel_share_pct: 0.05
+      weak_flag: "secondary copy only (appraiser-relevant permits, no trade permits, licence or fee data)"
+    - jurisdiction: "City of Stafford (Harris part)"
+      status: "excluded"
+      vendor: "unknown"
+      portal_url: null
+      source_role: "primary"
+      historical_records: false
+      issuer_portal_minable: null
+      parcel_count: 716
+      share_basis: "situs-city-approx (postal city STAFFORD; HCAD has no Stafford agency code)"
+      parcel_share_pct: 0.04
+      blocker: "Stafford is a Fort Bend County city; HCAD lists no Stafford taxing unit, so the STAFFORD postal-city accounts are unincorporated Harris County (covered by the county row)"
+      weak_flag: "none"
+stack:
+  orchestrator: "restate"
+  restate_admin_url: null
+  services_registered: false
+  verified_at: null
+  publication:
+    in_scope: false
+    upload_node: null
+approved_exceptions: []
+
+county_group:
+  source: "Harris Central Appraisal District (HCAD) public data"
+  page: "https://hcad.org/hcad-online-services/pdata/"
+  vendor: "HCAD bulk files (Texas appraisal district public data)"
+  access: "No login, no click-through terms. robots.txt: Crawl-Delay 3, nothing disallowed. One GET per file, 3 s apart."
+  files:
+    - url: "https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip"
+      last_modified: "2026-11-09"
+      members_used: ["real_acct.txt", "owners.txt", "deeds.txt", "permits.txt", "parcel_tieback.txt"]
+    - url: "https://download.hcad.org/data/GIS/Parcels.zip"
+      last_modified: "2026-10-05"
+      members_used: ["Parcels.gdb"]
+    - url: "https://download.hcad.org/data/CAMA/2026/Code_description_real.zip"
+      members_used: ["desc_r_12_real_jurisdictions.txt", "desc_r_01_state_class.txt"]
+    - url: "https://download.hcad.org/data/CAMA/2026/Real_building_land.zip"
+      members_used: []
+      note: "downloaded for checks only (year built, heated area); not written"
+  listing_calls:
+    - "https://hcad.org/actions/hcad-pdata/default/get-property-downloads?t=2026&c=CAMA&s=Real%20Property"
+    - "https://hcad.org/actions/hcad-pdata/default/get-gis-files"
+    - "https://hcad.org/actions/hcad-pdata/default/get-certification-flag?t=2026"
+  roll: {year: 2026, status: "certified", accounts: 1628388}
+  join_key: "13-digit HCAD account (acct) = parcel_identifier = request_identifier"
+  licence: "none stated; Texas appraisal records are public information. Cite HCAD."
+  transform: "transform/harris-tx/transform.mjs"
+  published: {atlas_prs: [161, 189], properties: 1628388}
+
+sales_and_owners:
+  source: "HCAD deeds.txt and owners.txt (members of Real_acct_owner.zip, same GET as the county group)"
+  price: "none: Texas is a non-disclosure state"
+  deeds_rows: 2558546
+  published: {atlas_pr: 189, dated_sales: 2551968, deeds: 2551968, accounts_with_a_sale: 1111429, duplicate_deed_rows_skipped: 6578, owners_written: 1876554}
+  transform: "transform/harris-tx/transform.mjs"
+
+tax:
+  source: "HCAD real_acct.txt (2026 values: land, building, market, assessed, agricultural, replacement cost)"
+  years: [2026]
+  note: "no levy or tax amount in the file; prior-year values (prior_*) not written"
+
+permit_sources_added_after_v2:
+  - {source_key: "harris-houston-ereports-internet-archive", build: "v3", jurisdiction: "City of Houston", platform: "Internet Archive copies of the city's weekly Web eReport files 2014-2025 (the city's own archive returns 404)", capture: "capture/permits/houston/fetch-wayback-houston.mjs", transform: "transform/permits/v3/houston-wayback-to-csv.py"}
+  - {source_key: "harris-houston-planning-sf-layers", build: "v3", jurisdiction: "City of Houston", platform: "ArcGIS layers (Planning & Development single- and multi-family permits 2015-2024)", capture: "capture/permits/arcgis/fetch-arcgis.mjs", transform: "transform/permits/v3/spatial-join.mjs"}
+  - {source_key: "harris-twdb-well-reports", build: "v4", jurisdiction: "Texas Water Development Board (state)", platform: "SDR download WellData.txt", transform: "transform/permits/v4/twdb-extract.py, twdb-link.mjs"}
+  - {source_key: "harris-houston-sold-permits", build: "v4, v5", jurisdiction: "City of Houston", platform: "WebFOCUS report: Online Sold Permit Search (cohtora.houstontx.gov), rolling 3 years, incl. trade permits", capture: "capture/permits/houston/fetch-houston-soldpermits.py", transform: "transform/permits/houston_soldpermits_parse.py"}
+  - {source_key: "harris-hgac-septic", build: "v4", jurisdiction: "Houston-Galveston Area Council (regional)", platform: "ArcGIS layer: permitted on-site sewage facilities", transform: "transform/permits/v4/count-houston-arcgis.py"}
+  - {source_key: "houston-pd-sidewalk-2020-2023", build: "v4", jurisdiction: "City of Houston", platform: "ArcGIS layer: sidewalk and driveway permits 2020-2023"}
+  - {source_key: "harris-county-culvert-permit-history", build: "v5", jurisdiction: "Harris County (unincorporated)", platform: "ArcGIS layer: County Engineer Culvert_Permit_History", transform: "transform/permits/v5/count-culvert.py, build-v5-inputs.py"}
+  - {source_key: "harris-houston-ereports", build: "v5", jurisdiction: "City of Houston", platform: "eReport files from the live houstontx.gov archive page", capture: "capture/permits/houston/fetch.py", transform: "transform/permits/v5/ereport-live.py"}
+  - {source_key: "harris-bunker-hill-reports-internet-archive", build: "v5", jurisdiction: "Bunker Hill Village", platform: "Internet Archive copies of the city's Project Master Report PDFs", transform: "transform/permits/v5/count-city-reports.py, build-v5-inputs.py"}
+  - {source_key: "harris-spring-valley-reports", build: "v5 (2022-06 to 2024-12); 2025-01 on collected, not published", jurisdiction: "Spring Valley Village", platform: "CivicPlus DocumentCenter monthly permit reports (PDF through 2024, Excel from 2025-01)", capture: "capture/permits/spring-valley/spring-valley-harvest.mjs", transform: "transform/permits/spring-valley-rows.mjs", robots: "Crawl-delay 10; /DocumentCenter not disallowed"}
+  - {source_key: "harris-league-city-energov", build: "v6", jurisdiction: "City of League City", platform: "Tyler EnerGov Self Service public search", capture: "capture/permits/energov/fetch-energov-streets.mjs", transform: "transform/permits/measure-new-sources.mjs"}
+  - {source_key: "harris-piney-point-village-reports", build: "v6", jurisdiction: "Piney Point Village", platform: "ArcGIS dashboard layer (live inspection results) and monthly pages of scanned inspection PDFs", capture: "capture/permits/piney-point/piney-point-harvest.mjs", transform: "transform/permits/piney-point-rows.mjs"}
+
+# Per-source state on 2026-12-01 (the Oracle run's progress records). status blocked = not mined; the note is the
+# blocker as recorded. "records" is the count the run reported for the source, not always the published count.
+source_status:
+  - source_key: "harris-baytown-energov"
+    status: "uploaded"
+    records: 100135
+    min_date: "1998-08-03"
+    max_date: "2026-11-25"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-bellaire-smartgov"
+    status: "blocked"
+    records: 0
+    note: "robots.txt disallows /ApplicationPublic/ where the public search lives - kept blocked by owner decision 2026-12-01"
+  - source_key: "harris-bunker-hill-reports-internet-archive"
+    status: "uploaded"
+    records: 1282
+    min_date: "2015-11-02"
+    max_date: "2023-04-27"
+    note: "Archived city Permits Issued report. Published in Atlas PR 242"
+  - source_key: "harris-county-permits-gis"
+    status: "uploaded"
+    records: 1031617
+    min_date: "1976-10-05"
+    max_date: "2026-11-26"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-deer-park-energov"
+    status: "uploaded"
+    records: 27216
+    min_date: "2013-12-09"
+    max_date: "2026-11-25"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-hcad-permits"
+    status: "uploaded"
+    records: 481668
+    min_date: "1900-01-24"
+    max_date: "2026-11-21"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-hgac-septic"
+    status: "uploaded"
+    records: 21244
+    min_date: "1969-06-06"
+    max_date: "2023-12-28"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-houston-ereports-internet-archive"
+    status: "uploaded"
+    records: 211716
+    properties: 189220
+    min_date: "2013-12-30"
+    max_date: "2025-03-02"
+    note: "Mined and published in Atlas PR 242. Archive URLs unwrap to houstontx.gov so the report counts these rows under harris-houston-ereports - key_prefix web.archive.org never matches"
+  - source_key: "harris-houston-ereports"
+    status: "uploaded"
+    records: 213145
+    min_date: "2013-12-30"
+    max_date: "2025-11-24"
+    note: "Published in Atlas PR 242. Count includes archived eReports because their URLs unwrap to houstontx.gov"
+  - source_key: "harris-houston-planning-sf-layers"
+    status: "uploaded"
+    records: 19777
+    min_date: "2015-01-09"
+    max_date: "2024-12-27"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-houston-sold-permits"
+    status: "uploaded"
+    records: 312654
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-houston-weekly-files"
+    status: "uploaded"
+    records: 15203
+    min_date: "2026-01-05"
+    max_date: "2026-11-22"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-hunters-creek-village-records"
+    status: "blocked"
+    records: 0
+    note: "City permit page offers application forms only - no public permit search or published permit list found"
+  - source_key: "harris-jersey-village-vertex"
+    status: "blocked"
+    records: 0
+    note: "Login wall - Vertexplans is an applicant portal that needs an account for every page and has no public permit search. Not signed in. Options are a records request to the city or the HCAD copy"
+  - source_key: "harris-katy-energov"
+    status: "uploaded"
+    records: 11045
+    min_date: "2016-12-02"
+    max_date: "2026-11-25"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-la-porte-energov"
+    status: "uploaded"
+    records: 6359
+    min_date: "2024-06-18"
+    max_date: "2026-11-25"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-league-city-energov"
+    status: "uploaded"
+    records: 64291
+    published_permits: 516
+    min_date: "2016-09-21"
+    max_date: "2026-12-01"
+    note: "Uploaded: 516 Harris permits on 241 properties are live in Harris permits v6b (Atlas PR 258, merged 2026-12-01). Harris part collected by street search (527 HCAD streets in the ZIPs shared with League City) - most of the city is in Galveston County"
+  - source_key: "harris-morgans-point-records"
+    status: "blocked"
+    records: 0
+    note: "City permit page offers application forms only - no public permit search or published permit list found"
+  - source_key: "harris-nassau-bay-mygov"
+    status: "blocked"
+    records: 0
+    note: "public.mygov.us robots.txt disallows every path but the site root - kept blocked by owner decision 2026-12-01"
+  - source_key: "harris-pasadena-energov"
+    status: "uploaded"
+    records: 175037
+    min_date: "1991-01-02"
+    max_date: "2026-11-25"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-piney-point-village-reports"
+    status: "uploaded"
+    records: 2308
+    published_permits: 1986
+    min_date: "2023-06-07"
+    max_date: "2026-12-01"
+    note: "Uploaded: 1986 permits on 496 properties from the inspection results layer are live in Harris permits v6b (Atlas PR 258, merged 2026-12-01). Separate capture of the scanned permit PDFs finished 2026-12-01 about 4:05 PM PT: 5585 of 5586 saved; one file (E- 1 Lazy Wood Lane.pdf) answered HTTP 403 and was skipped. The scans have no text layer and are not part of the upload"
+  - source_key: "harris-seabrook-records"
+    status: "blocked"
+    records: 0
+    note: "City permit page offers application forms only - no public permit search or published permit list found"
+  - source_key: "harris-south-houston-records"
+    status: "blocked"
+    records: 0
+    note: "City permit page offers application forms only - no public permit search or published permit list found"
+  - source_key: "harris-spring-valley-reports"
+    status: "in_progress"
+    records: 2734
+    published_permits: 1277
+    min_date: "2022-06-01"
+    max_date: "2026-10-29"
+    note: "Published: 1277 permits for 2022-06 to 2024-12 (Atlas PR 242), unchanged. Collected 2026-12-01 3:49 PM PT, not uploaded: the 22 monthly reports 2025-01 to 2026-10 (1505 rows, 1457 kept after 22 repeated numbers and 26 sign/tree/RV rows; 1451 linked to 404 parcels, 6 not linked). 1162 new permits are ready for the next Harris build (data/runs/harris/permits-v8-inputs/spring-valley-additions.ndjson); 289 more are held back because the published HCAD copy already has a Spring Valley permit within 30 days on the same parcel. 11-2026 is not posted by the city yet."
+  - source_key: "harris-tomball-smartgov"
+    status: "blocked"
+    records: 0
+    note: "robots.txt disallows /ApplicationPublic/ where the public search lives - kept blocked by owner decision 2026-12-01"
+  - source_key: "harris-twdb-well-reports"
+    status: "uploaded"
+    records: 6263
+    min_date: "1975-05-01"
+    max_date: "2026-11-11"
+    note: "Published in Atlas PR 242"
+  - source_key: "harris-waller-mygov"
+    status: "blocked"
+    records: 0
+    note: "public.mygov.us robots.txt disallows every path but the site root - kept blocked by owner decision 2026-12-01"
+  - source_key: "harris-west-university-place-records"
+    status: "blocked"
+    records: 0
+    note: "City permit page offers application forms only - no public permit search or published permit list found"

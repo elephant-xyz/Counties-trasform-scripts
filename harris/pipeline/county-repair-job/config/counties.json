@@ -1,0 +1,22 @@
+{
+  "harris-tx": {
+    "state": "TX",
+    "county": "harris",
+    "fips": "48201"
+  },
+  "harris-tx-permits": {
+    "state": "TX",
+    "county": "harris",
+    "fips": "48201"
+  },
+  "harris-tx-permits-v3": {
+    "state": "TX",
+    "county": "harris",
+    "fips": "48201"
+  },
+  "harris-tx-permits-v4": {
+    "state": "TX",
+    "county": "harris",
+    "fips": "48201"
+  }
+}
