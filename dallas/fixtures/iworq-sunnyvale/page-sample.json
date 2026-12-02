@@ -1,0 +1,52 @@
+{
+ "source": "https://portal.iworq.net/SUNNYVALE/permits/603",
+ "screen": "603",
+ "search": {
+  "searchField": "permit_dt_range",
+  "search": "",
+  "startDate": "2020-01-01",
+  "endDate": "2026-11-29",
+  "page": 91
+ },
+ "page": 91,
+ "last_page": 112,
+ "total_shown": null,
+ "headers": [
+  "Permit #",
+  "Date",
+  "Permit Type"
+ ],
+ "rows": [
+  {
+   "Permit #": "250149",
+   "Date": "03/10/2025",
+   "Permit Type": "Engineering/Infrastructure/Site Work",
+   "Parcel Address": "3500 N Beltline Rd",
+   "Project Type": "New Building (incl. finish out)",
+   "Applicant Name": "REDACTED",
+   "Status": "ISSUED",
+   "view_url": "https://portal.iworq.net/SUNNYVALE/permit/603/24829495"
+  },
+  {
+   "Permit #": "250148",
+   "Date": "03/07/2025",
+   "Permit Type": "Engineering/Infrastructure/Site Work",
+   "Parcel Address": "SE Corner of S Collins Rd & Clay Rd",
+   "Project Type": "Engineering",
+   "Applicant Name": "REDACTED",
+   "Status": "COMPLETE/CLOSED",
+   "view_url": "https://portal.iworq.net/SUNNYVALE/permit/603/24828048"
+  },
+  {
+   "Permit #": "250147",
+   "Date": "03/07/2025",
+   "Permit Type": "Trade Specific \u2013 Plumbing/Mechanical/Electrical",
+   "Parcel Address": "504 LLANO LN",
+   "Project Type": "Plumbing",
+   "Applicant Name": "REDACTED",
+   "Status": "COMPLETE/CLOSED",
+   "view_url": "https://portal.iworq.net/SUNNYVALE/permit/603/24828026"
+  }
+ ],
+ "fetched_at": "2026-11-29T12:42:25+00:00"
+}

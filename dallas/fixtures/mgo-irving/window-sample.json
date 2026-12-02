@@ -1,0 +1,43 @@
+{
+ "source": "MGO Connect customer portal search grid (signed-in team account), Irving JID 245, Permits and Inspections",
+ "designation": "Fire Prevention",
+ "created_after": "01/29/2021",
+ "created_before": "02/27/2021",
+ "total_shown": 86,
+ "rows": [
+  {
+   "project_number": "FIRE2101-0064",
+   "project_name": "REDACTED",
+   "work_type": "Fire Sprinkler",
+   "status": "Project Finaled / Closed",
+   "address": "5100 N O'CONNOR BLVD 250",
+   "unit": "250",
+   "designation": "Fire Prevention",
+   "created": "01/29/2021 12:00 AM",
+   "parcel_number": "32701000000000000"
+  },
+  {
+   "project_number": "FIRE2101-0065",
+   "project_name": "REDACTED",
+   "work_type": "Fire Alarm",
+   "status": "Project Finaled / Closed",
+   "address": "5215 N O'CONNOR BLVD 600",
+   "unit": "600",
+   "designation": "Fire Prevention",
+   "created": "01/29/2021 12:00 AM",
+   "parcel_number": "32258520000010000"
+  },
+  {
+   "project_number": "FIRE2101-0066",
+   "project_name": "REDACTED",
+   "work_type": "Fire Alarm",
+   "status": "Project Finaled / Closed",
+   "address": "6431 LONGHORN DR",
+   "unit": "",
+   "designation": "Fire Prevention",
+   "created": "01/29/2021 12:00 AM",
+   "parcel_number": "32258770000010000"
+  }
+ ],
+ "fetched_at": "2026-11-27T20:32:29.529Z"
+}

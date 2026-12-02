@@ -1,0 +1,62 @@
+{
+ "source": "https://grapevinetx.portal.opengov.com/locations/16674",
+ "query": "location 16674",
+ "dcad_accounts": [
+  "25769A-1-1-10"
+ ],
+ "location": {
+  "id": "16674",
+  "mbl": "25769A-1-1-10",
+  "streetNo": "4303",
+  "streetName": "LAKESIDE PKWY",
+  "postalCode": "76051",
+  "latitude": "32.985048",
+  "longitude": "-97.031297",
+  "buildingType": "INDUSTRIAL",
+  "subdivision": "MERCEDES BENZ ADDN Block 1 Lot 1  BALANCE IN DALLAS CO",
+  "ownerName": "REDACTED",
+  "ownerStreetName": "REDACTED",
+  "ownerCity": "REDACTED",
+  "ownerState": "REDACTED",
+  "ownerPostalCode": "REDACTED"
+ },
+ "records": [
+  {
+   "id": "85451",
+   "recordNo": "HIST-81575",
+   "recordTypeID": "6616",
+   "status": "-1",
+   "dateSubmitted": "2017-03-31T09:45:00.000Z",
+   "historicalPermitNo": "17-001195",
+   "mbl": "25769A-1-1-10",
+   "buildingType": "INDUSTRIAL",
+   "recordTypeName": "Historic Building Permit - Commercial Alteration"
+  },
+  {
+   "id": "130253",
+   "recordNo": "HIST-126377",
+   "recordTypeID": "6614",
+   "status": "-1",
+   "dateCreated": "2026-06-23T13:55:17.000Z",
+   "expirationDate": "2026-12-21T09:14:00.000Z",
+   "historicalPermitNo": "26-002485",
+   "mbl": "25769A-1-1-10",
+   "buildingType": "INDUSTRIAL",
+   "recordTypeName": "Historic Sign Permit - Electrical Signage"
+  },
+  {
+   "id": "130254",
+   "recordNo": "HIST-126378",
+   "recordTypeID": "6614",
+   "status": "1",
+   "dateSubmitted": "2026-06-25T10:15:12.000Z",
+   "dateCreated": "2026-06-25T08:23:41.000Z",
+   "expirationDate": "2026-12-29T10:01:56.000Z",
+   "historicalPermitNo": "26-002532",
+   "mbl": "25769A-1-1-10",
+   "buildingType": "INDUSTRIAL",
+   "recordTypeName": "Historic Sign Permit - Electrical Signage"
+  }
+ ],
+ "fetched_at": "2026-11-28T18:32:23+00:00"
+}

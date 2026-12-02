@@ -1,0 +1,110 @@
+[
+ {
+  "id": 13,
+  "list": {
+   "ID": "13",
+   "Parcel Number": "12470390000010000",
+   "Unit ID": null,
+   "Application Number": "26-0013",
+   "Permit Number": "26-0201",
+   "Status": "E",
+   "Permit Date": "2026-03-06"
+  },
+  "detail": {
+   "Permit #": "26-0201",
+   "Application #": "26-0013",
+   "Status": "Expired",
+   "Parcel #": "12470390000010000",
+   "Location": "4290 S BELT LINE RD",
+   "City": null,
+   "State": null,
+   "Zip": "BALCH SPRINGS",
+   "Permit Type": "Commercial",
+   "File Date": "2026-03-10",
+   "Issued Date": null,
+   "Expiration Date": "2026-09-06",
+   "Renew Date": null,
+   "Contractor Business Name": "REDACTED"
+  },
+  "req": {
+   "method": "GET",
+   "url": "https://www.civicgov4.com/tx_balchsprings/portal/index.php",
+   "params": {
+    "r": "permits/view",
+    "id": "13"
+   }
+  }
+ },
+ {
+  "id": 14,
+  "list": {
+   "ID": "14",
+   "Parcel Number": "600455000305R0000",
+   "Unit ID": null,
+   "Application Number": "26-0014",
+   "Permit Number": "26-0047",
+   "Status": "A",
+   "Permit Date": "2026-05-12"
+  },
+  "detail": {
+   "Permit #": "26-0047",
+   "Application #": "26-0014",
+   "Status": "Approved",
+   "Parcel #": "600455000305R0000",
+   "Location": "12227 LAKE JUNE RD",
+   "City": "100",
+   "State": null,
+   "Zip": "BALCH SPRINGS",
+   "Permit Type": "Commercial",
+   "File Date": "2026-03-10",
+   "Issued Date": null,
+   "Expiration Date": "2027-11-11",
+   "Renew Date": null,
+   "Contractor Business Name": "REDACTED"
+  },
+  "req": {
+   "method": "GET",
+   "url": "https://www.civicgov4.com/tx_balchsprings/portal/index.php",
+   "params": {
+    "r": "permits/view",
+    "id": "14"
+   }
+  }
+ },
+ {
+  "id": 15,
+  "list": {
+   "ID": "15",
+   "Parcel Number": "65138859010030000",
+   "Unit ID": null,
+   "Application Number": "26-0015",
+   "Permit Number": "26-0005",
+   "Status": "A",
+   "Permit Date": "2026-04-16"
+  },
+  "detail": {
+   "Permit #": "26-0005",
+   "Application #": "26-0015",
+   "Status": "Approved",
+   "Parcel #": "65138859010030000",
+   "Location": "3612 PIONEER RD",
+   "City": null,
+   "State": null,
+   "Zip": "BALCH SPRINGS",
+   "Permit Type": "Food and Health",
+   "File Date": "2026-03-11",
+   "Issued Date": null,
+   "Expiration Date": "2027-03-11",
+   "Renew Date": "2027-03-01",
+   "Contractor Business Name": null
+  },
+  "req": {
+   "method": "GET",
+   "url": "https://www.civicgov4.com/tx_balchsprings/portal/index.php",
+   "params": {
+    "r": "permits/view",
+    "id": "15"
+   }
+  }
+ }
+]

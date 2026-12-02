@@ -1,0 +1,302 @@
+# Dallas County, TX (FIPS 48113) - permit source discovery, track A (east side), stage 1 local only
+# Generated 2026-11-26 from a residential/office US egress (ipinfo: US, AS211192). No VPN/proxy used.
+# Browser-profile runs (source-access.md s.3) were NOT possible this session: the local Playwright
+# launch was refused by the session's permission policy. All findings below are plain-HTTP only.
+# Captures are raw and unchanged; each request has a receipts.jsonl line (url, method, params,
+# fetched_at UTC, http_status, bytes, sha256, file, elapsed_s).
+
+- jurisdiction: Garland
+  key: garland
+  in_dallas_county: true   # almost entirely Dallas County; small slivers in Collin and Rockwall
+  status: custodian-only
+  vendor: unknown internal "permitting system" (city audit 202601 names no vendor); no public portal
+  portal_kind: application-intake (PDF/e-mail applications; no online permit application or search)
+  portal: https://www.garlandtx.gov/2152/Building-Permit
+  bulk_portal: null
+  historical_records: false
+  anonymous_access: false
+  adapter: none
+  implementation_status: not-started
+  enumeration_status: none - no public listing, search, GIS layer or open-data dataset found
+  reported_count: "18,102 permits issued 2023-10 to 2025-07 (City Auditor report 202601, https://www.garlandtx.gov/DocumentCenter/View/23677)"
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: unknown (not published)
+  license_number_printed: false
+  throughput: null
+  failure_classification: "no online source (not a block) - checked garlandtx.gov Development & Permitting Center pages, sitemap, maps.garlandtx.gov ArcGIS REST (no permit layers), maps2 portal search, DNS for permits/etrakit/energov/css/aca subdomains (none resolve); E-ASSIST (garland.my.site.com) is a 311/service-request site"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act (Gov. Code ch. 552); no published license
+  capture_dir: null
+  records_request:
+    recipient_office: City of Garland Building Inspection Department via City Secretary public information request
+    request_portal_url: https://garlandtx.justfoia.com/Forms/Launch/d705cbd6-1396-49b7-939e-8d86c5a87deb
+    system_scope: native electronic export (CSV/XLSX) of the full Building Inspection permitting system - all permit types/statuses, permit number, type/work class, description, apply/issue/final/expire dates, site address, DCAD account/parcel, valuation, contractor name and registration/license, inspections; plus data dictionary and earliest retained date
+    route: records-first
+  notes: >
+    Garland's permit pages offer only downloadable PDF applications submitted by e-mail/in person.
+    Third-party claims of "etrakit.garlandtx.gov" are false (host does not resolve).
+
+- jurisdiction: Mesquite
+  key: mesquite
+  in_dallas_county: true   # mostly Dallas County; eastern part in Kaufman County
+  status: supported
+  vendor: Tyler EnerGov Citizen Self Service (CSS)
+  portal_kind: historical-search (global search over Permit module, anonymous) + application-intake (login)
+  portal: https://energov.cityofmesquite.com/EnerGov_Prod/SelfService
+  bulk_portal: null   # Socrata opendata.cityofmesquite.com has only finance datasets; GIS energov/* services carry no permits
+  historical_records: true
+  anonymous_access: true
+  adapter: tyler-energov-css
+  implementation_status: raw-captured-pilot
+  enumeration_status: >
+    Anonymous JSON search POST /api/energov/search/search (headers tenantId=1, tenantName=MesquiteTX,
+    Tyler-TenantUrl=MesquiteTX; body = GET /api/energov/search/criteria with SearchModule=1,
+    FilterModule=2, Keyword="") returns PermitsFound=129,398 with PageSize up to 500.
+    Paging is capped at the Elasticsearch 10,000-row window (page 21 x 500 returns Result=null), and
+    IssueDateFrom/To is ignored by global search, so a full list needs partitioning (sort asc+desc,
+    PermitTypeId/WorkClass filters from /api/energov/permits/search/setup). Detail: POST
+    /api/energov/permits/permitdetail {EntityId,ModuleId:1}; contacts: POST
+    /api/energov/entity/contacts/search/search.
+  reported_count: 129398
+  received_count: 21   # pilot detail records (permitdetail + contacts); plus 200 list rows in 2 list pages
+  date_range: {first: "1997-12-17 (oldest IssueDate; dense data from ~2012)", last: "2026-11-30 (future-dated issue date present)"}
+  location_fields: [MainAddress / AddressDisplay (street address), MainParcel / MainParcelNumber (DCAD 17-char account, e.g. 38153520010030000)]
+  license_number_printed: false   # contacts give role (Contractor/Applicant), company and person name only
+  throughput:
+    step1_one_record_s: 2.6
+    step2_20_records_1_worker: {complete: 20, total: 20, retries: 0, wall_s: 75.1, s_per_record: 3.75}
+    list_page_500_rows_s: 8.5
+    s_per_record: 3.75
+    est_full_run: "details: 129,398 x 3.75 s = ~135 h (~5.6 days) at 1 worker; list-only: ~260 pages x ~8.5 s = ~40 min (needs type partitioning)"
+  failure_classification: none (HTTP 200, no challenge)
+  known_exclusions: "Plans, inspections, code cases not captured; ROW/franchise-utility permits are in the same Permit module (filter by PermitType)"
+  publication_rights: Texas Public Information Act; Tyler CSS public search has no terms click-through
+  capture_dir: $DALLAS_WORKDIR/captures/permits/mesquite
+  notes: >
+    Pilot files: bootstrap/ (CSS shell, tenant list, search criteria), list/ (newest 100, oldest 100,
+    deep-window failure proof), detail/<PermitNumber>_permitdetail.json and _contacts.json (21 issued
+    permits). Not scaled beyond pilot per brief; full list harvest (~40 min) is the cheap next step.
+
+- jurisdiction: Rowlett (Dallas County portion)
+  key: rowlett
+  in_dallas_county: true   # Dallas County and Rockwall County
+  status: supported
+  vendor: MyGov (public portal public.mygov.us/rowlett_tx)
+  portal_kind: historical-search (anonymous Address Lookup) + application-intake (collaborator login)
+  portal: https://public.mygov.us/rowlett_tx/lookup
+  bulk_portal: null   # public "Reports" module only has contractor-registration lists
+  historical_records: true
+  anonymous_access: true
+  adapter: mygov-address-lookup (new family)
+  implementation_status: raw-captured-pilot
+  enumeration_status: >
+    No list/export endpoint. Enumerate by address: POST /rowlett_tx/getLookupResults {address_search}
+    (>=3 chars, max 100 hits per query) -> location_id; POST /oac/home/getLocationModules {location_id};
+    POST /oac/home/getLocationModuleProjects {module:pi, location_id}; detail POST
+    /oac/home/getModuleProjectDetails {id, module:pi, location_id}. Session cookie from
+    /rowlett_tx/lookup carries the city. Seed addresses from DCAD situs (Rowlett, both counties).
+  reported_count: "not reported; project ids ~25,800-62,145 and case codes YY-NNNNNN suggest ~35-40k projects (permits+plans+registrations), 2016 onward (imported history)"
+  received_count: 21   # pilot project details (20 complete + 1 active) from 30 locations / 41 projects
+  date_range: {first: "2016-12 (imported historical projects)", last: "2026-11-02"}
+  location_fields: [address string from lookup (street address; some include "Property# <DCAD 17-char account>"), location_id]
+  license_number_printed: false   # detail JSON has title, status, code_id, description, dates, audit steps; no contractor
+  throughput:
+    step1_one_record_s: 0.78
+    step2_20_records_1_worker: {complete: 20, total: 20, retries: 0, wall_s: 25.2, s_per_record: 1.26}
+    s_per_record: 1.26
+    est_full_run: "~24 h at 1 worker (~25k DCAD addresses x ~1.6 s lookup/modules/projects + ~37k details x 1.26 s)"
+  failure_classification: none (HTTP 200, no challenge)
+  known_exclusions: "Contractor identity not exposed; pre-2016 paper/legacy permits not in MyGov; Rockwall-County addresses must be filtered out"
+  publication_rights: Texas Public Information Act; MyGov SaaS Terms of Use linked in portal footer (no click-through gate)
+  capture_dir: $DALLAS_WORKDIR/captures/permits/rowlett
+  notes: >
+    Detail payloads are thin (permit title is the type, e.g. "Residential Re-Roof"; status
+    complete/active/expired/other). For contractor and issue dates a records request is still useful:
+    City Secretary JustFOIA https://rowlett.justfoia.com/publicportal/home/newrequest.
+
+- jurisdiction: Sachse (Dallas County portion)
+  key: sachse
+  in_dallas_county: true   # Dallas County and Collin County
+  status: blocked
+  vendor: Granicus SmartGov (ci-sachse-tx.smartgovcommunity.com)
+  portal_kind: application-intake (account) ; public Application Search exists but returns nothing anonymously
+  portal: https://ci-sachse-tx.smartgovcommunity.com/Public/Home
+  bulk_portal: "https://www.cityofsachse.com/483/Development-Reports (monthly Development Report PDFs 2018-01..2026-10, image-only, aggregate stats)"
+  historical_records: true
+  anonymous_access: false
+  adapter: granicus-smartgov
+  implementation_status: not-started
+  enumeration_status: >
+    /ApplicationPublic/ApplicationSearchAdvanced (and basic /ApplicationPublic/ApplicationSearch)
+    accept anonymous POSTs (ValidateFormEntries -> success) but every query (module, status,
+    type, street, issued-date range, keywords) returns "No results found"; the portal's Reports list
+    is empty. Records appear visible only to signed-in users.
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: [site address, parcel number (search fields exist)]
+  license_number_printed: false
+  throughput: null
+  failure_classification: "login wall (section 1 row 'Visible CAPTCHA ... or login wall') - search returns no records without an account; approved browser profile could not be run this session"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: City of Sachse City Secretary (records) for Development Services / Building Permits & Inspections
+    request_portal_url: https://cityofsachse.justfoia.com/publicportal/home/newrequest
+    system_scope: native SmartGov export of all permit applications (all types/statuses) with permit number, type, status, submitted/issued/finaled dates, site address, parcel/DCAD account, valuation, contractor and contractor registration; plus predecessor system and cutover date
+    route: records-first
+  notes: "Retry the SmartGov search once in the approved browser profile before filing (to rule out a JS-only search path)."
+
+- jurisdiction: Wylie (Dallas County portion)
+  key: wylie
+  in_dallas_county: true   # mostly Collin; small portions in Rockwall and Dallas (Dallas County collects Wylie taxes)
+  status: manual-only
+  vendor: Citizenserve (per city page)
+  portal_kind: application-intake
+  portal: https://www.citizenserve.com/wylie
+  bulk_portal: null
+  historical_records: unknown
+  anonymous_access: false
+  adapter: citizenserve
+  implementation_status: not-started
+  enumeration_status: "City's only portal link https://www.citizenserve.com/wylie returns HTTP 404 (vendor marketing site); the Citizenserve installation ID is not published, so no public search could be reached"
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: unknown
+  license_number_printed: false
+  throughput: null
+  failure_classification: "no reachable online source (broken portal link, HTTP 404) - not a block"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: City of Wylie City Secretary (public information) for Building Inspection Department (permits@wylietexas.gov)
+    request_portal_url: https://wylietexas.justfoia.com/publicportal/home/newrequest
+    request_email: permits@wylietexas.gov
+    system_scope: native Citizenserve export of building permits for parcels in Dallas County (or all), permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation, contractor and registration number; plus the public Citizenserve portal URL/installation ID
+    route: records-first
+  notes: "Ask Building Inspection (972-516-6100 opt 3) for the current Citizenserve portal URL; Dallas-County footprint of Wylie is very small."
+
+- jurisdiction: Sunnyvale
+  key: sunnyvale
+  in_dallas_county: true
+  status: blocked
+  vendor: iWorQ (sunnyvalepermits.portal.iworq.net)
+  portal_kind: historical-search (permit search pages /SUNNYVALE/permits/600 and /603) + application-intake
+  portal: https://sunnyvalepermits.portal.iworq.net/portalhome/sunnyvalepermits
+  bulk_portal: null
+  historical_records: true
+  anonymous_access: false
+  adapter: iworq
+  implementation_status: not-started
+  enumeration_status: "Search result tables are empty until a search is submitted through a Google reCAPTCHA callback (onCaptchaSubmit / g-recaptcha-response). Columns offered: Permit #, Date, Permit Type, Owner, Parcel Address, Parcel #, Legal, Applicant, Business Name, Site Address, Square Feet, Valuation, Status."
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: [parcel address, parcel number, site address, legal description]
+  license_number_printed: false
+  throughput: null
+  failure_classification: "Visible CAPTCHA (reCAPTCHA) - section 1 row 4: stop, records request"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: Town of Sunnyvale Town Secretary (public information) for Building Permit & Inspection Division
+    request_portal_url: https://townofsunnyvale.govqa.us/WEBAPP/_rs/
+    system_scope: native iWorQ export of all permits (search screens 600 and 603) with permit number, date, type, status, owner, parcel number, parcel/site address, legal, valuation, square feet, contractor/business name and registration; plus earliest retained date
+    route: records-first
+  notes: null
+
+- jurisdiction: Balch Springs
+  key: balch-springs
+  in_dallas_county: true   # essentially all Dallas County (tiny Kaufman sliver)
+  status: blocked
+  vendor: CivicPlus CivicGov (Community Development 4.0 Citizen Portal)
+  portal_kind: application-intake
+  portal: https://www.civicgov4.com/tx_balchsprings/portal/
+  bulk_portal: null
+  historical_records: false
+  anonymous_access: false
+  adapter: civicgov
+  implementation_status: not-started
+  enumeration_status: "Portal exposes only permit-type instructions; inspections/search returns HTTP 401 login form. City page notes CivicPlus technical issues (ROW permits on paper); inspection requests by e-mail (inspections@balchspringstx.gov)."
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: unknown
+  license_number_printed: false
+  throughput: null
+  failure_classification: "login wall (HTTP 401) - section 1 row 4: stop, records request"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: City of Balch Springs City Secretary (open records) for Permits & Inspections Division
+    request_email: cgross@balchspringstx.gov
+    system_scope: native CivicGov export of all building permits with permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation, contractor and registration; plus paper/predecessor logs and cutover date
+    route: records-first
+  notes: "Open Records Request form (PDF): https://www.cityofbalchsprings.com/DocumentCenter/View/3328/2021_Open-Records-Request-PDF; e-mail is the City Secretary address published on /154/City-Secretary (no named-role confirmation)."
+
+- jurisdiction: Seagoville
+  key: seagoville
+  in_dallas_county: true   # mostly Dallas County; small part in Kaufman
+  status: blocked
+  vendor: GOGov (GovOutreach) Permits
+  portal_kind: application-intake
+  portal: https://app.govoutreach.com/seagovilletx/public/permits
+  bulk_portal: null
+  historical_records: false
+  anonymous_access: false
+  adapter: gogov
+  implementation_status: not-started
+  enumeration_status: "SPA; the permit list/search API (/core/permits/public, /core/permits/search) is marked secure (login). Only GET /core/permits/public/{id} is unauthenticated (requires known ids). The city's OpenGov portal (seagovilletx.portal.opengov.com) exposes zero record types and search returns 403."
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: unknown
+  license_number_printed: false
+  throughput: null
+  failure_classification: "login wall - section 1 row 4: stop, records request"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: City of Seagoville City Secretary (Records Request Center) for Community Development - Building Inspections/Permitting
+    request_portal_url: https://seagovilletx.govqa.us/WEBAPP/_rs/SupportHome.aspx
+    request_email: citysecretary@seagoville.us
+    system_scope: native GOGov permits export (and any predecessor system) - permit number, type, status, apply/issue/final dates, site address, parcel/DCAD account, valuation, contractor and registration
+    route: records-first
+  notes: null
+
+- jurisdiction: Combine (Dallas County portion)
+  key: combine
+  in_dallas_county: true   # mostly Kaufman County; western part in Dallas County
+  status: custodian-only
+  vendor: none (JotForm application intake; paper/PDF permit packets)
+  portal_kind: application-intake
+  portal: https://www.combinetx.com/new_page/index.php
+  bulk_portal: null
+  historical_records: false
+  anonymous_access: false
+  adapter: none
+  implementation_status: not-started
+  enumeration_status: none - no searchable permit records online
+  reported_count: null
+  received_count: 0
+  date_range: {first: null, last: null}
+  location_fields: unknown
+  license_number_printed: false
+  throughput: null
+  failure_classification: "no online source (not a block)"
+  known_exclusions: all
+  publication_rights: Texas Public Information Act
+  capture_dir: null
+  records_request:
+    recipient_office: City of Combine City Hall (City Secretary)
+    request_portal_url: https://www.combinetx.com/departments___services/city_hall.php
+    system_scope: permit log/register (any electronic list or spreadsheet) of building permits issued for properties in Dallas County, with permit number, type, issue/final dates, site address, owner, valuation, contractor and registration
+    route: records-first
+  notes: "Phone published on City Hall page: (972) 476-1532; e-mail not published - send by the City Hall contact route."
