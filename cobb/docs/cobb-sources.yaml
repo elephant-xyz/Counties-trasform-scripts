@@ -1,0 +1,359 @@
+county: Cobb
+state: GA
+slug: cobb
+fips: "13067"
+snapshot_time: "2026-11-25T20:35:00Z"
+updated: "2026-12-02"   # mined results, pacing and publication added after the runs (see cobb-county-findings.md, "What was mined")
+verified_by: county-discovery (bounded live probes from US datacenter egress AS396356, plus WebFetch egress)
+required_history_boundary: undecided (operator decision; Powder Springs bulk starts 2023-01, Mableton 2025-06)
+
+parcel:
+  canonical_source: Cobb County Board of Tax Assessors daily tax layer (tax/taxassessorsdaily), distinct tax accounts (PARID) - operator-approved stand-in for the roll
+  canonical_source_status: approved-exception (roll request still optional for LUC/instrument code tables)
+  assessed_parcel_count: 266553        # distinct non-blank PARID in the official assessor layer, 2026-11-25
+  tax_roll_year: 2026
+  tax_roll_status: digest approved by GA DOR; bills issued (values as of 2026-01-01)
+  real_property_bill_count: 256894     # Tax Commissioner, 2026; bills exclude exempt parcels, so not the assessed denominator
+  gis_feature_count: 280023            # official layer tax/taxassessorsdaily (CobbParcels), downloaded 2026-11-25 via Mullvad Atlanta egress
+  gis_distinct_identifier_count: 268965  # distinct land PIN in the official layer
+  gis_distinct_tax_account_count: 266553 # distinct non-blank PARID (tax account); 12,537 condo/multi-unit accounts share a land PIN; 1,241 features have no PARID/owner/value
+  gis_source: https://gis.cobbcounty.gov/gisserver/rest/services/tax/taxassessorsdaily/MapServer/0 (official Board of Tax Assessors daily layer; reachable only via Mullvad Atlanta egress, user-approved 2026-11-25; raw at runtime/downloads/cobb/gis/taxassessorsdaily-20261125.jsonl)
+  gis_staff_copy: services.arcgis.com/HYLRafMc4Ux6DA8c/arcgis/rest/services/10_5_2026_Parcels/FeatureServer/0 (273,394 features, 268,591 PIN; unofficial working copy)
+  gis_official_bulk: paid Cobb GIS Data Sales, $22,000 county-wide; no-redistribution and no-derivative-works license
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: Canonical assessed count unknown. The official assessor layer carries 266,553 distinct tax accounts (PARID), 3.76% above 2026 real-property bills (256,894); bills exclude exempt parcels (E-class accounts in the layer = 3,872, plus other non-billed accounts). Treating the assessor layer's PARID count as the assessed denominator needs an operator-approved exception or the roll by records request.
+  separately_assessed_without_geometry: acknowledged   # 13,843 PARCEL_TYP=2 multi-unit features; condo units without polygons expected
+  identifier_proven: true
+  identifier_proof: "2026-11-25 five PARIDs (two condo units, three single parcels) each returned a full qPublic report (title 'Report: <PARID>', owner section present)"
+  identifier_name: Tax account (PARID); land parcel PIN kept as extra column
+  identifier_format: "DDLLLLSPPPX (11 digits text: land district 2, land lot 4, section 1, parcel 3, sub-parcel 1); display DD-LLLL-S-PPP-X"
+  join_rule: Key on PARID as 11-digit text with leading zeros preserved (10,021 accounts start with 0). PIN = land parcel; for condo/multi-unit accounts PIN != PARID. GIS PARCEL_ID carries a feature suffix and is not a key. qPublic KeyValue takes the bare 11-digit PARID.
+  seed_decision: candidate seed staged at runtime/data/seeds/cobb.csv (266,553 PARID rows from the official layer); not input of record until the parcel gate passes
+
+appraisal:
+  url: https://qpublic.schneidercorp.com/Application.aspx?AppID=1051&LayerID=23951&PageTypeID=2&PageID=9967
+  official_site: https://assessor.cobbcounty.gov/
+  vendor: Schneider Geospatial qPublic (AppID 1051)
+  mode: browser (custom capture; user-approved deviation 2026-11-25)
+  detail_url: https://qpublic.schneidercorp.com/Application.aspx?AppID=1051&LayerID=23951&PageTypeID=4&PageID=9969&KeyValue=<PARID>
+  bot_posture: Cloudflare managed challenge. chrome-headless-shell with elephant-cli createBrowserPage settings clears it in ~2 s; Cloudflare allows 2 reports per browser context, so the capture rotates context every 2 parcels (user-approved override of the never-bypass rule, qPublic only). elephant-cli prepare 1.58.1 and 2.0.0-alpha.0 both fail (throw on the challenge 403).
+  safe_throughput: measured 2026-11-25 from VM IP, back to back - 1 worker 20/20 in 35 s (~2,060/h); 4 workers 20/20 in 16 s (~4,440/h); sustained volume untested
+  readiness_signal: "title 'Report: <PARID>' AND page contains 'Assessed Values' (title alone yields empty shells after a challenge)"
+  permit_section: report includes a Permits module (date, number, amount, purpose) for county and city permits (21/50 sample parcels), no contractor
+  alternative: Tax Assessor tabular roll by Open Records request (draft docs/cobb-assessor-roll-records-request.md) or an operator-arranged access agreement
+  records_request:
+    recipient_office: Cobb County Board of Tax Assessors
+    request_email: cobbtaxassessor@cobbcounty.gov
+    system_scope: 2026 real-property roll with PIN, tax district, situs, class/use, values, CAMA characteristics, sales, and record layout
+    route: records-first
+  mined:
+    job: full-20261126
+    published: elephant-xyz/atlas#186 (county group; merged 2026-11-27)
+    properties: 266246
+    reconcile: "ready 266,246, dead 299, invalid 8 of 266,553 seed accounts; strict gates passed"
+    capture: "src/counties/cobb/capture.mjs (cobb/workflows/runtime); Restate VQueues scope `qpublic` ramped 6 -> 12 -> 18 by ops/fc-ramp-monitor.py; about 25k parcels/h at 18"
+    recapture: "capture/appraiser/qpublic-recapture.mjs on a US desktop Chrome for parcels whose capture streamed in incomplete (waits for the report's last script)"
+    transform: cobb/scripts (qPublic AppID 1051, five-script bundle; pinned at 6efc0ca for the run)
+
+permits:
+  expected_jurisdiction_count: 9
+  assumes_unified_countywide_history: false
+  jurisdiction_list_evidence: Cobb_Cities layer (services.arcgis.com/HYLRafMc4Ux6DA8c Cobb_Cities, 2025-05-30), 2026 Cobb millage schedule (7 cities), Census TIGERweb Jan 2026 intersect (adds a Roswell river sliver with no Cobb parcels)
+  gis_tax_district_parcel_counts:     # from the GIS copy TAX_DIST; "11" inferred to be Mableton
+    unincorporated_9: 166943
+    mableton_11_inferred: 27477
+    marietta_4: 20996
+    smyrna_6: 20542
+    kennesaw_3: 11501
+    acworth_1: 8775
+    powder_springs_5: 7986
+    austell_2: 3845
+    town_center_cid_8: 765
+    cumberland_cid_7: 639
+    blank: 3925
+  jurisdictions:
+    - jurisdiction: Unincorporated Cobb County
+      key: cobb-unincorporated
+      status: blocked
+      blocker_type: login
+      vendor: Accela Citizen Access (Accela-hosted, agency COBBCO)
+      portal_kind: historical-search
+      portal: https://aca-prod.accela.com/COBBCO/Default.aspx
+      search_url: https://aca-prod.accela.com/COBBCO/Cap/CapHome.aspx?module=Building&TabName=Building
+      reachability: 2026-11-25 loads in headless Chrome from the VM IP without VPN; the county redirect host cobbca.cobbcounty.org/.gov is firewalled but the Accela-hosted portal is not
+      access_evidence: "2026-11-25 Building, Site Plan Review (Permits), Fire, Licenses, DOT and Sign modules redirect anonymous search AND CapDetail deep links to Login.aspx ('This feature requires registration and/or login'); landing page notice 'Registration is REQUIRED for all services except for Code Enforcement Complaints'. Only Code Enforcement (module=Enforce) is anonymous. No account was created."
+      edge_protection: "Cloudflare in front of aca-prod.accela.com. After about 65 page loads in about 3.6 minutes (back to back, 1 to 4 workers) the edge answered 'Access denied | aca-prod.accela.com used Cloudflare to restrict access' for CapHome; it recurred on the next request after one clean landing check. Not bypassed."
+      parcel_search_format: "bare 11-digit PARID in General Search 'Parcel No.' (prefix match; a single match redirects to CapDetail); dashed or spaced forms return no results"
+      historical_records: true
+      historical_records_evidence: inferred from 2022 archived search form (permit no, address, parcel, contractor license, dates); not verifiable anonymously
+      anonymous_access: false
+      adapter: accela (bundled template, adapted for COBBCO; login and edge-denial detection)
+      adapter_files: runtime/src/permits/adapters/accela.mjs; runtime/src/counties/cobb/permit-profile.mjs
+      implementation_status: adapter-implemented-login-gated
+      enumeration_status: blocked-login
+      measured: "Building gate detection 41/41 parcels classified accela_login_required (1 transient 60 s form stall); sequential median 1.1 s/parcel; 4 workers 20 parcels in 21 s"
+      projected_full_harvest: "166,943 unincorporated accounts; even with login, latency alone projects about 75 h at 4 workers and the Cloudflare edge limit projects 19+ days; exceeds 48 h, operator decision required"
+      alternative_permit_evidence: qPublic report Permits module (date, number, amount, purpose; no contractor) captured with appraisal
+      browser_harvest:
+        status: harvesting (paused only by the operator or by the harvester's own block guard)
+        account: a free ACA citizen account, registered by capture/permits/accela-account.mjs (credentials in files named by COBB_ACCELA_LOGIN_FILE / COBB_ACCELA_ACCOUNT_FILE, never committed)
+        route: "General Search by application date window (7-31 days, adaptive), list paging (10 rows/page, no export), CapDetail GET plus the page's own inspection postback"
+        browser: the operator's visible Chromium-family browser over CDP with a dedicated profile and US SOCKS egress; challenges are never clicked by automation
+        pacing: "40 s floor + 0-5 s jitter per request (25 s still drew HTTP 429s on 2026-11-28); reset to 50 s after any block; 3 blocks in a row pause the portal until the operator resumes"
+        interleave: "list and detail through one pacer, 1:1 (COBB_ACCELA_INTERLEAVE); a detail costs 2 pacer slots (GET + inspection postback), so the next op waits >= 80 s; details load in a hidden same-origin iframe so the list grid state survives"
+        request_trim: "fees, attachments, planroom, planroom API and announcement calls are answered locally on the Accela tab via CDP Fetch (COBB_ACCELA_TRIM); about 175 accela.com requests/h instead of 330-370"
+        history: "oldest Building record 2005-01-03 (2005-000002); about 12k records/year"
+        snapshot_2026_11_30: "40,284 list rows; 36,380 linked; published 23,583 Accela permits in #219/#231/#234 (list walk reached applications of 2023-06-15)"
+        snapshot_2026_12_02: "47,510 rows; 43,007 linked to 29,349 parcels; list cursor 2022-11-04; 2,513 CapDetail pages held"
+      supplemental_sources:
+        - source: County GIS Accela permit extract
+          key: cobb-gis-accela-extract
+          status: supplemental-supported
+          coverage: 2025-2026 only (2026 dashboard layers plus a 2025 previous-year layer); 2026 inspection rows reference permits back to 2007
+          urls:
+            - https://gis.cobbcounty.gov/gisserver/rest/services/comdev/Accela_PermitsDashboard/FeatureServer (layers 0-5)
+            - https://gis.cobbcounty.gov/gisserver/rest/services/comdev/Accela_Permits_PrevYr/FeatureServer/0
+          egress: Mullvad Atlanta only (county GIS host refuses the VM IP); downloaded out of band by the operator on 2026-11-25, the adapter never fetches
+          extract: runtime/downloads/cobb/gis/permits-20261125 (JSONL per layer plus summary.json; gitignored)
+          contractors: none (no contractor, license, applicant or owner fields)
+          adapter: accela-gis-extract (route county-gis-extract)
+          adapter_files: runtime/src/permits/adapters/accela-gis-extract.mjs; runtime/src/permits/seed-link.mjs; runtime/src/permits/situs-match.mjs
+          provenance: FeatureServer layer query URL per record (where PermitNo, B1_ALT_ID or OBJECTID equals the key)
+          link_rule: "ParcelNo exact 11-digit PARID; else a land PIN that maps to exactly one PARID; 2025 rows (no ParcelNo, no PermitNo) only on an exact unique situs (house number + street name + type)"
+          layers: "residential 401, commercial 585 and multi-unit 159 permit rows (1,109 permits); 56,903 building inspections; 24,496 code-enforcement and 9,878 erosion inspection rows (separate, not permits); 115,752 previous-year rows"
+          published: "elephant-xyz/atlas#191 (6,733 permits on 5,396 properties)"
+          harvested_2026_11_25: "11,144 permit records (9,926 keyed by PermitNo, of which 8,817 are known only from inspections, plus 1,218 unnumbered 2025 permit rows); 10,585 linked to 7,744 parcels (9,623 exact PARID, 962 unique situs); 559 unlinked (173 land PIN shared by several accounts, 64 several parcels, 63 parcel not in seed, 3 malformed, 150 ambiguous situs, 100 situs not in seed, 6 no house number)"
+      known_exclusions: county redirect host and GIS on 160.73.50.0/24 refuse datacenter egress; use aca-prod.accela.com directly
+      predecessor_note: also expected to hold Mableton permits from incorporation (2023) until Mableton's Cloudpermit start (2025-06-13); unconfirmed (login-gated)
+      publication_rights: Georgia public records; publish privacy-limited normalized facts only
+      records_request:
+        recipient_office: Cobb County Community Development (via County Attorney Open Records Center)
+        request_portal_url: https://cobbcountyga.govqa.us/WEBAPP/_rs/SupportHome.aspx
+        system_scope: Complete issued building-permit and inspection history with PIN/PARID, contractor and license as printed, valuation and dates, including Mableton-area permits 2023 to 2025-06
+        route: api-first
+    - jurisdiction: City of Mableton
+      key: mableton
+      status: supported
+      vendor: Cloudpermit
+      portal_kind: historical-search
+      portal: https://us.cloudpermit.com/mableton/public-records
+      api: "POST https://us.cloudpermit.com/api/command/public-records/search-applications, transit-JSON body (domain-group-id US-GA067, permit-types B and P, skip/limit, sort submitted asc), accept application/json"
+      historical_records: true
+      earliest_record: "2025-06-13"
+      record_count_at_probe: 2028
+      anonymous_access: true
+      search: "the UI parcel filter is a polygon intersection, so the adapter enumerates the whole domain group and links a record only when its printed property/id equals the requested PARID"
+      parcel_search_format: "printed property/id is mostly the bare 11-digit PARID; dashed forms are normalized; non-parcel values (000, 2461, P030931) stay unlinked"
+      detail_fields: list-level only (record id, address, parcel, point, created = UI 'Submitted', permit type, workflow state); no contractor, license, valuation or issue date
+      adapter: cloudpermit
+      adapter_files: runtime/src/permits/adapters/cloudpermit.mjs; runtime/bin/permit-bulk-snapshot.mjs
+      implementation_status: adapter-implemented
+      enumeration_status: certified
+      published: "elephant-xyz/atlas#191 (1,733 permits on 905 properties)"
+      harvested_2026_11_25: "2,028 records (1,991 building, 37 planning) in 5 API calls, 1.2 s; 1,750 building permits linked to 917 seed parcels; 278 unlinked (131 non-parcel property id, 109 parcel not in seed, 37 planning, 1 land-PIN-only)"
+      throughput: "full enumeration 5 calls back to back in 1.2 s (0.24-0.36 s/call); per-parcel lookups are local after enumeration"
+      predecessor: Cobb Accela (2023 to 2025-06), login-gated, see cobb-unincorporated
+      records_request:
+        recipient_office: City of Mableton Building Department
+        request_email: permits@mableton.gov
+        system_scope: Building permits with contractor, license and valuation fields not exposed by the public search
+        route: api-first
+    - jurisdiction: City of Marietta
+      key: marietta
+      status: blocked
+      vendor: SagesGov (Sages Networks v2.44)
+      portal_kind: historical-search
+      portal: https://www.sagesgov.com/marietta-ga/portal/search.aspx
+      historical_records: true
+      anonymous_access: false
+      known_exclusions: Google reCAPTCHA v2 checkbox on every search; a person ticks it, automation never does
+      adapter: sagesgov-browser (capture/permits/permit-browser/marietta.mjs, run by permit-browser-harvest.mjs)
+      implementation_status: adapter-implemented-human-gated
+      enumeration_status: human-gated
+      browser_harvest: "Record Type Permits, Issue Date fixed range (one-year windows, doubling) from 2020-01-01 (SagesGov go-live 2020-01-02); the harvester brings the tab to the front, notifies, and waits for the tick (tokens expire in about 2 min); 0 records harvested by 2026-12-02 (first window lost its form state, ErrorCode=CRIT, and was re-queued)"
+      records_request:
+        recipient_office: City of Marietta City Clerk
+        request_portal_url: https://mariettaga.gov/569/City-Clerk
+        system_scope: Complete issued building-permit and inspection export with parcel ID, contractor, valuation, and dates (SagesGov, ~2020 onward, plus predecessor records)
+        route: records-first
+    - jurisdiction: City of Smyrna
+      key: smyrna
+      status: supported
+      vendor: OpenGov Permitting & Licensing (ViewpointCloud API; portal record search disabled)
+      portal_kind: api-in-browser
+      portal: https://smyrnaga.portal.opengov.com
+      historical_records: true
+      earliest_record: "2022-04-27"
+      anonymous_access: true
+      access_evidence: "allowPublicRecordSearch false, but GET api-east.viewpointcloud.com/v2/smyrnaga/records answers inside the portal tab (Turnstile-gated; the portal's own Ember adapter attaches the clearance, never clicked). Paging past page 1 returns nothing, so each type is read with one hint call plus one or two page-1 windows with page[size] up to 10,000. form_field_entries redirects to login on Smyrna; /docs?recordID= (issued-permit documents) is anonymous and is the detail source"
+      adapter: opengov-browser (capture/permits/permit-browser/opengov.mjs, run by opengov-harvest.mjs)
+      implementation_status: adapter-implemented
+      enumeration_status: certified
+      harvested_2026_12_02: "11,174 records; 10,944 linked to 5,661 parcels; 230 unlinked; issued-permit documents for 9,576 records"
+      published: "elephant-xyz/atlas#219 (8,594 permits on 5,038 properties)"
+      predecessor: "pre-OpenGov permits 2015-05 to 2020-11 in public ArcGIS Online layers of org hE9igMm8RoNeQRbh (owner Smyrna_GA): _2017_Permits, _2018_Permits, Permits_2019, Permits_2020, SpecialHazardFloodPermits; 3,864 rows, 3,752 linked; 1,271 published in #219 (capture/permits/fetch-smyrna-legacy-arcgis.sh). No layer covers 2020-12 to 2022-04 or before 2015; OpenGov ids < 4946 are business licences"
+      records_request:
+        recipient_office: City of Smyrna Office of the City Clerk
+        request_portal_url: https://smyrnaga.gov/departments/office-of-the-city-clerk
+        request_email: ClerksOffice@SmyrnaGa.gov
+        system_scope: Complete issued building-permit and inspection history with parcel ID (OpenGov since 2022-04 plus predecessor records)
+        route: records-first
+    - jurisdiction: City of Austell
+      key: austell
+      status: blocked
+      vendor: OpenGov (formerly ViewPoint Cloud)
+      portal_kind: historical-search
+      portal: https://austellga.portal.opengov.com/search
+      historical_records: true
+      anonymous_access: false
+      known_exclusions: Cloudflare Turnstile on the portal; it clears on its own in the operator's browser and is never clicked by automation. City straddles Douglas County (97% in Cobb).
+      adapter: opengov-browser (capture/permits/permit-browser/opengov.mjs, run by opengov-harvest.mjs)
+      implementation_status: adapter-implemented
+      enumeration_status: certified
+      browser_harvest: "ViewpointCloud /records through the portal's Ember adapter in the tab; form_field_entries are public on Austell (labels from /form_fields); /docs?recordID= for issued-permit documents; 2012-2020 imports carry Project Type and Construction Cost"
+      harvested_2026_11_30: "4,084 records (complete); 3,752 linked to 1,366 parcels; forms for 4,084, documents for 2,447"
+      published: "elephant-xyz/atlas#219 (3,332 permits on 1,345 properties)"
+      records_request:
+        recipient_office: City of Austell City Clerk / Permits
+        request_portal_url: https://www.austellga.gov/OpenRecordsRequestGeneral.aspx
+        request_email: permits@austellga.gov
+        system_scope: Complete issued building-permit history with parcel ID, Cobb-side parcels flagged
+        route: records-first
+    - jurisdiction: City of Kennesaw
+      key: kennesaw
+      status: blocked
+      vendor: iWorQ
+      portal_kind: historical-search
+      portal: https://kennesaw.portal.iworq.net/KENNESAW/permits/600
+      historical_records: true
+      anonymous_access: partial
+      known_exclusions: "iWorQ hosts returned 403 to datacenter egress (2026-11-25); through the US desktop egress module 600 (building permits) asks for a contractor access code: blocked. kennesaw-ga.gov resets datacenter connections"
+      adapter: iworq-browser for module 601 only (capture/permits/permit-browser/kennesaw.mjs, run by kennesaw-harvest.mjs)
+      implementation_status: probe-only-for-building-permits
+      enumeration_status: blocked-access-code
+      module_601: "Planning & Zoning application register (zoning verification, variances, re-zoning, plats), 2025 onward, not building permits: 487 records, 476 linked to 288 parcels; searched by year in the Permit # field; each search runs the page's invisible reCAPTCHA in the browser (passes in 3-5 s, never touched); not published"
+      qpublic_permits: "Kennesaw-format permit numbers from the Permits table of the captured qPublic pages (tax district 3): 9,081 records on 4,322 parcels (capture/permits/permit-browser/kennesaw-qpublic.mjs, no source traffic); date and amount only; not published"
+      records_request:
+        recipient_office: City of Kennesaw Building Services
+        request_portal_url: https://kennesawga.justfoia.com/publicportal/home/newrequest
+        system_scope: Complete issued building-permit and inspection export with parcel ID, contractor, and valuation
+        route: records-first
+    - jurisdiction: City of Acworth
+      key: acworth
+      status: custodian-only
+      vendor: none (PDF forms by email/counter)
+      portal_kind: records-information
+      portal: https://www.acworth-ga.gov/
+      historical_records: false
+      anonymous_access: false
+      adapter: none
+      implementation_status: documented-gap
+      enumeration_status: no-public-historical-search
+      records_request:
+        recipient_office: City of Acworth Building Department
+        request_portal_url: https://acworthga.justfoia.com/publicportal/home/track
+        request_email: building@acworth-ga.gov
+        system_scope: Complete issued building-permit and inspection ledger with parcel ID
+        route: records-first
+    - jurisdiction: City of Powder Springs
+      key: powder-springs
+      status: supported
+      vendor: none (monthly Excel reports in the CivicPlus Document Center)
+      portal_kind: bulk-monthly-reports
+      portal: https://www.powderspringsga.gov/884/Monthly-Permitting-Reports
+      historical_records: true
+      earliest_record: "2023-01"
+      file_count_at_probe: 72
+      file_inventory: "44 Permits Issued (2023-01 to 2026-08, one per month) plus 28 Certificate Reports (C/O and C/C); document 8082, listed as Certificate Report June 2023, actually carries a Permits Issued table; certificate reports cover 2023-01 to 2025-03 plus 2026-03, and the 2025-03 and 2026-03 files print no certificate date"
+      anonymous_access: true
+      fields: "permit number, issued date, valuation, address, parcel ID, subdivision, permit type, owner, contacts as printed (2023-01 to 2024-03 'Applicant Name'; later 'Primary Contractor (Company Name)' and 'Trade Contractors'), square footage; certificate reports add certificate type/date and permit issuance date; no license number anywhere"
+      parcel_search_format: bare 11-digit parcel ID; values naming two parcels or disagreeing across rows stay unlinked
+      adapter: civicplus-xlsx-reports
+      adapter_files: runtime/src/permits/adapters/civicplus-xlsx-reports.mjs; runtime/bin/permit-bulk-snapshot.mjs
+      implementation_status: adapter-implemented
+      enumeration_status: certified
+      harvested_2026_11_25: "73 requests (listing plus 72 xlsx, 1.58 MB) back to back in 4-9 s; 2,343 permits; 2,103 linked to 1,300 seed parcels (2,034 exact parcel, 69 certificate new-lot parcel); 240 unlinked (147 parcel not in seed; 40 no parcel; 19 conflicting parcels within permit rows; 3 within certificate rows; 9 certificate parcel address mismatch; 2 certificate parcel not in seed; 12 malformed; 8 multi-parcel)"
+      published: "elephant-xyz/atlas#191 (1,297 permits on 824 properties)"
+      conflict_rule: "operator decision 2026-11-25: when the permit and certificate rows print different parcels, link to the certificate's new-lot parcel if it is in the seed and every printed address matches its seed situs; the parent-tract parcel is kept as a secondary raw value"
+      throughput: 0.08-0.2 s per file back to back
+      records_request:
+        recipient_office: City of Powder Springs City Clerk
+        request_portal_url: https://www.powderspringsga.gov/704/Open-Records-Request
+        system_scope: Building permits issued before 2023-01 with parcel ID, plus certificates of occupancy/completion with dates for 2023-06 and 2025-03 onward (not published or undated)
+        route: records-first
+    - jurisdiction: City of Roswell (Fulton County)
+      key: roswell
+      status: excluded
+      vendor: n/a
+      portal_kind: records-information
+      historical_records: false
+      known_exclusions: Census boundary sliver (~2,300 m2) at the Chattahoochee River with no Cobb parcels
+
+identity:
+  corporate_registry:
+    authority: Georgia Secretary of State Corporations Division
+    url: https://ecorp.sos.ga.gov/BusinessSearch
+    bulk: purchased via Georgia Technology Authority (georgia.gov/bulk-corporations-data); price to confirm
+    bot_posture: Cloudflare challenge (clears in browser; no search run)
+    adapter: none (Sunbiz adapter is Florida-only)
+  licensing:
+    authority: GA SOS Professional Licensing Boards, Residential and General Contractors (GOALS)
+    url: https://goals.sos.ga.gov/GASOSOneStop/s/licensee-search
+    bulk: roster purchase https://goals.sos.ga.gov/GASOSOneStop/s/roster-request
+    bot_posture: invisible reCAPTCHA v3 on search (test search failed); not bypassed
+    adapter: none (DBPR adapter is Florida-only)
+  status: operator-decision
+
+source_inventory:
+  property_appraisal: https://qpublic.schneidercorp.com/Application.aspx?AppID=1051&LayerID=23951&PageTypeID=2&PageID=9967
+  tax_commissioner: https://www.cobbtax.gov/
+  gis_hub: https://geo-cobbcountyga.hub.arcgis.com/
+  clerk_records: https://superiorcourtclerk.cobbcounty.gov/records-search/
+  open_records_center: https://cobbcountyga.govqa.us/WEBAPP/_rs/SupportHome.aspx
+  bbb: https://www.bbb.org/
+
+recorder:
+  office: Cobb County Superior Court Clerk, Real Estate records
+  portal: https://superiorcourtclerk.cobbcounty.gov/LandmarkWeb/
+  vendor: Pioneer Landmark Web (ASP.NET)
+  gate: a plain disclaimer Accept (no CAPTCHA seen); a visible CAPTCHA would wait for a person
+  adapter: capture/recorder/cobb (shared engine capture/recorder/wc-lib)
+  status: site-down
+  evidence: "from the harvester's start on 2026-11-29 the app answered ASP.NET HTTP 500 \"Server Error in '/LandmarkWeb' Application\" to every client over Thanksgiving (12 hourly checks to 2026-11-30); no index rows harvested; endpoint shapes are unverified on this deployment"
+  pacing: 20 s gap, 15 s floor, 5 s jitter; entry page at most once per hour while down
+
+stack:
+  orchestrator: restate
+  run_stack_2026_11_26: "native Restate 1.7.9 with VQueues flow control (systemd, cobb/pipeline/systemd); services :19080; PermitHarvest-only process :19081 (services/permits-app.ts); `permits` scope capped at 2 while appraisal runs, because each harvest writes to the single-writer CountyLedger"
+  restate_admin_url: http://localhost:19070
+  restate_ingress_url: http://localhost:18080
+  compose_project: oracle-cobb-local (runtime/local/compose.yaml; Restate 1.7.2 only, loopback, node name restate-cobb-1)
+  services_url: http://host.docker.internal:19080 (one services process, SERVICES_PORT 19080)
+  services_registered: true
+  services: [CountyIngest, IngestChunk, Parcel, CountyLedger, PermitFeed, PermitHarvest, PublishGroup]
+  verified_at: "2026-11-25T21:53:55Z"
+  verified_with: npm run register (admin API; missing [])
+  cli: Elephant CLI 2.0.0-alpha.0, build 94db3af
+  database: none (Query DB removed 2026-11-25; Cobb Postgres container and volume deleted)
+  publication:
+    in_scope: false
+    upload_node: null
+
+atlas_publication:
+  status: published
+  county_page: counties/GA/cobb.json
+  pull_requests:
+    - "elephant-xyz/atlas#186 county group, 266,246 properties (merged 2026-11-27)"
+    - "elephant-xyz/atlas#191 property_improvement, 9,763 permits on 7,125 properties: county GIS Accela extract, Mableton Cloudpermit, Powder Springs xlsx (merged 2026-11-27)"
+    - "elephant-xyz/atlas#219 property_improvement superset, 31,167 permits on 19,788 properties: + Accela browser list rows, Austell and Smyrna OpenGov, Smyrna legacy ArcGIS (merged 2026-11-28)"
+    - "elephant-xyz/atlas#231 property_improvement superset, 45,157 permits on 30,009 properties: + 13,990 Accela list rows (merged 2026-11-30)"
+    - "elephant-xyz/atlas#234 property_improvement superset, 46,543 permits on 31,017 properties: + 1,386 Accela, 61 records rebuilt from CapDetail (merged 2026-11-30)"
+
+enrichment:
+  status: not-started
+
+approved_exceptions:
+  - gate: parcel
+    reason: "Operator approved 2026-11-25 using the Board of Tax Assessors' official daily tax layer as the parcel population: 266,553 distinct tax accounts (PARID). The 280,023 feature count differs because of multipart polygons (repeated records) and 1,241 features with no tax account; 12,537 condo/multi-unit accounts share a land PIN"
+    approved_by: operator (Cobb onboarding owner)
+    approved_at: "2026-11-25"

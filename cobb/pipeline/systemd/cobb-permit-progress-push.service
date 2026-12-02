@@ -1,0 +1,8 @@
+[Unit]
+Description=Cobb - push per-source permit progress (county-coverage autopush + County coverage workflow)
+
+[Service]
+Type=oneshot
+EnvironmentFile=%E/cobb-oracle/cobb.env
+ExecStart=/bin/sh -c 'exec bash "$COBB_CODE_DIR/ops/permit-progress-push.sh"'
+TimeoutStartSec=900

@@ -1,0 +1,23 @@
+[Unit]
+Description=Cobb - PermitHarvest-only services process (Restate endpoint :19081)
+After=cobb-restate.service
+Wants=cobb-restate.service
+
+[Service]
+Type=simple
+EnvironmentFile=%E/cobb-oracle/cobb.env
+Environment=PERMIT_SERVICES_PORT=19081
+# In-process per-adapter gates for bulk-linked reads; the Restate `permits` scope rule (2) caps the rest.
+Environment=CONCURRENCY_PERMIT_ACCELA=16
+Environment=CONCURRENCY_PERMIT_CLOUDPERMIT=16
+Environment=CONCURRENCY_PERMIT_CIVICPLUS_XLSX_REPORTS=16
+Environment=CONCURRENCY_PERMIT_UNROUTED=16
+Nice=5
+ExecStart=/bin/sh -c 'cd "$ORACLE_RUNTIME_DIR" && exec node --env-file-if-exists=.env services/permits-app.ts >>data/logs/permit-services.log 2>&1'
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target
