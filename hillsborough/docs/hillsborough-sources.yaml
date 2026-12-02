@@ -1,0 +1,193 @@
+county: Hillsborough
+state: FL
+slug: hillsborough
+fips: '12057'
+dor_county_number: 39
+snapshot_time: '2026-11-26T07:50:00Z'
+verification_time: '2026-11-26T08:00:00Z'
+session_scope: discovery + readiness + permits raw collection + 25-parcel local pilot; no hash/CAR/upload/Atlas/Persist
+execution_egress_country: RO
+parcel:
+  canonical_source: Florida DOR 2026 cadastral/NAL via FloridaGIO Florida_Statewide_Cadastral (CO_NO=39), plus the 1,662 HCPA parcels created after that roll (HCPA_Parcels_Daily layer 0); published as Atlas
+    group county v3 (elephant-xyz/atlas PR 178)
+  canonical_source_url: https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0
+  tax_roll_year: 2026
+  tax_roll_status: DOR cadastral ASMNT_YR=2026 (preliminary/final status not re-verified this session)
+  assessed_parcel_count: 528620
+  official_parcel_count: 527483
+  official_count_coverage_pct: 100.22
+  public_parcel_coverage: 528488/528488
+  dor_cadastral_feature_count: 536298
+  gis_feature_count: 531620
+  gis_source: https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/HCPA_Parcels_Daily/FeatureServer/0
+  gis_max_record_count: 2000
+  gis_features_with_strap: 528488
+  gis_features_blank_strap: 3130
+  discrepancy_threshold_pct: 2.0
+  discrepancy_pct: 0.565
+  strap_reconciliation:
+    shared_with_published_county_group: 526826
+    hcpa_only_straps: 1662
+    published_only_straps: 132
+    blank_strap_rows: 3130
+  discrepancy_explanation: 'HCPA daily layer (531,618-531,620) exceeds the DOR 2026 roll population (526,958) by about 4,660 (0.88%). Decomposition by exact STRAP set comparison: 526,826 shared; 3,130 HCPA
+    rows have a FOLIO but blank STRAP/PIN/site address (mostly DOR use 0100; consistent with public-records-exempt parcels) and cannot join to the STRAP-keyed group; 1,662 HCPA-only STRAPs (post-roll parcels
+    and DOR use 0000/0006/9800); 132 published-only STRAPs absent from today''s daily layer. Update 2026-11-26: the 1,662 HCPA-only parcels were mined from HCPA layer 0 and added (County v3, 528,620). Remaining
+    gap to the HCPA layer: 3,130 confidential rows (no public STRAP, Fla. Stat. 119.071) minus 132 retired roll parcels kept as published history. Official count stays 527,483 (DOR 2025 profile) by operator
+    decision; the 0.22% over it is post-2025 parcel growth.'
+  separately_assessed_without_geometry: none
+  identifier_proven: true
+  identifier_name: STRAP (published request_identifier/parcel_identifier); HCPA FOLIO is the appraiser account key
+  identifier_formats:
+    strap: 22 chars, e.g. 153323ZZZ000000000200A (section/township/range + subdivision + block + lot + municipality letter)
+    folio: 10 digits, zero-padded, e.g. 0000010000
+    pin: A-23-33-15-ZZZ-000000-00020.0 (punctuated display form of STRAP)
+  join_rule: Permit STRAP (layer 4) == published parcel_identifier, exact text; FOLIO -> STRAP via HCPA layer 0 when permit STRAP is blank
+  seed_decision: no re-seed; reuse the published county group (operator decision)
+permits:
+  expected_jurisdiction_count: 4
+  assumes_unified_countywide_history: false
+  authoritative_session_source:
+    name: HCPA_Parcels_Daily layer 4 Permits (property-appraiser mirror of each agency's permit feed, keyed by FOLIO/STRAP)
+    url: https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/HCPA_Parcels_Daily/FeatureServer/4
+    reported_count: 1005065
+    reported_by_agency:
+      UNINCORPORATED: 735726
+      TAMPA: 214377
+      PLANT CITY: 42719
+      TEMPLE TERRACE: 12222
+      IN OFFICE: 4
+      FIELD: 2
+      'null': 15
+    oid_range: 1..1005065 (contiguous)
+    max_record_count: 2000
+    pagination: OBJECTID range pages of 2000, orderByFields=OBJECTID, returnGeometry=false
+    issue_date_range: 1961-06-19 .. 2026-12-28 (7 rows dated after 2026-11-26 snapshot)
+    contractor_field: CONTRACTOR free text, no license number; DBPR rule -> no contractor/person/license records
+    data_last_edit: 2026-11-24 (editingInfo.dataLastEditDate 1795593135328)
+    source_role: secondary
+    portal_kind: appraisal-derived
+  published_prior_sources:
+  - https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/AccelaDashBoard_MapService20211019/FeatureServer/4
+  - https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/Dashboard_RES_BPs_2018_2022/FeatureServer/0
+  - https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/Dashboard_NONRES_BPs_2018_2022/FeatureServer/0
+  - https://services.arcgis.com/apTfC6SUmnNfnxuF/arcgis/rest/services/Dashboard_DEMOL_2018_2022/FeatureServer/0
+  - https://arcgis.tampagov.net/arcgis/rest/services/Planning/PermitsAll/FeatureServer/0
+  jurisdictions:
+  - jurisdiction: Unincorporated Hillsborough County
+    key: unincorporated
+    published_prefix: HC
+    status: supported
+    vendor: accela
+    tenant: HCFL
+    portal_kind: historical-search
+    portal: https://aca-prod.accela.com/HCFL/Default.aspx
+    session_source: HCPA layer 4 AGENCY=UNINCORPORATED (AGENCY_ID U)
+    historical_records: true
+    earliest_record_in_session_source: '1988-12-01'
+    reported_count: 735726
+    anonymous_access: true
+    adapter: arcgis-featureserver (HCPA layer 4); Accela HCFL recorded, not scraped this session
+    implementation_status: raw-collection
+    enumeration_status: oid-range-complete-pending-reconciliation
+    safe_concurrency: 2 (measured, ~1 page/s, 2000 rows/page)
+    publication_rights: Florida public building-permit records; publish privacy-limited normalized facts only
+    issuer_portal_minable: true
+  - jurisdiction: City of Tampa
+    key: tampa
+    published_prefix: TPA
+    status: supported
+    vendor: accela
+    tenant: TAMPA
+    portal_kind: historical-search
+    portal: https://aca-prod.accela.com/TAMPA/Default.aspx
+    session_source: HCPA layer 4 AGENCY=TAMPA (AGENCY_ID A)
+    historical_records: true
+    earliest_record_in_session_source: '1987-03-19'
+    reported_count: 214377
+    anonymous_access: true
+    adapter: arcgis-featureserver (HCPA layer 4); Accela TAMPA recorded, not scraped this session
+    implementation_status: raw-collection
+    enumeration_status: oid-range-complete-pending-reconciliation
+    safe_concurrency: 2
+    publication_rights: Florida public building-permit records; publish privacy-limited normalized facts only
+    issuer_portal_minable: true
+  - jurisdiction: City of Plant City
+    key: plant-city
+    published_prefix: PC
+    status: supported
+    vendor: maintstar
+    portal_kind: historical-search
+    portal: MaintStar public record search (operator-supplied vendor; URL not re-probed this session; not scraped)
+    session_source: HCPA layer 4 AGENCY=PLANT CITY (AGENCY_ID P)
+    historical_records: true
+    earliest_record_in_session_source: '1989-11-06'
+    reported_count: 42719
+    anonymous_access: true
+    adapter: arcgis-featureserver (HCPA layer 4)
+    implementation_status: raw-collection
+    enumeration_status: oid-range-complete-pending-reconciliation
+    safe_concurrency: 2
+    known_exclusions: HCPA permit numbers (e.g. 112604612-1126) differ in format from published PC numbers (e.g. 0125-00009); match to published set is format-limited
+    publication_rights: Florida public building-permit records; publish privacy-limited normalized facts only
+    issuer_portal_minable: null
+    issuer_portal_minable_note: not yet checked (2026-11-27)
+  - jurisdiction: City of Temple Terrace
+    key: temple-terrace
+    published_prefix: TT
+    status: supported
+    vendor: bsa-online
+    tenant: uid=3374
+    portal_kind: historical-search
+    portal: https://bsaonline.com/?uid=3374 (recorded, not scraped; BS&A terms restrict automation)
+    session_source: HCPA layer 4 AGENCY=TEMPLE TERRACE (AGENCY_ID T)
+    historical_records: true
+    earliest_record_in_session_source: '1961-06-19'
+    reported_count: 12222
+    anonymous_access: true
+    adapter: arcgis-featureserver (HCPA layer 4)
+    implementation_status: raw-collection
+    enumeration_status: oid-range-complete-pending-reconciliation
+    safe_concurrency: 2
+    known_exclusions: HCPA numbers TT-YY-N vs published TT bare N; year-less published numbers are ambiguous
+    publication_rights: Florida public building-permit records; publish privacy-limited normalized facts only
+    issuer_portal_minable: null
+    issuer_portal_minable_note: not yet checked (2026-11-27)
+  unassigned_source_rows:
+    note: 21 layer-4 rows with AGENCY IN OFFICE (4), FIELD (2), or null (15) are appraiser field/office notes or legacy rows; kept raw, routed by PERMIT_NUM/STRAP letter only for reporting, not converted
+  permit_availability: supported_partial
+  issuer_blockers:
+  - jurisdiction: Unincorporated Hillsborough County
+    period: 1995-01-01..2021-01-19
+    issuer_source: https://app.hillsboroughcounty.org/DevelopmentServices/PermitReports
+    blocker: geo-restricted to US addresses; every search returned HTTP 500 from a US address on 2026-11-27
+    route: public records request for bulk export (drafted 2026-11-27)
+source_inventory:
+  property_appraisal: https://www.hcpafl.org/
+  property_bulk_sales: https://downloads.hcpafl.org/ (allsales zip; not this session)
+  property_bulk_parcels: https://downloads.hcpafl.org/ (PARCEL_SPREADSHEET 500+ MB and parcel zips; not downloaded per disk limit)
+  tax_bills:
+    url: https://hillsborough.county-taxes.com/
+    status: blocked
+    reason: robots.txt disallows all and Cloudflare challenge; not accessed
+  sunbiz: https://dos.fl.gov/sunbiz/
+  dbpr: https://www.myfloridalicense.com/
+  permit_authority_boundary: Unincorporated Hillsborough County plus Tampa, Plant City, Temple Terrace
+destination:
+  writes_in_scope: false
+  reason: operator approved local-only work this session; no Query DB, Persist, Filebase, or Atlas writes
+  proven: false
+publication:
+  in_scope: false
+  atlas_county_page: counties/FL/hillsborough.json
+  existing_groups:
+    county:
+      properties: 526958
+      tables_root: baguqeeraswoyjni33v4ojqlenoyl7uxjpgceejtxqddxdjzjodi7rak6napa
+    property_improvement:
+      permits: 86818
+      properties: 61831
+      tables_root: baguqeerar6f5qxxskncwn5oosndva4esiucnxpwz5xdlcd323kydgyh7tl4q
+  replacement_policy: keep the 86,818 published records unchanged; add only missing permits
+enrichment: {}
+approved_exceptions: []
