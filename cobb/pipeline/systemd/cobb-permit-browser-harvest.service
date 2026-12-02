@@ -1,0 +1,27 @@
+[Unit]
+Description=Cobb - permit-browser harvest (Accela COBBCO, Marietta SagesGov) over CDP
+After=cobb-us-socks.service cobb-permit-browser.service
+Wants=cobb-us-socks.service
+# More than 5 starts in 2 h is a crash loop: stay failed so the watchdog alerts instead of hammering the site.
+StartLimitIntervalSec=2h
+StartLimitBurst=5
+
+[Service]
+EnvironmentFile=%E/cobb-oracle/cobb.env
+# Accela all-years harvest: ~300k records held in memory by the detail queue and the 20-min snapshot.
+Environment=NODE_OPTIONS=--max-old-space-size=12288
+# Accela list:detail ratio (default 1:1; "off" = list first, then details) and request trimming
+# (default: all five rule groups on; "off" disables; or a comma list of rule names).
+#Environment=COBB_ACCELA_INTERLEAVE=1:1
+#Environment=COBB_ACCELA_TRIM=off
+ExecStart=/bin/sh -c 'cd "$COBB_CODE_DIR/capture/permits" && exec node permit-browser-harvest.mjs --job permits-browser-20261127 --portals accela,marietta'
+Restart=on-failure
+RestartSec=300
+# SIGTERM -> checkpoint + summary; let an in-flight paced request finish (page.goto 90 s + pacer wait).
+TimeoutStopSec=180
+# JSON log lines go to $ORACLE_RUNTIME_DIR/data/logs/<name>.log; keep stdout out of the journal.
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=default.target

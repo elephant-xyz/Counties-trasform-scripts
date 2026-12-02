@@ -1,0 +1,99 @@
+# Cobb County, GA transform (qPublic AppID 1051)
+
+Appraisal transform for Cobb County, Georgia (FIPS 13067, county key `cobb`). It turns one
+Schneider qPublic parcel report into the `County` data group (with the `Seed` group the
+CLI adds) of the Elephant lexicon.
+
+## Source
+
+- Report: `GET https://qpublic.schneidercorp.com/Application.aspx` with
+  `AppID=1051&LayerID=23951&PageTypeID=4&PageID=9969&KeyValue=<PARID>`.
+- Key: the 11-digit tax account PARID as text (leading zeros matter).
+- Every entity carries that request as `source_http_request` (method, url,
+  `multiValueQueryString`; no headers) and the PARID as `request_identifier`.
+- qPublic sits behind a Cloudflare challenge that `elephant-cli prepare` (1.x and 2) does
+  not pass. Reports are captured by a separate headless-browser runner that saves
+  `<PARID>.html`; `transform/appraiser/build_prepared_inputs.py` packs each capture with the seed files
+  into the ZIP `prepare` would have written (seed files at the root plus
+  `<PARID>.html`). Captures are not stored in this repository.
+- The Oracle runtime's capture plug-in stores `<PARID>.html` trimmed to
+  `<!doctype html><html><head><title>…</title></head><body>` + `main#maincontent` +
+  `</body></html>` (title and main copied verbatim from the page; about 35% of its
+  bytes) and keeps the full page beside the ZIP as `page.full.html.gz`.
+
+## Runtime
+
+Scripts mode (same five-script interface as `clay/`). Runs on the engine inside Elephant
+CLI 2 (`fs`, `path`, `cheerio` and relative `require` only) and on Elephant CLI 1.x. No
+`package.json` is needed for the transform itself.
+
+**Parse once.** `data_extractor.js` parses the page a single time with htmlparser2
+(`cheerio.load(html, { xml: { xmlMode: false, decodeEntities: true } })`) and runs the
+owner, structure, layout and utility mappings on that one document by requiring the
+other four scripts as modules. The CLI still runs those four first (scripts mode
+requires them); run that way they only define their functions. Output is byte-identical
+to the five-parse parse5 bundle (tag `cobb-scripts-baseline`, `e0d741a`) on every
+capture, at about a tenth of the time; see `../docs/cobb-county-findings.md`.
+
+**Input.** `input.html` may be the full report page or the trimmed capture the Oracle
+runtime stores (`<title>` + `main#maincontent`, see below); both give the same output.
+Report modules are looked up inside `main#maincontent` when the page has it.
+
+```bash
+# scripts ZIP: exactly the five scripts, at the ZIP root
+cd cobb/scripts && python3 -c "import zipfile;z=zipfile.ZipFile('../cobb-scripts.zip','w');[z.write(f) for f in ['ownerMapping.js','structureMapping.js','layoutMapping.js','utilityMapping.js','data_extractor.js']]"
+
+# prepare-shaped inputs from captures + the county seed
+python3 -I cobb/transform/appraiser/build_prepared_inputs.py --seed cobb.csv --captures <captures-dir> \
+  --parcels parcels.txt --cli elephant-cli --out prepared/
+
+# transform, then validate against the live lexicon
+elephant-cli transform --input-zip prepared/<PARID>.zip --scripts-zip cobb/cobb-scripts.zip --output-zip out/<PARID>.zip
+elephant-cli validate out/ --output-csv errors.csv
+```
+
+Inputs in the working directory: `input.html`, `property_seed.json`,
+`unnormalized_address.json` (the CLI stages them from the prepared ZIP).
+
+## What it writes
+
+| Script | Role |
+|---|---|
+| `ownerMapping.js` | `mapOwners(page)`: owner lines, mailing address, parsed buyers per sale |
+| `structureMapping.js` | `mapStructures(page)`: residential and commercial improvement cards, `structure` fields |
+| `layoutMapping.js` | `mapLayouts(page)`: building, room, sketch-addition and accessory layouts; lot paving/fencing |
+| `utilityMapping.js` | `mapUtilities(page)`: no utility facts on the page; warns if one appears |
+| `data_extractor.js` | parses `input.html` once, runs the four mappings, writes `data/*.json` lexicon entities and relationships and `data/source_payload.ndjson` |
+
+The four mappings return what the five-parse bundle wrote to `owners/*.json`; nothing is
+written outside `data/` any more.
+
+Entities: `property`, `parcel`, `address` (unnormalized; `county_name` omitted because the
+lexicon enum has no "Cobb"; set `COUNTY_NAME` in `data_extractor.js` once it does), `lot`, `tax` (one per year on the page, 2016 onward),
+`tax_jurisdiction`, `sales_history`, `deed`, `file` (Superior Court deed link), `person` /
+`company` (buyers; the current owner through the sale that made them owner),
+`mailing_address` (an `address`), `layout`, `structure`, `property_improvement`
+(assessor-listed permits).
+
+`data/source_payload.ndjson` holds every parsed page fact, the raw class/LUC and other
+codes, the lexicon-gap fields and the mapping warnings. It is outside lexicon validation
+and `elephant-cli hash` does not carry it into the CAR or the tables; it is for internal
+loading and audit.
+
+## Codes
+
+Unmapped source codes never abort a parcel: they stay raw in `source_payload` with a
+warning, and the mapped field is left null (or the property usage falls back to the
+digest class letter, then `Unknown`). The parcel aborts only when the capture is not this
+parcel's report (challenge page, retired parcel with no summary, other PARID). See
+`../docs/cobb-county-findings.md` for the mapping tables and the unmapped-code inventory.
+
+## Proof
+
+```bash
+NODE_PATH=<dir with cheerio> node --test cobb/scripts/cobb_transform.test.js     # synthetic, no county data
+NODE_PATH=<dir with cheerio> node cobb/transform/appraiser/coverage.js <captures-dir> <transformed-dir>  # field-inventory diff
+```
+
+`coverage.js` inventories the page with cheerio's default parser (parse5), independent of
+the transform's htmlparser2 parse, and accepts full or trimmed captures.

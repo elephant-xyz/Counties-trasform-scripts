@@ -1,0 +1,1 @@
+{"unnormalized_address": "926 KING AVE SAN ANTONIO, TX 78211", "request_identifier": "426080", "source_http_request": {"method": "GET", "url": "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data", "multiValueQueryString": {"PropertyId": ["426080"], "Year": ["2026"]}}}

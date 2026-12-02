@@ -1,0 +1,10 @@
+[Unit]
+Description=Cobb - re-run the permit enqueue every 30 min until appraisal drains (the tick disables this timer)
+
+[Timer]
+OnActiveSec=30min
+OnUnitActiveSec=30min
+Unit=cobb-permits-enqueue.service
+
+[Install]
+WantedBy=timers.target

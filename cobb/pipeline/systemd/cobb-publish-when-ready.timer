@@ -1,0 +1,11 @@
+[Unit]
+Description=Cobb - publish-when-ready tick every 15 min; the script disables the timer when done or on a hard stop
+
+[Timer]
+OnActiveSec=1min
+OnCalendar=*:0/15
+AccuracySec=30s
+Unit=cobb-publish-when-ready.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=Cobb - Restate 1.7.9 (native, VQueues flow control)
+After=network.target
+
+[Service]
+EnvironmentFile=%E/cobb-oracle/cobb.env
+Environment=RESTATE_NODE_NAME=restate-1
+Environment=RUST_MIN_STACK=16777216
+Environment=RESTATE_INGRESS__BIND_ADDRESS=127.0.0.1:18080
+Environment=RESTATE_ADMIN__BIND_ADDRESS=127.0.0.1:19070
+Environment=RESTATE_BIND_ADDRESS=127.0.0.1:15122
+Environment=RESTATE_ADVERTISED_ADDRESS=http://127.0.0.1:15122/
+# One-way migration (Restate 1.7.3+ release notes); back up the data folder first.
+Environment=RESTATE_EXPERIMENTAL_ENABLE_VQUEUES=true
+ExecStart=/bin/sh -c 'RESTATE_BASE_DIR="$RESTATE_DIR/data" exec "$RESTATE_DIR/restate-server"'
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

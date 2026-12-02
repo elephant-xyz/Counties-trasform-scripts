@@ -1,0 +1,258 @@
+// Synthetic regression tests for the Cobb qPublic scripts bundle.
+// No county capture is stored: each test builds a minimal report page with the
+// same module structure as qPublic AppID 1051 and runs the five scripts in a
+// temporary working directory, the way `elephant-cli transform` does. The
+// page is parsed once, by data_extractor.js, with htmlparser2.
+//
+// Run from the repository root (cheerio must be resolvable, e.g. via NODE_PATH):
+//   node --test cobb/scripts/cobb_transform.test.js
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const SCRIPTS = ["ownerMapping.js", "structureMapping.js", "layoutMapping.js", "utilityMapping.js", "data_extractor.js"];
+const PARID = "99000000010";
+const REQ = {
+  method: "GET",
+  url: "https://qpublic.schneidercorp.com/Application.aspx",
+  multiValueQueryString: { AppID: ["1051"], LayerID: ["23951"], PageTypeID: ["4"], PageID: ["9969"], KeyValue: [PARID] },
+};
+
+const section = (n, title, body) =>
+  `<section id="ctlBodyPane_ctl${n}_mSection"><header><div class="title">${title}</div></header><div class="module-content">${body}</div></section>`;
+const twoCol = (rows) =>
+  `<table class="tabular-data-two-column">${rows.map(([l, v]) => `<tr><th><strong>${l}</strong></th><td><span>${v}</span></td></tr>`).join("")}</table>`;
+const gridT = (id, headers, rows) =>
+  `<table class="tabular-data" id="${id}"><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`)
+    .join("")}</tbody></table>`;
+
+function page({ luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
+  return `<html><body>
+${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", "100 TEST ST"], ["Class", `${cls} - ${desc}`], ["Acres", "0.5"], ["LandSquareFootage", "21780"], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
+${section("07", "Owner", `<span id="ctlBodyPane_ctl07_ctl01_sprLnkOwnerName1_lnkUpmSearchLinkSuppressed_lblSearch">${owner1}</span><span id="ctlBodyPane_ctl07_ctl01_sprLblOwnerName2_lblSuppressed">${owner2 ? `<br>${owner2}` : ""}</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress1"><br>100 TEST ST</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress2"></span><span id="ctlBodyPane_ctl07_ctl01_lblCityStZip"><br>MARIETTA GA 30060 1234</span><span id="ctlBodyPane_ctl07_ctl01_lblUpdated"><br>Owner Info Last Updated 1/2/2026</span>`)}
+${section("08", "Appraised Values - Fair Market Values", gridT("ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], [["2026", cls, luc, "$100,000", "$200,000", "$300,000"], ["2025", cls, luc, "$90,000", "$190,000", "$280,000"]]))}
+${section("10", "Assessed Values - 40% of Fair Market Values", gridT("ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], [["2026", "$40,000", "$80,000", "$120,000"], ["2025", "$36,000", "$76,000", "$112,000"]]))}
+${res ? section("13", "Residential Improvement Information", twoCol([["Card", "1"], ["Stories", "2"], ["Exterior Wall", wall], ["Style", style], ["Basement", "FULL"], ["Res Sq Ft", "2000"], ["Rec Room", "0"], ["Finished Bsmt Sqft", "500"], ["Year Built", "1990"], ["Total Rooms", "7"], ["Bedrooms", "3"], ["Bathrooms", "2"], ["Half Bathrooms", "1"], ["Fireplaces", "1"], ["Att Garage Sq Ft", "400"], ["Bsmt Garage (# of Cars)", ""]])) : ""}
+${section("22", "Additions", `<table id="ctlBodyPane_ctl22_ctl01_lstAdditionsMaster"><tr><td><strong>Card <span id="x_lblCard">1</span></strong>${gridT("ctlBodyPane_ctl22_ctl01_lstAdditionsMaster_ctl00_gvwAdditions", ["Line", "Lower", "First", "Second", "Third", "Area"], [["0", "", "", "", "", "2000"], ["1", "", "13 - FR GR FRAME GARAGE", "", "", "150"], ["2", "", "13 - FR GR FRAME GARAGE", "", "", "250"], ["3", "", "31 - WDDCK WOOD DECKS", "", "", "120"], ["4", "", "99 - ZZ UNKNOWN", "", "", "10"]])}</td></tr></table>`)}
+${section("15", "Accessory Information", `<table id="ctlBodyPane_ctl15_ctl01_lstOBYMaster"><tr><td><strong>Card <span id="y_lblCard">1</span></strong>${gridT("ctlBodyPane_ctl15_ctl01_lstOBYMaster_ctl00_gvwOBY", ["Description", "Year Built", "Area"], acc)}</td></tr></table>`)}
+${permits.length ? section("17", "Permits", gridT("ctlBodyPane_ctl17_ctl01_gvwPermits", ["Date", "Number", "Amount", "Purpose"], permits)) : ""}
+${sales.length ? section("18", "Sales Information", gridT("ctlBodyPane_ctl18_ctl01_gvwSales", ["Sale Date", "Sale Price", "Instrument", "Deed Book", "Deed Page", "Sales Validity", "Grantor", "Grantee", "Recording"], sales.map((s) => [...s, `<a href="https://research.cobbsuperiorcourtclerk.com/Document/DE/${s[3]}/${s[4]}">Click Here</a>`]))) : ""}
+</body></html>`;
+}
+
+function run(html) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cobb-test-"));
+  fs.writeFileSync(path.join(dir, "input.html"), html);
+  fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, parcel_id: PARID }));
+  fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
+  for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe" });
+  const data = path.join(dir, "data");
+  const out = {};
+  for (const f of fs.readdirSync(data)) out[f] = f.endsWith(".json") ? JSON.parse(fs.readFileSync(path.join(data, f), "utf8")) : fs.readFileSync(path.join(data, f), "utf8");
+  return out;
+}
+
+// The page as the Oracle capture stores it: <title> + main#maincontent only.
+const trimmed = (body) => `<!doctype html><html><head><title>Report: ${PARID}</title></head><body><main id="maincontent">${body}</main></body></html>`;
+// The full page around the same main: scripts (one holding markup), navigation
+// with a decoy module outside main, and a footer.
+const fullPage = (body) =>
+  `<!DOCTYPE html><html><head><title>Report: ${PARID}</title><script>var t = "<table class='tabular-data-two-column'><tr><td>Heating</td><td>x</td></tr></table>";</script></head>` +
+  `<body><form><nav>${section("99", "Composite Summary", twoCol([["ParcelNumber", "00000000000"]]))}</nav><main id="maincontent">${body}</main>` +
+  `<footer><table class="tabular-data-two-column"><tr><th>Water</th><td>public</td></tr></table></footer></form><script>var u = "</main>";</script></body></html>`;
+const bodyOf = (html) => html.replace(/^<html><body>\n?/, "").replace(/<\/body><\/html>$/, "");
+const sameData = (a, b) => assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort()) || Object.keys(a).forEach((k) => assert.deepEqual(a[k], b[k], k));
+
+test("trimmed and full pages give the same output; modules outside main are ignored", () => {
+  const body = bodyOf(page({ sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q"]], permits: [["01/02/2020", "P-1", "$0", "REMODEL"]] }));
+  const plain = run(page({ sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q"]], permits: [["01/02/2020", "P-1", "$0", "REMODEL"]] }));
+  const t = run(trimmed(body));
+  const f = run(fullPage(body));
+  sameData(t, plain);
+  sameData(f, plain);
+  assert.equal(f["property.json"].parcel_identifier, PARID, "the decoy Composite Summary outside main is not read");
+  assert.ok(!JSON.parse(f["source_payload.ndjson"]).warnings.some((w) => /Water|Heating/.test(w.field)), "tables outside main are not read");
+});
+
+test("grids written without <tbody> read like parse5 reads them (implied tbody)", () => {
+  const opts = { sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q"]], permits: [["01/02/2020", "P-1", "$0", "REMODEL"], ["02/02/2021", "P-2", "$9", "DECK"]] };
+  const withTbody = run(page(opts));
+  const noTbody = run(page(opts).replace(/<\/?tbody>/g, ""));
+  sameData(noTbody, withTbody);
+  assert.equal(withTbody["property_improvement_2.json"].permit_number, "P-2");
+  assert.equal(withTbody["tax_2025.json"].property_market_value_amount, 280000);
+});
+
+test("an <img> inside <noscript> is not a photo", () => {
+  const photos = section("30", "Photos", `<div><img src="a.jpg"><noscript><img src="b.jpg"></noscript></div>`);
+  const out = run(page().replace("</body></html>", `${photos}</body></html>`));
+  assert.equal(JSON.parse(out["source_payload.ndjson"]).photo_count, 1);
+});
+
+test("single-family report maps classes, values, layouts and provenance", () => {
+  const out = run(page({ sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q"]] }));
+  assert.equal(out["property.json"].property_type, "SingleFamily");
+  assert.equal(out["property.json"].property_usage_type, "Residential");
+  assert.equal(out["property.json"].parcel_identifier, PARID);
+  assert.deepEqual(out["property.json"].source_http_request, REQ);
+  assert.equal(out["address.json"].county_name, undefined, "Cobb is not in the lexicon county enum");
+  assert.equal(out["tax_2026.json"].property_market_value_amount, 300000);
+  assert.equal(out["tax_2026.json"].property_assessed_value_amount, 120000);
+  assert.equal(out["sales_history_1.json"].ownership_transfer_date, "2022-03-08");
+  assert.equal(out["sales_history_1.json"].sale_type, "TypicallyMotivated");
+  assert.equal(out["deed_1.json"].deed_type, "Warranty Deed");
+  assert.equal(out["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/16000/0001");
+  assert.equal(out["person_1.json"].first_name, "Jane");
+  assert.equal(out["person_1.json"].last_name, "Doe");
+  assert.ok(out["relationship_person_1_has_mailing_address_1.json"]);
+  const layouts = Object.entries(out).filter(([k]) => /^layout_\d+\.json$/.test(k)).map(([, v]) => v);
+  assert.equal(layouts.filter((l) => l.space_type === "Bedroom").length, 3);
+  const garages = layouts.filter((l) => l.space_type === "Attached Garage");
+  assert.equal(garages.length, 1, "garage sketch sections become one garage");
+  assert.equal(garages[0].size_square_feet, 400);
+  const kitchen = layouts.find((l) => l.space_type === "Outdoor Kitchen");
+  assert.equal(kitchen.size_square_feet, null, "an accessory unit count is not square feet");
+  assert.equal(out["lot.json"].paving_type, "Asphalt");
+  for (const [k, v] of Object.entries(out)) {
+    if (!k.endsWith(".json") || k.startsWith("relationship_")) continue;
+    assert.deepEqual(v.source_http_request, REQ, `${k} carries the report request`);
+    assert.ok(!("headers" in v.source_http_request), `${k} has no headers`);
+  }
+});
+
+test("unmapped codes warn and keep raw; the parcel is not aborted", () => {
+  const out = run(page({ luc: "777", cls: "Q9", desc: "Something New", permits: [["01/02/2020", "P-1", "$0", "SIGN"], ["01/03/2020", "P-2", "$5", "WEIRD"]], sales: [["1/1/2020", "$1", "ZZZ", "1", "2", "", "A", "B C"]] }));
+  assert.equal(out["property.json"].property_usage_type, "Unknown");
+  assert.equal(out["property.json"].property_type, "Building");
+  const payload = JSON.parse(out["source_payload.ndjson"]);
+  const raw = payload.warnings.map((w) => w.raw);
+  for (const code of ["777", "Q9", "MYSTERY WALL", "99 - ZZ UNKNOWN", "ODD THING", "SIGN", "WEIRD", "ZZZ"]) assert.ok(raw.includes(code), `warning for ${code}`);
+  assert.equal(out["property_improvement_2.json"].improvement_type, null);
+  assert.equal(out["deed_1.json"].deed_type, undefined);
+  assert.equal(payload.composite_summary.land_use_code, "777");
+});
+
+test("a 40-character owner name is joined with its continuation line", () => {
+  const name1 = "SMITHERSON ALEXANDRA B & JOHNSON CHRISTO"; // 40 characters
+  assert.equal(name1.length, 40);
+  const out = run(page({ owner1: name1, owner2: "PHER", sales: [["2/2/2021", "$1", "QC", "3", "4", "", "X Y", name1]] }));
+  const people = Object.entries(out).filter(([k]) => /^person_\d+\.json$/.test(k)).map(([, v]) => `${v.first_name} ${v.last_name}`);
+  assert.ok(people.includes("Christopher Johnson"), people.join(","));
+  assert.ok(people.includes("Alexandra Smitherson"));
+});
+
+test("a truncated grantee is not turned into a person", () => {
+  const cut = "ALPHA BETA G & GAMMAWORTH DELTAFORDINAN"; // 39 chars, padded below to 40
+  const g = `${cut}D`.slice(0, 40);
+  const out = run(page({ owner1: "SOMEONE ELSE", sales: [["2/2/2021", "$1", "QC", "3", "4", "", "X Y", g]] }));
+  const people = Object.entries(out).filter(([k]) => /^person_\d+\.json$/.test(k)).map(([, v]) => v.last_name);
+  assert.deepEqual(people, ["Alpha"]);
+  const payload = JSON.parse(out["source_payload.ndjson"]);
+  assert.equal(payload.sales[0].grantee_unparsed.length, 1);
+});
+
+test("a page that is not this parcel's report fails closed", () => {
+  assert.throws(() => run("<html><body>Just a moment...</body></html>"));
+  assert.throws(() => run(page({ parcel: "11111111111" })));
+});
+
+test("LUC 614 is classified by the improvement, with a leasehold estate", () => {
+  const mh = run(page({ luc: "614", desc: "National Park", res: false, acc: [["SINGLE WID", "1976", "200"], ["SCRN PORCH", "1976", "300"]] }))["property.json"];
+  assert.equal(mh.property_type, "ManufacturedHousingSingleWide");
+  assert.equal(mh.structure_form, "ManufacturedHousingSingleWide");
+  assert.equal(mh.property_usage_type, "Residential");
+  assert.equal(mh.ownership_estate_type, "Leasehold");
+  const sf = run(page({ luc: "614", desc: "National Park" }))["property.json"];
+  assert.equal(sf.property_type, "SingleFamily");
+  assert.equal(sf.ownership_estate_type, "Leasehold");
+});
+
+test("FRAME is framing, not cladding; decided LUC and deed mappings", () => {
+  const out = run(page({ wall: "FRAME", sales: [["5/5/2015", "$1", "ESTD", "9", "8", "", "A B", "DOE JANE Q"], ["4/4/2014", "$1", "TOD", "7", "6", "", "C D", "E F"]] }));
+  const st = out["structure_1.json"];
+  assert.equal(st.primary_framing_material, "Wood Frame");
+  assert.equal(st.exterior_wall_material_primary, null);
+  assert.equal(out["deed_1.json"].deed_type, "Personal Representative Deed");
+  assert.equal(out["deed_2.json"].deed_type, undefined, "TOD stays raw");
+  assert.equal(run(page({ luc: "605", cls: "E3" }))["property.json"].property_usage_type, "SanitariumConvalescentHome");
+  assert.equal(run(page({ luc: "397", cls: "C5" }))["property.json"].property_usage_type, "LightManufacturing");
+  const p301 = run(page({ luc: "301", cls: "C3" }))["property.json"];
+  assert.equal(p301.property_usage_type, "Commercial");
+  assert.equal(p301.property_type, "SingleFamily");
+});
+
+test("land-use pass: office condo, worship, CUVA, franchise food, strip center", () => {
+  const office = run(page({ luc: "355", cls: "C3", res: false }))["property.json"];
+  assert.equal(office.property_type, "Unit");
+  assert.equal(office.property_usage_type, "OfficeBuilding");
+  assert.equal(office.ownership_estate_type, "Condominium");
+  assert.equal(run(page({ luc: "620", cls: "E2", res: false }))["property.json"].property_usage_type, "Church");
+  assert.equal(run(page({ luc: "503", cls: "V5", res: false }))["property.json"].property_usage_type, "Agricultural");
+  assert.equal(run(page({ luc: "325", cls: "C4", res: false }))["property.json"].property_usage_type, "Restaurant");
+  assert.equal(run(page({ luc: "344", cls: "C4", res: false }))["property.json"].property_usage_type, "ShoppingCenterCommunity");
+  const aux = run(page({ luc: "320", cls: "I3", res: false }))["property.json"];
+  assert.equal(aux.property_type, "LandParcel");
+  assert.equal(aux.property_usage_type, "Industrial");
+});
+
+test("class fallback: E1-E4 and V map, E6 and W stay Unknown with a warning", () => {
+  assert.equal(run(page({ luc: "999", cls: "E4", res: false }))["property.json"].property_usage_type, "MortuaryCemetery");
+  assert.equal(run(page({ luc: "999", cls: "V4", res: false }))["property.json"].property_usage_type, "Agricultural");
+  for (const cls of ["E6", "W5", "B4"]) {
+    const out = run(page({ luc: "999", cls, res: false }));
+    assert.equal(out["property.json"].property_usage_type, "Unknown");
+    assert.ok(JSON.parse(out["source_payload.ndjson"]).warnings.some((w) => w.raw === cls), cls);
+  }
+});
+
+test("an exempt (E) LUC 614 parcel is never a leasehold", () => {
+  const p = run(page({ luc: "614", cls: "E1", desc: "National Park" }))["property.json"];
+  assert.equal(p.property_type, "SingleFamily");
+  assert.equal(p.ownership_estate_type, null);
+});
+
+test("tax district variants keep the base city and get a jurisdiction type", () => {
+  const cases = [
+    ["(4F) MARIETTA CID", "Improvement District", "Marietta"],
+    ["(6 A) SMYRNA TAD 1 ATL RD CORR(2004)", "Special District", "Smyrna"],
+    ["(MX) SIX FLAGS SSD", "Special District", "Mableton"],
+    ["(7Y) CUMBERLAND CID SSD2", "Improvement District", null],
+    ["(8) TCID", "Improvement District", null],
+    ["(9F) UNINCORPORATED - NO FIRE", "County", null],
+    ["(9Y) COUNTY CSSD2", "Special District", null],
+    ["(9 -N) UNINCORPORATED", "County", null],
+    ["(M) MABLETON", "Municipal", "Mableton"],
+  ];
+  for (const [district, type, city] of cases) {
+    const out = run(page({ district }));
+    assert.equal(out["tax_jurisdiction.json"].jurisdiction_type, type, district);
+    assert.equal(out["address.json"].municipality_name, city, district);
+  }
+});
+
+test("accessories, block wall, joint tenancy deed and new permit purposes", () => {
+  const out = run(page({
+    wall: "BLOCK",
+    acc: [["STOCKADE", "2000", "150"], ["HORSE BARN", "1990", "2,000"], ["CELL TOWER", "2010", "1"], ["CARPORT", "1995", "400"]],
+    permits: [["01/02/2020", "P-1", "$0", "GRADING"], ["01/03/2020", "P-2", "$0", "INT IMPRV"], ["01/04/2020", "P-3", "$0", "INT DEMO"]],
+    sales: [["5/5/2015", "$1", "JTD", "9", "8", "", "A B", "DOE JANE Q"], ["4/4/2014", "$1", "MP", "7", "6", "", "C D", "E F"]],
+  }));
+  assert.equal(out["lot.json"].fencing_type, "Stockade");
+  assert.equal(out["structure_1.json"].exterior_wall_material_primary, "Concrete Block");
+  assert.equal(out["structure_1.json"].primary_framing_material, "Concrete Block");
+  const spaces = Object.entries(out).filter(([k]) => /^layout_\d+\.json$/.test(k)).map(([, v]) => v.space_type);
+  assert.ok(spaces.includes("Barn"));
+  assert.ok(spaces.includes("Detached Carport"));
+  assert.equal(out["deed_1.json"].deed_type, "Joint Tenancy Deed");
+  assert.equal(out["deed_2.json"].deed_type, undefined, "MP stays raw");
+  assert.equal(out["property_improvement_1.json"].improvement_type, "SiteDevelopment");
+  assert.equal(out["property_improvement_2.json"].improvement_type, "GeneralBuilding");
+  assert.equal(out["property_improvement_3.json"].improvement_type, "Demolition");
+  const warned = JSON.parse(out["source_payload.ndjson"]).warnings.map((w) => w.raw);
+  assert.ok(!warned.includes("CELL TOWER"), "known no-space accessory is raw-kept, not warned");
+});

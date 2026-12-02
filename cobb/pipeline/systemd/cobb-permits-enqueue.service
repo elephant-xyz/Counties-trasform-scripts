@@ -1,0 +1,9 @@
+[Unit]
+Description=Cobb - enqueue the permit pass for newly ready parcels
+After=cobb-restate.service cobb-permits-services.service
+
+[Service]
+Type=oneshot
+Nice=10
+EnvironmentFile=%E/cobb-oracle/cobb.env
+ExecStart=/bin/sh -c 'exec "$COBB_CODE_DIR/pipeline/permits-enqueue-tick.sh" >>"$ORACLE_RUNTIME_DIR/data/logs/permits-enqueue.log" 2>&1'

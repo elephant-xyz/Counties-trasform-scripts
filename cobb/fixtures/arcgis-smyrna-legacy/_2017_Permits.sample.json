@@ -1,0 +1,525 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 4326,
+  "latestWkid": 4326
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCATION",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NORMALIZED",
+   "type": "esriFieldTypeString",
+   "alias": "NORMALIZED",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_DES",
+   "type": "esriFieldTypeString",
+   "alias": "PERMIT_DES",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EST_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "EST_VALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FEE_TOTAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "FEE_TOTAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "PERMIT_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_ISS",
+   "type": "esriFieldTypeDate",
+   "alias": "PERMIT_ISS",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESC_OF_WO",
+   "type": "esriFieldTypeString",
+   "alias": "DESC_OF_WO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESC_OF__1",
+   "type": "esriFieldTypeString",
+   "alias": "DESC_OF__1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME_1",
+   "type": "esriFieldTypeString",
+   "alias": "NAME_1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DES_1",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DES_1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME_2",
+   "type": "esriFieldTypeString",
+   "alias": "NAME_2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DES_2",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DES_2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME_3",
+   "type": "esriFieldTypeString",
+   "alias": "NAME_3",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DES_3",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DES_3",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME_4",
+   "type": "esriFieldTypeString",
+   "alias": "NAME_4",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MONTH",
+   "type": "esriFieldTypeString",
+   "alias": "MONTH",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROJ_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "PROJ_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROJECT_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "PROJECT_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROJECT_ACTION",
+   "type": "esriFieldTypeString",
+   "alias": "PROJECT_ACTION",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YEAR",
+   "type": "esriFieldTypeString",
+   "alias": "YEAR",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MONTH_YEAR",
+   "type": "esriFieldTypeString",
+   "alias": "MONTH_YEAR",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "M",
+   "type": "esriFieldTypeDouble",
+   "alias": "M",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "W",
+   "type": "esriFieldTypeString",
+   "alias": "W",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "PERMIT_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EST_VALUE_TO_DATE",
+   "type": "esriFieldTypeDouble",
+   "alias": "EST_VALUE_TO_DATE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FEE_TOTAL_TO_DATE",
+   "type": "esriFieldTypeDouble",
+   "alias": "FEE_TOTAL_TO_DATE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "PERMIT_NUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERMIT_ISSUED",
+   "type": "esriFieldTypeDate",
+   "alias": "PERMIT_ISSUED",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESC_OF_WORK_LINE_1",
+   "type": "esriFieldTypeString",
+   "alias": "DESC_OF_WORK_LINE_1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESC_OF_WORK_LINE_2",
+   "type": "esriFieldTypeString",
+   "alias": "DESC_OF_WORK_LINE_2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DESC_1",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DESC_1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DESC_2",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DESC_2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DESC_3",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DESC_3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLE_DESC_4",
+   "type": "esriFieldTypeString",
+   "alias": "ROLE_DESC_4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "LOCATION": "3810 RIDGE RD SE",
+    "NORMALIZED": "3810 RIDGE RD",
+    "PERMIT_DES": "R BLDG",
+    "EST_VALUE": 0,
+    "FEE_TOTAL": 3650,
+    "PERMIT_NUM": "170717",
+    "PERMIT_ISS": 1432166400000,
+    "DESC_OF_WO": "ON SEPTIC SYSTEM - CONNECTING TO SEWER LINE",
+    "DESC_OF__1": " ",
+    "ROLE_DESC": "GEN CONT",
+    "NAME_1": "",
+    "ROLE_DES_1": "OWNER",
+    "NAME_2": "",
+    "ROLE_DES_2": " ",
+    "NAME_3": "",
+    "ROLE_DES_3": " ",
+    "NAME_4": "",
+    "PARCEL_ID": "17062500110",
+    "MONTH": "MAY",
+    "PROJ_DESC": "RES REMODEL WITH ADDITION",
+    "PROJECT_TYPE": "RESIDENTIAL",
+    "PROJECT_ACTION": "Remodel, with addition",
+    "YEAR": "2017",
+    "MONTH_YEAR": "MAY 2017",
+    "POINT_X": 2194321.4879209176,
+    "POINT_Y": 1404288.3810275868,
+    "M": 5,
+    "W": "6",
+    "Subdivision": "DANIELL R J",
+    "PERMIT_DESC": null,
+    "EST_VALUE_TO_DATE": null,
+    "FEE_TOTAL_TO_DATE": null,
+    "PERMIT_NUMBER": null,
+    "PERMIT_ISSUED": null,
+    "DESC_OF_WORK_LINE_1": null,
+    "DESC_OF_WORK_LINE_2": null,
+    "ROLE_DESC_1": null,
+    "ROLE_DESC_2": null,
+    "ROLE_DESC_3": null,
+    "ROLE_DESC_4": null
+   },
+   "geometry": {
+    "x": -84.50353980038383,
+    "y": 33.86001200771196
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 2,
+    "LOCATION": "2453 GLENDALE CIR SE",
+    "NORMALIZED": "2453 GLENDALE CIR",
+    "PERMIT_DES": "R BLDG",
+    "EST_VALUE": 21400,
+    "FEE_TOTAL": 169.4,
+    "PERMIT_NUM": "170004",
+    "PERMIT_ISS": 1483401600000,
+    "DESC_OF_WO": "24 X 26 PAVILION",
+    "DESC_OF__1": "V16-079 & 080",
+    "ROLE_DESC": "GEN CONT",
+    "NAME_1": "",
+    "ROLE_DES_1": "OWNER",
+    "NAME_2": "",
+    "ROLE_DES_2": " ",
+    "NAME_3": "",
+    "ROLE_DES_3": " ",
+    "NAME_4": "",
+    "PARCEL_ID": "17037500720",
+    "MONTH": "JANUARY",
+    "PROJ_DESC": "RES REMODEL WITH ADDITION",
+    "PROJECT_TYPE": "RESIDENTIAL",
+    "PROJECT_ACTION": "Remodel, with addition",
+    "YEAR": "2017",
+    "MONTH_YEAR": "JANUARY 2017",
+    "POINT_X": 2185009.224065166,
+    "POINT_Y": 1416333.9724219218,
+    "M": 1,
+    "W": "5",
+    "Subdivision": "BELMONT HILLS I",
+    "PERMIT_DESC": null,
+    "EST_VALUE_TO_DATE": null,
+    "FEE_TOTAL_TO_DATE": null,
+    "PERMIT_NUMBER": null,
+    "PERMIT_ISSUED": null,
+    "DESC_OF_WORK_LINE_1": null,
+    "DESC_OF_WORK_LINE_2": null,
+    "ROLE_DESC_1": null,
+    "ROLE_DESC_2": null,
+    "ROLE_DESC_3": null,
+    "ROLE_DESC_4": null
+   },
+   "geometry": {
+    "x": -84.53435748947444,
+    "y": 33.89302740693196
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 3,
+    "LOCATION": "903 WELLS CIR SE",
+    "NORMALIZED": "903 WELLS CIR",
+    "PERMIT_DES": "R BLDG",
+    "EST_VALUE": 75000,
+    "FEE_TOTAL": 577.5,
+    "PERMIT_NUM": "170008",
+    "PERMIT_ISS": 1483488000000,
+    "DESC_OF_WO": "NEW SFH- HABITAT FOR HUMANITY",
+    "DESC_OF__1": " ",
+    "ROLE_DESC": "TRD CONT",
+    "NAME_1": "",
+    "ROLE_DES_1": "GEN CONT",
+    "NAME_2": "",
+    "ROLE_DES_2": "OWNER",
+    "NAME_3": "",
+    "ROLE_DES_3": "SUBCONT",
+    "NAME_4": "",
+    "PARCEL_ID": "17044500170",
+    "MONTH": "JANUARY",
+    "PROJ_DESC": "RES NEW SINGLE FAMILY HOME",
+    "PROJECT_TYPE": "RESIDENTIAL",
+    "PROJECT_ACTION": "New single family home",
+    "YEAR": "2017",
+    "MONTH_YEAR": "JANUARY 2017",
+    "POINT_X": 2187270.319608584,
+    "POINT_Y": 1419227.9610565007,
+    "M": 1,
+    "W": "5",
+    "Subdivision": null,
+    "PERMIT_DESC": null,
+    "EST_VALUE_TO_DATE": null,
+    "FEE_TOTAL_TO_DATE": null,
+    "PERMIT_NUMBER": null,
+    "PERMIT_ISSUED": null,
+    "DESC_OF_WORK_LINE_1": null,
+    "DESC_OF_WORK_LINE_2": null,
+    "ROLE_DESC_1": null,
+    "ROLE_DESC_2": null,
+    "ROLE_DESC_3": null,
+    "ROLE_DESC_4": null
+   },
+   "geometry": {
+    "x": -84.52693974128512,
+    "y": 33.90100250415791
+   }
+  }
+ ]
+}

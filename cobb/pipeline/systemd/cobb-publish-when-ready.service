@@ -1,0 +1,10 @@
+[Unit]
+Description=Cobb - publish the county group when ready (PublishGroup, Filebase, Atlas PR)
+After=cobb-restate.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%E/cobb-oracle/cobb.env
+ExecStart=/bin/sh -c 'cd "$ORACLE_RUNTIME_DIR" && exec bash "$COBB_CODE_DIR/pipeline/publish-when-ready.sh"'
+TimeoutStartSec=infinity
+Nice=5
