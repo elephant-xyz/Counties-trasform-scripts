@@ -1,0 +1,4002 @@
+[
+ {
+  "propid": "82",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=82",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:27.553Z",
+  "status": 200,
+  "bytes": 2110,
+  "sha256": "a5cc8dd50e7298fd83f678a8955e4d424c1cdd2e1ab59d8da8c10e441f4a09cf"
+ },
+ {
+  "propid": "14529",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=14529",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:28.070Z",
+  "status": 200,
+  "bytes": 2167,
+  "sha256": "9a0776a5e27f8ba2ad4e06b3ca6cb786a31c4048d92452beb08649456a6bb886"
+ },
+ {
+  "propid": "19134",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=19134",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:28.526Z",
+  "status": 200,
+  "bytes": 2134,
+  "sha256": "3f814510995c3c40c1b62994a85d7aa2eeb1bfd9d421c4ea38b47371aaf7a070"
+ },
+ {
+  "propid": "42304",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=42304",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:29.363Z",
+  "status": 200,
+  "bytes": 2062,
+  "sha256": "d0070a3c7651a5653f740eb2094837f87ddff4c302ac5f1a85da8901637dc41c"
+ },
+ {
+  "propid": "69240",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=69240",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:29.988Z",
+  "status": 200,
+  "bytes": 2093,
+  "sha256": "8f622567b35d05db84fdf0991378be6d0266578cdaab8d91265fbd5ac0de8f7c"
+ },
+ {
+  "propid": "98361",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=98361",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:30.416Z",
+  "status": 200,
+  "bytes": 2002,
+  "sha256": "63a8bd7ecbd46ea9b5e86b350debe55da4d459f2f9d0f07937b8e3bea7eefeed"
+ },
+ {
+  "propid": "127197",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=127197",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:30.858Z",
+  "status": 200,
+  "bytes": 2012,
+  "sha256": "7668bb2ba7d18a00365df96d9276a9dfa9f846ce776af47b198d292315a7f06f"
+ },
+ {
+  "propid": "165555",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=165555",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:31.368Z",
+  "status": 200,
+  "bytes": 2041,
+  "sha256": "af2f3b6bb6243efe889393c7e1354de7a164a7ce095c4657fc579216b86e6f13"
+ },
+ {
+  "propid": "195513",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=195513",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:31.922Z",
+  "status": 200,
+  "bytes": 2099,
+  "sha256": "bba76908ea941a2c6d73ec64957116bfb83bdeaf471a6bac0b7f2a92fd3640c4"
+ },
+ {
+  "propid": "227926",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=227926",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:32.415Z",
+  "status": 200,
+  "bytes": 2020,
+  "sha256": "f54dc190d482611561882d14dd5882dfaa87e42c9bf273b7578fa02f4a19439d"
+ },
+ {
+  "propid": "254753",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=254753",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:32.957Z",
+  "status": 200,
+  "bytes": 1993,
+  "sha256": "ead389cd45d1fd2b8b99fb4d4c101cca932482ebfaa4a9a0bfe4d2d853c52f2d"
+ },
+ {
+  "propid": "281493",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=281493",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:33.343Z",
+  "status": 200,
+  "bytes": 2068,
+  "sha256": "2dc69fa0884b5b002c07eb54fb95057fe8d82407c29da4b6ac950c7b49c84992"
+ },
+ {
+  "propid": "308884",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=308884",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:33.658Z",
+  "status": 200,
+  "bytes": 2083,
+  "sha256": "8f6ffe86a5fc1526b25571c4416a985d31bfb4893bcb619c675fdbb908ddceec"
+ },
+ {
+  "propid": "335505",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=335505",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:33.985Z",
+  "status": 200,
+  "bytes": 2052,
+  "sha256": "3cc322459af3aabc92a58abbba2e85d89dd7ba490e78a4718e0796002ba8cb06"
+ },
+ {
+  "propid": "442195",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=442195",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:34.518Z",
+  "status": 200,
+  "bytes": 2112,
+  "sha256": "0f0b8a916587d59c3890f4ee5aebc2ff4ce6bbc55875855c41f8f9e19b21d543"
+ },
+ {
+  "propid": "485362",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=485362",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:35.242Z",
+  "status": 200,
+  "bytes": 2177,
+  "sha256": "2a57fb20580957d22be9bf76bda5939c211d135aca102b46c1c0720cdae86037"
+ },
+ {
+  "propid": "534416",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=534416",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:35.562Z",
+  "status": 200,
+  "bytes": 2050,
+  "sha256": "fcf4db45dd9f73dad06d6663696f588aa856de91e5b071388498b867c7d49a3a"
+ },
+ {
+  "propid": "1025955",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1025955",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:36.098Z",
+  "status": 200,
+  "bytes": 2074,
+  "sha256": "480377a31f1817676871e357438d5da6e379fc4efcc85971d510e7e193b7af40"
+ },
+ {
+  "propid": "1115867",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1115867",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:36.607Z",
+  "status": 200,
+  "bytes": 2124,
+  "sha256": "bca53c5bb7eae3b077fbd51efb81a0e0a40a56c8d36bdd09f200047180885f8d"
+ },
+ {
+  "propid": "1156741",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1156741",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:37.130Z",
+  "status": 200,
+  "bytes": 2083,
+  "sha256": "24b70607eb248be1fb740ff7a4f0a9f263e74c18fe3f2d3c7c29d6d74acfeabf"
+ },
+ {
+  "propid": "1238379",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1238379",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:37.688Z",
+  "status": 200,
+  "bytes": 1913,
+  "sha256": "2d1844ed528e0ec29d95a4c76795161606394ffd2bd14ba17098ce2440c95cd3"
+ },
+ {
+  "propid": "1279066",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1279066",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:38.186Z",
+  "status": 200,
+  "bytes": 2085,
+  "sha256": "89b6a89bda5c5d5fce65f33d9abadd6ec78740bdf4b3b299700c4b08af57f3f8"
+ },
+ {
+  "propid": "1515248",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1515248",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:38.523Z",
+  "status": 200,
+  "bytes": 2104,
+  "sha256": "8ebdca4d413ab5dc708d5c847a198c1bc5c78585c431e58acf3103d0138b3158"
+ },
+ {
+  "propid": "1588222",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1588222",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:38.847Z",
+  "status": 200,
+  "bytes": 2147,
+  "sha256": "99979acb470ad6f867b8674292a393daaf2a125856040ad8175c62483c895ee3"
+ },
+ {
+  "propid": "1627207",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1627207",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:39.409Z",
+  "status": 200,
+  "bytes": 2097,
+  "sha256": "57055a80388d9a704bbf8061d3353b345a342a540f6f4d97ada8ce9ed3b2c937"
+ },
+ {
+  "propid": "1686143",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1686143",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:39.906Z",
+  "status": 200,
+  "bytes": 2020,
+  "sha256": "1a782c664e8545bf0e38bdf361710cdef1c3bd90cde41e79c3f8d2d37f8525d0"
+ },
+ {
+  "propid": "1717743",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1717743",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:40.682Z",
+  "status": 200,
+  "bytes": 2092,
+  "sha256": "fe6edaab5441bc19603342ad51065d6aac0e672dc67e903f42949b150f4d8598"
+ },
+ {
+  "propid": "1757664",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1757664",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:41.097Z",
+  "status": 200,
+  "bytes": 2059,
+  "sha256": "5621fff06ac58dd68f2dad6d760c01a8a7adacf01a97f8b7922d19527529756c"
+ },
+ {
+  "propid": "1814709",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1814709",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:41.635Z",
+  "status": 200,
+  "bytes": 2134,
+  "sha256": "1e8f442e75101d4923122876e38856d5e2a1125effa8afd698fd056278491c3a"
+ },
+ {
+  "propid": "1854620",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1854620",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:42.187Z",
+  "status": 200,
+  "bytes": 2105,
+  "sha256": "1b7f49b86b28ba0ff7c387c19fed70a3810709160db2c7b15f21410b82b92e79"
+ },
+ {
+  "propid": "1903088",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1903088",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:42.676Z",
+  "status": 200,
+  "bytes": 2155,
+  "sha256": "32b9fa4e9fe340e7037e9cc461c9c39666d51da0ab613978a4439c3da95806c7"
+ },
+ {
+  "propid": "1960859",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1960859",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:43.072Z",
+  "status": 200,
+  "bytes": 2044,
+  "sha256": "768cf9f64de876746e830d8b0dafc1c2e41a6f375c3ff15c8eed7d66c5563436"
+ },
+ {
+  "propid": "1967265",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1967265",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:43.428Z",
+  "status": 200,
+  "bytes": 2153,
+  "sha256": "29537bfd9d609615af11146ccceaa89c6da8a4e7068d74c2428cc5425ed838a7"
+ },
+ {
+  "propid": "1975499",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1975499",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:43.740Z",
+  "status": 200,
+  "bytes": 2030,
+  "sha256": "b1db13ea5ac70a362db62d3f2a932b9f51c87ce0fcdad3d7ec7be983fa754b61"
+ },
+ {
+  "propid": "1990916",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1990916",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:44.143Z",
+  "status": 200,
+  "bytes": 2186,
+  "sha256": "c515bf31783f4d050ae75dc8e7e65ce02e7f930633d747283bc04e02fa5652e0"
+ },
+ {
+  "propid": "1995086",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1995086",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:44.734Z",
+  "status": 200,
+  "bytes": 2088,
+  "sha256": "a70de54a6847611322d717315f0019f3efb7e4814c0bb6dc0a31e0e9747a2d8b"
+ },
+ {
+  "propid": "1999220",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1999220",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:45.105Z",
+  "status": 200,
+  "bytes": 2125,
+  "sha256": "1f11f95fa3c04cce1a2ff5c383275d72a82f12e14b44b28ef092acd734dd529c"
+ },
+ {
+  "propid": "2005001",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2005001",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:45.890Z",
+  "status": 200,
+  "bytes": 2101,
+  "sha256": "9913957d7168ca55c29f2ce83af3291f8f374031464aa5a7bf4d1bb2d3b7bb1a"
+ },
+ {
+  "propid": "2008560",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2008560",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:46.388Z",
+  "status": 200,
+  "bytes": 2111,
+  "sha256": "37926df9425428af8624083d38d9257d4fc5ff728adf00670c373091c9ef9401"
+ },
+ {
+  "propid": "2015339",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2015339",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:46.745Z",
+  "status": 200,
+  "bytes": 2056,
+  "sha256": "095304c0de2d21121cf3901b7fb9b5292c10c4db9afefc7726b6bac7288c94b5"
+ },
+ {
+  "propid": "2018970",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2018970",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:47.090Z",
+  "status": 200,
+  "bytes": 2098,
+  "sha256": "a7c8fc4f978318c2a1c6b7f5ffb791db5be0b9cf883f60432a274c6253b2a36d"
+ },
+ {
+  "propid": "2025864",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2025864",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:47.502Z",
+  "status": 200,
+  "bytes": 2259,
+  "sha256": "505c8c061740cdb646fa63f6af1113d11d323a49625335161a89ea285e577b09"
+ },
+ {
+  "propid": "2029796",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2029796",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:48.013Z",
+  "status": 200,
+  "bytes": 2135,
+  "sha256": "9d352f4c718b4800243ba943587347e1e5b9aebcc918eb341d92834a99b544ca"
+ },
+ {
+  "propid": "2036699",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2036699",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:48.445Z",
+  "status": 200,
+  "bytes": 2138,
+  "sha256": "59d5d639ebb41710cb5c7ce8095960dd3ff66450dc0d302030e7ea44bf9b48c1"
+ },
+ {
+  "propid": "2040123",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2040123",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:49.027Z",
+  "status": 200,
+  "bytes": 2121,
+  "sha256": "5582414d128373ac4f2851e82d0e5834f4b07d61b6f1289ac548193969fdaff7"
+ },
+ {
+  "propid": "2044582",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2044582",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:49.550Z",
+  "status": 200,
+  "bytes": 2151,
+  "sha256": "e602f27763cd2ef44a925ea3287d9be9ec216b5a02029ada5b39638ddc9d7daf"
+ },
+ {
+  "propid": "2051243",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2051243",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:50.057Z",
+  "status": 200,
+  "bytes": 2143,
+  "sha256": "458323d68242d99e2b8dfda3123468b8eca97f0b2291ecafb5be53af517b2310"
+ },
+ {
+  "propid": "2054228",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2054228",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:50.623Z",
+  "status": 200,
+  "bytes": 2141,
+  "sha256": "5f9a2f13a2be3377059c4943cb50a7058df677e39b87fe84e2dba462cc0f6b54"
+ },
+ {
+  "propid": "2059269",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2059269",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:51.065Z",
+  "status": 200,
+  "bytes": 2034,
+  "sha256": "f4c51b5de979df1e77b2f567fcee6f78f4fda9e07d1324997bc72739dd30d1fb"
+ },
+ {
+  "propid": "2065953",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2065953",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:51.702Z",
+  "status": 200,
+  "bytes": 2082,
+  "sha256": "890569ffda07bcba3b822cf8d38c118c4ca7cd69662f6c3e36c63505d0075d86"
+ },
+ {
+  "propid": "2069072",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2069072",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:52.163Z",
+  "status": 200,
+  "bytes": 2190,
+  "sha256": "76096d15d20a0a084288c68471123d5c4a901b9fd13340c1be50b93f997eab84"
+ },
+ {
+  "propid": "2072579",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2072579",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:52.666Z",
+  "status": 200,
+  "bytes": 2074,
+  "sha256": "9baf50a5b090ceb89d1e4e450886b0bfa8ba0433b5b5f0ccc8c272664e064d75"
+ },
+ {
+  "propid": "2080500",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2080500",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:53.164Z",
+  "status": 200,
+  "bytes": 2112,
+  "sha256": "e7ce486e8f560a81c02b9f58bf296a296800fe9a9cd62cfee6438982ef10641f"
+ },
+ {
+  "propid": "2083548",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2083548",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:53.760Z",
+  "status": 200,
+  "bytes": 2115,
+  "sha256": "61bb6012d89d76c42053f80b9b70f5668323cd80c534a2f49655c75ee345ed4c"
+ },
+ {
+  "propid": "2087576",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2087576",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:54.291Z",
+  "status": 200,
+  "bytes": 2106,
+  "sha256": "a4d38de3af4cafb67a8a6122b59a932a8df051b311abb3949f120a16e0badcf7"
+ },
+ {
+  "propid": "2092001",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2092001",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:54.782Z",
+  "status": 200,
+  "bytes": 2151,
+  "sha256": "b37cd217a1cecda7281f86401eed69c801cfc2ced6ef522038c4841808d93627"
+ },
+ {
+  "propid": "2097382",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2097382",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:55.701Z",
+  "status": 200,
+  "bytes": 2106,
+  "sha256": "2f1116680c8828058c17c1d8918879ea851c8bfa89e0482e11c0e1853afcde57"
+ },
+ {
+  "propid": "2105556",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2105556",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:56.216Z",
+  "status": 200,
+  "bytes": 2134,
+  "sha256": "344eecd47d6db44a2d91d76766446c848bd064fdb920c768e911c9def2662ced"
+ },
+ {
+  "propid": "2109313",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2109313",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:56.730Z",
+  "status": 200,
+  "bytes": 2031,
+  "sha256": "c29b6453c56a68800f262346153d6444c9596de35a014a59e43a3db562da660c"
+ },
+ {
+  "propid": "2116577",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2116577",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:57.199Z",
+  "status": 200,
+  "bytes": 2154,
+  "sha256": "3517904ca396b8152b4715f2a6236d10a2a187bfdac6e03e2a96f81353c56716"
+ },
+ {
+  "propid": "2128010",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2128010",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:57.639Z",
+  "status": 200,
+  "bytes": 2179,
+  "sha256": "1b1ea740677e6431dac24470ebe8899ef713169f53272a62765f9bad351d6e51"
+ },
+ {
+  "propid": "2131701",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2131701",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:58.114Z",
+  "status": 200,
+  "bytes": 2107,
+  "sha256": "186c330e1032a06730ff833cd369a304919d95dcc41474c4bb70ed550e290154"
+ },
+ {
+  "propid": "2137841",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2137841",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:58.625Z",
+  "status": 200,
+  "bytes": 2115,
+  "sha256": "e436720555dbdd1fd86e35de92fbed10a7ed410a52ee2df0027a498f81d99525"
+ },
+ {
+  "propid": "2143351",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2143351",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:59.150Z",
+  "status": 200,
+  "bytes": 2232,
+  "sha256": "f4956d46c8a192ab091c67e3c391ad8654170a7a59c3f51e15a5d4d50d5aeb6f"
+ },
+ {
+  "propid": "2500891",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2500891",
+  "method": "GET",
+  "fetched_at": "2026-11-25T19:59:59.677Z",
+  "status": 200,
+  "bytes": 2136,
+  "sha256": "fb7dd0210830507c4d1895b9f5518a9a263121ea2924bf7eb796369419019af6"
+ },
+ {
+  "propid": "2505857",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2505857",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:00.198Z",
+  "status": 200,
+  "bytes": 2186,
+  "sha256": "9df5fd7904279fa63eb2d3f5920b924dfb0f815b415d688724d01f6bffb81f7d"
+ },
+ {
+  "propid": "2511286",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2511286",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:00.813Z",
+  "status": 200,
+  "bytes": 2161,
+  "sha256": "0bcdb150e4b5df23c279e1a388ac194b8ed3f34b9256fd2d9efe6ad1341ca1c5"
+ },
+ {
+  "propid": "2516750",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2516750",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:01.560Z",
+  "status": 200,
+  "bytes": 2138,
+  "sha256": "8d106bf52302cbda87ecdccd8374e40516615413fccf3f09287bcde1b0068f92"
+ },
+ {
+  "propid": "2524320",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2524320",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:02.426Z",
+  "status": 200,
+  "bytes": 2208,
+  "sha256": "30d5395710047d2eada3a61aa67fce378a6789a00881fd362812bc9dbe09a9e7"
+ },
+ {
+  "propid": "2528132",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2528132",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:03.097Z",
+  "status": 200,
+  "bytes": 2179,
+  "sha256": "7fb3af9d434f7365507cab7372f43bc71d8c9d06d1f5a70db81b2ff4a2ca23f0"
+ },
+ {
+  "propid": "2537532",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2537532",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:03.872Z",
+  "status": 200,
+  "bytes": 2090,
+  "sha256": "517bdc3e148f833189c85407ef20d41afb52a43aaaada578c627f751849f0b2c"
+ },
+ {
+  "propid": "2543402",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2543402",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:04.434Z",
+  "status": 200,
+  "bytes": 2091,
+  "sha256": "eac785dba67b12cda1a79abace9ff7baed1320199fe0d25cbf2ff2007bd651a0"
+ },
+ {
+  "propid": "2552902",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2552902",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:04.986Z",
+  "status": 200,
+  "bytes": 2200,
+  "sha256": "c384daa8a55bccc1efb09e78f738c8df23d2b54a482298336a90b608af88269a"
+ },
+ {
+  "propid": "2555998",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2555998",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:05.548Z",
+  "status": 200,
+  "bytes": 2151,
+  "sha256": "157eb10890ca79d6708477aa3937a13985d53eeaac06109d845201c56f65cae4"
+ },
+ {
+  "propid": "2560631",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2560631",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:06.123Z",
+  "status": 200,
+  "bytes": 2137,
+  "sha256": "e8867c983839565cdd0c2051d34138f66c2588c8e2611d2e48bf0be0c6812973"
+ },
+ {
+  "propid": "2564346",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2564346",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:06.649Z",
+  "status": 200,
+  "bytes": 2070,
+  "sha256": "3048550fc733f3410b83274fddcd718880b0a9fb5a6f8bc401598b8dbdafac84"
+ },
+ {
+  "propid": "2576855",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2576855",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:07.139Z",
+  "status": 200,
+  "bytes": 2121,
+  "sha256": "812ebe33ddf6669d73533c71f9b44c1cdd37adcc2024f95843bedbf401e0a34a"
+ },
+ {
+  "propid": "2580042",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2580042",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:07.669Z",
+  "status": 200,
+  "bytes": 2104,
+  "sha256": "4dd9121353c89adf3c5789dfcba84f25f18e0667585c50d6bb946abf9ec4c875"
+ },
+ {
+  "propid": "2584870",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2584870",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:08.175Z",
+  "status": 200,
+  "bytes": 2122,
+  "sha256": "6e9714d6176e243e8ed9d959cdb53ef90fddeef3aaa804b8652aed6d67d59557"
+ },
+ {
+  "propid": "2588649",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2588649",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:08.608Z",
+  "status": 200,
+  "bytes": 2080,
+  "sha256": "cbd79fe8b4be284cd11d7ec7b6a4617e4c9a6ae63b5b85ca2a9d3b26f9c9d861"
+ },
+ {
+  "propid": "2592107",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2592107",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:08.943Z",
+  "status": 200,
+  "bytes": 2160,
+  "sha256": "b4edf3c71cc46e8ff710cfc2f19cc92798f6dc8975116e1f028c9fd69abe41f2"
+ },
+ {
+  "propid": "2603795",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2603795",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:09.476Z",
+  "status": 200,
+  "bytes": 1877,
+  "sha256": "3ad969f02c90aa8f2c677adc82fae26b3afe32be1ae84fb0e37fea1c9b611adf"
+ },
+ {
+  "propid": "2608818",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2608818",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:10.065Z",
+  "status": 200,
+  "bytes": 2131,
+  "sha256": "97ab0c5d8c1054cb0a4a2f0092fd61fcbc5107a481d397e63f7ac13f421577a1"
+ },
+ {
+  "propid": "2612427",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2612427",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:10.683Z",
+  "status": 200,
+  "bytes": 2014,
+  "sha256": "a8cb58433722fd3f7fae78ee7ff3cac703a5020fae07a5a665d29992080fc177"
+ },
+ {
+  "propid": "2616940",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2616940",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:11.083Z",
+  "status": 200,
+  "bytes": 2111,
+  "sha256": "c45d35181daec6120940f51256e24f4b88cae7a70b3eb2a8d0630d2422317439"
+ },
+ {
+  "propid": "2624196",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2624196",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:11.421Z",
+  "status": 200,
+  "bytes": 2222,
+  "sha256": "fed8e698da1af5a058c23522c4e3ab16baf77b9b5eb71c642d43b897f1fcada8"
+ },
+ {
+  "propid": "2631954",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2631954",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:11.759Z",
+  "status": 200,
+  "bytes": 2151,
+  "sha256": "a39114d665b9f5bc0000133bc75196e605636b866d0e6e7abc017e8b3466e5e1"
+ },
+ {
+  "propid": "2641393",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2641393",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:12.042Z",
+  "status": 200,
+  "bytes": 2162,
+  "sha256": "a2a96d12b553a34bc28c213e6fc74b236572a8afb26547ae5e806752b437faf1"
+ },
+ {
+  "propid": "2647720",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2647720",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:12.613Z",
+  "status": 200,
+  "bytes": 2166,
+  "sha256": "55df48c469a42b2abb605aadce9ddb3c811f5381ec84b561248a2a4adb3f76fe"
+ },
+ {
+  "propid": "2665708",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2665708",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:13.126Z",
+  "status": 200,
+  "bytes": 2175,
+  "sha256": "bf3779951dbdf9f28ecc6b2974d683ee83748b8a13834d16005eb0e447b78258"
+ },
+ {
+  "propid": "2677815",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2677815",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:13.471Z",
+  "status": 200,
+  "bytes": 2189,
+  "sha256": "c298115067aedf685b0fd67c12e211bb6671f1e5d92c406839e58628cc04f651"
+ },
+ {
+  "propid": "2684423",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2684423",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:14.060Z",
+  "status": 200,
+  "bytes": 2200,
+  "sha256": "e759f77a5052562a50cbe6d1dae0464304f7004c9017d8d95769bd2262f2162b"
+ },
+ {
+  "propid": "2692537",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2692537",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:14.694Z",
+  "status": 200,
+  "bytes": 2240,
+  "sha256": "361086b2334d6a5a17807188e910302656ea17f03bc8b6503b6042a794e17577"
+ },
+ {
+  "propid": "2696200",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2696200",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:15.409Z",
+  "status": 200,
+  "bytes": 2168,
+  "sha256": "718ae5374658a57cad38265147651825d6f43ba086c4ebcb0ea51467ab1cb9b5"
+ },
+ {
+  "propid": "2703845",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2703845",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:15.933Z",
+  "status": 200,
+  "bytes": 2106,
+  "sha256": "942adcf068f8c3c4c9d248e88fbca7d2f1dbabd94ee3eb0e2cd932e8ec4321cd"
+ },
+ {
+  "propid": "2707344",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2707344",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:16.790Z",
+  "status": 200,
+  "bytes": 2178,
+  "sha256": "f853477d67e3582f244060b8f3a2bca0c6e782548fba0eea4217f4fdee5b2c45"
+ },
+ {
+  "propid": "2711947",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2711947",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:17.172Z",
+  "status": 200,
+  "bytes": 2100,
+  "sha256": "c0538aa7838877b9504e6bced75b024b70fdfd5096eafd35bf1fcb9f3f98e5fc"
+ },
+ {
+  "propid": "2720029",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2720029",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:17.660Z",
+  "status": 200,
+  "bytes": 2224,
+  "sha256": "76392ab0a97be9070fd0d555d8992138936f604593100d257d3197ae6587dd95"
+ },
+ {
+  "propid": "2723830",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2723830",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:18.116Z",
+  "status": 200,
+  "bytes": 2226,
+  "sha256": "665e2bf534c0c99d17a4d0898eae1ed2fc66db6b9b1309caf2855c700c8bba7e"
+ },
+ {
+  "propid": "2728507",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2728507",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:18.585Z",
+  "status": 200,
+  "bytes": 2153,
+  "sha256": "fea02bf7f0ad4150f8903fa063cd2cf11cca4173f5dc597f8dd4340e35f835ce"
+ },
+ {
+  "propid": "2736322",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2736322",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:19.134Z",
+  "status": 200,
+  "bytes": 2192,
+  "sha256": "43bc6629c22ea84cb79ea1d2407f53380325a7cd862cc66ab44b08a9611adfe4"
+ },
+ {
+  "propid": "2739966",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2739966",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:19.425Z",
+  "status": 200,
+  "bytes": 2065,
+  "sha256": "e53a583be6fa519627a4e8eb6b90d1e1703fa70424cedfb7faee21111e6e02c6"
+ },
+ {
+  "propid": "2744263",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2744263",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:19.803Z",
+  "status": 200,
+  "bytes": 2086,
+  "sha256": "c9b71605d2562aef34b1439df8b10f3799aba2aba0cd44e37a1cf7f1bba7ff3a"
+ },
+ {
+  "propid": "2748732",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2748732",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:20.123Z",
+  "status": 200,
+  "bytes": 2020,
+  "sha256": "62527f28a4e69a8f3ff9315c733127d72aee7f7b506c6d002b770a3993478caf"
+ },
+ {
+  "propid": "2753866",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2753866",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:20.414Z",
+  "status": 200,
+  "bytes": 2216,
+  "sha256": "c4d6d73c6b791b05f349ce288a33a0615763722552f9a17e81351086c486beff"
+ },
+ {
+  "propid": "2759679",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2759679",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:20.777Z",
+  "status": 200,
+  "bytes": 2143,
+  "sha256": "0b100c7b8dc64751ee2a819d21428c224fc85bcacfe810b303f6f1984338da7d"
+ },
+ {
+  "propid": "2763646",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2763646",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:21.172Z",
+  "status": 200,
+  "bytes": 2132,
+  "sha256": "abb850fd000963b41513b3c3b0b9866eafe0c1c60d615facbfbbd981f4d2e7c8"
+ },
+ {
+  "propid": "2767961",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2767961",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:21.898Z",
+  "status": 200,
+  "bytes": 2120,
+  "sha256": "fed123c133c94056d4114955afa922131617a7ef73c80736954635caa176c72d"
+ },
+ {
+  "propid": "2772327",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2772327",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:22.270Z",
+  "status": 200,
+  "bytes": 2141,
+  "sha256": "22a1b8975afc8a1734b1a3634aad27cff24a7b7d7eb95c4b4c1e5635503e399f"
+ },
+ {
+  "propid": "2778792",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2778792",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:22.594Z",
+  "status": 200,
+  "bytes": 2165,
+  "sha256": "99d8a39f3c3ef0f44a5c1f909e12873e710fc98c37138ee61d8ff20a1a84ea5e"
+ },
+ {
+  "propid": "2782638",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2782638",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:23.024Z",
+  "status": 200,
+  "bytes": 2118,
+  "sha256": "057cbe47ef09a79a6179be6be1da6d595e7bd6e826e0116f1b2f5be86405a29f"
+ },
+ {
+  "propid": "2786813",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2786813",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:23.398Z",
+  "status": 200,
+  "bytes": 2171,
+  "sha256": "ab97befdb99fddb4894dc2331c816e341ba4e612d5714a15026b1a5fd98450a0"
+ },
+ {
+  "propid": "2793466",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2793466",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:23.928Z",
+  "status": 200,
+  "bytes": 2072,
+  "sha256": "69e11bbf687811d42d9b33f1e0636cbaf733e19470fbfc2871be5a0761d22c16"
+ },
+ {
+  "propid": "2799906",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2799906",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:24.418Z",
+  "status": 200,
+  "bytes": 2100,
+  "sha256": "a7ebdb87a5dd4879df2a5c039834aeff92388c2144f4d2e6ab38da64cec2b108"
+ },
+ {
+  "propid": "2806508",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2806508",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:24.842Z",
+  "status": 200,
+  "bytes": 2142,
+  "sha256": "5e4d1b68b28784277f2efbe8d59a28d86dcae4094d8d06798190386eb9e9054d"
+ },
+ {
+  "propid": "2812350",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2812350",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:25.371Z",
+  "status": 200,
+  "bytes": 2174,
+  "sha256": "e1b92da0d7e9fdba95313f9d763b7ecd88061cb58ff9ad1e97ccbde570e4e195"
+ },
+ {
+  "propid": "2816935",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2816935",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:25.661Z",
+  "status": 200,
+  "bytes": 2145,
+  "sha256": "0eb2697deb3fdcf4f76a5fc971863278baac1ebb7c92292d6ed4a457f93fa77a"
+ },
+ {
+  "propid": "2821174",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2821174",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:26.213Z",
+  "status": 200,
+  "bytes": 2251,
+  "sha256": "c8571516eb96e83dd4495fd82137f9e043c84c8e20d8cbf0cba97d8bae8f4cd2"
+ },
+ {
+  "propid": "2825507",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2825507",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:26.539Z",
+  "status": 200,
+  "bytes": 2094,
+  "sha256": "cb6030552c2e64ce039b40b2aba6334f54c74a5934ab3a28100db92e5cba7957"
+ },
+ {
+  "propid": "2830582",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2830582",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:26.813Z",
+  "status": 200,
+  "bytes": 2117,
+  "sha256": "90e6ff7cd1d9596ffe0a6ed5e4037458edf974f77f91c7c7bfe37d506fddd848"
+ },
+ {
+  "propid": "2836487",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2836487",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:27.714Z",
+  "status": 200,
+  "bytes": 2250,
+  "sha256": "00f7a6a838a6663c2af9c39d26a18cbe436fa2b5cfa6aeb4ba1f77e2975071c7"
+ },
+ {
+  "propid": "2841263",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2841263",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:28.025Z",
+  "status": 200,
+  "bytes": 2191,
+  "sha256": "461e2cd5d342059b760619cbd94bce2d9761983e4e842da4a5f2ffdb8631c2eb"
+ },
+ {
+  "propid": "2846811",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2846811",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:28.325Z",
+  "status": 200,
+  "bytes": 2240,
+  "sha256": "1e0a2b3115ef2799c51cb6a5b5f2b1db7b6a3d3fce5ad6080d4ebc3d04e04a46"
+ },
+ {
+  "propid": "2851941",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2851941",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:28.698Z",
+  "status": 200,
+  "bytes": 2163,
+  "sha256": "2170fdf133f078e2c361e86cf66aa0e52294a0690b234eb5cede13f65ac3e63a"
+ },
+ {
+  "propid": "2858104",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2858104",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:29.037Z",
+  "status": 200,
+  "bytes": 2117,
+  "sha256": "623be5474660cecefda1dae9bc7e54c960e5483d3549b888404e61c5cfb10299"
+ },
+ {
+  "propid": "2862673",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2862673",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:29.558Z",
+  "status": 200,
+  "bytes": 2181,
+  "sha256": "ce2e2082f08847686175fab2315292f9658f18a18298ec3b95a46c2cf01434c5"
+ },
+ {
+  "propid": "2867524",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2867524",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:30.085Z",
+  "status": 200,
+  "bytes": 2173,
+  "sha256": "816b1ce479ba7131a3f0a2874329b0e699dd0c296f0b6092d26e4b0c2a39d86d"
+ },
+ {
+  "propid": "2873726",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2873726",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:30.614Z",
+  "status": 200,
+  "bytes": 2160,
+  "sha256": "bf3bcef6736c562905fbcb6da1f26f4a4e1513203242259177f92b5624d96b4c"
+ },
+ {
+  "propid": "2877816",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2877816",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:31.134Z",
+  "status": 200,
+  "bytes": 2082,
+  "sha256": "bf150d4660bcc19c919274d91d9283818ef5d4d10f86c8c34c4497472cb5cc81"
+ },
+ {
+  "propid": "2883161",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2883161",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:31.562Z",
+  "status": 200,
+  "bytes": 2121,
+  "sha256": "f84c9416c9f250ad4864ae89cd16b6d3b2b89f63b15350366029a30941649a98"
+ },
+ {
+  "propid": "2888074",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2888074",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:31.967Z",
+  "status": 200,
+  "bytes": 2223,
+  "sha256": "6ab60a78da89a71f225450d1bbb4dfdfbccba5bd60fecccf9fe655b8156e4a99"
+ },
+ {
+  "propid": "2893109",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2893109",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:32.856Z",
+  "status": 200,
+  "bytes": 2126,
+  "sha256": "93fed5b7d83eea0667e68b5b3196a2940c2717546159b50576ff6761a58c7d71"
+ },
+ {
+  "propid": "2898411",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2898411",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:33.296Z",
+  "status": 200,
+  "bytes": 2161,
+  "sha256": "f5bad783d33d0e6064a8ccc527a65b338ca12badf57abe6f0a83cdda64d36b19"
+ },
+ {
+  "propid": "2904896",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2904896",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:33.633Z",
+  "status": 200,
+  "bytes": 2174,
+  "sha256": "c59fd37ed97029cae9c3ab82ecd3268ffb03664f8fb5e3c6e953767e9b6188ed"
+ },
+ {
+  "propid": "2913008",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2913008",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:33.949Z",
+  "status": 200,
+  "bytes": 2159,
+  "sha256": "d758b942a467bc859af5b2de0c5d5eb977f51d7d1dddc5a262694288ef15733f"
+ },
+ {
+  "propid": "2920753",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2920753",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:34.364Z",
+  "status": 200,
+  "bytes": 2076,
+  "sha256": "085e525d43fafc646d13b9ee8aabb92848b5ce73c7a77cf6280e78883e43cdee"
+ },
+ {
+  "propid": "2927605",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2927605",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:34.826Z",
+  "status": 200,
+  "bytes": 2174,
+  "sha256": "8bd30aed84f7b7dca1d409d2d2d82bf2c4fe6cdd27e706a47507fc7cfaa1d0e8"
+ },
+ {
+  "propid": "2935547",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2935547",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:35.423Z",
+  "status": 200,
+  "bytes": 1884,
+  "sha256": "61e83ff2653f1684bc076b38e7a559559cfefc4459a9d6b38d6b9a05e9c7dcb0"
+ },
+ {
+  "propid": "2946897",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2946897",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:35.872Z",
+  "status": 200,
+  "bytes": 1909,
+  "sha256": "2b3bc65208d590d5fe9d4fce4cfb603c3da6b25451815959c77bad356dc0d8a5"
+ },
+ {
+  "propid": "2961437",
+  "stratum": "proptype='Real' AND propcategorycode='A'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2961437",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:36.376Z",
+  "status": 200,
+  "bytes": 1913,
+  "sha256": "68d99180229b28f6d75015ec092ff46add112021fdfe5ba38ef0f3b83b9cb601"
+ },
+ {
+  "propid": "37",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=37",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:36.899Z",
+  "status": 200,
+  "bytes": 2307,
+  "sha256": "919f0588ce4810bf37920f80e3108512b0bc497adfedf38d757c6be49c5fef57"
+ },
+ {
+  "propid": "269792",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=269792",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:37.423Z",
+  "status": 200,
+  "bytes": 2012,
+  "sha256": "63914a4fa724769c26742a57729584c092c8cbc548c538fcf54a1fcd9f9b38ec"
+ },
+ {
+  "propid": "940450",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=940450",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:38.162Z",
+  "status": 200,
+  "bytes": 2152,
+  "sha256": "2af36b23ca2aa130a8fb013f4f2704ac63adc0d11308c761544ee74152dae01d"
+ },
+ {
+  "propid": "1066928",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1066928",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:38.473Z",
+  "status": 200,
+  "bytes": 1303,
+  "sha256": "2731b94727d9af4f008f47adb37d8f48d68cd738db2dfcf3114a49b94a59d6f0"
+ },
+ {
+  "propid": "1153058",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1153058",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:38.780Z",
+  "status": 200,
+  "bytes": 1253,
+  "sha256": "ed1c5012d692695ab4ac76fcbea5eed83a53bdd97b65bb6529e7d6b7d291f9d8"
+ },
+ {
+  "propid": "1212823",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1212823",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:39.161Z",
+  "status": 200,
+  "bytes": 1549,
+  "sha256": "27aa6793def6457dad3b884de2ce2538b567537e4ce9b4360f938b8cfc0c4996"
+ },
+ {
+  "propid": "1514739",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1514739",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:39.529Z",
+  "status": 200,
+  "bytes": 2210,
+  "sha256": "32d202fcb82487d1206844722fe099cbac73fa5f4bdab441eba0323d89547a82"
+ },
+ {
+  "propid": "1874181",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1874181",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:40.048Z",
+  "status": 200,
+  "bytes": 2265,
+  "sha256": "1c93582e49911390d7086e8462004d87e04c357dd8f914bce634c76bafe261ee"
+ },
+ {
+  "propid": "2013493",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2013493",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:40.402Z",
+  "status": 200,
+  "bytes": 2354,
+  "sha256": "4b751c26d5a98048505f090daa90a7ee9a73b0ec55049d157e2ee345c662eca6"
+ },
+ {
+  "propid": "2072379",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2072379",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:40.761Z",
+  "status": 200,
+  "bytes": 1570,
+  "sha256": "dd5f2552ca569f18b22c7d864cb9d07854061f33eee8d19b4ee2470736467c1f"
+ },
+ {
+  "propid": "2107822",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2107822",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:41.094Z",
+  "status": 200,
+  "bytes": 1444,
+  "sha256": "1fa778ede929bd7d2eed4418583a492d8b2122bd45dc8af1c11c9cbb683f3ba0"
+ },
+ {
+  "propid": "2130118",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2130118",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:41.450Z",
+  "status": 200,
+  "bytes": 1537,
+  "sha256": "fb05c75faf9307a2557e98ce9befb7157b32d46e7c217d436c3cbb11081ab84f"
+ },
+ {
+  "propid": "2504626",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2504626",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:41.812Z",
+  "status": 200,
+  "bytes": 2359,
+  "sha256": "24212d90d8635a84b83c9cd5858b94bf1273b717fe15b9756d43bf016d754ffa"
+ },
+ {
+  "propid": "2527762",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2527762",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:42.235Z",
+  "status": 200,
+  "bytes": 1310,
+  "sha256": "3002f7846f5107f969d4738dcc6f1ad5adc488270c4f162721b20e78a152b208"
+ },
+ {
+  "propid": "2556822",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2556822",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:43.267Z",
+  "status": 200,
+  "bytes": 1585,
+  "sha256": "06b46d76b113a67090a8902baa110d1b2607abd7c96f7fc766ede3b3e1aef4fd"
+ },
+ {
+  "propid": "2578192",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2578192",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:43.581Z",
+  "status": 200,
+  "bytes": 1570,
+  "sha256": "031fa41061274bcc97271def0bec9627ac75f6b60d58b7f266f140a826d41ca9"
+ },
+ {
+  "propid": "2594805",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2594805",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:44.071Z",
+  "status": 200,
+  "bytes": 1503,
+  "sha256": "5a8ec33e782fac5cc0470b784999de01b2f4350e24857a928aa0d9671b6d7e3d"
+ },
+ {
+  "propid": "2618993",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2618993",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:44.536Z",
+  "status": 200,
+  "bytes": 1706,
+  "sha256": "fcb07b67ebd8264be35b45482157b1f98c764a5ebb5ee217cc4bec56b1bf704a"
+ },
+ {
+  "propid": "2631756",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2631756",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:44.984Z",
+  "status": 200,
+  "bytes": 1338,
+  "sha256": "2147f01c639f3b97c1f64c99125f3a87ff8c500bf8a4c06067d1c9eea1fa15f4"
+ },
+ {
+  "propid": "2645993",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2645993",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:45.378Z",
+  "status": 200,
+  "bytes": 2456,
+  "sha256": "5c0f6da418e1590dfdc79ec7d4fe970398dafa06c3ee8aa7a8632c919b6d9716"
+ },
+ {
+  "propid": "2656074",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2656074",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:46.007Z",
+  "status": 200,
+  "bytes": 2409,
+  "sha256": "179b9aa0cf27604b64759fde684b20bdeba415ce3490c347bc37208317844572"
+ },
+ {
+  "propid": "2666121",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2666121",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:46.657Z",
+  "status": 200,
+  "bytes": 1691,
+  "sha256": "e0860e94baea6d8dc677c4257f03194dba13a61a120027c1bc92e5c96670e999"
+ },
+ {
+  "propid": "2677567",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2677567",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:47.289Z",
+  "status": 200,
+  "bytes": 1718,
+  "sha256": "4f39f55f5815f79970f281f583937445da526f9a49f8f71131a60dcff9987d42"
+ },
+ {
+  "propid": "2692387",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2692387",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:47.911Z",
+  "status": 200,
+  "bytes": 2426,
+  "sha256": "a592abf15d01587013ba120185290fe065d19d872a09ae3b771c9412121f3dbc"
+ },
+ {
+  "propid": "2707507",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2707507",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:48.653Z",
+  "status": 200,
+  "bytes": 2385,
+  "sha256": "78283d82006ffccdb0f6167c4ef79950073ee828e6acadc5b2376945b749b07b"
+ },
+ {
+  "propid": "2722598",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2722598",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:49.161Z",
+  "status": 200,
+  "bytes": 1796,
+  "sha256": "54fc6f71f18485ad80f4ab6fbd5b5f3ef08f4815c2d95638a05996f99b60cfd4"
+ },
+ {
+  "propid": "2739149",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2739149",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:49.677Z",
+  "status": 200,
+  "bytes": 2355,
+  "sha256": "845dd3108b3ffc6e1d617e198fe273117d75db3c465c6406f241d703ff75df14"
+ },
+ {
+  "propid": "2759568",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2759568",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:50.206Z",
+  "status": 200,
+  "bytes": 1754,
+  "sha256": "6e92e4d24d90ab218cdb1df0f5be1518805f4452b0d756d802d37cb781a56e29"
+ },
+ {
+  "propid": "2775982",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2775982",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:50.533Z",
+  "status": 200,
+  "bytes": 1971,
+  "sha256": "f562afd04ff852c637ec1e225fce27d785e6d365f074bd6b80fa75ca908b073f"
+ },
+ {
+  "propid": "2790026",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2790026",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:51.056Z",
+  "status": 200,
+  "bytes": 2380,
+  "sha256": "fd39e64e70fd737ee2c11dd15d4915024fd78e062df7bde039388fdad5c5ff46"
+ },
+ {
+  "propid": "2801616",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2801616",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:51.774Z",
+  "status": 200,
+  "bytes": 2236,
+  "sha256": "ae858ac1ad0679cf3e72029777ac35e337e5fe65115dbf7e4d21ecd678889d89"
+ },
+ {
+  "propid": "2815089",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2815089",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:52.299Z",
+  "status": 200,
+  "bytes": 1825,
+  "sha256": "c1609b8416a395c671b666ad04de4a830b89e388cc56aa8174a62d629aaa0f7c"
+ },
+ {
+  "propid": "2831769",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2831769",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:52.694Z",
+  "status": 200,
+  "bytes": 1575,
+  "sha256": "812458862bda679e51662a7ff3db9c432717dfc80490196f61aa6fb7ec5189a8"
+ },
+ {
+  "propid": "2849922",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2849922",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:53.441Z",
+  "status": 200,
+  "bytes": 1721,
+  "sha256": "f81269f46380996489d0edee6649eff2725df739bcbe9e17e65ff96def1c671b"
+ },
+ {
+  "propid": "2864718",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2864718",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:53.876Z",
+  "status": 200,
+  "bytes": 1768,
+  "sha256": "bf824f5dff3c8c4f439f9255a3e195e7861250b431177d3df1118908befb6750"
+ },
+ {
+  "propid": "2882928",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2882928",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:54.203Z",
+  "status": 200,
+  "bytes": 1731,
+  "sha256": "9ced20133840abf4f2e96c3a4df5ce9d708261c4b2b77d00da9664cdf56c95ba"
+ },
+ {
+  "propid": "2902253",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2902253",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:54.726Z",
+  "status": 200,
+  "bytes": 1752,
+  "sha256": "c1f4d3c6526491632ec61485a6bb839ade48f723c2a21a64ba5ffeb50a9d54a0"
+ },
+ {
+  "propid": "2921483",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2921483",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:55.074Z",
+  "status": 200,
+  "bytes": 2278,
+  "sha256": "2490bc68d741340fa45cbd6c9e24a362fbdffff6df4311e65ee6f96652e09022"
+ },
+ {
+  "propid": "2940626",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2940626",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:55.517Z",
+  "status": 200,
+  "bytes": 2285,
+  "sha256": "5debd2a7b1e5916a97ad4444748124a9d1b8d2e79759d9d1ce716d31e3d7b738"
+ },
+ {
+  "propid": "2963067",
+  "stratum": "proptype='Real' AND propcategorycode='F1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2963067",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:56.299Z",
+  "status": 200,
+  "bytes": 2030,
+  "sha256": "bbbf323634b75e82d434f612dd345d21f4e33d81c6c979fdc142dbdc972df19c"
+ },
+ {
+  "propid": "210630",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=210630",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:56.825Z",
+  "status": 200,
+  "bytes": 1877,
+  "sha256": "25bae6ce6a29d7c6c0d5483c276d5b6e907c04ee9a0a30d747e7a97316aace1d"
+ },
+ {
+  "propid": "2869301",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2869301",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:57.347Z",
+  "status": 200,
+  "bytes": 2070,
+  "sha256": "715bb66bb7907c909f1f8faeb57bd3ac8776e3a1c536db821634f9567bca58a8"
+ },
+ {
+  "propid": "2890082",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2890082",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:57.870Z",
+  "status": 200,
+  "bytes": 2033,
+  "sha256": "5bf11d3ac43cbae030ee858348c0d09537478dcb89099c7e0c6b9396b48885af"
+ },
+ {
+  "propid": "2903007",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2903007",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:58.397Z",
+  "status": 200,
+  "bytes": 2048,
+  "sha256": "d5301bea8cc519320178fdc74e089a6a204fc406e11bd36b8c397adbfe2423b0"
+ },
+ {
+  "propid": "2912048",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2912048",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:58.971Z",
+  "status": 200,
+  "bytes": 2107,
+  "sha256": "e31f0e8c6fb8f50ce7087f13ebaa26044e960710f5c2f3e8f624896788c67b89"
+ },
+ {
+  "propid": "2917718",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2917718",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:00:59.559Z",
+  "status": 200,
+  "bytes": 2154,
+  "sha256": "c574e2b77d7668d038c7f83d7b5852f7607520924db2ee24350625d6253428f4"
+ },
+ {
+  "propid": "2927046",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2927046",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:00.108Z",
+  "status": 200,
+  "bytes": 2032,
+  "sha256": "40f616c98b9bc9b1a6e8b30207d8ad1bd75a76aba24cef34feb637b2a05efa0e"
+ },
+ {
+  "propid": "2931291",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2931291",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:01.015Z",
+  "status": 200,
+  "bytes": 2086,
+  "sha256": "53111ab028ac8e4364c11d446fa25ab832efaedcc914e814d52f3171fe3e4c3c"
+ },
+ {
+  "propid": "2935244",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2935244",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:01.609Z",
+  "status": 200,
+  "bytes": 2116,
+  "sha256": "54ed19283128ad5d7178986c25e4bf5a3c5f7c9ba1f78becd46b6c8b54941c51"
+ },
+ {
+  "propid": "2941458",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2941458",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:02.182Z",
+  "status": 200,
+  "bytes": 2086,
+  "sha256": "46c9bbda40b6c519a59eedd6f3540cab38fe953b50317b1e3d5df4b5682b18ce"
+ },
+ {
+  "propid": "2946359",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2946359",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:02.713Z",
+  "status": 200,
+  "bytes": 1905,
+  "sha256": "c74685d4817a52751a9d419a0db4013e3e54563309debfc1302d2a3cc592cbd7"
+ },
+ {
+  "propid": "2952285",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2952285",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:03.640Z",
+  "status": 200,
+  "bytes": 1919,
+  "sha256": "9e9221ef9d645fbf4f13b803dd80ef5d77bc6b7a6609cb30fe762cccacbbc140"
+ },
+ {
+  "propid": "2955351",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2955351",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:04.308Z",
+  "status": 200,
+  "bytes": 1828,
+  "sha256": "95adc6c00a122103a378f17658f58bb98f05febcf6fdb2d18b0c4c43bb5fe199"
+ },
+ {
+  "propid": "2957972",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2957972",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:04.760Z",
+  "status": 200,
+  "bytes": 1839,
+  "sha256": "fec374481847af7572b7d867cec965fa846bacc2bd6e0d12dd0b7f4d2d9fe348"
+ },
+ {
+  "propid": "2961424",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2961424",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:05.216Z",
+  "status": 200,
+  "bytes": 1899,
+  "sha256": "8254f689ad3241e29734feb754a27a5f066ee36bb055074543d71e6ea509de45"
+ },
+ {
+  "propid": "2965161",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2965161",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:05.737Z",
+  "status": 200,
+  "bytes": 1977,
+  "sha256": "6faad9ff3c295ff5174aefc23dad2d99e964821ff3db64302b01ca87e7978cc8"
+ },
+ {
+  "propid": "2967526",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2967526",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:06.260Z",
+  "status": 200,
+  "bytes": 1891,
+  "sha256": "07dad549f9e648f1f9e01385705cc5a81932526856d977cd3ce3b0bef7023eb6"
+ },
+ {
+  "propid": "2971433",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2971433",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:06.647Z",
+  "status": 200,
+  "bytes": 1972,
+  "sha256": "8b270c8661300a4478f4e7d041686d1825166862c1979557ebbc6f0c9154e8de"
+ },
+ {
+  "propid": "2976732",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2976732",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:07.181Z",
+  "status": 200,
+  "bytes": 1901,
+  "sha256": "193463d1d91b2b71a6b49359cad8b221c281b0cd2c27b22d9a6da549ed47a822"
+ },
+ {
+  "propid": "2986436",
+  "stratum": "proptype='Real' AND propcategorycode='O'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2986436",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:07.831Z",
+  "status": 200,
+  "bytes": 1858,
+  "sha256": "776e25553e7e202e7e7eb8edfabf06dec4b29a93b546a698df79d12511a8c95c"
+ },
+ {
+  "propid": "55",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=55",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:08.364Z",
+  "status": 200,
+  "bytes": 1814,
+  "sha256": "9a60b3de928c9c5b7c8bb5e31541982f0f4e0a42de1ccfd60070730a0d6d1e2c"
+ },
+ {
+  "propid": "1049396",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1049396",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:08.881Z",
+  "status": 200,
+  "bytes": 1944,
+  "sha256": "4d512303a5b3d390cb8b031067b472d626822b380c9f3a86639211396135a6d4"
+ },
+ {
+  "propid": "1239038",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1239038",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:09.409Z",
+  "status": 200,
+  "bytes": 1733,
+  "sha256": "32ea9e2c71efd9597e9313ee9b5ba1717d205bdd0d16b5ff0cf45bb2271df765"
+ },
+ {
+  "propid": "2047962",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2047962",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:09.984Z",
+  "status": 200,
+  "bytes": 1989,
+  "sha256": "cb7786cb8ebc9737ea24832bb3981cf9871ed2f13c4fed517c69d061e2ad128a"
+ },
+ {
+  "propid": "2594448",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2594448",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:10.272Z",
+  "status": 200,
+  "bytes": 1968,
+  "sha256": "ce0d846d001a34cb48592cdd64089d342c1b63b44c4522badc78a9a81dfe1f7a"
+ },
+ {
+  "propid": "2719587",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2719587",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:10.601Z",
+  "status": 200,
+  "bytes": 2088,
+  "sha256": "3e72587402b1e852358a9f51fef59d8d6a876e26b4bee915537a5b2c04620337"
+ },
+ {
+  "propid": "2825402",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2825402",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:11.130Z",
+  "status": 200,
+  "bytes": 2059,
+  "sha256": "ac1c262ad42121131944121ac0356b4ae754a58d97a5cb03fe906f1f1fa13d52"
+ },
+ {
+  "propid": "2875218",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2875218",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:11.651Z",
+  "status": 200,
+  "bytes": 2127,
+  "sha256": "b60270e790502e30d98e29edec7f3bc02aaff5531cc74362a0e5bd46e844be4c"
+ },
+ {
+  "propid": "2905263",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2905263",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:12.076Z",
+  "status": 200,
+  "bytes": 2071,
+  "sha256": "db1c3de94dbee041e518fc3c038a2ea0b27cf66bdd0ff081dc681717bb23fdba"
+ },
+ {
+  "propid": "2917345",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2917345",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:12.438Z",
+  "status": 200,
+  "bytes": 2105,
+  "sha256": "f985d91fedd2be61480e28b38e1ea866380964618069adcc57c11dae21d5d7e8"
+ },
+ {
+  "propid": "2924974",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2924974",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:12.732Z",
+  "status": 200,
+  "bytes": 1995,
+  "sha256": "60b9d8af68f218f93ba585b9dd77f6353cdc68be0b0cde121f310378240ca780"
+ },
+ {
+  "propid": "2937030",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2937030",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:13.077Z",
+  "status": 200,
+  "bytes": 2108,
+  "sha256": "de92ae52f1ddfd854e7b9d9449134206033ae66783a3ffdbdaededbcd6bcc69b"
+ },
+ {
+  "propid": "2945972",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2945972",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:13.445Z",
+  "status": 200,
+  "bytes": 1907,
+  "sha256": "023bbb1c33ba4198806f2fc55e770170d727819f38c2e6a3eb4121a3a1bc0b9c"
+ },
+ {
+  "propid": "2955095",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2955095",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:13.755Z",
+  "status": 200,
+  "bytes": 1899,
+  "sha256": "7cdd2be0632b1ab103526e224d82b09321baed7ba2d6464d1071460cb6868e27"
+ },
+ {
+  "propid": "2958535",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2958535",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:14.735Z",
+  "status": 200,
+  "bytes": 1774,
+  "sha256": "0cf6a302a691d4e75bf6d5f34a1345c930ae18ac1b7b494337134a8fdc8641bd"
+ },
+ {
+  "propid": "2962875",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2962875",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:15.173Z",
+  "status": 200,
+  "bytes": 1848,
+  "sha256": "4417465cd2d5f4735d1f20aaca472d62b3c7d3f8dff77be34ad2bd84ca7c171b"
+ },
+ {
+  "propid": "2967663",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2967663",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:15.485Z",
+  "status": 200,
+  "bytes": 1828,
+  "sha256": "72e4e57e9ba637d17dd01b638c2d5e77e3249f0c668dce926e08b42ae0f6a265"
+ },
+ {
+  "propid": "2973390",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2973390",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:15.847Z",
+  "status": 200,
+  "bytes": 1823,
+  "sha256": "72bc640d98ee6720ff57f6d996067ec723b6970a7cc242778aae9258cf0c4d21"
+ },
+ {
+  "propid": "2978219",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2978219",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:16.129Z",
+  "status": 200,
+  "bytes": 1836,
+  "sha256": "14c5eaa52964ca597ca824801cce1b5f73ba844d99418a7aa4130540e18e9912"
+ },
+ {
+  "propid": "2988570",
+  "stratum": "proptype='Real' AND propcategorycode='C1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2988570",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:16.746Z",
+  "status": 200,
+  "bytes": 1788,
+  "sha256": "65ff0c301c4057ee590fc31f42fb4c80cce7cd0ade9f1594d61ffd75500d815f"
+ },
+ {
+  "propid": "10397",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=10397",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:17.074Z",
+  "status": 200,
+  "bytes": 2141,
+  "sha256": "5bd2a68b210423ccb336cba66e2b35d019a50e19e4bc9002208d2b61d6e897f6"
+ },
+ {
+  "propid": "1041018",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1041018",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:17.427Z",
+  "status": 200,
+  "bytes": 1870,
+  "sha256": "967367ebd1e53c18b21c2eeabe27f3a9ca2e6c2672443eff788b4164c62c717a"
+ },
+ {
+  "propid": "1284844",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1284844",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:17.796Z",
+  "status": 200,
+  "bytes": 1885,
+  "sha256": "60b684fa2be5cfacd20b3421fc76fd28c15a47810ccec0f3930314be3b9c7420"
+ },
+ {
+  "propid": "1970788",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1970788",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:18.141Z",
+  "status": 200,
+  "bytes": 2235,
+  "sha256": "c7c7788659fe931a1cdb71e4717a9ec190088d7c9e14dfd4ac30fc8c5ae5e250"
+ },
+ {
+  "propid": "2084331",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2084331",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:18.501Z",
+  "status": 200,
+  "bytes": 2144,
+  "sha256": "304c0bf4d806c239a35089cb2fe607bcc9f4e5b38360dbe3ec62c88ec46516dd"
+ },
+ {
+  "propid": "2120587",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2120587",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:18.844Z",
+  "status": 200,
+  "bytes": 2025,
+  "sha256": "8fa4076251ece5afb605916df2f6433755ddcc5232b5d1da63a3b9d11c3ca9a0"
+ },
+ {
+  "propid": "2121849",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2121849",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:19.127Z",
+  "status": 200,
+  "bytes": 2153,
+  "sha256": "08c8ee1e2b43cdf3fcfd327c7f2675259544b437abab956d7811022531ba4322"
+ },
+ {
+  "propid": "2137733",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2137733",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:19.490Z",
+  "status": 200,
+  "bytes": 2066,
+  "sha256": "b604df99c9b92d0db334f400dfb99a23895d1b4442d6f190de6727f6ebdc8504"
+ },
+ {
+  "propid": "2556585",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2556585",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:20.067Z",
+  "status": 200,
+  "bytes": 2174,
+  "sha256": "9313e02a3553beede876cd97758cc400ffd4aaa9b4bd60cc5085fef084fc089d"
+ },
+ {
+  "propid": "2634647",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2634647",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:20.412Z",
+  "status": 200,
+  "bytes": 2172,
+  "sha256": "e360cacc1df20a0b9166a202d6cd6249fb9865f87479e2f98bf7fe0bcbdab6fa"
+ },
+ {
+  "propid": "2671554",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2671554",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:20.729Z",
+  "status": 200,
+  "bytes": 2209,
+  "sha256": "3cb95585b027876e6625a4111ba29c581db8f8fab94040445d35bb011c7f05a1"
+ },
+ {
+  "propid": "2709578",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2709578",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:21.069Z",
+  "status": 200,
+  "bytes": 2157,
+  "sha256": "51d6641a83d35d8bc202535f8074d2709cdb2327df9be5dfad58d5d220b0ed5a"
+ },
+ {
+  "propid": "2771031",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2771031",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:21.464Z",
+  "status": 200,
+  "bytes": 2182,
+  "sha256": "f8349ca8565d7fd50c3c1d7381c43fcd13ae736bceb55586df6b072ac8abd5e0"
+ },
+ {
+  "propid": "2829253",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2829253",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:21.765Z",
+  "status": 200,
+  "bytes": 1829,
+  "sha256": "ea2056c7ec1d68620fa5ae6ee4992e5671c88adc1f6df976fc321cedffaee088"
+ },
+ {
+  "propid": "2897024",
+  "stratum": "proptype='Real' AND propcategorycode='E'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2897024",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:22.125Z",
+  "status": 200,
+  "bytes": 1940,
+  "sha256": "19d1f0a770ac82fb5f125fd55dcc4a95207fd35b1ec83efb86235a9e527b2044"
+ },
+ {
+  "propid": "10398",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=10398",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:22.515Z",
+  "status": 200,
+  "bytes": 1970,
+  "sha256": "bfb3c173c25c4a51f950e9079a3f9b5315977fb77ec871d216e544119a360e4b"
+ },
+ {
+  "propid": "995089",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=995089",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:22.801Z",
+  "status": 200,
+  "bytes": 1777,
+  "sha256": "9fa38d156ae9fb9c53f65f178ffcc367ac603f0a0dd37cf60d8c3f5b0e32f154"
+ },
+ {
+  "propid": "1035016",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1035016",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:23.239Z",
+  "status": 200,
+  "bytes": 1923,
+  "sha256": "1bea10c011e5710fc935ee5ad173ba732df419ca92ee3968c927765088ed67b5"
+ },
+ {
+  "propid": "1149670",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1149670",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:23.629Z",
+  "status": 200,
+  "bytes": 1794,
+  "sha256": "40c156edfa9b7f88ea1246cd581696e334f289d857a5cb42da0853af7d10f1b5"
+ },
+ {
+  "propid": "1237101",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1237101",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:23.987Z",
+  "status": 200,
+  "bytes": 1870,
+  "sha256": "a9fe7795be601019c051d322d11f6d1a2e1c6ee1f11e52c269f9ebd4e1f4c3c5"
+ },
+ {
+  "propid": "1621631",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1621631",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:24.307Z",
+  "status": 200,
+  "bytes": 1831,
+  "sha256": "10ae7bd7f57aed21b2e9aeba1e7e5e48fc79bf1c1dd86551788d868f1b18ba2a"
+ },
+ {
+  "propid": "2029133",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2029133",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:24.618Z",
+  "status": 200,
+  "bytes": 2043,
+  "sha256": "30b3820c9e3f319e54625facdd1cf56c58c927d7583daa7da1d55b7161bff06d"
+ },
+ {
+  "propid": "2120832",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2120832",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:25.296Z",
+  "status": 200,
+  "bytes": 2085,
+  "sha256": "01417e9b60e0337e969098668999eb53738e71c4bee4e5ee4b75b981b48cbe79"
+ },
+ {
+  "propid": "2522750",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2522750",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:25.818Z",
+  "status": 200,
+  "bytes": 2021,
+  "sha256": "6c83a6f182d1fa4429a05e813b2642c35ffcf8b3e86a7d001146d273676c2fed"
+ },
+ {
+  "propid": "2611822",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2611822",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:26.184Z",
+  "status": 200,
+  "bytes": 1826,
+  "sha256": "011b41d5357bfe56d66c5b4769cdd51b35c1f9ebb657f8f6ae50fd376bff4832"
+ },
+ {
+  "propid": "2658436",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2658436",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:26.503Z",
+  "status": 200,
+  "bytes": 2073,
+  "sha256": "03bb9781e05f3a9fd7ea4af213e54858da7e73a7cecb1e83e097e09627809bad"
+ },
+ {
+  "propid": "2698691",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2698691",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:26.944Z",
+  "status": 200,
+  "bytes": 1971,
+  "sha256": "e900ca377cd2a9989202660fd85add8f5fa11de97b38c1f230cffc5f70224e86"
+ },
+ {
+  "propid": "2765554",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2765554",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:27.290Z",
+  "status": 200,
+  "bytes": 1944,
+  "sha256": "d4c5302d519ac8759eeca49436d15d61e61e756ca906adf0525254522f3955d5"
+ },
+ {
+  "propid": "2832381",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2832381",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:27.580Z",
+  "status": 200,
+  "bytes": 2104,
+  "sha256": "821b55190782bf6f3117592c22e31e41b7ba844489c7e0258d04cad4f8f770ea"
+ },
+ {
+  "propid": "2897154",
+  "stratum": "proptype='Real' AND propcategorycode in('D1','D2')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2897154",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:27.927Z",
+  "status": 200,
+  "bytes": 1774,
+  "sha256": "4a5cbc8c90ff48b1cf024fb4129ae58d21d27210d86c413475cd0d5462f05c7e"
+ },
+ {
+  "propid": "769",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=769",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:28.283Z",
+  "status": 200,
+  "bytes": 2215,
+  "sha256": "1fcd0ab15ed76ae5c8fc78b8b4c3c3fb26011d66d96d027803f4c59b887085ac"
+ },
+ {
+  "propid": "124190",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=124190",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:28.578Z",
+  "status": 200,
+  "bytes": 2144,
+  "sha256": "04956da17839d02becda22b460a244bddf9546daf21f2a869b61ab1602477467"
+ },
+ {
+  "propid": "472232",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=472232",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:28.998Z",
+  "status": 200,
+  "bytes": 2136,
+  "sha256": "c82c33b98430c3f6271aaedcf97b191cd467312b86b34121c2a6b1bdc7312d0f"
+ },
+ {
+  "propid": "1255518",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1255518",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:29.328Z",
+  "status": 200,
+  "bytes": 2074,
+  "sha256": "257c522e20b8d89446320f2b5fbf03e77ec2fa7bf77573c35d7d6bc40d5b0f5e"
+ },
+ {
+  "propid": "1629866",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1629866",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:30.501Z",
+  "status": 200,
+  "bytes": 2351,
+  "sha256": "492627d089204270c6970bbfdc3bc6ff0acf78dce2316ecac4ac85340896011c"
+ },
+ {
+  "propid": "1796140",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1796140",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:30.950Z",
+  "status": 200,
+  "bytes": 2320,
+  "sha256": "ba641a611d9c0972b25b88dbcb6057df87d170e52249e6c80dee61090029da4d"
+ },
+ {
+  "propid": "2037991",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2037991",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:31.430Z",
+  "status": 200,
+  "bytes": 2069,
+  "sha256": "fb6d37943f415a93c578267008c714f3277f515cb09795d18cfb4606635fcfb2"
+ },
+ {
+  "propid": "2145313",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2145313",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:31.768Z",
+  "status": 200,
+  "bytes": 2161,
+  "sha256": "2ee6b52f7400916c54ddfefb6dba6a6916d4f786bb97562ea1d897ef2f04e99c"
+ },
+ {
+  "propid": "2515587",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2515587",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:32.188Z",
+  "status": 200,
+  "bytes": 2130,
+  "sha256": "cfa964a6c7687d4786872de8f9eaeafdd9f1e6909797a907f7456c1532ef83af"
+ },
+ {
+  "propid": "2611733",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2611733",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:32.518Z",
+  "status": 200,
+  "bytes": 2155,
+  "sha256": "8cba59e79a8ff2b68a076327f4312a16bec2294a83ba2464b60788c89edaae21"
+ },
+ {
+  "propid": "2672545",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2672545",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:32.804Z",
+  "status": 200,
+  "bytes": 2391,
+  "sha256": "e90942434565139fd78a091ff23966257e3478b51d076f0bddee6b2796573372"
+ },
+ {
+  "propid": "2822977",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2822977",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:33.160Z",
+  "status": 200,
+  "bytes": 2373,
+  "sha256": "7cef1e0b46a8192425b96f4bd97dce3cbcbe8cd01e335a49d6f10e0e427befab"
+ },
+ {
+  "propid": "2860075",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2860075",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:33.519Z",
+  "status": 200,
+  "bytes": 2158,
+  "sha256": "ef38905ef2979753b424cd1e9c9777faa8d6ba420e911b878dc73f131eacc8f4"
+ },
+ {
+  "propid": "2899020",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2899020",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:33.824Z",
+  "status": 200,
+  "bytes": 2243,
+  "sha256": "57b6992a6db188dd1f3e2d47c105c9d773646be16db0b0ebf3123bbb0e432c7f"
+ },
+ {
+  "propid": "2925827",
+  "stratum": "proptype='Real' AND propcategorycode='B'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2925827",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:34.197Z",
+  "status": 200,
+  "bytes": 2333,
+  "sha256": "cca72d713bdd9e1d22af6f8e5e9233bd8858476e9a37dbe302807b523f990fcf"
+ },
+ {
+  "propid": "12905",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=12905",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:34.575Z",
+  "status": 200,
+  "bytes": 2068,
+  "sha256": "8c093ac526cd94ea272e032732b1e966b307972adbcea20823bb41618d5c5a72"
+ },
+ {
+  "propid": "2099853",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2099853",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:34.904Z",
+  "status": 200,
+  "bytes": 2012,
+  "sha256": "96564169e28fa6e5d80362e6a94f7f31582279f9a8e71bdf2a7eaf5993fa9cde"
+ },
+ {
+  "propid": "2625321",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2625321",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:35.875Z",
+  "status": 200,
+  "bytes": 1967,
+  "sha256": "1ed7027f4efc8afa3e45a32c6f4a5ca7456741061471cd0bb0391754bac2de3f"
+ },
+ {
+  "propid": "2671419",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2671419",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:36.180Z",
+  "status": 200,
+  "bytes": 1833,
+  "sha256": "ed8e3960a0095de4e456f54d2b200694ec6165e3da4907c63aac079408c770e1"
+ },
+ {
+  "propid": "2695416",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2695416",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:36.496Z",
+  "status": 200,
+  "bytes": 1913,
+  "sha256": "065a69d5cdf9366116168d28f79d3a2b526e1a2c1f59279176369c024690f14d"
+ },
+ {
+  "propid": "2739824",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2739824",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:36.822Z",
+  "status": 200,
+  "bytes": 1892,
+  "sha256": "40a7612e1b289f6619b87c7edc43a66aa22dee6202d75e057ecce734fb861503"
+ },
+ {
+  "propid": "2768860",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2768860",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:37.345Z",
+  "status": 200,
+  "bytes": 1819,
+  "sha256": "7922b8378927953378fb8048967479f71632735faa8a2ef5219aab25c02f333f"
+ },
+ {
+  "propid": "2803810",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2803810",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:37.725Z",
+  "status": 200,
+  "bytes": 1870,
+  "sha256": "a5c718390279bedfec862cc3150b3aa71aa8f3be8a335092c9c18d2133121a66"
+ },
+ {
+  "propid": "2839520",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2839520",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:38.043Z",
+  "status": 200,
+  "bytes": 1847,
+  "sha256": "8dbad407523e647fae6dc222b8602c447b3187a8ac86db51b1dd6d1f5a7f5f37"
+ },
+ {
+  "propid": "2899882",
+  "stratum": "proptype='Real' AND propcategorycode='M1'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2899882",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:38.391Z",
+  "status": 200,
+  "bytes": 1944,
+  "sha256": "e360c09f881ab6fa996aa875d5504383b2f0e49759bca6a9851374960ca91a00"
+ },
+ {
+  "propid": "9779",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=9779",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:38.767Z",
+  "status": 200,
+  "bytes": 2348,
+  "sha256": "a9c0832e1e9fe4f717966fede9868a2f9b90c83dc180cf2b6313ca33fa98fe4c"
+ },
+ {
+  "propid": "1279878",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1279878",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:39.076Z",
+  "status": 200,
+  "bytes": 2181,
+  "sha256": "cd0d4f0345683ae19da55f39b3bbe3828a5bc5fd4a2668b8a9d321b7579bdeb0"
+ },
+ {
+  "propid": "1860294",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1860294",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:39.443Z",
+  "status": 200,
+  "bytes": 2342,
+  "sha256": "4915fa0ba7d2bd3f72e021c3d561489d6ad5db31ab7e37ac5ffb45dd769e4134"
+ },
+ {
+  "propid": "2087113",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2087113",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:39.831Z",
+  "status": 200,
+  "bytes": 2386,
+  "sha256": "b98cddd7666400e8bfc9bccfa73152203670fd3edc0a3b9125ea58ce5d0321c2"
+ },
+ {
+  "propid": "2542356",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2542356",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:40.343Z",
+  "status": 200,
+  "bytes": 2010,
+  "sha256": "4a0302e990e053ab6358865e510b54decf870da11f75ac6b442367a1faa7acaf"
+ },
+ {
+  "propid": "2650714",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2650714",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:40.865Z",
+  "status": 200,
+  "bytes": 2313,
+  "sha256": "2444a5206b7892ad18afa74fe116ac7a9fd9b9bd67a485b7eb8473ba5e9c9967"
+ },
+ {
+  "propid": "2680339",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2680339",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:41.384Z",
+  "status": 200,
+  "bytes": 2203,
+  "sha256": "ad86042e2641513a4e6d6eeaba7cf092f22d4dc67a5767bc47c678c0bc376866"
+ },
+ {
+  "propid": "2737931",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2737931",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:41.911Z",
+  "status": 200,
+  "bytes": 2202,
+  "sha256": "04ef097d58a4bdbd0bc0d2b7a87ab81c1998c1e764fb74825383eeebb25487b4"
+ },
+ {
+  "propid": "2812004",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2812004",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:42.434Z",
+  "status": 200,
+  "bytes": 1918,
+  "sha256": "5bb61bbb6f38298c0f4d882e27ff12ecb0dc9f9cbf9ed94ac1dfbd2bfa52246a"
+ },
+ {
+  "propid": "2912595",
+  "stratum": "proptype='Real' AND propcategorycode='F2'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2912595",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:42.753Z",
+  "status": 200,
+  "bytes": 2321,
+  "sha256": "33c4bfa7bcebfaa46e7d806ec0ab1995840a638077e819d455bd7964fca3be52"
+ },
+ {
+  "propid": "13319",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=13319",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:43.103Z",
+  "status": 200,
+  "bytes": 1923,
+  "sha256": "91e80f94210c7dab7a102053334a197c5effea5214779eda1c1c5ef99ffde0fe"
+ },
+ {
+  "propid": "362681",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=362681",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:43.485Z",
+  "status": 200,
+  "bytes": 1749,
+  "sha256": "461dcbc5b8a2a71b2134d821f8995c8c88f651d0e8f99c881d65b7b2910f0a9e"
+ },
+ {
+  "propid": "428442",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=428442",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:43.787Z",
+  "status": 200,
+  "bytes": 1420,
+  "sha256": "b9145cd7c793902a6cea785bc5b45a6f4944673a0eb2fe876a09ac7d842e26bb"
+ },
+ {
+  "propid": "957539",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=957539",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:44.311Z",
+  "status": 200,
+  "bytes": 1349,
+  "sha256": "0b428f107f4ff1fa3de2df8060aabd87a205ab0d73e300c177a6d6188c419c76"
+ },
+ {
+  "propid": "1065135",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1065135",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:44.757Z",
+  "status": 200,
+  "bytes": 1629,
+  "sha256": "8598e4aad8eb816c7223c4d269ba1e6e2605c893a15911d614ae29ba53f67de9"
+ },
+ {
+  "propid": "1284522",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1284522",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:45.743Z",
+  "status": 200,
+  "bytes": 1517,
+  "sha256": "2abaf29ab1298ba0f2110a37fd3a534c849281783391f7febeda79cc7eaef31e"
+ },
+ {
+  "propid": "1908458",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1908458",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:46.104Z",
+  "status": 200,
+  "bytes": 1463,
+  "sha256": "70cc88770a21627a7163a6a6b25326d0075ad1b3ecf7dfbe25f3c0d24c2aaeba"
+ },
+ {
+  "propid": "2057832",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2057832",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:46.461Z",
+  "status": 200,
+  "bytes": 1774,
+  "sha256": "1243a952b35e9551fbdee51b0c720d7236a742d2410a9857111ae364982fa70c"
+ },
+ {
+  "propid": "2529838",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2529838",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:47.056Z",
+  "status": 200,
+  "bytes": 2152,
+  "sha256": "2e3e9e5abca486478b439805db38cef69e6accc5a3081b96b580dd8261176766"
+ },
+ {
+  "propid": "2648984",
+  "stratum": "proptype='Real' AND starts_with(propcategorycode,'J')",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2648984",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:47.553Z",
+  "status": 200,
+  "bytes": 1890,
+  "sha256": "1bf2fbe37c88a51cc232a8ae890458112723f2723351a8459eed83d7ed1bdcbd"
+ },
+ {
+  "propid": "10444",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=10444",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:47.853Z",
+  "status": 200,
+  "bytes": 1792,
+  "sha256": "72cb669bf2dc6fb60bbb6478e9317d062bcba24f42ea16c9a6b715e8d2ecc56f"
+ },
+ {
+  "propid": "1974944",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=1974944",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:48.203Z",
+  "status": 200,
+  "bytes": 1750,
+  "sha256": "900b460875fbfb53ded2458c42d1098b2d632f097b793ea0f8016fc64ed68006"
+ },
+ {
+  "propid": "2012814",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2012814",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:48.483Z",
+  "status": 200,
+  "bytes": 1829,
+  "sha256": "dcf10f89ef5a2f1180988829525d6892c82c58866b3b3b6521998760fb6119da"
+ },
+ {
+  "propid": "2033085",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2033085",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:49.058Z",
+  "status": 200,
+  "bytes": 1824,
+  "sha256": "68908ee9c8b8cab4f918d27819351a8d0cfc6c1ddf69bf285f37bd3e3100142e"
+ },
+ {
+  "propid": "2046766",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2046766",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:49.387Z",
+  "status": 200,
+  "bytes": 1926,
+  "sha256": "2d1c35d0d11c1c8cdbcd8a6e1c00c485a4089e4a28a11c8165b80bfafb7e133d"
+ },
+ {
+  "propid": "2076646",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2076646",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:49.777Z",
+  "status": 200,
+  "bytes": 1892,
+  "sha256": "06273ae35a47b9c1eac9a09ffec1c941bfe0f7ffd2595477818eb3e334a3779b"
+ },
+ {
+  "propid": "2095020",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2095020",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:50.299Z",
+  "status": 200,
+  "bytes": 1867,
+  "sha256": "0185dc8ec03ea81718f7bcbdb3658107ef85d6898735b5b40379c77227e5dd56"
+ },
+ {
+  "propid": "2112049",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2112049",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:50.931Z",
+  "status": 200,
+  "bytes": 1832,
+  "sha256": "87f3dd1152c4a00e89851ce0dd42cf16302b201b2820e306269db49e8b921359"
+ },
+ {
+  "propid": "2125591",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2125591",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:51.572Z",
+  "status": 200,
+  "bytes": 1907,
+  "sha256": "a0b497eb4bc05008684f2a921502b52695514028312f8656e6bedae950d50af2"
+ },
+ {
+  "propid": "2151136",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2151136",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:51.928Z",
+  "status": 200,
+  "bytes": 1832,
+  "sha256": "fd6ae95b251ccf265d49ba807850c3975e9c1fe8779224a1f6a5428c4c10ad05"
+ },
+ {
+  "propid": "2516601",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2516601",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:52.204Z",
+  "status": 200,
+  "bytes": 1972,
+  "sha256": "414236aa956ce9becfc10d61abff590722bc71b369efa3d83bd878922fddf095"
+ },
+ {
+  "propid": "2536507",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2536507",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:52.511Z",
+  "status": 200,
+  "bytes": 1871,
+  "sha256": "31a7f423b5b29f15c7b4707939451816ceab0032d28e574638a3aaddbfa218b2"
+ },
+ {
+  "propid": "2545045",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2545045",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:52.813Z",
+  "status": 200,
+  "bytes": 1741,
+  "sha256": "ebc1b05d83b6b0142f8609332c3f8f5e7585c6c8ec145de79efc3bacb0371521"
+ },
+ {
+  "propid": "2566240",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2566240",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:53.237Z",
+  "status": 200,
+  "bytes": 1844,
+  "sha256": "735ec618faca613377bf50c09030d36b5f1d9b11feb4be3a40ddfba5697924cf"
+ },
+ {
+  "propid": "2571887",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2571887",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:53.583Z",
+  "status": 200,
+  "bytes": 1730,
+  "sha256": "f91d4c895bb682ac816216f89ea8a08a299c48b0473ac958cdc756065d4f113c"
+ },
+ {
+  "propid": "2595025",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2595025",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:53.968Z",
+  "status": 200,
+  "bytes": 1717,
+  "sha256": "4919f4f70da76ead3bef75fbb09738cd5f25e03ed0db6f233d8d241250655aff"
+ },
+ {
+  "propid": "2601288",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2601288",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:54.285Z",
+  "status": 200,
+  "bytes": 1758,
+  "sha256": "18bc049d820831ff7920144cc139d172f8b918bc9522650209dfd1b754a9b23a"
+ },
+ {
+  "propid": "2619206",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2619206",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:54.757Z",
+  "status": 200,
+  "bytes": 1889,
+  "sha256": "eb45218cdbde3a8662404de924ce65094e82ddfde0908151f6623ce20a7522e8"
+ },
+ {
+  "propid": "2621256",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2621256",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:55.251Z",
+  "status": 200,
+  "bytes": 1891,
+  "sha256": "94a7a255de9aabb412a4bf950bc2a8157ae45c79b1c6b64172f940032d94352a"
+ },
+ {
+  "propid": "2624984",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2624984",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:55.662Z",
+  "status": 200,
+  "bytes": 1801,
+  "sha256": "2bcf948a95d9dec11698bf9b136ab173ae757c718eb5ff92fe67192ad4aaf519"
+ },
+ {
+  "propid": "2634770",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2634770",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:56.067Z",
+  "status": 200,
+  "bytes": 1889,
+  "sha256": "2d9e77ac538a17adf6b964f0da0dea7df4cc453b510dde946a0df3de23a59f8c"
+ },
+ {
+  "propid": "2638318",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2638318",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:56.593Z",
+  "status": 200,
+  "bytes": 1886,
+  "sha256": "f5b8d93f0fa45cbc9b24ca6268e5e588494f56e881b8389cdff0c0874ab848fe"
+ },
+ {
+  "propid": "2639263",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2639263",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:56.954Z",
+  "status": 200,
+  "bytes": 1859,
+  "sha256": "774c33c36f1ed0e5abcb212e455272c79cdc86a4465385b6909189ebb47e5a4d"
+ },
+ {
+  "propid": "2648536",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2648536",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:57.311Z",
+  "status": 200,
+  "bytes": 1924,
+  "sha256": "cc504b5810e9fe8041f4630a8280c56898dc14b0ecf3409225ce916ddd0a1fe9"
+ },
+ {
+  "propid": "2648665",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2648665",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:57.641Z",
+  "status": 200,
+  "bytes": 1857,
+  "sha256": "c8514365490359a2ad2fea5ed323549efdae9a92acac0f354a786cd922bd22e1"
+ },
+ {
+  "propid": "2649082",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2649082",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:58.013Z",
+  "status": 200,
+  "bytes": 1861,
+  "sha256": "56e5f9a548479e118e28bd7aaeb1659a2c53dfeb0dcfe8df7a06cf95030e153e"
+ },
+ {
+  "propid": "2652266",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2652266",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:58.362Z",
+  "status": 200,
+  "bytes": 1809,
+  "sha256": "75304dce35cf20ab1cc55ec32e6ccd515648aae7a61e8f2d9018fe33398ff7c4"
+ },
+ {
+  "propid": "2653130",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2653130",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:58.691Z",
+  "status": 200,
+  "bytes": 1895,
+  "sha256": "008af5400836300cfbb30f662f4dfe5a00596a3948bf5bf6f45835ba3d5aea21"
+ },
+ {
+  "propid": "2655296",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2655296",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:58.999Z",
+  "status": 200,
+  "bytes": 1899,
+  "sha256": "e33cdbba10dd2126931f894b47b70a53a732dba61e5b9a3ca3570aea1c5ed20b"
+ },
+ {
+  "propid": "2659115",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2659115",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:59.409Z",
+  "status": 200,
+  "bytes": 1805,
+  "sha256": "9f4f644bba1438edb9da8c448d2cac1cc7e9e61642080973f126353cc649e122"
+ },
+ {
+  "propid": "2661883",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2661883",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:01:59.739Z",
+  "status": 200,
+  "bytes": 1882,
+  "sha256": "4d17dbdcab6d70f515cedd2c1c6319b168c279a3ad053ac8b8ca9de7e8639420"
+ },
+ {
+  "propid": "2663889",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2663889",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:00.128Z",
+  "status": 200,
+  "bytes": 1825,
+  "sha256": "bc3086f944769b8e03575cf3cf88a83de152c5a2778c7a8256a4150ff2b7ece1"
+ },
+ {
+  "propid": "2665412",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2665412",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:00.477Z",
+  "status": 200,
+  "bytes": 1843,
+  "sha256": "bb6bec9acde27ce660f8534284dc35830507b83d67a1c8aa494d9ad4fc34e2a8"
+ },
+ {
+  "propid": "2666891",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2666891",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:01.161Z",
+  "status": 200,
+  "bytes": 1773,
+  "sha256": "6f7339b5ea8c8c9ae2e2b86ac6cd33e42b97d92b52dba4a6526f5edd394fc79c"
+ },
+ {
+  "propid": "2669114",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2669114",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:01.511Z",
+  "status": 200,
+  "bytes": 1854,
+  "sha256": "eaa475dd492d0146b84356ef1ee6789997384656b402174bfc0e7ab7124cffb4"
+ },
+ {
+  "propid": "2676162",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2676162",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:01.850Z",
+  "status": 200,
+  "bytes": 1896,
+  "sha256": "4d0524121466cdeb26bfe40c76b82408cee650b136957e9190432e605b9035da"
+ },
+ {
+  "propid": "2686069",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2686069",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:02.166Z",
+  "status": 200,
+  "bytes": 1859,
+  "sha256": "55339b50e829e6846c5f36c546132a239dc875b1b3519a66387e9f21528f803b"
+ },
+ {
+  "propid": "2697979",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2697979",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:02.555Z",
+  "status": 200,
+  "bytes": 1729,
+  "sha256": "31de671c7cb5fa0737ef2f79f5805eb59ff1cbc8983bd127b6c9a17580ce2050"
+ },
+ {
+  "propid": "2707462",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2707462",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:02.885Z",
+  "status": 200,
+  "bytes": 1777,
+  "sha256": "9fc6675c254e47d7139b0d37c8dca3c11be64a4586a71509caa05c0f6da86f06"
+ },
+ {
+  "propid": "2725643",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2725643",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:03.266Z",
+  "status": 200,
+  "bytes": 1836,
+  "sha256": "f7aa44f487d316865cababbcd9ee4eb9596f1efa2f1897164ac92b7598e1fdf6"
+ },
+ {
+  "propid": "2739603",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2739603",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:03.637Z",
+  "status": 200,
+  "bytes": 1819,
+  "sha256": "6b84daffb4749dc7358c4091cb8abefb21cdfecb3a9ed5776c98c9bdfc8b3d0e"
+ },
+ {
+  "propid": "2765990",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2765990",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:03.934Z",
+  "status": 200,
+  "bytes": 1901,
+  "sha256": "0b27a05a689e352731a0b2f27bb2899d83ee48ff8078f3bbf895a0bec16e6592"
+ },
+ {
+  "propid": "2795085",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2795085",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:04.310Z",
+  "status": 200,
+  "bytes": 1776,
+  "sha256": "ca58702e99a1ff92ffacd535fd05d5e3647d6b9d96fce5d2f2d9780780e828e2"
+ },
+ {
+  "propid": "2811541",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2811541",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:04.657Z",
+  "status": 200,
+  "bytes": 1899,
+  "sha256": "2e3ecb6110c69edd260ec2e23b2289d40c999207f7752e9edf845e7d01fb1835"
+ },
+ {
+  "propid": "2832488",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2832488",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:04.981Z",
+  "status": 200,
+  "bytes": 1804,
+  "sha256": "425ef5e549b9c88767f8d2ff36c8d91e74e254d741c711b57f62a5f8f9a815a0"
+ },
+ {
+  "propid": "2856582",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2856582",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:05.303Z",
+  "status": 200,
+  "bytes": 1726,
+  "sha256": "d095748a16a0d7f04c13ed61fb84d55b5ebd87e1a63c7ffb6d2fcfccd69b955b"
+ },
+ {
+  "propid": "2896981",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2896981",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:05.702Z",
+  "status": 200,
+  "bytes": 1749,
+  "sha256": "6cf7d8bde93b3e1d1c49617e6a11f3f5eff97638ebeb9ca15668eb33483141e4"
+ },
+ {
+  "propid": "2908139",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2908139",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:06.029Z",
+  "status": 200,
+  "bytes": 1794,
+  "sha256": "4bf7e48699835a1cfed041f5f97278ea3dbcdfa81b2e7174ea3ad2985860f9a4"
+ },
+ {
+  "propid": "2924666",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2924666",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:06.556Z",
+  "status": 200,
+  "bytes": 1715,
+  "sha256": "9bc1a961b89cc1c9ee752d93a2eed2befe4b0d6ca968d1edac27aa323fd2dbc5"
+ },
+ {
+  "propid": "2942405",
+  "stratum": "proptype='Mobile Home'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2942405",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:06.954Z",
+  "status": 200,
+  "bytes": 1848,
+  "sha256": "250e398d00c8617238915256c8a03a20a98c0d606b11046f264ec70e16b657b2"
+ },
+ {
+  "propid": "10184",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=10184",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:07.277Z",
+  "status": 200,
+  "bytes": 1389,
+  "sha256": "9b2da27116ddb3006208d52f3d3e93fb170f53b761e6ebafd1c42c4db491f2c7"
+ },
+ {
+  "propid": "2000590",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2000590",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:07.602Z",
+  "status": 200,
+  "bytes": 1432,
+  "sha256": "f81fc7646f67e923d94b7e7f0f7f8cfcb1ae94e1c214b8707dcb85bc716f66d6"
+ },
+ {
+  "propid": "2064526",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2064526",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:07.912Z",
+  "status": 200,
+  "bytes": 1710,
+  "sha256": "03e28b653f585931a523ea5183422c3d7cd9c9295f72f7999016e15c917131ee"
+ },
+ {
+  "propid": "2111375",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2111375",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:08.323Z",
+  "status": 200,
+  "bytes": 1570,
+  "sha256": "cb4b36640e41f37a8e62c586c59f79ae08095096cb111af6d7a59acd27d106f5"
+ },
+ {
+  "propid": "2518444",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2518444",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:08.655Z",
+  "status": 200,
+  "bytes": 1446,
+  "sha256": "870f2da7136eb16f964879dab173d51022f518b7cb5ce3b1bfbb84216628f811"
+ },
+ {
+  "propid": "2549645",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2549645",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:08.987Z",
+  "status": 200,
+  "bytes": 1672,
+  "sha256": "f674b0c4afd2673527b8d1e13bfd499cbd664f931320b61b1d845b81bcc643fa"
+ },
+ {
+  "propid": "2598258",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2598258",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:09.372Z",
+  "status": 200,
+  "bytes": 1433,
+  "sha256": "04af2c289418bfd3ddf8e9722cfc5e94b928cc0df1f10aa169e736c98274fd88"
+ },
+ {
+  "propid": "2625728",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2625728",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:09.705Z",
+  "status": 200,
+  "bytes": 1649,
+  "sha256": "b7c8d4068ffc889f4efb6c29038618f9176fb2c5ce361a91e051213e26d28c43"
+ },
+ {
+  "propid": "2648608",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2648608",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:10.036Z",
+  "status": 200,
+  "bytes": 1423,
+  "sha256": "df8a58e93e1d521fb83604e50bf627f7e0ef96738c879a895a91142fa9651dc2"
+ },
+ {
+  "propid": "2659011",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2659011",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:10.426Z",
+  "status": 200,
+  "bytes": 1411,
+  "sha256": "eb456e2305f5623de6fccdc43d4c67d75cc20de6ee7fdcd181041124e4113324"
+ },
+ {
+  "propid": "2668374",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2668374",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:10.761Z",
+  "status": 200,
+  "bytes": 1644,
+  "sha256": "1d22c657c6f23a54be5032b4b4c3774ebd98e001d5d2b87d76e40c3e2ec42af5"
+ },
+ {
+  "propid": "2681053",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2681053",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:11.061Z",
+  "status": 200,
+  "bytes": 1424,
+  "sha256": "ee658eb69a406f19881540f9c86fa9f92505cc25241e7c8f580158a562efb153"
+ },
+ {
+  "propid": "2693878",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2693878",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:11.608Z",
+  "status": 200,
+  "bytes": 1801,
+  "sha256": "faea46a5e8ef40fa33551d2745c2e4592066d033210de4cf0d5a3b72ea160e19"
+ },
+ {
+  "propid": "2708827",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2708827",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:11.911Z",
+  "status": 200,
+  "bytes": 1425,
+  "sha256": "812b53927e016d57258e39a2dde576ae101c3e60277fbbcba5220ea3867781ee"
+ },
+ {
+  "propid": "2721787",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2721787",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:12.324Z",
+  "status": 200,
+  "bytes": 1811,
+  "sha256": "572a12e32e4ce128be8a625f70320e4042cd9f79ddbe9f8f728a3f3a95a4ad71"
+ },
+ {
+  "propid": "2740592",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2740592",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:12.629Z",
+  "status": 200,
+  "bytes": 1365,
+  "sha256": "12a19fb838f8e39521860f5b911a9b353797f4cd862cdc7baf7d277ca466cbae"
+ },
+ {
+  "propid": "2751556",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2751556",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:13.006Z",
+  "status": 200,
+  "bytes": 1374,
+  "sha256": "b7486cbbca469acccbb8864f09516a9950c0b2d0a63e1749a56ac03388e325e1"
+ },
+ {
+  "propid": "2769039",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2769039",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:13.378Z",
+  "status": 200,
+  "bytes": 1428,
+  "sha256": "3e8f0525f014d34838d809c855eb5212584a179b2a9e2a7ee98d5d0e0cfe1490"
+ },
+ {
+  "propid": "2785170",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2785170",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:13.688Z",
+  "status": 200,
+  "bytes": 1617,
+  "sha256": "eecc827ac11f9eeaf9e2178d203478a818e885442d1988acada3410100e14ed5"
+ },
+ {
+  "propid": "2791158",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2791158",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:14.012Z",
+  "status": 200,
+  "bytes": 1443,
+  "sha256": "d2a86c638e0e1b583ad84dda53ce78765d1b68227b69fd8fb786a51dc7023745"
+ },
+ {
+  "propid": "2803054",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2803054",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:14.439Z",
+  "status": 200,
+  "bytes": 1708,
+  "sha256": "d9c976069b86923232c9440bf18ca0706681626fa62b3f50515f5916c7be4e95"
+ },
+ {
+  "propid": "2811319",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2811319",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:14.758Z",
+  "status": 200,
+  "bytes": 1575,
+  "sha256": "5053d9c8fdda1ba3556500c0a1756e4c5daa67fc3e961b10ac85629884fed2de"
+ },
+ {
+  "propid": "2823644",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2823644",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:15.058Z",
+  "status": 200,
+  "bytes": 1700,
+  "sha256": "159d6a94ffaadd3176eef4c2eae2464c373b86747681931741c10d6e3e332731"
+ },
+ {
+  "propid": "2837838",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2837838",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:15.339Z",
+  "status": 200,
+  "bytes": 1352,
+  "sha256": "91c47f745e614701cd2e791c924c5746f8fd950db7548e694e1de2a00e5869d0"
+ },
+ {
+  "propid": "2844092",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2844092",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:15.644Z",
+  "status": 200,
+  "bytes": 1351,
+  "sha256": "0f90b9c888ea90ec9e2231e16875e4e508227d000ab40953c924b112ca0e094c"
+ },
+ {
+  "propid": "2852758",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2852758",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:15.993Z",
+  "status": 200,
+  "bytes": 1381,
+  "sha256": "24c78510fa7b5a32db5c8d173a4a44df6fab517b7c34cef26fdf389f67b58b9d"
+ },
+ {
+  "propid": "2863865",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2863865",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:16.270Z",
+  "status": 200,
+  "bytes": 1233,
+  "sha256": "f26cd85b7366bc53b4c179ac789add1f2fad098a1255f305bff9e3cd356dc7d7"
+ },
+ {
+  "propid": "2873426",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2873426",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:16.653Z",
+  "status": 200,
+  "bytes": 1668,
+  "sha256": "1ddae12d75f0b1962a1b042dfea25e959ff590c773aa9e9e39baddf75d29cf83"
+ },
+ {
+  "propid": "2890132",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2890132",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:17.406Z",
+  "status": 200,
+  "bytes": 1345,
+  "sha256": "7d0914228d5029f7851d70fb3e5bdce7d47a2de8eedabe7cea8936b773dd1add"
+ },
+ {
+  "propid": "2901032",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2901032",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:17.739Z",
+  "status": 200,
+  "bytes": 1649,
+  "sha256": "5b9a6f0e9def225b98a2b31626c09a2664a9c8b3e11c452970c06dc189cbf801"
+ },
+ {
+  "propid": "2910278",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2910278",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:18.088Z",
+  "status": 200,
+  "bytes": 1618,
+  "sha256": "921d654c92853e66e96fc80db14a6aaa5b66a091538b97d7871f5259e0fcf84e"
+ },
+ {
+  "propid": "2927266",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2927266",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:18.380Z",
+  "status": 200,
+  "bytes": 1387,
+  "sha256": "9bc5398b10ccf9eac0aa2e55300e9e09f5eec45a2c01cb7b2ada516dc75e55f8"
+ },
+ {
+  "propid": "2935632",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2935632",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:18.734Z",
+  "status": 200,
+  "bytes": 1329,
+  "sha256": "3fb4f8704e3cb379eddff9130b9b9f7b7c94e67bed0715bde5c3851d37046995"
+ },
+ {
+  "propid": "2941083",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2941083",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:19.040Z",
+  "status": 200,
+  "bytes": 1385,
+  "sha256": "ddec4609c283c4a2b6820745af9e659fefa47c45db5a1f40d0e77a23296769b0"
+ },
+ {
+  "propid": "2950900",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2950900",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:19.353Z",
+  "status": 200,
+  "bytes": 1538,
+  "sha256": "c4aeee997d882709b8de07f51fe1cc2adb1e34f230087438773350d9eef14294"
+ },
+ {
+  "propid": "2961625",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2961625",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:19.660Z",
+  "status": 200,
+  "bytes": 1149,
+  "sha256": "3f11c8329be2ea786350bc1d3cad21bafff48e7d9b73b6e8e3df576fad59a57f"
+ },
+ {
+  "propid": "2969498",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2969498",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:19.934Z",
+  "status": 200,
+  "bytes": 1102,
+  "sha256": "087efdd75c76b16590be8c5798b74d01fc7860c38f80ca7bd854b6a9d5c1f156"
+ },
+ {
+  "propid": "2971047",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2971047",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:20.242Z",
+  "status": 200,
+  "bytes": 1069,
+  "sha256": "3f25870918e36f1e5b0ff8b946b3ac55f2b0a670ac80502d921b9ac26e3618d4"
+ },
+ {
+  "propid": "2973444",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2973444",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:20.543Z",
+  "status": 200,
+  "bytes": 1391,
+  "sha256": "a36941e35d932b0867a0ee238fbfe458907ebcbe34243ddde6d55919b44d3a54"
+ },
+ {
+  "propid": "2974915",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2974915",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:20.829Z",
+  "status": 200,
+  "bytes": 1073,
+  "sha256": "76212aa88022faf98529275d7db766d24f113db83e7b5edd2c6dcc99df1df9c6"
+ },
+ {
+  "propid": "2976628",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2976628",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:21.234Z",
+  "status": 200,
+  "bytes": 1170,
+  "sha256": "022d33c5dea742df4adad4f30d6b1a756d3873cbb70ce53ecb6c872681ae4f18"
+ },
+ {
+  "propid": "2978608",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2978608",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:21.568Z",
+  "status": 200,
+  "bytes": 1067,
+  "sha256": "db4419ff2c50b63d8ec0aa3deff6cd57248c35f345bc11fd29eb4d3001f87691"
+ },
+ {
+  "propid": "2980761",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2980761",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:21.994Z",
+  "status": 200,
+  "bytes": 1093,
+  "sha256": "7547ab06c837b20e831f901fe1bcbc5378d75acae93c2eaf86cd95a080761c18"
+ },
+ {
+  "propid": "2981821",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2981821",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:22.561Z",
+  "status": 200,
+  "bytes": 1056,
+  "sha256": "d33a77eaf662663f47be6dcd1513b610610c47c24e4dba03c341073a9c65a967"
+ },
+ {
+  "propid": "2982893",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2982893",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:22.953Z",
+  "status": 200,
+  "bytes": 1093,
+  "sha256": "2fbfdb2dbcf767a2ab342b1eadbe38b9beabdf0676493ccca891eecd86b89264"
+ },
+ {
+  "propid": "2983857",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2983857",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:23.334Z",
+  "status": 200,
+  "bytes": 1146,
+  "sha256": "9d2c9c0fefc9770513e7110c0fc31038921223fd6ec36e2105635b71886a5030"
+ },
+ {
+  "propid": "2984748",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2984748",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:23.724Z",
+  "status": 200,
+  "bytes": 1148,
+  "sha256": "0712e69f9610ae9b13a797fc96f5a995f3d99353b614aa2da65660fdb60a4ff3"
+ },
+ {
+  "propid": "2985658",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2985658",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:24.113Z",
+  "status": 200,
+  "bytes": 1072,
+  "sha256": "72f2072939e29e4c522fae430f209549054c8e4ab4d875da99ba3dff297added"
+ },
+ {
+  "propid": "2987785",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2987785",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:24.449Z",
+  "status": 200,
+  "bytes": 1115,
+  "sha256": "ce6baad899b641694da7ecb19be7fc7f1644349288642e076f615b84278228b0"
+ },
+ {
+  "propid": "2989781",
+  "stratum": "proptype='Personal'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2989781",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:24.907Z",
+  "status": 200,
+  "bytes": 1330,
+  "sha256": "6dbf2ff2d887755bb5043a728cc1e62816dcca844943f96e030b4fe13699b431"
+ },
+ {
+  "propid": "2024510",
+  "stratum": "proptype='Mineral'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2024510",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:25.215Z",
+  "status": 200,
+  "bytes": 1157,
+  "sha256": "385aeb2cc23a2a6f25a7ef90c185d48403a07fa6e4b2de59c8a62ab3f104fcf9"
+ },
+ {
+  "propid": "2024511",
+  "stratum": "proptype='Mineral'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2024511",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:25.602Z",
+  "status": 200,
+  "bytes": 1158,
+  "sha256": "2867ccc5fc2ae980685235b06d72fbd2a24db83916d664b524d82735eeb16e60"
+ },
+ {
+  "propid": "2048965",
+  "stratum": "proptype='Mineral'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2048965",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:25.950Z",
+  "status": 200,
+  "bytes": 1167,
+  "sha256": "2cd4ebb8965019f3b53cb749db1efe2423f2b8fcfbcd6b9dfddb2690f41c2fbd"
+ },
+ {
+  "propid": "2048969",
+  "stratum": "proptype='Mineral'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2048969",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:26.297Z",
+  "status": 200,
+  "bytes": 1154,
+  "sha256": "a93f4012672b693652c86fc3466d38f0d35c8fdff6d01e81acf4b047ff66eca5"
+ },
+ {
+  "propid": "2048970",
+  "stratum": "proptype='Mineral'",
+  "url": "https://data.texas.gov/resource/5tkr-3759.json?propid=2048970",
+  "method": "GET",
+  "fetched_at": "2026-11-25T20:02:26.623Z",
+  "status": 200,
+  "bytes": 1167,
+  "sha256": "ac32ced5c9ef62d93ab5e9138262ab48f0cb9e7fdc4f24e3f3fc3ca7a0f47aba"
+ }
+]

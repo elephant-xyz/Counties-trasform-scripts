@@ -1,0 +1,3452 @@
+[
+ {
+  "propid": "82",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D82&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:28.842Z",
+  "status": 200,
+  "bytes": 938,
+  "sha256": "94947750f2c33c0434a0a5509c7653813468e49ecee36f62c873b848ae304d68",
+  "features": 1
+ },
+ {
+  "propid": "14529",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D14529&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:29.617Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "538f852091df4dc870e8a39af310fa59654840f4dfecadbd4dbc4b69c2876efa",
+  "features": 1
+ },
+ {
+  "propid": "19134",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D19134&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:30.297Z",
+  "status": 200,
+  "bytes": 755,
+  "sha256": "264e566e181f131b5f466de9b7bed88132b4596f1055b62b54a744801e8e6869",
+  "features": 1
+ },
+ {
+  "propid": "42304",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D42304&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:31.082Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "eef7f71c751bb333166a46e6212a311bab70eb7587683d8b32fd4b045296986e",
+  "features": 1
+ },
+ {
+  "propid": "69240",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D69240&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:31.797Z",
+  "status": 200,
+  "bytes": 792,
+  "sha256": "892cbc7bcefd8adaf6a7788d162daf1f0364d5e427002907113d7a9be655b89f",
+  "features": 1
+ },
+ {
+  "propid": "98361",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D98361&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:32.482Z",
+  "status": 200,
+  "bytes": 3853,
+  "sha256": "8c392eae5804f12fb25c73b65a2bf0599a4afcf609be3e9cdc6ca8031b5ae48b",
+  "features": 1
+ },
+ {
+  "propid": "127197",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D127197&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:33.215Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "9b224cd3d1d2d3f2c406c4daf1ae511f8874e6053fc07b98a070e8816968c8cd",
+  "features": 1
+ },
+ {
+  "propid": "165555",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D165555&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:34.031Z",
+  "status": 200,
+  "bytes": 1418,
+  "sha256": "f6526353bc5fe2a972c002bd04ee84393b0e700b02660f47976d43b6852f75b0",
+  "features": 1
+ },
+ {
+  "propid": "195513",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D195513&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:34.751Z",
+  "status": 200,
+  "bytes": 754,
+  "sha256": "9452bc5ab7aad2e23169827c825a8ad1a95da032442313f11c4b18067b31fb69",
+  "features": 1
+ },
+ {
+  "propid": "227926",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D227926&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:35.349Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "2e008372cac9882473fd7c798263203b06e0b7ceb1f8872ad18f5bda4652932a",
+  "features": 1
+ },
+ {
+  "propid": "254753",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D254753&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:35.965Z",
+  "status": 200,
+  "bytes": 3392,
+  "sha256": "47229ef6cc247360e812f249544035030b728c3389af006b8b9d4c81e97100a6",
+  "features": 1
+ },
+ {
+  "propid": "281493",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D281493&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:36.595Z",
+  "status": 200,
+  "bytes": 828,
+  "sha256": "5207a08e3ce129e385630854a9763f6544dcead5ed43630408cfa1dc61a69d3d",
+  "features": 1
+ },
+ {
+  "propid": "308884",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D308884&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:37.414Z",
+  "status": 200,
+  "bytes": 1568,
+  "sha256": "787632593d25c14a8198447395f699323e7ac8ddd4f5fb3d5ec8d92e5efe0e63",
+  "features": 1
+ },
+ {
+  "propid": "335505",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D335505&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:38.096Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "680c5864ac90399f0d8fa140bd6ca3ac8a55dc1e9e7db858dca52d0321b7b2c2",
+  "features": 1
+ },
+ {
+  "propid": "442195",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D442195&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:38.784Z",
+  "status": 200,
+  "bytes": 830,
+  "sha256": "6a8872fa62c20db4ad225e3d39abf7a500d1f2d641a3a9058f4ade0a095d238a",
+  "features": 1
+ },
+ {
+  "propid": "485362",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D485362&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:39.670Z",
+  "status": 200,
+  "bytes": 1199,
+  "sha256": "bfd9051e03ecbd9bcda329056f7fd4c21e51b3ad78fd02e28f13e086edc41e39",
+  "features": 1
+ },
+ {
+  "propid": "534416",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D534416&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:40.287Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "fe8decaff531b801ffc330bce623c087714b587f12df71b5149d02bfc0d32d16",
+  "features": 1
+ },
+ {
+  "propid": "1025955",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1025955&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:40.908Z",
+  "status": 200,
+  "bytes": 830,
+  "sha256": "a08d4f8499f2c5f5bfdbc8c2392877d234dd268edb05e9022f872d2c3dc704e8",
+  "features": 1
+ },
+ {
+  "propid": "1115867",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1115867&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:41.576Z",
+  "status": 200,
+  "bytes": 827,
+  "sha256": "d0feaed571f089779694ffa7ad15af1ccab1f679f608c1b09b346b8ba3922320",
+  "features": 1
+ },
+ {
+  "propid": "1156741",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1156741&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:42.190Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "f01ea1652485d9d96efa3a165beded8891d4b873c748adc09f3e129729498e45",
+  "features": 1
+ },
+ {
+  "propid": "1238379",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1238379&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:42.899Z",
+  "status": 200,
+  "bytes": 1091,
+  "sha256": "bfadf69a59fd559e67fedcc050d0480e23722f27cfd81129111d8d091562fe8c",
+  "features": 1
+ },
+ {
+  "propid": "1279066",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1279066&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:43.536Z",
+  "status": 200,
+  "bytes": 865,
+  "sha256": "984cc53a90b31491270a62a115b8f8b1a45b02756a6c62181a407bc1a9143dfa",
+  "features": 1
+ },
+ {
+  "propid": "1515248",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1515248&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:44.915Z",
+  "status": 200,
+  "bytes": 3039,
+  "sha256": "390b5466bc67b51fe0fefc9a141dafaf9100c9b91b0aba86efe2ded2a333af1f",
+  "features": 1
+ },
+ {
+  "propid": "1588222",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1588222&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:45.561Z",
+  "status": 200,
+  "bytes": 1863,
+  "sha256": "b3a43dd343793403af198c5a1038094b9ed7fa238f5470ad59c6bcf7c733833e",
+  "features": 1
+ },
+ {
+  "propid": "1627207",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1627207&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:46.706Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "6dcb87850a8078978ee6d20f474b56db525872bda097af1c8aa381236dab05cb",
+  "features": 1
+ },
+ {
+  "propid": "1686143",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1686143&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:47.344Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "bed02839fe3b0f47b264c6ecb7a6e830691f0e128c4d3f0ad54afbc5c7c7c25c",
+  "features": 1
+ },
+ {
+  "propid": "1717743",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1717743&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:48.057Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "4454fb43c8bf170d26c0550c34da91a4a645f483272baee920a0bf14d10a6b6a",
+  "features": 1
+ },
+ {
+  "propid": "1757664",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1757664&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:48.680Z",
+  "status": 200,
+  "bytes": 906,
+  "sha256": "dd25bbc6402c40142efbba6c2cca50a91971ff703b32f6050c8a3126bf0fdb3c",
+  "features": 1
+ },
+ {
+  "propid": "1814709",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1814709&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:49.733Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "4841055808ced25c0610e988a8378e444685c9b166a223f5d8a40dfa2d2a4a54",
+  "features": 1
+ },
+ {
+  "propid": "1854620",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1854620&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:50.577Z",
+  "status": 200,
+  "bytes": 2486,
+  "sha256": "6e62a5f80593c3e09264f61fe2e4c3dcaa3c85d985697bce78282467abba502f",
+  "features": 1
+ },
+ {
+  "propid": "1903088",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1903088&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:51.255Z",
+  "status": 200,
+  "bytes": 939,
+  "sha256": "7cac4b7646d7ab56ef100c35ee6685b668d947e7461b6a025fe94d8027441207",
+  "features": 1
+ },
+ {
+  "propid": "1960859",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1960859&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:54.465Z",
+  "status": 200,
+  "bytes": 903,
+  "sha256": "0249c532b6aa9588b0bf3964a413de32d790e088540ee62341b7747eadc07545",
+  "features": 1
+ },
+ {
+  "propid": "1967265",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1967265&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:55.446Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "35a0db758887fd7b1c81c27533fc659e9ec3b441e463caa539e56242fbde7917",
+  "features": 1
+ },
+ {
+  "propid": "1975499",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1975499&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:56.664Z",
+  "status": 200,
+  "bytes": 863,
+  "sha256": "d741781b948b281064ff415ec662e637c612d00d602e44367b0a5834e7d3f4db",
+  "features": 1
+ },
+ {
+  "propid": "1990916",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1990916&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:57.893Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "058b0f9a7d2eafad8ac6166cc66ac457b6bb3534ff78994bcde35fa03267fbc0",
+  "features": 1
+ },
+ {
+  "propid": "1995086",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1995086&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:11:59.172Z",
+  "status": 200,
+  "bytes": 1633,
+  "sha256": "a651ae759c2475ce47824690efc9f2b851462a0d0dada2906d55193bc02457e0",
+  "features": 1
+ },
+ {
+  "propid": "1999220",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1999220&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:00.641Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "bf62ad7c989fe01cad2fa5c99ccce97c55228f1d088d931de4ab6bbf5172230b",
+  "features": 1
+ },
+ {
+  "propid": "2005001",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2005001&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:01.767Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "669ee2cf939ff6499c70a8ad6eed7478cd25a04fa1eff14213450e0e98582267",
+  "features": 1
+ },
+ {
+  "propid": "2008560",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2008560&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:02.543Z",
+  "status": 200,
+  "bytes": 976,
+  "sha256": "1ea6652364bc94ce0362378df043a501aea3ee02f564de7b3f0240a74e10662a",
+  "features": 1
+ },
+ {
+  "propid": "2015339",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2015339&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:03.195Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "20a74d74bfc04c17355b9b1d0967ce9085f68aa8661acd6dad0b35e6d42b027e",
+  "features": 1
+ },
+ {
+  "propid": "2018970",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2018970&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:03.970Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "50c6d515c0c947f9bd805feca84b63d601c71221317dd1e8d55267a1c1fdb09a",
+  "features": 1
+ },
+ {
+  "propid": "2025864",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2025864&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:05.697Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "89b160682d397d6579c7b40a1401c1f6e5b039177bf92a1c1a09f15f0232e9a5",
+  "features": 1
+ },
+ {
+  "propid": "2029796",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2029796&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:06.326Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "443d71666a8b5736821baccc6ee5428402dcb731c464d30e09f63ac57474b671",
+  "features": 1
+ },
+ {
+  "propid": "2036699",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2036699&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:06.929Z",
+  "status": 200,
+  "bytes": 1348,
+  "sha256": "7d54dd3cfe93556dc8c9e3d24d3058f7f96f4dff53de0c8a95c99812df604d39",
+  "features": 1
+ },
+ {
+  "propid": "2040123",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2040123&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:07.787Z",
+  "status": 200,
+  "bytes": 979,
+  "sha256": "37df16f9b4b1820937390bc8dc0f6954902959d6f62a20980690e871f31264fa",
+  "features": 1
+ },
+ {
+  "propid": "2044582",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2044582&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:08.408Z",
+  "status": 200,
+  "bytes": 1307,
+  "sha256": "e8b25d4f73695034c176cb6c09cae977498569b280f38ab2c93b5426f24011d6",
+  "features": 1
+ },
+ {
+  "propid": "2051243",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2051243&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:09.029Z",
+  "status": 200,
+  "bytes": 1235,
+  "sha256": "e4e6f89e5cf289b26e861dfe987a086ad3d1c336df6deb30db63806bbbacc945",
+  "features": 1
+ },
+ {
+  "propid": "2054228",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2054228&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:09.719Z",
+  "status": 200,
+  "bytes": 1017,
+  "sha256": "3e211b139811014a2bd0499513972474a6afeb20a1f36c4fb1b3e82ddfe6a129",
+  "features": 1
+ },
+ {
+  "propid": "2059269",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2059269&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:10.620Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "0db119b88a20749c9a579fce43933ed1df7e31525b777fb0a359e4fedfe16777",
+  "features": 1
+ },
+ {
+  "propid": "2065953",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2065953&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:11.462Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "7b1229589a5632a4df3044d8dc158d64d85a2a17388aafe11ea46259be29ddb7",
+  "features": 1
+ },
+ {
+  "propid": "2069072",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2069072&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:12.089Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "c90df5039b2efb83d7a48372c2871303a3170be53a9e62153b02408e5658f98c",
+  "features": 1
+ },
+ {
+  "propid": "2072579",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2072579&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:12.681Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "480ed87ae050642a8575e2b3d4a3b49e9e0681ff46159edb58dbe1507f411d0e",
+  "features": 1
+ },
+ {
+  "propid": "2080500",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2080500&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:13.312Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "79d068f91932a301280e37fd810b1d15ef1c1c584f6974a55b62b3fc8afdccf5",
+  "features": 1
+ },
+ {
+  "propid": "2083548",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2083548&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:13.935Z",
+  "status": 200,
+  "bytes": 942,
+  "sha256": "f2669be17490ea71f622da8dc469e757417351c85afc27047c2bd07c9f8f2cb7",
+  "features": 1
+ },
+ {
+  "propid": "2087576",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2087576&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:14.616Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "e08f62f7e7d710f1d419a9baabe11b6f892459d8b95e395d2ffaa7fb268f7209",
+  "features": 1
+ },
+ {
+  "propid": "2092001",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2092001&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:15.236Z",
+  "status": 200,
+  "bytes": 867,
+  "sha256": "e58c6b0a2d57f6db5a435b781f028dabe6a4c3ae2948fefdb56c7ebf61acfdff",
+  "features": 1
+ },
+ {
+  "propid": "2097382",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2097382&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:15.911Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "99a6ea3bd1e76364980cccf54980fa40b2221697c1c40c2d040fe3630476bb9b",
+  "features": 1
+ },
+ {
+  "propid": "2105556",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2105556&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:16.571Z",
+  "status": 200,
+  "bytes": 903,
+  "sha256": "83bd7d35980107289ae4a639161892c7f03e93627c33a75425dcaec55f5385f1",
+  "features": 1
+ },
+ {
+  "propid": "2109313",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2109313&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:17.362Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "8cdb414a77efbb5ba422f6965697a944a846d2b37eefaeced4e649298b4b9554",
+  "features": 1
+ },
+ {
+  "propid": "2116577",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2116577&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:18.053Z",
+  "status": 200,
+  "bytes": 1236,
+  "sha256": "97bccce63cd071883957d0678a9cf783fda9d4cf44611be5bfead800696f8417",
+  "features": 1
+ },
+ {
+  "propid": "2128010",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2128010&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:18.836Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "8fb9e48e07a3407d85c6e40ff687d256d35a1309ae5b9f58f40b1e38cb8e5310",
+  "features": 1
+ },
+ {
+  "propid": "2131701",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2131701&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:19.651Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "9a61be3b3fc5dca8bcb09c52fb47339cf9cb6c65e12a8f33301367156d0fc901",
+  "features": 1
+ },
+ {
+  "propid": "2137841",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2137841&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:20.654Z",
+  "status": 200,
+  "bytes": 829,
+  "sha256": "ad34cc7766e8888ce724189037e689eb86ccf57d78284ea9eafa1329c54b2491",
+  "features": 1
+ },
+ {
+  "propid": "2143351",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2143351&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:21.318Z",
+  "status": 200,
+  "bytes": 1235,
+  "sha256": "9487bf557f08d9e14ce27d42c54e45c39bdf592a3e5dc4f68d4ffba9c6498729",
+  "features": 1
+ },
+ {
+  "propid": "2500891",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2500891&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:22.036Z",
+  "status": 200,
+  "bytes": 831,
+  "sha256": "186066bc2ed916f4837679a4fad0a900279584a93e7b7eba9165a5aeac653ab0",
+  "features": 1
+ },
+ {
+  "propid": "2505857",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2505857&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:23.128Z",
+  "status": 200,
+  "bytes": 2488,
+  "sha256": "498cc6b8393140537f349b47b634a5f49f458ebfd5e9377fc37a1f90680f1a1d",
+  "features": 1
+ },
+ {
+  "propid": "2511286",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2511286&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:24.662Z",
+  "status": 200,
+  "bytes": 1127,
+  "sha256": "d2cf90dd1d9d3be5d10d6b16004661057558667fc394f065f230c036ffb1ec96",
+  "features": 1
+ },
+ {
+  "propid": "2516750",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2516750&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:25.490Z",
+  "status": 200,
+  "bytes": 1860,
+  "sha256": "defa4328a84e176a5e616cb921b7347b5c16ae40750168308feefb6ac825e796",
+  "features": 1
+ },
+ {
+  "propid": "2524320",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2524320&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:26.207Z",
+  "status": 200,
+  "bytes": 868,
+  "sha256": "35620483c18c1a95df8a65bcc0f77d24db056bcd2588f1c502a0fe24428190ab",
+  "features": 1
+ },
+ {
+  "propid": "2528132",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2528132&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:26.863Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "ed340059e2b86ffc6b69250abb20baa41d363e606dd69cbb25d935a60baa5490",
+  "features": 1
+ },
+ {
+  "propid": "2537532",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2537532&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:27.584Z",
+  "status": 200,
+  "bytes": 1271,
+  "sha256": "63577569cef303b4a552c19b1da86e3de44094bee6bc6abd92016253b7a44602",
+  "features": 1
+ },
+ {
+  "propid": "2543402",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2543402&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:28.622Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "582969df18ae6ad175502dfae3a0435bc1ff52f2291e1fc6b0f1fe2ba840a3f1",
+  "features": 1
+ },
+ {
+  "propid": "2552902",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2552902&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:29.382Z",
+  "status": 200,
+  "bytes": 868,
+  "sha256": "5cd3ffd6f67028e6aa4244df692aaa4926901edd8a165120d66d149cf7b555c7",
+  "features": 1
+ },
+ {
+  "propid": "2555998",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2555998&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:30.012Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "da6118c645cd1aca3440d792c47cda8b2cd4e5133af56c185941e0d4036b6a93",
+  "features": 1
+ },
+ {
+  "propid": "2560631",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2560631&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:30.913Z",
+  "status": 200,
+  "bytes": 753,
+  "sha256": "bae5995050bd380a573612c2ea0df0f530264fca9b175a9d43e88adcbc2604f0",
+  "features": 1
+ },
+ {
+  "propid": "2564346",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2564346&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:31.563Z",
+  "status": 200,
+  "bytes": 3149,
+  "sha256": "d4ead82f4f76e224a98786ec8029827f0db835fe99777ce02edbdd965c240f0d",
+  "features": 1
+ },
+ {
+  "propid": "2576855",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2576855&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:33.108Z",
+  "status": 200,
+  "bytes": 1307,
+  "sha256": "1afea37c38fb6eed72f27494ca0112c0e4ad5b2532ccb88cfc230bf0815e52b0",
+  "features": 1
+ },
+ {
+  "propid": "2580042",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2580042&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:33.740Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "8cf73cef1c5bd34b96eb77b7d66ea473de5a1475c75ee5300c4234d54488d205",
+  "features": 1
+ },
+ {
+  "propid": "2584870",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2584870&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:34.528Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "db6e28e46faa13143f959a86e19eecf508c26e1cf69ddf36410ecf7edd02f964",
+  "features": 1
+ },
+ {
+  "propid": "2588649",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2588649&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:35.190Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "34ac6732553afa1e23cc1f3993939b8affb443635dd8cba1704a40a1d9422a69",
+  "features": 1
+ },
+ {
+  "propid": "2592107",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2592107&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:35.772Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "3f5f9acb75f0280fc786390066c39afb1b3688f83ed5b77bfd25481732738110",
+  "features": 1
+ },
+ {
+  "propid": "2603795",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2603795&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:36.952Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2608818",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2608818&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:37.668Z",
+  "status": 200,
+  "bytes": 755,
+  "sha256": "5cbaaee6ee06ee90253c7c519cc5efe3363256e9858116a7bcf74b8467ea0548",
+  "features": 1
+ },
+ {
+  "propid": "2612427",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2612427&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:38.272Z",
+  "status": 200,
+  "bytes": 905,
+  "sha256": "773d6719e11ba54b7951dda075cef36dc42d48cfae397054e4d5b4a3b6e0a272",
+  "features": 1
+ },
+ {
+  "propid": "2616940",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2616940&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:38.921Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "aa728451d62e4c081f91f50089f1a8b4664d9f047a7f474a833c022a62fbc28f",
+  "features": 1
+ },
+ {
+  "propid": "2624196",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2624196&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:39.657Z",
+  "status": 200,
+  "bytes": 1344,
+  "sha256": "e17c5c444cfc26799fe5196a5b94f1ab02eca2a51629a19bd53b5e8a9518f318",
+  "features": 1
+ },
+ {
+  "propid": "2631954",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2631954&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:40.440Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "5fbcac7e6c20cc79081c81ec0d3eea9838c8c52e6b5515ac999c7b55c650684d",
+  "features": 1
+ },
+ {
+  "propid": "2641393",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2641393&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:41.087Z",
+  "status": 200,
+  "bytes": 1312,
+  "sha256": "f81c2e2ba5ee0a21613c4b0bcd0870f4e3ec0b27bdcd25f3c3d81593001ae1e7",
+  "features": 1
+ },
+ {
+  "propid": "2647720",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2647720&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:41.872Z",
+  "status": 200,
+  "bytes": 980,
+  "sha256": "7deafaa5d273bce443bcb0360eb064e1e9298d9f5ca3d75e6b9993d409803cf4",
+  "features": 1
+ },
+ {
+  "propid": "2665708",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2665708&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:42.487Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "ffed0e2dd3089aaf1586cb65ff3e3b8afe8e53351786539e1316dc0977ffee7b",
+  "features": 1
+ },
+ {
+  "propid": "2677815",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2677815&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:43.187Z",
+  "status": 200,
+  "bytes": 795,
+  "sha256": "cd7b9d1c8b0feb6df3f4c41726ab382cc0537dfcff956cc693819ab7c341071a",
+  "features": 1
+ },
+ {
+  "propid": "2684423",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2684423&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:44.006Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "df2de32de0a98af32f5398ae68aebe6edd664ea71b5944abc6da123e24967d3a",
+  "features": 1
+ },
+ {
+  "propid": "2692537",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2692537&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:44.619Z",
+  "status": 200,
+  "bytes": 791,
+  "sha256": "3470396b660371cbd5eab94e774a10bf3cbc9398007823c7fb4e220725a2bb67",
+  "features": 1
+ },
+ {
+  "propid": "2696200",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2696200&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:45.236Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "dcecff05c6a37bf6dfd59fd957f56de077bed6f9f98bf196f4e1be24df0ca0e4",
+  "features": 1
+ },
+ {
+  "propid": "2703845",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2703845&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:45.873Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "bb205843fd48e07ca1a0efb4877b3963ad2f3b12a56077aeae89097d7640afa9",
+  "features": 1
+ },
+ {
+  "propid": "2707344",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2707344&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:46.736Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "0aa8cc615ac38a86c9a3a1803dbed67d92e0d08f839d926254ff4c0b165f7f25",
+  "features": 1
+ },
+ {
+  "propid": "2711947",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2711947&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:47.345Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "15d30dfc7e9d75cb9b1c443b01aaddc364bcdd7e815086b37f2eec8d41990b16",
+  "features": 1
+ },
+ {
+  "propid": "2720029",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2720029&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:48.034Z",
+  "status": 200,
+  "bytes": 2703,
+  "sha256": "a30069086319c3ab8e52ad75e65d7a75c6bd8e01d549b935f12a464a14a85433",
+  "features": 1
+ },
+ {
+  "propid": "2723830",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2723830&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:48.798Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "78c0f6773078b99fd99830d392efd50d4ff06fdeca4155d137f5bcab8295f08c",
+  "features": 1
+ },
+ {
+  "propid": "2728507",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2728507&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:49.392Z",
+  "status": 200,
+  "bytes": 867,
+  "sha256": "cce66f7939d71b9a409dda0932038fa1400f59880959fec511e9832fb86e2233",
+  "features": 1
+ },
+ {
+  "propid": "2736322",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2736322&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:49.992Z",
+  "status": 200,
+  "bytes": 1274,
+  "sha256": "0d6312b27002f7f5e7f512f4c2729fe07de12bf91afbc14b9616b72f35ef606b",
+  "features": 1
+ },
+ {
+  "propid": "2739966",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2739966&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:50.640Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "9ed1e9ce3ba0178d960f5493c239362b553effa7cc2d21e6d2e8d7119cef810d",
+  "features": 1
+ },
+ {
+  "propid": "2744263",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2744263&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:51.836Z",
+  "status": 200,
+  "bytes": 1050,
+  "sha256": "0b2782e717580f3a94aef4383dd773396345dce2b8479cace616a51ae74df00b",
+  "features": 1
+ },
+ {
+  "propid": "2748732",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2748732&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:52.438Z",
+  "status": 200,
+  "bytes": 2084,
+  "sha256": "b32004bc722697f93ee960cdda5647e7932c1a024edbdcb270609e798875c4e1",
+  "features": 1
+ },
+ {
+  "propid": "2753866",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2753866&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:53.404Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "aa687d95baba54dfe447d9af9652e20fef4b5fb12b88d4cae6313e6ce020872e",
+  "features": 1
+ },
+ {
+  "propid": "2759679",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2759679&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:54.023Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "7a6abaa9e22611dfe23fb800620fd86f6c44a7b6741d3ad18ef02feb38a953f9",
+  "features": 1
+ },
+ {
+  "propid": "2763646",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2763646&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:54.632Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "9199683543067d63599c881cc0835764c0aafb5d3fd13d2a011f5550862b2468",
+  "features": 1
+ },
+ {
+  "propid": "2767961",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2767961&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:55.287Z",
+  "status": 200,
+  "bytes": 1017,
+  "sha256": "fc05ac4f867c40e4819cfb4729dc6707e8529a1bde2c1b4fd934c9d4cf1c9fb6",
+  "features": 1
+ },
+ {
+  "propid": "2772327",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2772327&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:55.918Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "044f3ed5c5a7eda913ee3423e605fefbee79b00bcd11fde206421b752207563c",
+  "features": 1
+ },
+ {
+  "propid": "2778792",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2778792&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:56.559Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "5fe66241f634ce15022d614196f5d670a40672172b29cdcc6cce563f6fdf8d59",
+  "features": 1
+ },
+ {
+  "propid": "2782638",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2782638&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:57.341Z",
+  "status": 200,
+  "bytes": 1052,
+  "sha256": "2b9b570482b82260073b3f84b7c76233adbb1c9f68003c17fa5ebf12d916a2bf",
+  "features": 1
+ },
+ {
+  "propid": "2786813",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2786813&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:58.979Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "0d394da5aebe83b633b786a7a3ab9c550f48deb9fd2031ab324eb61ced8bc0c0",
+  "features": 1
+ },
+ {
+  "propid": "2793466",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2793466&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:12:59.700Z",
+  "status": 200,
+  "bytes": 1531,
+  "sha256": "048c7511507e4341ff320c00e053a3d3e2ed5e94816fe79b33eeabd19289d04b",
+  "features": 1
+ },
+ {
+  "propid": "2799906",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2799906&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:00.316Z",
+  "status": 200,
+  "bytes": 906,
+  "sha256": "f567bb2d599f404464e500ad18a548466fbe378d5e48995f1c46f095d0b207a8",
+  "features": 1
+ },
+ {
+  "propid": "2806508",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2806508&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:00.944Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "be88ac19e17c9ab0f371e305b9d045234a589a36d6da6943d65e8a45f69fedd7",
+  "features": 1
+ },
+ {
+  "propid": "2812350",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2812350&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:01.535Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "970848eba403f8a7583b1f0fb3c91a4582c43bd1bfb1244cb43e4202f2ca484b",
+  "features": 1
+ },
+ {
+  "propid": "2816935",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2816935&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:02.742Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "83540cedc3b4c462cc4d7fcfa67854717c53278b61c1d1a3ba2c156963ccd52a",
+  "features": 1
+ },
+ {
+  "propid": "2821174",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2821174&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:03.410Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "8d6281ec4c5d0116588f2462b18ec7c86a11ae45be90582828adab33ce0ba1be",
+  "features": 1
+ },
+ {
+  "propid": "2825507",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2825507&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:04.086Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "ac5d1a6a50864cf9d9501ae272a83952fa7ea02a523a42143f5926d3d4bb6740",
+  "features": 1
+ },
+ {
+  "propid": "2830582",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2830582&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:04.674Z",
+  "status": 200,
+  "bytes": 943,
+  "sha256": "83b30486751277f60106804f4b5665530bd2ffbb6065313af6debf9cfbdcc3fb",
+  "features": 1
+ },
+ {
+  "propid": "2836487",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2836487&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:05.983Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "08e19c9a6c8febb4b5ea76af90cd92206e5473fbbc7a8e5b2d18e24273894b48",
+  "features": 1
+ },
+ {
+  "propid": "2841263",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2841263&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:06.575Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "f9b500bb764bff8355612aa21963fd797b061ae6597cf75221af624e76d52cd2",
+  "features": 1
+ },
+ {
+  "propid": "2846811",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2846811&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:07.203Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "70d87287abab2003ab9ebb9e008e5de290faa00e8e6f6c4ed174fef519cb92a9",
+  "features": 1
+ },
+ {
+  "propid": "2851941",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2851941&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:08.291Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "e9bf7d366691fa7a853c6e54567866e68b5f442e8311d18520d95f837e35e714",
+  "features": 1
+ },
+ {
+  "propid": "2858104",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2858104&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:08.896Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "dd6b6d262cd22a0e73e21dce11cee9a5a0bd47db236149374463e969436f0cac",
+  "features": 1
+ },
+ {
+  "propid": "2862673",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2862673&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:09.725Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "5d0f873e5ce0374af76551883ac428d00a0e4a788ebb8e83c4f202c897af869f",
+  "features": 1
+ },
+ {
+  "propid": "2867524",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2867524&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:10.569Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "b0c444ce9432d11c61899e8d6703ae5b8982ac62114f0df433d6f92a05784bc2",
+  "features": 1
+ },
+ {
+  "propid": "2873726",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2873726&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:11.231Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "f86d79ce6f7cb724652319efbb2a07ec5d4179a46d68902071dd63f34bc4e636",
+  "features": 1
+ },
+ {
+  "propid": "2877816",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2877816&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:11.896Z",
+  "status": 200,
+  "bytes": 1047,
+  "sha256": "93a46a83903fe519c6ad4df0a105a45b384749fdeb14e33679b9741350a0a3a7",
+  "features": 1
+ },
+ {
+  "propid": "2883161",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2883161&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:12.489Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "b3516d45243528d901572a56320156abc479a4c6caa858db776e531c82d7c6bd",
+  "features": 1
+ },
+ {
+  "propid": "2888074",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2888074&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:13.382Z",
+  "status": 200,
+  "bytes": 795,
+  "sha256": "924d62a90f5305a0bad99b078deee1540875d4c8f481e68d3796b25496204b13",
+  "features": 1
+ },
+ {
+  "propid": "2893109",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2893109&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:13.975Z",
+  "status": 200,
+  "bytes": 755,
+  "sha256": "977d3fae0de7b447a380a361b3a50078e65871866917e754c7cea59fc1ad6eec",
+  "features": 1
+ },
+ {
+  "propid": "2898411",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2898411&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:14.643Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "fbee7132c3bc365c92d0c0d6e9a1f59fb980bd3f3a98953ec7945e0d2a8ba7bc",
+  "features": 1
+ },
+ {
+  "propid": "2904896",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2904896&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:15.244Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "0994c6d95aed595f8701943efe8328bde0d8c2aba3ef7361a823346e167283f3",
+  "features": 1
+ },
+ {
+  "propid": "2913008",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2913008&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:15.833Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "8c5e4e06423736f791d14fa14e10eaafd7308a985a02be2c75aa1b9689b0bb62",
+  "features": 1
+ },
+ {
+  "propid": "2920753",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2920753&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:16.444Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "fdb2b07c4e875494024500085c4c2a1b20ce5253f5cd555f2a3f9b14f8d8665f",
+  "features": 1
+ },
+ {
+  "propid": "2927605",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2927605&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:17.075Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "f43c7ccf6e390791a20cc52aa20f53fc981cfc091b4b278376297a00342f8bd3",
+  "features": 1
+ },
+ {
+  "propid": "2935547",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2935547&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:17.683Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2946897",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2946897&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:18.635Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "3716f9f794f9a63e22542c010dcc2b4238daf6bea84285cbc140973247bf3c00",
+  "features": 1
+ },
+ {
+  "propid": "2961437",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2961437&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:19.246Z",
+  "status": 200,
+  "bytes": 1346,
+  "sha256": "7f45d37a1440e1f4b195c04acac30220ceb1ec5cea7b4f93bdef74cc31e98d92",
+  "features": 1
+ },
+ {
+  "propid": "37",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D37&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:20.027Z",
+  "status": 200,
+  "bytes": 938,
+  "sha256": "fe10884077e092154ac7beb9bf8b3a69560c0e0c2522c27508994f1e8cc27a95",
+  "features": 1
+ },
+ {
+  "propid": "269792",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D269792&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:20.699Z",
+  "status": 200,
+  "bytes": 1050,
+  "sha256": "ae1c7224b8dcd4464aa4973a0bb0a27e7a8ab0e542b2a93191f0226195dbadcf",
+  "features": 1
+ },
+ {
+  "propid": "940450",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D940450&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:21.284Z",
+  "status": 200,
+  "bytes": 756,
+  "sha256": "f6340bcf67752dd3a3839a54b4b33bbaf29e36c81730eac28a3e62dae5cd86f6",
+  "features": 1
+ },
+ {
+  "propid": "1066928",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1066928&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:21.871Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "c8be2f1bfb7e4bd743cc601e0c17f3fe97363ccbc94923e25f5d77d868051f48",
+  "features": 1
+ },
+ {
+  "propid": "1153058",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1153058&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:22.463Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "25947234cd55eb290905b7e617f8556e2a1f0f0c9e65acb95bfb012cc5381dac",
+  "features": 1
+ },
+ {
+  "propid": "1212823",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1212823&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:23.059Z",
+  "status": 200,
+  "bytes": 791,
+  "sha256": "551e1080111b38375cde1aad9ba2ec4c5c8aaa52bce49c488246b11532a9e39e",
+  "features": 1
+ },
+ {
+  "propid": "1514739",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1514739&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:24.208Z",
+  "status": 200,
+  "bytes": 1012,
+  "sha256": "cd1be8f1cdc9959f3a05bcfa5abdc5e00b2885b326003485bc655f11bc04a918",
+  "features": 1
+ },
+ {
+  "propid": "1874181",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1874181&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:24.795Z",
+  "status": 200,
+  "bytes": 1860,
+  "sha256": "9fd1cfd62e55539521f816d912f893693d1ab8e5bb0eb7bf9ccd1240434d1173",
+  "features": 1
+ },
+ {
+  "propid": "2013493",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2013493&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:25.478Z",
+  "status": 200,
+  "bytes": 904,
+  "sha256": "66329a72a9cd96f67db9e629d98b6e995b49bd5bf22e9475ea5e68532aec1826",
+  "features": 1
+ },
+ {
+  "propid": "2072379",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2072379&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:26.096Z",
+  "status": 200,
+  "bytes": 2882,
+  "sha256": "2d46031ef2c84ae28244ac9438ee957a507de35b93fcf9613f15464c0e323298",
+  "features": 1
+ },
+ {
+  "propid": "2107822",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2107822&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:26.692Z",
+  "status": 200,
+  "bytes": 20777,
+  "sha256": "3576610d60306c1fd8dd992915d13bce4191bdd174d860b9556f114ca87892c8",
+  "features": 1
+ },
+ {
+  "propid": "2130118",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2130118&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:27.297Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2504626",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2504626&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:28.366Z",
+  "status": 200,
+  "bytes": 832,
+  "sha256": "a7ff1d765000f6c2fd1fa5934b6a9244c9323f9815fbe437ed966dccb383bcfb",
+  "features": 1
+ },
+ {
+  "propid": "2527762",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2527762&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:29.254Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2556822",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2556822&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:29.869Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "71d91b603c41f4b162301a302bfd53bb8a2c9f6ef7481d071079418af5bb7a84",
+  "features": 1
+ },
+ {
+  "propid": "2578192",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2578192&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:30.496Z",
+  "status": 200,
+  "bytes": 976,
+  "sha256": "20ba13949923aa535fdd3c533fb02356a41fec5f5458e00ae08aa5f17485f646",
+  "features": 1
+ },
+ {
+  "propid": "2594805",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2594805&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:31.099Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2618993",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2618993&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:31.820Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2631756",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2631756&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:32.436Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2645993",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2645993&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:33.021Z",
+  "status": 200,
+  "bytes": 1826,
+  "sha256": "775b5fbe8b1269c10b90582caa95283c89667118b5eff5ae307508aced92f67a",
+  "features": 1
+ },
+ {
+  "propid": "2656074",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2656074&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:33.672Z",
+  "status": 200,
+  "bytes": 1015,
+  "sha256": "34919b2a76966735f0a3be3cdba073cdab34804d0c916828798466352f0aa894",
+  "features": 1
+ },
+ {
+  "propid": "2666121",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2666121&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:34.641Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2677567",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2677567&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:35.234Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2692387",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2692387&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:36.023Z",
+  "status": 200,
+  "bytes": 1489,
+  "sha256": "1e87bac5c6d199d56fb38748eb25e2fb9f3ca756d8ca911294fc9e9ec55b8608",
+  "features": 1
+ },
+ {
+  "propid": "2707507",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2707507&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:36.639Z",
+  "status": 200,
+  "bytes": 901,
+  "sha256": "5416dad1b9692826fb03771ae64dd9acd2bf9de80a2364bd3f87b7850b80e49f",
+  "features": 1
+ },
+ {
+  "propid": "2722598",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2722598&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:37.220Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "698fd399088e6abb7026a0b9ab24af96fb988db408384f85f846793441d71f20",
+  "features": 1
+ },
+ {
+  "propid": "2739149",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2739149&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:37.852Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "cac0a8066332df2abb21ea8eb1687145493ebaa9fe03258e4657197532a1fc39",
+  "features": 1
+ },
+ {
+  "propid": "2759568",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2759568&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:38.455Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2775982",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2775982&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:39.044Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2790026",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2790026&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:39.650Z",
+  "status": 200,
+  "bytes": 1233,
+  "sha256": "6e04d839893abc4a2f665fcaf11855dad21a21f36f9bf0575c37bf23dcaf6344",
+  "features": 1
+ },
+ {
+  "propid": "2801616",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2801616&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:40.578Z",
+  "status": 200,
+  "bytes": 942,
+  "sha256": "36118a5cc4ebdb9fb31f1e48cccb8d73f41e571974cc8f26ecc42bcbfaa68f55",
+  "features": 1
+ },
+ {
+  "propid": "2815089",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2815089&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:41.282Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "661c518dec837daa840506c4f81a8e38cc2379c72e4abf7c3ba9b3d0ed3c4790",
+  "features": 1
+ },
+ {
+  "propid": "2831769",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2831769&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:42.280Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2849922",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2849922&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:43.168Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2864718",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2864718&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:43.905Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2882928",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2882928&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:44.566Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2902253",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2902253&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:45.446Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2921483",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2921483&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:46.142Z",
+  "status": 200,
+  "bytes": 869,
+  "sha256": "a86f0e6f8afaca8597045c6eb29c7522dd98649615b6391d27df35a594704e20",
+  "features": 1
+ },
+ {
+  "propid": "2940626",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2940626&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:46.738Z",
+  "status": 200,
+  "bytes": 754,
+  "sha256": "4b0e1049f87fb7eae31bca1cf6b38e801e6155cc61172a7dde86c2f8f406cc27",
+  "features": 1
+ },
+ {
+  "propid": "2963067",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2963067&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:47.513Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "60ab52ed61f256db31fb9a36ee04925fb04866a2ac45b98693a8cf0d73085f1c",
+  "features": 1
+ },
+ {
+  "propid": "210630",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D210630&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:48.220Z",
+  "status": 200,
+  "bytes": 903,
+  "sha256": "c0259e85247c979184b688aed38fb59ccaa1b2eb58d15b23cdda43e97ff0f051",
+  "features": 1
+ },
+ {
+  "propid": "2869301",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2869301&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:48.932Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "8e10ee250469015ef7733e4ddcc3529ae53befd9dfbbfbbf5b368e0ed45bcf33",
+  "features": 1
+ },
+ {
+  "propid": "2890082",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2890082&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:49.584Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "785f884f4ab49a3a09cf90cef63f07958fd3d514c1bcdbced90313311ec208ac",
+  "features": 1
+ },
+ {
+  "propid": "2903007",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2903007&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:50.302Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "de0a86b5be42abad8da5c4eadbf1a9345de61a69d0a68b3e209ab908bb333249",
+  "features": 1
+ },
+ {
+  "propid": "2912048",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2912048&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:50.936Z",
+  "status": 200,
+  "bytes": 1342,
+  "sha256": "78950fd69af398c292dd4fb13aab468fe22af6eb4a966f8c63c4b5c5fe8b04b0",
+  "features": 1
+ },
+ {
+  "propid": "2917718",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2917718&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:51.644Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "639ac70e3569df74d7ebdb30a0af0d597ffe7c1b6fa4d0918cda5db2b4867b99",
+  "features": 1
+ },
+ {
+  "propid": "2927046",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2927046&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:52.380Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "8803b2c545f9923e532c9ba9018f0cf423d387522bdb82c0af4c4f4ed7ccc335",
+  "features": 1
+ },
+ {
+  "propid": "2931291",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2931291&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:53.032Z",
+  "status": 200,
+  "bytes": 863,
+  "sha256": "d691b13514bd423945a58008f8e4d65d69fdfcfa8c11e0b49b0489d6c8f08083",
+  "features": 1
+ },
+ {
+  "propid": "2935244",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2935244&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:53.642Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "63dc082647000f96e8478b69ac1fc2990dec7107e4c27861e8b8935d85daa9af",
+  "features": 1
+ },
+ {
+  "propid": "2941458",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2941458&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:54.354Z",
+  "status": 200,
+  "bytes": 753,
+  "sha256": "fc281bcc04e5993ae427f417e29915b4c01e1834f28388cc705c7e5c7a394ab9",
+  "features": 1
+ },
+ {
+  "propid": "2946359",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2946359&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:54.968Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "1b45d7e029b96d5533c5a25ab85fbd8b1b05d057c28f08fb55c675c672dd0cd0",
+  "features": 1
+ },
+ {
+  "propid": "2952285",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2952285&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:55.877Z",
+  "status": 200,
+  "bytes": 1052,
+  "sha256": "bb291be7dc3c5481a7e9b1ebbe56d42ab674c81b43c955709c94631b635257e8",
+  "features": 1
+ },
+ {
+  "propid": "2955351",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2955351&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:56.512Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "674055481a70a6271799a5c9f90bb07e77d2297cc78800435901df0340e64020",
+  "features": 1
+ },
+ {
+  "propid": "2957972",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2957972&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:57.113Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "a76f3a52b3bb3d3c47e348ddb40ff56c3ed1bbb03aee6f2c5292b2cd839bfe55",
+  "features": 1
+ },
+ {
+  "propid": "2961424",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2961424&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:57.737Z",
+  "status": 200,
+  "bytes": 831,
+  "sha256": "6ed1c42947b0052acb0c9956c2b350ccef2d060e64ce9d7902d5a671a2778634",
+  "features": 1
+ },
+ {
+  "propid": "2965161",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2965161&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:58.347Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "a60e4515d8014fa7f10c0dbe48fd488ddf26cfead00e3fb659caadb67f8dcd8b",
+  "features": 1
+ },
+ {
+  "propid": "2967526",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2967526&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:58.940Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "75fd0a8953f0db0bf4fec8139fcff605ca7952360d0361653dd1f9a9c98ae1b6",
+  "features": 1
+ },
+ {
+  "propid": "2971433",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2971433&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:13:59.680Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "2b183ca66ce30d7db21347c27a717b458d370be1cc18d8d7da852e65affdf522",
+  "features": 1
+ },
+ {
+  "propid": "2976732",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2976732&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:00.290Z",
+  "status": 200,
+  "bytes": 719,
+  "sha256": "5aecfd98e716c00b9373a5ae5707aefbbc031b220615d62ae482451e7e37b7c1",
+  "features": 1
+ },
+ {
+  "propid": "2986436",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2986436&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:00.910Z",
+  "status": 200,
+  "bytes": 829,
+  "sha256": "8f31949bb166b28de209171c4df08e6961ddd428534306ee4a9dcc74317f328a",
+  "features": 1
+ },
+ {
+  "propid": "55",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D55&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:01.597Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "b8d37ce5a89062fbd6cf770dedb1ff63e162d8a45296019cc71d7d6740399a73",
+  "features": 1
+ },
+ {
+  "propid": "1049396",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1049396&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:02.199Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "7e648c30abecfab1d638eeb74a8990ea530730f7553a7a6d4978600aac2344f9",
+  "features": 1
+ },
+ {
+  "propid": "1239038",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1239038&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:02.789Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "f0afcc3140ced9255a43d0e5c5f537cba2e08e4f09ff0715cf5b6a43c5ed7569",
+  "features": 1
+ },
+ {
+  "propid": "2047962",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2047962&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:03.380Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "68b359a609d2bbd2219cf17f3edc485533c402de970bf1937cc26a6f993f771d",
+  "features": 1
+ },
+ {
+  "propid": "2594448",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2594448&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:03.995Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "224f3742042e3aa34489c63a816f9733f38c2def7131bb9c77b28efa952b3f17",
+  "features": 1
+ },
+ {
+  "propid": "2719587",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2719587&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:04.642Z",
+  "status": 200,
+  "bytes": 1052,
+  "sha256": "25db3b759d65ffb57532b9d5d66407dd13cc6105e27b2ff6e029f3bb30e594cc",
+  "features": 1
+ },
+ {
+  "propid": "2825402",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2825402&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:05.229Z",
+  "status": 200,
+  "bytes": 1273,
+  "sha256": "c3d1ec73753afde9631d4b1387805b0a1ea7e9e1af0f145b7915397d88c6ed71",
+  "features": 1
+ },
+ {
+  "propid": "2875218",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2875218&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:06.185Z",
+  "status": 200,
+  "bytes": 6053,
+  "sha256": "5e70a9834897f98ca9409438e3db5ed7532d10b76c0b96f04a48a2b23254c023",
+  "features": 1
+ },
+ {
+  "propid": "2905263",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2905263&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:06.855Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2917345",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2917345&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:07.464Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2924974",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2924974&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:08.051Z",
+  "status": 200,
+  "bytes": 2592,
+  "sha256": "1db7ec5f5b0864dc095c0b3cd56d4db12193af87fcca0dc4b2ae0bc6f9533a8b",
+  "features": 1
+ },
+ {
+  "propid": "2937030",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2937030&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:08.691Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2945972",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2945972&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:09.274Z",
+  "status": 200,
+  "bytes": 1422,
+  "sha256": "3ed5d54cf64ad7fbe7471ec37335db181e57d63a2eba5942bd7feab6aba4e97c",
+  "features": 1
+ },
+ {
+  "propid": "2955095",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2955095&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:11.244Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2958535",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2958535&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:11.910Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2962875",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2962875&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:12.584Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2967663",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2967663&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:13.176Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2973390",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2973390&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:13.821Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2978219",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2978219&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:14.417Z",
+  "status": 200,
+  "bytes": 832,
+  "sha256": "76ade52c6f8ab0d4dd9dd7fc220d6722a91b803209bf1420f1781a527eee5e92",
+  "features": 1
+ },
+ {
+  "propid": "2988570",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2988570&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:15.199Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "dd213cf74632228f957f0fd1e1c25507106316d29aa8de174ff89cb1e969f361",
+  "features": 1
+ },
+ {
+  "propid": "10397",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D10397&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:15.960Z",
+  "status": 200,
+  "bytes": 829,
+  "sha256": "6c2a28fd6414dc616df94b2e0d00411b5983aaf9660eb03f47437cf4ca4cd482",
+  "features": 1
+ },
+ {
+  "propid": "1041018",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1041018&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:16.771Z",
+  "status": 200,
+  "bytes": 1089,
+  "sha256": "6a2843b95046c9e7e76c81ddfe78d0bd195d79b5d4840ad42ea4d46286991981",
+  "features": 1
+ },
+ {
+  "propid": "1284844",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1284844&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:17.363Z",
+  "status": 200,
+  "bytes": 717,
+  "sha256": "89fe132e427c0fc5c3a7a90998ae8f6f649f6ca935ea64c3bc55950805f2ed3c",
+  "features": 1
+ },
+ {
+  "propid": "1970788",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1970788&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:18.347Z",
+  "status": 200,
+  "bytes": 1089,
+  "sha256": "48e32e4bf2a9c4b4abd31bd95ace7374f4d7e411914c0c77ddc154f3c362a524",
+  "features": 1
+ },
+ {
+  "propid": "2084331",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2084331&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:18.945Z",
+  "status": 200,
+  "bytes": 1012,
+  "sha256": "060b110965310c1c5be7df2e8c5e1183f2a61b0db918048289a71bb56ef710da",
+  "features": 1
+ },
+ {
+  "propid": "2120587",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2120587&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:19.588Z",
+  "status": 200,
+  "bytes": 2821,
+  "sha256": "b27d5a5a6ecf7734be20264e0872349fbe4b039759f0b6a65161c25aa97f1762",
+  "features": 1
+ },
+ {
+  "propid": "2121849",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2121849&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:20.173Z",
+  "status": 200,
+  "bytes": 1564,
+  "sha256": "d84830b8fc9520455c2cb01ad9e0c4fc266a9bdf04ac9fe61e6ddee1744a111f",
+  "features": 1
+ },
+ {
+  "propid": "2137733",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2137733&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:20.832Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "24bdc2a199d12b586d27edf19e9379f689b4f1671eaec81dbd72961562d566bb",
+  "features": 1
+ },
+ {
+  "propid": "2556585",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2556585&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:22.209Z",
+  "status": 200,
+  "bytes": 795,
+  "sha256": "ea9ecb825e5b9030c30c6c785e3335a3a3034ca756c01ff5dc90f10df8770bf0",
+  "features": 1
+ },
+ {
+  "propid": "2634647",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2634647&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:22.800Z",
+  "status": 200,
+  "bytes": 1005,
+  "sha256": "e485716d68c35554475d5cf75ef7ecfb9449074c5ffcb11f0f03ba2056e29d81",
+  "features": 1
+ },
+ {
+  "propid": "2671554",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2671554&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:23.746Z",
+  "status": 200,
+  "bytes": 866,
+  "sha256": "d675dd1dee0cfacdfbbb0fe48b4e0a0692dc8a3967e001be49a1a56ff6454e23",
+  "features": 1
+ },
+ {
+  "propid": "2709578",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2709578&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:24.694Z",
+  "status": 200,
+  "bytes": 868,
+  "sha256": "f76f126c678c3b1e4ef202175c4808e8e3d052a1b29b5256e678405725517914",
+  "features": 1
+ },
+ {
+  "propid": "2771031",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2771031&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:25.382Z",
+  "status": 200,
+  "bytes": 943,
+  "sha256": "14e5b87c0c7a0669f2733c88383dc5b32e1595d47865c4fbeb679e4eb9915f19",
+  "features": 1
+ },
+ {
+  "propid": "2829253",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2829253&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:26.208Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2897024",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2897024&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:26.827Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "10398",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D10398&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:27.465Z",
+  "status": 200,
+  "bytes": 1015,
+  "sha256": "bee0ce824cb0b040a1f114b673dd598a90d31107da170367d5fb37783086de45",
+  "features": 1
+ },
+ {
+  "propid": "995089",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D995089&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:28.059Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "1f2b954d2d32f3cdc6c559be771fc84f532e79f85a375e55b0ca2ec4ccd09a71",
+  "features": 1
+ },
+ {
+  "propid": "1035016",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1035016&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:28.830Z",
+  "status": 200,
+  "bytes": 1161,
+  "sha256": "4320591d6c7da1e25ba68f2636eea2e5a80ac10af6648e738e242408a56783e0",
+  "features": 1
+ },
+ {
+  "propid": "1149670",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1149670&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:29.478Z",
+  "status": 200,
+  "bytes": 1090,
+  "sha256": "4d685d4b216df2db270b056d95b3ed1b6fd6c54d741c5901931d7159a315307e",
+  "features": 1
+ },
+ {
+  "propid": "1237101",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1237101&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:30.300Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "b408b1c3569c6ba5246226aefef761ecf25c04e32f8580ae1c7dbc3014fd8701",
+  "features": 1
+ },
+ {
+  "propid": "1621631",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1621631&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:30.932Z",
+  "status": 200,
+  "bytes": 758,
+  "sha256": "61edec85d87abc1469ef259f7679b3df23fed97b46e0a9c56e369163e0981240",
+  "features": 1
+ },
+ {
+  "propid": "2029133",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2029133&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:31.659Z",
+  "status": 200,
+  "bytes": 1198,
+  "sha256": "e5669584ec8eb76c6c742355c17a9730871d3771e38408205dbc50a81dd08f06",
+  "features": 1
+ },
+ {
+  "propid": "2120832",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2120832&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:32.248Z",
+  "status": 200,
+  "bytes": 1237,
+  "sha256": "33a112bea2357f3c98fbb81a3b102c284a323671aad13e1edebe9ed6ea42e842",
+  "features": 1
+ },
+ {
+  "propid": "2522750",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2522750&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:32.868Z",
+  "status": 200,
+  "bytes": 1164,
+  "sha256": "0ca9044993e9af358b3b762ca94c8209d7f6763308c576656fe3bcd57655d3a9",
+  "features": 1
+ },
+ {
+  "propid": "2611822",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2611822&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:33.461Z",
+  "status": 200,
+  "bytes": 1270,
+  "sha256": "af3d6f0954d42012805e14c8586cda01da948c5d7d76ab3e4bd1b535f13e1e7a",
+  "features": 1
+ },
+ {
+  "propid": "2658436",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2658436&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:34.062Z",
+  "status": 200,
+  "bytes": 1376,
+  "sha256": "21d8e2b17e3c7fc9c428cb2f834f3d37b3f8c39027befe9c6c08af5e9fffe335",
+  "features": 1
+ },
+ {
+  "propid": "2698691",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2698691&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:34.655Z",
+  "status": 200,
+  "bytes": 980,
+  "sha256": "779c2b3dd60410daf89b8fa12300c168c8f45cc9b5d4498f35ff5fc0af1d5f1d",
+  "features": 1
+ },
+ {
+  "propid": "2765554",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2765554&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:35.264Z",
+  "status": 200,
+  "bytes": 1415,
+  "sha256": "702471259718cfc2a18daf426b6ee388479595de471e4d4a39e8b1318e02cfea",
+  "features": 1
+ },
+ {
+  "propid": "2832381",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2832381&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:35.926Z",
+  "status": 200,
+  "bytes": 2339,
+  "sha256": "8a48fd1cd03bbe9885fd646ba89df4058a5227cc0d3133758091583363fb1f41",
+  "features": 1
+ },
+ {
+  "propid": "2897154",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2897154&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:36.554Z",
+  "status": 200,
+  "bytes": 1271,
+  "sha256": "24d5fb5ae8edce2901d8b611f1aa2293c01b895fa86afd0c881f11b7cf6fee00",
+  "features": 1
+ },
+ {
+  "propid": "769",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D769&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:37.475Z",
+  "status": 200,
+  "bytes": 752,
+  "sha256": "9dadf1657844a0cb8dca04f7bbd03211fd7dc72e35b265aae65095499a29389d",
+  "features": 1
+ },
+ {
+  "propid": "124190",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D124190&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:38.079Z",
+  "status": 200,
+  "bytes": 1784,
+  "sha256": "a450192a56ac998ed9282a682f6fac010962d3e15de242b868dc0699654df404",
+  "features": 1
+ },
+ {
+  "propid": "472232",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D472232&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:38.670Z",
+  "status": 200,
+  "bytes": 791,
+  "sha256": "838c74ef86c76016dbaf4fd3397f32fad68ba426cc12dc6ee100f1e01f54bd2d",
+  "features": 1
+ },
+ {
+  "propid": "1255518",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1255518&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:39.289Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "e8b788b0c57fc636dbf590ab57061360a0bfcb69157c07983b8cab374f9f7752",
+  "features": 1
+ },
+ {
+  "propid": "1629866",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1629866&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:39.924Z",
+  "status": 200,
+  "bytes": 942,
+  "sha256": "b5ff034d1dae08fae0ab549f08d1d66475fc5881bebd07f0f276a8737f453572",
+  "features": 1
+ },
+ {
+  "propid": "1796140",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1796140&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:40.600Z",
+  "status": 200,
+  "bytes": 866,
+  "sha256": "d1a6150ec044043cae639be047a0bdbd37423db5c505e681513cb828d4b57bee",
+  "features": 1
+ },
+ {
+  "propid": "2037991",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2037991&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:41.211Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "bd8c0d9ff599a6f649f0883dec677f015e55fa8f0d6fcd393fd654ff15fabb75",
+  "features": 1
+ },
+ {
+  "propid": "2145313",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2145313&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:42.645Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "42d25da953897c65e05e3eac3164de2969ab475bd72c883c3869f2a3bcf58145",
+  "features": 1
+ },
+ {
+  "propid": "2515587",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2515587&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:43.301Z",
+  "status": 200,
+  "bytes": 718,
+  "sha256": "945b7be4b95b4cef68d0efb10b6356dcc14647486749f26931c2cccb764fa075",
+  "features": 1
+ },
+ {
+  "propid": "2611733",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2611733&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:43.941Z",
+  "status": 200,
+  "bytes": 757,
+  "sha256": "aecc9aa5eef3c7f4de71f22c50c458732defbdbcce21e96cb739ce451f5828b5",
+  "features": 1
+ },
+ {
+  "propid": "2672545",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2672545&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:44.565Z",
+  "status": 200,
+  "bytes": 5095,
+  "sha256": "d6566eaebfc638b13cc232889943c1cc4628d7937c550ca1e1ca5f0a50e0bf44",
+  "features": 1
+ },
+ {
+  "propid": "2822977",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2822977&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:45.174Z",
+  "status": 200,
+  "bytes": 978,
+  "sha256": "7dcd04cf4182933b4e7f9babc6c222ee99d34907d5e7dced47fbe932a47db929",
+  "features": 1
+ },
+ {
+  "propid": "2860075",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2860075&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:45.863Z",
+  "status": 200,
+  "bytes": 721,
+  "sha256": "0f3fdc84a34cb6f2d496020d09a35d1b9285f22949526f8abe4d3a1364b5753a",
+  "features": 1
+ },
+ {
+  "propid": "2899020",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2899020&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:46.616Z",
+  "status": 200,
+  "bytes": 720,
+  "sha256": "5c6d6062f6c9794b92c2f6ed0613c180893b722d05123a70b3cab3d044751867",
+  "features": 1
+ },
+ {
+  "propid": "2925827",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2925827&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:47.315Z",
+  "status": 200,
+  "bytes": 979,
+  "sha256": "72cef857b2fe70e8124a730ccd273f805f61a87f605bba0910bf42e59bc0a5d4",
+  "features": 1
+ },
+ {
+  "propid": "12905",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D12905&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:48.142Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2099853",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2099853&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:48.823Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2625321",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2625321&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:49.547Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2671419",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2671419&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:50.266Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2695416",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2695416&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:50.969Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2739824",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2739824&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:51.587Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2768860",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2768860&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:52.210Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2803810",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2803810&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:53.055Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2839520",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2839520&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:53.824Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2899882",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2899882&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:54.613Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "9779",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D9779&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:55.410Z",
+  "status": 200,
+  "bytes": 2554,
+  "sha256": "f3e75bb8f4588fa79e218c184ceb2d5b2ec10e5b271c38c7f2181e991429c283",
+  "features": 1
+ },
+ {
+  "propid": "1279878",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1279878&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:56.132Z",
+  "status": 200,
+  "bytes": 793,
+  "sha256": "66eabf371bdb02a6ecee1c0251084de9fc821384a3ed186c8e1fedba8c3501d6",
+  "features": 1
+ },
+ {
+  "propid": "1860294",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1860294&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:56.738Z",
+  "status": 200,
+  "bytes": 1752,
+  "sha256": "02943471eeceeedb6b93e0886b01f8e8131b94e5990eb2b98efbdfbb6f5bf724",
+  "features": 1
+ },
+ {
+  "propid": "2087113",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2087113&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:57.373Z",
+  "status": 200,
+  "bytes": 1857,
+  "sha256": "93c6b1b75dc7816b810e3334d622526ef7f0c36181640efcc0470f665400bc98",
+  "features": 1
+ },
+ {
+  "propid": "2542356",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2542356&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:58.605Z",
+  "status": 200,
+  "bytes": 754,
+  "sha256": "3af84091126774b9b4f36e80549669dd70df9ee547af8d25f4e850bb660caafa",
+  "features": 1
+ },
+ {
+  "propid": "2650714",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2650714&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:14:59.491Z",
+  "status": 200,
+  "bytes": 866,
+  "sha256": "94bc7fa800421f27fcc9d522cd30e6b0d6ae05f8c918e69acfae4d4f26af86a8",
+  "features": 1
+ },
+ {
+  "propid": "2680339",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2680339&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:00.097Z",
+  "status": 200,
+  "bytes": 1195,
+  "sha256": "9eff7965fa8c72a18fb890d3ff9e7753f6ed98ee954b152784ce4a21b72a4429",
+  "features": 1
+ },
+ {
+  "propid": "2737931",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2737931&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:00.735Z",
+  "status": 200,
+  "bytes": 866,
+  "sha256": "74ea29baa0e42d5a3c2fe0e729cb9dea9b7e7ae8adba8865ffb8224e9e8e0f0d",
+  "features": 1
+ },
+ {
+  "propid": "2812004",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2812004&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:01.348Z",
+  "status": 200,
+  "bytes": 904,
+  "sha256": "89d378d1a1d41947f0a15f3baed9952c29159d18b9b24f82553c6392dfd2713c",
+  "features": 1
+ },
+ {
+  "propid": "2912595",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2912595&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:01.975Z",
+  "status": 200,
+  "bytes": 1492,
+  "sha256": "029e5ad548f0e508d3534bbc9c23b42c7fd3f04f9400a05f4f555c1c86d4dcdf",
+  "features": 1
+ },
+ {
+  "propid": "13319",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D13319&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:02.570Z",
+  "status": 200,
+  "bytes": 716,
+  "sha256": "a2e99e72be66e60678e52d43e0a4553fbccd71d1dcc4b25b159d845e322eb921",
+  "features": 1
+ },
+ {
+  "propid": "362681",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D362681&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:03.409Z",
+  "status": 200,
+  "bytes": 1266,
+  "sha256": "8dcf914a0b49c339010941f5893b4cc0e63f142b18d4cb0f9c83ffb2838f7c82",
+  "features": 1
+ },
+ {
+  "propid": "428442",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D428442&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:04.149Z",
+  "status": 200,
+  "bytes": 939,
+  "sha256": "336297a380ea5d98c714bec61153757e28c9299cc49660e673936c316041bcec",
+  "features": 1
+ },
+ {
+  "propid": "957539",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D957539&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:04.770Z",
+  "status": 200,
+  "bytes": 1160,
+  "sha256": "0f5269747c6ca721d05ed19268d3043276941f79876404a7b4364cfe76cb3777",
+  "features": 1
+ },
+ {
+  "propid": "1065135",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1065135&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:05.371Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "1284522",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1284522&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:05.963Z",
+  "status": 200,
+  "bytes": 1051,
+  "sha256": "91d144775391288c179e837c3e587d4852466d7f3dfe2e4cb8f13e9c7e007b1d",
+  "features": 1
+ },
+ {
+  "propid": "1908458",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1908458&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:06.583Z",
+  "status": 200,
+  "bytes": 1970,
+  "sha256": "a666839f151e7b76b4421bd615c2ab0424ae98b1b5841df4a9579c34c11353b0",
+  "features": 1
+ },
+ {
+  "propid": "2057832",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2057832&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:07.169Z",
+  "status": 200,
+  "bytes": 794,
+  "sha256": "08f0af47b70281febd2584573d8cc2d32337f0050c0cd93bd86586b9f5c9aea9",
+  "features": 1
+ },
+ {
+  "propid": "2529838",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2529838&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:08.049Z",
+  "status": 200,
+  "bytes": 1493,
+  "sha256": "4ff99e6c0402252c451a2f8cc72e69ddb1ebb6c6fbc4ea568eb64033d5aa1e20",
+  "features": 1
+ },
+ {
+  "propid": "2648984",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2648984&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:08.761Z",
+  "status": 200,
+  "bytes": 2892,
+  "sha256": "4e59b662f89552c296d36aad8b5815ec3a8aac441748330c086ca6225b09a3a1",
+  "features": 1
+ },
+ {
+  "propid": "10444",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D10444&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:09.372Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "1974944",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D1974944&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:09.964Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2012814",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2012814&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:10.570Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2033085",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2033085&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:11.159Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2046766",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2046766&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:11.769Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2076646",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2076646&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:12.368Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2095020",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2095020&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:12.963Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2112049",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2112049&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:14.581Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2125591",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2125591&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:15.171Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2151136",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2151136&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:15.773Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2516601",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2516601&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:16.403Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2536507",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2536507&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:17.031Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2545045",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2545045&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:17.635Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2566240",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2566240&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:18.290Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2571887",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2571887&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:18.942Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2595025",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2595025&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:20.212Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2601288",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2601288&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:20.876Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2619206",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2619206&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:21.471Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2621256",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2621256&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:22.072Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2624984",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2624984&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:22.685Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2634770",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2634770&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:23.325Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2638318",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2638318&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:23.991Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2639263",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2639263&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:24.985Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2648536",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2648536&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:25.613Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2648665",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2648665&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:26.286Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2649082",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2649082&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:27.020Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2652266",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2652266&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:27.625Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2653130",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2653130&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:28.785Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2655296",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2655296&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:29.379Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2659115",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2659115&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:30.702Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2661883",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2661883&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:31.413Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2663889",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2663889&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:32.149Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2665412",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2665412&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:32.867Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2666891",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2666891&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:33.705Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2669114",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2669114&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:34.563Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2676162",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2676162&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:35.757Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2686069",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2686069&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:36.459Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2697979",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2697979&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:37.182Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2707462",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2707462&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:38.059Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2725643",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2725643&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:38.754Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2739603",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2739603&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:39.393Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2765990",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2765990&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:40.023Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2795085",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2795085&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:40.872Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2811541",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2811541&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:41.500Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2832488",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2832488&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:42.226Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2856582",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2856582&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:42.867Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2896981",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2896981&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:43.490Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2908139",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2908139&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:44.122Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2924666",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2924666&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:44.739Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ },
+ {
+  "propid": "2942405",
+  "url": "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query?where=propID%3D2942405&outFields=propID&returnGeometry=true&outSR=4326&f=json",
+  "method": "GET",
+  "fetched_at": "2026-11-25T21:15:45.341Z",
+  "status": 200,
+  "bytes": 255,
+  "sha256": "e208d33fd3fb517eab4b88d9673a7b25c172004a1e2b2ff91538e808a0700439",
+  "features": 0
+ }
+]
