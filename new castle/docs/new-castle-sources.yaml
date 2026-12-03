@@ -36,7 +36,8 @@ permits:
       portal_kind: open-data-mirror
       source_role: secondary
       historical_records: false
-      coverage: New residential units and non-residential floor area reported by each jurisdiction, 2008-2024, year only (P_YEAR)
+      coverage: Building permits reported by each jurisdiction, 2008-2025, year only (P_YEAR); no permit number, date or status, so it is an optional source
+      collected: "2026-12-03: 84,621 rows; 3,089 in the seven towns below, 3,074 linked after 10 duplicates of county permits (2,939 parcels)"
       reported_count: 84621
       max_record_count: 2000
       enumeration_strategy: whole layer, OBJECTID order (permit-bulk arcgis-layer)
@@ -129,8 +130,7 @@ permits:
       known_exclusions: www.wilmingtonde.gov returns 403 to automated requests; not read
     - jurisdiction: Smyrna
       key: smyrna
-      status: blocked
-      blocked_reason: adapter-pending
+      status: supported
       custodian: Town of Smyrna Building & Inspections
       vendor: CivicPlus CivicGov 4.0
       portal_kind: historical-search
@@ -141,8 +141,9 @@ permits:
       earliest_record: "2026-04"
       reported_count: 425
       enumeration_strategy: public list, 10 per page, then each permit's view page
-      enumeration_status: not-started
-      adapter: none in the runtime; reuse bexar/capture/permits/lytle-civicgov
+      enumeration_status: complete
+      adapter: county code (new castle/capture/smyrna.py), adapted from bexar/capture/permits/lytle-civicgov
+      collected: "2026-12-03: all 425 permits; 14 name a New Castle County parcel, 12 are on the parcel layer"
       known_exclusions: 127 Smyrna parcels lie in New Castle County; permits before 2026 are not online
     - jurisdiction: Delaware City
       key: delaware-city
@@ -154,7 +155,7 @@ permits:
       issuer_portal_minable: false
       issuer_evidence: https://www.delawarecity.org/planning-and-zoning/pages/permits lists paper applications only; no public record search
       historical_records: false
-      reported_count: 85
+      reported_count: 90
       predecessor:
         source: unincorporated-new-castle
         period: before 2015
@@ -180,7 +181,7 @@ permits:
       issuer_portal_minable: false
       issuer_evidence: https://www.middletown.delaware.gov/departments/permitslicensinginspections directs permit information to Town Hall; PDF forms only
       historical_records: false
-      reported_count: 2396
+      reported_count: 2435
     - jurisdiction: Elsmere
       key: elsmere
       status: supported
@@ -202,7 +203,7 @@ permits:
       issuer_portal_minable: false
       issuer_evidence: https://townsend.delaware.gov/forms-permits/ offers forms only
       historical_records: false
-      reported_count: 389
+      reported_count: 407
     - jurisdiction: Odessa
       key: odessa
       status: supported
@@ -224,7 +225,7 @@ permits:
       issuer_portal_minable: false
       issuer_evidence: https://www.clayton.delaware.gov/1275/Permits-Forms offers a PDF form; its only portal link is a payments site
       historical_records: false
-      reported_count: 545
+      reported_count: 0
       known_exclusions: 2 Clayton parcels lie in New Castle County
     - jurisdiction: Newport
       key: newport
@@ -241,6 +242,7 @@ permits:
 source_inventory:
   corporate_registry: Delaware Division of Corporations; terms-forbid (the search page prohibits data mining and automated tools; no bulk file)
   contractor_licensing: data.delaware.gov 5zy2-grhr (business licenses) and pjnv-eaih (professional licenses), public domain; no field links a licensee to a business, so not adequate for the identity baseline
+  registry_waiver: "Operator (Adam Kalamchi) waived the registry-before-permits rule for New Castle County on 2026-12-03, for the state secondary layer and Smyrna only; permits are published without contractor names. The Wilmington run over 48 hours is not covered."
   property_geometry: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/0
   unit_layers: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/4, 5, 7
   structures: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/6

@@ -11,4 +11,7 @@ n=$(ls $OUT/county | wc -l | tr -d ' ')
 [[ $n -ge 3 ]] || { echo "FAIL: county wrote $n properties"; exit 1; }
 echo "county: $(tail -1 $OUT/county.out | head -c 300)"
 echo "permits: $(tail -1 $OUT/permits.out | head -c 300)"
+python3 -I $ROOT/capture/smyrna.py parse $ROOT/fixtures/smyrna
+grep -q '"Parcel #": "2800400003"' $ROOT/fixtures/smyrna/permits.ndjson && ! grep -qi contractor $ROOT/fixtures/smyrna/permits.ndjson || { echo "FAIL: smyrna parse"; exit 1; }
+rm $ROOT/fixtures/smyrna/permits.ndjson
 echo PASS

@@ -15,7 +15,7 @@
 // CONTID). Declared valuation (DECLVLTN), certificate-of-occupancy date (COODTTM), expiry (EXPDTTM)
 // and free-text COMMENTS have no lexicon field; the type is never read from COMMENTS.
 // Usage: node transform.mjs <source dir> <out-dir> [--sample N]
-import { createReadStream, existsSync } from 'node:fs';
+import { createReadStream, existsSync, globSync, readFileSync } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
@@ -54,6 +54,9 @@ export const TYPE = {
   'GOING OUT OF BUSINESS PERMIT': 'AdministrativeApproval',
   'ASSEMBLY USE BUILDING': 'AdministrativeApproval',
   'LINES AND GRADES': 'SiteDevelopment',
+  'SITE WORK': 'SiteDevelopment',
+  'STORMWATER MANAGEMENT FACILITY': 'SiteDevelopment',
+  'SEPTIC SEWER ELIM PERMIT': 'UtilitiesConnection',
 };
 // Subset-layer APTYPE (layers 0, 1, 2, 4, 5, 11) -> improvement_type, for permits not in layer 3.
 export const APTYPE = {
@@ -134,15 +137,28 @@ if (process.argv[1] === import.meta.filename) {
       const k = `${str(a.PRCLID)}|${str(a.APNO)}`;
       if (held.has(k)) { counts.subset_already_in_layer3++; continue; }
       held.add(k); counts.subset_added++;
-      const t = APTYPE[str(a.APTYPE)] ?? null;
+      // layer 1 prints layer 3's APDESC, STAT and FINDTTM; the others print APTYPE only
+      const t = APTYPE[str(a.APTYPE)] ?? TYPE[str(a.APDESC)] ?? (str(a.TMPLTYPE) === 'USE' ? 'AdministrativeApproval' : null);
+      if (!t && str(a.APDESC)) tally(unmapped.APDESC, str(a.APDESC));
       if (!t && str(a.APTYPE)) tally(unmapped.APTYPE, str(a.APTYPE));
       // ISSDTTM is a date string (MM/DD/YYYY) on layer 2 and epoch ms elsewhere
       const iss = typeof a.ISSDTTM === 'string' ? a.ISSDTTM.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, '$3-$1-$2') : day(a.ISSDTTM);
       const issued = /^\d{4}-\d\d-\d\d$/.test(iss ?? '') ? iss : null;
       // open-permit layers: issued and open; other subsets state no status
-      const st = [0, 1, 11].includes(n) ? (issued ? 'Permitted' : 'Planned') : null;
-      add(a, r.source_url, n, (id, num) => permit({ request: requestOf(r.source_url), id, number: num, type: t, status: st, applied: day(a.APDTTM), issued }));
+      const st = str(a.STAT) ? status(str(a.STAT), issued) : [0, 1, 11].includes(n) ? (issued ? 'Permitted' : 'Planned') : null;
+      const finaled = day(a.FINDTTM);
+      add(a, r.source_url, n, (id, num) => permit({ request: requestOf(r.source_url), id, number: num, type: t, action: ACTION[str(a.WORKTYPE)] ?? null, status: st, applied: day(a.APDTTM), issued, finaled, completed: st === 'Completed' ? finaled : null }));
     }
+  }
+
+  // 3. town permits: the team kit's linked snapshot (inputs from town-rows.mjs), when present
+  counts.town_permits = {};
+  for (const file of globSync(`${src}/town-permits/*/linked-permits.jsonl`)) for (const l of readFileSync(file, 'utf8').split('\n')) {
+    if (!l) continue;
+    const t = JSON.parse(l); const { lexicon, sourceHttpRequest: q, sourceKey } = t.sourcePayload;
+    tally(counts.town_permits, sourceKey);
+    (byParcel.get(t.parcel_identifier) ?? byParcel.set(t.parcel_identifier, []).get(t.parcel_identifier)).push({ sort: `${t.application_received_date ?? ''}|${t.sourceRecordId}`, record: permit({
+      request: requestOf(q.url), id: t.sourceRecordId, number: t.permit_number, type: lexicon.improvement_type, status: lexicon.improvement_status ?? null, applied: t.application_received_date }) });
   }
 
   const dist = distribution(byParcel);
@@ -163,7 +179,7 @@ if (process.argv[1] === import.meta.filename) {
     join_rate_pct: sample ? null : Number((((candidates - dropped) / candidates) * 100).toFixed(3)),
     parcels_with_permits: byParcel.size, properties: res.properties, permits: res.permits, max_permits_on_a_parcel: res.max_permits_on_a_parcel, files: res.files,
     addressless_parcels: res.addressless, unmapped,
-    coverage: { jurisdictions_included: ['New Castle County permit system (unincorporated county and the towns it permits), 1998-06 to date'], not_covered: ['Wilmington', 'Newark', 'other municipalities that issue their own permits'] },
+    coverage: { jurisdictions_included: ['New Castle County permit system (unincorporated county and the towns it permits), 1998-06 to date', ...Object.keys(counts.town_permits)], not_covered: ['Wilmington', 'Newark', 'Newport'] },
     all_candidates: dist, seed_group: groups.seed, property_improvement_group: groups.pi,
   }));
 }

@@ -9,10 +9,18 @@ flood hazard area); permits group 421,178 permits on 118,570 properties. Counts 
 `new-castle-sources.yaml`. The notes below are the earlier pilot record, kept as written.
 
 Town permits (2026-12-03): readiness passes every gate; the operator approved the parcel-count exception.
-No town permits are collected yet. The kit requires an official corporate registry and an adequate
-contractor-licence snapshot before any permit harvest, and Delaware offers neither (reasons under
-`source_inventory` in the catalog). Newark refuses the runtime's user agent (HTTP 403). Wilmington works by
-parcel ID but needs more than 48 hours. Smyrna and the state layer answer normally.
+The operator waived the registry-before-permits rule for the state layer and Smyrna; permits carry no
+contractor names. Smyrna: all 425 permits collected, 12 link to parcels in this county (6 parcels). State
+layer: 84,621 rows; 3,074 link to parcels in the towns with no public permit search, 2,454 properties gain
+a first permit. Its records hold a parcel and a year only, so it is an optional source in the snapshot plan. Parcel
+links only; the address rules agreed on every parcel of a small sample (8 permits) and stay off. Newark
+refuses the runtime's user agent (HTTP 403). Wilmington works by parcel ID but needs more than 48 hours.
+The permit-sources rows for the Console are in `permit-sources-rows.csv`: they do not fit in that report's SQL
+size limit today.
+
+Built and validated, not published (2026-12-03): 424,264 permits on 121,024 properties, including the state layer.
+The published group (atlas#268) shows 8,388 closed permits of layer 1 as Permitted, and most of that layer
+without a type; the transform now reads the layer's own status, type and final date.
 
 Status (2026-11-11): the transform and per-row provenance pass on bounded samples. The team-kit
 readiness preflight is BLOCKED, so the full-county fetch and the full conversion have not been run.

@@ -44,6 +44,7 @@ Node 22 and Elephant CLI 2 (build 94db3af).
 
 1. `node capture/fetch.mjs`: all 37 layers, one request at a time 1.5 s apart, about 75 minutes. Resumable: a page is reused only when its recorded URL is identical.
 2. `pipeline/convert-chain.sh county`, then `pipeline/convert-chain.sh permits`. The county transform needs a 12 GB heap.
+   Town permits first, when wanted: `python3 -I capture/smyrna.py harvest|parse <dir>`, the team kit's `permit-bulk collect --collector arcgis-layer` for the state layer, `node transform/permits/town-rows.mjs`, then `permit-bulk snapshot --out $NEW_CASTLE_WORK_DIR/source/town-permits` (`--include` the `de-ospc-*` sources to add the state layer).
 3. `node pipeline/convert-json.mjs new-castle-de` and `new-castle-de-permits`.
 4. Upload and Atlas page: the shared publish step of `prismteam-ai/county-repair-job` (not county-specific, so not copied here; that repository is archived).
 5. `python3 pipeline/archive-prepare.py --upload`: the prepare archive, in the team kit's layout (same capture IDs as `npm run archive -- upload`).
