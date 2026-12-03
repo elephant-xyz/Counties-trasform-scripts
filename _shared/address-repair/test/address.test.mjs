@@ -1,0 +1,168 @@
+// Real rows from published county address tables (Hillsborough FL, King WA, Travis TX, Wake NC, Lake FL).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseAddress, repairCounty, unitRequired } from '../address.mjs';
+
+const f = (t) => parseAddress(t).fields;
+
+test('condo unit trailing the suffix (Hillsborough)', () => {
+  assert.deepEqual(f('11937 DIETZ DR 1, TAMPA, FL 33626'), {
+    street_number: '11937', street_pre_directional_text: null, street_name: 'DIETZ', street_suffix_type: 'Dr',
+    street_post_directional_text: null, unit_identifier: '1', city_name: 'TAMPA', state_code: 'FL', postal_code: '33626', plus_four_postal_code: null,
+  });
+  assert.equal(parseAddress('4315 AEGEAN DR 202C, TAMPA, FL 33611').fields.unit_identifier, '202C');
+  assert.equal(parseAddress('4315 AEGEAN DR 202C, TAMPA, FL 33611').unitSource, 'trailing');
+});
+
+test('pre-directional and numbered street (Hillsborough)', () => {
+  const x = f('11733 N 14TH ST, TAMPA, FL 33612');
+  assert.equal(x.street_pre_directional_text, 'N');
+  assert.equal(x.street_name, '14TH');
+  assert.equal(x.street_suffix_type, 'St');
+});
+
+test('post-directional and # unit, no city (King)', () => {
+  const x = f('31922 45TH PL SW #K-204, WA 98023');
+  assert.equal(x.street_name, '45TH');
+  assert.equal(x.street_suffix_type, 'Pl');
+  assert.equal(x.street_post_directional_text, 'SW');
+  assert.equal(x.unit_identifier, 'K-204');
+  assert.equal(x.city_name, null);
+  assert.equal(x.postal_code, '98023');
+});
+
+test('city and state in one segment with ZIP+4 (Wake)', () => {
+  const x = f('917 BRIDLEMINE DR, FUQUAY VARINA NC 27526-3703');
+  assert.equal(x.city_name, 'FUQUAY VARINA');
+  assert.equal(x.state_code, 'NC');
+  assert.equal(x.postal_code, '27526');
+  assert.equal(x.plus_four_postal_code, '3703');
+});
+
+test('multi-word names keep a suffix-like word inside (Hillsborough, Travis)', () => {
+  assert.equal(f('5637 PADDOCK TRAIL DR, TAMPA, FL 33624').street_name, 'PADDOCK TRAIL');
+  assert.equal(f('19156 GRANGE HALL LOOP, WIMAUMA, FL 33598').street_suffix_type, 'Loop');
+  assert.equal(f('106 TOP O THE LAKE DR, LAKEWAY, TX 78734').street_name, 'TOP O THE LAKE');
+});
+
+test('explicit designators', () => {
+  assert.equal(f('1101 CHANNELSIDE DR STE 400, TAMPA, FL 33602').unit_identifier, '400');
+  assert.equal(f('500 MAIN ST APT 3B, RALEIGH, NC 27601').unit_identifier, '3B');
+});
+
+test('reasons', () => {
+  assert.equal(parseAddress('').reason, 'NO_ADDRESS_TEXT');
+  assert.equal(parseAddress(null).reason, 'NO_ADDRESS_TEXT');
+  assert.equal(parseAddress('HUMMINGBIRD LN, TX 78732').reason, 'NO_HOUSE_NUMBER');
+  assert.equal(parseAddress('EGMONT KEY, ST PETERSBURG, FL 33715').reason, 'NO_HOUSE_NUMBER');
+  // A directional left inside the name breaks the lexicon pattern.
+  assert.equal(parseAddress('12 AVENUE N OF THE PINES, X, FL 33000').reason, 'SCHEMA_PATTERN_FAIL');
+});
+
+test('no suffix: named route keeps its post-directional', () => {
+  const x = f('2001 US HIGHWAY 27 N, CLERMONT, FL 34711');
+  assert.equal(x.street_name, 'US HIGHWAY 27');
+  assert.equal(x.street_post_directional_text, 'N');
+});
+
+test('deterministic: same input, same output', () => {
+  const t = '31922 45TH PL SW #K-204, WA 98023';
+  assert.equal(JSON.stringify(parseAddress(t)), JSON.stringify(parseAddress(t)));
+});
+
+test('unit rule (D3)', () => {
+  assert.equal(unitRequired({ propertyType: 'Condominium' }), true);
+  assert.equal(unitRequired({ ownershipEstateType: 'Cooperative' }), true);
+  assert.equal(unitRequired({ propertyType: 'SingleFamily', parcelsAtStreetAddress: 3 }), true);
+  assert.equal(unitRequired({ propertyType: 'SingleFamily' }), false);
+});
+
+test('county repair: every row ends repaired or with one reason', () => {
+  const rows = [
+    { id: 'a', parcelId: 'P1', text: '4315 AEGEAN DR 201, TAMPA, FL 33611', propertyType: 'Condominium' },
+    { id: 'b', parcelId: 'P2', text: '4315 AEGEAN DR 202, TAMPA, FL 33611', propertyType: 'Condominium' },
+    { id: 'c', parcelId: 'P3', text: '4315 AEGEAN DR, TAMPA, FL 33611', propertyType: 'Condominium' },
+    { id: 'd', parcelId: 'P4', text: '8609 DRIFTWOOD DR, TAMPA, FL 33615', propertyType: 'SingleFamily' },
+    { id: 'e', parcelId: 'P5', text: '8609 DRIFTWOOD DR, TAMPA, FL 33615', propertyType: 'SingleFamily' },
+    { id: 'f', parcelId: null, text: '1 ANY ST, TAMPA, FL 33600' },
+    { id: 'g', parcelId: 'P7', text: '' },
+  ];
+  const out = Object.fromEntries(repairCounty(rows).map((r) => [r.id, r.status === 'repaired' ? 'repaired' : r.reason]));
+  assert.deepEqual(out, {
+    a: 'repaired', b: 'repaired', c: 'UNIT_REQUIRED_NOT_FOUND',
+    d: 'UNIT_REQUIRED_NOT_FOUND', e: 'UNIT_REQUIRED_NOT_FOUND',
+    f: 'NO_PARCEL_MATCH', g: 'NO_ADDRESS_TEXT',
+  });
+  assert.equal(repairCounty(rows).length, rows.length);
+});
+
+test('county quirks seen in the 46-county sample', () => {
+  // Maricopa: unit written twice
+  assert.equal(f('17200 W BELL RD 1785 #1785, SURPRISE, AZ 85374').unit_identifier, '1785');
+  // Clark: house number 0 means none
+  assert.equal(parseAddress('0, BUNKERVILLE, NV 89007').reason, 'NO_HOUSE_NUMBER');
+  // Jackson: "U S RD"
+  assert.equal(f('3511 OLD U S RD, MARIANNA, FL 32446').street_name, 'OLD US');
+  // Los Angeles: unit as its own segment, city + ZIP with no state, ZIP+4 of 0000 is empty
+  const la = f('4080 GLENCOE AVE, 219, MARINA DEL REY 90292-0000');
+  assert.equal(la.unit_identifier, '219');
+  assert.equal(la.city_name, 'MARINA DEL REY');
+  assert.equal(la.postal_code, '90292');
+  assert.equal(la.plus_four_postal_code, null);
+  assert.equal(f('820 N FORMOSA LANE, LOS ANGELES 90046-7612').city_name, 'LOS ANGELES');
+  // Still: "CITY ST ZIP" keeps the state
+  assert.equal(f('917 BRIDLEMINE DR, FUQUAY VARINA NC 27526-3703').state_code, 'NC');
+});
+
+test('Baker FL: spelled-out direction before the only suffix is the street name', () => {
+  const x = f('124 NORTH BLVD W, MACCLENNY, FL 32063');
+  assert.equal(x.street_pre_directional_text, null);
+  assert.equal(x.street_name, 'NORTH');
+  assert.equal(x.street_suffix_type, 'Blvd');
+  assert.equal(x.street_post_directional_text, 'W');
+  assert.equal(f('330 EAST BLVD S, MACCLENNY, FL 32063').street_name, 'EAST');
+  // Still a pre-directional when a name follows it
+  assert.equal(f('11733 N 14TH ST, TAMPA, FL 33612').street_pre_directional_text, 'N');
+});
+
+test("Baker FL: apostrophes dropped (USPS), so \"'S\" is not read as a directional", () => {
+  assert.equal(f("10799 HARRY'S PL, GLEN ST MARY, FL 32040").street_name, 'HARRYS');
+  assert.equal(f("10150 JARED & SARAH'S PLACE, SANDERSON, FL 32087").street_name, 'JARED & SARAHS');
+});
+
+test('Baker FL: several addresses in one text are UNPARSEABLE, not a unit', () => {
+  for (const t of ['39 MCIVER AVE & 41 MCIVER W, MACCLENNY, FL 32063', '5893 CLOVER DR & 5975, MACCLENNY, FL 32063',
+    '600 BIG OAK CT APT 109 & 111, MACCLENNY, FL 32063', '16049 US HWY 90 & I-10, SANDERSON, FL 32087',
+    '14850 RYBA RD CR 23D, GLEN ST MARY, FL 32040', '472 CANARY LN(472,474,482,484, MACCLENNY, FL 32063'])
+    assert.equal(parseAddress(t).reason, 'UNPARSEABLE', t);
+});
+
+test('Baker FL: repeated city, bare designator and LT after the street', () => {
+  const a = f('8504 HILLCREST DR MACCLENNY, MACCLENNY, FL 32063');
+  assert.equal(a.street_name, 'HILLCREST'); assert.equal(a.unit_identifier, null);
+  assert.equal(f('351 LOWDER ST N APT, MACCLENNY, FL 32063').unit_identifier, null);
+  assert.equal(f('7425 OAKRIDGE LOOP LOT 25, GLEN ST MARY, FL 32040').unit_identifier, '25');
+  assert.equal(f('3903 E M SPENCE RD LT 10, MACCLENNY, FL 32063').unit_identifier, '10');
+  assert.equal(f('28 MARTHA DR A, MACCLENNY, FL 32063').unit_identifier, 'A');
+});
+
+test('Baker FL: initials containing E/W stay a lexicon failure (pattern forbids directionals in street_name)', () => {
+  assert.equal(parseAddress('6040 C W WEBB RD, MACCLENNY, FL 32063').reason, 'SCHEMA_PATTERN_FAIL');
+});
+
+test('unit rule: only homes sharing an address need a unit (decision Dec 3)', () => {
+  const rows = [
+    { id: 'home', parcelId: 'P1', text: '1051 EAGLE CREEK WAY, MACCLENNY, FL 32063', propertyType: 'SingleFamily' },
+    { id: 'lot', parcelId: 'P2', text: '1051 EAGLE CREEK WAY, MACCLENNY, FL 32063', propertyType: 'LandParcel' },
+    { id: 'h1', parcelId: 'P3', text: '20 OAK ST, MACCLENNY, FL 32063', propertyType: 'SingleFamily' },
+    { id: 'h2', parcelId: 'P4', text: '20 OAK ST, MACCLENNY, FL 32063', propertyType: 'ManufacturedHousing' },
+    { id: 'l1', parcelId: 'P5', text: '9 PINE RD, MACCLENNY, FL 32063', propertyType: 'VacantLand' },
+    { id: 'l2', parcelId: 'P6', text: '9 PINE RD, MACCLENNY, FL 32063', propertyType: 'LandParcel' },
+  ];
+  const out = Object.fromEntries(repairCounty(rows).map((r) => [r.id, r.status === 'repaired' ? 'repaired' : r.reason]));
+  assert.deepEqual(out, {
+    home: 'repaired', lot: 'repaired',
+    h1: 'UNIT_REQUIRED_NOT_FOUND', h2: 'UNIT_REQUIRED_NOT_FOUND',
+    l1: 'MULTIPLE_PARCEL_MATCH', l2: 'MULTIPLE_PARCEL_MATCH',
+  });
+});
