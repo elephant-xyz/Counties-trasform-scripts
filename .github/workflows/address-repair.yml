@@ -1,0 +1,24 @@
+name: Address repair rules
+
+on:
+  pull_request:
+    paths:
+      - "_shared/address-repair/**"
+      - "*/scripts/address-repair.js"
+      - ".github/workflows/address-repair.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests for the address rules
+        run: node --test _shared/address-repair/test/*.test.mjs
+      - name: Every county copy matches the master
+        run: node _shared/address-repair/sync.mjs --check
