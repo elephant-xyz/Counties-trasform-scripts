@@ -1,0 +1,41 @@
+county: New Castle
+state: DE
+slug: new-castle
+fips: "10003"
+snapshot_time: "2026-12-02T15:30:00Z"
+
+parcel:
+  canonical_source: New Castle County GIS Parcels (BaseMaps/Base_Layers/MapServer/0)
+  gis_feature_count: 203894
+  unit_parcels_without_polygon: 15438
+  published_property_count: 219332
+  identifier_name: PRCLID
+  identifier_format: "10 digits; units add a 5-character suffix"
+  terms: none published; gis.nccde.org robots.txt 404; www3.newcastlede.gov parcel pages disallowed by robots.txt and not read
+
+layers:
+  base: https://gis.nccde.org/agsserver/rest/services
+  county_group:
+    parcels: {path: BaseMaps/Base_Layers/MapServer/0, rows: 203894}
+    units: {path: BaseMaps/Base_Layers/MapServer/5, rows: 40072}
+    unit-addresses: {path: BaseMaps/Base_Layers/MapServer/4, rows: 10438}
+    unit-properties: {path: BaseMaps/Base_Layers/MapServer/5, rows: 5735}
+    mobile-lots: {path: BaseMaps/Base_Layers/MapServer/7, rows: 5290}
+    structures: {path: BaseMaps/Base_Layers/MapServer/6, rows: 238601}
+    addresses: {path: BaseMaps/Base_Layers/MapServer/4, rows: 243205}
+    zoning-county: {path: BaseMaps/Zoning/MapServer/6, rows: 2110}
+    zoning-town: {path: BaseMaps/Zoning/MapServer/4, rows: 872}
+    historic-districts: {path: BaseMaps/Zoning/MapServer/3, rows: 66}
+    parcel-classes: {url: https://gis.nccde.org/entserver/rest/services/BaseMaps/NCC_Basemap/MapServer/52, rows: 203908}
+    buildings: {path: "CustomMaps/Historic_Properties/MapServer/{1,2,4,5,7,8,10,11,13,14,16,17}", rows: 168627}
+    flood-zones: {url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28, where: "DFIRM_ID LIKE '10003%'", rows: 4263}
+    flood-panels: {url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/3, where: "DFIRM_ID LIKE '10003%'", rows: 114}
+
+permits:
+  source: CustomMaps/Permits/MapServer 0 to 11
+  full_history_layer: 3
+  layer3_rows: 584932
+  published_permits: 421178
+  published_properties: 118570
+  coverage: New Castle County permit system (unincorporated county and the towns it permits)
+  not_covered: Wilmington, Newark and other self-permitting municipalities
