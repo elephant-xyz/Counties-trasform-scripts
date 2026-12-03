@@ -15,8 +15,8 @@ layer: 84,621 rows; 3,074 link to parcels in the towns with no public permit sea
 a first permit. Its records hold a parcel and a year only, so it is an optional source in the snapshot plan. Parcel
 links only; the address rules agreed on every parcel of a small sample (8 permits) and stay off. Newark
 refuses the runtime's user agent (HTTP 403). Wilmington works by parcel ID but needs more than 48 hours.
-The permit-sources rows for the Console are in `permit-sources-rows.csv`: they do not fit in that report's SQL
-size limit today.
+The permit-sources rows for the Console are in `permit-sources-rows.csv`: submitted in
+prismteam-ai/meet-backfill-progress-report#261.
 
 Submitted in elephant-xyz/atlas#276, open on 2026-12-03: 424,264 permits on 121,024 properties, including the state layer.
 The published group (atlas#268) shows 8,388 closed permits of layer 1 as Permitted, and most of that layer
