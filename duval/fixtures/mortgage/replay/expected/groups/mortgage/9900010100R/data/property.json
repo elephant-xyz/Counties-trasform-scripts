@@ -1,0 +1,10 @@
+{
+  "parcel_identifier": "9900010100R",
+  "property_legal_description_text": "1-1 01-1S-26E FIXTURE ESTATES L1 B1",
+  "property_type": "SingleFamily",
+  "request_identifier": "fixture-9900010100R",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://example.invalid/fixture"
+  }
+}

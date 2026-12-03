@@ -57,24 +57,33 @@ export function printedPins(legals) {
   return out;
 }
 
-/** Structured legal: lot, block, subdivision, unit, section-township-range, flags. */
+/** Structured legal: lot, block, subdivision, unit, section-township-range, flags.
+ * Duval writes the lot and block letter against the number ("L31 B2", "U806") as well as
+ * spaced ("LOT 31", "BLK 2", "UNIT 806"); without a space a digit must follow, so words
+ * such as LAKE or BAY are not read as lots or blocks. */
+const LIST = "(?:\\s*[,&-]\\s*|\\s+(?:THRU|TO)\\s+)[0-9A-Z]+";
+const LOT = new RegExp(`(?:^|\\s)(?:PT\\s+)?(?:GOV\\s+)?(?:(?:LOTS?|L)\\s+|L(?=\\d))([0-9A-Z]+(?:${LIST})*)`);
+const BLOCK = /(?:^|\s)(?:(?:BLK|BLOCK|B)\s+|B(?=\d))([0-9A-Z]+)/;
+const UNIT = /(?:^|\s)(?:(?:UNIT|APT|U)\s+|(?:UNIT|APT|U|#)(?=\d))([0-9A-Z-]+)/;
+const STR = /(?:SEC\s*)?(\d{1,2})-(\d{1,2}S)-(\d{1,2}E)/;
 export function parseLegal(line) {
   const s = String(line ?? "").toUpperCase().replace(/\bPIN\s*#?\s*\d{6}-?\d{4}\b/g, " ").replace(/\s+/g, " ").trim();
-  const lot = /(?:^|\s)(?:L|LOT|LOTS)\s+([0-9A-Z]+(?:\s*(?:,|&|-|THRU|TO)\s*[0-9A-Z]+)*)/.exec(s)?.[1] ?? null;
-  const block = /(?:^|\s)(?:B|BLK|BLOCK)\s+([0-9A-Z]+)/.exec(s)?.[1] ?? null;
-  const unit = /(?:^|\s)(?:UNIT|U|APT|#)\s*([0-9A-Z-]+)/.exec(s)?.[1] ?? null;
-  const str = /(?:SEC\s*)?(\d{1,2})-(\d{1,2}S)-(\d{1,2}E)/.exec(s);
-  let subdivision = s
-    .replace(/(?:^|\s)(?:PT\s+)?(?:GOV\s+)?(?:L|LOT|LOTS)\s+[0-9A-Z]+(?:\s*(?:,|&|-|THRU|TO)\s*[0-9A-Z]+)*/g, " ")
-    .replace(/(?:^|\s)(?:B|BLK|BLOCK)\s+[0-9A-Z]+/g, " ")
-    .replace(/(?:SEC\s*)?\d{1,2}-\d{1,2}S-\d{1,2}E/g, " ")
+  const lot = LOT.exec(s)?.[1] ?? null;
+  const block = BLOCK.exec(s)?.[1] ?? null;
+  const unit = UNIT.exec(s)?.[1] ?? null;
+  const str = STR.exec(s);
+  const subdivision = s
+    .replace(new RegExp(LOT.source, "g"), " ")
+    .replace(new RegExp(BLOCK.source, "g"), " ")
+    .replace(new RegExp(UNIT.source, "g"), " ")
+    .replace(new RegExp(STR.source, "g"), " ")
     .replace(/^\s*PT\b/, " ")
     .replace(/\s+/g, " ").trim() || null;
   return {
     lot, block, unit, subdivision,
     section: str?.[1] ?? null, township: str?.[2] ?? null, range: str?.[3] ?? null,
     partLot: /(?:^|\s)PT\b/.test(s),
-    severalLots: /(?:LOTS|\bL\s+\S+\s*(?:,|&|THRU|TO|-)\s*\S+)/.test(s),
+    severalLots: /(?:^|\s)LOTS\b/.test(s) || new RegExp(`(?:^|\\s)(?:LOT\\s+|L\\s*(?=\\d))[0-9A-Z]+${LIST}`).test(s),
     condo: /CONDO|\bUNIT\b/.test(s),
     acreage: !!str && !lot,
   };

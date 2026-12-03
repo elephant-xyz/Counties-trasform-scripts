@@ -1,0 +1,36 @@
+{
+  "closingRule": "transactionId",
+  "conflict": null,
+  "docType": "MORTGAGE",
+  "evidence": {
+    "N": [],
+    "P": [],
+    "T": [],
+    "closingDeeds": [
+      {
+        "bookPage": "99001/112",
+        "grantees": [
+          "FIXTURE BORROWER"
+        ],
+        "instrument": "20990001121"
+      }
+    ]
+  },
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "d2a7c55b3a3a4e2042283fa78977339bf0f012a35d6682847763e6647066473c",
+    "indexSource": "file:FL/duval/2099/2099000112/index.json",
+    "inputsSha256": "916d280e5d7d4541c2019bf7eb85b745fa5e0c40457ed40f1e1647b55b3c23d3",
+    "transformVersion": "duval-mortgage-transform-v2"
+  },
+  "instrument": "2099000112",
+  "legalSimilarity": 1,
+  "methods": [],
+  "nameConfirmed": false,
+  "notes": [],
+  "parcel": null,
+  "propertyCid": null,
+  "reason": "deed_not_in_atlas",
+  "recordDate": "2099-01-05",
+  "tier": null
+}

@@ -9,7 +9,7 @@ loaded to Persist.
 | Item | Value |
 |---|---|
 | Clerk window | 2026-06-01 .. 2026-06-14, day windows, every window equal to the portal's Total |
-| Harvested | 1,072 mortgages (7 doc types) and 1,492 deeds (DEED, DEED DOC STAMP, CERTDEED, A/CDEED) |
+| Harvested | 1,072 mortgages (7 doc types queried, 6 present: MORTGAGE 851, CREDIT UNION MORTGAGE 106, Government 56, TAX FREE 30, NO INTANGIBLE 28, NO DOC STAMP 1) and 1,492 deeds (DEED, DEED DOC STAMP, CERTDEED, A/CDEED queried; DEED 1,452, CERTIFICATE OF TITLE DEED 40) |
 | Pilot | 100 mortgages, seeded shuffle (seed 20261203) of the 1,072 |
 | Detail pages | 180 (100 mortgages + 80 documents sharing their `TransactionId`), 0 failures, 1.6 s pacing |
 | Atlas | Duval `county` group, tables `baguqeerafgkzz5dw5zrrwruwzp6lbxxqj72jyip2itjbu655ctetgrmrtizq`, county root `baguqeerax3vysuouxcvudkzxi57zjqablakcg37hrscxj2iokmkzdlo7z46q`, last sale 2026-10-28 (sales thin after August) |
@@ -17,6 +17,8 @@ loaded to Persist.
 | CLI | Elephant CLI 2 `2.0.0-alpha.0`, build `ae7937ad638cf316ae961ee6b3d8a06355d5985c` |
 
 ## Field inventory (or.duvalclerk.com, Acclaim)
+
+Counts in this section: `node mortgage/inventory-fields.mjs --run <run>` (reads only the run folder).
 
 Grid (`POST /search/SearchTypeDocType` then `POST /Search/GridResults`), fill on 2,564 rows:
 
@@ -44,7 +46,8 @@ Detail page (`GET /Details/GetDocumentByInstrumentNumber/OR/<n>` then `/details/
 | Execution Date | 100% | Signing date |
 | DocLegals (all lines) | 100% | |
 | Related DocLink | 6% | Earlier book/page referenced by the document |
-| Book / Page, Doc Type, Number Of Pages, # of AUX Pages, Secondary Sequence Number | 100% | |
+| Book / Page, Doc Type, Number Of Pages, # of AUX Pages | 100% | |
+| Secondary Sequence Number | 0% | Label present, always empty |
 
 Not available from the clerk: property address, recording time. Not used: document images
 (never read for matching).
@@ -75,8 +78,29 @@ applies only when `T` names a different parcel. The printed parcel number is the
 | Unlinked | 3: `no_closing_deed_and_no_property_field` 2 (refinances with no printed PIN), `acreage_or_survey` 1 |
 | Properties written | 97, each with its seed and `property` entity rebuilt from the Atlas tables and verified by dag-json CID |
 | Validate | 97 of 97, 0 error rows (Elephant CLI 2, live manifest) |
+| Inputs | The enriched `index.json` files read from S3 (`--index-s3`); each link file records the S3 key and the sha256 of the bytes read |
 | Determinism | Two runs byte-identical (groups, links, summary) |
 | Hash sample | 10 properties: CAR valid, property CIDs equal Atlas `property_cid` 10 of 10, tables `property`, `loan`, `property_has_loan`, `address`, `parcel`, `address_has_parcel`, `properties` |
+
+## Store step (S3)
+
+100 `index.json` enriched in place (every PDF was already stored, so nothing was downloaded).
+`verify-store.mjs` read-back: original keys and `sha256` kept 100/100, backups are the
+pre-enrichment originals 100/100, `clerk` and `transaction` equal the staged copies 100/100,
+no parcel decision in any `index.json`.
+
+## Fixes after review (2026-12-03)
+
+| Problem | Fix | Effect |
+|---|---|---|
+| Backups were written to `index-backups/documents/FL/duval/…`; the documented key is `index-backups/FL/duval/<year>/<instrument>/index.json` (transaction-harvest.md §4.3) | `s3-keys.mjs`; `relocate-backups.mjs` copied the 100 backups, read back byte for byte | 100 copied, 0 failed. The misplaced copies are still in the bucket |
+| The transform read the staged local copies, not the S3 files | `index-source.mjs`, `--index-s3` | Records byte-identical, 100/100 decisions identical; link files now carry the S3 key and its sha256 |
+| `parseLegal` missed Duval's unspaced `L31 B2 U806` (it needed `L 31`) | Parser v3 / transform v2 | On the 2,564 harvested legals: lots read 1,714 → 2,216, blocks 754 → 958, 15 lots no longer flagged as acreage. Pilot decisions unchanged (unlinked reasons only use it) |
+| No offline replay | `tests/mortgage/` + `fixtures/mortgage/` | `node --test duval/tests/mortgage/*.test.mjs`: 8 tests. A synthetic Atlas county (year 2099, no real names or parcels) with one mortgage per decision path (17), and a captured detail page with party names replaced |
+
+The S3 `index.json` files still carry `clerk.parserVersion` `duval-clerk-v2`, so their
+`clerk.legals` has the lot and block misses above. The transform does not read
+`clerk.legals` (it parses `legalDescriptions` itself).
 
 ## Lexicon gaps
 

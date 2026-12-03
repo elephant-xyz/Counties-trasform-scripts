@@ -1,0 +1,28 @@
+{
+  "closingRule": "none",
+  "conflict": null,
+  "docType": "MORTGAGE",
+  "evidence": {
+    "N": [],
+    "P": [],
+    "T": [],
+    "closingDeeds": []
+  },
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "dbaf394dbe6232328f29369e50eee2c64b8afc563e7fe333c651d24f4b78cf6d",
+    "indexSource": "file:FL/duval/2099/2099000110/index.json",
+    "inputsSha256": "e5f40dc9d5c5b904614c032a71a815ff18591ae500daba18c2329199c94180fc",
+    "transformVersion": "duval-mortgage-transform-v2"
+  },
+  "instrument": "2099000110",
+  "legalSimilarity": null,
+  "methods": [],
+  "nameConfirmed": false,
+  "notes": [],
+  "parcel": null,
+  "propertyCid": null,
+  "reason": "acreage_or_survey",
+  "recordDate": "2099-03-02",
+  "tier": null
+}

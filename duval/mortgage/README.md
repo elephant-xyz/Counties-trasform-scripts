@@ -12,11 +12,27 @@ mortgage documents bucket, us-east-2) and `AWS_PROFILE` for step 2b; `ATLAS_GATE
 |---|---|---|
 | 1. Index | `harvest-closings.mjs --from YYYYMMDD --to YYYYMMDD --out <run>` | `windows/{mortgage,deed}/<day>-<day>.jsonl` + `.ready.json` (rows = portal Total, sha256) |
 | 2a. Enrich (clerk) | `enrich-index.mjs --run <run> --sample N --seed S` or `--instruments a,b` | `stage/documents/FL/duval/<year>/<instrument>/index.json` (`clerk` + `transaction`), `raw/detail/*.html.gz` |
-| 2b. Store (S3) | `store-index.mjs --run <run> [--dry-run]` | Enrich the stored `index.json` (backup first) or download the PDF |
-| 3. Transform | `transform-mortgages.mjs --index-dir <run>/stage/documents --tables <Atlas tables CID> --manifest <manifest.json> --cache <dir> --out <run>/transform` | `groups/mortgage/<parcel>/data/…`, `links/<instrument>.json`, `transform-summary.json`, `review-sample.csv` |
+| 2b. Store (S3) | `store-index.mjs --run <run> [--dry-run]` | Back up the stored `index.json` to `index-backups/FL/duval/<year>/<instrument>/index.json`, then add `clerk` + `transaction`; download the PDF when none is stored |
+| 2c. Read back | `verify-store.mjs --run <run>` | Counts: original keys kept, backups are originals, sections equal the staged copies |
+| 3. Transform | `transform-mortgages.mjs --index-s3 [--instruments <run>/sample.json] --tables <Atlas tables CID> --cache <dir> --manifest <manifest.json> --out <run>/transform` | `groups/mortgage/<parcel>/data/…`, `links/<instrument>.json` (S3 key + sha256 of each input), `transform-summary.json`, `review-sample.csv` |
 | 4. Validate | `elephant-cli validate <run>/transform/groups/mortgage/<parcel>` | 0 error rows |
 
+Field inventory for the findings: `inventory-fields.mjs --run <run>` (offline).
+One-time repair: `relocate-backups.mjs --run <run>` moved backups written under the wrong
+key before 2026-12-03 (copies only; nothing deleted).
+
+Tests (offline, no `ORACLE_RUNTIME` needed):
+
+```bash
+node --test duval/tests/mortgage/*.test.mjs
+```
+
+`tests/mortgage/make-replay-fixture.mjs` rebuilds `fixtures/mortgage/replay/` (synthetic
+Atlas tables and `index.json` files, one per decision path, plus the expected output) and
+`make-detail-fixture.mjs` the parser fixture from one captured detail page.
+
 Modules: `acclaim-client.mjs` (paced session, stops on 403/429), `clerk-parse.mjs`,
-`atlas-tables.mjs` (Parquet + zstd), `atlas-records.mjs` + `dag-json.mjs` (seed and property
-rebuilt from tables, verified by CID). `atlas-archive.mjs` reads single archive blocks through
+`atlas-tables.mjs` (Parquet + zstd; `fixture-tables.mjs` is its offline stand-in),
+`atlas-records.mjs` + `dag-json.mjs` (seed and property rebuilt from tables, verified by CID),
+`index-source.mjs` (transform inputs from S3 or a folder), `s3-keys.mjs` (bucket key layout). `atlas-archive.mjs` reads single archive blocks through
 a gateway (not used by the transform).

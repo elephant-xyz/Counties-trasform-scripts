@@ -1,0 +1,35 @@
+{
+ "clerk": {
+  "source": "fixture",
+  "parserVersion": "duval-clerk-v2",
+  "harvestRun": "fixture",
+  "recordDateTime": "2099-03-02",
+  "instrument": "2099000114",
+  "bookPage": "99002/114",
+  "docType": "MORTGAGE",
+  "docTypeCode": "MTG",
+  "executionDate": "2099-02-20",
+  "grantors": [
+   "FIXTURE BORROWER"
+  ],
+  "grantees": [
+   "FIXTURE BANK NA",
+   "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
+  ],
+  "legalDescriptions": [
+   "UNIT 204 FIXTURE TOWERS CONDO"
+  ],
+  "legals": [],
+  "propertyAddresses": [],
+  "parcelNumber": null,
+  "parcelNumbers": [],
+  "relatedDocLinks": [],
+  "consideration": 100114,
+  "pageCount": 10
+ },
+ "transaction": {
+  "method": "none",
+  "transactionId": 990114,
+  "documents": []
+ }
+}

@@ -22,7 +22,7 @@ Atlas PRs: 175 (permits), 177 (county rebuild with sales and tax), 205 (permits 
 | `pipeline/` | The order of steps for each run, and the Filebase upload |
 | `mortgage/` | Mortgage data group: clerk index harvest, detail enrichment, S3 store, transform to the Mortgage group (see `mortgage/README.md`) |
 | `docs/` | Sources catalog and findings (`duval-mortgage-findings.md` for mortgages) |
-| `tests/`, `fixtures/` | A smoke test for the permit converter and its small sample |
+| `tests/`, `fixtures/` | A smoke test for the permit converter and its small sample; mortgage parser and offline replay tests (`tests/mortgage/`, `fixtures/mortgage/`) |
 
 No Restate workflow of the Oracle runtime was changed for Duval. These runs used the standalone scripts below, so there is no `workflows/` folder.
 

@@ -12,8 +12,11 @@
  *   D1 plain neighbouring deed (instrument +-1) outside the closing (candidate only)
  * Atlas Duval has no subdivision/lot text and the clerk no address: no L or A evidence.
  *
- * Inputs: --index-dir (enriched index.json tree), --tables <Atlas county tables CID>,
- *         --manifest <lexicon manifest json>, --cache <dir>; output --out <run dir>.
+ * Inputs: the enriched index.json files, from S3 (the documented input):
+ *           --index-s3 [<bucket>] (default MORTGAGE_DOCUMENTS_BUCKET) [--instruments <csv|sample.json>] [--year YYYY]
+ *         or from a directory (offline replay): --index-dir <tree of index.json>;
+ *         the Atlas county tables: --tables <tables CID> --cache <dir>, or --tables-fixture <dir> (tests);
+ *         --manifest <lexicon manifest json>; output --out <run dir>.
  * Writes  <out>/groups/mortgage/<parcel>/data/...   (one directory per linked property)
  *         <out>/links/<instrument>.json             (decision per mortgage, inputs sha256)
  *         <out>/transform-summary.json, <out>/review-sample.csv
@@ -22,16 +25,20 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { openTables } from "./atlas-tables.mjs";
+import { loadIndexes, instrumentList } from "./index-source.mjs";
+import { openFixtureTables } from "./fixture-tables.mjs";
 import { rebuildProperties } from "./atlas-records.mjs";
 import { parseLegal } from "./clerk-parse.mjs";
 
-export const TRANSFORM_VERSION = "duval-mortgage-transform-v1";
-const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1] ?? "true"]] : a), []));
-const { out, tables: TABLES_CID, cache } = args;
+export const TRANSFORM_VERSION = "duval-mortgage-transform-v2"; // v2: legal parser reads L31/B2/U806 (unlinked reasons only)
+const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1] === undefined || all[i + 1].startsWith("--") ? "true" : all[i + 1]]] : a), []));
+const { out, cache } = args;
 const indexDir = args["index-dir"];
+const s3Bucket = args["index-s3"] === "true" ? process.env.MORTGAGE_DOCUMENTS_BUCKET : args["index-s3"];
 const withPayload = args["source-payload"] !== "false"; // on by default (mortgage-transform.md §5)
-if (!out || !TABLES_CID || !cache || !indexDir || !args.manifest) throw new Error("--index-dir, --tables, --manifest, --cache, --out are required");
+if (!out || !args.manifest || !(indexDir || s3Bucket) || !(args["tables-fixture"] || (args.tables && cache))) {
+  throw new Error("--out, --manifest, one of --index-s3 / --index-dir, and --tables with --cache (or --tables-fixture) are required");
+}
 const manifest = JSON.parse(readFileSync(args.manifest, "utf8"));
 const MORTGAGE_CID = manifest.Mortgage.ipfsCid;
 const SEED_CID = manifest.Seed.ipfsCid;
@@ -39,8 +46,8 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x), 2);
 
 // ---------- inputs ----------
-function walk(dir) { return readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : f === "index.json" ? [p] : []; }); }
-const mortgages = walk(indexDir).sort().map((file) => { const text = readFileSync(file, "utf8"); return { file, sha256: sha(text), index: JSON.parse(text) }; });
+const loaded = await loadIndexes({ indexDir, s3Bucket, instruments: instrumentList(args.instruments), year: args.year });
+const mortgages = loaded.entries; // { source, sha256, index }
 
 // ---------- normalization ----------
 const LENDERISH = /MORTGAGE ELECTRONIC REGISTRATION|\bMERS\b|\bBANK\b|CREDIT UNION|LENDING|MORTGAGE|FINANCIAL|HOME ?LOANS?|FUNDING|\bFEDERAL\b|SECRETARY OF|HOUSING|\bTRUSTEE\b|SAVINGS|CAPITAL|\bFCU\b|LOAN/;
@@ -81,7 +88,8 @@ for (const { index } of mortgages) {
     if (d.kind === "deed") { const bp = normBookPage(d.bookPage); if (bp) wantBookPages.add(bp); for (const p of d.printedParcelNumbers ?? []) wantPins.add(p); }
   }
 }
-const t = await openTables(TABLES_CID, cache);
+const t = args["tables-fixture"] ? openFixtureTables(args["tables-fixture"]) : await (await import("./atlas-tables.mjs")).openTables(args.tables, cache);
+const TABLES_CID = args["tables-fixture"] ? t.tablesCid : args.tables;
 const deedProps = new Map(); // book/page -> Set(property_cid)
 for await (const r of t.rows("deed", ["book", "page", "property_cid"])) {
   const bp = normBookPage(`${r.book}/${r.page}`);
@@ -226,7 +234,7 @@ for (const m of mortgages) {
     parcel: link.decided ? parcelOf(link.decided) : null, propertyCid: link.decided ?? null,
     reason: link.reason, methods: link.methods, tier: link.tier, nameConfirmed: link.nameConfirmed, legalSimilarity: link.legalSimilarity, conflict: link.conflict,
     closingRule: link.closingRule, evidence: link.evidence, notes: link.notes,
-    inputs: { indexSha256: m.sha256, atlasTablesCid: TABLES_CID, transformVersion: TRANSFORM_VERSION, inputsSha256: sha(`${m.sha256}|${TABLES_CID}|${TRANSFORM_VERSION}`) },
+    inputs: { indexSource: m.source, indexSha256: m.sha256, atlasTablesCid: TABLES_CID, transformVersion: TRANSFORM_VERSION, inputsSha256: sha(`${m.sha256}|${TABLES_CID}|${TRANSFORM_VERSION}`) },
   };
   writeFileSync(join(out, "links", `${record.instrument}.json`), stable(record) + "\n");
   results.push({ ...record, index: m.index });
@@ -264,6 +272,7 @@ const agreePT = bothPT.filter((r) => r.evidence.T.some((t) => r.evidence.P.inclu
 const summary = {
   transformVersion: TRANSFORM_VERSION, atlasTablesCid: TABLES_CID, atlasCountyRootCid: t.countyRoot, expectedPropertyCids: Object.fromEntries([...rebuilt].map(([pc, r]) => [parcelOf(pc), r.cids])), atlasLastSaleDate: lastSale,
   manifest: { Mortgage: MORTGAGE_CID, Seed: SEED_CID }, sourcePayload: withPayload,
+  indexInput: { from: indexDir ? "dir" : "s3", enriched: mortgages.length, notEnriched: loaded.notEnriched },
   mortgages: results.length, linked: results.filter((r) => r.parcel).length,
   linkedByTier: count((r) => r.tier), nameConfirmedLinked: results.filter((r) => r.parcel && r.nameConfirmed).length,
   unlinkedByReason: count((r) => (r.parcel ? null : r.reason)), conflicts: results.filter((r) => r.conflict).length,

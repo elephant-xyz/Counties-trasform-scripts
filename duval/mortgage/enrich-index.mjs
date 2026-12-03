@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 import { createSession, BASE_URL, StopError } from "./acclaim-client.mjs";
 import { parseDetail, parseLegal, printedPins } from "./clerk-parse.mjs";
 
-export const PARSER_VERSION = "duval-clerk-v2";
+export const PARSER_VERSION = "duval-clerk-v3"; // v3: clerk.legals reads L31/B2/U806 (v2 missed lot and block)
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1]]] : a), []));
 const run = args.run;
 if (!run) throw new Error("--run is required");

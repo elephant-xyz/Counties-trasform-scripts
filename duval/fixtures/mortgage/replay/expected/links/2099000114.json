@@ -1,0 +1,28 @@
+{
+  "closingRule": "none",
+  "conflict": null,
+  "docType": "MORTGAGE",
+  "evidence": {
+    "N": [],
+    "P": [],
+    "T": [],
+    "closingDeeds": []
+  },
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "525dcb5a477b18776b20de157205b3d3e7fb3bbb6a891edef922558aa3a77c81",
+    "indexSource": "file:FL/duval/2099/2099000114/index.json",
+    "inputsSha256": "a9df5be00293cef065ca47a7adf7cdfd261595762bd948f1a41d1075e289d505",
+    "transformVersion": "duval-mortgage-transform-v2"
+  },
+  "instrument": "2099000114",
+  "legalSimilarity": null,
+  "methods": [],
+  "nameConfirmed": false,
+  "notes": [],
+  "parcel": null,
+  "propertyCid": null,
+  "reason": "condo_unit",
+  "recordDate": "2099-03-02",
+  "tier": null
+}

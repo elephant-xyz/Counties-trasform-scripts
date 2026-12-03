@@ -1,0 +1,127 @@
+{
+  "agreement": {
+    "P_T_agree": 1,
+    "P_and_T_both": 3,
+    "T_disagreeing": [],
+    "T_linked": 5,
+    "T_vs_clerk_legal": {
+      "agree": 5,
+      "compared": 5
+    },
+    "T_vs_legal_or_name": {
+      "agree": 5
+    },
+    "T_vs_owner_name": {
+      "agree": 0
+    }
+  },
+  "atlasCountyRootCid": "fixture-county-root",
+  "atlasLastSaleDate": "2099-06-30",
+  "atlasTablesCid": "fixture-tables-v1",
+  "closingRule": {
+    "none": 8,
+    "transactionId": 8,
+    "transactionId+buyer=borrower": 1
+  },
+  "conflicts": 2,
+  "expectedPropertyCids": {
+    "9900010100R": {
+      "address": "baguqeerairusvxrr5wl4tam2ptco2pwubftydhxychryuclhouzcwvemj3cq",
+      "parcel": "baguqeeracthhzfvuw25h3o6eqvdcctc2pjx6q5f5kkc554d3qtmnabcethna",
+      "property": "baguqeeraoj4ydnnewm43pqgexsrtxzc2s7sihew577vk5yhdwhma3xikwrqa",
+      "relationship": "baguqeera3vyu2zd4chmuxickvxiskwqprieqgmeaoeyc7bev3sl324icisxq",
+      "seed": "baguqeera34dm4of6nah3thwwcd45t4jncurjfuy562nafckuceuvj5n3di3a"
+    },
+    "9900010200R": {
+      "address": "baguqeera4czrelbee35fcfnx2iqfc2xe63avrjljzmat3j6yy7mnk4ggzgua",
+      "parcel": "baguqeeragrhq7b34s77qql4bnnhggwlgdnqbnshxdvax4bbui2czqt4lnoia",
+      "property": "baguqeeral7wks4t4uf3wl4tmvhzzvmrbywny4gks3n5lmyio6knd7yq25xwq",
+      "relationship": "baguqeerax4ofms4r72z346xjg3fz5ce2bgdvszt2hnbc6vpq23bwu4zl3imq",
+      "seed": "baguqeeran6ofiei42ug255awmj74xcp4lkf3pfsbc5xfokz5rjj7djqfmx4q"
+    },
+    "9900010300R": {
+      "address": "baguqeeraegzmmiaoskwxx3zpoaajsdtsy2tm6s43tqwnwjewixmgtcfl3vdq",
+      "parcel": "baguqeeraa63gmxjom5po4qsfghd2c3an52n46a5mqa7cnb47qvn5umh2zg4q",
+      "property": "baguqeerad6cyh4xm3ovk5l3a57hlt2usapsxznn635b6htkyptdsej35fd6a",
+      "relationship": "baguqeeraaolbnndkydqy7vppccpzmxlfu25bc2crjq3xsang6verygahhu6a",
+      "seed": "baguqeerasfjptzc23q4kbfwluu2thowxl5dhatfo4u44lichtg4uxbso7pra"
+    },
+    "9900010400R": {
+      "address": "baguqeeramy3yjdzqz5v4kdb3paozawlsamoqfybtbg5bgcjljqmjfclopdpq",
+      "parcel": "baguqeerayhhjqgfhrmdkq4gelpnd6vdheobdj73wrvpudgjeo2bbsdpkqdrq",
+      "property": "baguqeerapoqhmns5zjmg2lsslfsksyi2thmerxj74twbs4r2munxpoa6jnaq",
+      "relationship": "baguqeera7pdhsl2kxpmpcwekaxv2paizxd5qmnqw5vhejjt2rffx646yihcq",
+      "seed": "baguqeerayvf755mme5tn7vl5erlqhrux2clybwzh2iljpjrmtrnrkarn3ulq"
+    },
+    "9900010500R": {
+      "address": "baguqeeray3b4gbvfpu3uuvmf7nfpryn4a3gmcof7fowvmaepcnfpf26anjlq",
+      "parcel": "baguqeerar6bytq5nwnpbvgbnmzr5u3iw2koh2az4kqzomqsrm4ng3u6uwqba",
+      "property": "baguqeeraui5oriefvnnhtyiyusddcrkcgmwgimcpke3xl6du5sm5o7ilkqyq",
+      "relationship": "baguqeeraovkhiso4tsf7dugvgizikt5k32hfo3dzdqxy7ojcwsrmuzgrvwaq",
+      "seed": "baguqeerasa5jlt5cx4dv3jlse2ilfyejx2lkxzm6wdzm5ml6kprceybnmoxa"
+    },
+    "9900010900R": {
+      "address": "baguqeeraal7ydngcnftlbpwzv4tvcxbrprbv4r26ddmxzwo62hkpx6sgr3aq",
+      "parcel": "baguqeerahkdfaqyds34w6zprh2ku6ul5o3ugczoxbjphrawglagbj2e25dxq",
+      "property": "baguqeerayd4z6iknh4inezhrjl2viinte6d5gziyn62gwm7nbi7hlov3dbpq",
+      "relationship": "baguqeeraovtzkxlioel3x5ogkbpgo7w4usqlcwddcc43mi3cldqkun6spgxa",
+      "seed": "baguqeerakh7oul3awnapmdq6cntbenowhjugv7v3n6fuzfdqjoxqqqvoul4q"
+    },
+    "9900011300R": {
+      "address": "baguqeerajyqs7eaglcinppotm6ol6wwfogygwiqxhjupjtscirpcbdxbuwbq",
+      "parcel": "baguqeera5vpwok73ol7ficdvqkrkrhlj3zs22wi7fvhpm3zlpsf3taxn5gna",
+      "property": "baguqeeralnflykwn4g3mtupllgqjeeict3kzo37xtdkrbawbx2jtnlqr6ola",
+      "relationship": "baguqeerai6yke5h6bqb6junf22cpsdf3jvcruvrw4lnc37j3i3duwygkrodq",
+      "seed": "baguqeeratld5hsxgvy77qxx6jk6piq7xlyftszzsi2lbckpeduhlyswtmmkq"
+    },
+    "9900070010R": {
+      "address": "baguqeeraw2sjpyxbwwyjbsywbl2cykqnx6xwzu2zt2art6snvwygxdb7deea",
+      "parcel": "baguqeera3dkrecnxnxqpwso4rm52mw77h6mq35a7zpmigldvs6u7bah5aq2q",
+      "property": "baguqeeravkvgiwmswmi7jx6uuhhiy5myq3sgzfxlw5gty62bknl6i5ledwda",
+      "relationship": "baguqeeragezr4ay6dn47khkoc5obaxsu7y2envwh2lngbjdah5lfk5batn2a",
+      "seed": "baguqeera2746icn22z5hnec77zyqieijtjscbkocnd4z6hlzzzb6pz75v4ja"
+    }
+  },
+  "held": [
+    {
+      "checks": {
+        "address": false,
+        "parcel": true,
+        "property": true,
+        "relationship": true,
+        "seedRootIsPropertyCid": true
+      },
+      "parcel": "9900011300R",
+      "reason": "seed_or_property_not_verified"
+    }
+  ],
+  "indexInput": {
+    "enriched": 17,
+    "from": "dir",
+    "notEnriched": 0
+  },
+  "linked": 9,
+  "linkedByTier": {
+    "P": 4,
+    "P+T": 1,
+    "T": 4
+  },
+  "manifest": {
+    "Mortgage": "bafkreihjhyr4r7h23yu6a6oyatvnupblcgbhby73iwiphbpgc4ezmhclhy",
+    "Seed": "bafkreigquj5dtculoggaejynrbqfoz7hwt4gzf3fkpxzdpipeutgqtxcju"
+  },
+  "mortgages": 17,
+  "nameConfirmedLinked": 1,
+  "properties": 7,
+  "sourcePayload": true,
+  "transformVersion": "duval-mortgage-transform-v2",
+  "unlinkedByReason": {
+    "acreage_or_survey": 1,
+    "ambiguous": 1,
+    "condo_unit": 1,
+    "deed_not_in_atlas": 1,
+    "no_closing_deed_and_no_property_field": 2,
+    "no_legal": 1,
+    "recorded_after_atlas_roll": 1
+  }
+}

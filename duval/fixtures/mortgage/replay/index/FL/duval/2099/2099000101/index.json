@@ -1,0 +1,60 @@
+{
+ "clerk": {
+  "source": "fixture",
+  "parserVersion": "duval-clerk-v2",
+  "harvestRun": "fixture",
+  "recordDateTime": "2099-03-02",
+  "instrument": "2099000101",
+  "bookPage": "99002/101",
+  "docType": "MORTGAGE",
+  "docTypeCode": "MTG",
+  "executionDate": "2099-02-20",
+  "grantors": [
+   "FIXTURE ALPHA"
+  ],
+  "grantees": [
+   "FIXTURE BANK NA",
+   "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
+  ],
+  "legalDescriptions": [
+   "L1 B1 FIXTURE ESTATES"
+  ],
+  "legals": [],
+  "propertyAddresses": [],
+  "parcelNumber": "9900010100",
+  "parcelNumbers": [
+   "9900010100"
+  ],
+  "relatedDocLinks": [],
+  "consideration": 100101,
+  "pageCount": 10
+ },
+ "transaction": {
+  "method": "transactionId",
+  "transactionId": 990101,
+  "documents": [
+   {
+    "instrument": "20990001011",
+    "bookPage": "99001/101",
+    "docType": "DEED",
+    "docTypeCode": "DEED",
+    "kind": "deed",
+    "recordDateTime": "2099-03-02",
+    "executionDate": "2099-02-20",
+    "grantors": [
+     "FIXTURE SELLER"
+    ],
+    "grantees": [
+     "FIXTURE ALPHA"
+    ],
+    "consideration": 200000,
+    "legal": "L1 B1 FIXTURE ESTATES",
+    "printedParcelNumbers": [],
+    "relatedDocLinks": [],
+    "offset": -1,
+    "transactionItemId": 1,
+    "detailSha256": "fixture"
+   }
+  ]
+ }
+}

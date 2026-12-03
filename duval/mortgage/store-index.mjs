@@ -4,7 +4,7 @@
  * into the private document store, per transaction-harvest.md §4.3.
  *
  *   PDF already stored (index.json has sha256/files): do not download. Back up the current
- *     index.json once to index-backups/<same path>, then write it back with `clerk` and
+ *     index.json once to index-backups/<ST>/<county>/<year>/<instrument>/index.json, then write it back with `clerk` and
  *     `transaction` added; every original key is kept.
  *   PDF absent: download the whole document from Acclaim (/Image/DocumentPdfAllPages),
  *     store document.pdf and write the full index.json (downloader keys + clerk + transaction).
@@ -20,6 +20,7 @@ import { createRequire } from "node:module";
 import { readFileSync, readdirSync, statSync, appendFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
+import { backupKey } from "./s3-keys.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1]?.startsWith("--") || all[i + 1] === undefined ? "true" : all[i + 1]]] : a), []));
 const run = args.run;
@@ -51,7 +52,7 @@ for (const file of walk(stageRoot).sort()) {
     if (existing?.clerk?.parserVersion === staged.clerk.parserVersion) { counts.skipped++; continue; }
     if (existing?.sha256 || existing?.files) {
       if (dryRun) { counts.planned_enrich++; log({ plan: "enrich", key }); continue; }
-      const backup = `index-backups/${key}`;
+      const backup = backupKey(key);
       if (!(await exists(backup))) await put(backup, JSON.stringify(existing, null, 2), "application/json");
       await put(key, JSON.stringify({ ...existing, clerk: staged.clerk, transaction: staged.transaction }, null, 2), "application/json");
       counts.enriched++; log({ event: "enriched", key });

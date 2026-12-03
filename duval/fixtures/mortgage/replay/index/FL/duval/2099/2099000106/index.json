@@ -1,0 +1,60 @@
+{
+ "clerk": {
+  "source": "fixture",
+  "parserVersion": "duval-clerk-v2",
+  "harvestRun": "fixture",
+  "recordDateTime": "2099-03-02",
+  "instrument": "2099000106",
+  "bookPage": "99002/106",
+  "docType": "MORTGAGE",
+  "docTypeCode": "MTG",
+  "executionDate": "2099-02-20",
+  "grantors": [
+   "FIXTURE BORROWER"
+  ],
+  "grantees": [
+   "FIXTURE BANK NA",
+   "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
+  ],
+  "legalDescriptions": [
+   "L10 FIXTURE PARK"
+  ],
+  "legals": [],
+  "propertyAddresses": [],
+  "parcelNumber": "9900070000",
+  "parcelNumbers": [
+   "9900070000"
+  ],
+  "relatedDocLinks": [],
+  "consideration": 100106,
+  "pageCount": 10
+ },
+ "transaction": {
+  "method": "transactionId",
+  "transactionId": 990106,
+  "documents": [
+   {
+    "instrument": "20990001061",
+    "bookPage": "99001/106",
+    "docType": "DEED",
+    "docTypeCode": "DEED",
+    "kind": "deed",
+    "recordDateTime": "2099-03-02",
+    "executionDate": "2099-02-20",
+    "grantors": [
+     "FIXTURE SELLER"
+    ],
+    "grantees": [
+     "FIXTURE BORROWER"
+    ],
+    "consideration": 200000,
+    "legal": "L10 FIXTURE PARK",
+    "printedParcelNumbers": [],
+    "relatedDocLinks": [],
+    "offset": -1,
+    "transactionItemId": 1,
+    "detailSha256": "fixture"
+   }
+  ]
+ }
+}

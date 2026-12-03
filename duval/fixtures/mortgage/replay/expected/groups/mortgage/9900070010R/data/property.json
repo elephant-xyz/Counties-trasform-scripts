@@ -1,0 +1,10 @@
+{
+  "parcel_identifier": "9900070010R",
+  "property_legal_description_text": "2-2 02-1S-26E FIXTURE PARK L10",
+  "property_type": "SingleFamily",
+  "request_identifier": "fixture-9900070010R",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://example.invalid/fixture"
+  }
+}

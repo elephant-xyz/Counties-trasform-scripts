@@ -1,0 +1,57 @@
+{
+  "borrower_count": 1,
+  "end_date": null,
+  "lender_name": "FIXTURE BANK NA",
+  "lien_priority_type": null,
+  "loan_amount": 100104,
+  "loan_closing_date": null,
+  "loan_purpose_type": null,
+  "mortgage_type": null,
+  "note_amount": null,
+  "note_date": null,
+  "note_rate_percent": null,
+  "occupancy": null,
+  "prepayment_penalty_indicator": null,
+  "request_identifier": "duval-or:2099000104",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://or.duvalclerk.com/Details/GetDocumentByInstrumentNumber/OR/2099000104"
+  },
+  "source_payload": {
+    "book_page": "99002/104",
+    "closing": {
+      "related_documents": [
+        {
+          "book_page": "99001/104",
+          "doc_type": "DEED",
+          "instrument": "20990001041",
+          "offset": -1
+        }
+      ],
+      "rule": "transactionId",
+      "transaction_id": 990104
+    },
+    "doc_type": "MORTGAGE",
+    "doc_type_code": "MTG",
+    "document_pdf": null,
+    "execution_date": "2099-02-20",
+    "instrument": "2099000104",
+    "link": {
+      "evidence": {
+        "P": [],
+        "T": [
+          {
+            "book_page": "99001/104",
+            "instrument": "20990001041",
+            "parcel": "9900010400R",
+            "via": "deed_printed_pin"
+          }
+        ]
+      },
+      "methods": [
+        "T"
+      ]
+    },
+    "record_date": "2099-03-02"
+  }
+}
