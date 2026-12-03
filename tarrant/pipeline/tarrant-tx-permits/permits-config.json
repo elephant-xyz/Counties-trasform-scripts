@@ -1,0 +1,17 @@
+{
+  "page": "TX/tarrant",
+  "state": "TX",
+  "county": "tarrant",
+  "fips": "48439",
+  "submission": "new permits group, PARTIAL: City of Fort Worth development permits (address join) + City of Arlington permits (address, else point-in-parcel); no prior submission",
+  "transform": "transforms/tarrant-tx-permits/transform.mjs",
+  "source": { "file": "source", "url": "https://services5.arcgis.com/3ddLCBXe1bRt7mzj/arcgis/rest/services/CFW_Open_Data_Development_Permits_View/FeatureServer/0 ; https://gis2.arlingtontx.gov/agsext2/rest/services/OpenData/OD_Property/MapServer/1", "fetch": "node repair/permits/fetch-arcgis.mjs tarrant-tx-permits <layer> --name fortworth ; ... --name arlington --geometry ; python3 -I repair/tarrant-tx-permits/prepare-join.py" },
+  "county_tables": "repair/tarrant-tx/convert-full/tables",
+  "data_groups": ["Seed", "Property_Improvement"],
+  "heap_gb": 16,
+  "work_gb": 60,
+  "coverage": { "share_of_county_pct": 62, "basis": "2020 population (scoping estimate)", "jurisdictions_included": ["City of Fort Worth (2001 to date)", "City of Arlington (rolling three-year window; older permits absent, refreshes add only new ones)"], "jurisdictions_missing": ["unincorporated Tarrant County", "the other cities"] },
+  "join": "Fort Worth: exact address only, out-of-city matches rejected; Arlington: address, else point in exactly one TAD parcel (point-only listed in convert-full/point-joined.ndjson.gz; error estimate 1.46%)",
+  "terms": "Neither layer states terms (copyrightText empty).",
+  "decisions": "2026-11-16 (coordinator): join rules approved; one Tarrant permits group; conversion only; permits without contractor or licence data."
+}
