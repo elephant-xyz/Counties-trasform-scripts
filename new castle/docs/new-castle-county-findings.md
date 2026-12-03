@@ -8,6 +8,12 @@ Published in elephant-xyz/atlas#268 and live in the Prism records MCP: County gr
 flood hazard area); permits group 421,178 permits on 118,570 properties. Counts per layer are in
 `new-castle-sources.yaml`. The notes below are the earlier pilot record, kept as written.
 
+Town permits (2026-12-03): readiness passes every gate; the operator approved the parcel-count exception.
+No town permits are collected yet. The kit requires an official corporate registry and an adequate
+contractor-licence snapshot before any permit harvest, and Delaware offers neither (reasons under
+`source_inventory` in the catalog). Newark refuses the runtime's user agent (HTTP 403). Wilmington works by
+parcel ID but needs more than 48 hours. Smyrna and the state layer answer normally.
+
 Status (2026-11-11): the transform and per-row provenance pass on bounded samples. The team-kit
 readiness preflight is BLOCKED, so the full-county fetch and the full conversion have not been run.
 Nothing has been published. `config/transforms.json` carries a `publish_hold` until the decisions

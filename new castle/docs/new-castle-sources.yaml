@@ -93,22 +93,22 @@ permits:
       historical_records: true
     - jurisdiction: Newark
       key: newark
-      status: supported
+      status: blocked
+      blocked_reason: unreachable
       custodian: City of Newark Planning & Development, Code Enforcement Division
       vendor: Tyler EnerGov Civic Access
       portal_kind: historical-search
       portal: https://cityofnewarkde-energovweb.tylerhost.net/apps/selfservice
-      tenant: EnerGovProd (tenantId 1)
+      tenant: EnerGovProd (tenantId 1, TenantUrl Home)
       source_role: primary
       historical_records: true
-      anonymous_access: true
+      anonymous_access: false
       earliest_record: "2024-10-01"
       reported_count: 4046
-      enumeration_strategy: permit-bulk energov-search, whole permit module
-      enumeration_status: pending
-      adapter: energov-search
-      implementation_status: kit collector, live run pending
-      known_exclusions: permits before 2024-10-01 are not in the portal; the state secondary layer has 278 Newark records 2008-2024 (new construction only)
+      enumeration_strategy: permit-bulk energov-search
+      enumeration_status: blocked
+      evidence: "2026-12-03: the search API answers HTTP 403 (load balancer) to the runtime's own user agent, with either tenant URL; the public page itself loads. The 4,046 count was read on 2026-12-02 by a request that sent a generic browser user agent, which the collector rules do not allow for a harvest."
+      known_exclusions: the state secondary layer has 278 Newark records 2008-2024 (new construction only)
     - jurisdiction: Wilmington
       key: wilmington
       status: blocked
@@ -121,7 +121,9 @@ permits:
       historical_records: true
       anonymous_access: true
       earliest_record: unknown (converted legacy permits present)
-      enumeration_strategy: search by each property's address, 10 results per page (ASP.NET postback); size before running
+      enumeration_strategy: search by parcel ID (PRCLID, 10 digits), then application page, then permit page (ASP.NET postbacks); 25,962 parcels
+      throughput: "2026-12-03 sample of 5 parcels: 1, 2, 3, 7 and 32 applications; about 6 s per parcel search and 4 s per further page, one request at a time"
+      full_run_estimate: "more than 48 hours: about 43 hours for the parcel searches alone, plus about 8 s per permit; operator decision required"
       enumeration_status: not-started
       adapter: none (no Munis collector in the runtime)
       known_exclusions: www.wilmingtonde.gov returns 403 to automated requests; not read
@@ -237,6 +239,8 @@ permits:
       evidence: paper forms emailed to the town manager; 0 Newport records in the state layer
 
 source_inventory:
+  corporate_registry: Delaware Division of Corporations; terms-forbid (the search page prohibits data mining and automated tools; no bulk file)
+  contractor_licensing: data.delaware.gov 5zy2-grhr (business licenses) and pjnv-eaih (professional licenses), public domain; no field links a licensee to a business, so not adequate for the identity baseline
   property_geometry: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/0
   unit_layers: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/4, 5, 7
   structures: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/6
@@ -254,4 +258,6 @@ stack:
     in_scope: true
     upload_node: filebase-kubo-rpc
 
-approved_exceptions: []
+approved_exceptions:
+  - gate: parcel
+    reason: "Approved by the operator (Adam Kalamchi) on 2026-12-03: the FY2025 tax roll of 214,788 parcels is the official count, with 219,332 properties published. The map layer has 203,894 parcels (5.1% fewer) because condominium, mobile-home and other units are assessed without their own polygon; 15,438 units from the county unit layers are added."
