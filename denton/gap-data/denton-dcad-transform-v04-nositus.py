@@ -13,6 +13,7 @@ Usage: denton-dcad-transform.py <extract.jsonl.gz> <out-dir> [--pids file] [--li
 """
 from __future__ import annotations
 
+import datetime
 import argparse
 import gzip
 import hashlib
@@ -25,10 +26,10 @@ import urllib.request
 import zipfile
 from collections import Counter
 
-TRANSFORM_VERSION = "denton-dcad-certified-json-v0.4.0"
+TRANSFORM_VERSION = "nositus2-denton-dcad-certified-json-v0.4.1"
 COUNTY_NAME = "Denton"
 SOURCE_URL = "https://dentoncad.net/data/_uploaded/files/datafiles/2026/CertifiedDataJSON/2026%20CERTIFIED%20DATA%20-%20JSON.zip"
-MANIFEST_URL = "https://lexicon.elephant.xyz/api/manifest"
+MANIFEST_URL = __import__("os").environ.get("DENTON_LEXICON_MANIFEST_URL") or "https://lexicon.elephant.xyz/api/manifest"  # override only to build ahead of a lexicon deploy
 REQ = {"method": "GET", "url": SOURCE_URL}
 
 NAME_RE = re.compile(r"^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$")
@@ -133,8 +134,16 @@ def first(lst):
 
 
 def date10(v):
+    # DATE-Q v1: only real calendar dates with a year in 1800..2030 pass. Anything else
+    # (e.g. DCAD "0026-01-20", "0006-01-15") is invalid_quarantined: dropped, never repaired or guessed.
     v = s(v)
-    return v[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", v) else None
+    if not re.match(r"^\d{4}-\d{2}-\d{2}", v):
+        return None
+    try:
+        d = datetime.date(int(v[:4]), int(v[5:7]), int(v[8:10]))
+    except ValueError:
+        return None
+    return v[:10] if 1800 <= d.year <= 2030 else None
 
 
 def title_token(t):
@@ -229,7 +238,9 @@ def transform(rec, manifest):
     street = " ".join(x for x in [s(situs.get("streetNum")), s(situs.get("streetPrefix")), s(situs.get("streetName")),
                                   s(situs.get("streetSuffix"))] if x)
     if not s(situs.get("streetName")) and not s(situs.get("city")):
-        return None, ["no situs street or city"], "excluded:no_situs"
+        no_situs = True  # NOSITUS v1 (2026-11-30): keep the account; no address record is emitted, never guessed
+    else:
+        no_situs = False
     unit = s(situs.get("streetSecondary"))
     city, zipc = s(situs.get("city")), s(situs.get("zip"))
     unnorm = ", ".join(x for x in [street + (f" {unit}" if unit else ""), city, " ".join(x for x in [s(situs.get("state")) or "TX", zipc] if x)] if x)
@@ -268,12 +279,15 @@ def transform(rec, manifest):
         "total_area": str(int(total_area)) if total_area and total_area >= 10 else None,
         "zoning": s(chars.get("zoning")) or None,
     }
-    files["address.json"] = {**base, "unnormalized_address": unnorm,
-                             "latitude": lat, "longitude": lon}
+    if not no_situs:
+        files["address.json"] = {**base, "unnormalized_address": unnorm,
+                                 "latitude": lat, "longitude": lon}
     files["parcel.json"] = {**base, "parcel_identifier": pid}
-    files["relationship_property_has_address.json"] = {"from": link("property.json"), "to": link("address.json")}
+    if not no_situs:
+        files["relationship_property_has_address.json"] = {"from": link("property.json"), "to": link("address.json")}
     files["relationship_property_has_parcel.json"] = {"from": link("property.json"), "to": link("parcel.json")}
-    rel["property_has_address"] = link("relationship_property_has_address.json")
+    if not no_situs:
+        rel["property_has_address"] = link("relationship_property_has_address.json")
     rel["property_has_parcel"] = [link("relationship_property_has_parcel.json")]
     if lat is not None:
         files["geometry.json"] = {**base, "latitude": lat, "longitude": lon}
@@ -348,6 +362,9 @@ def transform(rec, manifest):
             sales_by_deed[sale["deedID"]] = sale
     sh_links, deed_links = [], []
     latest = None
+    for d in rec.get("deeds") or []:
+        if s(d.get("deedDt")) and not date10(d.get("deedDt")):
+            warnings.append("deed %s date %r invalid_quarantined; sale omitted" % (d.get("deedID"), s(d.get("deedDt"))[:10]))
     deeds = sorted([d for d in rec.get("deeds") or [] if date10(d.get("deedDt"))], key=lambda d: (date10(d["deedDt"]), d.get("deedID") or 0))
     for i, d in enumerate(deeds, start=1):
         shn = f"sales_history_{i}.json"
@@ -402,8 +419,12 @@ def transform(rec, manifest):
             rel["sales_history_has_company"] = c_links
 
     files[f"{manifest['County']['ipfsCid']}.json"] = {"label": "County", "relationships": rel}
-    files["address_has_parcel.json"] = {"from": link("address.json"), "to": link("parcel.json")}
-    files[f"{manifest['Seed']['ipfsCid']}.json"] = {"label": "Seed", "relationships": {"address_has_parcel": link("address_has_parcel.json")}}
+    if not no_situs:
+        files["address_has_parcel.json"] = {"from": link("address.json"), "to": link("parcel.json")}
+        files[f"{manifest['Seed']['ipfsCid']}.json"] = {"label": "Seed", "relationships": {"address_has_parcel": link("address_has_parcel.json")}}
+    else:
+        # NOSITUS v2 (2026-11-30, lexicon PR 217): no address, so the Seed points at the parcel through property_has_parcel
+        files[f"{manifest['Seed']['ipfsCid']}.json"] = {"label": "Seed", "relationships": {"property_has_parcel": link("relationship_property_has_parcel.json")}}
     meta = {"state_code": state_cd, "usage": usage, "property_type": ptype, "geoID": s(ident.get("geoID")),
             "situs": unnorm, "has_tax": "property_has_tax" in rel, "sales": len(sh_links),
             "priced_sales": sum(1 for k, v in files.items() if k.startswith("sales_history_") and "purchase_price_amount" in v)}
