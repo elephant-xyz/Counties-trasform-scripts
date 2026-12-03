@@ -7,14 +7,14 @@ What was mined for New Castle, from which sources, and the scripts that did it.
 | County | County GIS (gis.nccde.org): Parcels, unit layers, Structures, address points, zoning, property class, historic districts, building records; FEMA flood hazard layer | 219,332 properties (203,894 parcels and 15,438 condominium, mobile-home and other units), 179,478 structures, 1,282,218 layouts, 218,046 with zoning, 217,944 with a flood record |
 | Permits (`property_improvement`) | County GIS permit layers, CustomMaps/Permits/MapServer 0 to 11 | 421,178 permits on 118,570 properties |
 
-Atlas PR: elephant-xyz/atlas#268.
+Atlas PR: elephant-xyz/atlas#268. A new permits group, with the town permits (424,264 permits on 121,024 properties), is in elephant-xyz/atlas#276, open on 2026-12-03: CAR root `baguqeeraqfjrqajwfluze3oqw2a3vjcsxrxiqy3u7qtkpukp6xldwpsjp5rq`, tables root `baguqeera35oqtznvibxvpfh64hozgbvlowc2xwnv65y3sdcvz2nzcl3aqvza`.
 
 | Group | CAR root | Tables root |
 |---|---|---|
 | County | `baguqeeradpf7ne3r5psamcaqddxmeusazz7ugf7elxn7q6yowbzowtcab6rq` | `baguqeera2i33mgyvn4sbwv5qc6pjecpx4dli2nipqiq3zu4bnlle6eav7qaa` |
 | Permits | `baguqeerah276bes4g47yxjnikrypoxrov6uvj6l4jlbjfxwn4fi3wsxhy5ta` | `baguqeera6ggjcnlyxjwf4u72afuhheanp5wqfpp5kh6fumhd2vku6w2ydjga` |
 
-Raw captures and outputs: `s3://elephant-oracle-prepare/prepare/de/new-castle/` (40 captures: each layer as `bulk`, CARs and tables under `publish/derived`).
+Raw captures and outputs: `s3://elephant-oracle-prepare/prepare/de/new-castle/` (46 captures: each layer as `bulk`, CARs and tables under `publish/derived`).
 
 ## Layout
 

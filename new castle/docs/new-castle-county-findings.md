@@ -18,7 +18,7 @@ refuses the runtime's user agent (HTTP 403). Wilmington works by parcel ID but n
 The permit-sources rows for the Console are in `permit-sources-rows.csv`: they do not fit in that report's SQL
 size limit today.
 
-Built and validated, not published (2026-12-03): 424,264 permits on 121,024 properties, including the state layer.
+Submitted in elephant-xyz/atlas#276, open on 2026-12-03: 424,264 permits on 121,024 properties, including the state layer.
 The published group (atlas#268) shows 8,388 closed permits of layer 1 as Permitted, and most of that layer
 without a type; the transform now reads the layer's own status, type and final date.
 

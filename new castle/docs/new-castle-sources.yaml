@@ -108,7 +108,7 @@ permits:
       reported_count: 4046
       enumeration_strategy: permit-bulk energov-search
       enumeration_status: blocked
-      evidence: "2026-12-03: the search API answers HTTP 403 (load balancer) to the runtime's own user agent, with either tenant URL; the public page itself loads. The 4,046 count was read on 2026-12-02 by a request that sent a generic browser user agent, which the collector rules do not allow for a harvest."
+      evidence: "2026-12-03: the search API answers HTTP 403 (load balancer) to the runtime's own user agent, with either tenant URL; the public page itself loads. The 4,046 count was read on 2026-12-02 by a request that sent a generic browser user agent, which the collector rules do not allow for a harvest. The approved browser profile was not tried: the server refused an identified collector without showing a challenge, and the profile would only hide that the client is automated."
       known_exclusions: the state secondary layer has 278 Newark records 2008-2024 (new construction only)
     - jurisdiction: Wilmington
       key: wilmington
