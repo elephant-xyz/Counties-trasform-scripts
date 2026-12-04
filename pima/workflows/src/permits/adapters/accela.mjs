@@ -33,8 +33,8 @@ const configSchema = z.object({
   contentFrameName: z.string().min(1).nullable().default(null),
   minimumDelayMs: z.number().int().min(0).default(0),
   transport: z.enum(["browser", "http"]).default("browser"),
-  maximumSearchPages: z.number().int().min(1).max(10).default(5),
-  maximumDetailRecords: z.number().int().min(1).max(200).default(100),
+  maximumSearchPages: z.number().int().min(1).max(200).default(5),
+  maximumDetailRecords: z.number().int().min(1).max(2_000).default(100),
   detailFingerprintVersion: z.string().min(1).default("accela-v1"),
   parcelIdentifierFormat: z
     .enum(["duval-re", "broward-folio", "pima-parcel"])
@@ -79,7 +79,7 @@ export function parseAccelaSearchPage(
   );
   const reportedTotal = Number(
     (/of\s+(\d+)\s+records?\s+found/i.exec(summary ?? "") ??
-      /Showing\s+\d+-\d+\s+of\s+(\d+)/i.exec(summary ?? ""))?.[1] ?? NaN,
+      /Showing\s+\d+-\d+\s+of\s+(\d+)(?![\d+])/i.exec(summary ?? ""))?.[1] ?? NaN,
   );
   const references = [];
   $('a[href*="/Cap/CapDetail.aspx"]').each((_, element) => {
@@ -117,8 +117,14 @@ export function parseAccelaSearchPage(
       sourcePage,
     });
   });
+  // Unsubmitted applications are counted and listed, but have no record page.
+  const drafts = $('[id$="lblPermitNumber"]')
+    .toArray()
+    .filter((element) => /^\d{2}TMP-/.test($(element).text().trim()) && !$(element).closest("a").length)
+    .length;
   return {
     references,
+    drafts,
     reportedTotal: Number.isInteger(reportedTotal) ? reportedTotal : null,
     noRecords: NO_RECORDS_PATTERN.test(text($("body").text()) ?? ""),
     hasNext: $('a[href*="__doPostBack"]').toArray().some((element) =>
@@ -163,7 +169,7 @@ export function normalizeAccelaPermitDetail(
     reference.address;
   const description =
     text(
-      /Project Description:\s*(.*?)(?:More Details|Estimated Job Value|Parcel Number|$)/i.exec(
+      /Project Description:\s*(.*?)(?:Owner:|More Details|Estimated Job Value|Parcel Number|$)/i.exec(
         rawText,
       )?.[1],
     ) ?? reference.description;
@@ -545,6 +551,7 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
     const pages = await http.search(parcelIdentifier, config.maximumSearchPages);
     const references = [];
     let reportedTotal = null;
+    let drafts = 0;
     for (const [index, page] of pages.entries()) {
       if (/\/Cap\/CapDetail\.aspx/i.test(page.url)) {
         references.push(directReference(page.text, page.url, index + 1));
@@ -556,15 +563,22 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
         sourcePage: index + 1,
       });
       references.push(...parsed.references);
-      reportedTotal ??= parsed.reportedTotal;
-      if (index === pages.length - 1 && references.length === 0 && !parsed.noRecords) {
+      drafts += parsed.drafts;
+      // Long lists say "100+" until the last page.
+      reportedTotal = parsed.reportedTotal ?? reportedTotal;
+      if (index === pages.length - 1 && references.length + drafts === 0 && !parsed.noRecords) {
         throw new PermitSourceError(
           "Accela returned neither records nor a no-records marker",
           { classification: "permanent", code: "accela_ambiguous_empty_result" },
         );
       }
     }
-    return finishSearch(references, reportedTotal, parcelIdentifier, request);
+    return finishSearch(
+      references,
+      reportedTotal === null ? null : reportedTotal - drafts,
+      parcelIdentifier,
+      request,
+    );
   }
 
   function detailContext(reference) {

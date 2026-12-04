@@ -32,8 +32,8 @@ const configSchema = z.object({
   module: z.string().min(1).default("Permitting"),
   minimumDelayMs: z.number().int().min(0).default(1_500),
   transport: z.literal("http").default("http"),
-  maximumSearchPages: z.number().int().min(1).max(20).default(10),
-  maximumDetailRecords: z.number().int().min(1).max(100).default(100),
+  maximumSearchPages: z.number().int().min(1).max(200).default(10),
+  maximumDetailRecords: z.number().int().min(1).max(2_000).default(100),
   detailFingerprintVersion: z.string().min(1).default("smartgov-http-v1"),
   parcelIdentifierFormat: z
     .enum(["duval-re", "broward-folio", "pima-parcel"])

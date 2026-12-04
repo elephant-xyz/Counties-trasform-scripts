@@ -57,7 +57,7 @@ index 2073bc18..5f9e7437 100644
      }
    }
 diff --git a/skills/use-oracle/runtime/src/counties/permit-profile.mjs b/skills/use-oracle/runtime/src/counties/permit-profile.mjs
-index e3c99007..19399bb2 100644
+index e3c99007..d34681f1 100644
 --- a/skills/use-oracle/runtime/src/counties/permit-profile.mjs
 +++ b/skills/use-oracle/runtime/src/counties/permit-profile.mjs
 @@ -9,10 +9,12 @@ export const PERMIT_ADAPTER_KEYS = Object.freeze([
@@ -92,6 +92,18 @@ index e3c99007..19399bb2 100644
      countyKey: z.string().regex(COUNTY_KEY_PATTERN).optional(),
      countyName: z.string().min(1).optional(),
      sourceSystem: z
+@@ -120,9 +127,9 @@ const adapterConfigSchema = z
+       .optional(),
+     expectedTenantId: z.string().min(1).optional(),
+     expectedTenantName: z.string().min(1).optional(),
+-    maximumSearchPages: z.number().int().min(1).max(20).optional(),
++    maximumSearchPages: z.number().int().min(1).max(200).optional(),
+     maximumContactPages: z.number().int().min(1).max(10).optional(),
+-    maximumDetailRecords: z.number().int().min(1).max(100).optional(),
++    maximumDetailRecords: z.number().int().min(1).max(2_000).optional(),
+     installationId: z.number().int().positive().optional(),
+     jurisdictionTokens: z.array(z.string().min(1)).optional(),
+     contractorDetailCapability: z
 @@ -285,7 +292,7 @@ export const permitProfileSchema = z
      countyFips: z.string().regex(/^\d{5}$/),
      parcelIdentifierPattern: z.string().min(1),
@@ -142,7 +154,7 @@ index 79aded1c..b21eb644 100644
  
  export function requirePermitProfile(countyKey) {
 diff --git a/skills/use-oracle/runtime/src/permits/adapters/accela.mjs b/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
-index 07bfd773..7a69189d 100644
+index 07bfd773..0d7cbe9b 100644
 --- a/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
 +++ b/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
 @@ -8,10 +8,11 @@ import {
@@ -171,10 +183,12 @@ index 07bfd773..7a69189d 100644
    agencyCode: z.string().min(1),
    module: z.string().min(1).default("Building"),
    contentFrameName: z.string().min(1).nullable().default(null),
+-  maximumSearchPages: z.number().int().min(1).max(10).default(5),
+-  maximumDetailRecords: z.number().int().min(1).max(200).default(100),
 +  minimumDelayMs: z.number().int().min(0).default(0),
 +  transport: z.enum(["browser", "http"]).default("browser"),
-   maximumSearchPages: z.number().int().min(1).max(10).default(5),
-   maximumDetailRecords: z.number().int().min(1).max(200).default(100),
++  maximumSearchPages: z.number().int().min(1).max(200).default(5),
++  maximumDetailRecords: z.number().int().min(1).max(2_000).default(100),
    detailFingerprintVersion: z.string().min(1).default("accela-v1"),
 +  parcelIdentifierFormat: z
 +    .enum(["duval-re", "broward-folio", "pima-parcel"])
@@ -188,11 +202,11 @@ index 07bfd773..7a69189d 100644
    const reportedTotal = Number(
 -    /of\s+(\d+)\s+records?\s+found/i.exec(summary ?? "")?.[1] ?? NaN,
 +    (/of\s+(\d+)\s+records?\s+found/i.exec(summary ?? "") ??
-+      /Showing\s+\d+-\d+\s+of\s+(\d+)/i.exec(summary ?? ""))?.[1] ?? NaN,
++      /Showing\s+\d+-\d+\s+of\s+(\d+)(?![\d+])/i.exec(summary ?? ""))?.[1] ?? NaN,
    );
    const references = [];
    $('a[href*="/Cap/CapDetail.aspx"]').each((_, element) => {
-@@ -83,15 +92,28 @@ export function parseAccelaSearchPage(
+@@ -83,20 +92,39 @@ export function parseAccelaSearchPage(
        .find("td")
        .toArray()
        .map((cell) => text($(cell).text()));
@@ -225,7 +239,18 @@ index 07bfd773..7a69189d 100644
        sourcePage,
      });
    });
-@@ -118,9 +140,11 @@ export function normalizeAccelaPermitDetail(
++  // Unsubmitted applications are counted and listed, but have no record page.
++  const drafts = $('[id$="lblPermitNumber"]')
++    .toArray()
++    .filter((element) => /^\d{2}TMP-/.test($(element).text().trim()) && !$(element).closest("a").length)
++    .length;
+   return {
+     references,
++    drafts,
+     reportedTotal: Number.isInteger(reportedTotal) ? reportedTotal : null,
+     noRecords: NO_RECORDS_PATTERN.test(text($("body").text()) ?? ""),
+     hasNext: $('a[href*="__doPostBack"]').toArray().some((element) =>
+@@ -118,9 +146,11 @@ export function normalizeAccelaPermitDetail(
    },
  ) {
    const $ = cheerio.load(html);
@@ -238,7 +263,7 @@ index 07bfd773..7a69189d 100644
        rawText,
      );
    const permitNumber =
-@@ -128,15 +152,12 @@ export function normalizeAccelaPermitDetail(
+@@ -128,21 +158,18 @@ export function normalizeAccelaPermitDetail(
    const permitType = text(header?.[2]) ?? reference.recordType;
    const status = text(header?.[3]) ?? reference.status;
    const sourceParcel =
@@ -258,7 +283,14 @@ index 07bfd773..7a69189d 100644
    const workAddress =
      text(/Work Location\s+(.*?)(?:\*|Record Details)/i.exec(rawText)?.[1]) ??
      reference.address;
-@@ -194,7 +215,9 @@ export function normalizeAccelaPermitDetail(
+   const description =
+     text(
+-      /Project Description:\s*(.*?)(?:More Details|Estimated Job Value|Parcel Number|$)/i.exec(
++      /Project Description:\s*(.*?)(?:Owner:|More Details|Estimated Job Value|Parcel Number|$)/i.exec(
+         rawText,
+       )?.[1],
+     ) ?? reference.description;
+@@ -194,7 +221,9 @@ export function normalizeAccelaPermitDetail(
      permit_close_date: dateFromText(rawText, "Closed Date"),
      completion_date: dateFromText(rawText, "Completion Date"),
      expiration_date: dateFromText(rawText, "Expiration Date"),
@@ -269,7 +301,7 @@ index 07bfd773..7a69189d 100644
      source_system: config.sourceSystem,
      county_name: countyName,
      project_description: description,
-@@ -242,6 +265,62 @@ export function normalizeAccelaPermitDetail(
+@@ -242,6 +271,62 @@ export function normalizeAccelaPermitDetail(
    });
  }
  
@@ -332,7 +364,7 @@ index 07bfd773..7a69189d 100644
  export function createAccelaAdapter(jurisdiction, options = {}) {
    const config = configSchema.parse(jurisdiction.adapterConfig);
    let browserPromise;
-@@ -275,6 +354,82 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+@@ -275,6 +360,82 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
      return browserPromise;
    }
  
@@ -415,7 +447,7 @@ index 07bfd773..7a69189d 100644
    async function context(page) {
      if (!config.contentFrameName) return page;
      await page.waitForFrame(
-@@ -287,11 +442,13 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+@@ -287,11 +448,13 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
    }
  
    async function openSearch() {
@@ -434,7 +466,7 @@ index 07bfd773..7a69189d 100644
      const dom = await context(page);
      if (!dom) {
        await page.close();
-@@ -317,6 +474,110 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+@@ -317,6 +480,118 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
      return { page, dom };
    }
  
@@ -509,6 +541,7 @@ index 07bfd773..7a69189d 100644
 +    const pages = await http.search(parcelIdentifier, config.maximumSearchPages);
 +    const references = [];
 +    let reportedTotal = null;
++    let drafts = 0;
 +    for (const [index, page] of pages.entries()) {
 +      if (/\/Cap\/CapDetail\.aspx/i.test(page.url)) {
 +        references.push(directReference(page.text, page.url, index + 1));
@@ -520,15 +553,22 @@ index 07bfd773..7a69189d 100644
 +        sourcePage: index + 1,
 +      });
 +      references.push(...parsed.references);
-+      reportedTotal ??= parsed.reportedTotal;
-+      if (index === pages.length - 1 && references.length === 0 && !parsed.noRecords) {
++      drafts += parsed.drafts;
++      // Long lists say "100+" until the last page.
++      reportedTotal = parsed.reportedTotal ?? reportedTotal;
++      if (index === pages.length - 1 && references.length + drafts === 0 && !parsed.noRecords) {
 +        throw new PermitSourceError(
 +          "Accela returned neither records nor a no-records marker",
 +          { classification: "permanent", code: "accela_ambiguous_empty_result" },
 +        );
 +      }
 +    }
-+    return finishSearch(references, reportedTotal, parcelIdentifier, request);
++    return finishSearch(
++      references,
++      reportedTotal === null ? null : reportedTotal - drafts,
++      parcelIdentifier,
++      request,
++    );
 +  }
 +
 +  function detailContext(reference) {
@@ -545,7 +585,7 @@ index 07bfd773..7a69189d 100644
    return {
      key: "accela",
      async probe() {
-@@ -330,56 +591,41 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+@@ -330,56 +605,41 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
      },
  
      async searchParcel(rawParcelIdentifier, request = {}) {
@@ -621,7 +661,7 @@ index 07bfd773..7a69189d 100644
              reportedTotal = 1;
              break;
            }
-@@ -410,69 +656,40 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+@@ -410,69 +670,40 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
                },
              );
            }

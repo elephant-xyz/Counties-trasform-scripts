@@ -5,7 +5,7 @@ What is being mined for Pima (FIPS 04019), from which sources, and the code that
 | Data group | Source | State |
 |---|---|---|
 | County (appraisal) | Assessor parcel details API, one POST per parcel | Full run of 444,698 parcels in progress; pilot 26 of 26 ready |
-| Permits, unincorporated Pima | Accela Citizen Access `PIMA`, parcel search plus every detail page | Full harvest of 189,072 parcels in progress on 50 cloud shards; see Known gaps |
+| Permits, unincorporated Pima | Accela Citizen Access `PIMA`, parcel search plus every detail page | First pass done: 189,072 parcels, 352,976 permits, 1,285 parcels to retry. Refresh of 126,035 parcels planned; see Known gaps |
 | Permits, Oro Valley | SmartGov public portal, parcel page plus advanced search plus landing pages | All 20 cloud shards finished (23,562 parcel receipts); failed ones still to retry |
 | Permits, Marana | CityView portal (current) | Harvested (full run plus repair runs) |
 
@@ -59,7 +59,7 @@ and are never mined twice.
    on a large shard; 2 GB holds.
 4. `launch-shard.sh <run> <i>` for each shard, then `watch-cloud.sh <run>`: it relaunches any
    unfinished shard without a task and stops when all finish or one needs a 4th relaunch.
-5. Copy each shard's `_ledger/work` and `_ledger/records` into the local run folder, then
+5. `merge-shards.sh <run> <count> <local runs folder>` copies every shard's ledger down, then
    run `execute` once unsharded with the same plan to finalize and retry failures.
 
 `cloud-shard.mjs` restores the shard's ledger from S3, runs execute with `--shard`, and
@@ -76,12 +76,10 @@ pushes changed files every 5 minutes and at exit. A run that dies restarts in pl
 
 ## Known gaps
 
-Pima Accela permits saved before the inspection fix in `accela-http.mjs` need a re-fetch:
-
-- Long inspection lists may be cut short. One permit kept 80 of 465 inspections.
-- Cancelled inspections are missing.
-
-Permit conditions are not captured by any version yet.
+The first Pima Accela pass saved permits without conditions, application fields (stories, units,
+square feet), related contacts and lot or subdivision, and cut long inspection lists short.
+`accela-http.mjs` now reads all of them; a refresh of every parcel with permits replaces those
+records. The text of inspection comments sits on a page per inspection and is not captured.
 
 ## Pacing
 

@@ -127,9 +127,9 @@ const adapterConfigSchema = z
       .optional(),
     expectedTenantId: z.string().min(1).optional(),
     expectedTenantName: z.string().min(1).optional(),
-    maximumSearchPages: z.number().int().min(1).max(20).optional(),
+    maximumSearchPages: z.number().int().min(1).max(200).optional(),
     maximumContactPages: z.number().int().min(1).max(10).optional(),
-    maximumDetailRecords: z.number().int().min(1).max(100).optional(),
+    maximumDetailRecords: z.number().int().min(1).max(2_000).optional(),
     installationId: z.number().int().positive().optional(),
     jurisdictionTokens: z.array(z.string().min(1)).optional(),
     contractorDetailCapability: z

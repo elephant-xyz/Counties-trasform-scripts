@@ -16,7 +16,8 @@ const DATE_FIELDS = [
 const SEARCH_TARGET = "ctl00$PlaceHolderMain$btnNewSearch";
 const INSPECTION_LIST = "$InspectionList$";
 const INSPECTIONS_TARGET = `ctl00$PlaceHolderMain${INSPECTION_LIST}btnRefreshGridView`;
-const MAXIMUM_INSPECTION_PAGES = 400;
+const CONDITION_LIST = "$capConditions$";
+const MAXIMUM_LIST_PAGES = 400;
 
 export function formFields(html) {
   const $ = cheerio.load(html);
@@ -218,30 +219,39 @@ export function createAccelaHttpClient({ config, pacer, rateLimited, options = {
         const unpaidFees = await method("DisplayFeeNoPaid", { pageNum: "1", moduleName });
         const paidArguments = paidFeeArguments(record.text);
         const paidFees = paidArguments ? await method("DisplayFeePaid", paidArguments) : "";
-        const inspectionFields = formFields(record.text);
-        inspectionFields.set("__EVENTTARGET", INSPECTIONS_TARGET);
-        inspectionFields.set("__EVENTARGUMENT", "");
         session.referer = record.url;
-        // The grid shows a few rows per page. Pages can be megabytes each, so
-        // keep only their parsed rows.
-        const inspections = [];
-        let body = inspectionFields;
-        for (let pageCount = 1; body; pageCount += 1) {
-          if (pageCount > MAXIMUM_INSPECTION_PAGES) {
-            throw new PermitSourceError("Accela inspection list exceeded the page limit", {
-              classification: "permanent",
-              code: "accela_inspection_limit_exceeded",
-            });
+        const postBack = async (html, target) => {
+          const fields = formFields(html);
+          fields.set("__EVENTTARGET", target);
+          fields.set("__EVENTARGUMENT", "");
+          return (await request(session, record.url, { body: fields.toString() })).text;
+        };
+        // Lists show a few rows per page. Pages can be megabytes each, so keep
+        // only their parsed rows.
+        const wholeList = async (html, list, parse) => {
+          const rows = parse(html);
+          let target = nextPageTarget(html, list);
+          for (let pageCount = 2; target; pageCount += 1) {
+            if (pageCount > MAXIMUM_LIST_PAGES) {
+              throw new PermitSourceError("Accela record list exceeded the page limit", {
+                classification: "permanent",
+                code: "accela_list_limit_exceeded",
+              });
+            }
+            html = await postBack(html, target);
+            rows.push(...parse(html));
+            target = nextPageTarget(html, list);
           }
-          const { text } = await request(session, record.url, { body: body.toString() });
-          inspections.push(...parseAccelaInspections(text));
-          const target = nextPageTarget(text, INSPECTION_LIST);
-          body = target && formFields(text);
-          body?.set("__EVENTTARGET", target);
-          body?.set("__EVENTARGUMENT", "");
-        }
+          return rows;
+        };
+        const conditions = await wholeList(record.text, CONDITION_LIST, parseAccelaConditions);
+        const inspections = await wholeList(
+          await postBack(record.text, INSPECTIONS_TARGET),
+          INSPECTION_LIST,
+          parseAccelaInspections,
+        );
         session.searchPage = null;
-        return { record, processing, related, unpaidFees, paidFees, inspections };
+        return { record, processing, related, unpaidFees, paidFees, conditions, inspections };
       });
     },
   };
@@ -294,6 +304,41 @@ export function parseAccelaInspections(html) {
       inspectionId: match[3],
       inspector: match[4].trim(),
     }));
+}
+
+export function parseAccelaConditions(html) {
+  const $ = cheerio.load(html ?? "");
+  return $("[id$=lblGeneralConditionsInfo]")
+    .toArray()
+    .map((element) => {
+      const lines = $(element).children("div").toArray().map((line) => plainText($.html(line)));
+      const [status, severity, date] = (lines.pop() ?? "").split("|").map((part) => part.trim());
+      return {
+        name: lines.shift() ?? null,
+        description: lines.join(" ") || null,
+        status: status || null,
+        severity: severity || null,
+        date: isoDate(date),
+      };
+    });
+}
+
+// The "Record Details" tab: its labelled application fields and its full text
+// (contacts, owner, parcel, lot and subdivision).
+export function parseAccelaRecordDetails(html) {
+  const $ = cheerio.load(html ?? "");
+  const applicationInformation = [];
+  let group = null;
+  $("[id$=tbASIList]")
+    .find(".MoreDetail_ItemTitle, .ACA_SmLabelBolder, span.ACA_SmLabel")
+    .each((_, element) => {
+      const text = plainText($.html(element));
+      if ($(element).hasClass("MoreDetail_ItemTitle")) group = text;
+      else if ($(element).hasClass("ACA_SmLabelBolder")) {
+        applicationInformation.push({ group, label: text.replace(/:$/, ""), value: null });
+      } else if (applicationInformation.length) applicationInformation.at(-1).value = text || null;
+    });
+  return { text: plainText($.html($("#tab-record_detail"))), applicationInformation };
 }
 
 export function parseAccelaRelated(html, ownRecordNumber) {
@@ -356,6 +401,8 @@ export function enrichAccelaRecord(record, sections) {
       workflow: workflow.steps,
       workflowText: workflow.text,
       inspectionDetails: inspections,
+      recordDetails: parseAccelaRecordDetails(sections.record.text),
+      conditions: sections.conditions,
       feesText: [plainText(sections.unpaidFees), plainText(sections.paidFees)]
         .filter(Boolean)
         .join(" | "),

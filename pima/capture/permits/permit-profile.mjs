@@ -43,9 +43,9 @@ function accela(sourceSystem, agencyCode) {
     contentFrameName: null,
     minimumDelayMs: 1_500,
     transport: "http",
-    maximumSearchPages: 5,
-    maximumDetailRecords: 100,
-    detailFingerprintVersion: `accela-pima-v1`,
+    maximumSearchPages: 200,
+    maximumDetailRecords: 2_000,
+    detailFingerprintVersion: `accela-pima-v2`,
     parcelIdentifierFormat: "pima-parcel",
   };
 }
@@ -305,8 +305,8 @@ export const pimaPermitProfile = validatePermitProfile({
         module: "Permitting",
         minimumDelayMs: 3_500,
         transport: "http",
-        maximumSearchPages: 10,
-        maximumDetailRecords: 100,
+        maximumSearchPages: 200,
+        maximumDetailRecords: 2_000,
         detailFingerprintVersion: "smartgov-http-v1",
         parcelIdentifierFormat: "pima-parcel",
       },
