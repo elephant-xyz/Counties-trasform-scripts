@@ -2,7 +2,8 @@
 
 list:    search the first 8 digits of the parcel IDs (one search returns every application in the block) and
          read every result page. Gives each application's parcel, address, status and reference.
-details: for every parcel in the list, open each application and each of its permits (number, type, dates).
+details: for every parcel in the list (its first 10 digits: a search also returns its condominium units), open each
+         application and each of its permits (number, type, dates).
 parse:   permits.ndjson from the detail pages. Owner and contractor names are in the raw pages only.
 
 One request at a time, 1.5 s apart, with the Oracle runtime's own user agent. A 401, 403, login or challenge page
@@ -99,6 +100,13 @@ def applications(page):
         yield links(row)[0][0], {"reference": c[4], "parcel": c[2], "address": c[0], "status": c[3]}
 
 
+def permits(page):
+    """Links of an application's permits; fee lines have no permit number and are skipped."""
+    for row in re.findall(r"<tr[^>]*>((?:(?!<tr).)*?Select\$\d+.*?)</tr>", page, re.S):
+        if text(re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)[2]):
+            yield next(x for x in links(row) if x[1].startswith("Select$"))
+
+
 def units(out, kind, todo, work):
     """Run work(session, unit) for every unit not done yet; a failed unit starts again in a new session."""
     todo = [u for u in todo if not os.path.exists(f"{out}/raw/{kind}/{u}/done")]
@@ -128,16 +136,22 @@ def parcel(s, pid):
     n = 0
     for at in s.search(pid, f"details/{pid}"):
         for target, a in applications(at[1]):
-            if a["parcel"] != pid:
+            if not a["parcel"].startswith(pid):
                 sys.exit(f"stopped: parcel {pid} returned an application of {a['parcel']}")
             app = s.post(at, target, "", f"details/{pid}/app-{a['reference']}.html.gz")
             if f"Application reference {a['reference']} " not in text(app[1]):
                 raise Retry(f"application {a['reference']} opened another page")
             for p, page in enumerate(s.pages(app, "Permits", "PermitsGrid", f"details/{pid}", f"app-{a['reference']}-permits")):
-                for t, arg in sorted({x for x in links(page[1]) if x[0].endswith("PermitsGrid") and x[1].startswith("Select$")}):
+                for t, arg in permits(page[1]):
                     s.post(page, t, arg, f"details/{pid}/permit-{a['reference']}-{p * 10 + int(arg[7:]):03d}.html.gz")
                     n += 1
     return n
+
+
+def listed(out):
+    """Parcels that have an application in the list, without the unit suffix."""
+    return {a["parcel"][:10] for d, _, names in os.walk(f"{out}/raw/list") for n in names if n.startswith("page-")
+            for _, a in applications(gzip.open(f"{d}/{n}", "rt", encoding="utf-8", errors="replace").read())}
 
 
 def parse(out):
@@ -148,9 +162,12 @@ def parse(out):
             d = f"{out}/raw/details/{pid}"
             for fn in sorted(x for x in os.listdir(d) if x.startswith("permit-")):
                 page, ref = read(f"{d}/{fn}"), fn.split("-")[1]
+                number = re.search(r"Permit #(\S+)", text(page))
+                if not number:  # a fee line
+                    continue
                 app = text(read(f"{d}/app-{ref}.html.gz"))
                 f.write(json.dumps({
-                    "parcel": pid, "reference": ref, "number": re.search(r"Permit #(\S+)", text(page))[1],
+                    "parcel": re.search(r"Parcel ID (\S+)", app)[1], "reference": ref, "number": number[1],
                     "type": cell(page, "PermitTypeLabel"), "status": cell(page, "StatusLabel"), "issued": cell(page, "IssuedLabel"),
                     "expires": cell(page, "ExpiresLabel"), "activity": (re.search(r"Project/Activity (.*?) Location ", app) or ["", None])[1],
                     "address": (re.search(r" Location (.*?) Owner Name ", app) or ["", None])[1], "source_url": BASE + "Default.aspx"}) + "\n")
@@ -165,4 +182,7 @@ if __name__ == "__main__":
         parse(out)
     else:
         ids = sys.argv[4:] or sorted(set(open(sys.argv[3]).read().split()))
-        units(out, "list", sorted({i[:8] for i in ids}), block) if cmd == "list" else units(out, "details", ids, parcel)
+        if cmd == "list":
+            units(out, "list", sorted({i[:8] for i in ids}), block)
+        else:
+            units(out, "details", sys.argv[4:] or sorted(listed(out)), parcel)
