@@ -44,7 +44,8 @@ async function push() {
     for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
       const file = path.join(dir, entry.name);
       if (entry.isDirectory()) { await walk(file); continue; }
-      if (entry.name.includes(".tmp")) continue;
+      // The lease guard appears and vanishes between commits; never upload it.
+      if (entry.name.includes(".tmp") || file.includes("lease-guard")) continue;
       const { mtimeMs, size } = await stat(file);
       const relative = path.relative(runDir, file);
       if (sent.get(relative) === `${mtimeMs}:${size}`) continue;
@@ -57,16 +58,20 @@ async function push() {
 // Everything restored is already in S3.
 await push();
 
-const child = spawn("node", [
+const run = () => new Promise((resolve) => spawn("node", [
   "/app/bin/permit-backfill.mjs", "execute",
   "--plan", `${inputs}/plan.json`, "--approved-plan-sha256", PLAN_DIGEST,
   "--output", runDir, "--owner", `cloud-shard-${index}`,
   "--properties", `${inputs}/properties.jsonl`, "--checkpoints", `${inputs}/checkpoints.json`,
   "--approve-initial-backfill", "--concurrency", "1", "--lease-seconds", "900", "--shard", SHARD,
-], { cwd: "/app", stdio: "inherit" });
+], { cwd: "/app", stdio: "inherit" }).on("exit", resolve));
 let pushing = Promise.resolve();
 const timer = setInterval(() => { pushing = pushing.then(push).catch((error) => console.error("push failed", error.message)); }, 300_000);
-const code = await new Promise((resolve) => child.on("exit", resolve));
+let code;
+// A killed run resumes in place, so recovery does not depend on the watcher.
+for (let attempt = 1; attempt <= 5 && (code = await run()) !== 0; attempt += 1) {
+  console.log(JSON.stringify({ event: "shard_run_failed", shard: SHARD, attempt, exitCode: code }));
+}
 clearInterval(timer);
 await pushing;
 await push();

@@ -5,8 +5,8 @@ What is being mined for Pima (FIPS 04019), from which sources, and the code that
 | Data group | Source | State |
 |---|---|---|
 | County (appraisal) | Assessor parcel details API, one POST per parcel | Full run of 444,698 parcels in progress; pilot 26 of 26 ready |
-| Permits, unincorporated Pima | Accela Citizen Access `PIMA`, parcel search plus every detail page | Full harvest of 189,072 parcels in progress on 50 cloud shards |
-| Permits, Oro Valley | SmartGov public portal, parcel page plus advanced search plus landing pages | Full harvest in progress on 20 cloud shards |
+| Permits, unincorporated Pima | Accela Citizen Access `PIMA`, parcel search plus every detail page | Full harvest of 189,072 parcels in progress on 50 cloud shards; see Known gaps |
+| Permits, Oro Valley | SmartGov public portal, parcel page plus advanced search plus landing pages | All 20 cloud shards finished (23,562 parcel receipts); failed ones still to retry |
 | Permits, Marana | CityView portal (current) | Harvested (full run plus repair runs) |
 
 Pima has 8 permitting authorities. Tucson, Sahuarita, South Tucson and the two tribal
@@ -57,13 +57,14 @@ and are never mined twice.
    -f <this folder>/Dockerfile --build-context shard=<this folder> .`), push it to ECR and
    register `taskdef.json` with `ACCOUNT_ID` and `BUCKET` filled in. 1 GB ran out of memory
    on a large shard; 2 GB holds.
-4. `launch-shard.sh <run> <i>` for each shard; `watch-cloud.sh` (one per run) relaunches
-   crashed shards and stops after a 4th crash of one shard or when all finish.
+4. `launch-shard.sh <run> <i>` for each shard, then `watch-cloud.sh <run>`: it relaunches any
+   unfinished shard without a task and stops when all finish or one needs a 4th relaunch.
 5. Copy each shard's `_ledger/work` and `_ledger/records` into the local run folder, then
    run `execute` once unsharded with the same plan to finalize and retry failures.
 
 `cloud-shard.mjs` restores the shard's ledger from S3, runs execute with `--shard`, and
-pushes changed files every 5 minutes and at exit.
+pushes changed files every 5 minutes and at exit. A run that dies restarts in place, up to
+5 attempts.
 
 | Variable | Meaning |
 |---|---|
@@ -72,7 +73,15 @@ pushes changed files every 5 minutes and at exit.
 | `CLUSTER` | ECS cluster (default `permit-shards`) |
 | `SUBNETS` | Comma-separated public subnets |
 | `PLAN_DIGEST`, `SHARD_COUNT` | The run's plan digest and shard count |
-| `RUNS` | Runs the watcher reports on |
+
+## Known gaps
+
+Pima Accela permits saved before the inspection fix in `accela-http.mjs` need a re-fetch:
+
+- Long inspection lists may be cut short. One permit kept 80 of 465 inspections.
+- Cancelled inspections are missing.
+
+Permit conditions are not captured by any version yet.
 
 ## Pacing
 

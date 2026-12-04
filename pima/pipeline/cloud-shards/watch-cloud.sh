@@ -1,24 +1,26 @@
 #!/bin/zsh
-# Relaunches crashed shards; exits (one notification) when a shard crashes a 4th time
-# or every shard has finished.
-# Env: AWS_PROFILE, AWS_REGION, BUCKET, RUNS (space-separated run names), plus launch-shard.sh env.
-D=${0:h}; B=s3://$BUCKET; C=${CLUSTER:-permit-shards}
-touch $D/handled-tasks.txt
+# watch-cloud.sh <run>: keeps every unfinished shard of a run running. One without a summary
+# in S3 and without a task is relaunched. Exits (one notification) when all shards finish, a
+# shard needs a 4th relaunch, or AWS stops answering.
+# Env: BUCKET plus the launch-shard.sh env. Watch one run at a time.
+D=${0:h}; R=$1; B=$BUCKET; N=$SHARD_COUNT; C=${CLUSTER:-permit-shards}
+typeset -A tries; misses=0
 while true; do
-  for t in $(aws ecs list-tasks --cluster $C --desired-status STOPPED --query 'taskArns[]' --output text 2>/dev/null); do
-    grep -qx $t $D/handled-tasks.txt && continue
-    read run shard code reason <<< "$(aws ecs describe-tasks --cluster $C --tasks $t --include TAGS --query 'tasks[0].[tags[?key==`run`].value|[0],tags[?key==`shard`].value|[0],containers[0].exitCode,containers[0].reason]' --output text)"
-    echo $t >> $D/handled-tasks.txt
-    echo "$(date '+%H:%M') $run shard $shard stopped exit=$code $reason" >> $D/watch-cloud.log
-    [ "$code" = 0 ] && continue
-    n=$(grep -c "$run shard $shard stopped" $D/watch-cloud.log)
-    if [ $n -ge 4 ]; then echo "$run shard $shard crashed $n times: $reason"; exit 0; fi
-    zsh $D/launch-shard.sh $run $shard >> $D/watch-cloud.log
+  if ! arns=$(aws ecs list-tasks --cluster $C --query 'taskArns[]' --output text 2>/dev/null); then
+    misses=$((misses + 1)); [ $misses -ge 3 ] && { echo "AWS not answering (login expired?); shards keep running, crashes retry in place"; exit 0; }
+    sleep 300; continue
+  fi
+  misses=0; running=" "
+  [ -n "$arns" ] && [ "$arns" != None ] && running=" $(aws ecs describe-tasks --cluster $C --tasks ${=arns} --include TAGS --query 'tasks[].tags[?key==`shard`].value[]' --output text | tr '\t\n' '  ') "
+  done=0
+  for i in $(seq 0 $((N - 1))); do
+    [[ $running == *" $i "* ]] && continue
+    aws s3 ls s3://$B/$R/shards/$i/backfill-summary.json > /dev/null && { done=$((done + 1)); continue; }
+    tries[$i]=$((${tries[$i]:-0} + 1))
+    [ ${tries[$i]} -ge 4 ] && { echo "shard $i needs a 4th relaunch"; exit 0; }
+    echo "$(date '+%H:%M') relaunch shard $i: $(zsh $D/launch-shard.sh $R $i)" >> $D/watch-cloud.log
   done
-  running=$(aws ecs list-tasks --cluster $C --query 'length(taskArns)' --output text 2>/dev/null)
-  line="$(date '+%H:%M') running=$running"
-  for run in ${=RUNS}; do line="$line $run=$(aws s3 ls --recursive $B/$run/shards/ 2>/dev/null | grep -c '_ledger/work/')"; done
-  echo $line >> $D/watch-cloud.log
-  [ "$running" = 0 ] && { echo "all shards finished"; exit 0; }
+  echo "$(date '+%H:%M') running=$(echo $running | wc -w | tr -d ' ') finished=$done" >> $D/watch-cloud.log
+  [ $done = $N ] && { echo "all shards finished"; exit 0; }
   sleep 300
 done

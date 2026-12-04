@@ -14,7 +14,9 @@ const DATE_FIELDS = [
   "ctl00$PlaceHolderMain$generalSearchForm$txtGSEndDate",
 ];
 const SEARCH_TARGET = "ctl00$PlaceHolderMain$btnNewSearch";
-const INSPECTIONS_TARGET = "ctl00$PlaceHolderMain$InspectionList$btnRefreshGridView";
+const INSPECTION_LIST = "$InspectionList$";
+const INSPECTIONS_TARGET = `ctl00$PlaceHolderMain${INSPECTION_LIST}btnRefreshGridView`;
+const MAXIMUM_INSPECTION_PAGES = 400;
 
 export function formFields(html) {
   const $ = cheerio.load(html);
@@ -40,14 +42,16 @@ export function formFields(html) {
   return fields;
 }
 
-export function nextPageTarget(html) {
+// A record page has one pager per list; `list` picks the list to follow.
+export function nextPageTarget(html, list = "") {
   const $ = cheerio.load(html);
-  const href =
+  return (
     $("a")
       .filter((_, anchor) => /^next\s*>?$/i.test($(anchor).text().trim()))
-      .first()
-      .attr("href") ?? "";
-  return /__doPostBack\('([^']+)'/.exec(href)?.[1] ?? null;
+      .toArray()
+      .map((anchor) => /__doPostBack\('([^']+)'/.exec($(anchor).attr("href") ?? "")?.[1])
+      .find((target) => target?.includes(list)) ?? null
+  );
 }
 
 export function paidFeeArguments(html) {
@@ -218,21 +222,23 @@ export function createAccelaHttpClient({ config, pacer, rateLimited, options = {
         inspectionFields.set("__EVENTTARGET", INSPECTIONS_TARGET);
         inspectionFields.set("__EVENTARGUMENT", "");
         session.referer = record.url;
-        // The inspection grid shows a few rows per page; follow its pager.
-        let inspectionPage = (
-          await request(session, record.url, { body: inspectionFields.toString() })
-        ).text;
-        let inspections = inspectionPage;
-        for (let pageCount = 1; pageCount < config.maximumSearchPages * 4; pageCount += 1) {
-          const target = nextPageTarget(inspectionPage);
-          if (!target) break;
-          const next = formFields(inspectionPage);
-          next.set("__EVENTTARGET", target);
-          next.set("__EVENTARGUMENT", "");
-          inspectionPage = (
-            await request(session, record.url, { body: next.toString() })
-          ).text;
-          inspections += inspectionPage;
+        // The grid shows a few rows per page. Pages can be megabytes each, so
+        // keep only their parsed rows.
+        const inspections = [];
+        let body = inspectionFields;
+        for (let pageCount = 1; body; pageCount += 1) {
+          if (pageCount > MAXIMUM_INSPECTION_PAGES) {
+            throw new PermitSourceError("Accela inspection list exceeded the page limit", {
+              classification: "permanent",
+              code: "accela_inspection_limit_exceeded",
+            });
+          }
+          const { text } = await request(session, record.url, { body: body.toString() });
+          inspections.push(...parseAccelaInspections(text));
+          const target = nextPageTarget(text, INSPECTION_LIST);
+          body = target && formFields(text);
+          body?.set("__EVENTTARGET", target);
+          body?.set("__EVENTARGUMENT", "");
         }
         session.searchPage = null;
         return { record, processing, related, unpaidFees, paidFees, inspections };
@@ -275,7 +281,7 @@ export function parseAccelaInspections(html) {
     .slice(start)
     .split(/ View Details/)
     .map((chunk) =>
-      /(?:^|\) | - \d+ |; [A-Za-z]+ - \d+ )?([A-Z][A-Za-z /-]*?) (\d{2,6} [^()]+?) \((\d+)\) (?:Result by|Scheduled|Requested)[^:]*: (.*?) on (\d{1,2}\/\d{1,2}\/\d{4}|TBD)/.exec(
+      /(?:^|\) | - \d+ |; [A-Za-z]+ - \d+ )?([A-Z][A-Za-z /-]*?) (\d{2,6} [^()]+?) \((\d+)\) (?:Result by|Cancelled by|Scheduled|Requested)[^:]*: (.*?) on (\d{1,2}\/\d{1,2}\/\d{4}|TBD)/.exec(
         chunk,
       ),
     )
@@ -318,7 +324,9 @@ const firstDate = (steps, pattern) =>
 // Adds the sections the record page loads separately; keeps their full text.
 export function enrichAccelaRecord(record, sections) {
   const workflow = parseAccelaWorkflow(sections.processing);
-  const inspections = parseAccelaInspections(sections.inspections);
+  const inspections = sections.inspections.filter(
+    (row, index, all) => all.findIndex((other) => other.inspectionId === row.inspectionId) === index,
+  );
   const passedFinal = inspections
     .filter((inspection) => /final/i.test(inspection.inspectionType) && /pass|approved/i.test(inspection.result ?? ""))
     .map((inspection) => inspection.inspectionDate)
