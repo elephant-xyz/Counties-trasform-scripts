@@ -72,15 +72,19 @@ def main(argv=None):
     target = {}
     for line in open(a.target):
         r = json.loads(line); target[r["parcel_identifier"]] = r
-    wanted = [l.split("\t")[0].strip() for l in open(a.parcels) if l.strip()] if a.parcels else \
-        sorted(f[:-4] for f in os.listdir(a.zips) if f.endswith(".zip"))
+    # parcel ID -> zip (a zip's name is the parcel ID made filesystem-safe; the ID itself is in its parcel.json)
+    zips = {}
+    for f in sorted(os.listdir(a.zips)):
+        if f.endswith(".zip"):
+            with zipfile.ZipFile(os.path.join(a.zips, f)) as z: zips[json.loads(z.read("parcel.json"))["request_identifier"]] = f
+    wanted = [l.split("\t")[0].strip() for l in open(a.parcels) if l.strip()] if a.parcels else sorted(zips)
     counts = collections.Counter(); times = []
     with open(os.path.join(a.out, "results.ndjson"), "w") as res:
         for pid in wanted:
-            out = os.path.join(a.out, "pkg", pid)
+            out = os.path.join(a.out, "pkg", zips.get(pid, pid)[:-4] if pid in zips else pid)
             subprocess.run(["rm", "-rf", out])
             t0 = time.monotonic()
-            p = subprocess.run([a.cli, "package", "--input-zip", os.path.join(a.zips, pid + ".zip"), "--handler", a.handler,
+            p = subprocess.run([a.cli, "package", "--input-zip", os.path.join(a.zips, zips.get(pid, pid + ".zip")), "--handler", a.handler,
                                 "--data-group", "County", "--output-dir", out, "--schema-cache", a.schema_cache, "--offline", "--json"],
                                capture_output=True, text=True)
             secs = time.monotonic() - t0; times.append(secs)
