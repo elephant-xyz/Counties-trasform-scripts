@@ -1,0 +1,253 @@
+county: Sacramento
+state: CA
+slug: sacramento
+fips: "06067"
+snapshot_time: "2026-11-30T23:39:11Z"
+discovery_egress: "residential, non-US egress"
+
+parcel:
+  canonical_source: assessor_layer
+  canonical_source_url: https://mapservices.gis.saccounty.gov/arcgis/rest/services/PARCELS/MapServer/8
+  canonical_source_query: "TAX_ROLL_STATUS='ACTIVE' returnCountOnly (LAST_ROLL_YEAR 2026)"
+  canonical_source_note: Assessor-maintained Active GIS Parcel Base on the county ArcGIS server, carrying roll status, owner and assessed-roll attributes; the electronic secured roll (records request) is the roll of record
+  assessed_parcel_count: 508367
+  gis_feature_count: 509492
+  count_difference: 1125
+  count_difference_pct: 0.2213
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: GIS layer 8 holds 1123 CREATE_PENDING parcels not yet on the 2026 roll and 2 OBSOLETE_PENDING; the ACTIVE roll-status population is the denominator
+  separately_assessed_without_geometry: none
+  cross_checks: "Assessor 2025 Annual Report 504305 secured assessments (2025-26 roll, not re-verified at source); BOE sampling 512731 assessments 2024-25 (secured+unsecured basis)"
+  tax_roll_year: 2026
+  tax_roll_status: equalized
+  identifier_proven: true
+  identifier_name: APN
+  identifier_format: "BBB-PPPP-PPP-UUUU (14 digits as text; dashed for display)"
+  join_rule: Keep PARCEL_NUMBER as 14-digit text; the Assessor API returns null for any other width
+  seed_source: GIS layer 8 ACTIVE rows via counties/sacramento/tools/build-seed.mjs (not run; readiness blocked)
+  seed_owner_columns: excluded
+
+appraisal:
+  url: https://assessorparcelviewer.saccounty.gov/jsviewer/assessor.html
+  api: https://assessorparcelviewer.saccounty.gov/GISWebService/api/gisapps
+  mode: plain-http-json-api
+  capture: src/counties/sacramento/capture.mjs
+  transform: counties/sacramento/transform-v2.zip
+  access_class: f5-waf-rate-block
+  access_note: HTTP 200 Request Rejected page with support ID; blocks the egress IP for about 15 minutes
+  probe_1_worker: "20 parcels, 80 requests, 7.3 s, p50 83 ms, p95 104 ms, 19/20 complete (1 not on roll)"
+  probe_4_workers: "0/20 complete, WAF block"
+  probe_paced_2_3_rps: "blocked after 18 parcels (about 56 requests) following a prior block"
+  safe_concurrency: 1
+  safe_rate: unknown
+  full_run_estimate: "1.53M requests; above 48 hours from this egress; operator decision required"
+  recommended_mode: operator-decision
+
+# Permit discovery 2026-11-30 (read-only probes, Canadian egress). Census 2020 place file:
+# 7 incorporated places + unincorporated = 8 jurisdictions. No county-issues-for-city contract found.
+# Akamai Access Denied to curl on folsom.ca.us, cityofranchocordova.org, cityofgalt.org is
+# bot filtering of curl (Node fetch and headless Chrome load the same pages), not a geo-block.
+permits:
+  expected_jurisdiction_count: 8
+  assumes_unified_countywide_history: false
+  jurisdictions:
+    - jurisdiction: Unincorporated Sacramento County
+      key: sacramento-county
+      status: supported
+      source_role: primary
+      vendor: Accela Citizen Access
+      agency_code: SACCO
+      portal_kind: open-data-bulk
+      portal: https://aca-prod.accela.com/SACCO/Cap/CapHome.aspx?module=Building&TabName=BUILDING
+      portal_access: login-required
+      bulk_portal: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Permits/FeatureServer/0
+      bulk_publisher: Sacramento County GIS (SCGISAdmin), county government export, daily edits
+      historical_records: true
+      earliest_record: "2011-08-31 (2 rows); dense from 2021-01-02"
+      reported_count: 161334
+      sample_count: "2329 issued 2026-10; 25368 opened 2026"
+      parcel_field: Parcel_Number
+      anonymous_access: true
+      access_classification: layer plain HTTP OK; ACA Building module login wall
+      adapter: arcgis-feature-service
+      bulk_collector: arcgis-layer
+      implementation_status: config-needed
+      contractor_license_on_permit: false
+      known_exclusions: Pre-2021 county building history not in layer; ACA building search requires login; that the layer is a complete Accela extract is unverified
+      records_request:
+        recipient_office: Sacramento County Building Permits and Inspection
+        request_portal_url: https://saccounty.nextrequest.com/
+        system_scope: Building permit history before 2021 from the pre-Accela system, including pre-incorporation records for Citrus Heights, Elk Grove and Rancho Cordova, with APN
+        route: records-first
+    - jurisdiction: City of Sacramento
+      key: city-of-sacramento
+      status: supported
+      source_role: primary
+      vendor: Accela Citizen Access
+      agency_code: SACRAMENTO
+      module: Building
+      portal_kind: historical-search
+      portal: https://aca-prod.accela.com/SACRAMENTO/Cap/CapHome.aspx?module=Building&TabName=Building
+      historical_records: true
+      earliest_record: "1957-11-09 (sparse before 1970)"
+      sample_count: "2744 records opened 2026-10 (ACA CSV export)"
+      anonymous_access: true
+      parcel_search: General search txtGSParcelNo, 14-digit APN with or without dashes
+      bulk_export: City open data BldgPermitIssued_Archive 200914 rows 2016-2025 plus BldgPermitIssued_CurrentYear 17589; Applied archive 228125 plus current 19257; APN in Parcel_No
+      bulk_portal: https://services5.arcgis.com/54falWtcpty3V47Z/arcgis/rest/services/BldgPermitIssued_Archive/FeatureServer/0
+      access_classification: plain HTTP OK; postback needs Referer and Origin
+      adapter: accela
+      bulk_collector: arcgis-layer
+      implementation_status: config-needed
+      contractor_license_on_permit: true
+    - jurisdiction: City of Elk Grove
+      key: elk-grove
+      status: supported
+      source_role: primary
+      vendor: CentralSquare eTRAKiT
+      portal_kind: historical-search
+      portal: https://elgr-trk.aspgov.com/eTRAKiT/Search/permit.aspx
+      historical_records: true
+      earliest_record: "2000 (series 00-00000001)"
+      sample_count: "8058 permits in series 25-; 6270 in series 26-"
+      anonymous_access: true
+      parcel_search: none anonymously; permit-number prefix only (cap 100 per search)
+      bulk_portal: https://webmaps.elkgrove.gov/arcgis/rest/services/AGOL/TRAKiT_Building_Permits/FeatureServer
+      access_classification: eTRAKiT plain HTTP OK; webmaps.elkgrove.gov Cloudflare managed challenge (approved browser profile not yet tried)
+      adapter: none
+      implementation_status: new-vendor-module-needed
+      contractor_license_on_permit: false
+      known_exclusions: No 15-, 16- or 17- series and only 885 in 14-; 2014 to mid-2018 numbering or system unresolved
+      records_request:
+        recipient_office: City of Elk Grove City Clerk
+        request_portal_url: https://elkgrovecity.org/city-clerk/public-records-requests
+        system_scope: Building permits 2014 to 2018 and any predecessor system export with APN
+        route: api-first
+    - jurisdiction: City of Citrus Heights
+      key: citrus-heights
+      status: blocked
+      source_role: primary
+      vendor: PermitCity
+      portal_kind: application-intake
+      portal: https://citizen.citrusheights.permitcity.com/auth/login
+      historical_records: false
+      anonymous_access: false
+      access_classification: login wall
+      adapter: none
+      implementation_status: blocked
+      records_request:
+        recipient_office: City of Citrus Heights City Clerk
+        request_portal_url: https://www.citrusheights.net/621/Public-Records
+        system_scope: Complete building permit and inspection export since 1997 incorporation with APN, contractor and CSLB license
+        route: records-first
+    - jurisdiction: City of Folsom
+      key: folsom
+      status: blocked
+      source_role: primary
+      vendor: CentralSquare eTRAKiT
+      portal_kind: historical-search
+      portal: https://fols.csqrcloud.com/community-etrakit/Search/permit.aspx
+      historical_records: false
+      anonymous_access: false
+      access_classification: login wall; legacy etrakit.folsom.ca.us connect timeout after 21 s (retry via alternate egress before calling it down)
+      partial_source: Monthly Permit Activity XLSX 2026-01 to 2026-10 published by the city
+      partial_source_url: https://www.folsom.ca.us/government/community-development/planning-services/folsom-plan-area/permit-code-inspections-activity-report/-folder-401
+      sample_count: "512 permits issued 2026-10 (XLSX)"
+      adapter: none
+      bulk_collector: document-list
+      implementation_status: reports-parser-needed
+      records_request:
+        recipient_office: City of Folsom City Clerk
+        request_portal_url: https://www.folsom.ca.us/government/city-clerk-s-office/public-records-request
+        system_scope: Complete eTRAKiT building permit export with APN, contractor and CSLB license, all years
+        route: records-first
+    - jurisdiction: City of Rancho Cordova
+      key: rancho-cordova
+      status: supported
+      source_role: primary
+      vendor: Tyler EnerGov Civic Access
+      tenant_name: RanchoCordovaCAProd
+      tenant_id: 1
+      portal_kind: historical-search
+      portal: https://ranchocordovaca-energovpub.tylerhost.net/apps/selfservice
+      historical_records: true
+      earliest_record: "late 2018 for building permits; plan records apply dates from 2008"
+      reported_count: 31977
+      sample_count: "509 issued 2026-10 (all permit types)"
+      anonymous_access: true
+      parcel_search: PermitCriteria.ParcelNumber with SearchModule 2
+      access_classification: plain HTTP OK; contacts refused anonymously (HTTP 412)
+      adapter: tyler-civic-access
+      bulk_collector: energov-search
+      implementation_status: config-needed
+      contractor_license_on_permit: false
+      records_request:
+        recipient_office: City of Rancho Cordova City Clerk
+        request_portal_url: https://www.cityofranchocordova.org/departments/city-clerk/submit-a-public-records-request
+        system_scope: Building permits 2003 to 2018 from the pre-EnerGov system with APN
+        route: records-first
+    - jurisdiction: City of Galt
+      key: galt
+      status: blocked
+      source_role: primary
+      vendor: iWorQ
+      portal_kind: historical-search
+      portal: https://galt_permit.portal.iworq.net/GALT/permits/600
+      historical_records: false
+      anonymous_access: false
+      access_classification: Google reCAPTCHA on search
+      partial_source: Monthly Permit Issued with Values PDFs 2021-01 to 2026-09 published by the city
+      partial_source_url: https://www.cityofgalt.org/government/community-development/building/building-permit-reports
+      sample_count: "80 permits issued 2026-09 (PDF)"
+      adapter: none
+      bulk_collector: document-list
+      implementation_status: reports-parser-needed
+      records_request:
+        recipient_office: City of Galt City Clerk
+        request_email: clerk@cityofgalt.org
+        request_portal_url: https://www.cityofgalt.org/government/assistant-city-clerk-and-elected-city-clerk/public-records-information-request
+        system_scope: Complete iWorQ building permit export and pre-2021 permit history with APN
+        route: records-first
+    - jurisdiction: City of Isleton
+      key: isleton
+      status: blocked
+      source_role: primary
+      vendor: iWorQ
+      portal_kind: historical-search
+      portal: https://isleton.portal.iworq.net/ISLETON/permits/600
+      historical_records: false
+      anonymous_access: false
+      access_classification: Google reCAPTCHA on search
+      adapter: none
+      implementation_status: blocked
+      records_request:
+        recipient_office: City of Isleton Building Division
+        request_email: building@cityofisleton.com
+        request_portal_url: https://civassist.com/district/131/public-records-requests
+        system_scope: Complete building permit ledger with APN, all years
+        route: records-first
+  secondary_sources:
+    - name: SACOG Housing Permit Parcel Points
+      url: https://services.sacog.org/hosting/rest/services/Housing_Permit_Parcel_Points/FeatureServer/20
+      portal_kind: vendor-aggregate
+      source_role: secondary
+      historical_records: false
+      reported_count: 205891
+      scope: New housing-unit permits only, regional; cross-check only
+  contractor_licensing:
+    authority: CSLB (Contractors State License Board)
+    lookup: https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx
+    note: License number printed only on City of Sacramento ACA detail; CSLB lookup page loads Google reCAPTCHA (whether it fires is unverified)
+
+stack:
+  orchestrator: restate
+  restate_admin_url: http://localhost:9070
+  services_registered: false
+  verified_at: null
+  blocker: Docker, WSL and a native Restate server are not installed on this Windows host; installing any of them needs operator approval
+  publication:
+    in_scope: false
+    upload_node: null
+    note: Publication is out of scope until the operator approves uploads (hard stop)
+
+approved_exceptions: []
