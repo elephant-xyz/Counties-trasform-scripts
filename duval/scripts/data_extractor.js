@@ -2343,6 +2343,116 @@ function createLayoutGeometries(csvContent) {
 // End of CSV and Polygon Geometry Helpers
 // ============================================================================
 
+// ============================================================================
+// Output budget. Transform rejects a parcel whose output holds more than 512
+// files ("Output file count limit exceeded (512)"), and the runner adds one
+// property relationship per entity file that is not owned by the property
+// itself. Large multi-building parcels (apartments, condominium complexes)
+// write one layout per room and overrun it, so room layouts and then whole
+// buildings are dropped, highest index first, until the output fits.
+// ============================================================================
+const MAX_OUTPUT_FILES = 480;
+const RESERVED_ENTITY_FILES = new Set([
+  "address.json",
+  "parcel.json",
+  "property.json",
+  "address_has_parcel.json",
+]);
+const PROPERTY_OWNED_PREFIXES = [
+  "person",
+  "company",
+  "structure",
+  "utility",
+  "mailing_address",
+];
+
+function isPropertyOwnedEntity(name) {
+  return (
+    PROPERTY_OWNED_PREFIXES.some((p) => name.startsWith(p)) ||
+    name.includes("exemption") ||
+    name.includes("jurisdiction")
+  );
+}
+
+function enforceOutputBudget() {
+  const dataDir = path.join(process.cwd(), "data");
+  if (!fs.existsSync(dataDir)) return;
+  const listJson = () =>
+    fs.readdirSync(dataDir).filter((name) => name.endsWith(".json"));
+  const estimate = (names) =>
+    names.length +
+    names.filter(
+      (n) =>
+        !n.startsWith("relationship_") &&
+        !RESERVED_ENTITY_FILES.has(n) &&
+        !isPropertyOwnedEntity(n),
+    ).length;
+  if (estimate(listJson()) <= MAX_OUTPUT_FILES) return;
+
+  // relationship file -> [from, to] entity file names
+  const links = new Map();
+  const linksByEntity = new Map();
+  const base = (ref) => String(ref && ref["/"] ? ref["/"] : "").replace(/^\.\//, "");
+  listJson()
+    .filter((n) => n.startsWith("relationship_"))
+    .forEach((rel) => {
+      const body = readJSON(path.join("data", rel));
+      const ends = [base(body && body.from), base(body && body.to)];
+      links.set(rel, ends);
+      ends.forEach((e) => {
+        if (!e) return;
+        if (!linksByEntity.has(e)) linksByEntity.set(e, new Set());
+        linksByEntity.get(e).add(rel);
+      });
+    });
+
+  const removed = new Set();
+  const remove = (name) => {
+    if (removed.has(name)) return;
+    removed.add(name);
+    const p = path.join(dataDir, name);
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+  };
+  const removeEntity = (name) => {
+    remove(name);
+    (linksByEntity.get(name) || []).forEach((rel) => remove(rel));
+  };
+  const index = (name) => Number((name.match(/_(\d+)\.json$/) || [])[1] || 0);
+  const layouts = listJson()
+    .filter((n) => /^layout_\d+\.json$/.test(n))
+    .map((name) => {
+      const rec = readJSON(path.join("data", name));
+      const isBuilding =
+        String(rec && rec.space_type ? rec.space_type : "").toLowerCase() ===
+        "building";
+      return { name, isBuilding, i: index(name) };
+    })
+    .sort((a, b) => b.i - a.i);
+  const fits = () => estimate(listJson()) <= MAX_OUTPUT_FILES;
+
+  let droppedRooms = 0;
+  let droppedBuildings = 0;
+  for (const l of layouts.filter((x) => !x.isBuilding)) {
+    if (fits()) break;
+    removeEntity(l.name);
+    droppedRooms += 1;
+  }
+  for (const l of layouts.filter((x) => x.isBuilding)) {
+    if (fits()) break;
+    // the building's structure and utility go with it
+    (linksByEntity.get(l.name) || []).forEach((rel) => {
+      (links.get(rel) || []).forEach((end) => {
+        if (/^(structure|utility)_\d+\.json$/.test(end)) removeEntity(end);
+      });
+    });
+    removeEntity(l.name);
+    droppedBuildings += 1;
+  }
+  console.warn(
+    `Output budget (${MAX_OUTPUT_FILES} files) exceeded: dropped ${droppedRooms} room layouts and ${droppedBuildings} buildings`,
+  );
+}
+
 function main() {
   const inputHtmlPath = "input.html";
   const unnormalizedAddressPath = "unnormalized_address.json";
@@ -2824,7 +2934,10 @@ function main() {
           personPaths.push(`./${fileName}`);
         } else if (owner.type === "company") {
           const fileName = `company_${companyPaths.length + 1}.json`;
-          writeJSON(fileName, { name: owner.name || null });
+          writeJSON(fileName, {
+            name: owner.name || null,
+            sunbiz_document_number: null,
+          });
           companyPaths.push(`./${fileName}`);
         }
       });
@@ -3115,6 +3228,7 @@ function main() {
 
   const lotObj = extractLot($, legalRows, totalAreaRaw);
   writeJSON("lot.json", lotObj);
+  enforceOutputBudget();
 }
 
 main();
