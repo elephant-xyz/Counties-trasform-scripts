@@ -2,6 +2,7 @@
 """Bellflower monthly permit reports: public Laserfiche scans, one permit form per page.
   bellflower_reports.py download <dir>   one PDF per month through the portal's own print function, 2 s gap, resumable
   bellflower_reports.py parse <dir> <out.ndjson>   text recognition on this Mac. Only permit number, date, parcel, address and work description are stored"""
+import datetime
 import concurrent.futures, http.cookiejar, json, os, re, subprocess, sys, tempfile, time, urllib.request
 B, R = "https://portal.laserfiche.com/Portal/", "r-ac13a437"; HERE = os.path.dirname(os.path.abspath(__file__))
 def download(out):
@@ -37,8 +38,8 @@ def download(out):
             open(f + ".tmp", "wb").write(pdf); os.rename(f + ".tmp", f + ".pdf"); print(time.strftime("%F %T"), d["name"], n, "pages", len(pdf), flush=True)
     open(out + "/DONE-list.json", "w").write("{}")
 def ids(r, txt):
-    m = re.search(r"\b([A-Z]{1,3})\s?-\s?(\d{1,2})\s?-\s?(\d\d)\s?-\s?(\d{5})(?!\d)", txt)
-    if m: r["permitNumber"] = "-".join(m.groups())
+    m = re.search(r"\b([A-Z]{1,3})\s?-\s?(\d{1,2})\s?-\s?(\d\d)\s?-\s?(\d{5,6})(?!\d)", txt)
+    if m and 80000 <= int(m[4]) < 130000: r["permitNumber"] = "-".join(m.groups())
     a = re.search(r"\b(\d{4})\s?-\s?(\d{3})\s?-\s?(\d{3})\b", txt)
     if a: r["parcel"] = "".join(a.groups())
 def forms(pdf, meta):
@@ -47,7 +48,7 @@ def forms(pdf, meta):
     with pdfplumber.open(pdf) as P, tempfile.TemporaryDirectory() as td:
         if not P.pages[0].images:   # the city kept only the text of this month: one form per "DESCRIPTION OF WORK"
             for t in "\n".join(p.extract_text() or "" for p in P.pages).split("DESCRIPTION OF WORK")[1:]:
-                if len(set(re.findall(r"CP-\d{1,2}-\d\d-\d{5}", t))) != 1 or len(set(re.findall(r"\b\d{4}-\d{3}-\d{3}\b", t))) > 1: continue   # two forms ran together
+                if len(set(re.findall(r"CP-\d{1,2}-\d\d-\d{5,6}", t))) != 1 or len(set(re.findall(r"\b\d{4}-\d{3}-\d{3}\b", t))) > 1: continue   # two forms ran together
                 r = {"sourceUrl": meta["url"], "report": meta["name"], "textRecognition": True}; ids(r, t)
                 s = re.search(r"^(\d{3,5} [A-Z][\w .#-]+?),? *Bel+f+lower", t, re.M | re.I)
                 if s: r["address"] = s[1].strip()
@@ -74,6 +75,9 @@ def forms(pdf, meta):
             s = next((t for t in under(r"SITE ADDRESS") if re.match(r"\d+ ", t)), None)
             if s: r["address"] = re.split(r",? *(?:Bel+f+lower\b|CA ?9\d{4})", s, flags=re.I)[0].strip()
             d = next((m[0] for y, x, t in w if y > .8 and .18 < x < .34 and (m := re.match(r"\d{1,2}/\d{1,2}/20\d\d", t.strip()))), None)
+            if not d and re.match(r"nov", meta["name"], re.I):   # "11/4/2024" is read as "114/2024" or "1V4/2024": the report names the month
+                n = next((m for y, x, t in w if y > .8 and .18 < x < .34 and (m := re.match(r"1[1V/|lI]/?(\d{1,2})/(20\d\d)", t.strip()))), None)
+                if n: d = f"11/{n[1]}/{n[2]}"
             if d: q = d.split("/"); r["issued"] = f"{q[2]}-{int(q[0]):02d}-{int(q[1]):02d}"
             top = [(y, x) for y, x, t in w if re.match(r"DESCRIPTION OF WORK", t, re.I)]; end = [y for y, x, t in w if re.match(r"OCCUPANCY GROUP", t, re.I)]
             if top and end: r["description"] = " ".join(t for y, x, t in sorted(w) if top[0][0] + .005 < y < min(end) - .003 and x < top[0][1] + .15)
@@ -88,6 +92,10 @@ def parse(d, out):
     with concurrent.futures.ProcessPoolExecutor(3) as ex, open(out, "w") as o:
         for j, rows in zip(js, ex.map(one, js)):
             for r in rows:
+                if "issued" in r:   # a misread date: not a real day, or not in the report's year
+                    try: ok = datetime.date.fromisoformat(r["issued"]).year == int(json.load(open(j))["year"])
+                    except ValueError: ok = False
+                    if not ok: del r["issued"]
                 o.write(json.dumps(r) + "\n"); c["pages"] = c.get("pages", 0) + 1
                 for k in ("permitNumber", "parcel", "address", "issued", "description"): c[k] = c.get(k, 0) + (k in r)
             print(os.path.basename(j), len(rows), sum("permitNumber" in r for r in rows), flush=True)
