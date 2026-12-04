@@ -14,4 +14,7 @@ echo "permits: $(tail -1 $OUT/permits.out | head -c 300)"
 python3 -I $ROOT/capture/smyrna.py parse $ROOT/fixtures/smyrna
 grep -q '"Parcel #": "2800400003"' $ROOT/fixtures/smyrna/permits.ndjson && ! grep -qi contractor $ROOT/fixtures/smyrna/permits.ndjson || { echo "FAIL: smyrna parse"; exit 1; }
 rm $ROOT/fixtures/smyrna/permits.ndjson
+python3 -I $ROOT/capture/wilmington.py parse $ROOT/fixtures/wilmington
+grep -q '"number": "00010130".*"issued": "1/19/2000"' $ROOT/fixtures/wilmington/permits.ndjson || { echo "FAIL: wilmington parse"; exit 1; }
+rm $ROOT/fixtures/wilmington/permits.ndjson
 echo PASS

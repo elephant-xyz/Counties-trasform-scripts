@@ -112,8 +112,7 @@ permits:
       known_exclusions: the state secondary layer has 278 Newark records 2008-2024 (new construction only)
     - jurisdiction: Wilmington
       key: wilmington
-      status: blocked
-      blocked_reason: adapter-pending
+      status: supported
       custodian: City of Wilmington Department of Land Use & Planning
       vendor: Tyler Munis Citizen Self Service
       portal_kind: historical-search
@@ -122,11 +121,11 @@ permits:
       historical_records: true
       anonymous_access: true
       earliest_record: unknown (converted legacy permits present)
-      enumeration_strategy: search by parcel ID (PRCLID, 10 digits), then application page, then permit page (ASP.NET postbacks); 25,962 parcels
-      throughput: "2026-12-03 sample of 5 parcels: 1, 2, 3, 7 and 32 applications; about 6 s per parcel search and 4 s per further page, one request at a time"
-      full_run_estimate: "more than 48 hours: about 43 hours for the parcel searches alone, plus about 8 s per permit; operator decision required"
-      enumeration_status: not-started
-      adapter: none (no Munis collector in the runtime)
+      enumeration_strategy: list: search the first 8 digits of the parcel IDs (397 blocks cover all 25,961 parcels) and read every result page; details: parcel search, application page, permit page (ASP.NET postbacks)
+      throughput: "2026-12-04: 9 permits on 2 parcels in 98 s, about 11 s per permit, one request at a time; 1,776 applications on the 335 parcels starting 260133"
+      full_run_estimate: "about 17 days for the permit details (estimate: 5.3 applications per parcel x 25,961 parcels x 11 s), after the list. The operator (Adam Kalamchi) approved building the collector and a run of more than 48 hours on 2026-12-04"
+      enumeration_status: in-progress
+      adapter: county code (new castle/capture/wilmington.py)
       known_exclusions: www.wilmingtonde.gov returns 403 to automated requests; not read
     - jurisdiction: Smyrna
       key: smyrna

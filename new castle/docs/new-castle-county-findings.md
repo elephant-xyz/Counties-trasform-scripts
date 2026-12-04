@@ -14,7 +14,7 @@ contractor names. Smyrna: all 425 permits collected, 12 link to parcels in this 
 layer: 84,621 rows; 3,074 link to parcels in the towns with no public permit search, 2,454 properties gain
 a first permit. Its records hold a parcel and a year only, so it is an optional source in the snapshot plan. Parcel
 links only; the address rules agreed on every parcel of a small sample (8 permits) and stay off. Newark
-refuses the runtime's user agent (HTTP 403). Wilmington works by parcel ID but needs more than 48 hours.
+refuses the runtime's user agent (HTTP 403). Wilmington works by parcel ID; its list run started on 2026-12-04 (`capture/wilmington.py`).
 The permit-sources rows for the Console are in `permit-sources-rows.csv`: submitted in
 prismteam-ai/meet-backfill-progress-report#261.
 
