@@ -6,7 +6,7 @@ What is being mined for Pima (FIPS 04019), from which sources, and the code that
 |---|---|---|
 | County (appraisal) | Assessor parcel details API, one POST per parcel | Full run of 444,698 parcels in progress; pilot 26 of 26 ready |
 | Permits, unincorporated Pima | Accela Citizen Access `PIMA`, parcel search plus every detail page | First pass done: 189,072 parcels, 352,976 permits, 1,285 parcels to retry. Refresh of 126,035 parcels planned; see Known gaps |
-| Permits, Oro Valley | SmartGov public portal, parcel page plus advanced search plus landing pages | All 20 cloud shards finished (23,562 parcel receipts); failed ones still to retry |
+| Permits, Oro Valley | SmartGov public portal, parcel page plus advanced search plus landing pages | Harvested: 23,562 parcels, 72,708 permits |
 | Permits, Marana | CityView portal (current) | Harvested (full run plus repair runs) |
 
 Pima has 8 permitting authorities. Tucson, Sahuarita, South Tucson and the two tribal
