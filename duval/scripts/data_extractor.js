@@ -2379,15 +2379,21 @@ function enforceOutputBudget() {
   if (!fs.existsSync(dataDir)) return;
   const listJson = () =>
     fs.readdirSync(dataDir).filter((name) => name.endsWith(".json"));
-  const estimate = (names) =>
-    names.length +
-    names.filter(
-      (n) =>
-        !n.startsWith("relationship_") &&
-        !RESERVED_ENTITY_FILES.has(n) &&
-        !isPropertyOwnedEntity(n),
-    ).length;
-  if (estimate(listJson()) <= MAX_OUTPUT_FILES) return;
+  // What each file adds to the output: itself, plus the property relationship
+  // the runner adds when it is an entity the property does not own.
+  const cost = (n) =>
+    1 +
+    (!n.startsWith("relationship_") &&
+    !RESERVED_ENTITY_FILES.has(n) &&
+    !isPropertyOwnedEntity(n)
+      ? 1
+      : 0);
+  const present = new Set(listJson());
+  let total = 0;
+  present.forEach((n) => {
+    total += cost(n);
+  });
+  if (total <= MAX_OUTPUT_FILES) return;
 
   // relationship file -> [from, to] entity file names
   const links = new Map();
@@ -2412,6 +2418,7 @@ function enforceOutputBudget() {
     removed.add(name);
     const p = path.join(dataDir, name);
     if (fs.existsSync(p)) fs.unlinkSync(p);
+    if (present.delete(name)) total -= cost(name);
   };
   const removeEntity = (name) => {
     remove(name);
@@ -2428,7 +2435,7 @@ function enforceOutputBudget() {
       return { name, isBuilding, i: index(name) };
     })
     .sort((a, b) => b.i - a.i);
-  const fits = () => estimate(listJson()) <= MAX_OUTPUT_FILES;
+  const fits = () => total <= MAX_OUTPUT_FILES;
 
   let droppedRooms = 0;
   let droppedBuildings = 0;
