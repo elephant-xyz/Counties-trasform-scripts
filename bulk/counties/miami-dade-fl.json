@@ -1,0 +1,25 @@
+{
+  "county": "miami-dade-fl",
+  "about": "Miami-Dade County, FL. The County group published on Atlas from the Florida Statewide Parcels layer (CO_NO 23), plus roll parcels the layer lacks, taken from the DOR NAL Final 2026 file (condominium units without a polygon): that second source (and its withheld-owner rule) is not a source type here yet, so only the layer parcels are reproduced. Owner names are FIRST LAST (measured).",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 23
+        }
+      },
+      "prepare": "prepare/fl/miami-dade/fl-statewide-parcels/bulk/<captureId>/ (not archived yet)"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Miami Dade",
+      "owner_name_style": "measure"
+    },
+    "overlays": []
+  }
+}

@@ -29,7 +29,7 @@ import { createInterface } from 'node:readline';
 import { createGunzip, createInflateRaw, gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { zipFiles } from './zip.mjs';
-import { SEED_STEPS } from './handler.js';
+import { MEASURES, SEED_STEPS } from './handler.js';
 
 const HERE = import.meta.dirname;
 
@@ -173,6 +173,8 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
   const started = Date.now();
   const stats = { parcels_written: 0, bytes_written: 0, records: {} };
   const provenance = {};
+  const measure = MEASURES[cfg.handler.base.step];
+  const evidence = measure ? measure.start() : null; const measured = new Set();
   // pass 1: every source's records into hash buckets by parcel ID, in source order
   for (const n of names) {
     const { source, records } = await openSource(sources[n], types[n]);
@@ -185,6 +187,8 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
       const key = keyOf(types[n], record);
       if (key === null) { st.not_a_parcel_record++; continue; }
       if (where.attribute_equals && Object.entries(where.attribute_equals).some(([k, v]) => record.attributes?.[k] !== v)) { st.not_this_county++; continue; }
+      // county-wide settings are measured over every parcel of the anchor (first record each), not only the ones written
+      if (n === cfg.anchor && measure && !measured.has(key)) { measured.add(key); measure.add(evidence, record); }
       if (parcels && !parcels.has(key)) { st.other_parcels++; continue; }
       st.kept++;
       const w = files[bucketOf(key, buckets)];
@@ -194,7 +198,8 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
     log(`${n}: ${st.kept} of ${st.read} records kept`);
   }
   // pass 2: per bucket, each anchor parcel with every source's records
-  const recipe = { county: cfg.county, handler: cfg.handler,
+  const handlerCfg = measure ? { ...cfg.handler, base: measure.apply(cfg.handler.base, evidence) } : cfg.handler;
+  const recipe = { county: cfg.county, handler: handlerCfg,
     sources: Object.fromEntries(names.map((n) => [n, { type: types[n].type, fields: types[n].fields || null }])) };
   const found = new Set(); let orphans = 0;
   const readBucket = (n, i) => {
@@ -212,7 +217,7 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
     for (const n of names) if (n !== cfg.anchor) for (const k of per[n].keys()) if (!per[cfg.anchor].has(k)) orphans++;
     for (const pid of [...per[cfg.anchor].keys()].sort()) {
       found.add(pid);
-      const { parcel, address } = seedStep(per[cfg.anchor].get(pid), pid, cfg.handler.base);
+      const { parcel, address } = seedStep(per[cfg.anchor].get(pid), pid, handlerCfg.base);
       const captures = [{ name: 'recipe', path: 'captures/recipe.json' }];
       const body = [['captures/recipe.json', JSON.stringify(recipe)]];
       for (const n of names) {
@@ -229,7 +234,7 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
   stats.parcels_of_other_sources_not_in_anchor = orphans;
   if (parcels) stats.parcels_requested_not_in_anchor = [...parcels].filter((p) => !found.has(p)).sort();
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
-  const summary = { county: cfg.county, sources: provenance, stats };
+  const summary = { county: cfg.county, sources: provenance, handler: handlerCfg, stats };
   writeFileSync(path.join(out, 'split-summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   return summary;
 }

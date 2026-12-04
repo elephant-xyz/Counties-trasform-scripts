@@ -5,7 +5,11 @@
   "sources": {
     "fl-statewide-parcels": {
       "type": "fl-statewide-parcels",
-      "where": { "attribute_equals": { "CO_NO": 26 } },
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 26
+        }
+      },
       "prepare": "prepare/fl/duval/fl-statewide-parcels/bulk/<captureId>/ (not archived yet: the rows of Atlas #167 are on the machine that converted it; the windows it cites can be fetched again, see bulk/README.md)"
     },
     "appraiser-sales": {
@@ -26,11 +30,20 @@
       "step": "fl-statewide-parcels",
       "source": "fl-statewide-parcels",
       "county_name": "Duval",
-      "owner_name_style": { "comma": false, "order": "LAST FIRST" }
+      "owner_name_style": "measure"
     },
     "overlays": [
-      { "step": "appraiser-sales", "source": "appraiser-sales" },
-      { "step": "certified-roll", "sources": ["appraiser-roll-2025", "appraiser-roll-2026"] }
+      {
+        "step": "appraiser-sales",
+        "source": "appraiser-sales"
+      },
+      {
+        "step": "certified-roll",
+        "sources": [
+          "appraiser-roll-2025",
+          "appraiser-roll-2026"
+        ]
+      }
     ]
   }
 }

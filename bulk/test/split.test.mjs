@@ -121,3 +121,13 @@ test('split: only the parcels asked for, and every source must be given', async 
   assert.deepEqual(s.stats.parcels_requested_not_in_anchor, ['Z9']);
   await assert.rejects(split({ county: COUNTY, sources: { state: sources.state }, out: path.join(dir, 'p') }), /no --source given for sales/);
 });
+
+test('split: a county-wide setting asked as "measure" is measured over every anchor parcel and written in the recipe', async () => {
+  const { dir, sources } = fixture();
+  const county = { ...COUNTY, handler: { ...COUNTY.handler, base: { ...COUNTY.handler.base, owner_name_style: 'measure' } } };
+  const s = await split({ county, sources, out: path.join(dir, 'm'), parcels: new Set(['C2']) });
+  assert.deepEqual(s.handler.base.owner_name_style, { comma: false, order: 'LAST FIRST' });
+  assert.ok(s.handler.base.owner_name_style_evidence);
+  const z = unzip(readFileSync(path.join(dir, 'm', 'C2.zip')));
+  assert.deepEqual(JSON.parse(z['captures/recipe.json']).handler.base.owner_name_style, { comma: false, order: 'LAST FIRST' });
+});

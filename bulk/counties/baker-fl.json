@@ -5,7 +5,11 @@
   "sources": {
     "fl-statewide-parcels": {
       "type": "fl-statewide-parcels",
-      "where": { "attribute_equals": { "CO_NO": 12 } },
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 12
+        }
+      },
       "prepare": "prepare/fl/baker/fl-statewide-parcels/bulk/<captureId>/ (not archived yet)"
     }
   },
@@ -14,7 +18,7 @@
       "step": "fl-statewide-parcels",
       "source": "fl-statewide-parcels",
       "county_name": "Baker",
-      "owner_name_style": { "comma": false, "order": "LAST FIRST" }
+      "owner_name_style": "measure"
     },
     "overlays": []
   }

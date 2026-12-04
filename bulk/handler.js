@@ -108,6 +108,27 @@ const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 const PARTICLES = ['DE LA', 'DE LOS', 'DE LAS', 'DEL', 'DE', 'VAN DER', 'VAN DEN', 'VAN', 'VON', 'MC', 'ST', 'MAC', 'LA', 'LE', 'DI', 'DA', 'DOS', 'SAN'];
 const NOISE = /\b(ET ?AL|ET ?UX|ET ?VIR|H ?\/ ?W|H ?& ?W|W ?\/ ?H|JT ?RS|JTWROS|JTRS|T ?\/ ?E|TBE|TIC|L ?\/ ?E|H ?\/ ?E|LIFE EST(ATE)?)\b\.?|\(.*?\)/g;
 
+// The county's owner-name style, measured over every row of the county (the original's styleEvidence + nameStyle):
+// does it write people as "LAST, FIRST", and is the common given name first or second in names without a comma?
+const GIVEN = new Set('JAMES JOHN ROBERT MICHAEL WILLIAM DAVID RICHARD JOSEPH CHARLES MARY PATRICIA JENNIFER LINDA ELIZABETH BARBARA SUSAN JESSICA SARAH KAREN DANIEL MATTHEW ANTHONY MARK DONALD STEVEN ANDREW KENNETH NANCY LISA BETTY MARGARET SANDRA DOROTHY CAROL RUTH SHARON MICHELLE LAURA DEBORAH JOSE JUAN CARLOS LUIS MARIA ANA CHRISTOPHER BRIAN KEVIN TIMOTHY RONALD EDWARD JEFFREY GARY STEPHEN LARRY SCOTT ERIC FRANK RAYMOND GREGORY DENNIS PETER DEBRA DONNA CYNTHIA KATHLEEN AMY ANGELA HELEN BRENDA PAMELA NICOLE CHRISTINE CATHERINE VIRGINIA JANET DIANE JULIE JOYCE'.split(' '));
+function plainTokens(raw) {
+  const t = str(raw); const up = t ? t.toUpperCase() : null;
+  if (!up || up.includes(',') || ORG.test(up)) return null;
+  const toks = up.split(/\s*[&;+]\s*|\s+AND\s+/)[0].replace(NOISE, ' ').replace(/[.]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  return toks.length >= 2 && toks.every((x) => NAME_TOKEN.test(x)) ? toks : null;
+}
+export function styleEvidence(raw, ev) {
+  const t = str(raw); const up = t ? t.toUpperCase() : null;
+  if (!up || ORG.test(up)) return;
+  if (/^[A-Z][A-Z '\-]*,\s*[A-Z]/.test(up)) { ev.comma++; return; }
+  const k = plainTokens(raw);
+  if (!k) return;
+  ev.plain++;
+  if (GIVEN.has(k[0])) ev.given_first++;
+  if (GIVEN.has(k[1])) ev.given_second++;
+}
+export const nameStyle = (ev) => ({ comma: ev.comma > ev.plain, order: ev.given_first > ev.given_second * 2 ? 'FIRST LAST' : 'LAST FIRST' });
+
 export function owner(raw, style = { comma: false, order: 'LAST FIRST' }) {
   const { order } = style;
   const name = str(raw);
@@ -333,7 +354,9 @@ function filesToGroup(files, cty) {
 function statewideSettings(settings) {
   if (!settings || !settings.county_name) throw new Error('fl-statewide-parcels needs county_name in the recipe');
   if (settings.sample_detail || settings.nal_withheld) throw new Error('fl-statewide-parcels: the sample-detail merge and the NAL withheld-owner rule are not ported');
-  return { county: { name: settings.county_name }, style: settings.owner_name_style || { comma: false, order: 'LAST FIRST' } };
+  const style = settings.owner_name_style || { comma: false, order: 'LAST FIRST' };
+  if (typeof style !== 'object') throw new Error('owner_name_style "measure" is resolved by the split; the recipe must carry the measured style');
+  return { county: { name: settings.county_name }, style };
 }
 function statewideBase(records, pid, settings) {
   if (!records.length) throw new Error(`no statewide row for ${pid}`);
@@ -517,6 +540,14 @@ function rollOverlay(group, caps, f, pid, stats) {
 }
 
 // ===================================== driver =====================================
+// County-wide settings a base step can measure during the split (every record of the anchor, first row per parcel)
+export const MEASURES = {
+  'fl-statewide-parcels': {
+    start: () => ({ comma: 0, plain: 0, given_first: 0, given_second: 0 }),
+    add: (ev, record) => styleEvidence(record.attributes && record.attributes.OWN_NAME, ev),
+    apply: (settings, ev) => (settings.owner_name_style === 'measure' ? { ...settings, owner_name_style: nameStyle(ev), owner_name_style_evidence: ev } : settings),
+  },
+};
 export const SEED_STEPS = { 'fl-statewide-parcels': statewideSeed, 'atlas-county-group': atlasSeed };
 const BASE_STEPS = { 'fl-statewide-parcels': statewideBase, 'atlas-county-group': atlasBase };
 const OVERLAY_STEPS = {
