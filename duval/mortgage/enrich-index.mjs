@@ -27,7 +27,7 @@
  *        node enrich-index.mjs --run <dir> --instruments 2026126093,2026126105
  *        node enrich-index.mjs --run <dir> --year 2026 --workers 4
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, appendFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -97,7 +97,7 @@ function detail(session, rec) {
     const facts = parseDetail(html);
     if (facts.instrumentNumber !== instrument) throw Object.assign(new Error(`detail returned ${facts.instrumentNumber} for ${instrument}`), { reason: "detail_other_instrument" });
     if (bookPageOf(facts.bookPage) !== bookPageOf(rec.raw.BookPage)) throw Object.assign(new Error(`detail book/page ${facts.bookPage} != grid ${rec.raw.BookPage}`), { reason: "detail_record_mismatch" });
-    if (!existsSync(gz) && !existsSync(flat)) { mkdirSync(join(run, "raw", "detail", recYear), { recursive: true }); writeFileSync(gz, gzipSync(html)); }
+    if (!existsSync(gz) && !existsSync(flat)) { mkdirSync(join(run, "raw", "detail", recYear), { recursive: true }); writeFileSync(`${gz}.tmp`, gzipSync(html)); renameSync(`${gz}.tmp`, gz); }
     return { facts, sha256: sha(html), bytes: Buffer.byteLength(html), url: `${BASE_URL}/details/JumpToInstrumentNumber/2/${instrument}` };
   })());
   return detailCache.get(key);
@@ -128,7 +128,9 @@ async function enrichOne(session, m) {
   const recYear = isoDate(m.raw).slice(0, 4);
   const dir = join(run, "stage", "documents", "FL", "duval", recYear, inst);
   const file = join(dir, "index.json");
-  if (existsSync(file) && JSON.parse(readFileSync(file, "utf8")).clerk?.parserVersion === PARSER_VERSION) { skipped++; return; }
+  // A file cut short by a stopped process does not parse: fetch that mortgage again.
+  const staged = (() => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { return null; } })();
+  if (staged?.clerk?.parserVersion === PARSER_VERSION) { skipped++; return; }
   try {
     const d = await detail(session, m);
     const related = (m.raw.TransactionId ? byTx.get(m.raw.TransactionId) ?? [] : []).filter((r) => r.raw.TransactionItemId !== m.raw.TransactionItemId);
@@ -168,7 +170,8 @@ async function enrichOne(session, m) {
       },
     };
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, JSON.stringify(index, null, 1));
+    writeFileSync(`${file}.tmp`, JSON.stringify(index, null, 1));
+    renameSync(`${file}.tmp`, file); // atomic: a stopped run never leaves half a file
     done++;
     if (done % 200 === 0) console.log(JSON.stringify({ t: new Date().toISOString(), event: "progress", selection, done, skipped, failed, of: selected.length, secondsPerMortgage: Math.round(((Date.now() - started) / 1000 / done) * 100) / 100 }));
   } catch (e) {
