@@ -162,7 +162,7 @@ and writes a linked bulk snapshot every 20 minutes to
 Accela needs a logged-in session. Run `accela-account.mjs` (`--login-only`, or `--reuse-tab` to log
 in again in the harvester's tab).
 
-**Permit supersets (Atlas #219, #231, #234, #265).**
+**Permit supersets (Atlas #219, #231, #234, #265, #283).**
 
 1. Freeze a snapshot. Copy the bulk folders into `data/publish/cobb/<run>/snapshot/` right after a
    `snapshot_written` log line; do not run `--snapshot-only` while a harvester is running.
@@ -177,6 +177,12 @@ in again in the harvester's tab).
      `permit_issue_date` (Permit Issuance, Issued) and `completion_date` (Certificate of Occupancy or
      Completion) only. Copy `permit-browser/accela/raw/workflow/<capID>.html` into
      `snapshot/accela-workflow-html/` beside `accela-detail-html/` when freezing.
+   - From `permits-20261204` (#283) on, use `build-superset-20261204.mjs` and `superset-check-20261204.mjs`
+     (same rules, mapper `accela-detail-20261202.mjs`). The base is the previous Atlas group. A base
+     Accela record counts as CapDetail-mapped (null fields filled only) when it came from a page in an
+     earlier PR: #231 snapshot details, #265 enriched records, and #265-added rows that had a page in
+     the #265 snapshot. Every other base Accela record is list-mapped and is rebuilt from its page once
+     the page is held. A page whose parcel contradicts the base placement never changes the record.
 3. Validate, hash, export and upload as for #191. Check that `hash` used the latest lexicon schema
    CIDs. The lexicon changed between #219 and #234.
 
