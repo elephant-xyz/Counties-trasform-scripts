@@ -157,6 +157,7 @@ this on Filebase.
 | Window cap | Month windows over the grid limit (deeds most months, mortgages in busy years) are halved |
 | Detail route | `/details/JumpToInstrumentNumber/2/<n>` alone returns the record; the two-step route is the fallback. The detail page must match the grid row's Book / Page (old instrument numbers repeat) |
 | Throughput ladder (detail pages) | 1 session 2,258/h, 4 sessions 8,892/h, 8 sessions 17,951/h; 0 errors, 0 wrong records |
+| Ladder step 12 sessions (2026-12-04 14:18–15:15 UTC, 8 on 2021 + 4 on 2020) | 18,583 mortgages/h in total (8 sessions alone before: 12,832/h, +45%); the 8 slowed 2% (12,543/h); 0 HTTP errors, 0 failures. Passed |
 | 2026 | 25,490 mortgages, 33,447 deeds |
 
 ### Index result (harvest finished 2026-12-04 02:04 UTC, about 1.5 h)
