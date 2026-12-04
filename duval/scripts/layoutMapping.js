@@ -5,7 +5,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 const fallbackHtml = `<!DOCTYPE html><html><body>
 <div id="details_value">
   <div id="propDetail"><table>
@@ -1147,7 +1147,7 @@ function assignSpaceTypeIndexes(layoutEntries) {
 
 function main() {
   const html = loadHtml();
-  const $ = cheerio.load(html);
+  const $ = loadDom(html);
 
   const reId = textTrim($, "#ctl00_cphBody_lblRealEstateNumber") || "unknown";
   const propKey = `property_${reId}`;

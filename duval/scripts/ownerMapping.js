@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 
 function loadHtml() {
   const primary = path.join(process.cwd(), "input.html");
@@ -12,7 +12,7 @@ function loadHtml() {
 
 // Read input HTML
 const html = loadHtml();
-const $ = cheerio.load(html);
+const $ = loadDom(html);
 
 // Utility: clean text
 function cleanText(str) {
