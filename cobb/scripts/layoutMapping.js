@@ -101,6 +101,10 @@ const ACCESSORY = {
   "TENNIS CRT": { space: null, note: "tennis court" },
 };
 
+// Ceiling for Bedrooms, Bathrooms and Half Bathrooms on one residential card. No real
+// residential card reaches 100 of one room type, so every real count still gets its layouts.
+const MAX_ROOMS_PER_CARD = 100;
+
 // page: the parsed report from data_extractor.js ({ $, section, cards, cardGrids, ... }).
 function mapLayouts(page) {
   const warnings = [];
@@ -139,6 +143,13 @@ function mapLayouts(page) {
     ];
     rooms.forEach(([label, space]) => {
       const n = toInt(c[label]) || 0;
+      // One layout per room. A count above MAX_ROOMS_PER_CARD is not a real room count (a
+      // malformed value would make that many layouts); no layouts are made for it and the raw
+      // value is kept in the warnings.
+      if (n > MAX_ROOMS_PER_CARD) {
+        warnings.push({ field: label, raw: c[label], reason: `room count above ${MAX_ROOMS_PER_CARD} on card ${cardNo}; no room layouts made, kept raw` });
+        return;
+      }
       for (let i = 0; i < n; i += 1) b.children.push({ layout: blankLayout(space, false, true), from: label });
     });
     const rec = toInt(c["Rec Room"]);
