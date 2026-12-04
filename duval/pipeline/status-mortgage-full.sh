@@ -32,6 +32,15 @@ if (e) {
   console.log(`Rate:    ${e.secondsPerMortgage} s per mortgage (${Math.round(perHour).toLocaleString()}/h), last progress ${e.t}`);
   console.log(`Left:    ${todo.toLocaleString()} mortgages in indexed years, about ${(todo / perHour / 24).toFixed(1)} days at this rate (more as older years are indexed)`);
 }
-let failures = 0; try { failures = fs.readFileSync(path.join(job, "enrich-failures.jsonl"), "utf8").split("\n").filter(Boolean).length; } catch {}
-console.log(`Failures: ${failures} (enrich-failures.jsonl)`);
+// enrich-failures.jsonl logs every failed attempt; a later pass may have staged the mortgage since.
+let logged = 0; const open = new Map();
+try {
+  for (const line of fs.readFileSync(path.join(job, "enrich-failures.jsonl"), "utf8").split("\n").filter(Boolean)) {
+    const f = JSON.parse(line); logged++;
+    const staged = fs.existsSync(path.join(stage, String(f.recordDate).slice(0, 4), String(f.instrument), "index.json"));
+    if (!staged) open.set(f.instrument, f.error.replace(/\/\d+$/, "").replace(/ on .*JumpToInstrumentNumber.*/, " on a detail page"));
+  }
+} catch {}
+const why = {}; for (const e of open.values()) why[e] = (why[e] ?? 0) + 1;
+console.log(`Failures: ${open.size.toLocaleString()} mortgages still failing${open.size ? " (" + Object.entries(why).map(([e, n]) => `${n} ${e}`).join(", ") + ")" : ""}; ${logged.toLocaleString()} failed attempts logged, the rest recovered by a later pass`);
 EOF

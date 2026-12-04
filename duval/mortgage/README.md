@@ -39,7 +39,7 @@ node --test duval/tests/mortgage/*.test.mjs
 Atlas tables and `index.json` files, one per decision path, plus the expected output) and
 `make-detail-fixture.mjs` the parser fixture from one captured detail page.
 
-Modules: `acclaim-client.mjs` (paced session, stops on 403/429), `clerk-parse.mjs`,
+Modules: `acclaim-client.mjs` (paced session, stops on 403/429, new session and one retry after 401), `clerk-parse.mjs`,
 `atlas-tables.mjs` (Parquet + zstd; `fixture-tables.mjs` is its offline stand-in),
 `atlas-records.mjs` + `dag-json.mjs` (seed and property rebuilt from tables, verified by CID),
 `index-source.mjs` (transform inputs from S3 or a folder), `s3-keys.mjs` (bucket key layout). `atlas-archive.mjs` reads single archive blocks through

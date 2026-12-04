@@ -155,6 +155,22 @@ this on Filebase.
 | Failed | 14 mortgages, all because 4 detail pages return HTTP 500 on every try: 3 mortgages' own pages, and 11 mortgages whose closing includes one of those pages (10 of them share one 12-mortgage closing on 2026-08-07) |
 | Planned handling | After the main pass, retry the 4 pages once more; keep a mortgage whose own page loads with the unavailable related document listed, so `P` can still link it. Until then these 14 count as `clerk_detail_unavailable` |
 
+### Enrichment, 2025–2023, and the clerk's session drops
+
+| Year | Mortgages | Pass 1 | Pass 2 |
+|---|---|---|---|
+| 2025 | 28,470 | 27,701 staged; 641 HTTP 401, 128 HTTP 500 | 769 staged, 0 failed |
+| 2024 | 28,206 | 13,861 staged; 14,345 HTTP 401 | 14,345 staged, 0 failed |
+| 2023 | 27,499 | 27,499 staged in 2 h 22 min | nothing left |
+
+HTTP 401 means the clerk dropped the session. In 2024 all 8 sessions got 401 from about
+05:53 to 06:41 UTC (about 5 failed requests a second, the paced rate), then pass 2 with new
+sessions ran at full speed with no failures. So it is the clerk dropping every session at
+once, not a refusal (no 403 or 429). The client now starts a new
+session after a 401, accepts the public disclaimer again and retries the page once
+(`tests/mortgage/acclaim-reauth.test.mjs`); the summary reports `reauths`. The 128 HTTP 500s
+of 2025 were transient (all recovered); the 14 of 2026 failed on both passes.
+
 ## Lexicon gaps
 
 - Publication is blocked: `county_publication_has_loan` and `declared_loan_count` are not in

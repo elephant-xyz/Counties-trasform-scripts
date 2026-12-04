@@ -18,6 +18,7 @@ export function createSession({ delayMs = 1600, log = () => {} } = {}) {
   const jar = new Map();
   let last = 0;
   let accepted = false;
+  let reauths = 0;
   const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
   async function request(path, { method = "GET", body, xhr = false, timeout = 180_000 } = {}) {
     const wait = last + delayMs - Date.now();
@@ -34,7 +35,7 @@ export function createSession({ delayMs = 1600, log = () => {} } = {}) {
     }
     log({ method, path: path.split("?")[0], status: res.status });
     if (res.status === 403 || res.status === 429) throw new StopError(`HTTP ${res.status} on ${path.split("?")[0]}: stop`);
-    if (res.status >= 400) throw new Error(`HTTP ${res.status} on ${path.split("?")[0]}`);
+    if (res.status >= 400) throw Object.assign(new Error(`HTTP ${res.status} on ${path.split("?")[0]}`), { status: res.status });
     return res;
   }
   async function acceptDisclaimer() {
@@ -43,9 +44,24 @@ export function createSession({ delayMs = 1600, log = () => {} } = {}) {
     await (await request("/search/Disclaimer?st=/search/SearchTypeDocType", { method: "POST", body: "disclaimer=true", xhr: true })).text();
     accepted = true;
   }
+  /** Run fn with an accepted disclaimer. The clerk drops every session now and then (HTTP 401 on
+   * all sessions at once, 2026-12-04 05:53-06:41 UTC; fresh sessions worked at full speed): start
+   * a new session, accept the public disclaimer again and retry once. */
+  async function withSession(fn) {
+    if (!accepted) await acceptDisclaimer();
+    try { return await fn(); } catch (e) {
+      if (e.status !== 401) throw e;
+      reauths++; jar.clear(); accepted = false;
+      log({ event: "reauth", status: 401 });
+      await acceptDisclaimer();
+      return fn();
+    }
+  }
   /** Doc-type search for one window; returns raw grid rows, Total and the request made. */
   async function searchDocTypes(docTypeIds, from, to) {
-    if (!accepted) await acceptDisclaimer();
+    return withSession(() => searchOnce(docTypeIds, from, to));
+  }
+  async function searchOnce(docTypeIds, from, to) {
     const params = { DocTypes: docTypeIds.join(","), DocTypesDisplay_input: "", DocTypesDisplay: "", DateRangeList: " ", RecordDateFrom: us(from), RecordDateTo: us(to), "X-Requested-With": "XMLHttpRequest" };
     const search = await request("/search/SearchTypeDocType?Length=6", { method: "POST", body: new URLSearchParams(params).toString(), xhr: true });
     const html = await search.text();
@@ -70,12 +86,14 @@ export function createSession({ delayMs = 1600, log = () => {} } = {}) {
   /** Detail page of one instrument. One request is enough (verified 2026-12-03); when the
    * page names another instrument, fall back to the two-step route the portal's own links use. */
   async function detailHtml(instrument) {
-    if (!accepted) await acceptDisclaimer();
+    return withSession(() => detailOnce(instrument));
+  }
+  async function detailOnce(instrument) {
     const named = (html) => /id="hdnInstrumentNumber"\s+value="([^"]+)"/.exec(html)?.[1];
     const html = await (await request(`/details/JumpToInstrumentNumber/2/${instrument}`)).text();
     if (named(html) === String(instrument)) return html;
     await (await request(`/Details/GetDocumentByInstrumentNumber/OR/${instrument}`)).text();
     return (await request(`/details/JumpToInstrumentNumber/2/${instrument}`)).text();
   }
-  return { request, acceptDisclaimer, searchDocTypes, detailHtml };
+  return { request, acceptDisclaimer, searchDocTypes, detailHtml, get reauths() { return reauths; } };
 }

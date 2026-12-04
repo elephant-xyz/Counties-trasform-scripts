@@ -91,7 +91,7 @@ function detail(session, rec) {
     let html;
     if (existsSync(gz)) html = gunzipSync(readFileSync(gz)).toString("utf8");
     else if (existsSync(flat)) html = gunzipSync(readFileSync(flat)).toString("utf8");
-    else html = await session.detailHtml(instrument);
+    else { html = await session.detailHtml(instrument); pagesFetched++; }
     const facts = parseDetail(html);
     if (facts.instrumentNumber !== instrument) throw Object.assign(new Error(`detail returned ${facts.instrumentNumber} for ${instrument}`), { reason: "detail_other_instrument" });
     if (bookPageOf(facts.bookPage) !== bookPageOf(rec.raw.BookPage)) throw Object.assign(new Error(`detail book/page ${facts.bookPage} != grid ${rec.raw.BookPage}`), { reason: "detail_record_mismatch" });
@@ -119,7 +119,7 @@ const docEntry = (rec, d, mortgageInstrument) => ({
   detailSha256: d.sha256,
 });
 
-let done = 0, skipped = 0, failed = 0, stopped = null;
+let done = 0, skipped = 0, failed = 0, stopped = null, pagesFetched = 0;
 const started = Date.now();
 async function enrichOne(session, m) {
   const inst = m.raw.InstrumentNumber;
@@ -182,7 +182,7 @@ let next = 0;
 await Promise.all(sessions.map(async (session) => {
   while (!stopped && next < selected.length) await enrichOne(session, selected[next++]);
 }));
-const summary = { selection, selected: selected.length, done, skipped, failed, workers, detailPages: detailCache.size, seconds: Math.round((Date.now() - started) / 1000), stopped, finishedAt: new Date().toISOString() };
+const summary = { selection, selected: selected.length, done, skipped, failed, workers, detailPages: pagesFetched, reauths: sessions.reduce((n, s) => n + s.reauths, 0), seconds: Math.round((Date.now() - started) / 1000), stopped, finishedAt: new Date().toISOString() };
 mkdirSync(join(run, "enrich"), { recursive: true });
 writeFileSync(join(run, "enrich", `${selection}.summary.json`), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify({ event: stopped ? "stop" : "enrich_complete", ...summary }));
