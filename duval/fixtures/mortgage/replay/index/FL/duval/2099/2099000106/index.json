@@ -17,7 +17,7 @@
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
   "legalDescriptions": [
-   "L10 FIXTURE PARK"
+   "FIXTURE PARK MASTER"
   ],
   "legals": [],
   "propertyAddresses": [],
@@ -48,8 +48,10 @@
      "FIXTURE BORROWER"
     ],
     "consideration": 200000,
-    "legal": "L10 FIXTURE PARK",
-    "printedParcelNumbers": [],
+    "legal": "FIXTURE PARK MASTER",
+    "printedParcelNumbers": [
+     "9900070010"
+    ],
     "relatedDocLinks": [],
     "offset": -1,
     "transactionItemId": 1,

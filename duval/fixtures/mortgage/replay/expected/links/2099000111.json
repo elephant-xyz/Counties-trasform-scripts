@@ -1,32 +1,21 @@
 {
-  "closingRule": "none",
-  "conflict": null,
+  "candidates": [],
+  "clerkParcelIds": [
+    "9900010100"
+  ],
   "docType": "MORTGAGE",
-  "evidence": {
-    "N": [],
-    "P": [
-      "9900010100R"
-    ],
-    "T": [],
-    "closingDeeds": []
-  },
   "inputs": {
     "atlasTablesCid": "fixture-tables-v1",
-    "indexSha256": "8c0e3e834ea488e89816a9c96ff4779976fef8586ea26e3d6872beaf35f365ad",
+    "indexSha256": "8e5fe39a2c9b7edc5969dbf77bb6150df765b3f4c1ce1e85411e1165c177d24a",
     "indexSource": "file:FL/duval/2099/2099000111/index.json",
-    "inputsSha256": "ba843c87fe9428c35abd3dc4718e9d04afa4d535ffd7ea60121f1190b2fa50e2",
-    "transformVersion": "duval-mortgage-transform-v2"
+    "inputsSha256": "d1a44d09b48de9fb1bc7343b3c8e0de0c4574205c3cf7ef44c70ea02cf1b3d99",
+    "transformVersion": "duval-mortgage-transform-v3"
   },
   "instrument": "2099000111",
-  "legalSimilarity": null,
-  "methods": [
-    "P"
-  ],
-  "nameConfirmed": false,
-  "notes": [],
+  "method": "clerk_parcel_id",
   "parcel": "9900010100R",
   "propertyCid": "baguqeera34dm4of6nah3thwwcd45t4jncurjfuy562nafckuceuvj5n3di3a",
   "reason": null,
   "recordDate": "2099-03-02",
-  "tier": "P"
+  "rule": "clerk_parcel_id_only"
 }

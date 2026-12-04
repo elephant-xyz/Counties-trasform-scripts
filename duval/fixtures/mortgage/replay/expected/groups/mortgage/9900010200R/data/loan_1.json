@@ -21,7 +21,6 @@
     "book_page": "99002/102",
     "closing": {
       "related_documents": [],
-      "rule": "none",
       "transaction_id": 990102
     },
     "doc_type": "MORTGAGE",
@@ -30,15 +29,11 @@
     "execution_date": "2099-02-20",
     "instrument": "2099000102",
     "link": {
-      "evidence": {
-        "P": [
-          "9900010200R"
-        ],
-        "T": []
-      },
-      "methods": [
-        "P"
-      ]
+      "clerk_parcel_ids": [
+        "9900010200"
+      ],
+      "method": "clerk_parcel_id",
+      "rule": "clerk_parcel_id_only"
     },
     "record_date": "2099-03-02"
   }

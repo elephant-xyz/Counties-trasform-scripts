@@ -1,32 +1,21 @@
 {
-  "closingRule": "none",
-  "conflict": null,
+  "candidates": [],
+  "clerkParcelIds": [
+    "9900011300"
+  ],
   "docType": "MORTGAGE",
-  "evidence": {
-    "N": [],
-    "P": [
-      "9900011300R"
-    ],
-    "T": [],
-    "closingDeeds": []
-  },
   "inputs": {
     "atlasTablesCid": "fixture-tables-v1",
     "indexSha256": "4ec165a1e67ed726c734aab73c7eef075def71a41dc8ed4ab48c3625c1909845",
     "indexSource": "file:FL/duval/2099/2099000116/index.json",
-    "inputsSha256": "1aed3d1250ea6c95caf69006c3acc28f91cd0d7a70fca7736a82bdd8d623c1ff",
-    "transformVersion": "duval-mortgage-transform-v2"
+    "inputsSha256": "25e28c2ae7849bab814210c23b19fbb681bc6025ec4e8f7a280a657b71459ba6",
+    "transformVersion": "duval-mortgage-transform-v3"
   },
   "instrument": "2099000116",
-  "legalSimilarity": null,
-  "methods": [
-    "P"
-  ],
-  "nameConfirmed": false,
-  "notes": [],
+  "method": "clerk_parcel_id",
   "parcel": "9900011300R",
   "propertyCid": "baguqeeratld5hsxgvy77qxx6jk6piq7xlyftszzsi2lbckpeduhlyswtmmkq",
   "reason": null,
   "recordDate": "2099-03-02",
-  "tier": "P"
+  "rule": "clerk_parcel_id_only"
 }

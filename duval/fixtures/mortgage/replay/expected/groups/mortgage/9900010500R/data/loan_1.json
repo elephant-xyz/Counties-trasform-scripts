@@ -28,7 +28,6 @@
           "offset": -1
         }
       ],
-      "rule": "transactionId",
       "transaction_id": 990105
     },
     "doc_type": "MORTGAGE",
@@ -37,22 +36,11 @@
     "execution_date": "2099-02-20",
     "instrument": "2099000105",
     "link": {
-      "evidence": {
-        "P": [
-          "9900010500R"
-        ],
-        "T": [
-          {
-            "book_page": "99001/105",
-            "instrument": "20990001051",
-            "parcel": "9900010600R",
-            "via": "atlas_deed"
-          }
-        ]
-      },
-      "methods": [
-        "P"
-      ]
+      "clerk_parcel_ids": [
+        "9900010500"
+      ],
+      "method": "clerk_parcel_id",
+      "rule": "clerk_parcel_id_only"
     },
     "record_date": "2099-03-02"
   }

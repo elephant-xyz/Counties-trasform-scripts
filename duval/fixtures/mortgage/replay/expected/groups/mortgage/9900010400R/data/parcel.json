@@ -1,8 +1,0 @@
-{
-  "parcel_identifier": "9900010400R",
-  "request_identifier": "fixture-9900010400R",
-  "source_http_request": {
-    "method": "GET",
-    "url": "https://example.invalid/fixture"
-  }
-}

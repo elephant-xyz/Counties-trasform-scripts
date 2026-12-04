@@ -14,7 +14,7 @@ mortgage documents bucket, us-east-2) and `AWS_PROFILE` for step 2b; `ATLAS_GATE
 | 2a. Enrich (clerk) | `enrich-index.mjs --run <run> --sample N --seed S`, `--instruments a,b` or `--year YYYY [--workers N]` | `stage/documents/FL/duval/<year>/<instrument>/index.json` (`clerk` + `transaction`), `raw/detail/<year>/*.html.gz`, `enrich/<selection>.summary.json`, `enrich-failures.jsonl` (with reason) |
 | 2b. Store (S3) | `store-index.mjs --run <run> [--dry-run]` | Back up the stored `index.json` to `index-backups/FL/duval/<year>/<instrument>/index.json`, then add `clerk` + `transaction`; download the PDF when none is stored |
 | 2c. Read back | `verify-store.mjs --run <run>` | Counts: original keys kept, backups are originals, sections equal the staged copies |
-| 3. Transform | `transform-mortgages.mjs --index-s3 [--instruments <run>/sample.json] --tables <Atlas tables CID> --cache <dir> --manifest <manifest.json> --out <run>/transform` | `groups/mortgage/<parcel>/data/…`, `links/<instrument>.json` (S3 key + sha256 of each input), `transform-summary.json`, `review-sample.csv` |
+| 3. Transform (link by the clerk parcel ID only) | `transform-mortgages.mjs --index-s3 [--instruments <run>/sample.json] --tables <Atlas tables CID> --cache <dir> --manifest <manifest.json> --out <run>/transform` | `groups/mortgage/<parcel>/data/…`, `links/<instrument>.json` (S3 key + sha256 of each input), `transform-summary.json`, `review-sample.csv` |
 | 4. Validate | `elephant-cli validate <run>/transform/groups/mortgage/<parcel>` | 0 error rows |
 
 Full history: `../pipeline/run-mortgage-full.sh <job dir> [from] [to]` runs step 1 in the
@@ -24,6 +24,10 @@ background and step 2a year by year, newest first, as each year's windows are re
 
 Stage 2 (IPFS) of a packed group: `../pipeline/upload_small_group.sh <pack dir>` (Filebase;
 falls back to `bundle-tables-car.mjs` when Filebase refuses `tables.car`).
+
+Matching rule: a mortgage is linked ONLY by the parcel ID in its own clerk metadata
+(`clerk.parcelNumbers`); no closing deed, names, legal text or any other source. Atlas is read
+only to find the property with that `parcel_identifier`. See the findings doc.
 
 Field inventory for the findings: `inventory-fields.mjs --run <run>` (offline).
 One-time repair: `relocate-backups.mjs --run <run>` moved backups written under the wrong

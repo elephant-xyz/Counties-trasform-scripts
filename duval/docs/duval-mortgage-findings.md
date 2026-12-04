@@ -52,7 +52,30 @@ Detail page (`GET /Details/GetDocumentByInstrumentNumber/OR/<n>` then `/details/
 Not available from the clerk: property address, recording time. Not used: document images
 (never read for matching).
 
-## Matching rules (measured on the 100)
+## Matching rule in force (operator, 2026-12-04): clerk parcel ID only
+
+Link a mortgage ONLY by the parcel ID in its own clerk metadata (`clerk.parcelNumbers`: the
+detail page's `PIN #`, plus a PIN printed in the mortgage's own legal text). Do not match
+against any other source: no closing deed (by book/page or by the deed's parcel number), no
+borrower or owner names, no legal-description comparison, no neighbouring documents. Atlas is
+read only to find the property whose `parcel_identifier` is that ID. Transform v3
+(`duval-mortgage-transform-v3`, rule `clerk_parcel_id_only`); the replay fixture has no deed,
+owner or sales tables, so any other source would fail the tests. The sections below on `T`
+and `N` describe v1–v2 and are superseded; the pilot archive pinned on 2026-12-03 was built
+with v2 (97 linked; 88 under this rule) and is replaced by the full 2020–2026 archive.
+
+| Year | Mortgages | With a clerk parcel ID | Linked | No ID | ID not in Atlas | IDs of 2+ properties | Linked under v2 |
+|---|---|---|---|---|---|---|---|
+| 2026 | 25,476 | 20,702 | 20,190 (79.3%) | 4,774 | 431 | 81 | 23,218 (91.1%) |
+| 2025 | 28,470 | 20,197 | 19,656 (69.0%) | 8,273 | 512 | 29 | 24,168 (84.9%) |
+| 2024 | 28,206 | 19,690 | 18,958 (67.2%) | 8,516 | 724 | 8 | 24,013 (85.1%) |
+| 2023 | 27,499 | 17,364 | 16,795 (61.1%) | 10,135 | 563 | 6 | 22,954 (83.5%) |
+| 2022 | 39,119 | 23,316 | 22,400 (57.3%) | 15,803 | 888 | 28 | not run |
+
+Linked mortgages whose Atlas Seed or property does not verify by CID are held out of the
+group (2026: 2, 2025: 3, 2024: 2, 2023: 4).
+
+## Matching rules v1–v2 (measured on the 100; superseded)
 
 | Evidence | Fires | Agreement with an independent signal |
 |---|---|---|

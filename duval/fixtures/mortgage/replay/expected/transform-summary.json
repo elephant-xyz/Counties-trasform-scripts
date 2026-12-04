@@ -1,29 +1,6 @@
 {
-  "agreement": {
-    "P_T_agree": 1,
-    "P_and_T_both": 3,
-    "T_disagreeing": [],
-    "T_linked": 5,
-    "T_vs_clerk_legal": {
-      "agree": 5,
-      "compared": 5
-    },
-    "T_vs_legal_or_name": {
-      "agree": 5
-    },
-    "T_vs_owner_name": {
-      "agree": 0
-    }
-  },
   "atlasCountyRootCid": "fixture-county-root",
-  "atlasLastSaleDate": "2099-06-30",
   "atlasTablesCid": "fixture-tables-v1",
-  "closingRule": {
-    "none": 8,
-    "transactionId": 8,
-    "transactionId+buyer=borrower": 1
-  },
-  "conflicts": 2,
   "expectedPropertyCids": {
     "9900010100R": {
       "address": "baguqeerairusvxrr5wl4tam2ptco2pwubftydhxychryuclhouzcwvemj3cq",
@@ -38,20 +15,6 @@
       "property": "baguqeeral7wks4t4uf3wl4tmvhzzvmrbywny4gks3n5lmyio6knd7yq25xwq",
       "relationship": "baguqeerax4ofms4r72z346xjg3fz5ce2bgdvszt2hnbc6vpq23bwu4zl3imq",
       "seed": "baguqeeran6ofiei42ug255awmj74xcp4lkf3pfsbc5xfokz5rjj7djqfmx4q"
-    },
-    "9900010300R": {
-      "address": "baguqeeraegzmmiaoskwxx3zpoaajsdtsy2tm6s43tqwnwjewixmgtcfl3vdq",
-      "parcel": "baguqeeraa63gmxjom5po4qsfghd2c3an52n46a5mqa7cnb47qvn5umh2zg4q",
-      "property": "baguqeerad6cyh4xm3ovk5l3a57hlt2usapsxznn635b6htkyptdsej35fd6a",
-      "relationship": "baguqeeraaolbnndkydqy7vppccpzmxlfu25bc2crjq3xsang6verygahhu6a",
-      "seed": "baguqeerasfjptzc23q4kbfwluu2thowxl5dhatfo4u44lichtg4uxbso7pra"
-    },
-    "9900010400R": {
-      "address": "baguqeeramy3yjdzqz5v4kdb3paozawlsamoqfybtbg5bgcjljqmjfclopdpq",
-      "parcel": "baguqeerayhhjqgfhrmdkq4gelpnd6vdheobdj73wrvpudgjeo2bbsdpkqdrq",
-      "property": "baguqeerapoqhmns5zjmg2lsslfsksyi2thmerxj74twbs4r2munxpoa6jnaq",
-      "relationship": "baguqeera7pdhsl2kxpmpcwekaxv2paizxd5qmnqw5vhejjt2rffx646yihcq",
-      "seed": "baguqeerayvf755mme5tn7vl5erlqhrux2clybwzh2iljpjrmtrnrkarn3ulq"
     },
     "9900010500R": {
       "address": "baguqeeray3b4gbvfpu3uuvmf7nfpryn4a3gmcof7fowvmaepcnfpf26anjlq",
@@ -74,12 +37,12 @@
       "relationship": "baguqeerai6yke5h6bqb6junf22cpsdf3jvcruvrw4lnc37j3i3duwygkrodq",
       "seed": "baguqeeratld5hsxgvy77qxx6jk6piq7xlyftszzsi2lbckpeduhlyswtmmkq"
     },
-    "9900070010R": {
-      "address": "baguqeeraw2sjpyxbwwyjbsywbl2cykqnx6xwzu2zt2art6snvwygxdb7deea",
-      "parcel": "baguqeera3dkrecnxnxqpwso4rm52mw77h6mq35a7zpmigldvs6u7bah5aq2q",
-      "property": "baguqeeravkvgiwmswmi7jx6uuhhiy5myq3sgzfxlw5gty62bknl6i5ledwda",
-      "relationship": "baguqeeragezr4ay6dn47khkoc5obaxsu7y2envwh2lngbjdah5lfk5batn2a",
-      "seed": "baguqeera2746icn22z5hnec77zyqieijtjscbkocnd4z6hlzzzb6pz75v4ja"
+    "9900070000R": {
+      "address": "baguqeerao2ps5jhtg7nm6qooxlyeep5ztckwmd5wdc4bsqvgvheodtncqybq",
+      "parcel": "baguqeera5lgqp3zqovr3azts5sst2bi5hhahrtgtotqvl2sac2z5f36phtuq",
+      "property": "baguqeerai7vffveztqq7ohosgld25i4aqqvvc2w6r4s77yftguxr7qsneyca",
+      "relationship": "baguqeeralwv7qwnfoxhrig7v7w5setmcfs45uny3mcvgib5wuvcfybc3fuzq",
+      "seed": "baguqeerayor2weegdcegvaqdbq3a7igl52xio5xf3vamzrqilplav5om2uiq"
     }
   },
   "held": [
@@ -96,32 +59,24 @@
     }
   ],
   "indexInput": {
-    "enriched": 17,
+    "enriched": 14,
     "from": "dir",
     "notEnriched": 0
   },
-  "linked": 9,
-  "linkedByTier": {
-    "P": 4,
-    "P+T": 1,
-    "T": 4
-  },
+  "linked": 7,
   "manifest": {
     "Mortgage": "bafkreihjhyr4r7h23yu6a6oyatvnupblcgbhby73iwiphbpgc4ezmhclhy",
     "Seed": "bafkreigquj5dtculoggaejynrbqfoz7hwt4gzf3fkpxzdpipeutgqtxcju"
   },
-  "mortgages": 17,
-  "nameConfirmedLinked": 1,
-  "properties": 7,
+  "matchingRule": "clerk_parcel_id_only",
+  "mortgages": 14,
+  "properties": 5,
   "sourcePayload": true,
-  "transformVersion": "duval-mortgage-transform-v2",
+  "transformVersion": "duval-mortgage-transform-v3",
   "unlinkedByReason": {
-    "acreage_or_survey": 1,
-    "ambiguous": 1,
-    "condo_unit": 1,
-    "deed_not_in_atlas": 1,
-    "no_closing_deed_and_no_property_field": 2,
-    "no_legal": 1,
-    "recorded_after_atlas_roll": 1
-  }
+    "multiple_parcels": 1,
+    "no_parcel_id_in_clerk_metadata": 5,
+    "parcel_id_not_in_atlas": 1
+  },
+  "withClerkParcelId": 9
 }

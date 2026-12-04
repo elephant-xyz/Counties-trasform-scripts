@@ -10,7 +10,7 @@
   "docTypeCode": "MTG",
   "executionDate": "2099-02-20",
   "grantors": [
-   "FIXTURE ALPHA"
+   "FIXTURE BORROWER"
   ],
   "grantees": [
    "FIXTURE BANK NA",
@@ -45,11 +45,13 @@
      "FIXTURE SELLER"
     ],
     "grantees": [
-     "FIXTURE ALPHA"
+     "FIXTURE BORROWER"
     ],
     "consideration": 200000,
     "legal": "L1 B1 FIXTURE ESTATES",
-    "printedParcelNumbers": [],
+    "printedParcelNumbers": [
+     "9900010100"
+    ],
     "relatedDocLinks": [],
     "offset": -1,
     "transactionItemId": 1,

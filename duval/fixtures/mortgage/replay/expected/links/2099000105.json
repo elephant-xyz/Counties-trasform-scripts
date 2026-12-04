@@ -1,54 +1,21 @@
 {
-  "closingRule": "transactionId",
-  "conflict": {
-    "P": [
-      "9900010500R"
-    ],
-    "T": [
-      "9900010600R"
-    ]
-  },
+  "candidates": [],
+  "clerkParcelIds": [
+    "9900010500"
+  ],
   "docType": "MORTGAGE",
-  "evidence": {
-    "N": [],
-    "P": [
-      "9900010500R"
-    ],
-    "T": [
-      {
-        "bookPage": "99001/105",
-        "instrument": "20990001051",
-        "parcel": "9900010600R",
-        "via": "atlas_deed"
-      }
-    ],
-    "closingDeeds": [
-      {
-        "bookPage": "99001/105",
-        "grantees": [
-          "FIXTURE BORROWER"
-        ],
-        "instrument": "20990001051"
-      }
-    ]
-  },
   "inputs": {
     "atlasTablesCid": "fixture-tables-v1",
-    "indexSha256": "038e4bf7dcc5f7ed9f7bd4aa724aeda53c362f2da32e068d361c5d2cdd75adb2",
+    "indexSha256": "e04f6786f98e3ddc299b2276b15ef8a1a3651caf67edc040eb693bbb1d37e376",
     "indexSource": "file:FL/duval/2099/2099000105/index.json",
-    "inputsSha256": "deaa2847bb8292770faf45df9916bd3f546d4beafaf6d0a0bcf8ed5753bcaba8",
-    "transformVersion": "duval-mortgage-transform-v2"
+    "inputsSha256": "d895f9fb618021edfd07f221cf40ebf488f4114f9505611d010e03a9d57225d9",
+    "transformVersion": "duval-mortgage-transform-v3"
   },
   "instrument": "2099000105",
-  "legalSimilarity": 1,
-  "methods": [
-    "P"
-  ],
-  "nameConfirmed": false,
-  "notes": [],
+  "method": "clerk_parcel_id",
   "parcel": "9900010500R",
   "propertyCid": "baguqeerasa5jlt5cx4dv3jlse2ilfyejx2lkxzm6wdzm5ml6kprceybnmoxa",
   "reason": null,
   "recordDate": "2099-03-02",
-  "tier": "P"
+  "rule": "clerk_parcel_id_only"
 }

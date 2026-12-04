@@ -4,8 +4,8 @@
   "parserVersion": "duval-clerk-v2",
   "harvestRun": "fixture",
   "recordDateTime": "2099-03-02",
-  "instrument": "2099000110",
-  "bookPage": "99002/110",
+  "instrument": "2099000118",
+  "bookPage": "99002/118",
   "docType": "MORTGAGE",
   "docTypeCode": "MTG",
   "executionDate": "2099-02-20",
@@ -17,19 +17,22 @@
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
   "legalDescriptions": [
-   "PT SEC 12-2S-26E"
+   "L11 L12 B1 FIXTURE ESTATES"
   ],
   "legals": [],
   "propertyAddresses": [],
-  "parcelNumber": null,
-  "parcelNumbers": [],
+  "parcelNumber": "9900011100",
+  "parcelNumbers": [
+   "9900011100",
+   "9900011200"
+  ],
   "relatedDocLinks": [],
-  "consideration": 100110,
+  "consideration": 100118,
   "pageCount": 10
  },
  "transaction": {
   "method": "none",
-  "transactionId": 990110,
+  "transactionId": 990118,
   "documents": []
  }
 }

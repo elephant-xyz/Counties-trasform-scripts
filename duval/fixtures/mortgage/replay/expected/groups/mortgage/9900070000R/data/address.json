@@ -3,10 +3,10 @@
   "country_code": "US",
   "county_name": "Duval",
   "postal_code": "00000",
-  "request_identifier": "fixture-9900010400R",
+  "request_identifier": "fixture-9900070000R",
   "source_http_request": {
     "method": "GET",
     "url": "https://example.invalid/fixture"
   },
-  "unnormalized_address": "1 FIXTURE WAY D"
+  "unnormalized_address": "1 FIXTURE WAY G"
 }

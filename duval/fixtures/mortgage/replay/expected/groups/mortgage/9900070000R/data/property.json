@@ -1,0 +1,10 @@
+{
+  "parcel_identifier": "9900070000R",
+  "property_legal_description_text": "2-2 02-1S-26E FIXTURE PARK MASTER",
+  "property_type": "SingleFamily",
+  "request_identifier": "fixture-9900070000R",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://example.invalid/fixture"
+  }
+}

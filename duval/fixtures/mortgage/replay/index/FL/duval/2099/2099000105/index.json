@@ -49,7 +49,9 @@
     ],
     "consideration": 200000,
     "legal": "L5 B1 FIXTURE ESTATES",
-    "printedParcelNumbers": [],
+    "printedParcelNumbers": [
+     "9900010600"
+    ],
     "relatedDocLinks": [],
     "offset": -1,
     "transactionItemId": 1,

@@ -2,8 +2,11 @@
 /**
  * Build the offline replay fixture for transform-mortgages.mjs: a synthetic Atlas county
  * (tables as JSONL, every record with a real dag-json CID so the Seed/property rebuild
- * verifies) and synthetic enriched index.json files, one per decision path of
- * mortgage-transform.md §4. No real names, addresses or parcels (year 2099, parcels 99…).
+ * verifies) and synthetic enriched index.json files, one per decision path of the
+ * clerk-parcel-ID-only rule (transform v3). The Atlas side has only the tables that rule may
+ * read (property, and the four the Seed rebuild reads): no deed, owner or sales tables, so a
+ * transform that tried another source would fail here. Closing deeds stay in the index files
+ * to prove they are ignored. No real names, addresses or parcels (year 2099, parcels 99…).
  * Then runs the transform once and stores its output as the expected result.
  *
  * Usage: node make-replay-fixture.mjs        (rewrites duval/fixtures/mortgage/replay/)
@@ -22,7 +25,7 @@ mkdirSync(join(FX, "atlas"), { recursive: true });
 
 // ---------- synthetic Atlas county ----------
 const SRC = { method: "GET", url: "https://example.invalid/fixture" };
-const tables = { address: [], parcel: [], property: [], address_has_parcel: [], deed: [], person: [], company: [], sales_history: [] };
+const tables = { address: [], parcel: [], property: [], address_has_parcel: [] };
 const P = {}; // key -> { parcel, propertyCid }
 function addProperty(key, parcel, legal, { tamperAddress = false } = {}) {
   const address = { city_name: "JACKSONVILLE", country_code: "US", county_name: "Duval", postal_code: "00000", request_identifier: `fixture-${parcel}`, source_http_request: SRC, unnormalized_address: `${key.length} FIXTURE WAY ${key}` };
@@ -53,12 +56,6 @@ addProperty("J", "9900011000R", "1-1 01-1S-26E FIXTURE ESTATES L10 B1");
 addProperty("K1", "9900011100R", "1-1 01-1S-26E FIXTURE ESTATES L11 B1");
 addProperty("K2", "9900011200R", "1-1 01-1S-26E FIXTURE ESTATES L12 B1");
 addProperty("L", "9900011300R", "1-1 01-1S-26E FIXTURE ESTATES L13 B1", { tamperAddress: true });
-const deed = (book, page, key) => tables.deed.push({ book, page, property_cid: P[key].propertyCid });
-deed("99001", "101", "A"); deed("99001", "103", "C"); deed("99001", "105", "F"); deed("99001", "106", "H");
-deed("99001", "1071", "I"); deed("99001", "1072", "J"); deed("99001", "108", "K1"); deed("99001", "108", "K2");
-tables.person.push({ first_name: "BETA", last_name: "FIXTURE", property_cid: P.B.propertyCid });
-tables.company.push({ name: "FIXTURE HOLDINGS LLC", property_cid: P.C.propertyCid });
-tables.sales_history.push({ ownership_transfer_date: "2099-06-30" }, { ownership_transfer_date: "2099-02-01" });
 for (const [name, rows] of Object.entries(tables)) writeFileSync(join(FX, "atlas", `${name}.jsonl`), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
 writeFileSync(join(FX, "atlas", "root.json"), JSON.stringify({ tablesCid: "fixture-tables-v1", countyRoot: "fixture-county-root" }, null, 1) + "\n");
 writeFileSync(join(FX, "manifest.json"), JSON.stringify({ Mortgage: { ipfsCid: "bafkreihjhyr4r7h23yu6a6oyatvnupblcgbhby73iwiphbpgc4ezmhclhy" }, Seed: { ipfsCid: "bafkreigquj5dtculoggaejynrbqfoz7hwt4gzf3fkpxzdpipeutgqtxcju" } }, null, 1) + "\n");
@@ -84,23 +81,20 @@ function mortgage(n, { record = "2099-03-02", pins = [], legal = "", borrowers =
   };
 }
 const cases = {
-  101: mortgage(101, { pins: ["9900010100"], legal: "L1 B1 FIXTURE ESTATES", borrowers: ["FIXTURE ALPHA"], deeds: [{ bookPage: "99001/101" }] }), // P+T agree
-  102: mortgage(102, { pins: ["9900010200"], legal: "L2 B1 FIXTURE ESTATES", borrowers: ["FIXTURE BETA"] }), // P only, owner confirms
-  103: mortgage(103, { legal: "L3 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/103" }] }), // T only
-  104: mortgage(104, { legal: "L4 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/104", pins: ["9900010400"] }] }), // deed not in Atlas, deed PIN
-  105: mortgage(105, { pins: ["9900010500"], legal: "L5 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/105" }] }), // P vs T conflict -> P
-  106: mortgage(106, { pins: ["9900070000"], legal: "L10 FIXTURE PARK", deeds: [{ bookPage: "99001/106" }] }), // master P, child T -> T
-  107: mortgage(107, { legal: "L9 B1 FIXTURE ESTATES", borrowers: ["FIXTURE GAMMA"], deeds: [{ bookPage: "99001/1072", buyers: ["FIXTURE STRANGER"] }, { bookPage: "99001/1071", buyers: ["FIXTURE GAMMA"] }] }), // 2 deeds, buyer = borrower
-  108: mortgage(108, { legal: "L11 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/108" }] }), // one deed, two properties -> ambiguous
-  109: mortgage(109, { legal: "L5 B2 FIXTURE ESTATES" }), // nothing -> unlinked
-  110: mortgage(110, { legal: "PT SEC 12-2S-26E" }), // acreage
-  111: mortgage(111, { pins: ["9900010100"], legal: "L1 B1 FIXTURE ESTATES", borrowers: ["FIXTURE ALPHA"] }), // second loan on A
-  112: mortgage(112, { record: "2099-01-05", legal: "L20 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/112" }] }), // deed not in Atlas
-  113: mortgage(113, { record: "2099-07-15", legal: "L21 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/113" }] }), // recorded after the roll
-  114: mortgage(114, { legal: "UNIT 204 FIXTURE TOWERS CONDO" }), // condo unit
-  115: mortgage(115, { pins: ["9900099990"], legal: "L22 B1 FIXTURE ESTATES" }), // printed PIN not in Atlas
-  116: mortgage(116, { pins: ["9900011300"], legal: "L13 B1 FIXTURE ESTATES" }), // links, but Seed does not verify -> held
-  117: mortgage(117, {}), // no legal at all
+  101: mortgage(101, { pins: ["9900010100"], legal: "L1 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/101", pins: ["9900010100"] }] }), // clerk ID -> linked
+  102: mortgage(102, { pins: ["9900010200"], legal: "L2 B1 FIXTURE ESTATES" }), // refinance with a clerk ID -> linked
+  103: mortgage(103, { legal: "L3 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/103" }] }), // closing deed only -> not used
+  104: mortgage(104, { legal: "L4 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/104", pins: ["9900010400"] }] }), // ID on the deed only -> not used
+  105: mortgage(105, { pins: ["9900010500"], legal: "L5 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/105", pins: ["9900010600"] }] }), // deed names another parcel: the mortgage's ID decides
+  106: mortgage(106, { pins: ["9900070000"], legal: "FIXTURE PARK MASTER", deeds: [{ bookPage: "99001/106", pins: ["9900070010"] }] }), // a …0000 ID links as printed
+  107: mortgage(107, { legal: "L9 B1 FIXTURE ESTATES", deeds: [{ bookPage: "99001/1071" }, { bookPage: "99001/1072" }] }), // two deeds, no ID -> not used
+  109: mortgage(109, { legal: "L5 B2 FIXTURE ESTATES" }), // nothing
+  111: mortgage(111, { pins: ["9900010100"], legal: "L1 B1 FIXTURE ESTATES" }), // second loan on the same property
+  115: mortgage(115, { pins: ["9900099990"], legal: "L22 B1 FIXTURE ESTATES" }), // ID not in Atlas
+  116: mortgage(116, { pins: ["9900011300"], legal: "L13 B1 FIXTURE ESTATES" }), // links, but its Seed does not verify -> held
+  117: mortgage(117, {}), // no legal, no ID
+  118: mortgage(118, { pins: ["9900011100", "9900011200"], legal: "L11 L12 B1 FIXTURE ESTATES" }), // IDs of two properties
+  119: mortgage(119, { pins: ["9900099990", "9900010900"], legal: "L9 B1 FIXTURE ESTATES" }), // one ID not in Atlas, one is -> linked
 };
 for (const [n, idx] of Object.entries(cases)) {
   const dir = join(FX, "index", "FL", "duval", "2099", idx.clerk.instrument);

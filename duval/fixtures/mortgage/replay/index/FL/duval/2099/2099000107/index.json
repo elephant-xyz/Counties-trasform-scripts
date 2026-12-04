@@ -10,7 +10,7 @@
   "docTypeCode": "MTG",
   "executionDate": "2099-02-20",
   "grantors": [
-   "FIXTURE GAMMA"
+   "FIXTURE BORROWER"
   ],
   "grantees": [
    "FIXTURE BANK NA",
@@ -33,7 +33,7 @@
   "documents": [
    {
     "instrument": "20990001071",
-    "bookPage": "99001/1072",
+    "bookPage": "99001/1071",
     "docType": "DEED",
     "docTypeCode": "DEED",
     "kind": "deed",
@@ -43,7 +43,7 @@
      "FIXTURE SELLER"
     ],
     "grantees": [
-     "FIXTURE STRANGER"
+     "FIXTURE BORROWER"
     ],
     "consideration": 200000,
     "legal": "L9 B1 FIXTURE ESTATES",
@@ -55,7 +55,7 @@
    },
    {
     "instrument": "20990001072",
-    "bookPage": "99001/1071",
+    "bookPage": "99001/1072",
     "docType": "DEED",
     "docTypeCode": "DEED",
     "kind": "deed",
@@ -65,7 +65,7 @@
      "FIXTURE SELLER"
     ],
     "grantees": [
-     "FIXTURE GAMMA"
+     "FIXTURE BORROWER"
     ],
     "consideration": 200000,
     "legal": "L9 B1 FIXTURE ESTATES",
