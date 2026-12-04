@@ -124,8 +124,8 @@ this on Filebase.
 
 | Item | Value |
 |---|---|
-| Earliest records | January 1988 (January 1987 and earlier return 0) |
-| `TransactionId` | Empty 1988–1998 (1 of 1,563 rows in Jan 1988, 0 in 1996–98 samples); present from 1999 (100% in Jan 2000) |
+| Earliest records | 1987-12-22 (36 mortgages, 45 deeds) and 1987-12-31 (1 each); nothing earlier |
+| `TransactionId` | Empty on every mortgage 1987–1998; 15% of 1999 mortgages; 100% from 2000 |
 | `PIN #` on detail pages | 0 of 20 sampled 1989–1998 |
 | Consequence | Before 1999 neither `P` nor `T` is available; links there need another rule (a deed next to the mortgage whose buyer is the borrower), measured before adoption |
 | Grid duplicates | One document can be listed twice (same `TransactionItemId`, only `GUID` differs; 1 in July 2026); `Total` counts listed rows |
@@ -135,6 +135,25 @@ this on Filebase.
 | Detail route | `/details/JumpToInstrumentNumber/2/<n>` alone returns the record; the two-step route is the fallback. The detail page must match the grid row's Book / Page (old instrument numbers repeat) |
 | Throughput ladder (detail pages) | 1 session 2,258/h, 4 sessions 8,892/h, 8 sessions 17,951/h; 0 errors, 0 wrong records |
 | 2026 | 25,490 mortgages, 33,447 deeds |
+
+### Index result (harvest finished 2026-12-04 02:04 UTC, about 1.5 h)
+
+| Item | Value |
+|---|---|
+| Rows | 2,844,894 (1,511,648 mortgages, 1,333,246 deeds) in 1,440 ready windows; 488 window splits; 4 duplicate grid rows kept once |
+| Busiest years | 2005 86,923 and 2006 87,339 mortgages; lowest 2011 19,740 |
+| Gap days | 8, each one doc type that returns HTTP 500 at the grid on every try: mortgage 2010-02-03 (MTGG 112), 2025-04-26 (MTG 110); deed 2009-11-04, 2010-02-03, 2010-03-08, 2010-07-09, 2012-08-21 (DEED 87), 2014-03-05 (CERTDEED 83). Each is listed in its year marker. Recovery route still to build: instrument-range detail pages for the day (after the enrich run, so the clerk load stays at the measured 8 sessions) |
+| Effect of deed gaps | Mortgages recorded on those days cannot find their closing deed in the index (`T`); `P` still applies |
+
+### Enrichment, 2026 (sustained step of the ladder)
+
+| Item | Value |
+|---|---|
+| Result | 25,476 of 25,490 staged in 2 h 12 min at 8 sessions (pass 2 recovered none) |
+| Rate | 0.31 s per mortgage, about 11,600 mortgages per hour (about 1.55 detail pages per mortgage) |
+| HTTP 403 / 429 | 0 |
+| Failed | 14 mortgages, all because 4 detail pages return HTTP 500 on every try: 3 mortgages' own pages, and 11 mortgages whose closing includes one of those pages (10 of them share one 12-mortgage closing on 2026-08-07) |
+| Planned handling | After the main pass, retry the 4 pages once more; keep a mortgage whose own page loads with the unavailable related document listed, so `P` can still link it. Until then these 14 count as `clerk_detail_unavailable` |
 
 ## Lexicon gaps
 
