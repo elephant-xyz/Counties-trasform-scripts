@@ -1,0 +1,20 @@
+{
+  "type": "dcpao-sales-fixed",
+  "about": "Duval County Property Appraiser (DCPAO) real estate sales file, fixed-width text in a zip. Record types 00001-00004 per parcel, sorted by parcel; 00003 is one sale.",
+  "container": { "kind": "zip-member", "member": "\\.txt$" },
+  "format": { "kind": "lines" },
+  "parcel": { "kind": "fixed", "start": 5, "end": 17 },
+  "rows": { "match": "^0000[0-9]" },
+  "meta": { "file_date": { "pattern": "(\\d{2})-(\\d{2})-(\\d{4})\\.txt$", "order": [3, 1, 2] } },
+  "fields": {
+    "sale": {
+      "record": "00003",
+      "min_length": 145,
+      "columns": { "book": [72, 80], "page": [80, 88], "instrument": [91, 93], "date": [95, 120], "price": [145, null] },
+      "date_format": "M/D/YYYY",
+      "deed_type": { "WD": "Warranty Deed", "SW": "Special Warranty Deed", "QC": "Quitclaim Deed", "TD": "Tax Deed",
+        "RW": "Right of Way Deed", "AG": "Contract for Deed", "MS": "Miscellaneous" },
+      "not_a_transfer": ["PB"]
+    }
+  }
+}

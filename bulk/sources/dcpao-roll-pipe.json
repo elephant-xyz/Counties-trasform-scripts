@@ -1,0 +1,18 @@
+{
+  "type": "dcpao-roll-pipe",
+  "about": "Duval County Property Appraiser (DCPAO) certified real estate roll, pipe-delimited text in a zip. Record types 00001-00017 per parcel, sorted by parcel; 00001 holds the values, 00012 the land lines.",
+  "container": { "kind": "zip-member", "member": "\\.txt$" },
+  "format": { "kind": "lines" },
+  "parcel": { "kind": "delimited", "delimiter": "|", "index": 1 },
+  "rows": { "match": "^\\d{5}\\|" },
+  "meta": { "tax_year": { "pattern": "CERTIFIED AS OF \\d{2}-\\d{2}-(\\d{2})\\.txt$", "add": 2000 } },
+  "fields": {
+    "roll": {
+      "delimiter": "|",
+      "record": "00001",
+      "values": { "property_assessed_value_amount": 22, "property_building_amount": 23, "property_market_value_amount": 24,
+        "school_taxable_value_amount": 25, "property_taxable_value_amount": 26, "county_taxable_value_amount": 26 },
+      "land": { "record": "00012", "field": 10 }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "county": "baker-fl",
+  "about": "Baker County, FL. The County group published on Atlas from the Florida Statewide Parcels layer (CO_NO 12), converted by county-repair-job transforms/fl-statewide.",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": { "attribute_equals": { "CO_NO": 12 } },
+      "prepare": "prepare/fl/baker/fl-statewide-parcels/bulk/<captureId>/ (not archived yet)"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Baker",
+      "owner_name_style": { "comma": false, "order": "LAST FIRST" }
+    },
+    "overlays": []
+  }
+}

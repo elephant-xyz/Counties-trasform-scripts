@@ -22,6 +22,8 @@ Atlas PRs: 175 (permits), 177 (county rebuild with sales and tax), 205 (permits 
 | `docs/` | Sources catalog and findings |
 | `tests/`, `fixtures/` | A smoke test for the permit converter and its small sample |
 
+The County rebuild (`transform/rebuild_county.py`) also runs per parcel through the county pipeline: `../bulk/` (shared by every bulk-file county), with Duval's sources and steps in `../bulk/counties/duval-fl.json`.
+
 No Restate workflow of the Oracle runtime was changed for Duval. These runs used the standalone scripts below, so there is no `workflows/` folder.
 
 ## Settings
