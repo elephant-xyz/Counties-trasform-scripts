@@ -78,7 +78,9 @@ else {
   writeFileSync(join(run, "sample.json"), JSON.stringify({ seed: Number(args.seed ?? 20261203), size: selected.length, population: mortgages.length, instruments: selected.map((m) => m.raw.InstrumentNumber) }, null, 1));
 }
 
-const sessions = Array.from({ length: workers }, () => createSession({ delayMs: Number(args["delay-ms"] ?? 1600) }));
+// Every HTTP error and reauth goes to stdout with a timestamp (throughput ladder: errors per step).
+const httpLog = (worker) => (e) => { if (e.event === "reauth" || e.status >= 400) console.log(JSON.stringify({ t: new Date().toISOString(), event: e.event ?? "http", worker, ...e })); };
+const sessions = Array.from({ length: workers }, (_, i) => createSession({ delayMs: Number(args["delay-ms"] ?? 1600), log: httpLog(i) }));
 const detailCache = new Map(); // instrument -> Promise<detail>
 const bookPageOf = (v) => String(v ?? "").replace(/\s+/g, "");
 function detail(session, rec) {
@@ -172,7 +174,7 @@ async function enrichOne(session, m) {
   } catch (e) {
     if (e instanceof StopError) { stopped = e.message; return; }
     failed++;
-    appendFileSync(join(run, "enrich-failures.jsonl"), JSON.stringify({ instrument: inst, transactionItemId: m.raw.TransactionItemId, recordDate: isoDate(m.raw), reason: e.reason ?? "error", error: e.message }) + "\n");
+    appendFileSync(join(run, "enrich-failures.jsonl"), JSON.stringify({ t: new Date().toISOString(), selection, instrument: inst, transactionItemId: m.raw.TransactionItemId, recordDate: isoDate(m.raw), reason: e.reason ?? "error", error: e.message }) + "\n");
   } finally {
     // Captures stay on disk; drop parsed pages from memory (a year is ~100k pages).
     for (const r of [m, ...(m.raw.TransactionId ? byTx.get(m.raw.TransactionId) ?? [] : [])]) detailCache.delete(`${r.raw.InstrumentNumber}|${bookPageOf(r.raw.BookPage)}`);
