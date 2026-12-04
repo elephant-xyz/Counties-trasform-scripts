@@ -68,7 +68,14 @@ test("groups: only verified properties, one loan file per linked mortgage", () =
   const groups = join(first, "groups", "mortgage");
   assert.deepEqual(readdirSync(groups).sort(), ["9900010100R", "9900010200R", "9900010500R", "9900010900R", "9900070000R"]);
   const a = readdirSync(join(groups, "9900010100R", "data")).sort();
-  assert.ok(a.includes("loan_1.json") && a.includes("loan_2.json") && a.includes("relationship_property_loan_2.json"));
+  assert.ok(a.includes("loan_1.json") && a.includes("loan_2.json") && a.includes("relationship_parcel_loan_2.json"));
+  assert.ok(!a.includes("property.json"), "the property record is not part of the Mortgage group");
+  const manifest = JSON.parse(readFileSync(join(FX, "manifest.json"), "utf8"));
+  const root = JSON.parse(readFileSync(join(groups, "9900010100R", "data", `${manifest.Mortgage.ipfsCid}.json`), "utf8"));
+  assert.deepEqual(Object.keys(root.relationships), ["parcel_has_loan"]);
+  assert.deepEqual(root.relationships.parcel_has_loan, [{ "/": "./relationship_parcel_loan_1.json" }, { "/": "./relationship_parcel_loan_2.json" }]);
+  const edge = JSON.parse(readFileSync(join(groups, "9900010100R", "data", "relationship_parcel_loan_1.json"), "utf8"));
+  assert.deepEqual(edge, { from: { "/": "./parcel.json" }, to: { "/": "./loan_1.json" } });
   const summary = JSON.parse(readFileSync(join(first, "transform-summary.json"), "utf8"));
   assert.deepEqual(summary.held.map((h) => [h.parcel, h.reason]), [["9900011300R", "seed_or_property_not_verified"]]);
   assert.equal(summary.matchingRule, "clerk_parcel_id_only");

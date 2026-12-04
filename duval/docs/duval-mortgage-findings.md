@@ -143,7 +143,33 @@ one-to-many; Mortgage `bafkreibd5ibdycur6b6n64w2r6y7gzlwpt5fht4bbbnqkbyjaaetlp2s
 | Property identity | 88 of 88 property CIDs equal the Duval County group's `property_cid` |
 | Tables | `baguqeeralcb3y43nylli32nxatrikbdlzqgyfkwzt3jomle7jffvsfsqwwwa`: 7 tables, 7 parts, 88 rows each; pinned, every part read back by path (self-contained tables CAR, as below) |
 | Archive as one file | `bafybeih6knvb3vxzi7pjxaduonxoudxqikayyeo3mnon2brc5pmzq67evu`, pinned, read back |
-| Atlas PR | elephant-xyz/atlas#285 (`counties/FL/duval.json` only, adds `groups.mortgage`); reviewers movsiienko, samandun, mrndacreative. The 30-record review (`review-sample.csv`) is not done yet |
+| Atlas PR | elephant-xyz/atlas#285 (`counties/FL/duval.json` only, adds `groups.mortgage`); reviewers movsiienko, samandun, mrndacreative. Merged 2026-12-04 17:57 UTC; publish job green; global IPNS index `bafkreihb5ubp4dabzrqom3ci33ehkc3pug4v5iujqn6m5j7r3dpmi5zmqu` lists the group; Console Pipeline (Mortgage) shows Duval 88 in GitHub · Atlas, IPFS and GitHub · IPNS at 19:08 UTC. The 30-record review (`review-sample.csv`) is not done yet |
+
+## Transform v4: the loan hangs off the parcel (`parcel_has_loan`, lexicon PR #224)
+
+Operator request (2026-12-04): link the loan from the parcel, not the property. Lexicon
+elephant-xyz/lexicon#224 replaces the Mortgage group's `property_has_loan` (property → loan) with
+`parcel_has_loan` (parcel → loan), still one-to-many. `duval-mortgage-transform-v4` writes the
+Mortgage root as `parcel_has_loan` → `relationship_parcel_loan_<n>.json` (from `./parcel.json`,
+the Seed's parcel, to `./loan_<n>.json`); `property.json` is no longer in the group (the Seed and
+property records are still rebuilt and verified against Atlas). Matching is unchanged.
+
+Checked on the same 100 pilot mortgages against PR #224's schemas, built offline with the
+lexicon's own `generateAndPinLexicon` (the same build of main reproduces all 172 live manifest
+CIDs): Mortgage `bafkreiep2oxujkzqrb6kehbriattw4pddr4wk2lcjeqsephjg6v6i5yv2m`, `parcel_to_loan`
+`bafkreiflws5ow53g5urljtwzl6xtszha65o6olj7xacue7ndsc64tpek6y`.
+
+| Check | Result |
+|---|---|
+| Linked | 88 of 100 on 88 properties (as v3) |
+| Validate | 88 of 88 (`--schema-cache` PR #224, `--offline`) |
+| CAR | Root `baguqeeralfjv6mp3kxlmiyhzz4tyvpvmwdyintcfqbyijajomriouyuarw3q`, 442 blocks, packed; six checks 0 errors |
+| Property identity | 88 of 88 equal the County group's `property_cid` |
+| Tables | `properties`, `parcel_has_loan`, `parcel`, `loan`, `address_has_parcel`, `address`: 88 rows each (`property` and `property_has_loan` are gone) |
+
+Not uploaded or registered: until #224 merges the live lexicon rejects `parcel_has_loan`. After it
+merges, rebuild with the live manifest and replace the Atlas group (one PR touching
+`counties/FL/duval.json`).
 
 ## Stage 2 (IPFS), pilot group (2026-12-03, superseded)
 

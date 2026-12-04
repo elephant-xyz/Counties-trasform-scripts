@@ -1,6 +1,6 @@
 {
   "from": {
-    "/": "./property.json"
+    "/": "./parcel.json"
   },
   "to": {
     "/": "./loan_1.json"

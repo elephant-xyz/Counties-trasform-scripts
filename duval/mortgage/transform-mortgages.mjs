@@ -20,6 +20,10 @@
  *         or from a directory (offline replay): --index-dir <tree of index.json>;
  *         the Atlas county tables: --tables <tables CID> --cache <dir>, or --tables-fixture <dir> (tests);
  *         --manifest <lexicon manifest json>; output --out <run dir>.
+ * GROUP SHAPE (v4, lexicon PR #224): Mortgage root -[parcel_has_loan]-> one relationship per
+ * loan, from ./parcel.json (the Seed's parcel) to ./loan_<n>.json. v3 linked the loan from
+ * ./property.json with property_has_loan; that link and property.json are gone from the group.
+ *
  * Writes  <out>/groups/mortgage/<parcel>/data/...   (one directory per linked property)
  *         <out>/links/<instrument>.json             (decision per mortgage, inputs sha256)
  *         <out>/transform-summary.json, <out>/review-sample.csv
@@ -32,7 +36,7 @@ import { loadIndexes, instrumentList } from "./index-source.mjs";
 import { openFixtureTables } from "./fixture-tables.mjs";
 import { rebuildProperties } from "./atlas-records.mjs";
 
-export const TRANSFORM_VERSION = "duval-mortgage-transform-v3"; // v3: clerk parcel ID only
+export const TRANSFORM_VERSION = "duval-mortgage-transform-v4"; // v3: clerk parcel ID only; v4: parcel_has_loan
 export const MATCHING_RULE = "clerk_parcel_id_only";
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1] === undefined || all[i + 1].startsWith("--") ? "true" : all[i + 1]]] : a), []));
 const { out, cache } = args;
@@ -155,15 +159,17 @@ for (const [pc, loans] of [...byProperty.entries()].sort((a, b) => parcelOf(a[0]
   writeFileSync(join(dir, "parcel.json"), stable(r.parcel) + "\n");
   writeFileSync(join(dir, "relationship_address_has_parcel.json"), stable({ from: { "/": "./address.json" }, to: { "/": "./parcel.json" } }) + "\n");
   writeFileSync(join(dir, `${SEED_CID}.json`), stable({ label: "Seed", relationships: { address_has_parcel: { "/": "./relationship_address_has_parcel.json" } } }) + "\n");
-  writeFileSync(join(dir, "property.json"), stable(r.property) + "\n");
+  // The loan hangs off the parcel (parcel_has_loan, lexicon PR #224): the parcel the clerk's ID
+  // names, the same parcel.json the Seed root links. The property record is no longer part of the
+  // Mortgage group; it is still verified above, as the property CID comes from the Seed.
   const links = [];
   loans.sort((a, b) => a.m.index.clerk.instrument.localeCompare(b.m.index.clerk.instrument)).forEach(({ m, link }, i) => {
     const n = i + 1;
     writeFileSync(join(dir, `loan_${n}.json`), stable(loanRecord(m.index, link)) + "\n");
-    writeFileSync(join(dir, `relationship_property_loan_${n}.json`), stable({ from: { "/": "./property.json" }, to: { "/": `./loan_${n}.json` } }) + "\n");
-    links.push({ "/": `./relationship_property_loan_${n}.json` });
+    writeFileSync(join(dir, `relationship_parcel_loan_${n}.json`), stable({ from: { "/": "./parcel.json" }, to: { "/": `./loan_${n}.json` } }) + "\n");
+    links.push({ "/": `./relationship_parcel_loan_${n}.json` });
   });
-  writeFileSync(join(dir, `${MORTGAGE_CID}.json`), stable({ label: "Mortgage", relationships: { property_has_loan: links } }) + "\n");
+  writeFileSync(join(dir, `${MORTGAGE_CID}.json`), stable({ label: "Mortgage", relationships: { parcel_has_loan: links } }) + "\n");
 }
 
 // ---------- summary and review sample ----------

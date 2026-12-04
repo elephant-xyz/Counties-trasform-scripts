@@ -1,9 +1,9 @@
 {
   "label": "Mortgage",
   "relationships": {
-    "property_has_loan": [
+    "parcel_has_loan": [
       {
-        "/": "./relationship_property_loan_1.json"
+        "/": "./relationship_parcel_loan_1.json"
       }
     ]
   }
