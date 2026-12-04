@@ -10,6 +10,7 @@
  *
  * @module counties/los-angeles/adapter
  */
+import { structuredAddress } from "./address.mjs";
 import { mkdir, writeFile, readFile, readdir, access } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -25,8 +26,8 @@ export const DETAIL_URL = "https://portal.assessor.lacounty.gov/api/parceldetail
 const MANIFEST_URL = "https://lexicon.elephant.xyz/api/manifest";
 const USER_AGENT = "Mozilla/5.0 (compatible; oracle-county-ingest/1.0)";
 const MIN_INTERVAL_MS = Number(process.env.LA_ASSESSOR_MIN_INTERVAL_MS ?? 400);
-const ELEPHANT_CLI = process.env.ELEPHANT_CLI_BIN ?? `${process.env.HOME}/oracle-jobs/tools/elephant-cli-main/node_modules/.bin/elephant-cli`;
-export const TRANSFORM_VERSION = "la-assessor-v0.3.2";
+const ELEPHANT_CLI = process.env.ELEPHANT_CLI_BIN ?? "/Users/quinlen.schachle/oracle-jobs/tools/elephant-cli-main/node_modules/.bin/elephant-cli";
+export const TRANSFORM_VERSION = "la-assessor-v0.4.0";
 
 let lastFetchAt = 0;
 let manifestCache = null;
@@ -166,7 +167,7 @@ export function transformParcel({ parsed, seedRow, manifest }) {
   const use = mapUse(p, imp, warnings);
   const sqft = imp.sqft;
   const situs = [str(p.SitusStreet), [str(p.SitusCity), str(p.SitusZipCode)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  if (!str(p.SitusStreet)) throw new Error(`AIN ${ain} has no situs street; excluded (seed-root collision risk)`);
+  const hasSitus = Boolean(str(p.SitusStreet));
   const files = {};
   files["property.json"] = {
     ...base,
@@ -183,13 +184,16 @@ export function transformParcel({ parsed, seedRow, manifest }) {
     livable_floor_area: sqft && sqft >= 10 ? String(sqft) : null,
     zoning: str(p.ZoningPDB) || null,
   };
-  files["address.json"] = {
-    ...base,
-    unnormalized_address: situs,
-    county_name: COUNTY_NAME,
-    latitude: money(p.Latitude),
-    longitude: money(p.Longitude),
-  };
+  // The Seed keeps the source text (it is the property's identity). County carries the split address the lexicon
+  // requires since 2026-12-04 (lexicon #221). A parcel with no street address is identified by its parcel (lexicon #217).
+  const coordinates = { latitude: money(p.Latitude), longitude: money(p.Longitude) };
+  if (hasSitus) files["address.json"] = { ...base, unnormalized_address: situs, county_name: COUNTY_NAME, ...coordinates };
+  const split = hasSitus ? structuredAddress(p, files["property.json"]) : { address: null, reason: "no situs address" };
+  if (split.address) files["address_structured.json"] = { ...base, ...split.address, county_name: COUNTY_NAME, ...coordinates };
+  else {
+    warnings.push(`County address omitted: ${split.reason}`);
+    if (coordinates.latitude !== null && coordinates.longitude !== null) files["geometry.json"] = { ...base, ...coordinates };
+  }
   files["parcel.json"] = { ...base, parcel_identifier: ain };
   files["lot.json"] = {
     ...base,
@@ -198,11 +202,13 @@ export function transformParcel({ parsed, seedRow, manifest }) {
     fence_length: null, driveway_material: null, driveway_condition: null, lot_condition_issues: null,
   };
   const relationships = {
-    property_has_address: { "/": "./relationship_property_has_address.json" },
+    ...(split.address ? { property_has_address: { "/": "./relationship_property_has_address.json" } } : {}),
+    ...(files["geometry.json"] ? { parcel_has_geometry: [{ "/": "./relationship_parcel_has_geometry.json" }] } : {}),
     property_has_parcel: [{ "/": "./relationship_property_has_parcel.json" }],
     property_has_lot: { "/": "./relationship_property_has_lot.json" },
   };
-  files["relationship_property_has_address.json"] = { from: { "/": "./property.json" }, to: { "/": "./address.json" } };
+  if (split.address) files["relationship_property_has_address.json"] = { from: { "/": "./property.json" }, to: { "/": "./address_structured.json" } };
+  if (files["geometry.json"]) files["relationship_parcel_has_geometry.json"] = { from: { "/": "./parcel.json" }, to: { "/": "./geometry.json" } };
   files["relationship_property_has_parcel.json"] = { from: { "/": "./property.json" }, to: { "/": "./parcel.json" } };
   files["relationship_property_has_lot.json"] = { from: { "/": "./property.json" }, to: { "/": "./lot.json" } };
   const taxYear = year(p.CurrentRoll_BaseYear);
@@ -258,8 +264,10 @@ export function transformParcel({ parsed, seedRow, manifest }) {
     } else if (ex && ex.toLowerCase() !== "none") warnings.push(`exemption "${ex}" has no clean lexicon exemption_type; not mapped`);
   }
   files[`${manifest.County.ipfsCid}.json`] = { label: "County", relationships };
-  files["address_has_parcel.json"] = { from: { "/": "./address.json" }, to: { "/": "./parcel.json" } };
-  files[`${manifest.Seed.ipfsCid}.json`] = { label: "Seed", relationships: { address_has_parcel: { "/": "./address_has_parcel.json" } } };
+  if (hasSitus) files["address_has_parcel.json"] = { from: { "/": "./address.json" }, to: { "/": "./parcel.json" } };
+  files[`${manifest.Seed.ipfsCid}.json`] = { label: "Seed", relationships: hasSitus
+    ? { address_has_parcel: { "/": "./address_has_parcel.json" } }
+    : { property_has_parcel: { "/": "./relationship_property_has_parcel.json" } } };
   return { files, warnings };
 }
 
