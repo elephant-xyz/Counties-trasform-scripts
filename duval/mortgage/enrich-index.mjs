@@ -8,17 +8,28 @@
  * then write the `clerk` and `transaction` sections of its index.json
  * (transaction-harvest.md §6). No parcel from matching is written here.
  *
+ * Selection: --sample N --seed S (pilot), --instruments a,b, or --year YYYY (every mortgage
+ * recorded that year; the full run). Only the windows that overlap the selection are loaded.
+ * --workers N runs N clerk sessions, each paced by --delay-ms, over one shared queue.
+ *
+ * A detail page is used only when it names the requested instrument and its Book / Page
+ * equals the grid row's (older records can share an instrument number); otherwise the
+ * mortgage is written to enrich-failures.jsonl with the reason and nothing is staged.
+ *
  * Output (staged; S3 merge is a separate, authorized step):
  *   <run>/stage/documents/FL/duval/<year>/<instrument>/index.json
- *   <run>/raw/detail/<instrument>.html.gz   (raw detail capture, for the prepare archive)
+ *   <run>/raw/detail/<year>/<instrument>.html.gz   (raw detail capture, for the prepare archive;
+ *     the pilot wrote raw/detail/<instrument>.html.gz, which is still read)
+ *   <run>/enrich/<selection>.summary.json
  * Skips a mortgage whose staged index.json already carries this PARSER_VERSION.
  *
  * Usage: node enrich-index.mjs --run <dir> --sample 100 --seed 20261203
  *        node enrich-index.mjs --run <dir> --instruments 2026126093,2026126105
+ *        node enrich-index.mjs --run <dir> --year 2026 --workers 4
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { createSession, BASE_URL, StopError } from "./acclaim-client.mjs";
 import { parseDetail, parseLegal, printedPins } from "./clerk-parse.mjs";
@@ -29,17 +40,24 @@ const run = args.run;
 if (!run) throw new Error("--run is required");
 const runId = run.split("/").filter(Boolean).pop();
 const sha = (b) => createHash("sha256").update(b).digest("hex");
+const year = args.year;
+if (year && !/^\d{4}$/.test(year)) throw new Error("--year must be YYYY");
+const workers = Math.max(1, Number(args.workers ?? 1));
 
+/** Windows are named <from>-<to>; load only those overlapping the selected year. */
 function loadKind(kind) {
   const dir = join(run, "windows", kind);
   return readdirSync(dir).filter((f) => f.endsWith(".jsonl")).sort()
+    .filter((f) => { if (!year) return true; const [a, b] = f.replace(".jsonl", "").split("-"); return a <= `${year}1231` && b >= `${year}0101`; })
     .flatMap((f) => readFileSync(join(dir, f), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)));
 }
-const mortgages = loadKind("mortgage");
+const isoDate = (grid) => String(grid.RecordDate ?? "").slice(0, 10).replace(/\//g, "-") || null;
+const mortgages = loadKind("mortgage").filter((m) => !year || isoDate(m.raw)?.startsWith(year));
 const deeds = loadKind("deed");
 const byTx = new Map();
 for (const rec of [...mortgages, ...deeds]) {
   const tx = rec.raw.TransactionId;
+  if (!tx) continue; // no closing key (before 1999): no same-transaction documents
   if (!byTx.has(tx)) byTx.set(tx, []);
   byTx.get(tx).push(rec);
 }
@@ -52,27 +70,36 @@ function sample(list, n, seed) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a.slice(0, n);
 }
-let selected;
-if (args.instruments) { const want = new Set(args.instruments.split(",")); selected = mortgages.filter((m) => want.has(m.raw.InstrumentNumber)); }
-else selected = sample(mortgages, Number(args.sample ?? 100), Number(args.seed ?? 20261203));
-writeFileSync(join(run, "sample.json"), JSON.stringify({ seed: Number(args.seed ?? 20261203), size: selected.length, population: mortgages.length, instruments: selected.map((m) => m.raw.InstrumentNumber) }, null, 1));
-
-const session = createSession({ delayMs: Number(args["delay-ms"] ?? 1600) });
-const detailCache = new Map();
-mkdirSync(join(run, "raw", "detail"), { recursive: true });
-async function detail(instrument) {
-  if (detailCache.has(instrument)) return detailCache.get(instrument);
-  const gz = join(run, "raw", "detail", `${instrument}.html.gz`);
-  let html;
-  if (existsSync(gz)) html = (await import("node:zlib")).gunzipSync(readFileSync(gz)).toString("utf8");
-  else { html = await session.detailHtml(instrument); writeFileSync(gz, gzipSync(html)); }
-  const facts = parseDetail(html);
-  if (facts.instrumentNumber !== instrument) throw new Error(`detail returned ${facts.instrumentNumber} for ${instrument}`);
-  const out = { facts, sha256: sha(html), bytes: Buffer.byteLength(html), url: `${BASE_URL}/details/JumpToInstrumentNumber/2/${instrument}` };
-  detailCache.set(instrument, out);
-  return out;
+let selected, selection;
+if (args.instruments) { const want = new Set(args.instruments.split(",")); selected = mortgages.filter((m) => want.has(m.raw.InstrumentNumber)); selection = "instruments"; }
+else if (year) { selected = [...mortgages].sort((x, y) => x.raw.TransactionItemId - y.raw.TransactionItemId); selection = `year-${year}`; }
+else {
+  selected = sample(mortgages, Number(args.sample ?? 100), Number(args.seed ?? 20261203)); selection = "sample";
+  writeFileSync(join(run, "sample.json"), JSON.stringify({ seed: Number(args.seed ?? 20261203), size: selected.length, population: mortgages.length, instruments: selected.map((m) => m.raw.InstrumentNumber) }, null, 1));
 }
-const isoDate = (grid) => String(grid.RecordDate ?? "").slice(0, 10).replace(/\//g, "-") || null;
+
+const sessions = Array.from({ length: workers }, () => createSession({ delayMs: Number(args["delay-ms"] ?? 1600) }));
+const detailCache = new Map(); // instrument -> Promise<detail>
+const bookPageOf = (v) => String(v ?? "").replace(/\s+/g, "");
+function detail(session, rec) {
+  const instrument = rec.raw.InstrumentNumber;
+  const key = `${instrument}|${bookPageOf(rec.raw.BookPage)}`;
+  if (!detailCache.has(key)) detailCache.set(key, (async () => {
+    const recYear = isoDate(rec.raw)?.slice(0, 4) ?? "unknown";
+    const flat = join(run, "raw", "detail", `${instrument}.html.gz`);
+    const gz = join(run, "raw", "detail", recYear, `${instrument}.html.gz`);
+    let html;
+    if (existsSync(gz)) html = gunzipSync(readFileSync(gz)).toString("utf8");
+    else if (existsSync(flat)) html = gunzipSync(readFileSync(flat)).toString("utf8");
+    else html = await session.detailHtml(instrument);
+    const facts = parseDetail(html);
+    if (facts.instrumentNumber !== instrument) throw Object.assign(new Error(`detail returned ${facts.instrumentNumber} for ${instrument}`), { reason: "detail_other_instrument" });
+    if (bookPageOf(facts.bookPage) !== bookPageOf(rec.raw.BookPage)) throw Object.assign(new Error(`detail book/page ${facts.bookPage} != grid ${rec.raw.BookPage}`), { reason: "detail_record_mismatch" });
+    if (!existsSync(gz) && !existsSync(flat)) { mkdirSync(join(run, "raw", "detail", recYear), { recursive: true }); writeFileSync(gz, gzipSync(html)); }
+    return { facts, sha256: sha(html), bytes: Buffer.byteLength(html), url: `${BASE_URL}/details/JumpToInstrumentNumber/2/${instrument}` };
+  })());
+  return detailCache.get(key);
+}
 const docEntry = (rec, d, mortgageInstrument) => ({
   instrument: rec.raw.InstrumentNumber,
   bookPage: rec.raw.BookPage,
@@ -92,18 +119,19 @@ const docEntry = (rec, d, mortgageInstrument) => ({
   detailSha256: d.sha256,
 });
 
-let done = 0, skipped = 0;
-for (const m of selected) {
+let done = 0, skipped = 0, failed = 0, stopped = null;
+const started = Date.now();
+async function enrichOne(session, m) {
   const inst = m.raw.InstrumentNumber;
-  const year = isoDate(m.raw).slice(0, 4);
-  const dir = join(run, "stage", "documents", "FL", "duval", year, inst);
+  const recYear = isoDate(m.raw).slice(0, 4);
+  const dir = join(run, "stage", "documents", "FL", "duval", recYear, inst);
   const file = join(dir, "index.json");
-  if (existsSync(file) && JSON.parse(readFileSync(file, "utf8")).clerk?.parserVersion === PARSER_VERSION) { skipped++; continue; }
+  if (existsSync(file) && JSON.parse(readFileSync(file, "utf8")).clerk?.parserVersion === PARSER_VERSION) { skipped++; return; }
   try {
-    const d = await detail(inst);
-    const related = (byTx.get(m.raw.TransactionId) ?? []).filter((r) => r.raw.TransactionItemId !== m.raw.TransactionItemId);
+    const d = await detail(session, m);
+    const related = (m.raw.TransactionId ? byTx.get(m.raw.TransactionId) ?? [] : []).filter((r) => r.raw.TransactionItemId !== m.raw.TransactionItemId);
     const documents = [];
-    for (const r of related) documents.push(docEntry(r, await detail(r.raw.InstrumentNumber), inst));
+    for (const r of related) documents.push(docEntry(r, await detail(session, r), inst));
     documents.sort((a, b) => a.offset - b.offset);
     const index = {
       clerk: {
@@ -140,10 +168,22 @@ for (const m of selected) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file, JSON.stringify(index, null, 1));
     done++;
-    if (done % 10 === 0) console.log(JSON.stringify({ event: "progress", done, skipped, of: selected.length }));
+    if (done % 200 === 0) console.log(JSON.stringify({ t: new Date().toISOString(), event: "progress", selection, done, skipped, failed, of: selected.length, secondsPerMortgage: Math.round(((Date.now() - started) / 1000 / done) * 100) / 100 }));
   } catch (e) {
-    if (e instanceof StopError) { console.log(JSON.stringify({ event: "stop", reason: e.message })); process.exit(3); }
-    appendFileSync(join(run, "enrich-failures.jsonl"), JSON.stringify({ instrument: inst, error: e.message }) + "\n");
+    if (e instanceof StopError) { stopped = e.message; return; }
+    failed++;
+    appendFileSync(join(run, "enrich-failures.jsonl"), JSON.stringify({ instrument: inst, transactionItemId: m.raw.TransactionItemId, recordDate: isoDate(m.raw), reason: e.reason ?? "error", error: e.message }) + "\n");
+  } finally {
+    // Captures stay on disk; drop parsed pages from memory (a year is ~100k pages).
+    for (const r of [m, ...(m.raw.TransactionId ? byTx.get(m.raw.TransactionId) ?? [] : [])]) detailCache.delete(`${r.raw.InstrumentNumber}|${bookPageOf(r.raw.BookPage)}`);
   }
 }
-console.log(JSON.stringify({ event: "enrich_complete", done, skipped, selected: selected.length, detailPages: detailCache.size }));
+let next = 0;
+await Promise.all(sessions.map(async (session) => {
+  while (!stopped && next < selected.length) await enrichOne(session, selected[next++]);
+}));
+const summary = { selection, selected: selected.length, done, skipped, failed, workers, detailPages: detailCache.size, seconds: Math.round((Date.now() - started) / 1000), stopped, finishedAt: new Date().toISOString() };
+mkdirSync(join(run, "enrich"), { recursive: true });
+writeFileSync(join(run, "enrich", `${selection}.summary.json`), JSON.stringify(summary, null, 1));
+console.log(JSON.stringify({ event: stopped ? "stop" : "enrich_complete", ...summary }));
+if (stopped) process.exit(3);

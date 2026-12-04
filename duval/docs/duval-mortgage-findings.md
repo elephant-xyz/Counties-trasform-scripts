@@ -102,6 +102,38 @@ The S3 `index.json` files still carry `clerk.parserVersion` `duval-clerk-v2`, so
 `clerk.legals` has the lot and block misses above. The transform does not read
 `clerk.legals` (it parses `legalDescriptions` itself).
 
+## Stage 2 (IPFS), pilot group
+
+Filebase bucket `elephant-oracle-county-repair`, Elephant CLI 2 build `ae7937a`:
+
+| | CID | Check |
+|---|---|---|
+| Archive root | `baguqeeragr3tz45pjg7s37udmnyxzjokyfnxyinegdkw5zp5zkgjt5ou2ema` | 487 blocks; pinned (recursive); root served by the gateway |
+| Tables root | `baguqeerabqc7gbox3xbpicixkb5menpeseh23ct4vdjuwakhu3ckzgzj2xaq` | 7 tables, 7 parts, 97 rows each; pinned; every part read back by path; served root block = the CLI's index block |
+| Archive as one file | `bafybeicbdi42jyikcqbcsorr3h7lbtab2cmux3rukvukfgyb3gqxdt5uuy` | Pinned; whole file read back byte-identical; written as `groups.mortgage.car` on the local page copy |
+
+`elephant-cli upload <tables-dir>` adds every part, then Filebase's `dag/import` refuses
+`tables.car`: "the CAR is missing blocks its DAG requires (8 missing)", although the 7 parts
+and the archive root were pinned in the same bucket seconds earlier (same on retry).
+`tables.car` holds only the index block. `pipeline/bundle-tables-car.mjs` imports one
+self-contained CAR instead (the index block, the parts and the archive blocks, bytes copied
+and hash-checked), which gives the same root. Report to the CLI owners: every county will hit
+this on Filebase.
+
+## Full history (run started 2026-12-03)
+
+| Item | Value |
+|---|---|
+| Earliest records | January 1988 (January 1987 and earlier return 0) |
+| `TransactionId` | Empty 1988–1998 (1 of 1,563 rows in Jan 1988, 0 in 1996–98 samples); present from 1999 (100% in Jan 2000) |
+| `PIN #` on detail pages | 0 of 20 sampled 1989–1998 |
+| Consequence | Before 1999 neither `P` nor `T` is available; links there need another rule (a deed next to the mortgage whose buyer is the borrower), measured before adoption |
+| Grid duplicates | One document can be listed twice (same `TransactionItemId`, only `GUID` differs; 1 in July 2026); `Total` counts listed rows |
+| Window cap | Month windows over the grid limit (deeds most months, mortgages in busy years) are halved |
+| Detail route | `/details/JumpToInstrumentNumber/2/<n>` alone returns the record; the two-step route is the fallback. The detail page must match the grid row's Book / Page (old instrument numbers repeat) |
+| Throughput ladder (detail pages) | 1 session 2,258/h, 4 sessions 8,892/h, 8 sessions 17,951/h; 0 errors, 0 wrong records |
+| 2026 | 25,490 mortgages, 33,447 deeds |
+
 ## Lexicon gaps
 
 - Publication is blocked: `county_publication_has_loan` and `declared_loan_count` are not in

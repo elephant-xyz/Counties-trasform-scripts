@@ -67,8 +67,13 @@ export function createSession({ delayMs = 1600, log = () => {} } = {}) {
       ],
     };
   }
+  /** Detail page of one instrument. One request is enough (verified 2026-12-03); when the
+   * page names another instrument, fall back to the two-step route the portal's own links use. */
   async function detailHtml(instrument) {
     if (!accepted) await acceptDisclaimer();
+    const named = (html) => /id="hdnInstrumentNumber"\s+value="([^"]+)"/.exec(html)?.[1];
+    const html = await (await request(`/details/JumpToInstrumentNumber/2/${instrument}`)).text();
+    if (named(html) === String(instrument)) return html;
     await (await request(`/Details/GetDocumentByInstrumentNumber/OR/${instrument}`)).text();
     return (await request(`/details/JumpToInstrumentNumber/2/${instrument}`)).text();
   }
