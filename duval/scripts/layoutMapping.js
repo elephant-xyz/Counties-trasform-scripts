@@ -1282,6 +1282,22 @@ function main() {
       if (condoBaths != null) bathCountRaw = Number(condoBaths);
     }
 
+    // On a non-residential building (Duval use code 10 or above: 1401 supermarket, 1701 office, 4101 ...) the
+    // "Baths" attribute counts plumbing fixtures, not bathrooms: the supermarket in the parcel 0062170400R shows
+    // Baths 32 next to Restrooms 4. Bathroom layouts are written only for residential use codes (00 to 09), or
+    // when the building also lists Bedrooms, which only dwellings and lodging carry.
+    const buildingTypeText = buildingNode
+      .find("span[id$='lblBuildingType']")
+      .first()
+      .text()
+      .trim();
+    const useCodeMatch = buildingTypeText.match(/^(\d{2})\d{2}\b/);
+    const isNonResidentialBuilding =
+      useCodeMatch != null && Number(useCodeMatch[1]) >= 10;
+    if (isNonResidentialBuilding && !hasBedroomAttribute) {
+      bathCountRaw = 0;
+    }
+
     if (floorAreas.length === 0 && storyCount && storyCount > 0) {
       for (let floor = 1; floor <= storyCount; floor += 1) {
         floorAreas.push({ floor, gross: null, heated: null });
