@@ -129,6 +129,8 @@ this on Filebase.
 | `PIN #` on detail pages | 0 of 20 sampled 1989–1998 |
 | Consequence | Before 1999 neither `P` nor `T` is available; links there need another rule (a deed next to the mortgage whose buyer is the borrower), measured before adoption |
 | Grid duplicates | One document can be listed twice (same `TransactionItemId`, only `GUID` differs; 1 in July 2026); `Total` counts listed rows |
+| Weekends | Not empty: 1,816 mortgages on 2025 weekend days. The pilot's "weekend 500 = empty" shortcut is withdrawn; a day that fails is a listed gap |
+| Known gap | MTG on Saturday 2025-04-26: the grid returns HTTP 500 at every page size (100, 10, 1) and in every window containing the day; 54 deeds were recorded that day. Recovery needs another search route (book/page or instrument range) |
 | Window cap | Month windows over the grid limit (deeds most months, mortgages in busy years) are halved |
 | Detail route | `/details/JumpToInstrumentNumber/2/<n>` alone returns the record; the two-step route is the fallback. The detail page must match the grid row's Book / Page (old instrument numbers repeat) |
 | Throughput ladder (detail pages) | 1 session 2,258/h, 4 sessions 8,892/h, 8 sessions 17,951/h; 0 errors, 0 wrong records |

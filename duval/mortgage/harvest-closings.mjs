@@ -10,7 +10,8 @@
  * ("exceeded the maximum limit", rows < Total, or rows outside the window) or answers with an
  * error is split in half (a `.split.json` marker lets a resume go straight to the halves),
  * down to one day; one day that still fails is queried per doc type
- * (mortgage-index-harvest §4: the combined query 500s on some days; weekends 500 and are empty).
+ * (mortgage-index-harvest §4: the combined query 500s on some days). A day that still fails is a
+ * gap listed in its year marker, never assumed empty (Duval records on weekends).
  *
  * Writes <out>/windows/<kind>/<from>-<to>.jsonl (one raw grid row per line, plus the request
  * that returned it) and a .ready.json beside it ({rows, portalTotal, sha256, docTypeSplit}).
@@ -86,7 +87,8 @@ async function fetchWindow(kind, a, b) {
       log({ event: "doctype_failed", kind, day: a, docTypeId: id, error: e.message });
     }
   }
-  if (failed === ids.length && isWeekend(a)) return { rows: [], total: 0, request: [], split: true, weekendEmpty: true };
+  // A failing day is never assumed empty, weekend or not: Duval records on weekends
+  // (2025: 1,816 mortgages on weekend days; 54 deeds on Saturday 2025-04-26, whose MTG grid 500s).
   if (failed) return null;
   return { rows, total, request: requests, split: true };
 }
@@ -95,7 +97,7 @@ let ready = 0, skipped = 0, failedWindows = 0, splits = 0;
 const years = [];
 for (let y = +to.slice(0, 4); y >= +from.slice(0, 4); y--) years.push(String(y));
 for (const year of years) {
-  let yearFailed = 0; const yearRows = { mortgage: 0, deed: 0 };
+  let yearFailed = 0; const yearRows = { mortgage: 0, deed: 0 }; const yearGaps = [];
   for (const kind of Object.keys(KINDS)) {
     const dir = join(out, "windows", kind);
     mkdirSync(dir, { recursive: true });
@@ -105,7 +107,8 @@ for (const year of years) {
       const base = join(dir, `${a}-${b}`);
       if (existsSync(`${base}.ready.json`) && existsSync(`${base}.jsonl`)) {
         const meta = JSON.parse(readFileSync(`${base}.ready.json`, "utf8"));
-        if (sha(readFileSync(`${base}.jsonl`)) === meta.sha256) { skipped++; yearRows[kind] += meta.rows; continue; }
+        // Windows an earlier version marked empty because the day failed are fetched again.
+        if (!meta.weekendEmpty && sha(readFileSync(`${base}.jsonl`)) === meta.sha256) { skipped++; yearRows[kind] += meta.rows; continue; }
       }
       if (existsSync(`${base}.split.json`)) { pending.unshift(...halves(a, b)); continue; }
       let res;
@@ -119,7 +122,10 @@ for (const year of years) {
         pending.unshift(...halves(a, b));
         continue;
       }
-      if (!res) { writeFileSync(`${base}.failed.json`, JSON.stringify({ kind, from: a, to: b, at: new Date().toISOString() })); failedWindows++; yearFailed++; continue; }
+      if (!res) {
+        writeFileSync(`${base}.failed.json`, JSON.stringify({ kind, from: a, to: b, weekend: a === b && isWeekend(a), at: new Date().toISOString() }));
+        failedWindows++; yearFailed++; yearGaps.push({ kind, from: a, to: b }); continue;
+      }
       const capturedAt = new Date().toISOString();
       const seen = new Set();
       const lines = [];
@@ -139,10 +145,10 @@ for (const year of years) {
       log({ event: "window_ready", kind, from: a, to: b, rows: meta.rows, portalTotal: meta.portalTotal, split: res.split });
     }
   }
-  if (!yearFailed) {
-    writeFileSync(join(out, "years", `${year}.ready.json`), JSON.stringify({ year, mortgages: yearRows.mortgage, deeds: yearRows.deed, at: new Date().toISOString() }, null, 1));
-    log({ event: "year_ready", year, ...yearRows });
-  } else log({ event: "year_incomplete", year, failedWindows: yearFailed });
+  // A year is released to enrichment even with failed windows; they are listed as gaps and
+  // retried on every re-run (a recovered window rewrites this marker with complete: true).
+  writeFileSync(join(out, "years", `${year}.ready.json`), JSON.stringify({ year, mortgages: yearRows.mortgage, deeds: yearRows.deed, complete: !yearFailed, gaps: yearGaps, at: new Date().toISOString() }, null, 1));
+  log({ event: yearFailed ? "year_incomplete" : "year_ready", year, ...yearRows, gaps: yearGaps.length });
 }
 const manifest = { from, to, window: unit, ready, skipped, splits, failedWindows, complete: failedWindows === 0, finishedAt: new Date().toISOString() };
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 1));
