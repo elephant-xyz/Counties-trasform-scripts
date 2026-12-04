@@ -38,6 +38,11 @@ prep = json.load(open(P + "/los-angeles-cities-prep/prep-cities.json"))
 for c in ("pico-rivera", "pasadena", "santa-monica"):
     write(prep[c]["sourceKey"], "mined", [f"{P}/los-angeles-cities-prep/prepared/{prep[c]['sourceKey']}.ndjson"], "City open data file. Not packed or uploaded")
 log = open(A + "/logs/harvest-all.jsonl").read()
-for c in ("downey", "culver-city", "monterey-park", "hermosa-beach", "palmdale", "sierra-madre", "lancaster"):
+for c in ("downey", "culver-city", "monterey-park", "hermosa-beach", "palmdale", "sierra-madre"):
     done = f'"slug":"{c}","cityDone":true' in log
-    write(f"los-angeles-{c}-accela", "mined" if done else "in_progress", glob.glob(f"{A}/{c}/date-window/**/*.ndjson.gz", recursive=True), "Downloaded in full. Not packed or uploaded" if done else "Downloading year by year")
+    note = "Downloaded in full. Not packed or uploaded" if done else "Downloading year by year"
+    if c == "palmdale" and done: note = "All the city shows the public: 81 permits. Not packed or uploaded"
+    write(f"los-angeles-{c}-accela", "mined" if done else "in_progress", glob.glob(f"{A}/{c}/date-window/**/*.ndjson.gz", recursive=True), note)
+ll = A + "/logs/lancaster.jsonl"
+done = os.path.exists(ll) and '"allDone":true' in open(ll).read()
+write("los-angeles-lancaster-accela", "mined" if done else "in_progress", glob.glob(f"{A}/lancaster/prefix/**/*.ndjson.gz", recursive=True), "Downloaded in full. Not packed or uploaded" if done else "Downloading by permit number")
