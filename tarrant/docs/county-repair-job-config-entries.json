@@ -1,0 +1,25 @@
+{
+ "counties": {
+  "tarrant-tx": {
+   "state": "TX",
+   "county": "tarrant",
+   "fips": "48439"
+  }
+ },
+ "transforms": {
+  "tarrant-tx": {
+   "submission": "new: Tarrant Appraisal District public data downloads (PropertyData(Delimited) 2026 + True Prodigy 2026 extract situs) and TAD OD_Parcels polygons; no prior submission",
+   "transform": "transforms/tarrant-tx/transform.mjs",
+   "source": {
+    "file": "full/rows.ndjson.gz",
+    "url": "local: node repair/tarrant-tx/fetch.mjs download && node repair/tarrant-tx/fetch.mjs parcels && node repair/tarrant-tx/fetch.mjs pack (not yet on IPFS)"
+   },
+   "sampler": "transform",
+   "data_groups": [
+    "Seed",
+    "County"
+   ],
+   "decisions": "2026-11-13 (agent, to confirm): one property per TAD real-property account (RP R/C; BPP and minerals excluded); account number zero-padded to 8 digits is the id; no redistribution restriction found on TAD downloads; market value = Total_Value, assessed = Appraised_Value (after HS cap), no taxable value (exemptions not applied); deed date + instrument(s) as one sales_history without price (TX non-disclosure); owner parsed to person(s) only for 'LAST FIRST [M]' and 'F1 [M1] & F2 [M2] LAST' shapes, companies by keyword, other shapes left unmapped; situs from the True Prodigy extract; permits out of scope"
+  }
+ }
+}

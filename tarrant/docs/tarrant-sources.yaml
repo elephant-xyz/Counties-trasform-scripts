@@ -1,0 +1,171 @@
+# Tarrant County, TX source catalog (team-kit county-readiness-preflight contract).
+# Kept under repair/tarrant-tx/ because this job may only write there.
+# Validate: python3 <team-kit>/skills/use-oracle/scripts/validate-county-readiness.py repair/tarrant-tx/tarrant-tx-sources.yaml
+county: Tarrant
+state: TX
+slug: tarrant-tx
+fips: "48439"
+snapshot_time: "2026-11-13T15:40:00Z"
+verified_at: "2026-11-13T15:40:00Z"
+required_history_boundary: current 2026 appraisal roll only (no history)
+parcel:
+  canonical_source: tax_roll
+  canonical_source_ref: "Tarrant Appraisal District, 2026 Adjusted Certified Totals (7-24-2026, roll correction 1), taxing unit 220 TARRANT COUNTY, REAL PROPERTY & MFT HOMES count: https://www.tad.org/content/reports/2026/July-24-2026-Totals(Certified).pdf (page 416)"
+  tax_roll_year: 2026
+  tax_roll_status: "2026 certified roll (adjusted certified totals as of roll correction 1, generated 2026-07-24)"
+  assessed_parcel_count: 729323
+  assessed_parcel_count_evidence: "Unit 220 Tarrant County, REAL PROPERTY & MFT HOMES: 724,482 not under review + 4,841 under review = 729,323. Business personal property (50,222) and oil & gas / minerals (624,184) are excluded. The bulk file used here (PropertyData(Delimited), revised 2026-11-13) has 725,988 distinct real-property accounts (RP R 670,562 rows + C 62,030 rows = 732,592 rows; 6,604 accounts carry one extra row per additional deed instrument)."
+  geometry_source: "https://tad.newedgeservices.com/arcgis/rest/services/OD_TAD/OD_Parcels/MapServer/0 (TAD OD_Parcels, ArcGIS item cdc99318001f4ce484d3534d0bd37f9c, owner TADAdmin; '2026 data'); TAXPIN joins the appraisal GIS_Link"
+  gis_feature_count: 696496
+  gis_feature_count_evidence: "returnCountOnly and returnIdsOnly 2026-11-13: 696,496 polygons (PARCELTYPE 1: 658,844; 2: 25,338; 3: 690; 4: 3,946; 5: 1; 6: 7,677). Accounts outnumber polygons because condominium units, improvement-only accounts (mobile homes on leased land, TAG 80) and boundary splits share one polygon (10,312 GIS_Link values are shared by more than one account)."
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "The property set is the appraisal roll itself (one property per real-property account), not the GIS layer: 725,988 accounts vs 729,323 certified (0.46% below; the bulk file is the current November roll, after supplements, and is not restricted to unit 220). GIS polygons (696,496) are attached as geometry where GIS_Link matches; accounts without a polygon keep every other field."
+  separately_assessed_without_geometry: acknowledged
+  seed_decision: "publish every real-property account (RP R or C) in PropertyData(Delimited); business personal property and minerals excluded"
+  identifier_format: "TAD account number (Account_Num), modulus-11, written zero-padded to 8 digits (e.g. 03408744). PIDN (20-char legal-coded id) and GIS_Link (TAXPIN, e.g. 14437-2-1) are carried by the source but are not unique per account."
+  identifier_proven: true
+  identifier_evidence: "PropertyData(Delimited) 2026-11-13: 725,988 distinct Account_Num over 732,592 R/C rows; repeated accounts differ only in Instrument_No (multiple deed instruments). True Prodigy prop_id equals Account_Num (ref_id2 is the zero-padded form)."
+  pagination: "Bulk files: single GET each. Parcels: returnIdsOnly once, then 349 pages of 2,000 consecutive OBJECTIDs (OBJECTID >= a AND OBJECTID <= b), maxRecordCount 2000."
+  safe_concurrency: 1
+  full_run_estimate: "bulk files ~1 min (845 MB); parcels 349 pages at ~6-8 s each: ~45 min"
+  publication_rights: "No restriction found. TAD data downloads page (https://www.tad.org/resources/data-downloads) publishes the files openly with no licence, click-through or redistribution clause; the PropertyData layout states 'this data may now be downloaded from our Web site (www.tad.org) at no charge'. Appraisal records are public information under the Texas Public Information Act (Gov. Code ch. 552). tad.org/robots.txt: 'User-agent: * Allow: /' with a Cloudflare Content-Signal 'search=yes, ai-train=no, use=reference' (an AI-training reservation; this job does not train models). The OD_Parcels service has no copyright text, licence or robots.txt (404). Third parties (TaxNetUSA) resell the same roll."
+permits:
+  in_scope: false
+  expected_jurisdiction_count: 41
+  assumes_unified_countywide_history: false
+  note: "Permits are out of scope for this parcel-only repair job. Unincorporated Tarrant County plus the 40 city codes of the TAD layout Appendix B; not classified."
+  jurisdictions:
+    - jurisdiction: "unincorporated Tarrant County"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Arlington"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Azle"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Bedford"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Benbrook"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Blue Mound"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Briar"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Burleson"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Colleyville"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Crowley"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Dalworthington Gardens"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Edgecliff Village"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Euless"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Everman"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Flower Mound"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Forest Hill"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Fort Worth"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Grand Prairie"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Grapevine"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Haltom City"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Haslet"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Hurst"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Keller"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Kennedale"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Lake Worth"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Lakeside"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Mansfield"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Newark"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "North Richland Hills"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Pantego"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Pelican Bay"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Richland Hills"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "River Oaks"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Saginaw"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Sansom Park"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Southlake"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Watauga"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Westlake"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Westover Hills"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "Westworth Village"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+    - jurisdiction: "White Settlement"
+      status: needs-review  # permits out of scope for this parcel-only job
+      historical_records: null
+destination:
+  writes_in_scope: false
+  note: "No Query DB writes and no publication in this job; output is local lexicon folders, CAR and tables only."
+publication:
+  in_scope: false
+  rights_decision: "No redistribution restriction found (see parcel.publication_rights); TAD is cited as the source on every record."
+approved_exceptions:
+  - gate: permit
+    reason: "This job is scoped to Seed + County only; permits are out of scope (same scope as the other county-repair-job counties)."
+    approved_by: coordinator brief (county-brief.md)
+    approved_at: "2026-11-13"
