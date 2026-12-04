@@ -1,7 +1,7 @@
 # Duval FL mortgages: findings (pilot, 2026-12-03)
 
 Pilot of the mortgage flow in `mortgage-index-harvest` (team kit 0.219.2): index → store/enrich
-→ transform → validate, on 100 mortgages. Code: `duval/mortgage/`. Nothing published, nothing
+→ transform → validate, on 100 mortgages. Code: `duval/mortgage/`. Atlas PR elephant-xyz/atlas#285 (88 linked); nothing
 loaded to Persist.
 
 ## Sample
@@ -125,7 +125,27 @@ The S3 `index.json` files still carry `clerk.parserVersion` `duval-clerk-v2`, so
 `clerk.legals` has the lot and block misses above. The transform does not read
 `clerk.legals` (it parses `legalDescriptions` itself).
 
-## Stage 2 (IPFS), pilot group
+## Stages 2–3, pilot group rebuilt under the clerk-parcel-ID rule (2026-12-04)
+
+The 2026-12-03 pilot archive below is superseded: it carried 9 links by the closing deed or
+owner names, and the Mortgage schema changed with lexicon PR #220 (`property_has_loan`
+one-to-many; Mortgage `bafkreibd5ibdycur6b6n64w2r6y7gzlwpt5fht4bbbnqkbyjaaetlp2squ`). The same
+100 staged mortgages were transformed again with `duval-mortgage-transform-v3`
+(`clerk_parcel_id_only`) against the live manifest.
+
+| Item | Value |
+|---|---|
+| Linked | 88 of 100 on 88 properties, 0 held; unlinked: 11 `no_parcel_id_in_clerk_metadata`, 1 `parcel_id_not_in_atlas` |
+| `source_payload` | Left off (`--source-payload false`): the live `loan` class is closed (`additionalProperties: false`) and has no `source_payload`, so all 88 failed validation with it. Book/page, doc type, record date, closing and link evidence stay in `links/<instrument>.json`; lexicon gap |
+| Loan fields | `lender_name` 88, `loan_amount` 87 (clerk consideration), `borrower_count`, `request_identifier`, `source_http_request` |
+| Validate | 88 of 88 (Elephant CLI 2 `ae7937a`, one commit after the Atlas gate's `94db3af`) |
+| CAR | Root `baguqeeraduijpyj5qt5yt7atm4lksm3hdhsae64nbwurtmxfu4375phuychq`, 442 blocks, packed; all six checks 0 errors |
+| Property identity | 88 of 88 property CIDs equal the Duval County group's `property_cid` |
+| Tables | `baguqeeralcb3y43nylli32nxatrikbdlzqgyfkwzt3jomle7jffvsfsqwwwa`: 7 tables, 7 parts, 88 rows each; pinned, every part read back by path (self-contained tables CAR, as below) |
+| Archive as one file | `bafybeih6knvb3vxzi7pjxaduonxoudxqikayyeo3mnon2brc5pmzq67evu`, pinned, read back |
+| Atlas PR | elephant-xyz/atlas#285 (`counties/FL/duval.json` only, adds `groups.mortgage`); reviewers movsiienko, samandun, mrndacreative. The 30-record review (`review-sample.csv`) is not done yet |
+
+## Stage 2 (IPFS), pilot group (2026-12-03, superseded)
 
 Filebase bucket `elephant-oracle-county-repair`, Elephant CLI 2 build `ae7937a`:
 
