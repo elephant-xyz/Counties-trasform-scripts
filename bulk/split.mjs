@@ -82,6 +82,71 @@ function memberStream(zipPath, member) {
 }
 // text lines; a CRLF file gives one line per record
 const lines = (stream) => (stream ? createInterface({ input: stream, crlfDelay: Infinity }) : []);
+function streamToBuffer(stream) {
+  if (!stream) return Promise.resolve(Buffer.alloc(0));
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    stream.on('data', (d) => chunks.push(d));
+    stream.on('end', () => resolve(Buffer.concat(chunks)));
+    stream.on('error', reject);
+  });
+}
+// Binary DBF reader (matches hillsborough/transform/dbf.py).
+export function* readDbf(buf) {
+  if (buf.length < 32) return;
+  const count = buf.readUInt32LE(4);
+  const headerLen = buf.readUInt16LE(8);
+  const recordLen = buf.readUInt16LE(10);
+  const fields = [];
+  for (let p = 32; p + 32 <= buf.length && buf[p] !== 0x0d; p += 32) {
+    const zero = buf.indexOf(0, p);
+    const end = zero >= 0 && zero < p + 11 ? zero : p + 11;
+    fields.push({ name: buf.toString('latin1', p, end), len: buf[p + 16] });
+  }
+  for (let i = 0, off = headerLen; i < count && off + recordLen <= buf.length; i++, off += recordLen) {
+    const flag = buf[off];
+    if (flag === 0x1a) break;
+    if (flag === 0x2a) continue; // '*' deleted record
+    const row = {};
+    let pos = off + 1;
+    for (const f of fields) {
+      row[f.name] = buf.toString('latin1', pos, pos + f.len).trim();
+      pos += f.len;
+    }
+    yield row;
+  }
+}
+// RFC 4180 CSV line parser (handles quoted commas and escaped double-quotes).
+export function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+async function* csvRecords(lineIter, request) {
+  let headers = null;
+  for await (const raw of lineIter) {
+    const line = raw.replace(/^\uFEFF/, '');
+    if (!line.trim()) continue;
+    const cols = parseCsvLine(line);
+    if (!headers) { headers = cols.map((h) => h.trim()); continue; }
+    const attributes = {};
+    for (let i = 0; i < headers.length; i++) attributes[headers[i]] = (cols[i] ?? '').trim();
+    yield { attributes, geometry: null, request, source: 'nal' };
+  }
+}
 function sha256File(file) {
   return new Promise((resolve, reject) => {
     const h = createHash('sha256');
@@ -107,14 +172,29 @@ export async function openSource(dir, type) {
     if (members.length !== 1) throw new Error(`${zip.name}: ${members.length} members match ${c.member}`);
     name = members[0].name;
     Object.assign(source, { file: zip.name, sha256: zip.sha256, member: name });
-    records = lines(memberStream(path.join(dir, zip.name), members[0]));
+    const stream = memberStream(path.join(dir, zip.name), members[0]);
+    if (type.format.kind === 'dbf') {
+      const buf = await streamToBuffer(stream);
+      records = (async function* () { yield* readDbf(buf); })();
+    } else if (type.format.kind === 'csv') {
+      records = csvRecords(lines(stream), receipt.request);
+    } else {
+      records = lines(stream);
+    }
   } else if (c.kind === 'file') {
     const f = receipt.files.find((x) => new RegExp(c.name, 'i').test(x.name));
     if (!f) throw new Error(`${dir}: the receipt lists no file matching ${c.name}`);
     name = f.name; Object.assign(source, { file: f.name, sha256: f.sha256 });
     const s = createReadStream(path.join(dir, f.name));
-    const text = lines(/\.gz$/.test(f.name) ? s.pipe(createGunzip()) : s);
-    records = type.format.kind === 'ndjson' ? (async function* () { for await (const l of text) if (l.trim()) yield JSON.parse(l); })() : text;
+    if (type.format.kind === 'dbf') {
+      const buf = await streamToBuffer(/\.gz$/.test(f.name) ? s.pipe(createGunzip()) : s);
+      records = (async function* () { yield* readDbf(buf); })();
+    } else {
+      const text = lines(/\.gz$/.test(f.name) ? s.pipe(createGunzip()) : s);
+      records = type.format.kind === 'ndjson'
+        ? (async function* () { for await (const l of text) if (l.trim()) yield JSON.parse(l); })()
+        : type.format.kind === 'csv' ? csvRecords(text, receipt.request) : text;
+    }
   } else if (c.kind === 'arcgis-pages') {
     // Oracle's ArcGIS page archive: manifest.jsonl (per page: its request and file) and pages/*.json.gz (the answers)
     const manifest = readFileSync(path.join(dir, 'manifest.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
@@ -122,7 +202,9 @@ export async function openSource(dir, type) {
     Object.assign(source, { file: 'manifest.jsonl', pages: manifest.length });
     records = (async function* () {
       for (const page of manifest) {
-        const body = JSON.parse(gunzipSync(readFileSync(path.join(dir, page.file))).toString('utf8'));
+        const p1 = path.join(dir, page.file);
+        const pagePath = existsSync(p1) ? p1 : path.join(dir, 'pages', path.basename(page.file));
+        const body = JSON.parse(gunzipSync(readFileSync(pagePath)).toString('utf8'));
         if (body.error) throw new Error(`${page.file}: the page holds an error`);
         for (const f of body.features || []) yield { attributes: f.attributes, geometry: f.geometry ?? null, request: page.source_http_request };
       }
@@ -147,11 +229,15 @@ export function keyOf(type, record) {
     if (p.kind === 'fixed') return record.length >= p.end ? record.slice(p.start, p.end).trim() || null : null;
     if (p.kind === 'delimited') { const f = record.split(p.delimiter); return f.length > p.index ? f[p.index] : null; }
   }
-  if (fmt === 'arcgis-features') {
+  if (fmt === 'arcgis-features' || fmt === 'csv') {
     const a = record.attributes || {};
     if (rows.attribute_truthy && !a[rows.attribute_truthy]) return null;
     const v = a[p.name] == null ? '' : String(a[p.name]).replace(/\s+/g, ' ').trim();
     return v || (p.otherwise ? fill(p.otherwise, a) : null);
+  }
+  if (fmt === 'dbf') {
+    const v = record[p.name] == null ? '' : String(record[p.name]).trim();
+    return v || null;
   }
   if (fmt === 'ndjson') return record[p.name] ?? null;
   throw new Error(`${type.type}: parcel ${p.kind} does not apply to ${fmt}`);
@@ -175,32 +261,66 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
   const provenance = {};
   const measure = MEASURES[cfg.handler.base.step];
   const evidence = measure ? measure.start() : null; const measured = new Set();
+  const fallbackAnchor = cfg.fallback_anchor || null;
+  const keyMaps = {};
+  const withheldParcels = new Set();
+  // Order: key-map sources first, then primary anchor (populates withheldParcels), then other overlays, then fallback anchor.
+  const rank = (n) => (cfg.sources[n].role === 'key-map' ? -2 : n === cfg.anchor ? -1 : n === fallbackAnchor ? 1 : 0);
+  const orderedNames = [...names].sort((a, b) => rank(a) - rank(b));
   // pass 1: every source's records into hash buckets by parcel ID, in source order
-  for (const n of names) {
+  for (const n of orderedNames) {
     const { source, records } = await openSource(sources[n], types[n]);
     const where = cfg.sources[n].where || {};
     provenance[n] = source;
     const st = stats.records[n] = { read: 0, kept: 0, not_a_parcel_record: 0, not_this_county: 0, other_parcels: 0 };
+    if (cfg.sources[n].role === 'key-map') {
+      const m = keyMaps[n] = new Map();
+      const fromF = cfg.sources[n].from_field;
+      const toF = cfg.sources[n].to_field;
+      for await (const record of records) {
+        st.read++;
+        const a = record.attributes || record;
+        const k = a[fromF] == null ? '' : String(a[fromF]).trim();
+        const v = a[toF] == null ? '' : String(a[toF]).trim();
+        if (k && v) { m.set(k, v); st.kept++; } else st.not_a_parcel_record++;
+      }
+      log(`${n} (key-map): ${st.kept} of ${st.read} mapped`);
+      continue;
+    }
+    const mapName = cfg.sources[n].map_from;
+    const keyMap = mapName ? keyMaps[mapName] : null;
     const files = Array.from({ length: buckets }, (_, i) => createWriteStream(path.join(tmp, `${n}.${i}`)));
     for await (const record of records) {
       st.read++;
-      const key = keyOf(types[n], record);
+      // Track withheld statewide rows (CO_NO === 0, ROLL_RECORD_WITHHELD) so NAL fallback rows drop owner/situs.
+      if (n === cfg.anchor && cfg.track_withheld && record.attributes && Number(record.attributes.CO_NO) === 0) {
+        const pno = String(record.attributes.PARCELNO || '').trim();
+        if (pno) withheldParcels.add(pno);
+      }
+      let key = keyOf(types[n], record);
       if (key === null) { st.not_a_parcel_record++; continue; }
-      if (where.attribute_equals && Object.entries(where.attribute_equals).some(([k, v]) => record.attributes?.[k] !== v)) { st.not_this_county++; continue; }
+      if (keyMap) {
+        const mapped = keyMap.get(key);
+        if (!mapped) { st.not_a_parcel_record++; continue; }
+        key = mapped;
+      }
+      if (where.attribute_equals && Object.entries(where.attribute_equals).some(([k, v]) => String(record.attributes?.[k]) !== String(v))) { st.not_this_county++; continue; }
+      const storedRecord = n === fallbackAnchor && withheldParcels.has(key) ? { ...record, withheld: true } : record;
       // county-wide settings are measured over every parcel of the anchor (first record each), not only the ones written
-      if (n === cfg.anchor && measure && !measured.has(key)) { measured.add(key); measure.add(evidence, record); }
+      if ((n === cfg.anchor || n === fallbackAnchor) && measure && !measured.has(key)) { measured.add(key); measure.add(evidence, storedRecord); }
       if (parcels && !parcels.has(key)) { st.other_parcels++; continue; }
       st.kept++;
       const w = files[bucketOf(key, buckets)];
-      if (!w.write(`${JSON.stringify([key, record])}\n`)) await once(w, 'drain');
+      if (!w.write(`${JSON.stringify([key, storedRecord])}\n`)) await once(w, 'drain');
     }
     await Promise.all(files.map((w) => new Promise((r) => w.end(r))));
     log(`${n}: ${st.kept} of ${st.read} records kept`);
   }
+  const captureNames = names.filter((n) => cfg.sources[n].role !== 'key-map');
   // pass 2: per bucket, each anchor parcel with every source's records
   const handlerCfg = measure ? { ...cfg.handler, base: measure.apply(cfg.handler.base, evidence) } : cfg.handler;
   const recipe = { county: cfg.county, handler: handlerCfg,
-    sources: Object.fromEntries(names.map((n) => [n, { type: types[n].type, fields: types[n].fields || null }])) };
+    sources: Object.fromEntries(captureNames.map((n) => [n, { type: types[n].type, fields: types[n].fields || null }])) };
   const found = new Set(); let orphans = 0;
   const readBucket = (n, i) => {
     const m = new Map(); const f = path.join(tmp, `${n}.${i}`);
@@ -213,14 +333,17 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
     return m;
   };
   for (let i = 0; i < buckets; i++) {
-    const per = Object.fromEntries(names.map((n) => [n, readBucket(n, i)]));
-    for (const n of names) if (n !== cfg.anchor) for (const k of per[n].keys()) if (!per[cfg.anchor].has(k)) orphans++;
-    for (const pid of [...per[cfg.anchor].keys()].sort()) {
+    const per = Object.fromEntries(captureNames.map((n) => [n, readBucket(n, i)]));
+    const anchorKeys = new Set(per[cfg.anchor].keys());
+    if (fallbackAnchor && per[fallbackAnchor]) for (const k of per[fallbackAnchor].keys()) anchorKeys.add(k);
+    for (const n of captureNames) if (n !== cfg.anchor && n !== fallbackAnchor) for (const k of per[n].keys()) if (!anchorKeys.has(k)) orphans++;
+    for (const pid of [...anchorKeys].sort()) {
       found.add(pid);
-      const { parcel, address } = seedStep(per[cfg.anchor].get(pid), pid, handlerCfg.base);
+      const anchorRecs = per[cfg.anchor].get(pid) || (fallbackAnchor ? per[fallbackAnchor].get(pid) : null);
+      const { parcel, address } = seedStep(anchorRecs, pid, handlerCfg.base);
       const captures = [{ name: 'recipe', path: 'captures/recipe.json' }];
       const body = [['captures/recipe.json', JSON.stringify(recipe)]];
-      for (const n of names) {
+      for (const n of captureNames) {
         captures.push({ name: n, path: `captures/${n}.json` });
         body.push([`captures/${n}.json`, JSON.stringify({ parcel_identifier: pid, source: provenance[n], records: per[n].get(pid) || [] })]);
       }

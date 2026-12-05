@@ -11,9 +11,455 @@
 //   overlay  changes the group with another source's records for the parcel, in the order the recipe lists them.
 //              appraiser-sales       a sales file's rows: sales and deeds; replaces a base sale it proves
 //              certified-roll        certified rolls: one tax row per roll year; replaces a base row it reproduces
+//              hcpa-sales            Hillsborough HCPA allsales DBF rows: adds sales/deeds not in base
+//              hcpa-exemptions       Hillsborough HCPA exemptions ArcGIS rows: adds tax_jurisdiction & tax_exemption
+// Then (unless handler.repair_address is false) the Seed's unnormalized site address is split by the synced
+// _shared/address-repair rules into a new structured address_1 linked from property_has_address (Seed stays unchanged).
 // Then every entity and relationship is written (the Seed's address and parcel are linked, never rewritten).
 
 export const config = { timeoutMs: 60000 };
+
+// === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
+// master sha256 d17768a3b10ffe967750c9bbd19d4261eedcc173ad3a26f0331f090a22837baf
+const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
+// Deterministic US site-address repair for Elephant county data.
+// Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
+
+const enums = {
+ "street_suffix_type": [
+  "Rds",
+  "Blvd",
+  "Lk",
+  "Pike",
+  "Ky",
+  "Vw",
+  "Curv",
+  "Psge",
+  "Ldg",
+  "Mt",
+  "Un",
+  "Mdw",
+  "Via",
+  "Cor",
+  "Kys",
+  "Vl",
+  "Pr",
+  "Cv",
+  "Isle",
+  "Lgt",
+  "Hbr",
+  "Btm",
+  "Hl",
+  "Mews",
+  "Hls",
+  "Pnes",
+  "Lgts",
+  "Strm",
+  "Hwy",
+  "Trwy",
+  "Skwy",
+  "Is",
+  "Est",
+  "Vws",
+  "Ave",
+  "Exts",
+  "Cvs",
+  "Row",
+  "Rte",
+  "Fall",
+  "Gtwy",
+  "Wls",
+  "Clb",
+  "Frk",
+  "Cpe",
+  "Fwy",
+  "Knls",
+  "Rdg",
+  "Jct",
+  "Rst",
+  "Spgs",
+  "Cir",
+  "Crst",
+  "Expy",
+  "Smt",
+  "Trfy",
+  "Cors",
+  "Land",
+  "Uns",
+  "Jcts",
+  "Ways",
+  "Trl",
+  "Way",
+  "Trlr",
+  "Aly",
+  "Spg",
+  "Pkwy",
+  "Cmn",
+  "Dr",
+  "Grns",
+  "Oval",
+  "Cirs",
+  "Pt",
+  "Shls",
+  "Vly",
+  "Hts",
+  "Clf",
+  "Flt",
+  "Mall",
+  "Frds",
+  "Cyn",
+  "Lndg",
+  "Mdws",
+  "Rd",
+  "Xrds",
+  "Ter",
+  "Prt",
+  "Radl",
+  "Grvs",
+  "Rdgs",
+  "Inlt",
+  "Trak",
+  "Byu",
+  "Vlgs",
+  "Ctr",
+  "Ml",
+  "Cts",
+  "Arc",
+  "Bnd",
+  "Riv",
+  "Flds",
+  "Mtwy",
+  "Msn",
+  "Shrs",
+  "Rue",
+  "Crse",
+  "Cres",
+  "Anx",
+  "Drs",
+  "Sts",
+  "Holw",
+  "Vlg",
+  "Prts",
+  "Sta",
+  "Fld",
+  "Xrd",
+  "Wall",
+  "Tpke",
+  "Ft",
+  "Bg",
+  "Knl",
+  "Plz",
+  "St",
+  "Cswy",
+  "Bgs",
+  "Rnch",
+  "Frks",
+  "Ln",
+  "Mtn",
+  "Ctrs",
+  "Orch",
+  "Iss",
+  "Brks",
+  "Br",
+  "Fls",
+  "Trce",
+  "Park",
+  "Gdns",
+  "Rpds",
+  "Shl",
+  "Lf",
+  "Rpd",
+  "Lcks",
+  "Gln",
+  "Pl",
+  "Path",
+  "Vis",
+  "Lks",
+  "Run",
+  "Frg",
+  "Brg",
+  "Sqs",
+  "Xing",
+  "Pln",
+  "Glns",
+  "Blfs",
+  "Plns",
+  "Dl",
+  "Clfs",
+  "Ext",
+  "Pass",
+  "Gdn",
+  "Brk",
+  "Grn",
+  "Mnr",
+  "Cp",
+  "Pne",
+  "Spur",
+  "Opas",
+  "Upas",
+  "Tunl",
+  "Sq",
+  "Lck",
+  "Ests",
+  "Shr",
+  "Dm",
+  "Mls",
+  "Wl",
+  "Mnrs",
+  "Stra",
+  "Frgs",
+  "Frst",
+  "Flts",
+  "Ct",
+  "Mtns",
+  "Frd",
+  "Nck",
+  "Ramp",
+  "Vlys",
+  "Pts",
+  "Bch",
+  "Loop",
+  "Byp",
+  "Cmns",
+  "Fry",
+  "Walk",
+  "Hbrs",
+  "Dv",
+  "Hvn",
+  "Blf",
+  "Grv",
+  "Crk"
+ ],
+ "directional": [
+  "N",
+  "S",
+  "E",
+  "W",
+  "NE",
+  "NW",
+  "SE",
+  "SW"
+ ],
+ "source": "https://lexicon.elephant.xyz address class bafkreibrkscqlj2ny5yakwhkmtmjdwwuw6xx35fq4ef5jltvkgzbylti74"
+};
+const ALLOWED_SUFFIX = new Set(enums.street_suffix_type);
+const DIRS = new Set(enums.directional);
+const DIR_WORDS = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW' };
+
+// USPS Publication 28 street suffixes: common spelling -> standard abbreviation (lexicon casing).
+const SUFFIX_FORMS = {
+  Aly: ['ALLEY', 'ALLY', 'ALY'], Ave: ['AVENUE', 'AVE', 'AV', 'AVEN', 'AVENU', 'AVN', 'AVNUE'],
+  Blvd: ['BOULEVARD', 'BLVD', 'BOUL', 'BOULV'], Bnd: ['BEND', 'BND'], Cir: ['CIRCLE', 'CIR', 'CIRC', 'CIRCL', 'CRCL', 'CRCLE'],
+  Cirs: ['CIRCLES', 'CIRS'], Ct: ['COURT', 'CT', 'CRT'], Cts: ['COURTS', 'CTS'], Cv: ['COVE', 'CV'], Cres: ['CRESCENT', 'CRES', 'CRSENT', 'CRSNT'],
+  Crk: ['CREEK', 'CRK'], Xing: ['CROSSING', 'XING', 'CRSSNG'], Dr: ['DRIVE', 'DR', 'DRIV', 'DRV'], Drs: ['DRIVES', 'DRS'],
+  Expy: ['EXPRESSWAY', 'EXPY', 'EXP', 'EXPR', 'EXPRESS', 'EXPW'], Fwy: ['FREEWAY', 'FWY', 'FREEWY', 'FRWAY', 'FRWY'],
+  Gln: ['GLEN', 'GLN'], Grn: ['GREEN', 'GRN'], Grv: ['GROVE', 'GRV', 'GROV'], Hbr: ['HARBOR', 'HBR', 'HARB', 'HARBR', 'HRBOR'],
+  Hts: ['HEIGHTS', 'HTS', 'HT'], Hwy: ['HIGHWAY', 'HWY', 'HIGHWY', 'HIWAY', 'HIWY', 'HWAY'], Hl: ['HILL', 'HL'], Hls: ['HILLS', 'HLS'],
+  Holw: ['HOLLOW', 'HOLW', 'HLLW', 'HOLLOWS', 'HOLWS'], Is: ['ISLAND', 'IS', 'ISLND'], Jct: ['JUNCTION', 'JCT', 'JCTION', 'JCTN', 'JUNCTN', 'JUNCTON'],
+  Knl: ['KNOLL', 'KNL', 'KNOL'], Lk: ['LAKE', 'LK'], Lks: ['LAKES', 'LKS'], Lndg: ['LANDING', 'LNDG', 'LNDNG'], Ln: ['LANE', 'LN'],
+  Loop: ['LOOP', 'LOOPS'], Mall: ['MALL'], Mdw: ['MEADOW', 'MDW'], Mdws: ['MEADOWS', 'MDWS', 'MEDOWS'], Mews: ['MEWS'], Ml: ['MILL', 'ML'],
+  Mnr: ['MANOR', 'MNR'], Oval: ['OVAL', 'OVL'], Park: ['PARK', 'PRK'], Pkwy: ['PARKWAY', 'PKWY', 'PARKWY', 'PKWAY', 'PKY'],
+  Pass: ['PASS'], Path: ['PATH', 'PATHS'], Pike: ['PIKE', 'PIKES'], Pl: ['PLACE', 'PL'], Plz: ['PLAZA', 'PLZ', 'PLZA'], Pt: ['POINT', 'PT'],
+  Pnes: ['PINES', 'PNES'], Prt: ['PORT', 'PRT'], Rd: ['ROAD', 'RD'], Rds: ['ROADS', 'RDS'], Rdg: ['RIDGE', 'RDG', 'RDGE'], Riv: ['RIVER', 'RIV', 'RVR', 'RIVR'],
+  Row: ['ROW'], Rue: ['RUE'], Run: ['RUN'], Shr: ['SHORE', 'SHR', 'SHOAR'], Shrs: ['SHORES', 'SHRS', 'SHOARS'], Spg: ['SPRING', 'SPG', 'SPNG', 'SPRNG'],
+  Spgs: ['SPRINGS', 'SPGS', 'SPNGS', 'SPRNGS'], Sq: ['SQUARE', 'SQ', 'SQR', 'SQRE', 'SQU'], St: ['STREET', 'ST', 'STRT', 'STR'], Sts: ['STREETS', 'STS'],
+  Ter: ['TERRACE', 'TER', 'TERR'], Trce: ['TRACE', 'TRCE', 'TRACES'], Trl: ['TRAIL', 'TRL', 'TRAILS', 'TRLS'], Tpke: ['TURNPIKE', 'TPKE', 'TRNPK', 'TURNPK'],
+  Vw: ['VIEW', 'VW'], Vis: ['VISTA', 'VIS', 'VIST', 'VST', 'VSTA'], Vlg: ['VILLAGE', 'VLG', 'VILL', 'VILLAG', 'VILLG', 'VILLIAGE'], Vly: ['VALLEY', 'VLY', 'VALLY', 'VLLY'],
+  Walk: ['WALK', 'WALKS'], Way: ['WAY', 'WY'], Ways: ['WAYS'], Xrd: ['CROSSROAD', 'XRD'], Cswy: ['CAUSEWAY', 'CSWY', 'CAUSWA'], Ctr: ['CENTER', 'CTR', 'CEN', 'CENT', 'CENTR', 'CNTER', 'CNTR'],
+  Est: ['ESTATE', 'EST'], Ests: ['ESTATES', 'ESTS'], Fls: ['FALLS', 'FLS'], Frst: ['FOREST', 'FRST', 'FORESTS'], Gdns: ['GARDENS', 'GDNS', 'GARDNS'], Gdn: ['GARDEN', 'GDN', 'GARDN', 'GRDEN', 'GRDN'],
+  Isle: ['ISLE', 'ISLES'], Cyn: ['CANYON', 'CYN', 'CANYN', 'CNYN'], Br: ['BRANCH', 'BR', 'BRNCH'], Brg: ['BRIDGE', 'BRG', 'BRDGE'], Bch: ['BEACH', 'BCH'],
+  Cmn: ['COMMON', 'CMN'], Crse: ['COURSE', 'CRSE'], Cor: ['CORNER', 'COR'], Frk: ['FORK', 'FRK'], Byp: ['BYPASS', 'BYP', 'BYPA', 'BYPAS', 'BYPS'], Trak: ['TRACK', 'TRAK', 'TRACKS', 'TRK', 'TRKS'],
+};
+const SUFFIX = new Map();
+for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
+  if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
+  for (const f of forms) SUFFIX.set(f, abbr);
+}
+
+const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
+// A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
+const UNIT_VALUE = /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/;
+// A unit with no designator, trailing the street: one token with a digit, or a single letter ("1", "202C", "A").
+const TRAILING_UNIT = /^(?=[A-Z0-9-]*\d)[A-Z0-9]+(?:-[A-Z0-9]+)*$|^[A-Z]$/;
+const STATE_ZIP = /^([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/;
+const HOUSE = /^(\d+[A-Z]?|\d+-\d+[A-Z]?|[A-Z]?\d+)$/;
+
+const clean = (s) => s.toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Split "CITY, ST 12345" style tails. Returns { street, city, state, zip, zip4 }. */
+function splitLine(text) {
+  const parts = clean(text).split(',').map((p) => p.trim()).filter(Boolean);
+  const out = { street: parts[0] ?? '', city: null, state: null, zip: null, zip4: null, unit: null };
+  // "4080 GLENCOE AVE, 219, MARINA DEL REY 90292": a short numeric segment after the street is a unit.
+  if (parts.length >= 3 && /^#?[0-9][0-9A-Z-]{0,5}$/.test(parts[1])) { out.unit = parts[1].replace(/^#/, ''); parts.splice(1, 1); }
+  if (parts.length < 2) return out;
+  let last = parts[parts.length - 1];
+  // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
+  const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
+  if (cz && !/(^|\s)[A-Z]{2}$/.test(cz[1].trim())) {
+    out.city = cz[1].trim(); out.zip = cz[2]; out.zip4 = cz[3] && cz[3] !== '0000' ? cz[3] : null;
+    return out;
+  }
+  // "FUQUAY VARINA NC 27526-3703" (city and state in one segment)
+  const m = last.match(/^(.*?)\s*\b([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/);
+  if (m && STATE_ZIP.test(`${m[2]}${m[3] ? ' ' + m[3] : ''}`)) {
+    out.state = m[2]; out.zip = m[3] ?? null; out.zip4 = m[4] && m[4] !== '0000' ? m[4] : null;
+    if (m[1]) out.city = m[1].trim();
+    else if (parts.length >= 3) out.city = parts[parts.length - 2];
+  } else if (parts.length >= 2) {
+    out.city = last;
+  }
+  return out;
+}
+
+/**
+ * Parse one address. Returns { status: 'parsed', fields, unitSource } or { status: 'reason', reason }.
+ * fields use Elephant lexicon names.
+ */
+function parseAddress(text) {
+  if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
+  if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const line = splitLine(String(text));
+  // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
+  let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+
+  // House number (keep "1/2" with it).
+  if (!HOUSE.test(toks[0]) || /^0+$/.test(toks[0])) return { status: 'reason', reason: 'NO_HOUSE_NUMBER' };
+  let number = toks.shift();
+  if (toks[0] && /^\d\/\d$/.test(toks[0])) number += ' ' + toks.shift();
+
+  // Explicit unit: designator + value, or "#K-204", at the end.
+  let unit = line.unit, unitSource = line.unit ? 'segment' : null;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.startsWith('#') && t.length > 1) { unit = t.slice(1); toks = toks.slice(0, i); unitSource = 'designator'; break; }
+    if (UNIT_DESIGNATOR.test(t) && i + 1 < toks.length && i > 0) {
+      unit = toks.slice(i + 1).join(' ').replace(/^#/, ''); toks = toks.slice(0, i); unitSource = 'designator'; break;
+    }
+  }
+
+  // Pre-directional (only if a name still follows). A spelled-out direction followed directly by the only
+  // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
+  let pre = null;
+  const d0 = DIR_WORDS[toks[0]] ?? toks[0];
+  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
+
+  // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
+  const ROUTE = /^((US|STATE|COUNTY|SR|CR|FM|RM|RR|I|INTERSTATE|OLD) )*(HIGHWAY|HWY|ROAD|RD|ROUTE|RTE|FM|SR|CR)\s+\d+[A-Z]?$/;
+  const lastTok = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+  const routeToks = toks.length >= 2 && DIRS.has(lastTok) ? toks.slice(0, -1) : toks;
+  const isRoute = ROUTE.test(routeToks.join(' '));
+
+  // Rightmost suffix with a name before it.
+  let sIdx = -1;
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  let suffix = null, post = null, nameToks = toks;
+  if (sIdx >= 1) {
+    suffix = SUFFIX.get(toks[sIdx]);
+    nameToks = toks.slice(0, sIdx);
+    let rest = toks.slice(sIdx + 1);
+    const r0 = DIR_WORDS[rest[0]] ?? rest[0];
+    if (rest.length && DIRS.has(r0)) { post = r0; rest = rest.slice(1); }
+    // City repeated after the street ("8504 HILLCREST DR MACCLENNY, MACCLENNY") or a designator with no value ("APT").
+    if (rest.length && line.city && rest.join(' ') === line.city) rest = [];
+    if (rest.length === 1 && UNIT_DESIGNATOR.test(rest[0])) rest = [];
+    if (rest.length && !unit) {
+      // Anything else after the street must look like a unit; "& 41 MCIVER W", "CR 23D", "- CR 23A N" do not.
+      if (rest.length !== 1 || !TRAILING_UNIT.test(rest[0])) return { status: 'reason', reason: 'UNPARSEABLE' };
+      unit = rest[0]; unitSource = 'trailing';
+    }
+    else if (rest.length && rest.join(' ') !== unit) return { status: 'reason', reason: 'UNPARSEABLE' };
+  } else {
+    // No suffix: "BROADWAY", "US HIGHWAY 27 N". A trailing directional is post-directional.
+    const last = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+    if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
+  }
+  if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
+  if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const name = nameToks.join(' ');
+
+  const fields = {
+    street_number: number,
+    street_pre_directional_text: pre,
+    street_name: name,
+    street_suffix_type: suffix,
+    street_post_directional_text: post,
+    unit_identifier: unit,
+    city_name: line.city,
+    state_code: line.state,
+    postal_code: line.zip,
+    plus_four_postal_code: line.zip4,
+  };
+  const bad = schemaProblem(fields);
+  if (bad) return { status: 'reason', reason: 'SCHEMA_PATTERN_FAIL', detail: bad };
+  return { status: 'parsed', fields, unitSource };
+}
+
+/** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
+function schemaProblem(f) {
+  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
+  if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
+  if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
+  if (f.plus_four_postal_code && !/^\d{4}$/.test(f.plus_four_postal_code)) return 'plus_four_postal_code';
+  return null;
+}
+
+const CONDO_TYPES = new Set(['Condominium', 'DetachedCondominium', 'NonWarrantableCondo', 'Cooperative', 'Unit', 'Apartment', 'Timeshare']);
+// Land without a home on it. A home and its empty lot often share one situs address; that is not a unit.
+const NOT_A_HOME = new Set(['LandParcel', 'VacantLand', 'ResidentialCommonElementsAreas']);
+/** A row counts as a home unless its property type says it is land only. Unknown types count as homes. */
+const isHome = (r) => !NOT_A_HOME.has(r.propertyType);
+
+/**
+ * Decision D3, as agreed Dec 3: a unit is required for condo-like properties, or when two or more
+ * HOMES share one street address. Land sharing an address with a home does not make it a unit.
+ */
+function unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress, parcelsAtStreetAddress }) {
+  const homes = homesAtStreetAddress ?? parcelsAtStreetAddress ?? 1;
+  return CONDO_TYPES.has(propertyType) || CONDO_TYPES.has(ownershipEstateType) || homes > 1;
+}
+
+const streetKey = (f) => [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].join('|');
+const fullKey = (f) => streetKey(f) + '|' + (f.unit_identifier ?? '');
+
+/**
+ * Repair one county's site addresses.
+ * rows: [{ id, parcelId|null, text, propertyType?, ownershipEstateType? }]
+ * Returns rows with { status: 'repaired', fields } or { status: 'reason', reason }. Order kept.
+ * Sharing is counted within one class (homes with homes, land with land), so a home and its empty
+ * lot at one address are each matched to their own parcel.
+ */
+function repairCounty(rows) {
+  const parsed = rows.map((r) => ({ r, p: parseAddress(r.text) }));
+  const byStreet = new Map(), byFull = new Map();
+  const add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  for (const { r, p } of parsed) {
+    if (p.status !== 'parsed' || !r.parcelId) continue;
+    const cls = isHome(r) ? 'H' : 'L';
+    add(byStreet, cls + streetKey(p.fields), r.parcelId);
+    add(byFull, cls + fullKey(p.fields), r.parcelId);
+  }
+  return parsed.map(({ r, p }) => {
+    if (p.status !== 'parsed') return { id: r.id, status: 'reason', reason: p.reason };
+    if (!r.parcelId) return { id: r.id, status: 'reason', reason: 'NO_PARCEL_MATCH' };
+    const cls = isHome(r) ? 'H' : 'L';
+    const homes = cls === 'H' ? byStreet.get('H' + streetKey(p.fields)).size : 1;
+    if (unitRequired({ ...r, homesAtStreetAddress: homes }) && !p.fields.unit_identifier)
+      return { id: r.id, status: 'reason', reason: 'UNIT_REQUIRED_NOT_FOUND' };
+    if (byFull.get(cls + fullKey(p.fields)).size > 1) return { id: r.id, status: 'reason', reason: 'MULTIPLE_PARCEL_MATCH' };
+    return { id: r.id, status: 'repaired', fields: p.fields, unitSource: p.unitSource };
+  });
+}
+
+const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PATTERN_FAIL', 'NO_PARCEL_MATCH', 'MULTIPLE_PARCEL_MATCH', 'UNIT_REQUIRED_NOT_FOUND'];
+  return { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS };
+})();
+// === END GENERATED _shared/address-repair ===
 
 // ===================================== shared helpers =====================================
 const bump = (stats, key, n = 1) => { stats[key] = (stats[key] || 0) + n; };
@@ -176,10 +622,19 @@ export function owner(raw, style = { comma: false, order: 'LAST FIRST' }) {
   return { kind: 'person', last_name: titleCase(last), first_name: titleCase(rest[0]), middle_name: rest.length > 1 ? titleCase(rest.slice(1).join(' ')) : null, suffix_name: suffix };
 }
 
+function dedupRing(ring) {
+  const out = [];
+  for (const pt of ring) {
+    const prev = out[out.length - 1];
+    if (prev && prev[0] === pt[0] && prev[1] === pt[1]) continue;
+    out.push(pt);
+  }
+  return out;
+}
 function outerRings(geom) {
   const rings = (geom && geom.rings) || [];
   const signed = (r) => r.reduce((s, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + (x2 - x1) * (y2 + y1); }, 0);
-  return rings.filter((r) => r.length >= 4 && signed(r) > 0).map((r) => r.map(([lon, lat]) => ({ latitude: lat, longitude: lon })));
+  return rings.map(dedupRing).filter((r) => r.length >= 4 && signed(r) > 0).map((r) => r.map(([lon, lat]) => ({ latitude: lat, longitude: lon })));
 }
 const zip5 = (v) => { const n = num(v); return n != null && Number.isInteger(n) && n > 0 && n <= 99999 ? String(n).padStart(5, '0') : null; };
 const CITY = /^[A-Z\s\-']+$/;
@@ -214,8 +669,9 @@ export function transformRows(rows, id, county, style) {
   const built = yr(a.ACT_YR_BLT); const eff = yr(a.EFF_YR_BLT);
   const living = pos(a.TOT_LVG_AR); const units = pos(a.NO_RES_UNT); const bldgs = pos(a.NO_BULDNG);
   const masked = maskedFields(a);
-  const noOwner = !!masked;
-  const street = masked && masked.includes('situs_address') ? null : [str(a.PHY_ADDR1), str(a.PHY_ADDR2)].filter(Boolean).join(' ') || null;
+  const withheld = Boolean(row.withheld);
+  const noOwner = withheld || !!masked;
+  const street = withheld || (masked && masked.includes('situs_address')) ? null : [str(a.PHY_ADDR1), str(a.PHY_ADDR2)].filter(Boolean).join(' ') || null;
   const cityText = str(a.PHY_CITY); const city = cityText ? cityText.toUpperCase() : null; const zip = zip5(a.PHY_ZIPCD);
   const pid = str(a.PARCEL_ID); const pno = str(a.PARCELNO);
   propertyCore({
@@ -353,7 +809,7 @@ function filesToGroup(files, cty) {
 
 function statewideSettings(settings) {
   if (!settings || !settings.county_name) throw new Error('fl-statewide-parcels needs county_name in the recipe');
-  if (settings.sample_detail || settings.nal_withheld) throw new Error('fl-statewide-parcels: the sample-detail merge and the NAL withheld-owner rule are not ported');
+  if (settings.sample_detail) throw new Error('fl-statewide-parcels: the sample-detail merge is not ported');
   const style = settings.owner_name_style || { comma: false, order: 'LAST FIRST' };
   if (typeof style !== 'object') throw new Error('owner_name_style "measure" is resolved by the split; the recipe must carry the measured style');
   return { county: { name: settings.county_name }, style };
@@ -539,6 +995,152 @@ function rollOverlay(group, caps, f, pid, stats) {
   }
 }
 
+// Hillsborough HCPA allsales.dbf overlay (ported from hillsborough/transform/county_additions.py).
+function hcpaSaleType(qu, rea) {
+  if (rea === '2B') return 'ShortSale';
+  if (rea === '2A') return 'ReoPostForeclosureSale';
+  if (qu === 'Q') return 'TypicallyMotivated';
+  return null;
+}
+function hcpaSalesOverlay(group, cap, f, pid, stats) {
+  const req = f.request || sourceRequest(cap.source.request.url, cap.source.request.method || 'GET');
+  const ents = group.entities;
+  const prop = propertyKey(group);
+  // Count existing published dated sales by (YYYY-MM, price) so already-published sales are skipped 1-for-1.
+  const remaining = new Map();
+  for (const [, to] of pairsOf(group.relationships.property_has_sales_history)) {
+    const e = ents[to];
+    if (!e || !e.ownership_transfer_date || e.purchase_price_amount == null) continue;
+    const key = `${String(e.ownership_transfer_date).slice(0, 7)}|${Number(e.purchase_price_amount)}`;
+    remaining.set(key, (remaining.get(key) || 0) + 1);
+  }
+  let idx = 0;
+  for (const o of cap.records || []) {
+    const d = String(o.S_DATE || '').trim();
+    if (!/^\d{8}$/.test(d)) { bump(stats, 'hcpa_sales_unparseable_date'); continue; }
+    const date = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+    const price = Number(o.S_AMT);
+    if (!Number.isFinite(price)) { bump(stats, 'hcpa_sales_unparseable_price'); continue; }
+    const key = `${date.slice(0, 7)}|${price}`;
+    if ((remaining.get(key) || 0) > 0) {
+      remaining.set(key, remaining.get(key) - 1);
+      bump(stats, 'hcpa_sales_skipped_already_published');
+      continue;
+    }
+    idx++;
+    const docNum = str(o.DOC_NUM);
+    const book = str(o.OR_BK);
+    const page = str(o.OR_PG);
+    const doc = docNum || (book ? `${book}-${page || ''}` : `${d}-${Math.trunc(price)}`);
+    const rid = `${pid}:${doc}`;
+    const sale = { request_identifier: rid, source_http_request: req, ownership_transfer_date: date, purchase_price_amount: price };
+    const st = hcpaSaleType(str(o.QU), str(o.REA_CD));
+    if (st) sale.sale_type = st;
+    const sk = `+hcpa_sale_${idx}`;
+    ents[sk] = sale;
+    append(group, 'property_has_sales_history', [prop, sk]);
+    bump(stats, 'hcpa_sales_written');
+    const deed = { request_identifier: rid, source_http_request: req };
+    if (book) deed.book = book;
+    if (page) deed.page = page;
+    if (docNum) deed.instrument_number = docNum;
+    const dt = f.deed_type && f.deed_type[str(o.S_TYPE)];
+    if (dt) deed.deed_type = dt;
+    if ('book' in deed || 'page' in deed || 'instrument_number' in deed || 'deed_type' in deed) {
+      const dk = `+hcpa_deed_${idx}`;
+      ents[dk] = deed;
+      append(group, 'sales_history_has_deed', [sk, dk]);
+      bump(stats, 'hcpa_deeds_written');
+    }
+  }
+}
+
+// Hillsborough HCPA exemptions ArcGIS layer overlay (ported from hillsborough/transform/county_additions.py).
+function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
+  const rows = cap.records || [];
+  if (!rows.length) return;
+  const ents = group.entities;
+  const taxYear = f.tax_year || 2026;
+  const taxPair = pairsOf(group.relationships.property_has_tax).find(([, to]) => ents[to] && ents[to].tax_year === taxYear);
+  if (!taxPair) { bump(stats, 'hcpa_exemptions_no_matching_tax_year'); return; }
+  const taxKey = taxPair[1];
+  const firstReq = rowRequest(rows[0]);
+  const jurKey = '+hcpa_tax_jurisdiction';
+  ents[jurKey] = {
+    request_identifier: pid,
+    source_http_request: firstReq,
+    jurisdiction_name: f.jurisdiction_name || 'Hillsborough County',
+    jurisdiction_type: f.jurisdiction_type || 'County',
+  };
+  append(group, 'tax_has_tax_jurisdiction', [taxKey, jurKey]);
+  rows.forEach((r, i) => {
+    const a = r.attributes || r;
+    const req = rowRequest(r);
+    const code = str(a.EX_CODE);
+    const ex = { request_identifier: String(a.OBJECTID ?? `${pid}:${i + 1}`), source_http_request: req, tax_year: taxYear };
+    const et = f.exemption_type && code ? f.exemption_type[code] : null;
+    if (et) ex.exemption_type = et;
+    else bump(stats, 'hcpa_exemption_type_null');
+    if (a.EX_VALUE != null) ex.exemption_value = Number(a.EX_VALUE);
+    const ek = `+hcpa_exemption_${i + 1}`;
+    ents[ek] = ex;
+    append(group, 'tax_jurisdiction_has_tax_exemption', [jurKey, ek]);
+    bump(stats, 'hcpa_exemptions_written');
+  });
+}
+
+// Split the Seed's unnormalized site address into a new structured address entity linked from property_has_address,
+// keeping the Seed's address entity untouched so the property CID never changes.
+function repairSiteAddress(group, stats) {
+  const seedKey = group.seed.address;
+  const seedAddr = group.entities[seedKey];
+  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  const cur = group.relationships.property_has_address;
+  const curPairs = pairsOf(cur);
+  if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  const propKey = curPairs[0][0];
+  const prop = group.entities[propKey];
+  const parsed = parseAddress(seedAddr.unnormalized_address);
+  if (parsed.status !== 'parsed') {
+    bump(stats, `address_repair_reason_${parsed.reason}`);
+    return;
+  }
+  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+    && !parsed.fields.unit_identifier) {
+    bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
+    return;
+  }
+  const f = { ...parsed.fields };
+  if (!f.city_name && seedAddr.city_name) {
+    const cand = { ...f, city_name: seedAddr.city_name };
+    if (!schemaProblem(cand)) f.city_name = seedAddr.city_name;
+  }
+  if (!f.state_code && seedAddr.state_code) {
+    const cand = { ...f, state_code: seedAddr.state_code };
+    if (!schemaProblem(cand)) f.state_code = seedAddr.state_code;
+  }
+  if (!f.postal_code && seedAddr.postal_code) {
+    const cand = { ...f, postal_code: seedAddr.postal_code };
+    if (!schemaProblem(cand)) f.postal_code = seedAddr.postal_code;
+  }
+  const siteKey = '+site_address';
+  group.entities[siteKey] = {
+    source_http_request: seedAddr.source_http_request,
+    request_identifier: seedAddr.request_identifier,
+    ...f,
+    ...(seedAddr.county_name ? { county_name: seedAddr.county_name } : {}),
+    ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
+    country_code: seedAddr.country_code || 'US',
+    route_number: seedAddr.route_number ?? null,
+    township: seedAddr.township ?? null,
+    range: seedAddr.range ?? null,
+    section: seedAddr.section ?? null,
+    block: seedAddr.block ?? null,
+  };
+  group.relationships.property_has_address = [propKey, siteKey];
+  bump(stats, 'address_repaired');
+}
+
 // ===================================== driver =====================================
 // County-wide settings a base step can measure during the split (every record of the anchor, first row per parcel)
 export const MEASURES = {
@@ -556,6 +1158,8 @@ const OVERLAY_STEPS = {
     const fields = recipe.sources[step.sources[0]].fields.roll;
     rollOverlay(group, step.sources.map((s) => caps[s]), fields, pid, stats);
   },
+  'hcpa-sales': (group, recipe, caps, step, pid, stats) => hcpaSalesOverlay(group, caps[step.source], recipe.sources[step.source].fields.hcpa_sale, pid, stats),
+  'hcpa-exemptions': (group, recipe, caps, step, pid, stats) => hcpaExemptionsOverlay(group, caps[step.source], recipe.sources[step.source].fields.hcpa_exemptions, pid, stats),
 };
 
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
@@ -564,7 +1168,12 @@ export function buildGroup(recipe, caps, pid, stats = {}) {
   const h = recipe.handler;
   const baseStep = BASE_STEPS[h.base.step];
   if (!baseStep) throw new Error(`unknown base step ${h.base.step}`);
-  const group = baseStep(caps[h.base.source].records, pid, h.base);
+  let baseRecords = caps[h.base.source]?.records || [];
+  if (!baseRecords.length && h.base.fallback_source && caps[h.base.fallback_source]?.records?.length) {
+    baseRecords = caps[h.base.fallback_source].records;
+    bump(stats, 'base_fallback_used');
+  }
+  const group = baseStep(baseRecords, pid, h.base);
   const cls0 = classes(group);
   const ek = Object.keys(group.entities);
   if (ek.length !== Object.keys(cls0).length || ek.some((c) => !(c in cls0))) throw new Error(`entity without relationship in ${pid}`);
@@ -573,12 +1182,14 @@ export function buildGroup(recipe, caps, pid, stats = {}) {
     if (!run) throw new Error(`unknown overlay step ${step.step}`);
     run(group, recipe, caps, step, pid, stats);
   }
+  if (h.repair_address !== false) repairSiteAddress(group, stats);
   const cls = { ...cls0, ...classes(group) };
   const name = {}; const counters = {};
   const entities = [];
   for (const [k, e] of Object.entries(group.entities)) {
     if (k === group.seed.parcel) { name[k] = 'parcel'; continue; }
     if (k === group.seed.address) { name[k] = 'address'; continue; }
+    if (k === '+site_address') { name[k] = 'address_1'; entities.push({ name: 'address_1', obj: e }); continue; }
     counters[cls[k]] = (counters[cls[k]] || 0) + 1;
     const n = `${cls[k] === 'address' ? 'mailing_' : ''}${cls[k]}_${counters[cls[k]]}`;
     name[k] = n; entities.push({ name: n, obj: e });

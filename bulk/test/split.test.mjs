@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { gzipSync, inflateRawSync } from 'node:zlib';
-import { keyOf, loadType, split } from '../split.mjs';
+import { keyOf, loadType, parseCsvLine, readDbf, split } from '../split.mjs';
 import { crc32, zipFiles } from '../zip.mjs';
 
 function unzip(buf) {
@@ -130,4 +130,16 @@ test('split: a county-wide setting asked as "measure" is measured over every anc
   assert.ok(s.handler.base.owner_name_style_evidence);
   const z = unzip(readFileSync(path.join(dir, 'm', 'C2.zip')));
   assert.deepEqual(JSON.parse(z['captures/recipe.json']).handler.base.owner_name_style, { comma: false, order: 'LAST FIRST' });
+});
+
+test('readDbf and parseCsvLine parse Hillsborough DBF records and Miami-Dade NAL CSV rows', () => {
+  // Minimal 2-record DBF with 2 fields (FOLIO 10 chars, S_AMT 6 chars), second record deleted ('*').
+  const hdr = Buffer.alloc(32);
+  hdr.writeUInt32LE(2, 4); hdr.writeUInt16LE(32 + 64 + 1, 8); hdr.writeUInt16LE(1 + 10 + 6, 10);
+  const fld = (name, len) => { const b = Buffer.alloc(32); b.write(name, 0, 'latin1'); b[11] = 0x43; b[16] = len; return b; };
+  const rec1 = Buffer.from(' 0000010000250000', 'latin1');
+  const rec2 = Buffer.from('*0000020000999999', 'latin1');
+  const buf = Buffer.concat([hdr, fld('FOLIO', 10), fld('S_AMT', 6), Buffer.from([0x0d]), rec1, rec2]);
+  assert.deepEqual([...readDbf(buf)], [{ FOLIO: '0000010000', S_AMT: '250000' }]);
+  assert.deepEqual(parseCsvLine('23,"01-2345-001","100 OCEAN DR, APT ""5""",MIAMI'), ['23', '01-2345-001', '100 OCEAN DR, APT "5"', 'MIAMI']);
 });
