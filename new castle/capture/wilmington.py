@@ -12,7 +12,7 @@ to the site to turn pages, never read and never saved. Raw pages are under <dir>
 receipts.jsonl. Resumable: a finished block or parcel (file "done") is not requested again.
 
 usage: python3 -I wilmington.py list|details <dir> <parcel ids file> [parcel ...]   or   parse <dir>"""
-import gzip, hashlib, html, http.cookiejar, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import gzip, hashlib, html, http.client, http.cookiejar, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 BASE = "https://cityofwilmingtondecitizens.munisselfservice.com/citizens/PermitsInspections/"
@@ -35,11 +35,13 @@ class Session:
         time.sleep(1.5)
         ts, data = datetime.now(timezone.utc).isoformat(), urllib.parse.urlencode(form).encode() if form else None
         try:
-            r = self.open(urllib.request.Request(url, data, {"User-Agent": UA}), timeout=180)
-            status, body, final, wait = r.status, r.read(), r.geturl(), None
-        except urllib.error.HTTPError as e:
-            status, body, final, wait = e.code, e.read(), e.geturl(), e.headers.get("Retry-After")
-        except OSError as e:
+            try:
+                r = self.open(urllib.request.Request(url, data, {"User-Agent": UA}), timeout=180)
+            except urllib.error.HTTPError as e:
+                r = e
+            status, final, wait = r.status, r.geturl(), r.headers.get("Retry-After")
+            body = b"" if status in (401, 403) else r.read()  # a refusal stops the run even if its page is cut short
+        except (OSError, http.client.HTTPException) as e:
             raise Retry(f"{url}: {e}")
         page = body.decode("utf-8", errors="replace")
         saved = STATE.sub(r"\1", page).encode()
