@@ -1,0 +1,264 @@
+county: New Castle
+state: DE
+slug: new-castle
+fips: "10003"
+snapshot_time: "2026-12-02T15:30:00Z"
+verified_at: "2026-12-02T23:00:00Z"
+history_boundary: Permits from each issuer's earliest public record; county GIS permit layers from 1998.
+
+parcel:
+  canonical_source: New Castle County property tax roll (FY2025 roll, July 1, 2024 base year)
+  canonical_source_url: https://www.newcastlede.gov/DocumentCenter/View/59019/Tyler-Mass-Appraisal-Report-for-New-Castle-County_final
+  assessed_parcel_count: 214788
+  tax_roll_year: FY2025
+  tax_roll_status: certified 2025-02-19 (9 Del. C. 1371F(b))
+  geometry_source: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/0
+  gis_feature_count: 203894
+  gis_snapshot_time: "2026-12-02T14:16:00Z"
+  egress: residential US, direct
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "Parcels/0 has one polygon per tax parcel; condominium, mobile-home and other suffixed units are assessed separately without a polygon. 15,438 such units are taken from Base_Layers/4, 5 and 7, giving 219,332 published properties, 2.1% above the FY2025 active-roll count; the county projects 215,300 parcels for FY2026 (inference: the gap is roll growth since July 2024 plus unit IDs not yet retired in GIS; unproven)."
+  separately_assessed_without_geometry: acknowledged
+  identifier_proven: true
+  identifier_name: PRCLID
+  identifier_format: 10-digit text, leading zeros kept; units add a 5-character suffix (15 characters)
+  join_rule: Match PRCLID as text; permit layers use PRCLID (first 10 characters for the parent parcel).
+  appraisal_access: www3.newcastlede.gov parcel Details pages are disallowed by robots.txt and are not read; county GIS layers are anonymous (1.5 s between requests).
+
+permits:
+  expected_jurisdiction_count: 16
+  assumes_unified_countywide_history: false
+  jurisdiction_boundary: Unincorporated New Castle County plus 15 incorporated towns (parcel field INCORP); Smyrna and Clayton extend into Kent County.
+  secondary_sources:
+    - key: de-ospc-building-permits
+      custodian: Delaware Office of State Planning Coordination
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      portal_kind: open-data-mirror
+      source_role: secondary
+      historical_records: false
+      coverage: Building permits reported by each jurisdiction, 2008-2025, year only (P_YEAR); no permit number, date or status, so it is an optional source
+      collected: "2026-12-03: 84,621 rows; 3,089 in the seven towns below, 3,074 linked after 10 duplicates of county permits (2,939 parcels)"
+      reported_count: 84621
+      max_record_count: 2000
+      enumeration_strategy: whole layer, OBJECTID order (permit-bulk arcgis-layer)
+  jurisdictions:
+    - jurisdiction: Unincorporated New Castle County
+      key: unincorporated-new-castle
+      status: supported
+      custodian: New Castle County Department of Land Use
+      vendor: county permit system published as county ArcGIS layers
+      portal_kind: historical-search
+      portal: https://gis.nccde.org/agsserver/rest/services/CustomMaps/Permits/MapServer
+      source_role: primary
+      historical_records: true
+      anonymous_access: true
+      earliest_record: "1998"
+      reported_count: 584932
+      enumeration_strategy: layer 3 (all permits) plus subset layers 0-2 and 4-11, paged by NEW_OID,OBJECTID, 1,000 per page
+      enumeration_status: complete
+      adapter: county code (new castle/capture/fetch.mjs, transform/permits/transform.mjs)
+      implementation_status: published (elephant-xyz/atlas#268)
+      safe_concurrency: 1 request, 1.5 s apart
+      full_run_estimate: about 25 minutes for the permit layers
+    - jurisdiction: Arden
+      key: arden
+      status: delegated
+      delegated_to: unincorporated-new-castle
+      evidence: 576 county permits on Arden parcels, 1998-2026
+      portal_kind: historical-search
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Ardentown
+      key: ardentown
+      status: delegated
+      delegated_to: unincorporated-new-castle
+      evidence: 358 county permits on Ardentown parcels, 1998-2026
+      portal_kind: historical-search
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Ardencroft
+      key: ardencroft
+      status: delegated
+      delegated_to: unincorporated-new-castle
+      evidence: 237 county permits on Ardencroft parcels, 1998-2026
+      portal_kind: historical-search
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Bellefonte
+      key: bellefonte
+      status: delegated
+      delegated_to: unincorporated-new-castle
+      evidence: 422 county permits on Bellefonte parcels, 1999-2026
+      portal_kind: historical-search
+      source_role: primary
+      historical_records: true
+    - jurisdiction: Newark
+      key: newark
+      status: blocked
+      blocked_reason: unreachable
+      custodian: City of Newark Planning & Development, Code Enforcement Division
+      vendor: Tyler EnerGov Civic Access
+      portal_kind: historical-search
+      portal: https://cityofnewarkde-energovweb.tylerhost.net/apps/selfservice
+      tenant: EnerGovProd (tenantId 1, TenantUrl Home)
+      source_role: primary
+      historical_records: true
+      anonymous_access: false
+      earliest_record: "2024-10-01"
+      reported_count: 4046
+      enumeration_strategy: permit-bulk energov-search
+      enumeration_status: blocked
+      evidence: "2026-12-03: the search API answers HTTP 403 (load balancer) to the runtime's own user agent, with either tenant URL; the public page itself loads. The 4,046 count was read on 2026-12-02 by a request that sent a generic browser user agent, which the collector rules do not allow for a harvest. The approved browser profile was not tried: the server refused an identified collector without showing a challenge, and the profile would only hide that the client is automated."
+      known_exclusions: the state secondary layer has 278 Newark records 2008-2024 (new construction only)
+    - jurisdiction: Wilmington
+      key: wilmington
+      status: supported
+      custodian: City of Wilmington Department of Land Use & Planning
+      vendor: Tyler Munis Citizen Self Service
+      portal_kind: historical-search
+      portal: https://cityofwilmingtondecitizens.munisselfservice.com/citizens/PermitsInspections/Default.aspx
+      source_role: primary
+      historical_records: true
+      anonymous_access: true
+      earliest_record: unknown (converted legacy permits present)
+      enumeration_strategy: list: search the first 8 digits of the parcel IDs (397 blocks cover all 25,961 parcels) and read every result page; details: parcel search, application page, permit page (ASP.NET postbacks)
+      throughput: "2026-12-04: 9 permits on 2 parcels in 98 s, about 11 s per permit, one request at a time; 1,776 applications on the 335 parcels starting 260133"
+      full_run_estimate: "about 17 days for the permit details (estimate: 5.3 applications per parcel x 25,961 parcels x 11 s), after the list. The operator (Adam Kalamchi) approved building the collector and a run of more than 48 hours on 2026-12-04"
+      enumeration_status: in-progress
+      adapter: county code (new castle/capture/wilmington.py)
+      known_exclusions: www.wilmingtonde.gov returns 403 to automated requests; not read
+    - jurisdiction: Smyrna
+      key: smyrna
+      status: supported
+      custodian: Town of Smyrna Building & Inspections
+      vendor: CivicPlus CivicGov 4.0
+      portal_kind: historical-search
+      portal: https://www.civicgov4.com/de_smyrna/portal/index.php?r=permits/index
+      source_role: primary
+      historical_records: true
+      anonymous_access: true
+      earliest_record: "2026-04"
+      reported_count: 425
+      enumeration_strategy: public list, 10 per page, then each permit's view page
+      enumeration_status: complete
+      adapter: county code (new castle/capture/smyrna.py), adapted from bexar/capture/permits/lytle-civicgov
+      collected: "2026-12-03: all 425 permits; 14 name a New Castle County parcel, 12 are on the parcel layer"
+      known_exclusions: 127 Smyrna parcels lie in New Castle County; permits before 2026 are not online
+    - jurisdiction: Delaware City
+      key: delaware-city
+      status: supported
+      custodian: City of Delaware City (self-permitting since Ordinance 14-1215-04, 2015-03-04)
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://www.delawarecity.org/planning-and-zoning/pages/permits lists paper applications only; no public record search
+      historical_records: false
+      reported_count: 90
+      predecessor:
+        source: unincorporated-new-castle
+        period: before 2015
+        evidence: 923 county permits on Delaware City parcels, 1998-2015
+    - jurisdiction: New Castle (city)
+      key: new-castle-city
+      status: supported
+      custodian: City of New Castle Building Department
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://newcastlecity.delaware.gov/building-zoning/ offers paper applications only; no public record search
+      historical_records: false
+      reported_count: 136
+    - jurisdiction: Middletown
+      key: middletown
+      status: supported
+      custodian: Town of Middletown Permits, Licensing & Inspections
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://www.middletown.delaware.gov/departments/permitslicensinginspections directs permit information to Town Hall; PDF forms only
+      historical_records: false
+      reported_count: 2435
+    - jurisdiction: Elsmere
+      key: elsmere
+      status: supported
+      custodian: Town of Elsmere Code Enforcement
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://townofelsmere.com/departments/code-enforcement/ offers forms only
+      historical_records: false
+      reported_count: 18
+    - jurisdiction: Townsend
+      key: townsend
+      status: supported
+      custodian: Town of Townsend (inspections by First State Inspection Agency)
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://townsend.delaware.gov/forms-permits/ offers forms only
+      historical_records: false
+      reported_count: 407
+    - jurisdiction: Odessa
+      key: odessa
+      status: supported
+      custodian: Town of Odessa (inspections by First State Inspection Agency)
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://odessa.delaware.gov/building-permits/ offers forms only
+      historical_records: false
+      reported_count: 3
+    - jurisdiction: Clayton
+      key: clayton
+      status: supported
+      custodian: Town of Clayton (inspections by First State Inspection Agency)
+      portal_kind: open-data-mirror
+      portal: https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3
+      source_role: secondary
+      issuer_portal_minable: false
+      issuer_evidence: https://www.clayton.delaware.gov/1275/Permits-Forms offers a PDF form; its only portal link is a payments site
+      historical_records: false
+      reported_count: 0
+      known_exclusions: 2 Clayton parcels lie in New Castle County
+    - jurisdiction: Newport
+      key: newport
+      status: blocked
+      blocked_reason: not-published
+      custodian: Town of Newport, Town Manager
+      portal: https://newport.delaware.gov/business-licensespermits/
+      portal_kind: application-intake
+      source_role: primary
+      issuer_portal_minable: false
+      historical_records: false
+      evidence: paper forms emailed to the town manager; 0 Newport records in the state layer
+
+source_inventory:
+  corporate_registry: Delaware Division of Corporations; terms-forbid (the search page prohibits data mining and automated tools; no bulk file)
+  contractor_licensing: data.delaware.gov 5zy2-grhr (business licenses) and pjnv-eaih (professional licenses), public domain; no field links a licensee to a business, so not adequate for the identity baseline
+  registry_waiver: "Operator (Adam Kalamchi) waived the registry-before-permits rule for New Castle County on 2026-12-03, for the state secondary layer and Smyrna only; permits are published without contractor names. The Wilmington run over 48 hours is not covered."
+  property_geometry: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/0
+  unit_layers: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/4, 5, 7
+  structures: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/6
+  zoning: https://gis.nccde.org/agsserver/rest/services/BaseMaps/Zoning/MapServer/4, 6
+  flood: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28, 3 (DFIRM_ID 10003C)
+  permit_authority_boundary: 15 incorporated towns plus unincorporated New Castle County
+  publication_rights: public anonymous government layers; no published licence; source cited on every record
+
+stack:
+  orchestrator: restate
+  restate_admin_url: http://localhost:9070
+  services_registered: true  # all 7 services listed by <admin>/services (--probe); the services process was not running at verification
+  verified_at: "2026-12-02T23:00:00Z"
+  publication:
+    in_scope: true
+    upload_node: filebase-kubo-rpc
+
+approved_exceptions:
+  - gate: parcel
+    reason: "Approved by the operator (Adam Kalamchi) on 2026-12-03: the FY2025 tax roll of 214,788 parcels is the official count, with 219,332 properties published. The map layer has 203,894 parcels (5.1% fewer) because condominium, mobile-home and other units are assessed without their own polygon; 15,438 units from the county unit layers are added."
