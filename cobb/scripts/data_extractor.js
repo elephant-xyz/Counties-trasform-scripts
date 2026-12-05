@@ -32,6 +32,7 @@ const { mapOwners } = require("./ownerMapping.js");
 const { mapStructures } = require("./structureMapping.js");
 const { mapLayouts } = require("./layoutMapping.js");
 const { mapUtilities } = require("./utilityMapping.js");
+const { parseAddress } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 const PARSER_VERSION = "cobb-qpublic-v1.0.0";
 const MAPPING_VERSION = "cobb-luc-class-2026-11-26";
@@ -538,6 +539,28 @@ function main() {
     country_code: "US",
     municipality_name: districtCity(districtCode),
   });
+  // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
+  // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only
+  // the County group links. A situs the shared rules give a reason code (no house number, unparseable) keeps
+  // the County link on the Seed address.
+  const parsedSitus = parseAddress(situs);
+  if (parsedSitus.status === "parsed") {
+    const f = parsedSitus.fields;
+    writeJSON("address_1.json", {
+      ...prov(),
+      ...f,
+      ...(COUNTY_NAME ? { county_name: COUNTY_NAME } : {}),
+      state_code: f.state_code || "GA",
+      country_code: "US",
+      municipality_name: districtCity(districtCode),
+      route_number: null,
+      township: null,
+      range: null,
+      section: null,
+      block: null,
+    });
+    writeRel("relationship_property_address_1.json", "property.json", "address_1.json");
+  }
 
   // ---- lot ----
   const acres = toNum(summary["Acres"]);
