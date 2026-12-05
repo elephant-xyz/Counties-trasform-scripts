@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+
+
+<html lang="en-US">
+  <head><meta charset="utf-8" /><meta name="description" content="SmartGov Public Portal by Granicus" /><meta name="author" content="Granicus" /><title>
+	Town of Oro Valley, AZ Public Portal
+</title><link href="/Styles/redmond/jquery-ui-1.9.0.custom.min.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Scripts/bootstrap/css/bootstrap.min.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/font-awesome/css/font-awesome.min.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/toastr.min.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/jquery.Jcrop.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/notifications/main.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/chosen.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/ils-daterangepicker.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/site.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/ils-custom.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/sgc-business.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/payment-vendors.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/landing-page.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/dropzone/dropzonecustom.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+<link href="/Styles/StandardStyles.css?v=v2026.20.1" rel="stylesheet" type="text/css" />
+
+<link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+
+
+<script type="text/javascript">
+window.AddressCountryEntryLabels = {
+    state: "State",
+    province: "Province",
+    zipCode: "Zip Code",
+    postalCode: "Postal Code",
+    arcGisLookupUnavailable: "Address lookup is available for US, Canadian, and Puerto Rico addresses only.",
+    arcGisVerifyUnavailable: "Address verification is available for US, Canadian, and Puerto Rico addresses only."
+};
+</script>
+
+<script type='text/javascript' src='/Scripts/Shared/SgcMessages.js?v=v2026.20.1'></script>
+
+<script type="application/json" id="sgc-messages-data">{"culture":"en-US","messages":{"Js.FormSupport.AjaxError":"AJAX Error: ","Js.FormSupport.ParseError":"Parse error: ","Js.FormSupport.UnspecifiedError":"Unspecified error.","Js.Attachment.ErrorPrefix":"Error: ","Js.Attachment.InvalidImageExtension":"Please select an image file with one of the following extensions: {extensions}.","Js.IlsSearch.SelectField":"Please select a field.","Js.IlsSearch.ErrorPrefix":"error: "},"labels":{"Js.FormSupport.RemainingCharacters":"Remaining characters : ","Js.IlsSearch.AddField":"Add Field","Js.IlsSearch.AddSearchFields":"Add Search Fields:","Js.IlsSearch.AddToList":"Add To List","Js.IlsSearch.Close":"Close","Js.IlsSearch.FetchingFields":"Fetching fields...","Js.IlsSearch.Remove":"Remove","Js.IlsSearch.Search":"Search","Js.IlsSearch.SearchFieldsTitle":"Search Fields","Js.IlsSearch.SelectAttributes":"Select Attributes","Js.IlsSearch.SelectFieldOption":"--Select Field--","Js.IlsSearch.SelectProperties":"Select Properties","Js.IlsSearch.SelectedSearchFields":"Selected Search Fields:","Js.IlsSearch.UncheckToRemove":"Un-check values to remove from filter"}}</script>
+<script type="text/javascript">
+    SgcMessages.init(JSON.parse(document.getElementById("sgc-messages-data").textContent));
+</script>
+
+<script type='text/javascript' src='/Scripts/jquery/jquery.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/jqueryui/jquery-ui.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/jquery.ba-throttle-debounce.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/jquery.tablesorter.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/FormSupport.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/AddressCountryEntry.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/ajaxupload.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/jquery.Jcrop.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/bootstrap/js/bootstrap.bundle.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/toastr.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/portal-scripts.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/ils.infieldlabel.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/ils-daterangepicker.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/notifications/notification.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Dialog.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/PortalAttachmentSupport.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/parcel.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/location-entry-map.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/dropzone/dropzone.min.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/landingPage.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/sgcBusinessLicense.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/ApplicationSearchHelper.js?v=v2026.20.1'></script>
+
+<script type='text/javascript' src='/Scripts/Shared/StringUtil.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ErrorSupport.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ListSupport.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/portal-map-support.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Maps/esri-map.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/AttachmentSupport.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/inputMask/jquery.inputmask.bundle.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ils-list.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ils-overlay.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ils-autocomplete.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/ils-datepicker.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/Controls.js?v=v2026.20.1'></script>
+<script type='text/javascript' src='/Scripts/Shared/StencilSupport.js?v=v2026.20.1'></script>
+
+
+<script>
+  FormSupport.applicationRoot = "";
+  FormSupport._rootImagePath = "~/img/";
+</script>
+
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({ pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL }, 'google_translate_element');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const script = document.createElement('script');
+        script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        script.async = true;
+        document.head.appendChild(script);
+    });
+</script>
+
+<script type="text/javascript">
+    FormSupport.applicationRoot = "";
+    document.addEventListener(
+        "btnclick",
+        function (event) { SgSupport.handleBrButtonClick(event) },
+        false
+    );
+    document.addEventListener(
+        "datePickerChanged",
+        function (event) { SgSupport.handleDatePickerChange(event) },
+        false
+    );
+</script>
+
+<!-- Initialize the smartgov stencil components -->
+<script type='module' src='/Scripts/sgcomps/www/build/sgcomps.esm.js?v=v2026.20.1'></script>
+
+<script nomodule='' src='/Scripts/sgcomps/www/build/sgcomps.js?v=v2026.20.1'></script>
+
+
+    <script type="text/javascript" src="/Scripts/Shared/PendoHelper.js"></script>
+    <script type="text/javascript" src="/Scripts/Shared/GXAHelper.js"></script>
+    
+          
+
+
+<script>
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+          
+    ga('create', 'UA-41213900-2', 'smartgovcommunity.com');
+    ga('send', 'pageview');
+</script></head>
+    
+  <body class="site-mode" data-bs-spy="scroll" data-bs-target="#scroll-target" data-offset="65">
+    <div class="site-content-container">
+       
+       
+      
+
+<!-- top bar with logo -->
+<section id="top-bar-section">
+  <div class="top-bar-container">
+    <div class="sgc-container"> 
+          <span>
+            <a href="/Public/Home"><img src="/Public/BannerImage" alt="Permitting Home"></a>
+          </span>
+        
+        <span class="login-nav float-end">
+          
+          <a href="/Register/RegisterUser">Sign Up</a> or <a href="/Public/Account/LogIn">Log In</a>
+          
+            <div id="google_translate_element"></div>      
+                
+        </span>
+    </div> 
+  </div> 
+</section> <!-- /top-bar section -->  
+
+      
+      <section id="main-content">
+        <div class="main-content-container">
+          <div class="sgc-container">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="site-mode-content-box">
+                  
+    <div class="row row-centered">    
+        <div class="col-lg-12 min-template-controls-container">
+            <div class="row row-centered">
+                <div class="col-lg-12">
+                    <div class="row row-centered">
+                        <div class="col-lg-10">              
+                                        
+                        </div>
+                    </div>
+                </div>        
+            </div>
+            <div class="row row-centered">
+                <div class="col-lg-10">  
+                    
+    <form id="_form_30844" method="post" action="/Parcels/ParcelSearch">
+<input type="hidden" name="_conv" value="1" />
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="search-options float-end">
+                    <a href="javascript:void(0);" onclick="FormSupport.submitAction( 'MapResults' );" style="display:none"><i class="icon fa fa-map-marker-alt"></i> <small>Map Search</small></a>
+                </div>
+            </div>
+        </div>
+        <div class="home-disclaimer-content">
+            <div style="color: rgb(0, 0, 0); font-size: medium;">
+<table style="border-collapse:collapse; width:368pt">
+	<tbody>
+		<tr>
+			<td style="height:45pt; vertical-align:bottom; width:368pt">The parcel search module allows you to search for parcels and related public information. Search by parcel number, address or owner name.&nbsp; You can also search by panning and/or zooming in/or out on the map.</td>
+		</tr>
+	</tbody>
+</table>
+</div>
+        </div>
+        <div class="search-container">
+            <div class="row">
+                <div class="col-lg-10">
+                    <div class="search-input">
+                        <label for="query" data-margin-left="130px" data-margin-top="10px" class="infield-label">Search parcels by #, address, or owner name</label>
+                        <i class="sprite-search"></i>
+                        <input type="text" autocomplete="off" id="query" name="query" class="search-input-control h-sm" value="99999999X"/>
+                        
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div id="search-results" class="search-results">
+            <input type="hidden" name="search_listState" value="{&quot;Filter&quot;:[{&quot;key&quot;:&quot;Parcel.Inactivated&quot;,&quot;op&quot;:&quot;=&quot;,&quot;val&quot;:&quot;False&quot;},{&quot;$or&quot;:[{&quot;key&quot;:&quot;Parcel.ParcelNumber&quot;,&quot;op&quot;:&quot;LIKE&quot;,&quot;val&quot;:&quot;99999999X%&quot;},{&quot;key&quot;:&quot;Address.Street1&quot;,&quot;op&quot;:&quot;LIKE&quot;,&quot;val&quot;:&quot;99999999X%&quot;},{&quot;key&quot;:&quot;Parcel.PrimaryOwner.Contact.DisplayName&quot;,&quot;op&quot;:&quot;LIKE&quot;,&quot;val&quot;:&quot;99999999X%&quot;}]}],&quot;Sort&quot;:[{&quot;key&quot;:&quot;Parcel.ParcelNumber&quot;,&quot;op&quot;:&quot;DESC&quot;}],&quot;Group&quot;:&quot;None&quot;,&quot;PageNumber&quot;:1,&quot;ActiveWorkspaceId&quot;:&quot;&quot;}" />    
+<div class="alert alert-info">No results found</div>
+
+
+<script>
+    var ParcelSearchResults = {
+        gotoPage: function (pageNumber) {
+            $('#_parcelSearchPage').val(pageNumber);
+            FormSupport.contentAction('SearchPage', $('#search-results'));
+            window.scrollTo(0);
+        }
+    };
+</script>
+        </div>
+    </form>
+
+
+                </div> <!-- /col-lg-10 -->     
+            </div>  <!-- /row -->
+        </div> <!-- /col-lg-12 -->   
+    </div> <!-- /row -->
+    
+    <script>
+        var ParcelSearch = {
+            timer: null,
+            startTimer: function () {
+                if (ParcelSearch.timer) {
+                    clearTimeout(ParcelSearch.timer);
+                }
+
+                ParcelSearch.timer = setTimeout(ParcelSearch.timerExpired, 500);
+            },
+            timerExpired: function () {
+                ParcelSearch.timer = null;
+                ParcelSearchResults.gotoPage(0);
+            }
+        };
+
+        $(function () {
+            $('#query').keypress(ParcelSearch.startTimer);
+        });
+    </script>
+
+            
+                </div>
+              </div> <!-- /span12 -->
+            </div> <!-- /row -->
+          </div> <!-- /container -->          
+        </div> <!-- /main-content-container -->
+      </section>
+
+      
+
+<footer>
+  <div class="footer-container">
+    <div class="container">
+      <div class="row">
+        <div class="offset-lg-3 col-lg-2">
+          <a href="https://www.orovalleyaz.gov/Home" target="_blank">Town of Oro Valley, AZ</a>
+        </div>
+        <div class="col-lg-2">
+           <a href="/Public/PrivacyPolicy">Privacy Policy</a>
+        </div>
+        <div class="col-lg-2">
+          <a href="/Public/RefundPolicy">Refund Policy</a>
+        </div>
+      </div> <!-- /row -->
+         
+      <div class='footer-custom-links'>
+<div class='row'>
+<div class='offset-lg-1 col-lg-2'>
+<a href='https://www.orovalleyaz.gov/Government/Departments/Community-and-Economic-Development'>Permitting, Planning and Inspection Information</a>
+</div>
+<div class=' col-lg-2'>
+<a href='https://www.orovalleyaz.gov/Government/Departments/Public-Works/Services/Apply-for-a-Right-of-Way-Permit'>Right-of-Way Information</a>
+</div>
+<div class=' col-lg-2'>
+<a href='https://www.orovalleyaz.gov/Government/Departments/Community-and-Economic-Development/Business-License-Information'>Business License Information</a>
+</div>
+<div class=' col-lg-2'>
+<a href='https://www.orovalleyaz.gov/Government/Departments/Community-and-Economic-Development/Services/File-a-Code-Violation-Complaint?BestBetMatch=code%20compliance|ea5c9906-5161-4d23-ad5f-a579cbd699b2|cdaa19fe-9bfd-4b04-b637-5f146711a62a|en-US'>Code Compliance Information</a>
+</div>
+<div class=' col-lg-2'>
+<a href='https://www.orovalleyaz.gov/Government/Departments/Community-and-Economic-Development/Development-services-bonds-and-fees'>Fee Schedule</a>
+</div>
+</div>
+</div>
+
+
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="powered-by-container">
+              Powered by SmartGov, &copy; 2011 - 2026 <a target="_blank"  href="https://granicus.com/">Granicus</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <script type="text/javascript">
+        FormSupport.ready(function () {
+            // Dynamic padding to prevent footer overlap.
+            var mainContainer = $("div.main-content-container");
+            var footerHeight = $("div.footer-container").outerHeight();
+            var isSiteMode = $("body").hasClass("site-mode");
+
+            if (isSiteMode && mainContainer.outerHeight() && footerHeight) {
+                mainContainer.css("padding-bottom", `${footerHeight + 70}px`);
+            }
+        });
+    </script>
+</footer>
+                              
+    </div> <!-- /site-content-container -->
+    <script type="text/javascript"> 
+        // if we are using pendo, initialize it
+        $(document).ready
+        (
+            function () {
+                  PendoHelper.init("1ecfdd71-f46c-451b-7f50-e31729715fd2", "",
+                    "", "", "", "", "SGP");
+            }
+        );
+    </script>
+    
+  </body>
+</html>
