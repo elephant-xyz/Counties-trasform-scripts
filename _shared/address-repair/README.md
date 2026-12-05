@@ -1,0 +1,35 @@
+# Shared address repair rules
+
+County site addresses are published as one line of text (`11937 DIETZ DR 1, TAMPA, FL 33626`). These rules split
+them into the Elephant lexicon's structured parts (number, street, suffix, directions, unit, city, state, ZIP),
+match each to its parcel, and give every address they can't fix exactly one reason code. Same input, same output:
+no model, no network.
+
+**This folder is the only place to edit the rules.** Each repaired county gets a generated copy in its own
+`scripts/` folder, because a county's scripts are zipped and run on their own.
+
+| File | What it is |
+|---|---|
+| `address.mjs` | The rules: `parseAddress`, `repairCounty`, `unitRequired`, `schemaProblem`, `REASONS` |
+| `lexicon-address-enums.json` | Allowed suffixes and directions, from the public Elephant lexicon |
+| `sync.mjs` | Writes the county copy (`node _shared/address-repair/sync.mjs baker`) or checks all copies (`--check`) |
+| `scripts/repair-county.mjs` | Runs the rules over a whole county's site addresses: repaired rows, reason table, report |
+| `scripts/check-county.mjs` | A county's definition of done: nothing dropped, lexicon rules, deterministic, property IDs unchanged |
+| `test/` | Tests from real county rows; run `node --test _shared/address-repair/test/*.test.mjs` |
+
+## The rules, in short
+- **Site addresses only** (the property's own address), not owner mailing addresses.
+- **Unit required** when the property is condo-like, or when two or more **homes** share one street address
+  (a home and its empty lot sharing an address is not a unit).
+- **Reason codes:** `NO_ADDRESS_TEXT`, `NO_HOUSE_NUMBER`, `UNPARSEABLE`, `SCHEMA_PATTERN_FAIL`, `NO_PARCEL_MATCH`,
+  `MULTIPLE_PARCEL_MATCH`, `UNIT_REQUIRED_NOT_FOUND`.
+- **Property IDs must not change:** the Seed's address stays exactly as published; the repaired address is a new
+  structured address linked from the County group.
+
+## Using it in a county
+1. `node _shared/address-repair/sync.mjs <county>` writes `<county>/scripts/address-repair.js` (do not edit it).
+2. In that county's `data_extractor.js`: `const { parseAddress } = require("./address-repair");` and use it for
+   the site address.
+3. Run the county, then `scripts/check-county.mjs` on its output.
+
+Every pull request that touches these rules or a county copy runs the tests and fails if a copy differs from the master.
