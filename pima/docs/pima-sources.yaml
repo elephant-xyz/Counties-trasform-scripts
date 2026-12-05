@@ -1,0 +1,300 @@
+county: Pima
+state: AZ
+slug: pima
+fips: "04019"
+snapshot_time: "2026-11-28T15:27:09Z"
+
+parcel:
+  canonical_source: Pima County Assessor Tax Year 2027 Notice of Value file (Notice27.csv)
+  canonical_source_url: https://www.asr.pima.gov/Downloads/Data/realprop/2027/noticeval/Notice27.ZIP
+  canonical_source_file_date: "2026-01-28"
+  assessed_parcel_count: 444698
+  assessed_row_count: 468383
+  gis_source: Pima County GIS txregion (tax parcels, lots and condos), https://gis.pima.gov/data/contents/metadet.cfm?name=txregion, refreshed 2026-11-25
+  gis_feature_count: 449060
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: GIS has 4,362 more features (+0.98%), including common areas and private street parcels that carry a tax code; the Assessor notice roll is the canonical denominator
+  separately_assessed_without_geometry: none
+  identifier_proven: true
+  identifier_name: Parcel
+  identifier_format: "#########"
+  join_rule: Preserve as 9-character text with leading zeros; the Class Master ClsMst27.csv holds the same 444,698 parcels
+
+permits:
+  expected_jurisdiction_count: 8
+  expected_jurisdiction_basis: Pima County lists five municipalities and two tribal nations (https://www.pima.gov/living-in-pima-county), plus unincorporated Pima County; Census place list for Arizona confirms the five incorporated places (Marana also extends into Pinal County)
+  not_counted:
+    - Federal enclaves (Davis-Monthan AFB, Saguaro National Park, Coronado National Forest, Organ Pipe, Buenos Aires NWR) build under federal authority and issue no local permits
+    - Arizona Department of Housing, Office of Manufactured Housing issues manufactured-home installation permits only where no local agreement exists; the 2000-2009 PAG file carries these as jurisdiction MH (State Fire Marshal). Each local authority now issues manufactured-building permits itself (Pima Accela record type Manufactured Building Permit; South Tucson publishes manufactured-home requirements)
+    - The Tohono O'odham Gila Bend and Florence lands lie in Maricopa and Pinal counties; only the Sells (Pima part) and San Xavier lands are in Pima
+  delegation_notes:
+    - South Tucson and Pima County hold an intergovernmental agreement for reciprocal building-code services (Board of Supervisors 2023-06-20, CT-DSD-23-428, 5 years); South Tucson still issues its own permits, so it stays its own authority
+  assumes_unified_countywide_history: false
+  run_scope: This run mines the County (appraisal) group only; permit harvest is a separate later pass
+  source_research_verified_at: "2026-11-28"
+  ranking_rule: bulk or API first, then a portal searchable by parcel, then address only, then records request
+  secondary_sources:
+    - name: PAG residential building permits, all jurisdictions (Pima County GIS layer perm_all)
+      portal_kind: vendor-aggregate
+      source_role: secondary
+      historical_records: false
+      coverage: 2000-01 to 2009-06, 72,613 points, parcel field PARCEL, jurisdictions PC, COT, MAR, OV, SAH, MH
+      access: metadata https://gis.pima.gov/data/contents/metadet.cfm?name=perm_all; not on the Geospatial Data Portal; PAG sells data services
+      use: discovery and cross-checks only
+    - name: Pima County Assessor parcel detail PermitInfo[]
+      portal_kind: assessor-copy
+      source_role: secondary
+      historical_records: false
+      coverage: permits the Assessor copied to value improvements; already in the appraisal capture (asr.pima.gov not probed by this research)
+      use: discovery and cross-checks only
+  jurisdictions:
+    - jurisdiction: unincorporated Pima County
+      key: unincorporated-pima
+      status: excluded
+      reason: out of this appraisal-only run
+      issues_permits_evidence: Pima County Development Services Building and Site Development issues permits outside the five municipalities (pima.gov permit FAQ)
+      vendor: Accela Citizen Access (tenant PIMA)
+      portal_kind: historical-search
+      portal: https://aca-prod.accela.com/PIMA/Cap/CapHome.aspx?module=Building
+      source_role: primary
+      historical_records: true
+      access: anonymous; no CAPTCHA seen; default date window is 20 years, set Start Date to reach older records; "Download results" exports the result list
+      parcel_key: Parcel No. (9-character Assessor parcel, e.g. 20581007C)
+      history_start: 1995 on the sampled parcel (legacy record 97462, type Historical Permit, prefix PMSHIST); earliest countywide unknown
+      record_types: Building Permit, Electrical/Mechanical, Other Structures, Manufactured Building, Damage/Demo, Site Work, Septic, Floodplain Use, Right of Way, Historical Permit, C of O Historical, Revision
+      sources_ranked:
+        - rank: 1
+          kind: portal-parcel
+          url: https://aca-prod.accela.com/PIMA/Cap/CapHome.aspx?module=Building
+        - rank: 2
+          kind: portal-address
+          url: https://gis.pima.gov/dsd/permits/cardsearch.cfm?qparcel=<parcel>
+          note: scanned permit cards before about 1998, stored by free-form address; anonymous
+        - rank: 3
+          kind: records-request
+          url: https://www.pima.gov/records-search
+      bulk_or_api: none for building permits; GISOpenData LandRecords/MapServer/7 is development plans (subdivision/site), not building permits
+      blockers: none observed
+      records_request:
+        recipient_office: Pima County Development Services, Building and Site Development
+        request_portal_url: https://www.pima.gov/records-search
+        system_scope: Building permit history and permit cards before Accela, by parcel or address; residential plans before 2007 may be gone under the retention schedule
+        route: records-first
+    - jurisdiction: City of Tucson
+      key: tucson
+      status: excluded
+      reason: out of this appraisal-only run
+      issues_permits_evidence: City of Tucson Planning and Development Services issues building permits through TDC Online
+      vendor: Tyler EnerGov (TDC Online, live 2022-10-31) plus Property Research Online (PRO) and ArcGIS permit layers
+      portal_kind: historical-search
+      portal: https://pro.tucsonaz.gov/parcel_search/<parcel>
+      source_role: primary
+      historical_records: true
+      access: anonymous on PRO, EnerGov public search and ArcGIS; no CAPTCHA seen
+      parcel_key: PRO and PDSD_ResidentialBldg carry the 9-character Assessor parcel; PDSD_PERMITS_ALL has address and point only
+      history_start: PDSD_PERMITS_ALL earliest valid issue date 1992-10-29; PRO documents mostly 2006 onward, microfiche back to the mid-1950s by records request
+      sources_ranked:
+        - rank: 1
+          kind: bulk-arcgis
+          url: https://mapdata.tucsonaz.gov/arcgis/rest/services/PublicMaps/OpenData_PropertyPlanning/MapServer/2
+          note: PDSD_PERMITS_ALL, 657,156 rows, legacy system to about 2022-10; 220 rows dated 1810 (sentinel), 7 dated after 2026, 163,602 with no issue date; no parcel field; maxRecordCount 2000, pagination supported
+        - rank: 1
+          kind: bulk-arcgis
+          url: https://mapdata.tucsonaz.gov/arcgis/rest/services/PublicMaps/PermitsCode/MapServer/85
+          note: PDSD_ResidentialBldg from EnerGov, 20,424 rows, every row has PARCEL, issue dates 1997-08 to 2026-11, nightly refresh; links ENGOV_URL and PRO_URL
+        - rank: 1
+          kind: bulk-arcgis
+          url: https://mapdata.tucsonaz.gov/arcgis/rest/services/PublicMaps/PermitsCode/MapServer/81
+          note: PDSD_CommercialBldg from EnerGov, 5,014 rows from 1998
+        - rank: 2
+          kind: portal-parcel
+          url: https://pro.tucsonaz.gov/parcel_search/<parcel>
+          note: one GET per parcel lists every permit with status, dates, type and description, plus documents
+        - rank: 2
+          kind: portal-search
+          url: https://tdc-online.tucsonaz.gov/#/search
+          note: EnerGov Citizen Self Service public search (redirects to cityoftucsonaz-energovweb.tylerhost.net/apps/selfservice)
+        - rank: 3
+          kind: records-request
+          url: https://tdc-online.tucsonaz.gov
+      blockers: none observed
+      records_request:
+        recipient_office: City of Tucson Planning and Development Services, Records
+        request_portal_url: https://tdc-online.tucsonaz.gov
+        system_scope: Building permits and plans not on PRO, including microfiche from the mid-1950s
+        route: api-first
+    - jurisdiction: Town of Marana
+      key: marana
+      status: excluded
+      reason: out of this appraisal-only run
+      issues_permits_evidence: Marana Development Services issues building, fire and sign permits (CityView portal)
+      vendor: Harris CityView (current) plus CentralSquare eTRAKiT (legacy, still online)
+      portal_kind: historical-search
+      portal: https://cityview.maranaaz.gov/Permit/Locator
+      source_role: primary
+      historical_records: true
+      access: anonymous on both; no CAPTCHA seen; eTRAKiT answers 403 to plain curl and loads in a browser
+      parcel_key: Assessor parcel with letter suffix (e.g. 21737060A) on both
+      history_start: eTRAKiT 2002 (B0212-169 on the sampled parcel); CityView shows 2023 onward on the same parcel, earliest unknown
+      sources_ranked:
+        - rank: 2
+          kind: portal-parcel
+          url: https://www.maranaegov.com/eTRAKiT/Search/permit.aspx
+          note: search by PERMIT NO, ADDRESS, PARCEL NO or SUBDIVISION; returns at most 100 rows per search (110 on the sample parcel), 20 per page
+        - rank: 2
+          kind: portal-parcel
+          url: https://cityview.maranaaz.gov/Permit/Locator
+          note: type-ahead search by application number, address or parcel; Legacy types mark migrated records
+        - rank: 3
+          kind: records-request
+          url: https://www.maranaaz.gov/Departments/Development-Services
+      bulk_or_api: none found
+      blockers: eTRAKiT 100-row cap per search; overlap between eTRAKiT and CityView not measured
+      records_request:
+        recipient_office: Town of Marana Development Services
+        request_email: permits@maranaAZ.gov
+        system_scope: Complete building-permit history by parcel from eTRAKiT and CityView, including pre-2002 paper records
+        route: records-first
+    - jurisdiction: Town of Oro Valley
+      key: oro-valley
+      status: excluded
+      reason: out of this appraisal-only run
+      issues_permits_evidence: Oro Valley Community and Economic Development issues building permits (SmartGov since 2022-06)
+      vendor: Granicus SmartGov (since 2022-06; prior system not named)
+      portal_kind: historical-search
+      portal: https://twn-orovalley-az.smartgovcommunity.com/Parcels/ParcelHome
+      source_role: primary
+      historical_records: true
+      access: anonymous parcel search; no CAPTCHA seen; parcel detail URL uses a GUID, not the parcel number
+      parcel_key: Assessor parcel, no dashes (e.g. 219196610)
+      history_start: 2012 on the sampled parcel (B1200249, built 2012); migrated records may carry a batch date; earliest unknown
+      sources_ranked:
+        - rank: 2
+          kind: portal-parcel
+          url: https://twn-orovalley-az.smartgovcommunity.com/Parcels/ParcelHome
+        - rank: 3
+          kind: records-request
+          url: https://www.orovalleyaz.gov/Government/Departments/Community-and-Economic-Development
+      bulk_or_api: none found; the public portal has a Reports page not yet checked
+      blockers: none observed
+      records_request:
+        recipient_office: Town of Oro Valley Community and Economic Development
+        request_email: permits@orovalleyaz.gov
+        system_scope: Building-permit history by parcel, including records from the system before SmartGov
+        route: records-first
+    - jurisdiction: Town of Sahuarita
+      key: sahuarita
+      status: excluded
+      reason: out of this appraisal-only run
+      issues_permits_evidence: Sahuarita Planning and Building Department issues building permits through Accela
+      vendor: Accela Citizen Access (tenant TOS)
+      portal_kind: historical-search
+      portal: https://aca-prod.accela.com/TOS/Cap/CapHome.aspx?module=Building
+      source_role: primary
+      historical_records: true
+      access: anonymous; no CAPTCHA seen; default window starts 40 years back; "Download results" export
+      parcel_key: Parcel No. field
+      history_start: unknown; a date-only search returns nothing (Accela needs another field), so the earliest record is not proven
+      sources_ranked:
+        - rank: 2
+          kind: portal-parcel
+          url: https://aca-prod.accela.com/TOS/Cap/CapHome.aspx?module=Building
+        - rank: 3
+          kind: records-request
+          url: https://sahuaritaaz.gov/797/Permit-Search
+      bulk_or_api: none found
+      blockers: none observed
+      records_request:
+        recipient_office: Town of Sahuarita Planning and Building Department
+        request_email: buildapps@sahuaritaaz.gov
+        system_scope: Building-permit history by parcel, including records before Accela
+        route: records-first
+    - jurisdiction: City of South Tucson
+      key: south-tucson
+      status: excluded
+      reason: out of this appraisal-only run; online portal live only since 2026-03-02 and its search is CAPTCHA-blocked
+      issues_permits_evidence: South Tucson Planning, Zoning and Development Services reviews plans and inspects all construction in the city
+      vendor: iWorQ
+      portal_kind: historical-search
+      portal: https://southtucson_permit.portal.iworq.net/SOUTHTUCSON/permits/600
+      source_role: primary
+      historical_records: false
+      access: search by permit number, permit date, parcel address or contractor behind invisible reCAPTCHA v3; the browser search returned "Your identity could not be verified"
+      parcel_key: none; address only
+      history_start: 2026-03-02; earlier permits were paper
+      sources_ranked:
+        - rank: 3
+          kind: portal-address
+          url: https://southtucson_permit.portal.iworq.net/SOUTHTUCSON/permits/600
+          note: blocked by reCAPTCHA v3
+        - rank: 4
+          kind: records-request
+          url: https://www.southtucsonaz.gov/devservices
+      bulk_or_api: none found
+      blockers: reCAPTCHA v3 on search; pre-2026 history only on paper
+      records_request:
+        recipient_office: City of South Tucson Planning, Zoning and Development Services
+        request_portal_url: https://www.southtucsonaz.gov/devservices
+        system_scope: All building permits by address and parcel, paper records before 2026-03-02 and iWorQ records since
+        route: records-first
+    - jurisdiction: Tohono O'odham Nation
+      key: tohono-oodham
+      status: excluded
+      reason: tribal permitting authority, outside county and municipal systems; no public permit records online
+      issues_permits_evidence: 18 T.O.C. Chapter 3 (Resolution 13-168, 2013) adopts building codes administered by the Planning and Economic Development Department; its Building Inspection office inspects construction on Nation lands, including San Xavier and the Pima part of Sells
+      vendor: none public
+      portal_kind: none
+      source_role: primary
+      historical_records: false
+      access: custodian only
+      parcel_key: none; trust land has homesite assignments, not county parcels
+      history_start: unknown
+      sources_ranked:
+        - rank: 4
+          kind: records-request
+          url: https://www.tonation-nsn.gov/planning-economic-development/building-inspection/
+      blockers: no online source; tribal records are not subject to Arizona public records law
+      records_request:
+        recipient_office: Tohono O'odham Nation Planning and Economic Development Department, Building Inspection
+        request_portal_url: https://www.tonation-nsn.gov/planning-economic-development/building-inspection/
+        system_scope: Building permits and inspections on Nation lands in Pima County
+        route: records-first
+    - jurisdiction: Pascua Yaqui Tribe
+      key: pascua-yaqui
+      status: excluded
+      reason: tribal permitting authority, outside county and municipal systems; no public permit records online
+      issues_permits_evidence: Tribal Code 8 PYTC Part IV Chapter 4-2 Building and Construction; 6 PYTC 3-1-370 requires a building permit for home-improvement loans; 2 PYTC 2-19 gives the Facilities Management Department an Inspections program
+      vendor: none public
+      portal_kind: none
+      source_role: primary
+      historical_records: false
+      access: custodian only
+      parcel_key: none; reservation land
+      history_start: unknown
+      sources_ranked:
+        - rank: 4
+          kind: records-request
+          url: https://www.pascuayaqui-nsn.gov/
+      blockers: no online source; issuing office not confirmed beyond the tribal code
+      records_request:
+        recipient_office: Pascua Yaqui Tribe Facilities Management Department, Inspections
+        request_portal_url: https://www.pascuayaqui-nsn.gov/
+        system_scope: Building permits on the New Pascua reservation
+        route: records-first
+
+stack:
+  orchestrator: restate
+  restate_admin_url: http://localhost:9070
+  services_registered: true
+  verified_at: "2026-11-28T15:27:09Z"
+  publication:
+    in_scope: false
+    upload_node: null
+  coverage_push:
+    installed: true
+    oracle_data_dirs: $ORACLE_DATA_DIR
+    python: $COVERAGE_PYTHON
+    machine_id: adam-laptop
+    verified_at: "2026-11-28T15:27:09Z"
+
+approved_exceptions: []

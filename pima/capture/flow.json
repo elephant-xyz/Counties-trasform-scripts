@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "key": "ParcelDetails",
+      "request": {
+        "method": "POST",
+        "url": "https://www.asr.pima.gov/AssessorSiteData/api/get/parceldetails",
+        "headers": {
+          "content-type": "application/json",
+          "User-Agent": "Mozilla/5.0 (compatible; ElephantPimaMiner/1.0; +https://github.com/elephant-xyz/oracle-node)"
+        },
+        "json": {"parcel": "{{=it.request_identifier}}", "taxyear": 2027}
+      }
+    }
+  ]
+}
