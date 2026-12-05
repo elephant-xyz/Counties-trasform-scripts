@@ -256,3 +256,29 @@ test("accessories, block wall, joint tenancy deed and new permit purposes", () =
   const warned = JSON.parse(out["source_payload.ndjson"]).warnings.map((w) => w.raw);
   assert.ok(!warned.includes("CELL TOWER"), "known no-space accessory is raw-kept, not warned");
 });
+
+test("trailing & / AND owner continuation joins into full_name for sale matching; independent line 2 stays separate", () => {
+  for (const [owner1, grantee] of [
+    ["SMITH JOHN &", "SMITH JOHN & JONES MARY ELIZABETH ALEXAN"],
+    ["SMITH JOHN AND", "SMITH JOHN AND JONES MARY ELIZABETH ALEX"],
+  ]) {
+    assert.equal(grantee.length, 40);
+    const out = run(page({ owner1, owner2: "JONES MARY ELIZABETH ALEXANDRA", sales: [["2/2/2021", "$1", "WD", "3", "4", "", "X Y", grantee]] }));
+    const people = Object.entries(out).filter(([k]) => /^person_\d+\.json$/.test(k)).map(([, v]) => `${v.first_name} ${v.last_name}`);
+    assert.deepEqual(people.sort(), ["John Smith", "Mary Jones"], owner1);
+    const buyerRels = Object.keys(out).filter((k) => /^relationship_sales_history_1_has_person_\d+\.json$/.test(k));
+    assert.equal(buyerRels.length, 2, `${owner1}: both owners linked as buyers`);
+    const mailRels = Object.keys(out).filter((k) => /^relationship_person_\d+_has_mailing_address_1\.json$/.test(k));
+    assert.equal(mailRels.length, 2, `${owner1}: both owners linked to mailing address`);
+  }
+
+  // Independent second owner line is not joined into full_name or added as a sale buyer, but still gets the mailing address.
+  const sep = run(page({ owner1: "SMITH JOHN", owner2: "JONES MARY", sales: [["2/2/2021", "$1", "WD", "3", "4", "", "X Y", "SMITH JOHN"]] }));
+  const sepBuyers = Object.entries(sep)
+    .filter(([k]) => /^relationship_sales_history_1_has_person_\d+\.json$/.test(k))
+    .map(([, rel]) => sep[rel.to["/"].replace(/^\.\//, "")])
+    .map((p) => `${p.first_name} ${p.last_name}`);
+  assert.deepEqual(sepBuyers, ["John Smith"]);
+  const sepMail = Object.keys(sep).filter((k) => /^relationship_person_\d+_has_mailing_address_1\.json$/.test(k));
+  assert.equal(sepMail.length, 2);
+});

@@ -160,19 +160,17 @@ function mapOwners(page) {
     let secondOwnerLine = null;
     if (name2) {
       if (/^C\/O\b/i.test(name2) || /^ATTN\b/i.test(name2)) careOf = name2;
+      else if (/(&|\bAND)$/i.test(name1)) fullName = `${name1} ${name2}`; // continuation after trailing & / AND
       else if (name1.length >= NAME_FIELD_WIDTH) fullName = name1 + name2; // continuation of a cut name
       else secondOwnerLine = name2;
     }
     const parsed = parseParties(fullName, { truncated: false });
-    // parties of the owner name (a second owner line is included only when it continues line 1)
+    // parties of the owner name (an independent second owner line is not included)
     const fullNameParties = [...parsed.parties];
     if (secondOwnerLine) {
       const p2 = parseParties(secondOwnerLine, { truncated: false });
       parsed.parties.push(...p2.parties);
       parsed.unparsed.push(...p2.unparsed);
-      // A name line 1 ending in "&" continues on line 2 ("ADEFILA GBOLAHAN JAMES &" /
-      // "ENWOROM TOOCHI EZINNE"): both lines are one owner name, as on the sale's grantee.
-      if (/(&|\bAND)$/i.test(name1)) fullNameParties.push(...p2.parties);
     }
     result.owner = {
       name_line_1: name1,
