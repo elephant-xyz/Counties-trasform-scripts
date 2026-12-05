@@ -1,0 +1,25 @@
+{
+  "county": "collier-fl",
+  "about": "Collier County, FL. The County group published on Atlas from the Florida Statewide Parcels layer (CO_NO 21). People are written \"LAST, FIRST\" (the measured style says comma: true).",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 21
+        }
+      },
+      "prepare": "prepare/fl/collier/fl-statewide-parcels/bulk/<captureId>/ (not archived yet)"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Collier",
+      "owner_name_style": "measure"
+    },
+    "overlays": []
+  }
+}

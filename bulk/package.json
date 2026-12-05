@@ -1,0 +1,8 @@
+{
+  "name": "duval-bulk",
+  "private": true,
+  "type": "module",
+  "description": "Duval County, FL: bulk files to per-parcel package inputs (split.mjs) and the per-parcel County handler (handler.js)",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

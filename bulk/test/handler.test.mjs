@@ -1,0 +1,150 @@
+// node --test bulk/test/*.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { buildGroup, handler, owner, parseRoll, parseSales, transformRows } from '../handler.js';
+
+const SRC = (n) => JSON.parse(readFileSync(path.join(import.meta.dirname, '..', 'sources', `${n}.json`), 'utf8'));
+const SALES = SRC('dcpao-sales-fixed').fields.sale;
+const ROLL = SRC('dcpao-roll-pipe').fields.roll;
+const PID = '0001230000R';
+const STATE_REQ = { method: 'GET', url: 'https://example.test/FeatureServer/0/query', multiValueQueryString: { where: ['OBJECTID>=1 AND OBJECTID<501'] } };
+
+const pad = (s, n) => String(s).padEnd(n).slice(0, n);
+function saleLine({ pid = PID, seq = '1', book = '', page = '', ins = 'WD', date = '', price = '' }) {
+  return `00003${pad(pid, 12)}${pad(seq, 5)}${pad('A BUYER', 50)}${pad(book, 8)}${pad(page, 8)}${pad('11', 2)}V${pad(ins, 2)}CD${pad(date, 25)}${pad('', 25)}${price}`;
+}
+function rollLine({ assessed = 100, building = 40, market = 150, school = 90, taxable = 80 } = {}) {
+  const f = Array(30).fill(''); f[0] = '00001'; f[1] = PID; f[22] = assessed; f[23] = building; f[24] = market; f[25] = school; f[26] = taxable;
+  return f.join('|');
+}
+const landLine = (v) => { const f = Array(12).fill(''); f[0] = '00012'; f[1] = PID; f[10] = v; return f.join('|'); };
+
+// A statewide layer row, the attributes transformRows reads
+function stateRow(over = {}) {
+  return {
+    request: STATE_REQ,
+    attributes: { OBJECTID: 7, CO_NO: 26, PARCEL_ID: PID, ASMNT_YR: 2026, DOR_UC: '001', JV: 150, AV_NSD: 100, TV_NSD: 80, TV_SD: 90, LND_VAL: 60,
+      LND_SQFOOT: 8000, NO_BULDNG: 1, ACT_YR_BLT: 1990, EFF_YR_BLT: 1995, TOT_LVG_AR: 1500, NO_RES_UNT: 1, S_LEGAL: 'LOT 1  BLK 2',
+      PHY_ADDR1: '1 MAIN ST', PHY_CITY: 'JACKSONVILLE', PHY_ZIPCD: 32202, OWN_NAME: 'DOE JOHN A', OWN_ADDR1: '1 MAIN ST', OWN_CITY: 'JACKSONVILLE',
+      OWN_STATE_: 'FL', OWN_ZIPCD: 32202, SALE_YR1: 2019, SALE_MO1: '3', SALE_PRC1: 5000, OR_BOOK1: '01234', OR_PAGE1: '0056', SALE_YR2: 0, ...over },
+    geometry: { rings: [[[-81.6, 30.3], [-81.6, 30.31], [-81.59, 30.31], [-81.59, 30.3], [-81.6, 30.3]]] },
+  };
+}
+const RECIPE = {
+  county: 'test-fl',
+  handler: {
+    base: { step: 'fl-statewide-parcels', source: 'state', county_name: 'Duval', owner_name_style: { comma: false, order: 'LAST FIRST' } },
+    overlays: [{ step: 'appraiser-sales', source: 'sales' }, { step: 'certified-roll', sources: ['roll25', 'roll26'] }],
+  },
+  sources: { state: { type: 'fl-statewide-parcels', fields: null }, sales: { type: 'dcpao-sales-fixed', fields: { sale: SALES } },
+    roll25: { type: 'dcpao-roll-pipe', fields: { roll: ROLL } }, roll26: { type: 'dcpao-roll-pipe', fields: { roll: ROLL } } },
+};
+const caps = ({ rows = [stateRow()], sales = [], roll25 = [], roll26 = [] } = {}) => ({
+  recipe: RECIPE,
+  state: { parcel_identifier: PID, records: rows },
+  sales: { parcel_identifier: PID, source: { request: { method: 'GET', url: 'https://example.test/sales.zip?language=en' }, file_date: '2026-11-02' }, records: sales },
+  roll25: { parcel_identifier: PID, source: { request: { method: 'GET', url: 'https://example.test/roll25.zip?language=en' }, tax_year: 2025 }, records: roll25 },
+  roll26: { parcel_identifier: PID, source: { request: { method: 'GET', url: 'https://example.test/roll26.zip?language=en' }, tax_year: 2026 }, records: roll26 },
+});
+const objs = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => e.obj);
+
+test('owner: companies, LAST FIRST people, and masks', () => {
+  assert.deepEqual(owner('ACME HOLDINGS LLC'), { kind: 'company', name: 'ACME HOLDINGS LLC' });
+  assert.deepEqual(owner('DOE JOHN A'), { kind: 'person', last_name: 'Doe', first_name: 'John', middle_name: 'A', suffix_name: null });
+  assert.deepEqual(owner('JOHN A DOE', { comma: false, order: 'FIRST LAST' }).last_name, 'Doe');
+  assert.equal(owner('CONFIDENTIAL'), null);
+});
+
+test('statewide row -> the County files of county-repair-job transforms/fl-statewide', () => {
+  const { files, cty } = transformRows([stateRow()], PID, { name: 'Duval' }, { comma: false, order: 'LAST FIRST' });
+  assert.equal(files['property.json'].property_type, 'SingleFamily');
+  assert.equal(files['property.json'].property_legal_description_text, 'LOT 1 BLK 2');
+  assert.equal(files['address.json'].unnormalized_address, '1 MAIN ST, JACKSONVILLE, FL 32202');
+  assert.equal(files['address.json'].county_name, 'Duval');
+  assert.deepEqual(files['sales_history_1.json'].ownership_transfer_date, '2019-03-01');
+  assert.deepEqual(files['deed_1.json'], { source_http_request: STATE_REQ, request_identifier: PID, book: '01234', page: '0056' });
+  assert.equal(files['sales_history_2.json'].ownership_transfer_date, null); // the current owner's undated sale
+  assert.equal(files['person_1.json'].last_name, 'Doe');
+  assert.equal(files['geometry_1.json'].polygon.length, 5);
+  assert.deepEqual(Object.keys(cty), ['property_has_parcel', 'property_has_address', 'property_has_lot', 'property_has_tax', 'sales_history_has_person',
+    'person_has_mailing_address', 'property_has_sales_history', 'sales_history_has_deed', 'property_has_structure', 'parcel_has_geometry']);
+  // a masked owner writes no person
+  assert.equal(transformRows([stateRow({ OWN_NAME: 'CONFIDENTIAL' })], PID, { name: 'Duval' }).files['person_1.json'], undefined);
+});
+
+test('the base group alone: every statewide record, the Seed linked by name', () => {
+  const recipe = { ...RECIPE, handler: { ...RECIPE.handler, overlays: [] } };
+  const g = buildGroup(recipe, caps(), PID);
+  assert.ok(!g.entities.some((e) => e.name === 'parcel' || e.name === 'address'));
+  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
+  assert.equal(g.relationships.find((r) => r.type === 'person_has_mailing_address').to, 'mailing_address_1');
+});
+
+test('sales overlay: a base sale proven by the file is replaced; file rows added after the base rows', () => {
+  const stats = {};
+  const g = buildGroup(RECIPE, caps({ sales: [
+    saleLine({ seq: '1', book: '1234', page: '56', ins: 'WD', date: '3/14/2019', price: '5000' }),
+    saleLine({ seq: '2', book: '1234', page: '56', ins: 'WD', date: '3/14/2019', price: '5000' }), // exact duplicate
+    saleLine({ seq: '3', book: '0', page: '0', ins: 'PB', date: '01/01/2000', price: '0' }), // plat book
+    saleLine({ seq: '4', ins: 'QC', date: '13/45/2001', price: '0' }), // nothing to write
+    saleLine({ seq: '5', book: '777', page: '8', ins: 'XX', date: '12/31/2030', price: '100' }), // after the file date, unknown code
+    '00003short',
+  ] }), PID, stats);
+  const sales = objs(g, 'sales_history_');
+  assert.deepEqual(sales.map((s) => s.ownership_transfer_date), [null, '2019-03-14', null]); // owner's undated sale stays, base dated one replaced
+  assert.deepEqual(sales.map((s) => s.purchase_price_amount), [undefined, 5000, 100]);
+  assert.deepEqual(objs(g, 'deed_').map((d) => [d.book, d.page, d.deed_type]), [['1234', '56', 'Warranty Deed'], ['777', '8', undefined]]);
+  assert.equal(stats.base_dated_sales_superseded, 1);
+  assert.equal(stats.base_deeds_superseded, 1);
+  assert.equal(stats.sales_exact_duplicate_rows_not_written, 1);
+  assert.equal(stats.sales_not_a_transfer_rows_not_written, 1);
+  assert.equal(stats.sales_rows_with_nothing_to_write, 1);
+  assert.equal(stats.sale_date_after_file_date_nulled, 1);
+  assert.equal(stats.deed_type_unmapped_XX, 1);
+  assert.equal(stats.sales_unparsed, 1);
+});
+
+test('sales overlay: a base sale whose deed is not in the file is kept', () => {
+  const stats = {};
+  const g = buildGroup(RECIPE, caps({ sales: [saleLine({ book: '9999', page: '1', date: '01/02/2003', price: '7' })] }), PID, stats);
+  assert.equal(stats.base_dated_sales_kept, 1);
+  assert.ok(objs(g, 'deed_').some((d) => d.book === '01234'));
+});
+
+test('roll overlay: replaces the base row only when it reproduces every base value; one row per roll year', () => {
+  let stats = {};
+  let g = buildGroup(RECIPE, caps({ roll26: [rollLine(), landLine('40'), landLine('n/a'), landLine('20')], roll25: [rollLine({ assessed: 95 })] }), PID, stats);
+  assert.deepEqual(objs(g, 'tax_').map((t) => [t.tax_year, t.property_land_amount, t.source_http_request.url]),
+    [[2025, undefined, 'https://example.test/roll25.zip'], [2026, 60, 'https://example.test/roll26.zip']]);
+  assert.equal(stats.tax_2026_base_row_superseded_by_identical_richer_certified_row, 1);
+  stats = {};
+  g = buildGroup(RECIPE, caps({ roll26: [rollLine({ market: 151 })] }), PID, stats);
+  assert.deepEqual(objs(g, 'tax_').map((t) => t.source_http_request.url), [STATE_REQ.url]);
+  assert.equal(stats.tax_2026_base_row_kept_certified_differs_not_added, 1);
+  assert.equal(stats.tax_2025_parcel_not_in_roll, 1);
+});
+
+test('parsers read the layouts of the source types', () => {
+  assert.deepEqual(parseSales([saleLine({ book: '1', page: '2', date: '1/2/2003', price: '9' })], SALES, {}),
+    [{ book: '1', page: '2', ins: 'WD', date: '1/2/2003', price: '9' }]);
+  const r = parseRoll([rollLine({ assessed: 1 }), landLine('10.5'), rollLine({ assessed: 2 })], ROLL);
+  assert.equal(r.row[22], '2'); assert.equal(r.land, 10.5);
+});
+
+test('handler: reads the captures, writes entities then relationships, never the Seed; refuses another parcel\'s capture', async () => {
+  const c = caps({ sales: [saleLine({ book: '1234', page: '56', date: '03/01/2019', price: '5000' })], roll26: [rollLine()] });
+  const calls = [];
+  const ctx = (input, cc) => ({
+    input, readCapture: async (n) => JSON.stringify(cc[n]),
+    writeJson: async (n) => calls.push(['json', n]), writeRelationship: async (r) => calls.push(['rel', r.type]),
+  });
+  await handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c));
+  const firstRel = calls.findIndex((x) => x[0] === 'rel');
+  assert.ok(firstRel > 0 && calls.slice(firstRel).every((x) => x[0] === 'rel'));
+  assert.ok(!calls.some((x) => x[1] === 'parcel' || x[1] === 'address'));
+  await assert.rejects(handler(ctx({ request_identifier: 'OTHER', captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
+  const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
+  await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
+});

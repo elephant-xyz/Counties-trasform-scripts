@@ -1,0 +1,9 @@
+{
+  "type": "atlas-county-group",
+  "about": "A County group as published on Atlas, one JSON line per parcel (published_base.py): the Seed and the group's relationships and entities. For a county whose base conversion is not ported yet: the published group is re-emitted and overlays change it.",
+  "container": { "kind": "file", "name": "\\.ndjson$" },
+  "format": { "kind": "ndjson" },
+  "parcel": { "kind": "json", "name": "parcel_identifier" },
+  "rows": {},
+  "seed": "atlas-county-group"
+}
