@@ -78,7 +78,10 @@ class Session:
         yield at
         while n * 10 < total:
             n += 1
-            at = self.post(at, next(t for t, a in links(at[1]) if t.endswith(grid)), f"Page${n}", f"{folder}/{prefix}-{n:04d}.html.gz")
+            target = next((t for t, a in links(at[1]) if t.endswith(grid)), None)
+            if not target:  # the site sent its search page back instead of the results
+                raise Retry(f"{folder}: page {n - 1} has no {label} pager")
+            at = self.post(at, target, f"Page${n}", f"{folder}/{prefix}-{n:04d}.html.gz")
             yield at
 
 
@@ -114,13 +117,13 @@ def units(out, kind, todo, work):
     todo = [u for u in todo if not os.path.exists(f"{out}/raw/{kind}/{u}/done")]
     print(kind, "to do", len(todo), flush=True)
     for i, u in enumerate(todo, 1):
-        for attempt in range(1, 6):
+        for attempt in range(1, 9):  # waits 1 min doubling to 1 h, about 3 h in all
             try:
                 n = work(Session(out), u)
                 break
             except Retry as e:
                 print("retry", u, e, flush=True)
-                time.sleep(30 * 2 ** attempt)
+                time.sleep(min(3600, 30 * 2 ** attempt))
         else:
             sys.exit(f"gave up: {u}")
         os.makedirs(f"{out}/raw/{kind}/{u}", exist_ok=True)
@@ -130,7 +133,10 @@ def units(out, kind, todo, work):
 
 
 def block(s, prefix):
-    rows = [a for _, page in s.search(prefix, f"list/{prefix}") for _, a in applications(page)]
+    pages = [page for _, page in s.search(prefix, f"list/{prefix}")]
+    rows = [a for page in pages for _, a in applications(page)]
+    if pages and len(rows) != int(re.search(r"Applications \((\d+) found\)", text(pages[0]))[1]):
+        raise Retry(f"block {prefix}: {len(rows)} rows, the site reports another total")
     return len(rows)
 
 
