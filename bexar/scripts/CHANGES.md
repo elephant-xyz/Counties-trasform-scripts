@@ -61,3 +61,14 @@
     company, so Tamara Grant is no longer written as a person (before, she was wrongly "Grant
     Tamara Nader"). That is not a clear improvement, so it is not requeued. The other 129, plus
     102933 and 123409, are in `$BEXAR_DATA_DIR/converted/bcad/requeue.pending.txt` (131).
+
+- 2026-12-04, review fixes in `data_extractor.js`:
+  - `parseParties`/`personFrom`: in `LAST, FIRST M` names the text before the comma is the surname
+    (`SMITH, J ROBERT` is J Robert Smith, was Smith J Robert). Names without a comma keep the
+    existing `LAST FIRST M` / `FIRST M LAST` rule.
+  - `parseParties`: a party with no name left after `personText` (`SMITH JOHN & (DECD)`) is skipped
+    with a warning; before, the script threw and the parcel had no output.
+  - `parseParties`: the surname shared with later given-name-only parties is the one `personFrom`
+    chose (`LEE Q SMITH & JANE A` gives Jane A Smith, was Jane A Lee).
+  - tax: a frozen row caps the levy only when `freeze_ceiling` is a number; a blank or non-numeric
+    ceiling leaves the levy uncapped (it was capped to 0).

@@ -333,7 +333,9 @@ function personText(part) {
   return t.replace(/\s+/g, " ").trim();
 }
 
-function personFrom(tokens, sharedLast) {
+// explicitLast: the surname printed before a comma ("SMITH, J ROBERT"); tokens are then the
+// given names only. Returns the person plus rawLast, the surname token it chose.
+function personFrom(tokens, sharedLast, explicitLast) {
   let suffix = null;
   tokens = tokens.filter((t) => {
     if (SUFFIX[t] && !suffix) { suffix = SUFFIX[t]; return false; }
@@ -342,6 +344,7 @@ function personFrom(tokens, sharedLast) {
   const initial = (t) => /^[A-Z]\.?$/.test(t || "");
   let last, given;
   if (sharedLast) { last = sharedLast; given = tokens; }
+  else if (explicitLast) { last = explicitLast; given = tokens; }
   // "FIRST M LAST" (some deed rows) vs BCAD's usual "LAST FIRST M"
   else if (tokens.length === 3 && initial(tokens[1]) && !initial(tokens[2])) { last = tokens[2]; given = tokens.slice(0, 2); }
   else { last = tokens[0]; given = tokens.slice(1); }
@@ -355,6 +358,7 @@ function personFrom(tokens, sharedLast) {
     middle_name: given.length > 1 ? given.slice(1).map(titleWord).join(" ") : null,
     suffix_name: suffix,
   };
+  const rawLast = last;
   if (!NAME_RE.test(p.first_name) || !NAME_RE.test(p.last_name)) return null;
   // Conversion-run change: a middle name that is empty or still fails the lexicon pattern is
   // left out (null); the person is kept.
@@ -362,7 +366,7 @@ function personFrom(tokens, sharedLast) {
     warn(`middle name left out (fails the lexicon pattern): ${JSON.stringify(p.middle_name)}`);
     p.middle_name = null;
   }
-  return p;
+  return { person: p, rawLast };
 }
 
 // "LAST, FIRST M & FIRST2 M2", "LAST FIRST M & LAST2 FIRST2 M2", "NAME &" (truncated)
@@ -378,20 +382,25 @@ function parseParties(raw) {
   parts.forEach((part, idx) => {
     let tokens;
     let shared = null;
+    let explicitLast = null;
     const text = personText(part);
+    // A party that is only a note ("SMITH JOHN & (DECD)") has no name left after cleanup.
+    if (!text) { warn(`party with no name after cleanup, skipped: ${part}`); return; }
     if (text.includes(",")) {
       const [l, g] = text.split(/\s*,\s*/, 2);
-      tokens = [l].concat((g || "").split(" ").filter(Boolean));
+      explicitLast = l;
+      tokens = (g || "").split(" ").filter(Boolean);
     } else {
       tokens = text.split(" ").filter(Boolean);
       // after "&": 1-2 tokens are given names sharing the first party's surname
       // unless the part's first token carries the surname itself ("SMITH-JONES MARY")
       if (idx > 0 && firstLast && tokens.length <= 2 && !tokens[0].split("-").includes(firstLast)) shared = firstLast;
     }
-    const p = personFrom(tokens, shared);
-    if (p) {
-      if (idx === 0) firstLast = tokens[0];
-      out.push({ kind: "person", ...p });
+    const r = personFrom(tokens, shared, explicitLast);
+    if (r) {
+      // the surname personFrom chose ("LEE Q SMITH" -> SMITH), shared by later given-name-only parties
+      if (idx === 0) firstLast = r.rawLast;
+      out.push({ kind: "person", ...r.person });
     } else {
       out.push({ kind: "company", name: part });
       warn(`name not parsable as a person, kept as company: ${part}`);
@@ -610,7 +619,9 @@ TAX_YEARS.forEach((y) => {
   let yearly = 0;
   const lines = rows.map((t) => {
     const raw = round2((num(t.taxable_val) || 0) * num(t.tax_rate) / 100);
-    const frozen = t.use_freeze === "T" && t.freeze_ceiling != null ? Math.min(raw, num(t.freeze_ceiling)) : raw;
+    // cap only when the ceiling is a number; a blank or non-numeric ceiling leaves the levy uncapped
+    const ceiling = t.use_freeze === "T" ? num(t.freeze_ceiling) : null;
+    const frozen = ceiling != null ? Math.min(raw, ceiling) : raw;
     yearly += frozen;
     return { t, type: jurisdictionType(t.entity_file_as_name) };
   });

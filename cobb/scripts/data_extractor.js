@@ -78,13 +78,17 @@ function bodyRows($, table) {
 // Header cells and body rows of a grid; `withLinks` adds each row's hrefs as
 // `__links` (sales deed links).
 function grid($, table, withLinks) {
-  const headRow = $(table).find("thead tr").first();
-  const headers = (headRow.length ? headRow : $(table).find("tr").first())
+  const theadRow = $(table).find("thead tr").first();
+  // Without a <thead>, the first row is the header row; it is not also read as a data row.
+  const headRow = theadRow.length ? theadRow : $(table).find("tr").first();
+  const headEl = headRow.get(0);
+  const headers = headRow
     .children("th,td")
     .map((i, c) => txt($(c).text()))
     .get();
   const rows = [];
   bodyRows($, table).each((i, tr) => {
+    if (tr === headEl) return;
     const cells = $(tr).children("th,td");
     if (!cells.length) return;
     const row = {};
@@ -453,7 +457,10 @@ function main() {
     if (y) years.set(y, { ...(years.get(y) || {}), asmt: r });
   });
   const sortedYears = [...years.keys()].sort((a, b) => b - a);
-  const current = sortedYears.length ? years.get(sortedYears[0]).appr || {} : {};
+  // Classification reads the newest year that has an Appraised row (the newest year may have
+  // only an Assessed row); the tax records below still cover every year.
+  const apprYears = sortedYears.filter((y) => years.get(y).appr);
+  const current = apprYears.length ? years.get(apprYears[0]).appr : {};
 
   // ---- property classification ----
   const classRaw = txt(summary["Class"]); // "R3 - Residential 1 family"
@@ -683,10 +690,13 @@ function main() {
       }
     }
 
-    // Buyers: the owner's parsed names replace a cut grantee on the sale that
-    // made the current owner; other sales use the grantee string.
+    // Buyers: on the sale that made the current owner, the grantee is the owner's
+    // name line, so the parties parsed from that full name are used (they complete
+    // a grantee cut at 40 characters). Co-owners on a second owner line are not
+    // named on the sale and are not added as its buyers. Other sales use the grantee string.
     const sp = saleParties.find((s) => s.index === n) || { grantee_parties: [] };
-    const parties = ownerLinkedVia === i && owner.parties && owner.parties.length ? owner.parties : sp.grantee_parties || [];
+    const ownerNameParties = owner && (owner.full_name_parties || owner.parties);
+    const parties = ownerLinkedVia === i && ownerNameParties && ownerNameParties.length ? ownerNameParties : sp.grantee_parties || [];
     parties.forEach((p) => {
       const f = partyFile(p);
       if (f.startsWith("person_")) writeRel(`relationship_sales_history_${n}_has_person_${f.match(/\d+/)[0]}.json`, `sales_history_${n}.json`, f);
@@ -694,12 +704,15 @@ function main() {
     });
   });
 
-  // Owner parties that were written as buyers (on the sale that made the
-  // current owner, or on an earlier sale) carry the owner's mailing address.
+  // Owner parties carry the owner's mailing address: every owner party when the
+  // latest sale made the current owner (co-owners not named on that sale are
+  // written here, with the mailing address, and not as buyers), otherwise the
+  // owner parties written as buyers on an earlier sale.
   if (owner) {
     (owner.parties || []).forEach((p) => {
       const key = p.type === "company" ? p.name.toUpperCase() : [p.first_name, p.middle_name, p.last_name, p.suffix_name].join("|");
-      const f = p.type === "company" ? companyKeys.get(key) : personKeys.get(key);
+      let f = p.type === "company" ? companyKeys.get(key) : personKeys.get(key);
+      if (!f && ownerLinkedVia !== null) f = partyFile(p);
       if (f) linkedOwnerFiles.push(f);
     });
   }
