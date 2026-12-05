@@ -65,23 +65,24 @@ const D = cur.response;
 if (String(D.PropertyId) !== rid) throw new Error(`detail PropertyId ${D.PropertyId} != ${rid}`);
 const base = (req) => ({ source_http_request: req, request_identifier: rid });
 
-// Seed records unchanged: they fix the property CID to the published one.
+// Seed parcel unchanged: it fixes the property CID to the published one.
 write("parcel", parcel);
-write("address", seedAddress);
 
 // ---------- structured site address ----------
 // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
 // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only the
 // County group links. BCAD prints the situs on two lines ("21826 DOLOMITE DR" / "SAN ANTONIO, TX 78259") and the
 // Seed joins them with a space, which leaves no comma between street and city. When the detail's own lines give
-// exactly the Seed's text, the shared rules read the lines with a comma between them. A situs the rules give a
-// reason code (no house number, unparseable) keeps the County link on the Seed address.
+// exactly the Seed's text, the shared rules read the lines with a comma between them. When the situs gives a
+// reason code (no house number, unparseable), omit data/address.json so the County group does not link the
+// unnormalized Seed address as property_has_address.
 {
   const seedText = clean(seedAddress.unnormalized_address);
   const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
   const situsText = lines.length >= 2 && lines.join(" ") === seedText ? lines.join(", ") : seedText;
   const parsed = parseAddress(situsText);
   if (parsed.status === "parsed") {
+    write("address", seedAddress);
     write("address_1", {
       source_http_request: seedAddress.source_http_request,
       request_identifier: seedAddress.request_identifier,

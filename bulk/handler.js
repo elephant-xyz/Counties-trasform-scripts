@@ -20,7 +20,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 d17768a3b10ffe967750c9bbd19d4261eedcc173ad3a26f0331f090a22837baf
+// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -287,12 +287,30 @@ const HOUSE = /^(\d+[A-Z]?|\d+-\d+[A-Z]?|[A-Z]?\d+)$/;
 const clean = (s) => s.toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Split "CITY, ST 12345" style tails. Returns { street, city, state, zip, zip4 }. */
-function splitLine(text) {
+function splitLine(text, hint) {
   const parts = clean(text).split(',').map((p) => p.trim()).filter(Boolean);
   const out = { street: parts[0] ?? '', city: null, state: null, zip: null, zip4: null, unit: null };
   // "4080 GLENCOE AVE, 219, MARINA DEL REY 90292": a short numeric segment after the street is a unit.
   if (parts.length >= 3 && /^#?[0-9][0-9A-Z-]{0,5}$/.test(parts[1])) { out.unit = parts[1].replace(/^#/, ''); parts.splice(1, 1); }
-  if (parts.length < 2) return out;
+  if (parts.length < 2) {
+    // Comma-less "15915 BEATTIES FORD RD HUNTERSVILLE NC" when the seed carries city_name and state_code.
+    if (hint?.city && hint?.state && out.street) {
+      const hc = clean(String(hint.city));
+      const hs = clean(String(hint.state));
+      if (hc && /^[A-Z]{2}$/.test(hs)) {
+        const esc = hc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hm = out.street.match(new RegExp(`^(.+?)\\s+${esc}\\s+${hs}(?:\\s+(\\d{5})(?:-?(\\d{4}))?)?$`));
+        if (hm) {
+          out.street = hm[1].trim();
+          out.city = hc;
+          out.state = hs;
+          out.zip = hm[2] ?? null;
+          out.zip4 = hm[3] && hm[3] !== '0000' ? hm[3] : null;
+        }
+      }
+    }
+    return out;
+  }
   let last = parts[parts.length - 1];
   // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
   const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
@@ -316,11 +334,11 @@ function splitLine(text) {
  * Parse one address. Returns { status: 'parsed', fields, unitSource } or { status: 'reason', reason }.
  * fields use Elephant lexicon names.
  */
-function parseAddress(text) {
+function parseAddress(text, hint) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
-  const line = splitLine(String(text));
+  const line = splitLine(String(text), hint);
   // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
   let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
   if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
@@ -1100,13 +1118,15 @@ function repairSiteAddress(group, stats) {
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
-  const parsed = parseAddress(seedAddr.unnormalized_address);
+  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') {
+    delete group.relationships.property_has_address;
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
   if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) {
+    delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     return;
   }

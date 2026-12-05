@@ -112,6 +112,14 @@ test('county quirks seen in the 46-county sample', () => {
   assert.equal(f('820 N FORMOSA LANE, LOS ANGELES 90046-7612').city_name, 'LOS ANGELES');
   // Still: "CITY ST ZIP" keeps the state
   assert.equal(f('917 BRIDLEMINE DR, FUQUAY VARINA NC 27526-3703').state_code, 'NC');
+  // Mecklenburg: comma-less "STREET CITY ST" when city/state hint is provided
+  const meck = parseAddress('15915 BEATTIES FORD RD HUNTERSVILLE NC', { city: 'HUNTERSVILLE', state: 'NC' });
+  assert.equal(meck.status, 'parsed');
+  assert.equal(meck.fields.street_number, '15915');
+  assert.equal(meck.fields.street_name, 'BEATTIES FORD');
+  assert.equal(meck.fields.street_suffix_type, 'Rd');
+  assert.equal(meck.fields.city_name, 'HUNTERSVILLE');
+  assert.equal(meck.fields.state_code, 'NC');
 });
 
 test('Baker FL: spelled-out direction before the only suffix is the street name', () => {

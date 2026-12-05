@@ -531,20 +531,20 @@ function main() {
   const dm = district.match(/^\(([^)]+)\)\s*(.*)$/);
   const districtCode = dm ? dm[1] : null;
   const districtName = dm ? txt(dm[2]) : district || null;
-  writeJSON("address.json", {
-    ...prov(),
-    unnormalized_address: situs,
-    ...(COUNTY_NAME ? { county_name: COUNTY_NAME } : {}),
-    state_code: "GA",
-    country_code: "US",
-    municipality_name: districtCity(districtCode),
-  });
   // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
   // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only
-  // the County group links. A situs the shared rules give a reason code (no house number, unparseable) keeps
-  // the County link on the Seed address.
+  // the County group links. When the situs gives a reason code (no house number, unparseable), omit
+  // data/address.json so the County group does not link the unnormalized Seed address as property_has_address.
   const parsedSitus = parseAddress(situs);
   if (parsedSitus.status === "parsed") {
+    writeJSON("address.json", {
+      ...prov(),
+      unnormalized_address: situs,
+      ...(COUNTY_NAME ? { county_name: COUNTY_NAME } : {}),
+      state_code: "GA",
+      country_code: "US",
+      municipality_name: districtCity(districtCode),
+    });
     const f = parsedSitus.fields;
     writeJSON("address_1.json", {
       ...prov(),

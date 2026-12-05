@@ -97,12 +97,19 @@ test('the base group alone: repairs site address into address_1 while keeping Se
   assert.ok(!raw.entities.some((e) => e.name === 'address_1'));
   assert.deepEqual(raw.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
 
-  // Condo missing unit identifier keeps Seed link and records UNIT_REQUIRED_NOT_FOUND.
+  // Condo missing unit identifier omits property_has_address (keeping Seed untouched) and records UNIT_REQUIRED_NOT_FOUND.
   const condoStats = {};
   const condoCaps = caps({ rows: [stateRow({ DOR_UC: '04' })] });
   const cg = buildGroup(recipe, condoCaps, PID, condoStats);
   assert.equal(condoStats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  assert.equal(cg.relationships.find((r) => r.type === 'property_has_address').to, 'address');
+  assert.equal(cg.relationships.find((r) => r.type === 'property_has_address'), undefined);
+
+  // Situs with no house number omits property_has_address (keeping Seed untouched) and records NO_HOUSE_NUMBER.
+  const noNumStats = {};
+  const noNumCaps = caps({ rows: [stateRow({ PHY_ADDR1: 'RACE TRACK RD', PHY_CITY: 'ODESSA', PHY_ZIPCD: '33556' })] });
+  const ng = buildGroup(recipe, noNumCaps, PID, noNumStats);
+  assert.equal(noNumStats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(ng.relationships.find((r) => r.type === 'property_has_address'), undefined);
 });
 
 test('Duval polygon repeats: consecutive identical vertices are deduplicated in outerRings', () => {
