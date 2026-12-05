@@ -1,0 +1,23 @@
+{
+  "type": "hcpa-exemptions-arcgis",
+  "about": "Hillsborough County Property Appraiser (HCPA) HCPA_Parcels_Daily FeatureServer layer 3 (Exemptions), archived as ArcGIS query pages.",
+  "container": { "kind": "arcgis-pages" },
+  "format": { "kind": "arcgis-features" },
+  "parcel": { "kind": "attribute", "name": "STRAP" },
+  "rows": { "attribute_truthy": "STRAP" },
+  "fields": {
+    "hcpa_exemptions": {
+      "tax_year": 2026,
+      "jurisdiction_name": "Hillsborough County",
+      "jurisdiction_type": "County",
+      "exemption_type": {
+        "HX": "Homestead", "HB": "Homestead", "PI": "Homestead", "H2": "Homestead", "NI": "Homestead",
+        "WF": "Wid/Vet/Dis", "WM": "Wid/Vet/Dis", "PD": "Wid/Vet/Dis", "BL": "Wid/Vet/Dis",
+        "VW": "Wid/Vet/Dis", "VWS": "Wid/Vet/Dis", "VT": "Wid/Vet/Dis", "VTS": "Wid/Vet/Dis",
+        "CV": "Wid/Vet/Dis", "CVS": "Wid/Vet/Dis", "SSV": "Wid/Vet/Dis", "TP": "Wid/Vet/Dis", "QP": "Wid/Vet/Dis",
+        "SX": "Senior", "S5": "Senior",
+        "LH": "Affordable Housing", "MLH": "Affordable Housing", "LHT": "Affordable Housing"
+      }
+    }
+  }
+}

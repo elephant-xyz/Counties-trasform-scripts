@@ -1,0 +1,8 @@
+{
+  "type": "hcpa-parcels-arcgis",
+  "about": "Hillsborough County Property Appraiser (HCPA) HCPA_Parcels_Daily layer 0 (Parcels), used as FOLIO -> STRAP key map.",
+  "container": { "kind": "arcgis-pages" },
+  "format": { "kind": "arcgis-features" },
+  "parcel": { "kind": "attribute", "name": "STRAP" },
+  "rows": { "attribute_truthy": "STRAP" }
+}

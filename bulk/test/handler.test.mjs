@@ -74,12 +74,129 @@ test('statewide row -> the County files of county-repair-job transforms/fl-state
   assert.equal(transformRows([stateRow({ OWN_NAME: 'CONFIDENTIAL' })], PID, { name: 'Duval' }).files['person_1.json'], undefined);
 });
 
-test('the base group alone: every statewide record, the Seed linked by name', () => {
+test('the base group alone: repairs site address into address_1 while keeping Seed untouched (repair_address: false keeps Seed link)', () => {
   const recipe = { ...RECIPE, handler: { ...RECIPE.handler, overlays: [] } };
-  const g = buildGroup(recipe, caps(), PID);
+  const stats = {};
+  const g = buildGroup(recipe, caps(), PID, stats);
   assert.ok(!g.entities.some((e) => e.name === 'parcel' || e.name === 'address'));
-  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
+  const site = g.entities.find((e) => e.name === 'address_1');
+  assert.ok(site, 'structured address_1 emitted');
+  assert.equal(site.obj.street_number, '1');
+  assert.equal(site.obj.street_name, 'MAIN');
+  assert.equal(site.obj.street_suffix_type, 'St');
+  assert.equal(site.obj.city_name, 'JACKSONVILLE');
+  assert.equal(site.obj.state_code, 'FL');
+  assert.equal(site.obj.postal_code, '32202');
+  assert.equal(site.obj.unnormalized_address, undefined);
+  assert.equal(stats.address_repaired, 1);
+  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address_1' });
   assert.equal(g.relationships.find((r) => r.type === 'person_has_mailing_address').to, 'mailing_address_1');
+
+  // Raw Atlas-parity mode (repair_address: false) keeps property_has_address on the Seed address.
+  const raw = buildGroup({ ...RECIPE, handler: { ...RECIPE.handler, overlays: [], repair_address: false } }, caps(), PID);
+  assert.ok(!raw.entities.some((e) => e.name === 'address_1'));
+  assert.deepEqual(raw.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
+
+  // Condo missing unit identifier keeps Seed link and records UNIT_REQUIRED_NOT_FOUND.
+  const condoStats = {};
+  const condoCaps = caps({ rows: [stateRow({ DOR_UC: '04' })] });
+  const cg = buildGroup(recipe, condoCaps, PID, condoStats);
+  assert.equal(condoStats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.equal(cg.relationships.find((r) => r.type === 'property_has_address').to, 'address');
+});
+
+test('Duval polygon repeats: consecutive identical vertices are deduplicated in outerRings', () => {
+  const baseRow = stateRow();
+  const ring = baseRow.geometry.rings[0];
+  const repeated = { ...baseRow, geometry: { rings: [[ring[0], ring[1], ring[1], ring[2], ring[3], ring[4]]] } };
+  const { files: a } = transformRows([baseRow], PID, { name: 'Duval' }, { comma: false, order: 'LAST FIRST' });
+  const { files: b } = transformRows([repeated], PID, { name: 'Duval' }, { comma: false, order: 'LAST FIRST' });
+  assert.deepEqual(b['geometry_1.json'].polygon, a['geometry_1.json'].polygon);
+  assert.equal(b['geometry_1.json'].polygon.length, 5);
+});
+
+test('Hillsborough overlays: hcpa-sales deduplicates base sales and hcpa-exemptions adds tax_jurisdiction & tax_exemption', () => {
+  const hcpaSalesType = JSON.parse(readFileSync(new URL('../sources/hcpa-sales-dbf.json', import.meta.url), 'utf8'));
+  const hcpaExType = JSON.parse(readFileSync(new URL('../sources/hcpa-exemptions-arcgis.json', import.meta.url), 'utf8'));
+  const recipe = {
+    county: 'hillsborough-fl',
+    handler: {
+      base: { step: 'fl-statewide-parcels', source: 'fl-statewide-parcels', county_name: 'Hillsborough', owner_name_style: { comma: false, order: 'LAST FIRST' } },
+      overlays: [
+        { step: 'hcpa-sales', source: 'hcpa-sales' },
+        { step: 'hcpa-exemptions', source: 'hcpa-exemptions' },
+      ],
+    },
+    sources: {
+      'fl-statewide-parcels': { type: 'fl-statewide-parcels', fields: null },
+      'hcpa-sales': { type: 'hcpa-sales-dbf', fields: hcpaSalesType.fields },
+      'hcpa-exemptions': { type: 'hcpa-exemptions-arcgis', fields: hcpaExType.fields },
+    },
+  };
+  const c = {
+    recipe,
+    'fl-statewide-parcels': { parcel_identifier: PID, source: {}, records: [stateRow()] },
+    'hcpa-sales': {
+      parcel_identifier: PID,
+      source: { request: { url: 'https://downloads.hcpafl.org', method: 'POST' } },
+      records: [
+        { FOLIO: '0000010000', S_DATE: '20190315', S_AMT: '5000', DOC_NUM: 'D1', OR_BK: '1234', OR_PG: '56', S_TYPE: 'WD', QU: 'Q', REA_CD: '' }, // matches base 2019-03 / 5000 -> skipped
+        { FOLIO: '0000010000', S_DATE: '20210610', S_AMT: '310000', DOC_NUM: 'D2', OR_BK: '2222', OR_PG: '99', S_TYPE: 'WD', QU: 'Q', REA_CD: '' },
+      ],
+    },
+    'hcpa-exemptions': {
+      parcel_identifier: PID,
+      source: {},
+      records: [
+        { attributes: { OBJECTID: 42, STRAP: PID, EX_CODE: 'HX', EX_VALUE: 25000 }, request: STATE_REQ },
+        { attributes: { OBJECTID: 43, STRAP: PID, EX_CODE: 'ZZ', EX_VALUE: 1000 }, request: STATE_REQ },
+      ],
+    },
+  };
+  const stats = {};
+  const g = buildGroup(recipe, c, PID, stats);
+  assert.equal(stats.hcpa_sales_skipped_already_published, 1);
+  assert.equal(stats.hcpa_sales_written, 1);
+  assert.equal(stats.hcpa_deeds_written, 1);
+  assert.equal(stats.hcpa_exemptions_written, 2);
+  assert.equal(stats.hcpa_exemption_type_null, 1);
+  const newSale = objs(g, 'sales_history_').find((s) => s.ownership_transfer_date === '2021-06-10');
+  assert.equal(newSale.sale_type, 'TypicallyMotivated');
+  const jur = objs(g, 'tax_jurisdiction_');
+  assert.equal(jur.length, 1);
+  assert.equal(jur[0].jurisdiction_name, 'Hillsborough County');
+  const exs = objs(g, 'tax_exemption_');
+  assert.equal(exs.length, 2);
+  assert.equal(exs[0].exemption_type, 'Homestead');
+  assert.equal(exs[1].exemption_type, undefined);
+});
+
+test('Miami-Dade DOR NAL fallback and ROLL_RECORD_WITHHELD rule', () => {
+  const recipe = {
+    county: 'miami-dade-fl',
+    handler: {
+      base: {
+        step: 'fl-statewide-parcels', source: 'fl-statewide-parcels', fallback_source: 'dor-nal',
+        county_name: 'Miami Dade', owner_name_style: { comma: false, order: 'FIRST LAST' }, nal_withheld: true,
+      },
+      overlays: [],
+    },
+    sources: {
+      'fl-statewide-parcels': { type: 'fl-statewide-parcels', fields: null },
+      'dor-nal': { type: 'fl-dor-nal-csv', fields: null },
+    },
+  };
+  const nalRow = { ...stateRow({ PHY_ADDR1: '100 OCEAN DR APT 5', PHY_CITY: 'MIAMI BEACH', PHY_ZIPCD: '33139', OWN_NAME: 'JANE DOE' }), geometry: null, source: 'nal', withheld: true };
+  const c = {
+    recipe,
+    'fl-statewide-parcels': { parcel_identifier: PID, source: {}, records: [] },
+    'dor-nal': { parcel_identifier: PID, source: {}, records: [nalRow] },
+  };
+  const stats = {};
+  const g = buildGroup(recipe, c, PID, stats);
+  assert.equal(stats.base_fallback_used, 1);
+  assert.equal(objs(g, 'person_').length, 0, 'withheld NAL parcel suppresses owner');
+  assert.equal(objs(g, 'address_').length, 0, 'withheld NAL parcel suppresses situs address');
 });
 
 test('sales overlay: a base sale proven by the file is replaced; file rows added after the base rows', () => {
