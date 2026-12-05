@@ -171,6 +171,41 @@ Not uploaded or registered: until #224 merges the live lexicon rejects `parcel_h
 merges, rebuild with the live manifest and replace the Atlas group (one PR touching
 `counties/FL/duval.json`).
 
+## Transform v5: the loan fields of lexicon #223, on top of `parcel_has_loan` (2026-12-04)
+
+Lexicon elephant-xyz/lexicon#223 (merged 2026-12-04 21:53 UTC) added ten required `loan` fields and
+an optional `loan_has_deed` edge to the Mortgage group. #224 conflicted with it and now merges main
+(commit `d0c076d`). `duval-mortgage-transform-v5` writes:
+
+| Field | Value |
+|---|---|
+| `loan_identifier` | `12031:<instrument>` (Duval's FIPS code and the clerk's instrument number) |
+| `recording_date` | the clerk's record date |
+| `mers_mortgage_identification_number`, `loan_term_months`, `interest_rate_type`, `trustee_name`, `property_address_as_written`, `legal_description_as_written`, `condominium_rider_indicator`, `planned_unit_development_rider_indicator` | `null`: they come from the mortgage document itself; this flow reads only the clerk index |
+
+`loan_has_deed` is left out. #223 means one deed per loan, but in the Mortgage group the edge
+is single-valued (`loan_has_deed` is not in `one_to_many_relationships`), while a parcel can carry
+several loans (`parcel_has_loan` is one-to-many). This is a lexicon gap, and fixing it needs a
+lexicon change. Until then the instrument stays in `loan_identifier`.
+
+Checked on the same 100 pilot mortgages against the schemas of #224 merged with main, built
+offline as above (main's `loan` CID reproduced): Mortgage
+`bafkreic623gqvsuf2xsktprfntmol4rfj6t242yypqb3e7n4ajj473myge`. Elephant CLI 2 build `ae7937a`.
+
+| Check | Result |
+|---|---|
+| Linked | 88 of 100 on 88 properties (as v3, v4); two runs byte-identical |
+| Validate | 88 of 88, 0 error rows |
+| CAR | Root `baguqeera5wjeueic24ofqdo4lxw2hd3juqm3gik45ktnvwshy4f72cmxwj6a`, 442 blocks, packed; six checks 0 errors |
+| Property identity | 88 of 88 equal the County group's seed CIDs |
+| Loans | 88 of 88 carry `loan_identifier` `12031:*` and a `recording_date` |
+| Tables | Root `baguqeeragrucxeaxkbxrzinzaw3bsfbjrr6gxpd2iwlxlkr3l4m2m7cydy4q`: `properties`, `parcel_has_loan`, `parcel`, `loan`, `address_has_parcel`, `address` |
+| Atlas page | Only `groups.mortgage` changes on `counties/FL/duval.json` |
+
+Not uploaded or registered yet: the live lexicon has #223 but not #224, so it rejects
+`parcel_has_loan`. After #224 merges and the lexicon publishes, the group goes through stage 2
+and one Atlas PR replaces `groups.mortgage`.
+
 ## Stage 2 (IPFS), pilot group (2026-12-03, superseded)
 
 Filebase bucket `elephant-oracle-county-repair`, Elephant CLI 2 build `ae7937a`:

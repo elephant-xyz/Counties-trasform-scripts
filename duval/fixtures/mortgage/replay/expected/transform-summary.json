@@ -72,7 +72,7 @@
   "mortgages": 14,
   "properties": 5,
   "sourcePayload": true,
-  "transformVersion": "duval-mortgage-transform-v4",
+  "transformVersion": "duval-mortgage-transform-v5",
   "unlinkedByReason": {
     "multiple_parcels": 1,
     "no_parcel_id_in_clerk_metadata": 5,

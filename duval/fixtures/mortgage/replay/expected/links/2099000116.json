@@ -8,8 +8,8 @@
     "atlasTablesCid": "fixture-tables-v1",
     "indexSha256": "4ec165a1e67ed726c734aab73c7eef075def71a41dc8ed4ab48c3625c1909845",
     "indexSource": "file:FL/duval/2099/2099000116/index.json",
-    "inputsSha256": "784556a6f9e5ccd25433a7d2db3328c19fe3bc1b7e1e1c23abfa806cb5278194",
-    "transformVersion": "duval-mortgage-transform-v4"
+    "inputsSha256": "d6be013062c8db71bf12d4b30f80b064ad7c86d47b52c55b9e2044b8df761eb7",
+    "transformVersion": "duval-mortgage-transform-v5"
   },
   "instrument": "2099000116",
   "method": "clerk_parcel_id",

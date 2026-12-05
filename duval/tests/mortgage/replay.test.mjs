@@ -84,4 +84,11 @@ test("groups: only verified properties, one loan file per linked mortgage", () =
   assert.equal(loan.lender_name, "FIXTURE BANK NA", "first grantee that is not MERS");
   assert.equal(loan.source_http_request.url, "https://or.duvalclerk.com/Details/GetDocumentByInstrumentNumber/OR/2099000101");
   assert.deepEqual(loan.source_payload.link, { clerk_parcel_ids: ["9900010100"], method: "clerk_parcel_id", rule: "clerk_parcel_id_only" });
+  // lexicon #223: county FIPS + instrument, and the clerk's record date
+  assert.equal(loan.loan_identifier, "12031:2099000101");
+  assert.match(loan.recording_date, /^2099-\d{2}-\d{2}$/);
+  for (const f of ["mers_mortgage_identification_number", "loan_term_months", "interest_rate_type", "trustee_name", "property_address_as_written", "legal_description_as_written", "condominium_rider_indicator", "planned_unit_development_rider_indicator"]) {
+    assert.ok(f in loan && loan[f] === null, `${f} is present and null (read from the document, not the clerk index)`);
+  }
+  assert.ok(!a.some((f) => f.startsWith("deed") || f.includes("loan_deed")), "no loan_has_deed: the group holds one such link, a parcel several loans");
 });

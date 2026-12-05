@@ -23,6 +23,11 @@
  * GROUP SHAPE (v4, lexicon PR #224): Mortgage root -[parcel_has_loan]-> one relationship per
  * loan, from ./parcel.json (the Seed's parcel) to ./loan_<n>.json. v3 linked the loan from
  * ./property.json with property_has_loan; that link and property.json are gone from the group.
+ * LOAN FIELDS (v5, lexicon PR #223): loan_identifier is "<county FIPS>:<instrument>" (Duval
+ * 12031) and recording_date is the clerk's record date. The other seven fields #223 added come
+ * from the document itself (MIN, term, rate type, trustee, address and legal as written,
+ * riders); this flow reads only the clerk index, so they are null. loan_has_deed is left out:
+ * the Mortgage group holds one loan_has_deed link while a parcel can carry several loans.
  *
  * Writes  <out>/groups/mortgage/<parcel>/data/...   (one directory per linked property)
  *         <out>/links/<instrument>.json             (decision per mortgage, inputs sha256)
@@ -36,7 +41,7 @@ import { loadIndexes, instrumentList } from "./index-source.mjs";
 import { openFixtureTables } from "./fixture-tables.mjs";
 import { rebuildProperties } from "./atlas-records.mjs";
 
-export const TRANSFORM_VERSION = "duval-mortgage-transform-v4"; // v3: clerk parcel ID only; v4: parcel_has_loan
+export const TRANSFORM_VERSION = "duval-mortgage-transform-v5"; // v3: clerk parcel ID only; v4: parcel_has_loan; v5: loan_identifier, recording_date (lexicon #223)
 export const MATCHING_RULE = "clerk_parcel_id_only";
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1] === undefined || all[i + 1].startsWith("--") ? "true" : all[i + 1]]] : a), []));
 const { out, cache } = args;
@@ -90,6 +95,8 @@ function decide(idx) {
 
 // ---------- convert ----------
 const BASE = "https://or.duvalclerk.com";
+const COUNTY_FIPS = "12031"; // Duval County, FL
+const isoDate = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 function loanRecord(idx, link) {
   const rec = {
     source_http_request: { method: "GET", url: `${BASE}/Details/GetDocumentByInstrumentNumber/OR/${idx.clerk.instrument}` },
@@ -107,6 +114,17 @@ function loanRecord(idx, link) {
     note_rate_percent: null,
     occupancy: null,
     prepayment_penalty_indicator: null,
+    loan_identifier: `${COUNTY_FIPS}:${idx.clerk.instrument}`,
+    recording_date: isoDate(idx.clerk.recordDateTime),
+    // From the document, not the clerk index: not read by this flow.
+    mers_mortgage_identification_number: null,
+    loan_term_months: null,
+    interest_rate_type: null,
+    trustee_name: null,
+    property_address_as_written: null,
+    legal_description_as_written: null,
+    condominium_rider_indicator: null,
+    planned_unit_development_rider_indicator: null,
   };
   if (withPayload) rec.source_payload = sourcePayload(idx, link);
   return rec;
