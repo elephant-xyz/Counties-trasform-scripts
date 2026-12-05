@@ -6,7 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 // Fallback HTML from provided input_file
 const fallbackHtml = `
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -1531,7 +1531,7 @@ function buildStructureRecord($, buildingNode, extraFeatures, totalBuildings) {
 
 function main() {
   const html = loadHtml();
-  const $ = cheerio.load(html);
+  const $ = loadDom(html);
 
   const reId = textTrim($, "#ctl00_cphBody_lblRealEstateNumber") || "unknown";
   const propKey = `property_${reId}`;
