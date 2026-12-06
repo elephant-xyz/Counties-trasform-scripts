@@ -1,0 +1,17 @@
+{
+ "site_addresses": 75,
+ "structured_written": 74,
+ "fill_rate": {
+  "street_number": 0.987,
+  "street_pre_directional_text": 0.0,
+  "street_name": 0.987,
+  "street_suffix_type": 0.987,
+  "street_post_directional_text": 0.053,
+  "unit_identifier": 0.013,
+  "city_name": 0.0,
+  "state_code": 0.987,
+  "postal_code": 0.0,
+  "plus_four_postal_code": 0.0,
+  "unnormalized_address": 0.0
+ }
+}
