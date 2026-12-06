@@ -726,8 +726,9 @@ function main() {
           file_format: null,
           ipfs_url: null,
           name: `Cobb County deed book ${book} page ${page}`,
-          // The page's own href, with any character a URI does not allow (a stray "\" in the book) percent-encoded.
-          original_url: link.replace(/[^A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]/g, (c) => encodeURIComponent(c)),
+          // The page's own href, with any character a URI path does not allow (a stray "\" or "]" in the book)
+          // percent-encoded; the host is fixed, so "[" and "]" can only be path characters here.
+          original_url: link.replace(/[^A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]/g, (c) => encodeURIComponent(c)),
         });
         writeRel(`relationship_deed_${n}_has_file_${n}.json`, `deed_${n}.json`, `file_${n}.json`);
       }

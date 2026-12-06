@@ -304,6 +304,8 @@ test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County pr
 test("a deed link with a stray backslash in the book is kept as a valid URI", () => {
   const out = run(page({ sales: [["2/2/2021", "$100,000", "WD", "\\2054", "362", "VALID SALE", "X Y", "DOE JANE Q"]] }));
   assert.equal(out["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5C2054/362");
+  const br = run(page({ sales: [["2/2/2021", "$100,000", "WD", "]1242", "155", "VALID SALE", "X Y", "DOE JANE Q"]] }));
+  assert.equal(br["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5D1242/155");
   const ok = run(page({ sales: [["2/2/2021", "$100,000", "WD", "14899", "2037", "VALID SALE", "X Y", "DOE JANE Q"]] }));
   assert.equal(ok["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/14899/2037");
 });
