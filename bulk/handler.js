@@ -851,7 +851,27 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  const group = { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  omitNullTaxValues(group);
+  return group;
+}
+// The lexicon's tax class makes these amounts optional but not nullable (type number). Published groups written
+// under an older lexicon carry an explicit null where the source had no value (Fulton's 2000-2006 rows have an
+// assessed value and no market value): leave the field out instead. Same meaning, no value invented, no row dropped.
+const TAX_OPTIONAL_NUMBERS = [
+  'agricultural_valuation_amount', 'building_depreciated_value_amount', 'building_replacement_cost_amount',
+  'city_taxable_value_amount', 'college_taxable_value_amount', 'county_taxable_value_amount', 'homestead_cap_loss_amount',
+  'hospital_taxable_value_amount', 'property_assessed_value_amount', 'property_market_value_amount',
+  'property_taxable_value_amount', 'school_taxable_value_amount', 'special_district_taxable_value_amount',
+];
+function omitNullTaxValues(group) {
+  const cls = classes(group);
+  for (const [k, e] of Object.entries(group.entities)) {
+    if (cls[k] !== 'tax' || !e || typeof e !== 'object') continue;
+    let copy = null;
+    for (const f of TAX_OPTIONAL_NUMBERS) if (f in e && e[f] === null) { copy = copy || { ...e }; delete copy[f]; }
+    if (copy) group.entities[k] = copy;
+  }
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);

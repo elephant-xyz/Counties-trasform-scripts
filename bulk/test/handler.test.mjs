@@ -272,3 +272,25 @@ test('handler: reads the captures, writes entities then relationships, never the
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
+
+test('atlas-county-group: null optional tax amounts are left out, nothing else changes', () => {
+  const req = { method: 'GET', url: 'https://example.test/FeatureServer/2/query' };
+  const tax = (yr, mv, av) => ({ request_identifier: 'P1', source_http_request: req, tax_year: yr, monthly_tax_amount: null, period_end_date: null,
+    period_start_date: null, property_assessed_value_amount: av, property_building_amount: null, property_land_amount: null, property_market_value_amount: mv });
+  const rec = {
+    parcel_identifier: 'P1',
+    seed: { address_cid: 'a', parcel_cid: 'pa', address: {}, parcel: {} },
+    relationships: { property_has_tax: [['p', 't1'], ['p', 't2'], ['p', 't3']], property_has_address: null },
+    entities: { p: { property_type: 'LandParcel' }, t1: tax(2001, null, 5000), t2: tax(2003, null, null), t3: tax(2024, 120000, 48000) },
+  };
+  const recipe = { handler: { base: { step: 'atlas-county-group', source: 'atlas-county-group' }, overlays: [] } };
+  const g = buildGroup(recipe, { 'atlas-county-group': { records: [rec] } }, 'P1');
+  const byYear = Object.fromEntries(g.entities.filter((e) => e.name.startsWith('tax_')).map((e) => [e.obj.tax_year, e.obj]));
+  assert.equal(Object.keys(byYear).length, 3);
+  assert.equal(byYear[2001].property_assessed_value_amount, 5000);
+  assert.ok(!('property_market_value_amount' in byYear[2001]));
+  assert.ok(!('property_market_value_amount' in byYear[2003]) && !('property_assessed_value_amount' in byYear[2003]));
+  assert.equal(byYear[2003].property_land_amount, null); // nullable in the lexicon: kept as published
+  assert.deepEqual(byYear[2024], rec.entities.t3);
+  assert.equal(rec.entities.t1.property_market_value_amount, null); // the capture is not mutated
+});
