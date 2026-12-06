@@ -851,7 +851,24 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  const group = { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  omitNullEnumAndPage(group);
+  return group;
+}
+// Published groups written under an older lexicon carry an explicit null where the source had no value. Two of those
+// fields now refuse null although they are optional: property.build_status (type string|null, but its enum has no null)
+// and deed.page (type string, minLength 1). Leave the field out instead, as the statewide base step already does for both
+// (it writes build_status only when known and page only when present). Same meaning, no value invented, no record dropped.
+const OMIT_WHEN_NULL = { property: ['build_status'], deed: ['page'] };
+function omitNullEnumAndPage(group) {
+  const cls = classes(group);
+  for (const [k, e] of Object.entries(group.entities)) {
+    const fields = OMIT_WHEN_NULL[cls[k]];
+    if (!fields || !e || typeof e !== 'object') continue;
+    let copy = null;
+    for (const f of fields) if (f in e && e[f] === null) { copy = copy || { ...e }; delete copy[f]; }
+    if (copy) group.entities[k] = copy;
+  }
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);
