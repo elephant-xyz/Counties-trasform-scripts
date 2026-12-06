@@ -40,13 +40,17 @@ Dry run of the shared rules on the sample (`repair-county.mjs`): 24 repaired, 50
   25 working parcels and 10 more control parcels give byte-identical `property.car` and `hash-results.csv`.
   (Scripts mode is not the reference: there the script's own `data/address.json` replaces the Seed address.)
 - Counts: 75 site addresses = 24 repaired + 50 + 1 reason codes.
-- `cobb/scripts/cobb_transform.test.js`: 17/17 (new test: condo without unit, apartment complex, single family).
+- `cobb/scripts/cobb_transform.test.js`: 18/18.
 
 ## County change
 - `cobb/scripts/data_extractor.js`: after `parseAddress`, a situs with no unit on a property the shared rules'
   `unitRequired` marks condo-like **and** the lexicon needs a unit for gets `UNIT_REQUIRED_NOT_FOUND`: no
   structured address and no County `property_has_address`, as every other reason code (#768).
-- `cobb/scripts/cobb_transform.test.js`: regression test.
+- `cobb/scripts/data_extractor.js`: a deed file's `original_url` keeps the page's href with every character a URI
+  path does not allow percent-encoded. Eight failed parcels' pages link deeds with a stray `` ` ``, `\`, `]` or spaces
+  in the book/page (e.g. `.../Document/DE/\2054/362` -> `.../DE/%5C2054/362`); valid links are unchanged.
+- `cobb/scripts/cobb_transform.test.js`: regression tests (condo without unit, apartment complex, single family,
+  deed links with `\` and `]`). 18/18 pass.
 - Branch `county-pipeline-repair/cobb-ga`, base `main` (it has `_shared/address-repair/`).
 
 ## Reasons        (sample)
