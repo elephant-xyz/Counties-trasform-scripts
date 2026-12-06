@@ -272,3 +272,30 @@ test('handler: reads the captures, writes entities then relationships, never the
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
+
+test('atlas-county-group: null property.build_status and deed.page are left out, nothing else changes', () => {
+  const req = { method: 'GET', url: 'https://example.test/page' };
+  const deed = (page) => ({ request_identifier: 'P1', source_http_request: req, book: '55411', page, instrument_number: 'X-1', deed_type: null });
+  const rec = {
+    parcel_identifier: 'P1',
+    seed: { address_cid: 'a', parcel_cid: 'pa', address: {}, parcel: {} },
+    relationships: { property_has_sales_history: [['p', 's1']], sales_history_has_deed: [['s1', 'd1'], ['s1', 'd2']], property_has_address: null },
+    entities: {
+      p: { request_identifier: 'P1', source_http_request: req, property_type: 'LandParcel', build_status: null, property_structure_built_year: null },
+      s1: { request_identifier: 'P1', source_http_request: req },
+      d1: deed(null), d2: deed('615'),
+    },
+  };
+  const recipe = { handler: { base: { step: 'atlas-county-group', source: 'atlas-county-group' }, overlays: [] } };
+  const g = buildGroup(recipe, { 'atlas-county-group': { records: [rec] } }, 'P1');
+  const props = g.entities.filter((e) => e.name.startsWith('property'));
+  assert.equal(props.length, 1);
+  assert.ok(!('build_status' in props[0].obj));
+  assert.equal(props[0].obj.property_structure_built_year, null); // nullable in the lexicon: kept as published
+  const deeds = g.entities.filter((e) => e.name.startsWith('deed_')).map((e) => e.obj);
+  assert.equal(deeds.length, 2);
+  assert.ok(deeds.some((d) => !('page' in d) && d.book === '55411' && d.deed_type === null));
+  assert.ok(deeds.some((d) => d.page === '615'));
+  assert.equal(rec.entities.p.build_status, null); // the capture is not mutated
+  assert.equal(rec.entities.d1.page, null);
+});
