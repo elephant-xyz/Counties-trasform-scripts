@@ -129,5 +129,7 @@ inflating the certified JSON (21 GB) and the rolls (~10 GB each).
   off the latest sale, as in Atlas.
 - 5,693 no-situs accounts: see "Which parcels get a zip", rule 3.
 - The roll's `ex_amt` (total exemption amount granted, prorated accounts) is not written: it is not a typed exemption.
+- Polygon vertices are projected here (LCC inverse in `handler.js`), not by PROJ: about 1 in 10 polygons differs from
+  Atlas's in the 7th decimal of one or more vertices (≤ 1e-7°, about 1 cm).
 - Curve segments that are elliptic arcs keep their chord (none in `Parcels_Certified_2026`; counted in the handler log).
 - The nightly `.xlsx` stores deed dates as day serials; they are converted to dates (1900 date system).
