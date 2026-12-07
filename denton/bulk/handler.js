@@ -1,0 +1,1296 @@
+// Denton County, TX (DCAD) per-parcel County handler for `elephant-cli package` (Transform's elephant engine).
+// Self-contained: no network, no filesystem, no imports. It reads one parcel's raw official records, which
+// denton/bulk/split.mjs put in the input zip, and writes the County data group:
+//
+//   captures/cama.json            the parcel's record from DCAD's 2026 certified Prodigy JSON export, verbatim
+//                                 (2026%20CERTIFIED%20DATA%20-%20JSON.zip): property, lot, structure, layouts,
+//                                 utility, 2026 tax with taxing units and exemptions, sales, deeds, owners
+//   captures/cama-roll-<yyyy>.json  the parcel's lines from that year's DCAD certified/corrected Legacy 8.0.x roll
+//                                 (APPRAISAL_INFO.TXT and APPRAISAL_ENTITY_INFO.TXT, fixed width, verbatim):
+//                                 the year's tax row, its taxing units and their exemption amounts
+//   captures/gis-parcels.json     the parcel's features from DCAD's nightly_geodatabase.gdb.zip layer
+//                                 Parcels_Certified_2026 (attributes and the shape in EPSG:2276, as stored):
+//                                 the parcel polygon
+//
+// The rules are those of denton/transform/denton-dcad-transform.py (v0.4.1, the County base Atlas published)
+// and denton/gap-data/denton-dcad-transform-v052.py (its gap fill), read here from the raw records instead of
+// the job's intermediate tables. Differences are listed in denton/bulk/README.md. Nothing is invented: a value
+// the source does not carry is null or left out, and every record the source has is written.
+//
+// The Seed (parcel.json, address.json) is written by the split with seedFromRecord below (the same rule the
+// published Seed used), so the property CID is the published one. The Seed's unnormalized site address is then
+// split by the synced _shared/address-repair rules into a structured address_1 linked from property_has_address.
+
+export const config = { timeoutMs: 60000 };
+
+// === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
+// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
+// Deterministic US site-address repair for Elephant county data.
+// Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
+
+const enums = {
+ "street_suffix_type": [
+  "Rds",
+  "Blvd",
+  "Lk",
+  "Pike",
+  "Ky",
+  "Vw",
+  "Curv",
+  "Psge",
+  "Ldg",
+  "Mt",
+  "Un",
+  "Mdw",
+  "Via",
+  "Cor",
+  "Kys",
+  "Vl",
+  "Pr",
+  "Cv",
+  "Isle",
+  "Lgt",
+  "Hbr",
+  "Btm",
+  "Hl",
+  "Mews",
+  "Hls",
+  "Pnes",
+  "Lgts",
+  "Strm",
+  "Hwy",
+  "Trwy",
+  "Skwy",
+  "Is",
+  "Est",
+  "Vws",
+  "Ave",
+  "Exts",
+  "Cvs",
+  "Row",
+  "Rte",
+  "Fall",
+  "Gtwy",
+  "Wls",
+  "Clb",
+  "Frk",
+  "Cpe",
+  "Fwy",
+  "Knls",
+  "Rdg",
+  "Jct",
+  "Rst",
+  "Spgs",
+  "Cir",
+  "Crst",
+  "Expy",
+  "Smt",
+  "Trfy",
+  "Cors",
+  "Land",
+  "Uns",
+  "Jcts",
+  "Ways",
+  "Trl",
+  "Way",
+  "Trlr",
+  "Aly",
+  "Spg",
+  "Pkwy",
+  "Cmn",
+  "Dr",
+  "Grns",
+  "Oval",
+  "Cirs",
+  "Pt",
+  "Shls",
+  "Vly",
+  "Hts",
+  "Clf",
+  "Flt",
+  "Mall",
+  "Frds",
+  "Cyn",
+  "Lndg",
+  "Mdws",
+  "Rd",
+  "Xrds",
+  "Ter",
+  "Prt",
+  "Radl",
+  "Grvs",
+  "Rdgs",
+  "Inlt",
+  "Trak",
+  "Byu",
+  "Vlgs",
+  "Ctr",
+  "Ml",
+  "Cts",
+  "Arc",
+  "Bnd",
+  "Riv",
+  "Flds",
+  "Mtwy",
+  "Msn",
+  "Shrs",
+  "Rue",
+  "Crse",
+  "Cres",
+  "Anx",
+  "Drs",
+  "Sts",
+  "Holw",
+  "Vlg",
+  "Prts",
+  "Sta",
+  "Fld",
+  "Xrd",
+  "Wall",
+  "Tpke",
+  "Ft",
+  "Bg",
+  "Knl",
+  "Plz",
+  "St",
+  "Cswy",
+  "Bgs",
+  "Rnch",
+  "Frks",
+  "Ln",
+  "Mtn",
+  "Ctrs",
+  "Orch",
+  "Iss",
+  "Brks",
+  "Br",
+  "Fls",
+  "Trce",
+  "Park",
+  "Gdns",
+  "Rpds",
+  "Shl",
+  "Lf",
+  "Rpd",
+  "Lcks",
+  "Gln",
+  "Pl",
+  "Path",
+  "Vis",
+  "Lks",
+  "Run",
+  "Frg",
+  "Brg",
+  "Sqs",
+  "Xing",
+  "Pln",
+  "Glns",
+  "Blfs",
+  "Plns",
+  "Dl",
+  "Clfs",
+  "Ext",
+  "Pass",
+  "Gdn",
+  "Brk",
+  "Grn",
+  "Mnr",
+  "Cp",
+  "Pne",
+  "Spur",
+  "Opas",
+  "Upas",
+  "Tunl",
+  "Sq",
+  "Lck",
+  "Ests",
+  "Shr",
+  "Dm",
+  "Mls",
+  "Wl",
+  "Mnrs",
+  "Stra",
+  "Frgs",
+  "Frst",
+  "Flts",
+  "Ct",
+  "Mtns",
+  "Frd",
+  "Nck",
+  "Ramp",
+  "Vlys",
+  "Pts",
+  "Bch",
+  "Loop",
+  "Byp",
+  "Cmns",
+  "Fry",
+  "Walk",
+  "Hbrs",
+  "Dv",
+  "Hvn",
+  "Blf",
+  "Grv",
+  "Crk"
+ ],
+ "directional": [
+  "N",
+  "S",
+  "E",
+  "W",
+  "NE",
+  "NW",
+  "SE",
+  "SW"
+ ],
+ "source": "https://lexicon.elephant.xyz address class bafkreibrkscqlj2ny5yakwhkmtmjdwwuw6xx35fq4ef5jltvkgzbylti74"
+};
+const ALLOWED_SUFFIX = new Set(enums.street_suffix_type);
+const DIRS = new Set(enums.directional);
+const DIR_WORDS = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW' };
+
+// USPS Publication 28 street suffixes: common spelling -> standard abbreviation (lexicon casing).
+const SUFFIX_FORMS = {
+  Aly: ['ALLEY', 'ALLY', 'ALY'], Ave: ['AVENUE', 'AVE', 'AV', 'AVEN', 'AVENU', 'AVN', 'AVNUE'],
+  Blvd: ['BOULEVARD', 'BLVD', 'BOUL', 'BOULV'], Bnd: ['BEND', 'BND'], Cir: ['CIRCLE', 'CIR', 'CIRC', 'CIRCL', 'CRCL', 'CRCLE'],
+  Cirs: ['CIRCLES', 'CIRS'], Ct: ['COURT', 'CT', 'CRT'], Cts: ['COURTS', 'CTS'], Cv: ['COVE', 'CV'], Cres: ['CRESCENT', 'CRES', 'CRSENT', 'CRSNT'],
+  Crk: ['CREEK', 'CRK'], Xing: ['CROSSING', 'XING', 'CRSSNG'], Dr: ['DRIVE', 'DR', 'DRIV', 'DRV'], Drs: ['DRIVES', 'DRS'],
+  Expy: ['EXPRESSWAY', 'EXPY', 'EXP', 'EXPR', 'EXPRESS', 'EXPW'], Fwy: ['FREEWAY', 'FWY', 'FREEWY', 'FRWAY', 'FRWY'],
+  Gln: ['GLEN', 'GLN'], Grn: ['GREEN', 'GRN'], Grv: ['GROVE', 'GRV', 'GROV'], Hbr: ['HARBOR', 'HBR', 'HARB', 'HARBR', 'HRBOR'],
+  Hts: ['HEIGHTS', 'HTS', 'HT'], Hwy: ['HIGHWAY', 'HWY', 'HIGHWY', 'HIWAY', 'HIWY', 'HWAY'], Hl: ['HILL', 'HL'], Hls: ['HILLS', 'HLS'],
+  Holw: ['HOLLOW', 'HOLW', 'HLLW', 'HOLLOWS', 'HOLWS'], Is: ['ISLAND', 'IS', 'ISLND'], Jct: ['JUNCTION', 'JCT', 'JCTION', 'JCTN', 'JUNCTN', 'JUNCTON'],
+  Knl: ['KNOLL', 'KNL', 'KNOL'], Lk: ['LAKE', 'LK'], Lks: ['LAKES', 'LKS'], Lndg: ['LANDING', 'LNDG', 'LNDNG'], Ln: ['LANE', 'LN'],
+  Loop: ['LOOP', 'LOOPS'], Mall: ['MALL'], Mdw: ['MEADOW', 'MDW'], Mdws: ['MEADOWS', 'MDWS', 'MEDOWS'], Mews: ['MEWS'], Ml: ['MILL', 'ML'],
+  Mnr: ['MANOR', 'MNR'], Oval: ['OVAL', 'OVL'], Park: ['PARK', 'PRK'], Pkwy: ['PARKWAY', 'PKWY', 'PARKWY', 'PKWAY', 'PKY'],
+  Pass: ['PASS'], Path: ['PATH', 'PATHS'], Pike: ['PIKE', 'PIKES'], Pl: ['PLACE', 'PL'], Plz: ['PLAZA', 'PLZ', 'PLZA'], Pt: ['POINT', 'PT'],
+  Pnes: ['PINES', 'PNES'], Prt: ['PORT', 'PRT'], Rd: ['ROAD', 'RD'], Rds: ['ROADS', 'RDS'], Rdg: ['RIDGE', 'RDG', 'RDGE'], Riv: ['RIVER', 'RIV', 'RVR', 'RIVR'],
+  Row: ['ROW'], Rue: ['RUE'], Run: ['RUN'], Shr: ['SHORE', 'SHR', 'SHOAR'], Shrs: ['SHORES', 'SHRS', 'SHOARS'], Spg: ['SPRING', 'SPG', 'SPNG', 'SPRNG'],
+  Spgs: ['SPRINGS', 'SPGS', 'SPNGS', 'SPRNGS'], Sq: ['SQUARE', 'SQ', 'SQR', 'SQRE', 'SQU'], St: ['STREET', 'ST', 'STRT', 'STR'], Sts: ['STREETS', 'STS'],
+  Ter: ['TERRACE', 'TER', 'TERR'], Trce: ['TRACE', 'TRCE', 'TRACES'], Trl: ['TRAIL', 'TRL', 'TRAILS', 'TRLS'], Tpke: ['TURNPIKE', 'TPKE', 'TRNPK', 'TURNPK'],
+  Vw: ['VIEW', 'VW'], Vis: ['VISTA', 'VIS', 'VIST', 'VST', 'VSTA'], Vlg: ['VILLAGE', 'VLG', 'VILL', 'VILLAG', 'VILLG', 'VILLIAGE'], Vly: ['VALLEY', 'VLY', 'VALLY', 'VLLY'],
+  Walk: ['WALK', 'WALKS'], Way: ['WAY', 'WY'], Ways: ['WAYS'], Xrd: ['CROSSROAD', 'XRD'], Cswy: ['CAUSEWAY', 'CSWY', 'CAUSWA'], Ctr: ['CENTER', 'CTR', 'CEN', 'CENT', 'CENTR', 'CNTER', 'CNTR'],
+  Est: ['ESTATE', 'EST'], Ests: ['ESTATES', 'ESTS'], Fls: ['FALLS', 'FLS'], Frst: ['FOREST', 'FRST', 'FORESTS'], Gdns: ['GARDENS', 'GDNS', 'GARDNS'], Gdn: ['GARDEN', 'GDN', 'GARDN', 'GRDEN', 'GRDN'],
+  Isle: ['ISLE', 'ISLES'], Cyn: ['CANYON', 'CYN', 'CANYN', 'CNYN'], Br: ['BRANCH', 'BR', 'BRNCH'], Brg: ['BRIDGE', 'BRG', 'BRDGE'], Bch: ['BEACH', 'BCH'],
+  Cmn: ['COMMON', 'CMN'], Crse: ['COURSE', 'CRSE'], Cor: ['CORNER', 'COR'], Frk: ['FORK', 'FRK'], Byp: ['BYPASS', 'BYP', 'BYPA', 'BYPAS', 'BYPS'], Trak: ['TRACK', 'TRAK', 'TRACKS', 'TRK', 'TRKS'],
+};
+const SUFFIX = new Map();
+for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
+  if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
+  for (const f of forms) SUFFIX.set(f, abbr);
+}
+
+const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
+// A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
+const UNIT_VALUE = /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/;
+// A unit with no designator, trailing the street: one token with a digit, or a single letter ("1", "202C", "A").
+const TRAILING_UNIT = /^(?=[A-Z0-9-]*\d)[A-Z0-9]+(?:-[A-Z0-9]+)*$|^[A-Z]$/;
+const STATE_ZIP = /^([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/;
+const HOUSE = /^(\d+[A-Z]?|\d+-\d+[A-Z]?|[A-Z]?\d+)$/;
+
+const clean = (s) => s.toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Split "CITY, ST 12345" style tails. Returns { street, city, state, zip, zip4 }. */
+function splitLine(text, hint) {
+  const parts = clean(text).split(',').map((p) => p.trim()).filter(Boolean);
+  const out = { street: parts[0] ?? '', city: null, state: null, zip: null, zip4: null, unit: null };
+  // "4080 GLENCOE AVE, 219, MARINA DEL REY 90292": a short numeric segment after the street is a unit.
+  if (parts.length >= 3 && /^#?[0-9][0-9A-Z-]{0,5}$/.test(parts[1])) { out.unit = parts[1].replace(/^#/, ''); parts.splice(1, 1); }
+  if (parts.length < 2) {
+    // Comma-less "15915 BEATTIES FORD RD HUNTERSVILLE NC" when the seed carries city_name and state_code.
+    if (hint?.city && hint?.state && out.street) {
+      const hc = clean(String(hint.city));
+      const hs = clean(String(hint.state));
+      if (hc && /^[A-Z]{2}$/.test(hs)) {
+        const esc = hc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hm = out.street.match(new RegExp(`^(.+?)\\s+${esc}\\s+${hs}(?:\\s+(\\d{5})(?:-?(\\d{4}))?)?$`));
+        if (hm) {
+          out.street = hm[1].trim();
+          out.city = hc;
+          out.state = hs;
+          out.zip = hm[2] ?? null;
+          out.zip4 = hm[3] && hm[3] !== '0000' ? hm[3] : null;
+        }
+      }
+    }
+    return out;
+  }
+  let last = parts[parts.length - 1];
+  // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
+  const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
+  if (cz && !/(^|\s)[A-Z]{2}$/.test(cz[1].trim())) {
+    out.city = cz[1].trim(); out.zip = cz[2]; out.zip4 = cz[3] && cz[3] !== '0000' ? cz[3] : null;
+    return out;
+  }
+  // "FUQUAY VARINA NC 27526-3703" (city and state in one segment)
+  const m = last.match(/^(.*?)\s*\b([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/);
+  if (m && STATE_ZIP.test(`${m[2]}${m[3] ? ' ' + m[3] : ''}`)) {
+    out.state = m[2]; out.zip = m[3] ?? null; out.zip4 = m[4] && m[4] !== '0000' ? m[4] : null;
+    if (m[1]) out.city = m[1].trim();
+    else if (parts.length >= 3) out.city = parts[parts.length - 2];
+  } else if (parts.length >= 2) {
+    out.city = last;
+  }
+  return out;
+}
+
+/**
+ * Parse one address. Returns { status: 'parsed', fields, unitSource } or { status: 'reason', reason }.
+ * fields use Elephant lexicon names.
+ */
+function parseAddress(text, hint) {
+  if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
+  if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const line = splitLine(String(text), hint);
+  // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
+  let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+
+  // House number (keep "1/2" with it).
+  if (!HOUSE.test(toks[0]) || /^0+$/.test(toks[0])) return { status: 'reason', reason: 'NO_HOUSE_NUMBER' };
+  let number = toks.shift();
+  if (toks[0] && /^\d\/\d$/.test(toks[0])) number += ' ' + toks.shift();
+
+  // Explicit unit: designator + value, or "#K-204", at the end.
+  let unit = line.unit, unitSource = line.unit ? 'segment' : null;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.startsWith('#') && t.length > 1) { unit = t.slice(1); toks = toks.slice(0, i); unitSource = 'designator'; break; }
+    if (UNIT_DESIGNATOR.test(t) && i + 1 < toks.length && i > 0) {
+      unit = toks.slice(i + 1).join(' ').replace(/^#/, ''); toks = toks.slice(0, i); unitSource = 'designator'; break;
+    }
+  }
+
+  // Pre-directional (only if a name still follows). A spelled-out direction followed directly by the only
+  // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
+  let pre = null;
+  const d0 = DIR_WORDS[toks[0]] ?? toks[0];
+  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
+
+  // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
+  const ROUTE = /^((US|STATE|COUNTY|SR|CR|FM|RM|RR|I|INTERSTATE|OLD) )*(HIGHWAY|HWY|ROAD|RD|ROUTE|RTE|FM|SR|CR)\s+\d+[A-Z]?$/;
+  const lastTok = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+  const routeToks = toks.length >= 2 && DIRS.has(lastTok) ? toks.slice(0, -1) : toks;
+  const isRoute = ROUTE.test(routeToks.join(' '));
+
+  // Rightmost suffix with a name before it.
+  let sIdx = -1;
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  let suffix = null, post = null, nameToks = toks;
+  if (sIdx >= 1) {
+    suffix = SUFFIX.get(toks[sIdx]);
+    nameToks = toks.slice(0, sIdx);
+    let rest = toks.slice(sIdx + 1);
+    const r0 = DIR_WORDS[rest[0]] ?? rest[0];
+    if (rest.length && DIRS.has(r0)) { post = r0; rest = rest.slice(1); }
+    // City repeated after the street ("8504 HILLCREST DR MACCLENNY, MACCLENNY") or a designator with no value ("APT").
+    if (rest.length && line.city && rest.join(' ') === line.city) rest = [];
+    if (rest.length === 1 && UNIT_DESIGNATOR.test(rest[0])) rest = [];
+    if (rest.length && !unit) {
+      // Anything else after the street must look like a unit; "& 41 MCIVER W", "CR 23D", "- CR 23A N" do not.
+      if (rest.length !== 1 || !TRAILING_UNIT.test(rest[0])) return { status: 'reason', reason: 'UNPARSEABLE' };
+      unit = rest[0]; unitSource = 'trailing';
+    }
+    else if (rest.length && rest.join(' ') !== unit) return { status: 'reason', reason: 'UNPARSEABLE' };
+  } else {
+    // No suffix: "BROADWAY", "US HIGHWAY 27 N". A trailing directional is post-directional.
+    const last = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+    if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
+  }
+  if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
+  if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const name = nameToks.join(' ');
+
+  const fields = {
+    street_number: number,
+    street_pre_directional_text: pre,
+    street_name: name,
+    street_suffix_type: suffix,
+    street_post_directional_text: post,
+    unit_identifier: unit,
+    city_name: line.city,
+    state_code: line.state,
+    postal_code: line.zip,
+    plus_four_postal_code: line.zip4,
+  };
+  const bad = schemaProblem(fields);
+  if (bad) return { status: 'reason', reason: 'SCHEMA_PATTERN_FAIL', detail: bad };
+  return { status: 'parsed', fields, unitSource };
+}
+
+/** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
+function schemaProblem(f) {
+  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
+  if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
+  if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
+  if (f.plus_four_postal_code && !/^\d{4}$/.test(f.plus_four_postal_code)) return 'plus_four_postal_code';
+  return null;
+}
+
+const CONDO_TYPES = new Set(['Condominium', 'DetachedCondominium', 'NonWarrantableCondo', 'Cooperative', 'Unit', 'Apartment', 'Timeshare']);
+// Land without a home on it. A home and its empty lot often share one situs address; that is not a unit.
+const NOT_A_HOME = new Set(['LandParcel', 'VacantLand', 'ResidentialCommonElementsAreas']);
+/** A row counts as a home unless its property type says it is land only. Unknown types count as homes. */
+const isHome = (r) => !NOT_A_HOME.has(r.propertyType);
+
+/**
+ * Decision D3, as agreed Dec 3: a unit is required for condo-like properties, or when two or more
+ * HOMES share one street address. Land sharing an address with a home does not make it a unit.
+ */
+function unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress, parcelsAtStreetAddress }) {
+  const homes = homesAtStreetAddress ?? parcelsAtStreetAddress ?? 1;
+  return CONDO_TYPES.has(propertyType) || CONDO_TYPES.has(ownershipEstateType) || homes > 1;
+}
+
+const streetKey = (f) => [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].join('|');
+const fullKey = (f) => streetKey(f) + '|' + (f.unit_identifier ?? '');
+
+/**
+ * Repair one county's site addresses.
+ * rows: [{ id, parcelId|null, text, propertyType?, ownershipEstateType? }]
+ * Returns rows with { status: 'repaired', fields } or { status: 'reason', reason }. Order kept.
+ * Sharing is counted within one class (homes with homes, land with land), so a home and its empty
+ * lot at one address are each matched to their own parcel.
+ */
+function repairCounty(rows) {
+  const parsed = rows.map((r) => ({ r, p: parseAddress(r.text) }));
+  const byStreet = new Map(), byFull = new Map();
+  const add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  for (const { r, p } of parsed) {
+    if (p.status !== 'parsed' || !r.parcelId) continue;
+    const cls = isHome(r) ? 'H' : 'L';
+    add(byStreet, cls + streetKey(p.fields), r.parcelId);
+    add(byFull, cls + fullKey(p.fields), r.parcelId);
+  }
+  return parsed.map(({ r, p }) => {
+    if (p.status !== 'parsed') return { id: r.id, status: 'reason', reason: p.reason };
+    if (!r.parcelId) return { id: r.id, status: 'reason', reason: 'NO_PARCEL_MATCH' };
+    const cls = isHome(r) ? 'H' : 'L';
+    const homes = cls === 'H' ? byStreet.get('H' + streetKey(p.fields)).size : 1;
+    if (unitRequired({ ...r, homesAtStreetAddress: homes }) && !p.fields.unit_identifier)
+      return { id: r.id, status: 'reason', reason: 'UNIT_REQUIRED_NOT_FOUND' };
+    if (byFull.get(cls + fullKey(p.fields)).size > 1) return { id: r.id, status: 'reason', reason: 'MULTIPLE_PARCEL_MATCH' };
+    return { id: r.id, status: 'repaired', fields: p.fields, unitSource: p.unitSource };
+  });
+}
+
+const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PATTERN_FAIL', 'NO_PARCEL_MATCH', 'MULTIPLE_PARCEL_MATCH', 'UNIT_REQUIRED_NOT_FOUND'];
+  return { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS };
+})();
+// === END GENERATED _shared/address-repair ===
+
+// ===================================== helpers =====================================
+const s = (v) => (v == null ? '' : String(v).trim());
+const num = (v) => {
+  if (v == null || (typeof v === 'string' && !v.trim())) return null;
+  const x = Number(v);
+  return Number.isFinite(x) ? x : null;
+};
+const intval = (v) => { const x = num(v); return x == null ? null : Math.trunc(x); };
+const yearval = (v) => { const x = intval(v); return x != null && x >= 1700 && x <= 2030 ? x : null; };
+const first = (l) => (Array.isArray(l) && l.length && l[0]) || {};
+const bump = (stats, k, n = 1) => { stats[k] = (stats[k] || 0) + n; };
+const nulls = (keys) => Object.fromEntries(keys.map((k) => [k, null]));
+
+// A receipt's request -> lexicon source_http_request (the query, if any, as multiValueQueryString)
+export function requestOf(req) {
+  const u = new URL(req.url);
+  if (!u.search) return { method: req.method || 'GET', url: req.url };
+  const mv = {};
+  for (const [k, v] of u.searchParams) (mv[k] = mv[k] || []).push(v);
+  return { method: req.method || 'GET', url: `${u.origin}${u.pathname}`, multiValueQueryString: mv };
+}
+
+// DATE-Q v1 (v0.4.1): only real calendar dates with a year in 1800..2030; anything else is dropped, not repaired
+export function date10(v) {
+  const t = s(v);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return y >= 1800 && y <= 2030 ? t.slice(0, 10) : null;
+}
+
+// ===================================== Seed =====================================
+// The published Seed (v0.4.1): parcel_identifier = DCAD pID; unnormalized_address = primary situs
+// "<num> <prefix> <street> <suffix>[ <secondary>], <city>, <state or TX> <zip>"; latitude/longitude = the
+// record's geometry point when it lies inside Denton County, else null.
+const BOUNDS = { latMin: 32.5, latMax: 33.7, lonMin: -97.7, lonMax: -96.6 };
+export function pointOf(rec) {
+  let g;
+  try { g = JSON.parse(rec.geometry ?? 'null'); } catch { return { lat: null, lon: null, why: 'unparseable' }; }
+  if (!Array.isArray(g) || g.length !== 2) return { lat: null, lon: null, why: 'none' };
+  const lat = Number(g[0]); const lon = Number(g[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { lat: null, lon: null, why: 'unparseable' };
+  if (!(lat > BOUNDS.latMin && lat < BOUNDS.latMax && lon > BOUNDS.lonMin && lon < BOUNDS.lonMax)) return { lat: null, lon: null, why: 'out_of_county' };
+  return { lat, lon, why: null };
+}
+export function situsOf(rec) {
+  const list = rec.situses || [];
+  const situs = list.find((x) => x && x.primarySitus) || first(list);
+  if (!s(situs.streetName) && !s(situs.city)) return null;
+  const street = [s(situs.streetNum), s(situs.streetPrefix), s(situs.streetName), s(situs.streetSuffix)].filter(Boolean).join(' ');
+  const unit = s(situs.streetSecondary);
+  const stateZip = [s(situs.state) || 'TX', s(situs.zip)].filter(Boolean).join(' ');
+  return [street + (unit ? ` ${unit}` : ''), s(situs.city), stateZip].filter(Boolean).join(', ');
+}
+// {parcel, address} for the Seed; address is null for an account with no situs street or city (DCAD has none)
+export function seedFromRecord(rec, request) {
+  const pid = s(rec.pID);
+  if (!/^\d+$/.test(pid)) throw new Error(`invalid pID ${pid}`);
+  const req = requestOf(request);
+  const parcel = { source_http_request: req, request_identifier: pid, parcel_identifier: pid };
+  const unnorm = situsOf(rec);
+  if (unnorm == null) return { parcel, address: null };
+  const { lat, lon } = pointOf(rec);
+  return { parcel, address: { source_http_request: req, request_identifier: pid, unnormalized_address: unnorm, latitude: lat, longitude: lon } };
+}
+
+// ===================================== NIGHTLY-NEW (denton-dcad-nightly-new.py) =====================================
+// An account created after certification has no certified record: its row of DCAD's nightly appraisal roll is reshaped
+// into the certified-record fields the rules read (record() of denton/gap-data/denton-dcad-nightly-new.py). No tax (the
+// nightly roll carries next year's preliminary values), no taxing units, no point; one deed (the roll's latest
+// conveyance) without a price. The owner's mailing address is the roll's delivery line, city, state and zip.
+const nv = (v) => { const t = v == null ? '' : String(v).trim(); return t || null; };
+// the .xlsx holds dates as day serials (1900 date system); the roll's text form is kept as it is
+function sheetDate(v) {
+  const t = nv(v);
+  if (t == null || !/^\d+(\.\d+)?$/.test(t)) return t;
+  const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+export function nightlyRecord(r) {
+  const codes = (r.stateCodes || '').split(',').filter((c) => c.trim());
+  const acres = nv(r.legalAcreage);
+  const hasSitus = nv(r.situsStreetName) || nv(r.situsCity);
+  return {
+    pID: Number(r.pid), pYear: null, propType: 'R',
+    propertyLegalDescription: [{ legalDescription: nv(r.legalDescription), legalAcreage: acres }],
+    propertyIdentification: [{ geoID: nv(r.geoID) }],
+    propertyCharacteristics: [{ zoning: nv(r.cad_zoning) }],
+    propertyProfile: [{ stateCd: codes.length ? codes[0].trim() : null, stateCodes: r.stateCodes,
+      imprvActualYearBuilt: nv(r.imprvActualYearBuilt), imprvEffYearBuilt: nv(r.imprvEffYearBuilt),
+      imprvMainArea: nv(r.imprvMainArea), imprvTotalArea: nv(r.imprvTotalArea),
+      landTotalSqft: nv(r.landTotalSqft), landTotalAcres: acres }],
+    situses: hasSitus ? [{ primarySitus: 1, streetNum: nv(r.situsStreetNumb), streetPrefix: nv(r.situsStreetPrefix),
+      streetName: nv(r.situsStreetName), streetSuffix: nv(r.situsStreetSuff), streetSecondary: null, city: nv(r.situsCity),
+      state: nv(r.situsState), zip: nv(r.situsZip) }] : [],
+    owners: nv(r.name) ? [{ name: nv(r.name), addrDeliveryLine: nv(r.addrDeliveryLine), addrUnitDesignator: nv(r.addrUnitDesignator),
+      addrCity: nv(r.addrCity), addrState: nv(r.addrState), addrZip: nv(r.addrZip) }] : [],
+    deeds: nv(r.deedDt) ? [{ deedID: nv(r.deedID), deedType: nv(r.deedType), deedDt: sheetDate(r.deedDt), volume: nv(r.volume),
+      page: nv(r.page), instrumentNum: nv(r.instrumentNum) }] : [],
+    sales: [], valuations: [], taxingunits: [], geometry: null,
+  };
+}
+
+// ===================================== owners (v0.4.1 rules) =====================================
+const NAME_RE = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
+const MIDDLE_RE = /^[A-Z][a-zA-Z\s\-',.]*$/;
+const BUSINESS_RE = new RegExp('\\b(LLC|L\\.L\\.C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|L\\.P|LTD|LLP|PLLC|PC|TRUST|TRS|TRSTS|TRTS|TRUSTEE|TRUSTEES|'
+  + 'ESTATE|EST|BANK|CHURCH|MINISTRIES|ISD|SCHOOL|DISTRICT|CITY|COUNTY|STATE|TEXAS|AUTHORITY|ASSOCIATION|ASSN|HOA|'
+  + 'PARTNERS|PARTNERSHIP|HOLDINGS|PROPERTIES|INVESTMENTS|VENTURES|GROUP|FUND|FOUNDATION|UNIVERSITY|COLLEGE|'
+  + 'HOMES|HOMEBUILDERS|BUILDERS|DEVELOPMENT|REALTY|RENTALS?|CAPITAL|MANAGEMENT|SERVICES|ENTERPRISES|AMERICAN|'
+  + 'NATIONAL|FEDERAL|UNITED|DEPT|DEPARTMENT|SOCIETY|CLUB|LEAGUE|MUD|FWSD|SUD|WSC|UTILITY|UTILITIES|RAILROAD|'
+  + 'PIPELINE|ELECTRIC|ENERGY|OIL|GAS|BORROWER|SERIES|REIT|ACQUISITIONS?|OWNER|LENDING|MORTGAGE|SFR|'
+  + 'COMMUNITY|DBA|ET\\s+AL|ETAL|ATTN|C/O|LIVING|REVOCABLE|IRREVOCABLE|FAMILY)\\b');
+const SUFFIXES = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
+const cap1 = (p) => p.slice(0, 1).toUpperCase() + p.slice(1).toLowerCase();
+const titleToken = (t) => t.split('-').map((seg) => seg.split("'").map(cap1).join("'")).join('-');
+function personFrom(last, given, warn) {
+  const toks = given.trim().split(/\s+/).filter(Boolean);
+  let suffix = null;
+  if (toks.length && SUFFIXES[toks[toks.length - 1].replace(/\.+$/, '')]) suffix = SUFFIXES[toks.pop().replace(/\.+$/, '')];
+  if (!toks.length || !last.trim()) return null;
+  const firstName = titleToken(toks[0]);
+  const middle = toks.slice(1).map(titleToken).join(' ') || null;
+  const lastName = last.trim().split(/\s+/).map(titleToken).join(' ');
+  if (!NAME_RE.test(firstName) || !NAME_RE.test(lastName) || (middle && !MIDDLE_RE.test(middle))) { warn('owner_name_not_lexicon_pattern'); return null; }
+  return { first_name: firstName, last_name: lastName, middle_name: middle, suffix_name: suffix };
+}
+// ['company', name] | ['persons', [..]] | [null, null]; anything unclear is not written (and counted)
+export function parseOwner(name, warn = () => {}) {
+  const n = s(name).toUpperCase().replace(/\s+/g, ' ');
+  if (!n) return [null, null];
+  if (BUSINESS_RE.test(n) || !n.includes(',')) return ['company', s(name).replace(/\s+/g, ' ')];
+  const people = []; let last = null;
+  for (const seg of n.split('&').map((x) => x.trim()).filter(Boolean)) {
+    let given;
+    if (seg.includes(',')) {
+      if (seg.split(',').length !== 2) { warn('owner_name_multiple_commas'); return [null, null]; }
+      [last, given] = seg.split(',').map((x) => x.trim());
+    } else {
+      given = seg;
+      if (last == null || given.split(/\s+/).length > 3) { warn('owner_name_no_clear_surname'); return [null, null]; }
+    }
+    const p = personFrom(last, given, warn);
+    if (!p) return [null, null];
+    people.push(p);
+  }
+  return people.length ? ['persons', people] : [null, null];
+}
+// The owner's mailing address as DCAD prints it (free-form lines, else delivery line / city / state zip)
+export function mailingOf(o) {
+  const lines = [o.addrFreeForm1, o.addrFreeForm2, o.addrFreeForm3].map(s).filter(Boolean);
+  if (lines.length) return lines.join(', ');
+  if (!s(o.addrDeliveryLine)) return null;
+  return [s(o.addrDeliveryLine) + (s(o.addrUnitDesignator) ? ` ${s(o.addrUnitDesignator)}` : ''), s(o.addrCity),
+    [s(o.addrState), s(o.addrZip)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
+
+// ===================================== property use (v0.4.1) =====================================
+// DCAD state code -> [property_type, property_usage_type, build_status, structure_form, ownership_estate_type]
+// (https://dentoncad.net/data/_uploaded/files/datafiles/gis/StateCodeDesc.pdf)
+const STATE_CODE_MAP = {
+  A1: ['SingleFamily', 'Residential', 'Improved', null, null],
+  A2: ['ManufacturedHome', 'Residential', 'Improved', 'ManufacturedHomeOnLand', null],
+  A3: ['SingleFamily', 'Residential', 'Improved', null, null],
+  A4: ['Condominium', 'Residential', 'Improved', null, 'Condominium'],
+  A5: ['Townhouse', 'Residential', 'Improved', 'TownhouseRowhouse', null],
+  A6: ['SingleFamily', 'Residential', 'Improved', null, null],
+  B1: ['MultipleFamily', 'Residential', 'Improved', null, null],
+  B2: ['Duplex', 'Residential', 'Improved', 'Duplex', null],
+  C1: ['VacantLand', 'Residential', 'VacantLand', null, null],
+  C2: ['VacantLand', 'Commercial', 'VacantLand', null, null],
+  C3: ['VacantLand', 'Unknown', 'VacantLand', null, null],
+  C5: ['VacantLand', 'Residential', 'VacantLand', null, null],
+  D1: ['LandParcel', 'Agricultural', null, null, null],
+  D2: ['Building', 'Agricultural', 'Improved', null, null],
+  D3: ['LandParcel', 'Agricultural', null, null, null],
+  D4: ['LandParcel', 'Unknown', null, null, null],
+  D5: ['LandParcel', 'Conservation', null, null, null],
+  E1: ['SingleFamily', 'Residential', 'Improved', null, null],
+  E3: ['MobileHome', 'Residential', 'Improved', 'ManufacturedHomeOnLand', null],
+  E4: ['VacantLand', 'Unknown', 'VacantLand', null, null],
+  F1: ['Building', 'Commercial', 'Improved', null, null],
+  F2: ['Building', 'Industrial', 'Improved', null, null],
+  F3: ['LandParcel', 'MobileHomePark', 'Improved', null, null],
+  F4: ['Unit', 'OfficeBuilding', 'Improved', null, 'Condominium'],
+  J1: ['LandParcel', 'Utility', null, null, null], J2: ['LandParcel', 'Utility', null, null, null],
+  J3: ['LandParcel', 'Utility', null, null, null], J4: ['LandParcel', 'TelecommunicationsFacility', null, null, null],
+  J5: ['LandParcel', 'Railroad', null, null, null], J6: ['LandParcel', 'Utility', null, null, null],
+  J7: ['LandParcel', 'TelecommunicationsFacility', null, null, null], J8: ['LandParcel', 'Utility', null, null, null],
+  OA1: ['VacantLand', 'Residential', 'VacantLand', null, null],
+  OA2: ['SingleFamily', 'Residential', 'Improved', null, null],
+  OA3: ['SingleFamily', 'Residential', 'Improved', null, null],
+  OA4: ['Condominium', 'Residential', 'Improved', null, 'Condominium'],
+  OA5: ['Townhouse', 'Residential', 'Improved', 'TownhouseRowhouse', null],
+  OB2: ['Duplex', 'Residential', 'Improved', 'Duplex', null],
+  OC1: ['VacantLand', 'Residential', 'VacantLand', null, null],
+  OC2: ['VacantLand', 'Commercial', 'VacantLand', null, null],
+  OC3: ['VacantLand', 'Unknown', 'VacantLand', null, null],
+  OC5: ['VacantLand', 'Residential', 'VacantLand', null, null],
+  OD1: ['LandParcel', 'Agricultural', null, null, null],
+  OA6: ['SingleFamily', 'Residential', 'Improved', null, null],
+  M1: ['MobileHome', 'Residential', 'Improved', 'MobileHome', null],
+  J3A: ['LandParcel', 'Utility', null, null, null],
+};
+// DCAD builder home plan reference accounts (state code PLAN, A0x, B0x, F0x): reference only, not real parcels
+export const REFERENCE_PLAN_RE = /^(PLAN|[AB]0\d+|F0\d+)$/;
+export function mapUse(prof, warn) {
+  const codes = s(prof.stateCodes || prof.stateCd).split(',').map((c) => c.trim()).filter(Boolean);
+  const primary = s(prof.stateCd) || codes[0] || '';
+  let m = STATE_CODE_MAP[primary] || STATE_CODE_MAP[primary.slice(0, 2)];
+  const improved = (num(prof.imprvMainArea) || 0) > 0;
+  if (!m) {
+    warn('unmapped_state_code');
+    m = [improved ? 'Building' : 'LandParcel', 'Unknown', improved ? 'Improved' : null, null, null];
+  }
+  let [ptype, usage, build, form, estate] = m;
+  if (build === 'VacantLand' && improved) { warn('vacant_state_code_with_improvement_area'); build = 'Improved'; }
+  if (build == null) build = improved ? 'Improved' : 'VacantLand';
+  if (build === 'Improved' && ptype === 'VacantLand') ptype = 'Building';
+  if (ptype === 'MultipleFamily') {
+    const units = intval(prof.imprvUnits) || 0;
+    if (units > 10) { ptype = 'MultiFamilyMoreThan10'; form = 'MultiFamilyMoreThan10'; } else if (units >= 5) { ptype = 'MultiFamilyLessThan10'; form = 'MultiFamily5Plus'; }
+  }
+  if (ptype === 'SingleFamily' && (intval(prof.imprvUnits) || 1) === 1 && improved) form = 'SingleFamilyDetached';
+  return { ptype, usage, build, form, estate, primary };
+}
+
+// ===================================== improvements (v0.5.x rules) =====================================
+const WALL = { BRICK: 'Brick', WOOD: 'Wood Siding', STUCCO: 'Stucco', VINYL: 'Vinyl Siding', METAL: 'Metal Siding' };
+const FOUND = { SLAB: 'Slab on Grade', 'PIER/BEAM': 'Pier and Beam', PIER: 'Pier and Beam' };
+const ROOF = { 'Wood Shingle': 'Wood Shingle' };
+// DCAD roof covering code -> lexicon roof_material_type, only where the code names the material class outright
+const ROOF_MATERIAL = { 'Composition Shingle': 'Composition', Metal: 'Metal', Tile: 'Tile', 'Spanish Tile': 'Tile', 'Wood Shingle': 'Wood' };
+const LAYOUT_DETAIL = { AG: 'Attached Garage', DG: 'Detached Garage', CP: 'Carport', PL: 'Outdoor Pool', OP: 'Open Porch',
+  PA: 'Patio', DK: 'Deck', BARN: 'Barn', GZ: 'Gazebo', SP: 'Hot Tub / Spa Area' };
+const LAYOUT_FINISHED = new Set(['Bedroom', 'Full Bathroom', 'Half Bathroom / Powder Room']);
+const LAYOUT_EXTERIOR = new Set(['Outdoor Pool', 'Open Porch', 'Patio', 'Deck', 'Gazebo', 'Carport', 'Hot Tub / Spa Area']);
+const LAYOUT_NULLS = ['flooring_material_type', 'has_windows', 'window_design_type', 'window_material_type', 'window_treatment_type',
+  'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage', 'countertop_material',
+  'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements', 'pool_type',
+  'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues', 'pool_condition',
+  'pool_surface_type', 'pool_water_quality'];
+const UTIL_NULLS = ['public_utility_type', 'sewer_type', 'water_source_type', 'plumbing_system_type', 'plumbing_system_type_other_description',
+  'electrical_panel_capacity', 'electrical_wiring_type', 'hvac_condensing_unit_present', 'electrical_wiring_type_other_description',
+  'solar_panel_type', 'solar_panel_type_other_description', 'smart_home_features', 'smart_home_features_other_description',
+  'hvac_unit_condition', 'hvac_unit_issues'];
+const STRUCTURE_REQUIRED = ['architectural_style_type', 'attachment_type', 'exterior_wall_material_primary', 'exterior_wall_material_secondary',
+  'exterior_wall_condition', 'exterior_wall_insulation_type', 'flooring_material_primary', 'flooring_material_secondary',
+  'subfloor_material', 'flooring_condition', 'interior_wall_structure_material', 'interior_wall_surface_material_primary',
+  'interior_wall_surface_material_secondary', 'interior_wall_finish_primary', 'interior_wall_finish_secondary',
+  'interior_wall_condition', 'roof_covering_material', 'roof_underlayment_type', 'roof_structure_material',
+  'roof_design_type', 'roof_condition', 'roof_age_years', 'gutters_material', 'gutters_condition', 'roof_material_type',
+  'foundation_type', 'foundation_material', 'foundation_waterproofing', 'foundation_condition',
+  'ceiling_structure_material', 'ceiling_surface_material', 'ceiling_insulation_type', 'ceiling_height_average',
+  'ceiling_condition', 'exterior_door_material', 'interior_door_material', 'window_frame_material',
+  'window_glazing_type', 'window_operation_type', 'window_screen_material', 'primary_framing_material',
+  'secondary_framing_material', 'structural_damage_indicators'];
+
+// The primary valuation's improvements (cost approach details), as DCAD lists them
+export function improvementsOf(rec) {
+  const out = [];
+  for (const v of rec.valuations || []) {
+    if (!v || v.isPrimary !== 1) continue;
+    for (const dd of Object.values(v.details || {})) if (dd && typeof dd === 'object') for (const im of dd.improvements || []) out.push(im);
+  }
+  return out;
+}
+// The valuations carry the improvement details on a separate entry from the value row: details from every
+// entry of the record whose value row is primary (DCAD writes them as siblings), else from all entries.
+function improvementsAll(rec) {
+  const out = [];
+  for (const v of rec.valuations || []) for (const dd of Object.values((v && v.details) || {})) if (dd && typeof dd === 'object') for (const im of dd.improvements || []) out.push(im);
+  return out;
+}
+
+// ===================================== legacy rolls (TP Legacy 8.0.32 layout) =====================================
+// 1-based start and length, from TP_Legacy8.0.32-AppraisalExportLayout(UPDATED-2-17-26).xlsx (DCAD; archived
+// in s3://elephant-oracle-prepare/prepare/tx/denton/cama/bulk/e446eaf8.../). 8.0.33 only appends fields.
+const INFO = { prop_id: [1, 12], prop_type_cd: [13, 5], prop_val_yr: [18, 5], sup_num: [23, 12], py_owner_id: [597, 12],
+  land_hstd_val: [1796, 15], land_non_hstd_val: [1811, 15], imprv_hstd_val: [1826, 15], imprv_non_hstd_val: [1841, 15],
+  ag_use_val: [1856, 15], ag_market: [1871, 15], timber_use: [1886, 15], timber_market: [1901, 15], appraised_val: [1916, 15],
+  ten_percent_cap: [1931, 15], assessed_val: [1946, 15], market_value: [4214, 14], nhs_cap_loss: [9068, 15] };
+const ENTITY = { prop_id: [1, 12], prop_val_yr: [13, 5], sup_num: [18, 12], owner_id: [30, 12], entity_id: [42, 12],
+  entity_cd: [54, 10], entity_name: [64, 50], assessed_val: [149, 15], taxable_val: [164, 15], hs_amt: [299, 15],
+  ov65_amt: [314, 15], dp_amt: [329, 15], dv_amt: [344, 15], ex_amt: [359, 15], market_value: [389, 15],
+  freeze_yr: [615, 4], freeze_ceiling: [619, 15], dvhs_amt: [1134, 15] };
+export function fixed(line, layout) {
+  const o = {};
+  for (const [k, [start, len]] of Object.entries(layout)) o[k] = line.length >= start ? line.slice(start - 1, start - 1 + len).trim() : null;
+  return o;
+}
+// an amount column: digits only; '' or a field past the end of an older, shorter line -> null
+const amt = (v) => (v == null || v === '' || !/^-?\d+$/.test(v) ? null : Number(v));
+const sumOf = (rows, ...cols) => {
+  let any = false; let t = 0;
+  for (const r of rows) for (const c of cols) { const x = amt(r[c]); if (x != null) { any = true; t += x; } }
+  return any ? t : null;
+};
+
+// Taxing unit classes for the per-class taxable values (DCAD unit codes: G01 county, Cnn city, Snn school, CAD the
+// appraisal district, Tnn TIF zones; the unit type DCAD gives the code in 2026 wins when the parcel has it)
+const JURISDICTION_TYPES = { City: 'Municipal', County: 'County', School: 'Independent School District',
+  College: 'Community College District', Hospital: 'Hospital District', Water: 'Water District', 'TIF Zone': 'Improvement District',
+  Emergency: 'Special District', Other: 'Special District', MUD: 'Utility District',
+  'Public Improvement District': 'Improvement District', Road: 'Special District' };
+function unitClass(code, utype) {
+  if (code === 'CAD' || utype === 'Appraisal District') return 'cad';
+  if (utype === 'County' || code === 'G01') return 'county';
+  if (utype === 'City' || /^C..$/.test(code)) return 'city';
+  if (utype === 'School' || /^S..$/.test(code)) return 'school';
+  if (utype === 'TIF Zone' || /^T/.test(code)) return 'tif';
+  return 'special';
+}
+const EX_TYPE = { HS: 'Homestead', OV65: 'Senior', OV65S: 'Senior', DP: 'Wid/Vet/Dis', DPS: 'Wid/Vet/Dis',
+  DV1: 'Wid/Vet/Dis', DV1S: 'Wid/Vet/Dis', DV2: 'Wid/Vet/Dis', DV2S: 'Wid/Vet/Dis', DV3: 'Wid/Vet/Dis',
+  DV3S: 'Wid/Vet/Dis', DV4: 'Wid/Vet/Dis', DV4S: 'Wid/Vet/Dis', DVHS: 'Wid/Vet/Dis', DVHSS: 'Wid/Vet/Dis' };
+const LEGACY_EX = [['hs_amt', 'Homestead'], ['ov65_amt', 'Senior'], ['dp_amt', 'Wid/Vet/Dis'], ['dv_amt', 'Wid/Vet/Dis'], ['dvhs_amt', 'Wid/Vet/Dis']];
+
+// ===================================== GIS: EPSG:2276 -> WGS84 =====================================
+// NAD83 / Texas North Central (ftUS), Lambert Conformal Conic 2SP on GRS 1980 (the layer's own WKT). NAD83 is
+// taken as WGS84 (EPSG:4326), as PROJ's default EPSG:2276 -> EPSG:4326 does.
+const LCC = (() => {
+  const a = 6378137; const f = 1 / 298.257222101; const e = Math.sqrt(2 * f - f * f);
+  const rad = Math.PI / 180;
+  const p1 = 32.133333333333333 * rad; const p2 = 33.966666666666669 * rad; const p0 = 31.666666666666668 * rad; const l0 = -98.5 * rad;
+  const FT = 0.30480060960121924; const FE = 1968500.0; const FN = 6561666.666666666;
+  const m = (p) => Math.cos(p) / Math.sqrt(1 - e * e * Math.sin(p) ** 2);
+  const t = (p) => Math.tan(Math.PI / 4 - p / 2) / ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2);
+  const n = (Math.log(m(p1)) - Math.log(m(p2))) / (Math.log(t(p1)) - Math.log(t(p2)));
+  const F = m(p1) / (n * t(p1) ** n);
+  const r0 = a * F * t(p0) ** n;
+  return { a, e, n, F, r0, l0, FT, FE, FN, rad };
+})();
+export function toWgs84(X, Y) {
+  const { a, e, n, F, r0, l0, FT, FE, FN, rad } = LCC;
+  const x = (X - FE) * FT; const y = (Y - FN) * FT;
+  const r = Math.sign(n) * Math.sqrt(x * x + (r0 - y) ** 2);
+  const th = Math.atan2(x, r0 - y);
+  const t = (r / (a * F)) ** (1 / n);
+  let p = Math.PI / 2 - 2 * Math.atan(t);
+  for (let i = 0; i < 20; i++) {
+    const np = Math.PI / 2 - 2 * Math.atan(t * ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2));
+    if (Math.abs(np - p) < 1e-13) { p = np; break; }
+    p = np;
+  }
+  return [p / rad, (th / n + l0) / rad];
+}
+// Curve segments to vertices, as GDAL linearizes them (OGRGeometryFactory::curveToLineString with its defaults: a
+// 4 degree step, rounded, but at least 7 steps and otherwise 7 plus an even number); Bézier curves in 16 steps
+const ARC_STEP = (4 * Math.PI) / 180;
+function arcPoints(p0, p1, c, ccw) {
+  const r = Math.hypot(p0[0] - c[0], p0[1] - c[1]);
+  const a0 = Math.atan2(p0[1] - c[1], p0[0] - c[0]);
+  let a1 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
+  if (ccw) { while (a1 <= a0) a1 += 2 * Math.PI; } else { while (a1 >= a0) a1 -= 2 * Math.PI; }
+  let steps = Math.floor(Math.abs(a1 - a0) / ARC_STEP + 0.5);
+  steps = steps < 7 ? 7 : 7 + 2 * Math.floor((steps - 7 + 1) / 2);
+  const out = [];
+  for (let i = 1; i < steps; i++) { const a = a0 + ((a1 - a0) * i) / steps; out.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
+  return out;
+}
+function circleThrough(p, q, w) { // center of the circle through three points (null if collinear); computed relative to p
+  const bx = q[0] - p[0]; const by = q[1] - p[1]; const cx = w[0] - p[0]; const cy = w[1] - p[1];
+  const d = 2 * (bx * cy - by * cx);
+  if (Math.abs(d) < 1e-12) return null;
+  const b2 = bx * bx + by * by; const c2 = cx * cx + cy * cy;
+  return [p[0] + (cy * b2 - by * c2) / d, p[1] + (bx * c2 - cx * b2) / d];
+}
+export function densify(geometry, stats) {
+  const parts = geometry.parts.map((p) => p.map((xy) => [xy[0], xy[1]]));
+  const curves = geometry.curve_segments || [];
+  if (!curves.length) return parts;
+  const byStart = new Map(curves.map((c) => [c.start, c]));
+  const out = []; let base = 0;
+  for (const part of parts) {
+    const pts = [];
+    for (let i = 0; i < part.length; i++) {
+      pts.push(part[i]);
+      const c = byStart.get(base + i);
+      if (!c || i + 1 >= part.length) continue;
+      const p0 = part[i]; const p1 = part[i + 1];
+      if (c.type === 1) {
+        const bits = c.bits;
+        // Esri arc flags: 0x1 empty, 0x8 counterclockwise, 0x10 minor, 0x20 line, 0x40 point, 0x80 interior point
+        if (bits & 0x20 || bits & 0x40 || bits & 0x1) continue; // a straight line, a point, or empty
+        if (bits & 0x80) { // the values are a point on the arc
+          const ip = c.values.slice(0, 2); const ctr = circleThrough(p0, ip, p1);
+          if (!ctr) continue;
+          const cross = (ip[0] - p0[0]) * (p1[1] - p0[1]) - (ip[1] - p0[1]) * (p1[0] - p0[0]);
+          pts.push(...arcPoints(p0, p1, ctr, cross > 0));
+        } else pts.push(...arcPoints(p0, p1, c.values.slice(0, 2), (bits & 0x8) !== 0));
+        bump(stats, 'gis_arcs_densified');
+      } else if (c.type === 4) {
+        const [c1x, c1y, c2x, c2y] = c.values;
+        for (let k = 1; k < 16; k++) {
+          const t = k / 16; const u = 1 - t;
+          pts.push([u ** 3 * p0[0] + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t ** 3 * p1[0], u ** 3 * p0[1] + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t ** 3 * p1[1]]);
+        }
+        bump(stats, 'gis_beziers_densified');
+      } else bump(stats, 'gis_curve_kept_as_chord');
+    }
+    out.push(pts);
+    base += part.length;
+  }
+  return out;
+}
+// signed shoelace area: positive counterclockwise, negative clockwise
+const ringArea = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a / 2; };
+function inRing(pt, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if ((r[i][1] > pt[1]) !== (r[j][1] > pt[1]) && pt[0] < ((r[j][0] - r[i][0]) * (pt[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) inside = !inside;
+  }
+  return inside;
+}
+// The outer ring of the parcel's largest polygon (ESRI rings: outer clockwise, holes counterclockwise), as
+// [{latitude, longitude}] without the closing vertex, 7 decimals (the published v0.5.x rule)
+export function polygonOf(geometry, stats) {
+  if (!geometry || geometry.type !== 'polygon' || !geometry.parts || !geometry.parts.length) return null;
+  const rings = densify(geometry, stats).filter((r) => r.length >= 4);
+  const outers = rings.filter((r) => ringArea(r) < 0);
+  const holes = rings.filter((r) => ringArea(r) > 0);
+  if (!outers.length) return null;
+  let best = null; let bestArea = -Infinity;
+  for (const o of outers) {
+    let a = Math.abs(ringArea(o));
+    for (const h of holes) if (inRing(h[0], o)) a -= Math.abs(ringArea(h));
+    if (a > bestArea) { bestArea = a; best = o; }
+  }
+  const ring = best.slice(0, best[0][0] === best[best.length - 1][0] && best[0][1] === best[best.length - 1][1] ? -1 : undefined);
+  if (ring.length < 3) return null;
+  const r7 = (v) => Math.round(v * 1e7) / 1e7;
+  return ring.map(([x, y]) => { const [lat, lon] = toWgs84(x, y); return { latitude: r7(lat), longitude: r7(lon) }; });
+}
+
+// ===================================== the County group =====================================
+const DEED_TYPES = { WD: 'Warranty Deed', WDVL: 'Warranty Deed', SW: 'Special Warranty Deed', SWD: 'Special Warranty Deed',
+  QD: 'Quitclaim Deed', QCD: 'Quitclaim Deed', TD: "Trustee's Deed", SD: "Sheriff's Deed", CD: 'Correction Deed' };
+const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
+
+class Group {
+  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; }
+  add(name, obj) {
+    if (this.names.has(name)) throw new Error(`duplicate entity ${name}`);
+    this.names.add(name); this.entities.push({ name, obj }); return name;
+  }
+  link(type, from, to) {
+    this.relCount[type] = (this.relCount[type] || 0) + 1;
+    this.rels.push({ type, name: `relationship_${type}_${this.relCount[type]}`, from, to });
+  }
+}
+
+// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null}
+export function buildGroup(caps, pid, seed, stats = {}) {
+  const warn = (k) => bump(stats, `warn_${k}`);
+  // the base: the certified record, or for an account created since certification its nightly roll row
+  const cama = caps.cama || caps['cama-nightly'];
+  if (!cama || !Array.isArray(cama.records) || cama.records.length !== 1 || (caps.cama && caps['cama-nightly'])) {
+    throw new Error(`expected one DCAD certified record or one nightly roll row for ${pid}`);
+  }
+  const rec = caps.cama ? cama.records[0] : nightlyRecord(cama.records[0]);
+  if (!caps.cama) bump(stats, 'nightly_new_account');
+  if (s(rec.pID) !== pid) throw new Error(`DCAD record is for ${rec.pID}, not ${pid}`);
+  const req = requestOf(cama.source.request);
+  const base = { source_http_request: req, request_identifier: pid };
+  const g = new Group();
+  const legal = first(rec.propertyLegalDescription);
+  const chars = first(rec.propertyCharacteristics);
+  const prof = first(rec.propertyProfile);
+  const use = mapUse(prof, warn);
+
+  // ---- property
+  const area = num(prof.imprvMainArea); const totalArea = num(prof.imprvTotalArea); const units = intval(prof.imprvUnits);
+  const nUnits = units && units > 0 ? units : null;
+  g.add('property', {
+    ...base,
+    parcel_identifier: pid,
+    property_legal_description_text: s(legal.legalDescription) || null,
+    property_type: use.ptype,
+    property_usage_type: use.usage,
+    build_status: use.build,
+    structure_form: use.form,
+    ownership_estate_type: use.estate,
+    number_of_units: nUnits,
+    ...(UNITS_TYPE[nUnits] ? { number_of_units_type: UNITS_TYPE[nUnits] } : {}),
+    property_structure_built_year: yearval(prof.imprvActualYearBuilt),
+    property_effective_built_year: yearval(prof.imprvEffYearBuilt),
+    livable_floor_area: area && area >= 10 ? String(Math.trunc(area)) : null,
+    total_area: totalArea && totalArea >= 10 ? String(Math.trunc(totalArea)) : null,
+    zoning: s(chars.zoning) || null,
+  });
+  g.link('property_has_parcel', 'property', 'parcel');
+
+  // ---- geometry: the record's point, then the GIS parcel polygon(s)
+  const pt = pointOf(rec);
+  if (pt.why === 'out_of_county') warn('geometry_point_outside_county');
+  if (pt.lat != null) {
+    g.add('geometry_point', { ...base, latitude: pt.lat, longitude: pt.lon });
+    g.link('parcel_has_geometry', 'parcel', 'geometry_point');
+  }
+  const gis = caps['gis-parcels'];
+  if (gis && gis.records.length) {
+    const greq = requestOf(gis.source.request);
+    gis.records.forEach((f, i) => {
+      const ring = polygonOf(f.geometry, stats);
+      if (!ring) { warn('gis_feature_without_polygon'); return; }
+      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, request_identifier: pid, polygon: ring });
+      g.link('parcel_has_geometry', 'parcel', n);
+    });
+  }
+
+  // ---- lot
+  const acres = num(prof.landTotalAcres); const sqft = intval(prof.landTotalSqft);
+  const width = intval(prof.landSizeEffectiveFront); const depth = intval(prof.landSizeEffectiveDepth);
+  g.add('lot', {
+    ...base,
+    lot_type: acres == null || acres <= 0 ? null : acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
+    lot_length_feet: depth && depth > 0 ? depth : null,
+    lot_width_feet: width && width > 0 ? width : null,
+    lot_area_sqft: sqft && sqft > 0 ? sqft : null,
+    lot_size_acre: acres && acres > 0 ? acres : null,
+    ...nulls(['landscaping_features', 'view', 'fencing_type', 'fence_height', 'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues']),
+  });
+  g.link('property_has_lot', 'property', 'lot');
+
+  // ---- structure, utility, layouts (primary valuation's improvements)
+  let imps = improvementsOf(rec);
+  if (!imps.length) imps = improvementsAll(rec);
+  const feats = new Map();
+  for (const im of imps) for (const d of im.details || []) for (const f of d.features || []) {
+    if (!f || !f.featurePresent) continue;
+    if (!feats.has(f.featureName)) feats.set(f.featureName, new Set());
+    feats.get(f.featureName).add(s(f.featureCode));
+  }
+  const one = (set, map) => { const v = new Set([...(set || [])].map((x) => map[x] ?? null)); v.delete(null); return v.size === 1 && (set || new Set()).size >= 1 ? [...v][0] : null; };
+  if (use.build === 'Improved') {
+    const stories = num(prof.imprvStories);
+    const st = { ...base, ...nulls(STRUCTURE_REQUIRED), number_of_stories: stories && stories > 0 ? stories : null };
+    const walls = new Set(imps.map((im) => WALL[s(im.exteriorWall).toUpperCase()] ?? null)); walls.delete(null);
+    if (walls.size === 1) st.exterior_wall_material_primary = [...walls][0];
+    const fnd = new Set([...(feats.get('Foundation') || [])].map((x) => FOUND[x] ?? null)); fnd.delete(null);
+    if (fnd.size === 1) st.foundation_type = [...fnd][0];
+    const roofCodes = feats.get('Roof Covering') || new Set();
+    if (roofCodes.size === 1 && ROOF[[...roofCodes][0]]) st.roof_covering_material = ROOF[[...roofCodes][0]];
+    if (roofCodes.size === 1 && ROOF_MATERIAL[[...roofCodes][0]]) st.roof_material_type = ROOF_MATERIAL[[...roofCodes][0]];
+    g.add('structure', st);
+    g.link('property_has_structure', 'property', 'structure');
+    const hc = feats.get('Heating/Cooling');
+    if (hc && hc.size === 1 && hc.has('CHCA')) {
+      g.add('utility', { ...base, heating_system_type: 'Central', cooling_system_type: 'CentralAir', ...nulls(UTIL_NULLS) });
+      g.link('property_has_utility', 'property', 'utility');
+    }
+  }
+  let li = 0;
+  const addLayout = (space, idx, size = null) => {
+    li++;
+    const n = g.add(`layout_${li}`, { ...base, space_type: space, space_type_index: String(idx), size_square_feet: size,
+      is_finished: LAYOUT_FINISHED.has(space), is_exterior: LAYOUT_EXTERIOR.has(space), ...nulls(LAYOUT_NULLS) });
+    g.link('property_has_layout', 'property', n);
+  };
+  // bedrooms and baths: DCAD's residential (imprvType R) feature counts, one value per parcel only
+  const resFeats = new Map();
+  for (const im of imps) {
+    if (s(im.imprvType) !== 'R') continue;
+    for (const d of im.details || []) for (const f of d.features || []) {
+      if (!f || !f.featurePresent) continue;
+      if (!resFeats.has(f.featureName)) resFeats.set(f.featureName, new Set());
+      resFeats.get(f.featureName).add(s(f.featureCode));
+    }
+  }
+  const beds = [...(resFeats.get('Bedrooms') || [])].filter((x) => /^\d+$/.test(x)).map(Number);
+  const baths = [...(resFeats.get('Plumbing') || [])].filter((x) => /^\d+(\.5)?$/.test(x)).map(Number);
+  if ((resFeats.get('Bedrooms') || new Set()).size > 1) warn('several_bedroom_counts_not_written');
+  if (beds.length === 1 && beds[0] > 0 && beds[0] <= 12) for (let k = 1; k <= beds[0]; k++) addLayout('Bedroom', k);
+  if (baths.length === 1 && baths[0] > 0 && baths[0] <= 12) {
+    const full = Math.trunc(baths[0]); const half = baths[0] % 1 ? 1 : 0;
+    for (let k = 1; k <= full; k++) addLayout('Full Bathroom', k);
+    for (let k = 1; k <= half; k++) addLayout('Half Bathroom / Powder Room', k);
+  }
+  const cnt = {};
+  for (const im of imps) for (const d of im.details || []) {
+    const sp = LAYOUT_DETAIL[s(d.imprvDetailType)];
+    if (!sp) continue;
+    cnt[sp] = (cnt[sp] || 0) + 1;
+    const a = intval(d.area);
+    addLayout(sp, cnt[sp], a && a > 0 ? a : null);
+  }
+
+  // ---- 2026 tax: primary value row, owner values, taxing units and their exemptions
+  const unitById = new Map((rec.taxingunits || []).map((u) => [u.taxingUnitID, u]));
+  const typeByCode = new Map((rec.taxingunits || []).map((u) => [s(u.taxingUnitCode), s(u.taxingUnitType)]));
+  const val = (rec.valuations || []).find((v) => v && v.isPrimary === 1);
+  const taxYear = yearval(rec.pYear);
+  if (val && taxYear) {
+    const owners = rec.owners || [];
+    const ov = owners.flatMap((o) => o.ownerValue || []);
+    const sumOv = (k) => (ov.length ? ov.reduce((t, x) => t + (num(x[k]) || 0), 0) : null);
+    const perUnit = new Map(); // taxingUnitID -> {taxable, ex: Map(code -> amount)}
+    for (const o of owners) for (const t of o.ownerTaxable || []) {
+      const u = perUnit.get(t.taxingUnitID) || { taxable: null, ex: new Map() };
+      if (num(t.taxableValue) != null) u.taxable = (u.taxable || 0) + num(t.taxableValue);
+      for (const e of t.exemptions || []) {
+        const c = s(e.exemptionCode); const a = num(e.totalExemptionAmount) || 0;
+        u.ex.set(c, (u.ex.get(c) || 0) + a);
+      }
+      perUnit.set(t.taxingUnitID, u);
+    }
+    const byClass = {};
+    for (const [id, u] of perUnit) {
+      const tu = unitById.get(id); if (!tu || u.taxable == null) continue;
+      const c = unitClass(s(tu.taxingUnitCode), s(tu.taxingUnitType));
+      (byClass[c] = byClass[c] || []).push(u.taxable);
+    }
+    const tsum = (c) => (byClass[c] ? byClass[c].reduce((a, b) => a + b, 0) : null);
+    const tax = { ...base, tax_year: taxYear,
+      property_land_amount: num(val.landValue), property_building_amount: num(val.structureValue),
+      monthly_tax_amount: null, period_start_date: null, period_end_date: null };
+    if (num(val.value) != null) tax.property_market_value_amount = num(val.value);
+    const net = sumOv('ownerNetAppraisedValue');
+    if (net != null) tax.property_assessed_value_amount = net;
+    const extra = { county_taxable_value_amount: tsum('county'), city_taxable_value_amount: tsum('city'),
+      school_taxable_value_amount: tsum('school'),
+      special_district_taxable_value_amount: byClass.special && byClass.special.length === 1 ? byClass.special[0] : null,
+      homestead_cap_loss_amount: sumOv('ownerTaxLimitationValue') || null, agricultural_valuation_amount: sumOv('ownerSUValue') || null };
+    for (const [k, v] of Object.entries(extra)) if (v != null) tax[k] = v;
+    const tn = g.add(`tax_${taxYear}`, tax);
+    g.link('property_has_tax', 'property', tn);
+    let ji = 0;
+    for (const tu of rec.taxingunits || []) {
+      if (s(tu.taxingUnitType) === 'Appraisal District') continue;
+      ji++;
+      const jt = JURISDICTION_TYPES[s(tu.taxingUnitType)] ?? null;
+      if (jt == null) warn('taxing_unit_type_not_mapped');
+      const jn = g.add(`tax_jurisdiction_${taxYear}_${ji}`, { ...base, jurisdiction_name: s(tu.taxingUnitName) || null, jurisdiction_type: jt });
+      g.link('tax_has_tax_jurisdiction', tn, jn);
+      const u = perUnit.get(tu.taxingUnitID);
+      if (!u) continue;
+      let ei = 0;
+      for (const [code, a] of [...u.ex.entries()].sort((x, y) => x[0].localeCompare(y[0]))) {
+        if (!(a > 0)) continue;
+        const et = EX_TYPE[code] ?? null;
+        if (et == null) { warn(`exemption_code_without_lexicon_type_${code}`); }
+        ei++;
+        const en = g.add(`tax_exemption_${taxYear}_${ji}_${ei}`, { ...base, exemption_type: et, exemption_value: a, tax_year: taxYear,
+          ...(u.taxable != null ? { taxable_value_amount: u.taxable } : {}) });
+        g.link('tax_jurisdiction_has_tax_exemption', jn, en);
+      }
+    }
+  } else if (caps.cama) warn('no_primary_valuation');
+
+  // ---- tax history: one certified/corrected roll per year (2015-2025)
+  for (const name of Object.keys(caps).filter((n) => /^cama-roll-\d{4}$/.test(n)).sort()) {
+    const roll = caps[name];
+    const year = Number(name.slice(-4));
+    if (year === taxYear) continue;
+    const rreq = requestOf(roll.source.request);
+    const rbase = { source_http_request: rreq, request_identifier: pid };
+    const info = roll.records.filter((r) => r.file === 'APPRAISAL_INFO').map((r) => fixed(r.line, INFO))
+      .filter((r) => r.prop_type_cd === 'R' && r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
+    if (!info.length) continue;
+    const ent = roll.records.filter((r) => r.file === 'APPRAISAL_ENTITY_INFO').map((r) => fixed(r.line, ENTITY))
+      .filter((r) => r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
+    const building = sumOf(info, 'imprv_hstd_val', 'imprv_non_hstd_val');
+    if (building == null) { warn('roll_row_without_improvement_values'); continue; }
+    const units = new Map(); // entity_cd -> rows (one per owner)
+    for (const e of ent) { if (!units.has(e.entity_cd)) units.set(e.entity_cd, []); units.get(e.entity_cd).push(e); }
+    const byClass = {};
+    for (const [code, rows] of units) {
+      const c = unitClass(code, typeByCode.get(code) || '');
+      const t = sumOf(rows, 'taxable_val');
+      if (t != null) (byClass[c] = byClass[c] || []).push(t);
+    }
+    const tsum = (c) => (byClass[c] ? byClass[c].reduce((a, b) => a + b, 0) : null);
+    const tax = { ...rbase, tax_year: year,
+      property_land_amount: sumOf(info, 'land_hstd_val', 'land_non_hstd_val', 'ag_market', 'timber_market'),
+      property_building_amount: building, monthly_tax_amount: null, period_start_date: null, period_end_date: null };
+    const mk = sumOf(info, 'market_value'); if (mk != null) tax.property_market_value_amount = mk;
+    const as = sumOf(info, 'assessed_val'); if (as != null) tax.property_assessed_value_amount = as;
+    const extra = { county_taxable_value_amount: tsum('county'), city_taxable_value_amount: tsum('city'),
+      school_taxable_value_amount: tsum('school'),
+      special_district_taxable_value_amount: byClass.special && byClass.special.length === 1 ? byClass.special[0] : null,
+      homestead_cap_loss_amount: sumOf(info, 'ten_percent_cap', 'nhs_cap_loss') || null,
+      agricultural_valuation_amount: sumOf(info, 'ag_use_val', 'timber_use') || null };
+    for (const [k, v] of Object.entries(extra)) if (v != null) tax[k] = v;
+    const tn = g.add(`tax_${year}`, tax);
+    g.link('property_has_tax', 'property', tn);
+    let ji = 0;
+    for (const [code, rows] of [...units.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const uname = rows.map((r) => r.entity_name).find(Boolean) || '';
+      const utype = typeByCode.get(code) || '';
+      if (unitClass(code, utype) === 'cad' || !uname) continue;
+      ji++;
+      const jn = g.add(`tax_jurisdiction_${year}_${ji}`, { ...rbase, jurisdiction_name: uname, jurisdiction_type: JURISDICTION_TYPES[utype] ?? null });
+      g.link('tax_has_tax_jurisdiction', tn, jn);
+      const taxable = sumOf(rows, 'taxable_val');
+      let ei = 0;
+      for (const [col, et] of LEGACY_EX) {
+        const a = sumOf(rows, col);
+        if (!(a > 0)) continue;
+        ei++;
+        const en = g.add(`tax_exemption_${year}_${ji}_${ei}`, { ...rbase, exemption_type: et, exemption_value: a, tax_year: year,
+          ...(taxable != null ? { taxable_value_amount: taxable } : {}) });
+        g.link('tax_jurisdiction_has_tax_exemption', jn, en);
+      }
+    }
+  }
+
+  // ---- sales and deeds: one sales_history per dated deed (price from its non-confidential sale), and one per
+  // dated sale that names no deed of this record
+  const deedIds = new Set((rec.deeds || []).map((d) => d.deedID));
+  const saleByDeed = new Map();
+  for (const sale of rec.sales || []) if (sale.deedID != null && !saleByDeed.has(sale.deedID)) saleByDeed.set(sale.deedID, sale);
+  for (const d of rec.deeds || []) if (s(d.deedDt) && !date10(d.deedDt)) warn('deed_date_invalid_not_written');
+  const events = [];
+  for (const d of rec.deeds || []) { const dt = date10(d.deedDt); if (dt) events.push({ dt, key: d.deedID ?? 0, deed: d, sale: saleByDeed.get(d.deedID) || null }); }
+  for (const sale of rec.sales || []) {
+    if (sale.deedID != null && deedIds.has(sale.deedID)) continue;
+    const dt = date10(sale.saleDt);
+    if (!dt) { if (s(sale.saleDt)) warn('sale_date_invalid_not_written'); continue; }
+    events.push({ dt, key: 1e15 + (sale.saleID ?? 0), deed: null, sale });
+  }
+  events.sort((a, b) => (a.dt < b.dt ? -1 : a.dt > b.dt ? 1 : a.key - b.key));
+  let latest = null;
+  events.forEach((ev, idx) => {
+    const i = idx + 1;
+    const sh = { ...base, ownership_transfer_date: ev.dt };
+    const price = ev.sale ? num(ev.sale.salePrice) : null;
+    if (ev.sale && !ev.sale.confidentialSale && price && price > 0) sh.purchase_price_amount = price;
+    const shn = g.add(`sales_history_${i}`, sh);
+    g.link('property_has_sales_history', 'property', shn);
+    if (ev.deed) {
+      const dd = { ...base };
+      const dt = DEED_TYPES[s(ev.deed.deedType).toUpperCase()];
+      if (dt) dd.deed_type = dt;
+      for (const [src, dst] of [['book', 'book'], ['page', 'page'], ['volume', 'volume'], ['instrumentNum', 'instrument_number']]) if (s(ev.deed[src])) dd[dst] = s(ev.deed[src]);
+      const dn = g.add(`deed_${i}`, dd);
+      g.link('sales_history_has_deed', shn, dn);
+    }
+    latest = shn;
+  });
+
+  // ---- current owners: person/company linked to the most recent conveyance, each with its mailing address
+  // (the lexicon's direct owner links are deprecated; an account with no dated conveyance has nowhere to link them)
+  if (latest) {
+    let pi = 0; let ci = 0;
+    for (const o of rec.owners || []) {
+      const [kind, v] = parseOwner(o.name, warn);
+      const mail = mailingOf(o);
+      const addMail = (cls, owner, k) => {
+        if (!mail) return;
+        const an = g.add(`mailing_address_${cls}_${k}`, { ...base, unnormalized_address: mail });
+        g.link(`${cls}_has_mailing_address`, owner, an);
+      };
+      if (kind === 'company') {
+        ci++;
+        const cn = g.add(`company_${ci}`, { ...base, name: v, sunbiz_document_number: null });
+        g.link('sales_history_has_company', latest, cn);
+        addMail('company', cn, ci);
+      } else if (kind === 'persons') {
+        for (const p of v) {
+          pi++;
+          const pn = g.add(`person_${pi}`, { ...base, birth_date: null, first_name: p.first_name, last_name: p.last_name,
+            middle_name: p.middle_name, prefix_name: null, suffix_name: p.suffix_name, us_citizenship_status: null, veteran_status: null });
+          g.link('sales_history_has_person', latest, pn);
+          addMail('person', pn, pi);
+        }
+      }
+    }
+  } else if ((rec.owners || []).length) bump(stats, 'owners_without_dated_conveyance_not_linked');
+
+  // ---- site address: the Seed's unnormalized address split by the shared rules into address_1
+  if (seed && seed.address) repairSiteAddress(g, seed, use, stats);
+  return { entities: g.entities, relationships: g.rels, stats };
+}
+
+// The shared address rules (as bulk/handler.js applies them): a parsed, schema-valid site address becomes
+// address_1, linked from property_has_address; otherwise property_has_address is not written.
+function repairSiteAddress(g, seed, use, stats) {
+  const seedAddr = seed.address;
+  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return; }
+  if (unitRequired({ propertyType: use.ptype, ownershipEstateType: use.estate, homesAtStreetAddress: 1 }) && !parsed.fields.unit_identifier) {
+    bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
+    return;
+  }
+  const f = { ...parsed.fields };
+  g.add('address_1', {
+    source_http_request: seedAddr.source_http_request,
+    request_identifier: seedAddr.request_identifier,
+    ...f,
+    country_code: 'US',
+    route_number: null, township: null, range: null, section: null, block: null,
+  });
+  g.link('property_has_address', 'property', 'address_1');
+  bump(stats, 'address_repaired');
+}
+
+export async function handler(ctx) {
+  const pid = ctx.input.request_identifier;
+  const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
+  const caps = {};
+  for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
+  for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const { entities, relationships, stats } = buildGroup(caps, pid, seed);
+  for (const e of entities) await ctx.writeJson(e.name, e.obj);
+  for (const r of relationships) await ctx.writeRelationship(r);
+  if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
+}
