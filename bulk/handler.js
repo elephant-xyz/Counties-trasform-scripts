@@ -1107,17 +1107,42 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
   });
 }
 
+// Why the lexicon's property_to_address rules refuse a structured Seed address as the property's address, as one of
+// the shared REASONS (null: accepted). Every address needs a street name; every property but a LandParcel a house
+// number; a Unit, a condo-like estate or an apartment/loft form a unit identifier.
+const LEXICON_UNIT_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+const LEXICON_UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
+const filled = (v) => typeof v === 'string' && v.length > 0;
+function structuredSeedReason(addr, prop) {
+  if (!filled(addr.street_name)) return 'NO_ADDRESS_TEXT';
+  if (prop?.property_type !== 'LandParcel' && !filled(addr.street_number)) return 'NO_HOUSE_NUMBER';
+  const unitNeeded = prop && (prop.property_type === 'Unit' || LEXICON_UNIT_ESTATES.has(prop.ownership_estate_type)
+    || LEXICON_UNIT_FORMS.has(prop.structure_form));
+  if (unitNeeded && !filled(addr.unit_identifier)) return 'UNIT_REQUIRED_NOT_FOUND';
+  return null;
+}
+
 // Split the Seed's unnormalized site address into a new structured address entity linked from property_has_address,
 // keeping the Seed's address entity untouched so the property CID never changes.
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
-  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  if (!seedAddr) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
+  if (!seedAddr.unnormalized_address || seedAddr.street_name) {
+    // A structured Seed address (or one with no text at all) is kept as it is when the lexicon accepts it as the
+    // property's address; otherwise the County link is omitted (as for a reason code below), the Seed left untouched.
+    const reason = structuredSeedReason(seedAddr, prop);
+    if (reason) {
+      delete group.relationships.property_has_address;
+      bump(stats, `address_repair_reason_${reason}`);
+    }
+    return;
+  }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') {
     delete group.relationships.property_has_address;

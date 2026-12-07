@@ -272,3 +272,35 @@ test('handler: reads the captures, writes entities then relationships, never the
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
+
+test('atlas-county-group: a structured Seed address the lexicon refuses is not linked from property_has_address', () => {
+  const recipe = { county: 'test-tx', handler: { base: { step: 'atlas-county-group', source: 'atlas' }, overlays: [] }, sources: { atlas: { type: 'atlas-county-group', fields: null } } };
+  const REQ = { method: 'GET', url: 'https://example.test/parcels.json' };
+  const published = (address, property) => ({ atlas: { parcel_identifier: '42', records: [{
+    seed: { address_cid: 'A', parcel_cid: 'P', address, parcel: { parcel_identifier: '42', request_identifier: '42', source_http_request: REQ } },
+    entities: { A: address, P: { parcel_identifier: '42' }, R: property },
+    relationships: { property_has_address: ['R', 'A'], property_has_parcel: ['R', 'P'] },
+  }] } });
+  const base = { city_name: 'CELINA', state_code: 'TX', postal_code: '75009', country_code: 'US', request_identifier: '42', source_http_request: REQ };
+  const link = (g) => g.relationships.find((r) => r.type === 'property_has_address');
+  const run = (address, property) => { const stats = {}; return { g: buildGroup(recipe, published(address, property), '42', stats), stats }; };
+
+  // No street at all (city, ZIP and lot only): NO_ADDRESS_TEXT, link omitted, the Seed address untouched.
+  const none = run({ ...base, lot: '44', unnormalized_address: null }, { property_type: 'Building' });
+  assert.equal(link(none.g), undefined);
+  assert.equal(none.stats.address_repair_reason_NO_ADDRESS_TEXT, 1);
+  // A unit without a unit identifier: UNIT_REQUIRED_NOT_FOUND, link omitted.
+  const unit = run({ ...base, street_number: '204', street_name: 'WEST', street_suffix_type: 'St', unit_identifier: null }, { property_type: 'Unit' });
+  assert.equal(link(unit.g), undefined);
+  assert.equal(unit.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  // A street with no house number: NO_HOUSE_NUMBER, except on a LandParcel, which the lexicon accepts.
+  const noNum = run({ ...base, street_name: 'MAIN', street_suffix_type: 'St' }, { property_type: 'Building' });
+  assert.equal(link(noNum.g), undefined);
+  assert.equal(noNum.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  const land = run({ ...base, street_name: 'MAIN', street_suffix_type: 'St' }, { property_type: 'LandParcel' });
+  assert.deepEqual(link(land.g), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
+  // A complete structured address stays linked as published.
+  const ok = run({ ...base, street_number: '7037', street_name: 'LATTIMORE', street_suffix_type: 'Dr' }, { property_type: 'Building' });
+  assert.deepEqual(link(ok.g), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
+  assert.deepEqual(ok.stats, {});
+});
