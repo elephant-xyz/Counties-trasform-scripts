@@ -70,6 +70,7 @@ Sample checks against the published groups (the published group of each parcel, 
 |---|---|---|
 | 66 diverse accounts | 66/66 pass, 0 findings | 66/66 |
 | 1,000 random accounts | 1,000/1,000 pass, 0 findings | 1,000/1,000 |
+| first 60,000 accounts of PropertyData (`--limit 60000`) | 60,000/60,000 pass, 0 findings | (not compared) |
 
 The 66 diverse accounts cover every class, condos, multi-instrument rows, shared GIS links, no-geometry, ag value,
 14-digit volume/page instruments, blank class and no situs.
