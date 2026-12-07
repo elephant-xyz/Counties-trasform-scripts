@@ -1,0 +1,127 @@
+# Tarrant County, TX: raw-source per-parcel transform
+
+Builds Tarrant's County data group, one parcel at a time, with `elephant-cli package` (Transform's `elephant`
+engine). The input is the official files as archived in Oracle prepare. It never reads a published Atlas group
+(`atlas-county-group`).
+
+| File | What |
+|---|---|
+| `split.mjs` | raw archived captures -> one input zip per TAD account (streaming, bounded memory) |
+| `handler.js` | the per-parcel County handler (self-contained ES module, no network, no filesystem, ~50 KB) |
+| `zip.mjs` | the deterministic zip writer (copy of `bulk/zip.mjs`) |
+| `test/` | `node:test` unit tests on synthetic, sanitized fixtures (`npm test` in this folder) |
+
+The mapping rules are the ones that built Tarrant's first County publish (Atlas pull request 160):
+`tarrant/transform/tarrant-tx/transform.mjs` and the `pack` step of `tarrant/capture/tarrant-tx/fetch.mjs`, on
+branch `tarrant-recovered-code` (pull request 756). They are ported unchanged. The only difference is input: the
+handler reads the raw rows in the zip instead of a pre-joined `rows.ndjson.gz`, and does the join itself. See
+`tarrant/docs/tarrant-county-findings.md` on that branch for the field-by-field decisions.
+
+## Raw sources (`s3://elephant-oracle-prepare/prepare/tx/tarrant/`)
+
+| `--source` | Archived capture | File used | Request recorded |
+|---|---|---|---|
+| `cama` | `cama/bulk/01dfcf12…/PropertyData.zip` (+ receipts) | member `PropertyData(Delimited).txt`: TAD "Property Data", pipe delimited with a header line, one row per account and deed instrument | `GET https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP` |
+| `cama` | `cama/bulk/18729dba…/TP_All_Taxing_Units.zip` (+ receipts) | member `<date>_2026_APPRAISAL_INFO.TXT` (~14 GB, fixed width, True Prodigy Legacy 8.0 export, layout `TP_Legacy8.0.32-AppraisalExportLayout.xlsx` sheet "Property") | `GET https://www.tad.org/content/data-download/000_Tarrant_All_Taxing_Units.zip` |
+| `gis-parcels` | `gis-parcels/bulk/c0896b36…/` | `pages/page-NNNN.json.gz`: TAD `OD_Parcels` MapServer layer 0, 349 pages of 2,000 OBJECTIDs, each with its page receipt | each page's own ArcGIS query URL |
+
+A source folder may be the source's folder, its `bulk/` folder or one capture folder: the split finds every
+`receipt.json` (`oracle.prepare-receipt.v1`) below it. If several captures hold the same file, the latest
+`capturedAt` wins. Every archived file is checked against its capture receipt's sha256, and every ArcGIS page body
+against its page receipt's sha256, before anything is read.
+
+## Join keys
+
+- **Parcel list:** the real-property accounts of PropertyData (`RP` = `R` or `C`), as in the County publish.
+  Business personal property (`P`), minerals (`M`) and blank-`RP` rows are not parcels. 2026-12-02 file: 725,987
+  accounts.
+- **Parcel ID:** `Account_Num`, zero-padded to TAD's 8 digits (`03408744`). It is the `parcel_identifier`,
+  `request_identifier` and zip name.
+- **True Prodigy:** `prop_id` (cols 1-12) as a number equals `Account_Num`. Every row of the account is kept. The
+  handler takes the first row's situs. A later row with a different situs and a higher `sup_num` replaces it
+  (fetch.mjs `pack`).
+- **Geometry:** OD_Parcels `TAXPIN` = the first PropertyData row's `GIS_Link`. Condo units, improvement-only accounts
+  and boundary splits share a polygon, so a feature can go into several zips.
+
+## Input zip (one per account)
+
+| Entry | Holds |
+|---|---|
+| `parcel.json`, `address.json` | the Seed, written by the handler's own `seedFor()` |
+| `captures.json` | `{captures: [{name, path, provenance}]}`: per source, the request, capture id and time, Oracle prepare key, sha256, zip member, Last-Modified |
+| `captures/cama.json` | `{parcel_identifier, source, records: {property_data: {header, rows}, appraisal_info: {rows}}}`: the account's verbatim lines |
+| `captures/gis-parcels.json` | `{parcel_identifier, source, records: [{page, request, response_sha256, attributes, geometry}]}`: the verbatim features |
+
+## Seed and property CID
+
+The Seed is built exactly as the publish built it:
+
+- `parcel.json`: `{parcel_identifier, request_identifier, source_http_request}`, citing the PropertyData GET.
+- `address.json`: when a True Prodigy situs exists, `"<num> <prefix> <street> <suffix>[ #unit], <CITY>, TX <zip5>"`
+  with `city_name`, `postal_code`, `unit_identifier`, `state_code`, `country_code` and `municipality_name` (from the
+  TAD city code in `entities`), citing the True Prodigy GET.
+- Otherwise `"<Situs_Address>, TX"`, citing the PropertyData GET, or `unnormalized_address: null` when neither
+  source has a site address.
+
+Sample checks against the published groups (the published group of each parcel, from
+`prepare/tx/tarrant/parcels/2026-12-06/<account>.zip`):
+
+| Sample | Package | Property CID = published |
+|---|---|---|
+| 66 diverse accounts | 66/66 pass, 0 findings | 66/66 |
+| 1,000 random accounts | 1,000/1,000 pass, 0 findings | 1,000/1,000 |
+
+The 66 diverse accounts cover every class, condos, multi-instrument rows, shared GIS links, no-geometry, ag value,
+14-digit volume/page instruments, blank class and no situs.
+
+## County group
+
+`property`, `parcel` (Seed), `address` (Seed) plus the repaired `address_1`, `lot`, `tax` (2026 market, land,
+improvement, appraised, ag), `sales_history` (the current owner's recorded deed date; Texas is non-disclosure, so
+there is no price), one `deed` per distinct instrument, the owners as `person` or `company`, the owner mailing
+address, and one `geometry` per outer polygon ring. Then the shared `_shared/address-repair` rules (the generated
+block, identical to `bulk/handler.js`'s; `test/split.test.mjs` fails if it goes stale) split the Seed's
+`unnormalized_address` into `address_1`, linked by `property_has_address`. The Seed stays unchanged.
+
+Compared with the published groups (1,000 random accounts):
+
+- Every entity class has the same count. The exception is one deed more: a new instrument in the newer roll.
+- Every entity is identical except:
+  - The site address: `address_1` is repaired on 966 of 1,000 accounts. 34 are left unrepaired under the shared
+    rules: house number `0`, an unparseable situs, or an apartment complex or condo with no unit in the source.
+  - Records whose source rows changed between the Nov 13 roll behind the publish and the Dec 2 archived roll:
+    13 tax rows, 4 deed dates and 3 instruments.
+  - Geometry `source_http_request`: the OD_Parcels re-download moved the OBJECTID page windows. The polygons are
+    identical.
+- When the property address is not repaired, or no source has a site address, the property is not linked to the
+  Seed's unstructured address. The lexicon rejects a linked address with no street parts, and the Seed still links
+  the address to the parcel. Published groups linked it.
+
+## Run
+
+```bash
+# local copies of the archived captures (read only)
+aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/tx/tarrant/cama/bulk/ raw/cama/
+aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/tx/tarrant/gis-parcels/bulk/ raw/gis/
+node tarrant/bulk/split.mjs --source cama=raw/cama --source gis-parcels=raw/gis --out zips/ [--parcels list.txt] [--limit N]
+elephant-cli package --input-zip zips/<account>.zip --handler tarrant/bulk/handler.js --data-group County \
+  --timeout-ms 120000 --output-dir out/<account> --json
+```
+
+Measured on 4 aarch64 cores: 60,000 accounts split in 64 s with a peak RSS of 334 MB (290 MB of zips). The 14 GB
+APPRAISAL_INFO member streams in about 30 s. A full county (~726k accounts) needs about 3.5 GB for zips and about
+1 GB for the gzip buckets (`--tmp` moves them). `package` takes about 0.05 s per parcel.
+
+## Known gaps and quirks
+
+- **Not mapped yet:** the True Prodigy improvement (`APPRAISAL_IMPROVEMENT_INFO/DETAIL/DETAIL_ATTR`), land-detail,
+  sketch and taxing-unit (`APPRAISAL_ENTITY_INFO`, 25 GB) files. They could feed `structure`, `layout` and
+  `tax_jurisdiction`, but TAD's improvement type and attribute codes need a reviewed code table first. None of these
+  were in the published group, so nothing published is lost.
+- PropertyData's bedroom, bathroom, garage, heat/air and structure-count columns are empty on R/C rows (layout: "no
+  longer used"). `Swimming_Pool_Ind` has no home in the classes written.
+- Unparsed owner names are not written: ETAL, four or more tokens, or mixed `&` and "and" (~5% of accounts; see
+  the findings file). Nothing is guessed.
+- One PropertyData line (a personal-property account) has an extra `|`. It is not a parcel row.
+- Wiring into System (`config/transforms.json` in `county-pipeline-configuration`) and a Transform registration are
+  a person's decision after review.
