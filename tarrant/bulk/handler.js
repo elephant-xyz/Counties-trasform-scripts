@@ -541,7 +541,7 @@ export function buildRecord(caps, pid) {
   if (geo && geo.parcel_identifier !== pid) throw new Error(`gis-parcels capture is for ${geo.parcel_identifier}, not ${pid}`);
   const geometries = [];
   for (const f of (geo && geo.records) || []) {
-    if (!gl || String(f.attributes.TAXPIN ?? '').trim() !== gl) throw new Error(`OD_Parcels feature TAXPIN ${f.attributes.TAXPIN} does not match GIS_Link ${gl} of ${pid}`);
+    if (!gl || str(f.attributes.TAXPIN) !== gl) throw new Error(`OD_Parcels feature TAXPIN ${f.attributes.TAXPIN} does not match GIS_Link ${gl} of ${pid}`);
     geometries.push({ request_url: f.request.url, rings: (f.geometry && f.geometry.rings) || [] });
   }
   return {
