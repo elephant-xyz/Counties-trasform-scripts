@@ -1,0 +1,8 @@
+{
+  "name": "fulton-bulk",
+  "private": true,
+  "type": "module",
+  "description": "Fulton County, GA: raw archived sources to per-parcel package inputs (split.mjs) and the per-parcel County handler (handler.js)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}
