@@ -192,7 +192,7 @@ test('EPSG:2276 inverse: the projection origin and a known point', () => {
   const [lat2, lon2] = toWgs84(2400000, 7100000); // about 33.13 N, -97.09 W (Denton County)
   assert.ok(lat2 > 33 && lat2 < 33.3 && lon2 > -97.2 && lon2 < -97);
 });
-test('GIS polygon: largest outer ring, arcs linearized every 4 degrees, closing vertex dropped', () => {
+test('GIS polygon: largest outer ring, arcs linearized as GDAL does, closing vertex dropped', () => {
   // a 100 ft square (clockwise) whose east side is a half circle through an interior point
   const x0 = 2400000; const y0 = 7100000;
   const ring = [[x0, y0], [x0, y0 + 100], [x0 + 100, y0 + 100], [x0 + 100, y0], [x0, y0]];
@@ -200,10 +200,13 @@ test('GIS polygon: largest outer ring, arcs linearized every 4 degrees, closing 
   const stats = {};
   const poly = polygonOf(geometry, stats);
   assert.equal(stats.gis_arcs_densified, 1);
-  assert.equal(poly.length, 4 + 44); // 180 degrees in 4 degree steps adds 44 vertices
+  assert.equal(poly.length, 4 + 44); // 180 degrees: 45 steps of 4 degrees (7 + an even number) add 44 vertices
   assert.ok(poly.every((p) => Number.isInteger(Math.round(p.latitude * 1e7)) && p.latitude > 33));
   const { byName, rels } = run(record(), { 'gis-parcels': { parcel_identifier: '101', source: { request: GIS }, records: [{ layer: 'Parcels_Certified_2026', attributes: { prop_id: 101 }, geometry }] } });
   assert.equal(byName.geometry_polygon_1.polygon.length, 48);
+  // a shallow arc still gets 7 steps (6 vertices)
+  const flat = { type: 'polygon', parts: [ring], curve_segments: [{ start: 2, type: 1, values: [x0 + 101, y0 + 50], bits: 0x80 }] };
+  assert.equal(polygonOf(flat, {}).length, 4 + 6);
   assert.deepEqual(rels('parcel_has_geometry').map((r) => r.to), ['geometry_point', 'geometry_polygon_1']);
 });
 

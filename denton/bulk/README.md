@@ -78,7 +78,7 @@ From `denton/transform/denton-dcad-transform.py` (v0.4.1, Atlas's base) and `den
 | Class | From |
 |---|---|
 | `property` | legal description, state code → type/usage/build status/form/estate (`STATE_CODE_MAP`), units, years built, main/total area, zoning |
-| `parcel`, `geometry` | the Seed parcel; the record's point; the GIS outer ring of the largest polygon (arcs linearized every 4°, as GDAL does), 7 decimals |
+| `parcel`, `geometry` | the Seed parcel; the record's point; the GIS outer ring of the largest polygon (arcs linearized as GDAL does: 4° steps, at least 7), 7 decimals |
 | `lot` | land acres/sqft, effective front and depth |
 | `structure` | stories; exterior wall (one value over the improvements), foundation, roof covering/material (one feature code) |
 | `utility` | central heat and air when the only Heating/Cooling code is `CHCA` |

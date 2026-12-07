@@ -832,14 +832,16 @@ export function toWgs84(X, Y) {
   }
   return [p / rad, (th / n + l0) / rad];
 }
-// Curve segments to vertices, as GDAL linearizes them (circular arcs every 4 degrees); Bézier curves in 16 steps
+// Curve segments to vertices, as GDAL linearizes them (OGRGeometryFactory::curveToLineString with its defaults: a
+// 4 degree step, rounded, but at least 7 steps and otherwise 7 plus an even number); Bézier curves in 16 steps
 const ARC_STEP = (4 * Math.PI) / 180;
 function arcPoints(p0, p1, c, ccw) {
   const r = Math.hypot(p0[0] - c[0], p0[1] - c[1]);
   const a0 = Math.atan2(p0[1] - c[1], p0[0] - c[0]);
   let a1 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
   if (ccw) { while (a1 <= a0) a1 += 2 * Math.PI; } else { while (a1 >= a0) a1 -= 2 * Math.PI; }
-  const steps = Math.max(1, Math.ceil(Math.abs(a1 - a0) / ARC_STEP));
+  let steps = Math.floor(Math.abs(a1 - a0) / ARC_STEP + 0.5);
+  steps = steps < 7 ? 7 : 7 + 2 * Math.floor((steps - 7 + 1) / 2);
   const out = [];
   for (let i = 1; i < steps; i++) { const a = a0 + ((a1 - a0) * i) / steps; out.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
   return out;
