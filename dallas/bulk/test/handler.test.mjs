@@ -1,0 +1,193 @@
+// node --test dallas/bulk/test/*.test.mjs  (synthetic fixtures only: invented accounts, names and addresses)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { buildGroup, seedFiles, dcadRequest, rollKey, parseOwner, mailingLine, deedRef, trwLevy, levyComplete, classify, layouts, primaryBuilding, handler } from '../handler.js';
+import { parseCsvLine, trwRow, zipEntries, memberStream } from '../split.mjs';
+import { zipFiles } from '../zip.mjs';
+
+const URL_CUR = 'https://www.dallascad.org/ViewPDFs.aspx?type=3&id=%5C%5CDCAD.ORG%5CWEB%5CWEBDATA%5CWEBFORMS%5CDATA%20PRODUCTS%5CDCAD2026_CURRENT.ZIP';
+const url = (f) => URL_CUR.replace('DCAD2026_CURRENT.ZIP', f);
+const ROLLS = {
+  '2022_CERTIFIED': dcadRequest(url('DCAD2022_CERTIFIED_07252022.ZIP')),
+  '2023_CERTIFIED': dcadRequest(url('DCAD2023_CERTIFIED_07252023.zip')),
+  '2026_CURRENT': dcadRequest(URL_CUR),
+  '2027_CURRENT': dcadRequest(url('DCAD2027_CURRENT.zip')),
+};
+const source = { rolls: Object.fromEntries(Object.entries(ROLLS).map(([k, request]) => [k, { request }])), anchor: '2026_CURRENT' };
+
+function info(acct, o = {}) {
+  return { ACCOUNT_NUM: acct, APPRAISAL_YR: '2026', DIVISION_CD: 'RES', BIZ_NAME: '', OWNER_NAME1: 'SAMPLE JANE Q', OWNER_NAME2: '', EXCLUDE_OWNER: 'N',
+    OWNER_ADDRESS_LINE1: '', OWNER_ADDRESS_LINE2: '100 EXAMPLE ST', OWNER_ADDRESS_LINE3: '', OWNER_ADDRESS_LINE4: '', OWNER_CITY: 'DALLAS',
+    OWNER_STATE: 'TEXAS', OWNER_ZIPCODE: '752010001', OWNER_COUNTRY: 'UNITED STATES OF AMERICA', STREET_NUM: '100', STREET_HALF_NUM: '',
+    FULL_STREET_NAME: 'EXAMPLE ST', BLDG_ID: '', UNIT_ID: '', PROPERTY_CITY: 'DALLAS', PROPERTY_ZIPCODE: '752010001', LEGAL1: 'TEST ADDN',
+    LEGAL2: 'BLK 1/100 LT 2', LEGAL3: '', LEGAL4: 'INT202300000001 DD01012023 CO-DC', LEGAL5: '', DEED_TXFR_DATE: '01/05/2023', ...o };
+}
+function apprl(acct, o = {}) {
+  return { ACCOUNT_NUM: acct, APPRAISAL_YR: '2026', IMPR_VAL: '200000.00', LAND_VAL: '50000.00', AG_USE_VAL: '0', TOT_VAL: '250000.00',
+    HMSTD_CAP_VAL: '240000.00', CITY_JURIS_DESC: 'DALLAS', ISD_JURIS_DESC: 'DALLAS ISD', SPECIAL_DIST_JURIS_DESC: 'UNASSIGNED',
+    CITY_TAXABLE_VAL: '230000', COUNTY_TAXABLE_VAL: '230000', ISD_TAXABLE_VAL: '220000', HOSPITAL_TAXABLE_VAL: '230000',
+    COLLEGE_TAXABLE_VAL: '230000', SPECIAL_DIST_TAXABLE_VAL: '0', DIVISION_CD: 'RES', BLDG_CLASS_CD: '21', SPTD_CODE: 'A11', ...o };
+}
+function resDetail(acct, o = {}) {
+  return { ACCOUNT_NUM: acct, TAX_OBJ_ID: acct, BLDG_CLASS_DESC: '21', YR_BUILT: '1990', EFF_YR_BUILT: '1995', TOT_LIVING_AREA_SF: '1800',
+    PCT_COMPLETE: '100.00', NUM_STORIES_DESC: 'ONE STORY', CONSTR_FRAM_TYP_DESC: 'FRAME', FOUNDATION_TYP_DESC: 'SLAB', HEATING_TYP_DESC: 'CENTRAL FULL',
+    AC_TYP_DESC: 'CENTRAL FULL', FENCE_TYP_DESC: 'WOOD', EXT_WALL_DESC: 'BRICK VENEER', BASEMENT_DESC: 'NONE', ROOF_TYP_DESC: 'GABLE',
+    ROOF_MAT_DESC: 'COMP SHINGLES', NUM_KITCHENS: '1', NUM_FULL_BATHS: '2', NUM_HALF_BATHS: '1', NUM_BEDROOMS: '3', SPA_IND: 'N', POOL_IND: 'N',
+    DECK_IND: 'N', NUM_UNITS: '1', ...o };
+}
+const land = (acct, o = {}) => ({ ACCOUNT_NUM: acct, SECTION_NUM: '1', ZONING: 'SINGLE FAMILY 7500 SQFT', FRONT_DIM: '60', DEPTH_DIM: '120', AREA_SIZE: '7200.000', AREA_UOM_DESC: 'SQUARE FEET', ...o });
+const cap = (acct, cur, other = {}) => ({ parcel_identifier: acct, source, records: { '2026_CURRENT': cur, ...other } });
+const trw = (acct, rows) => ({ parcel_identifier: acct, records: { trw: rows.map(([y, cents]) => ({ ACCOUNT: acct.padEnd(34), YEAR: String(y), LEVY: String(cents).padStart(11, '0') })) } });
+const byClass = (g) => { const o = {}; for (const e of g.entities) (o[e.name.replace(/_\d+$/, '')] ||= []).push(e.obj); return o; };
+const rels = (g, t) => g.relationships.filter((r) => r.type === t);
+
+test('Seed: site line, city without "(DALLAS CO)", ZIP+4, block/lot only for a plain BLK/LT legal line', () => {
+  const req = dcadRequest(URL_CUR);
+  assert.deepEqual(req.multiValueQueryString, { id: ['\\\\DCAD.ORG\\WEB\\WEBDATA\\WEBFORMS\\DATA PRODUCTS\\DCAD2026_CURRENT.ZIP'], type: ['3'] });
+  assert.equal(req.url, 'https://www.dallascad.org/ViewPDFs.aspx');
+  const { parcel, address } = seedFiles(info('0000010000000000A', { PROPERTY_CITY: 'GARLAND (DALLAS CO)', BLDG_ID: 'B', UNIT_ID: '204' }), req);
+  assert.equal(parcel.parcel_identifier, '0000010000000000A');
+  assert.equal(address.unnormalized_address, '100 EXAMPLE ST BLDG B UNIT 204, GARLAND, TX 75201');
+  assert.equal(address.city_name, 'GARLAND'); assert.equal(address.municipality_name, 'GARLAND');
+  assert.equal(address.plus_four_postal_code, '0001'); assert.equal(address.unit_identifier, '204');
+  assert.equal(address.block, '1'); assert.equal(address.lot, '2');
+  const noTown = seedFiles(info('00000100000000001', { PROPERTY_CITY: 'NO TOWN', PROPERTY_ZIPCODE: '', STREET_NUM: '0', LEGAL2: 'BLK 1 LT 2 ACS 0.5' }), req).address;
+  assert.equal(noTown.unnormalized_address, 'EXAMPLE ST, TX');
+  assert.equal(noTown.city_name, undefined); assert.equal(noTown.block, undefined); assert.equal(noTown.postal_code, undefined);
+  assert.equal(seedFiles(info('00000100000000002', { LEGAL2: 'BLK 1/100 LT 1.1' }), req).address.lot, undefined);
+  assert.equal(seedFiles(info('00000100000000003', { LEGAL2: 'BLK G-1 LT 25' }), req).address.block, 'G-1');
+  assert.equal(seedFiles(info('00TEST0000000+001'), req).parcel.parcel_identifier, '00TEST0000000+001');
+  assert.equal(rollKey('DCAD2025_CERTIFIED_07242025.zip'), '2025_CERTIFIED');
+});
+
+test('residential: property, lot, structure, utility, layouts, taxes, sales, deed, person owner', () => {
+  const a = '00000100000000010';
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a)], RES_DETAIL: [resDetail(a)], LAND: [land(a)],
+    RES_ADDL: [{ ACCOUNT_NUM: a, IMPR_TYP_DESC: 'ATTACHED GARAGE', AREA_SIZE: '400', YR_BUILT: '1000' }, { ACCOUNT_NUM: a, IMPR_TYP_DESC: 'POOL', AREA_SIZE: '450', YR_BUILT: '2010' }] },
+  { '2022_CERTIFIED': { ACCOUNT_INFO: [info(a, { DEED_TXFR_DATE: '03/31/1994' })], ACCOUNT_APPRL_YEAR: [apprl(a, { APPRAISAL_YR: '2022', TOT_VAL: '200000.00', HMSTD_CAP_VAL: '180000.00' })] } }),
+  trw(a, [[2026, 512345], [2026, 100000], [2025, 99]]), a, {});
+  const c = byClass(g);
+  const p = c.property[0];
+  assert.equal(p.property_type, 'SingleFamily'); assert.equal(p.structure_form, 'SingleFamilyDetached'); assert.equal(p.build_status, 'Improved');
+  assert.equal(p.number_of_units, 1); assert.equal(p.number_of_units_type, 'One'); assert.equal(p.livable_floor_area, '1800');
+  assert.equal(p.property_legal_description_text, 'TEST ADDN; BLK 1/100 LT 2'); assert.equal(p.zoning, 'SINGLE FAMILY 7500 SQFT');
+  assert.equal(c.lot[0].lot_area_sqft, 7200); assert.equal(c.lot[0].lot_type, 'LessThanOrEqualToOneQuarterAcre'); assert.equal(c.lot[0].fencing_type, 'Wood');
+  assert.equal(c.structure[0].foundation_type, 'Slab on Grade'); assert.equal(c.structure[0].attachment_type, 'Detached');
+  assert.equal(c.utility[0].cooling_system_type, 'CentralAir');
+  const spaces = c.layout.map((l) => `${l.space_type}#${l.space_type_index}`);
+  assert.deepEqual(spaces, ['Bedroom#1', 'Bedroom#2', 'Bedroom#3', 'Full Bathroom#1', 'Full Bathroom#2', 'Half Bathroom / Powder Room#1', 'Kitchen#1', 'Attached Garage#1', 'Outdoor Pool#1']);
+  const garage = c.layout.find((l) => l.space_type === 'Attached Garage');
+  assert.equal(garage.is_exterior, false); assert.equal(garage.built_year, undefined); assert.equal(garage.size_square_feet, 400);
+  // taxes: certified 2022 (assessed = market), current 2026 (assessed = capped) with the Tax Office levy
+  const [t22, t26] = c.tax;
+  assert.equal(t22.tax_year, 2022); assert.equal(t22.property_assessed_value_amount, 200000); assert.equal(t22.homestead_cap_loss_amount, 20000);
+  assert.equal(t22.source_http_request.multiValueQueryString.id[0].endsWith('DCAD2022_CERTIFIED_07252022.ZIP'), true);
+  assert.equal(t26.tax_year, 2026); assert.equal(t26.property_assessed_value_amount, 240000); assert.equal(t26.yearly_tax_amount, 6123.45);
+  // sales: the current transfer with deed and owner, then the earlier certified-roll transfer
+  assert.deepEqual(c.sales_history.map((s) => s.ownership_transfer_date), ['2023-01-05', '1994-03-31']);
+  assert.equal(c.deed[0].instrument_number, '202300000001');
+  assert.deepEqual([c.person[0].last_name, c.person[0].first_name, c.person[0].middle_name], ['Sample', 'Jane', 'Q']);
+  assert.equal(rels(g, 'sales_history_has_person')[0].from, 'sales_history_1');
+  assert.equal(c.mailing_address[0].unnormalized_address, '100 EXAMPLE ST, DALLAS, TEXAS 75201-0001');
+  // the Seed address is repaired into address_1 and linked from property_has_address
+  assert.equal(rels(g, 'property_has_address')[0].to, 'address_1');
+  assert.equal(c.address[0].street_name, 'EXAMPLE'); assert.equal(c.address[0].street_suffix_type, 'St');
+});
+
+test('condo unit: Condominium estate, unit kept in the repaired address', () => {
+  const a = '00C00000000000101';
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { UNIT_ID: '101', BLDG_ID: 'A', LEGAL2: 'BLK 2/200 LOT 1', OWNER_NAME1: 'EXAMPLE HOLDINGS LLC' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'A13' })], RES_DETAIL: [resDetail(a, { NUM_BEDROOMS: '1', NUM_HALF_BATHS: '0' })], LAND: [] }), trw(a, []), a, {});
+  const c = byClass(g);
+  assert.equal(c.property[0].property_type, 'Condominium'); assert.equal(c.property[0].ownership_estate_type, 'Condominium');
+  assert.equal(c.property[0].number_of_units_type, undefined);
+  // the shared rules keep the building with the unit ("A UNIT 101"); see README "Known gaps"
+  assert.match(c.address[0].unit_identifier, /\b101$/);
+  assert.equal(c.company[0].name, 'EXAMPLE HOLDINGS LLC'); assert.equal(c.person, undefined);
+  assert.equal(c.tax[0].yearly_tax_amount, null); // no TRW rows
+  assert.equal(c.lot, undefined);
+});
+
+test('vacant land: VacantLand, acreage lot, no structure, unsplittable owner name keeps no owner', () => {
+  const a = '00000100000000020';
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'ALPHA BETA GAMMA DELTA', DEED_TXFR_DATE: '', LEGAL4: '' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'C12', DIVISION_CD: 'COM', IMPR_VAL: '0', BLDG_CLASS_CD: 'LAND ONLY' })],
+    COM_DETAIL: [{ ACCOUNT_NUM: a, TAX_OBJ_ID: a, BLDG_CLASS_DESC: 'LAND ONLY', GROSS_BLDG_AREA: '0', NUM_UNITS: '0', PCT_COMPLETE: '1.00' }],
+    LAND: [land(a, { FRONT_DIM: '0', DEPTH_DIM: '0', AREA_SIZE: '2.500', AREA_UOM_DESC: 'ACRE' })] }), trw(a, []), a, {});
+  const c = byClass(g);
+  assert.equal(c.property[0].property_type, 'VacantLand'); assert.equal(c.property[0].property_usage_type, 'Commercial'); assert.equal(c.property[0].build_status, 'VacantLand');
+  assert.equal(c.lot[0].lot_area_sqft, 108900); assert.equal(c.lot[0].lot_size_acre, 2.5); assert.equal(c.lot[0].lot_type, 'GreaterThanOneQuarterAcre');
+  assert.equal(c.structure, undefined); assert.equal(c.layout, undefined);
+  assert.equal(c.sales_history, undefined); // no date, no deed, no owner
+  assert.equal(parseOwner('ALPHA BETA GAMMA DELTA'), null);
+});
+
+test('commercial, several buildings: usage from the building class, primary building, sums, prior-roll and preliminary transfers', () => {
+  const a = '00000100000000030';
+  const b = (id, cls, area, o = {}) => ({ ACCOUNT_NUM: a, TAX_OBJ_ID: id, BLDG_CLASS_DESC: cls, YEAR_BUILT: '1980', GROSS_BLDG_AREA: area, NUM_STORIES: '2',
+    CONSTR_TYP_DESC: 'C-MASONRY, BLOCK, TILT-WALL', FOUNDATION_TYP_DESC: 'CONCRETE SLAB', BASEMENT_DESC: 'NONE', HEATING_TYP_DESC: 'CENTRAL HEAT',
+    AC_TYP_DESC: 'CENTRAL A/C', NUM_UNITS: '0', PCT_COMPLETE: '1.00', ...o });
+  const cd = [b(`${a.slice(0, 16)}1`, 'STORAGE WAREHOUSE', '1000', { YEAR_BUILT: '1975', NUM_STORIES: '1' }), b(a, 'OFFICE BUILDING', '9000')];
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'EXAMPLE PARTNERS LP', LEGAL4: 'VOL2001001/0001 DD01012001 CO-DC', DEED_TXFR_DATE: '02/01/2001' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'F10', DIVISION_CD: 'COM', BLDG_CLASS_CD: 'OFFICE BUILDING', ISD_JURIS_DESC: 'PLANO ISD' })], COM_DETAIL: cd, LAND: [land(a)] },
+  { '2023_CERTIFIED': { ACCOUNT_INFO: [info(a, { DEED_TXFR_DATE: '06/01/1999' })], ACCOUNT_APPRL_YEAR: [apprl(a, { APPRAISAL_YR: '2023' })] },
+    '2027_CURRENT': { ACCOUNT_INFO: [info(a, { DEED_TXFR_DATE: '09/01/2026' })], ACCOUNT_APPRL_YEAR: [] } }), trw(a, [[2026, 1000]]), a, {});
+  const c = byClass(g);
+  assert.equal(c.property[0].property_type, 'LandParcel'); assert.equal(c.property[0].property_usage_type, 'OfficeBuilding');
+  assert.equal(c.property[0].total_area, '10000'); assert.equal(c.property[0].property_structure_built_year, 1975);
+  assert.equal(primaryBuilding(cd, a).BLDG_CLASS_DESC, 'OFFICE BUILDING');
+  assert.equal(c.structure[0].number_of_buildings, 2); assert.equal(c.structure[0].number_of_stories, 2);
+  assert.equal(c.structure[0].primary_framing_material, 'Masonry'); assert.equal(c.structure[0].foundation_material, 'Poured Concrete');
+  assert.equal(c.utility[0].heating_system_type, 'Central');
+  assert.deepEqual(c.deed[0], { request_identifier: a, source_http_request: ROLLS['2026_CURRENT'], volume: '2001001', page: '0001' });
+  // the 2027 preliminary roll's later transfer is kept as its own dated sale
+  assert.deepEqual(c.sales_history.map((s) => s.ownership_transfer_date), ['2001-02-01', '1999-06-01', '2026-09-01']);
+  assert.equal(c.tax.find((t) => t.tax_year === 2026).yearly_tax_amount, null); // PLANO ISD is not collected by the Tax Office
+  assert.equal(levyComplete(apprl(a)), true);
+});
+
+test('multi-dwelling and duplex rules; owner, mailing and deed parsers', () => {
+  const a = '00000100000000040';
+  const rd = [resDetail(a, { TAX_OBJ_ID: `${a.slice(0, 16)}2`, NUM_BEDROOMS: '2' }), resDetail(a, { NUM_UNITS: '2' })];
+  const cls = classify(apprl(a, { SPTD_CODE: 'B12' }), [rd[1]], [], {});
+  assert.equal(cls.property_type, 'Duplex'); assert.equal(cls.number_of_units_type, 'Two');
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'B12' })], RES_DETAIL: rd, LAND: [land(a)] }), trw(a, []), a, {});
+  const c = byClass(g);
+  assert.equal(c.structure[0].number_of_buildings, 2);
+  assert.equal(c.layout.filter((l) => l.space_type === 'Bedroom').length, 3); // the primary dwelling's rooms
+  assert.equal(layouts([resDetail(a, { POOL_IND: 'Y', SPA_IND: 'Y', NUM_BEDROOMS: '0', NUM_FULL_BATHS: '0', NUM_HALF_BATHS: '0', NUM_KITCHENS: '0' })], []).map((l) => l.space_type).join(), 'Outdoor Pool,Hot Tub / Spa Area');
+  assert.deepEqual(parseOwner('DOE JOHN A JR & MARY'), { kind: 'person', last_name: 'Doe', first_name: 'John', middle_name: 'A', suffix_name: 'Jr.' });
+  assert.equal(parseOwner('R&N SAMPLE INVESTMENTS LLC').name, 'R&N SAMPLE INVESTMENTS LLC');
+  assert.equal(parseOwner('SAMPLE FAMILY TRUST &').name, 'SAMPLE FAMILY TRUST');
+  assert.equal(mailingLine({ OWNER_ADDRESS_LINE2: '1 MAIN ST', OWNER_CITY: 'TORONTO M5S 2B7', OWNER_STATE: 'ONTARIO', OWNER_ZIPCODE: '00000-0000', OWNER_COUNTRY: 'CANADA' }),
+    '1 MAIN ST, TORONTO M5S 2B7, ONTARIO 00000-0000, CANADA');
+  assert.deepEqual(deedRef('vol2004182/7985 dd09162004 co-dc'), { volume: '2004182', page: '7985' });
+  assert.equal(deedRef('              CO-DALLAS'), null);
+  assert.equal(trwLevy([{ YEAR: '2026', LEVY: '00000012345' }, { YEAR: '2026', LEVY: '00000000005' }], 2026), 123.5);
+});
+
+test('handler writes through ctx; split helpers parse CSV, TRW and zip members', async () => {
+  const a = '00000100000000050';
+  const written = []; const relsOut = [];
+  const caps = { cama: cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a)], RES_DETAIL: [resDetail(a)], LAND: [land(a)] }), 'tax-roll': trw(a, []) };
+  await handler({ input: { request_identifier: a, captures: { captures: [{ name: 'cama' }, { name: 'tax-roll' }] } }, readCapture: async (n) => JSON.stringify(caps[n]),
+    writeJson: async (n, o) => written.push([n, o]), writeRelationship: async (r) => relsOut.push(r) });
+  assert.ok(written.some(([n]) => n === 'property_1'));
+  assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
+  assert.deepEqual(parseCsvLine('"A","B ""Q"", C","",""'), ['A', 'B "Q", C', '', '']);
+  assert.equal(parseCsvLine('"open'), null);
+  const line = `${a.padEnd(34)}2026${'1002'}${a.padEnd(34)}00000012345`;
+  assert.equal(trwRow(line).LEVY, '00000012345'); assert.equal(trwRow(line).YEAR, '2026');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'dallas-test-'));
+  try {
+    const f = path.join(dir, 'x.zip');
+    writeFileSync(f, zipFiles([['T/ACCOUNT_INFO.CSV', '"ACCOUNT_NUM"\n"X"\n']]));
+    const [e] = zipEntries(f);
+    assert.equal(e.name, 'T/ACCOUNT_INFO.CSV');
+    let text = ''; for await (const d of memberStream(f, e)) text += d;
+    assert.equal(text, '"ACCOUNT_NUM"\n"X"\n');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

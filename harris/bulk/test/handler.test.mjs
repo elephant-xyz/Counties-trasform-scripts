@@ -1,0 +1,199 @@
+// node --test harris/bulk/test/*.test.mjs
+// Synthetic, sanitized fixtures only: no real owner names or mailing addresses.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { gzipSync } from 'node:zlib';
+import { buildGroup, handler, seedFiles, jurisdictionType, day, notAPermit, classify } from '../handler.js';
+import { withBlock } from '../sync-address.mjs';
+import { split } from '../split.mjs';
+
+const URL_ = 'https://download.hcad.org/data/CAMA/2026/Real_acct_owner.zip';
+const REQ = { method: 'GET', url: URL_ };
+const HEAD = 'acct yr mailto mail_addr_1 mail_addr_2 mail_city mail_state mail_zip mail_country undeliverable str_pfx str_num str_num_sfx str str_sfx str_sfx_dir str_unit site_addr_1 site_addr_2 site_addr_3 state_class school_dist map_facet key_map Neighborhood_Code Neighborhood_Grp Market_Area_1 Market_Area_1_Dscr Market_Area_2 Market_Area_2_Dscr econ_area econ_bld_class center_code yr_impr yr_annexed splt_dt dsc_cd nxt_bld bld_ar land_ar acreage Cap_acct shared_cad land_val bld_val x_features_val ag_val assessed_val tot_appr_val tot_mkt_val prior_land_val prior_bld_val prior_x_features_val prior_ag_val prior_tot_appr_val prior_tot_mkt_val new_construction_val tot_rcn_val value_status noticed notice_dt protested certified_date rev_dt rev_by new_own_dt lgl_1 lgl_2 lgl_3 lgl_4 jurs'.split(' ');
+const PERMIT_HEAD = 'acct id agency_id status dscr dor_cd permit_type permit_tp_descr property_tp issue_date yr site_num site_pfx site_str site_tp site_sfx site_apt'.split(' ');
+const JUR = [
+  { Code: '001', Description: 'HOUSTON ISD' }, { Code: '040', Description: 'HARRIS COUNTY' }, { Code: '041', Description: 'HARRIS CO FLOOD CNTRL' },
+  { Code: '043', Description: 'HARRIS CO HOSP DIST' }, { Code: '048', Description: 'HOUSTON CITY COLLEGE' }, { Code: '061', Description: 'CITY OF HOUSTON' },
+];
+
+// A real_acct row as the file has it (padded text); the fields the handler reads are set, the rest blank.
+function acct(over = {}) {
+  const o = Object.fromEntries(HEAD.map((h) => [h, ' ']));
+  Object.assign(o, {
+    acct: '0999990000001            ', yr: '2026', mailto: 'SAMPLE OWNER', str_num: '100', str: 'SAMPLE', str_sfx: 'ST', str_unit: ' ',
+    site_addr_1: '100 SAMPLE ST', site_addr_2: 'HOUSTON', site_addr_3: '77002', state_class: 'A1', yr_impr: '1990', bld_ar: '1800',
+    land_ar: '6000', acreage: '0.1377', land_val: '50000', bld_val: '150000', ag_val: '0', assessed_val: '190000', tot_mkt_val: '200000',
+    tot_rcn_val: '210000', prior_land_val: '48000', prior_bld_val: '140000', prior_ag_val: '0', prior_tot_mkt_val: '188000',
+    lgl_1: 'LT 1 BLK 2', lgl_2: 'SAMPLE ADDITION', lgl_3: ' ', lgl_4: ' ', jurs: '001 040 041 043 048 061',
+  }, over);
+  return o;
+}
+function permit(over = {}) {
+  const o = Object.fromEntries(PERMIT_HEAD.map((h) => [h, ' ']));
+  return Object.assign(o, { acct: '0999990000001', id: '1234567', agency_id: '061 ', status: 'C', permit_type: '11', issue_date: '03/15/2024', yr: '2025' }, over);
+}
+const cap = (row, { permits = [] } = {}) => ({
+  parcel_identifier: row.acct.trim(),
+  source: { request: REQ },
+  records: { real_acct: [row], permits, parcel_tieback: [], jurisdictions: JUR },
+});
+const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
+const types = (g) => g.relationships.map((r) => r.type);
+
+test('Seed: the published conversion\'s parcel and address', () => {
+  const s = seedFiles(acct(), REQ);
+  assert.deepEqual(s.parcel, { source_http_request: REQ, request_identifier: '0999990000001', parcel_identifier: '0999990000001' });
+  assert.deepEqual(s.address, { source_http_request: REQ, request_identifier: '0999990000001', unnormalized_address: '100 SAMPLE ST, HOUSTON, TX 77002', city_name: 'HOUSTON', postal_code: '77002', state_code: 'TX', country_code: 'US' });
+  // no situs number: the record stays, with no address text
+  assert.equal(seedFiles(acct({ str_num: '0', site_addr_1: '0 SAMPLE ST' }), REQ).address.unnormalized_address, null);
+  assert.equal(seedFiles(acct({ str_num: ' ', site_addr_1: ' ', site_addr_2: ' ', site_addr_3: ' ' }), REQ).address.unnormalized_address, null);
+});
+
+test('residential: property, lot, both tax years, jurisdictions, structured address', () => {
+  const g = buildGroup(cap(acct()), '0999990000001');
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'SingleFamily');
+  assert.equal(e.property.build_status, 'Improved');
+  assert.equal(e.property.livable_floor_area, '1800');
+  assert.equal(e.property.property_structure_built_year, 1990);
+  assert.equal(e.property.property_legal_description_text, 'LT 1 BLK 2 SAMPLE ADDITION');
+  assert.deepEqual([e.lot.lot_area_sqft, e.lot.lot_size_acre, e.lot.lot_type], [6000, 0.1377, 'LessThanOrEqualToOneQuarterAcre']);
+  assert.deepEqual([e.tax_1.tax_year, e.tax_1.property_market_value_amount, e.tax_1.property_assessed_value_amount, e.tax_1.building_replacement_cost_amount], [2026, 200000, 190000, 210000]);
+  assert.deepEqual([e.tax_2.tax_year, e.tax_2.property_land_amount, e.tax_2.property_building_amount, e.tax_2.property_market_value_amount], [2025, 48000, 140000, 188000]);
+  assert.equal(e.tax_2.property_assessed_value_amount, undefined); // the roll has no prior assessed value: not invented
+  const jurs = g.entities.filter((x) => x.name.startsWith('tax_jurisdiction_')).map((x) => [x.obj.jurisdiction_name, x.obj.jurisdiction_type]);
+  assert.deepEqual(jurs, [['HOUSTON ISD', 'Independent School District'], ['HARRIS COUNTY', 'County'], ['HARRIS CO FLOOD CNTRL', null],
+    ['HARRIS CO HOSP DIST', 'Hospital District'], ['HOUSTON CITY COLLEGE', 'Community College District'], ['CITY OF HOUSTON', 'Municipal']]);
+  assert.ok(g.relationships.filter((r) => r.type === 'tax_has_tax_jurisdiction').every((r) => r.from === 'tax_1'));
+  assert.equal(e.address_1.street_number, '100');
+  assert.equal(e.address_1.street_name, 'SAMPLE');
+  assert.equal(e.address_1.postal_code, '77002');
+  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property', to: 'address_1' });
+  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_parcel'), { type: 'property_has_parcel', name: 'relationship_property_has_parcel_1', from: 'property', to: 'parcel' });
+});
+
+test('condo unit: unit kept from the situs text; a condo without a unit gets no address link', () => {
+  const unit = acct({ acct: '0999990000002', state_class: 'Z4', str_unit: '305', site_addr_1: '100 SAMPLE ST 305' });
+  const g = buildGroup(cap(unit), '0999990000002');
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'Condominium');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(e.address_1.unit_identifier, '305');
+  assert.equal(seedFiles(unit, REQ).address.unit_identifier, '305');
+  const stats = {};
+  const g2 = buildGroup(cap(acct({ acct: '0999990000003', state_class: 'Z4' })), '0999990000003', stats);
+  assert.ok(!types(g2).includes('property_has_address'));
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+});
+
+test('vacant land: no building fields, no address text, new account without prior values', () => {
+  const row = acct({ acct: '0999990000004', state_class: 'C1', str_num: '0', site_addr_1: '0 SAMPLE ST', yr_impr: '0', bld_ar: '0', bld_val: '0',
+    tot_rcn_val: '0', land_ar: '43560', acreage: '1.0000', prior_land_val: '0', prior_bld_val: '0', prior_tot_mkt_val: '0' });
+  const g = buildGroup(cap(row), '0999990000004');
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.property.area_under_air, undefined);
+  assert.equal(e.property.property_structure_built_year, undefined);
+  assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
+  assert.equal(e.tax_2, undefined);
+  assert.equal(e.tax_1.building_replacement_cost_amount, undefined);
+  assert.ok(!types(g).includes('property_has_address'));
+});
+
+test('commercial with several permits: every permit written, field checks and non-permit categories not', () => {
+  const row = acct({ acct: '0999990000001', state_class: 'F1', site_addr_1: '200 SAMPLE AVE', str_num: '200' });
+  const permits = [
+    permit({ id: '2345678', permit_type: '31', issue_date: '01/02/2023' }),
+    permit({ id: '1234567', permit_type: '30', issue_date: '12/30/1899' }),
+    permit({ id: '3', permit_type: '17', issue_date: '07/09/2017' }),
+    permit({ id: '4', agency_id: '000 ' }),          // HCAD field check
+    permit({ id: '5', permit_type: '50' }),          // disaster review
+    permit({ id: '6', agency_id: '999 ' }),          // agency not in HCAD's table
+  ];
+  const stats = {};
+  const g = buildGroup(cap(row, { permits }), '0999990000001', stats);
+  const pis = g.entities.filter((x) => x.name.startsWith('property_improvement_')).map((x) => x.obj);
+  assert.equal(byName(g).property.property_usage_type, 'Commercial');
+  assert.deepEqual(pis.map((p) => [p.request_identifier, p.permit_number, p.improvement_type, p.permit_issue_date ?? null]), [
+    ['0999990000001:3', null, 'GeneralBuilding', '2017-07-09'],
+    ['0999990000001:1234567', '1234567', 'CommercialConstruction', null],
+    ['0999990000001:2345678', '2345678', 'CommercialConstruction', '2023-01-02'],
+  ]);
+  assert.equal(pis[0].is_disaster_recovery, true);
+  assert.deepEqual([stats.permit_not_written_no_agency, stats.permit_not_written_category_disaster_review, stats.permit_not_written_agency_not_in_hcad_table], [1, 1, 1]);
+  assert.equal(g.relationships.filter((r) => r.type === 'property_has_property_improvement').length, 3);
+});
+
+test('helpers: dates, classes, jurisdiction types, permit filter', () => {
+  assert.equal(day('02/29/2024'), '2024-02-29');
+  assert.equal(day('02/30/2024'), null);
+  assert.equal(day('12/30/1899'), null);
+  assert.deepEqual(classify({ state_class: 'C2', bld_val: '10' }).fields, { property_type: 'VacantLand', property_usage_type: 'Commercial' });
+  assert.equal(classify({ state_class: 'XQ' }).unmapped, 'XQ');
+  assert.equal(jurisdictionType('HC MUD 491'), 'Utility District');
+  assert.equal(jurisdictionType('TIRZ 3 CITY OF JV (070)'), null);
+  assert.equal(jurisdictionType('BUNKER HILL VILLAGE'), 'Municipal');
+  assert.equal(notAPermit(permit({ permit_type: '09' }), new Map([['061', 'CITY OF HOUSTON']])), 'category_no_permit');
+});
+
+test('handler: reads the capture through ctx and writes entities then relationships', async () => {
+  const row = acct();
+  const written = []; const rels = [];
+  const ctx = {
+    input: { request_identifier: '0999990000001', captures: { captures: [{ name: 'hcad-real-acct-owner', path: 'captures/hcad-real-acct-owner.json' }] } },
+    readCapture: async (n) => { assert.equal(n, 'hcad-real-acct-owner'); return JSON.stringify(cap(row, { permits: [permit()] })); },
+    writeJson: async (n, o) => { assert.equal(rels.length, 0); written.push(n); },
+    writeRelationship: async (r) => { rels.push(r); },
+  };
+  await handler(ctx);
+  assert.ok(written.includes('property') && written.includes('address_1') && written.includes('property_improvement_1'));
+  for (const r of rels) for (const end of [r.from, r.to]) assert.ok(written.includes(end) || end === 'parcel' || end === 'address', end);
+  await assert.rejects(handler({ ...ctx, input: { ...ctx.input, request_identifier: '0999990000009' } }));
+});
+
+test('the address-repair block is the synced master', () => {
+  const text = readFileSync(path.join(import.meta.dirname, '..', 'handler.js'), 'utf8');
+  assert.equal(withBlock(text), text);
+});
+
+test('split: verifies the receipt, groups each account\'s rows, writes the Seed, deterministic', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'harris-split-test-'));
+  const cap = path.join(dir, 'capture', 'abc'); mkdirSync(cap, { recursive: true });
+  const rows = [acct(), acct({ acct: '0999990000002', state_class: 'Z4', str_unit: '305', site_addr_1: '100 SAMPLE ST 305' }), acct({ acct: '0999990000004', state_class: 'C1', str_num: '0', site_addr_1: '0 SAMPLE ST' })];
+  const tsv = (head, objs) => `${[head.join('\t'), ...objs.map((o) => head.map((h) => o[h]).join('\t'))].join('\n')}\n`;
+  const files = {
+    'real_acct.txt.gz': gzipSync(tsv(HEAD, rows)),
+    'hcad-permits.txt.gz': gzipSync(tsv(PERMIT_HEAD, [permit(), permit({ id: '7654321' }), permit({ acct: '0999990000008' })])),
+    'parcel_tieback.txt.gz': gzipSync('acct\ttp\tdscr\trelated_acct\tpct\n0999990000002            \tUM\tUndivided Interest Master\t0999990000004            \t1.000000\n'),
+    'desc_r_12_real_jurisdictions.txt': Buffer.from(`Code\tDescription\r\n${JUR.map((j) => `${j.Code}\t${j.Description}`).join('\r\n')}\r\n`, 'latin1'),
+  };
+  for (const [n, b] of Object.entries(files)) writeFileSync(path.join(cap, n), b);
+  const receipt = { source: 'hcad-real-acct-owner', state: 'tx', county: 'harris', kind: 'bulk', captureId: 'abc', capturedAt: '2026-11-13T00:00:00Z', request: REQ,
+    files: Object.entries(files).map(([name, b]) => ({ name, bytes: b.length, sha256: createHash('sha256').update(b).digest('hex') })) };
+  writeFileSync(path.join(cap, 'receipt.json'), JSON.stringify(receipt));
+  const out1 = path.join(dir, 'o1'), out2 = path.join(dir, 'o2');
+  const r = await split({ sources: { 'hcad-real-acct-owner': path.join(dir, 'capture') }, out: out1, buckets: 4 });
+  await split({ sources: { 'hcad-real-acct-owner': path.join(dir, 'capture') }, out: out2, buckets: 4 });
+  assert.equal(r.stats.parcels_written, 3);
+  assert.equal(r.stats.orphan_permit_accounts, 1);
+  const zips = readdirSync(out1).sort();
+  assert.deepEqual(zips, ['0999990000001.zip', '0999990000002.zip', '0999990000004.zip']);
+  for (const z of zips) assert.deepEqual(readFileSync(path.join(out1, z)), readFileSync(path.join(out2, z)));
+  const unz = (z, f) => JSON.parse(execFileSync('unzip', ['-p', path.join(out1, z), f]).toString());
+  const c1 = unz('0999990000001.zip', 'captures/hcad-real-acct-owner.json');
+  assert.equal(c1.records.permits.length, 2);
+  assert.equal(c1.records.real_acct[0].acct, '0999990000001            '); // verbatim, untrimmed
+  assert.deepEqual(unz('0999990000001.zip', 'address.json'), seedFiles(rows[0], REQ).address);
+  assert.equal(unz('0999990000002.zip', 'captures/hcad-real-acct-owner.json').records.parcel_tieback.length, 1);
+  assert.equal(unz('0999990000004.zip', 'captures/hcad-real-acct-owner.json').records.parcel_tieback.length, 1);
+  assert.equal(unz('0999990000001.zip', 'captures.json').captures[0].name, 'hcad-real-acct-owner');
+  // a file that does not match its receipt is refused
+  writeFileSync(path.join(cap, 'hcad-permits.txt.gz'), gzipSync('changed'));
+  await assert.rejects(split({ sources: { 'hcad-real-acct-owner': cap }, out: path.join(dir, 'o3'), buckets: 4 }), /sha256/);
+});
