@@ -1,0 +1,61 @@
+{
+ "instrumentNumber": "2099000121",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
+ "clerk": {
+  "source": "fixture",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000121",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000121",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "121",
+  "pageCount": 12,
+  "docTypeCode": "MTG",
+  "docTypeDescription": "MORTGAGE",
+  "grantors": [
+   "1112 FIXTURE STREET LLC"
+  ],
+  "grantees": [
+   "FIXTURE CAPITAL BANK N A"
+  ],
+  "consideration": 100121,
+  "executionDate": null,
+  "legalDescriptions": [
+   "L4 B1 FIXTURE ESTATES"
+  ],
+  "pin": null,
+  "parcelIdentifier": null,
+  "parcelIdentifierSource": null,
+  "relatedDocuments": [],
+  "transactionId": 990121
+ },
+ "transaction": {
+  "builderVersion": "duval-tx-v1",
+  "method": "transactionId",
+  "transactionId": 990121,
+  "documents": [
+   {
+    "instrumentNumber": "20990001211",
+    "docType": "DEED",
+    "recordDate": "2099-03-02",
+    "bookPage": "99001/1211",
+    "grantors": [
+     "FIXTURE SELLER"
+    ],
+    "grantees": [
+     "1112 FIXTURE STREET LLC"
+    ],
+    "consideration": 200000,
+    "legalDescription": "L4 B1 FIXTURE ESTATES",
+    "parcelIdentifier": "9900010400R",
+    "parcelIdentifierSource": "PIN # field",
+    "transactionItemId": 1
+   }
+  ],
+  "deedParcels": [
+   "9900010400R"
+  ]
+ }
+}

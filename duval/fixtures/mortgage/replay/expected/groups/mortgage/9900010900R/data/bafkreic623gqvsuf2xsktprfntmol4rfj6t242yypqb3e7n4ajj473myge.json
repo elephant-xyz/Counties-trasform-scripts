@@ -5,6 +5,11 @@
       {
         "/": "./relationship_parcel_loan_1.json"
       }
+    ],
+    "person_has_loan": [
+      {
+        "/": "./relationship_person_loan_1_1.json"
+      }
     ]
   }
 }

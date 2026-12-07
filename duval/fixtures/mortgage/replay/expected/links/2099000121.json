@@ -1,0 +1,30 @@
+{
+  "borrowers": [
+    {
+      "grantor": 1,
+      "kind": "company",
+      "marker": "LLC"
+    }
+  ],
+  "candidates": [],
+  "detail": "transaction 990121",
+  "docType": "MORTGAGE",
+  "fileLinked": false,
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "f1f3e56a71693ce9fa8d0cd8fc944f8d02c68e81cb41c566be49383063ace7f2",
+    "indexSource": "file:FL/duval/2099/2099000121/index.json",
+    "inputsSha256": "9c1bff4b028f94688952b0d0bd695e8a8a420c76c1fc484e397523f29877c93b",
+    "transformVersion": "duval-mortgage-transform-v6"
+  },
+  "instrument": "2099000121",
+  "method": "closing_deed_pin",
+  "parcel": "9900010400R",
+  "parcelId": "9900010400",
+  "pdfCid": null,
+  "propertyCid": "baguqeerayvf755mme5tn7vl5erlqhrux2clybwzh2iljpjrmtrnrkarn3ulq",
+  "published": true,
+  "reason": null,
+  "recordDate": "2099-03-02",
+  "rule": "clerk_pin_or_closing_deed_pin"
+}

@@ -1,0 +1,8 @@
+{"instrument":"2099000103","year":"2099","reason":"no_parcel_in_metadata","detail":"closing deed parcels: 0","grantors":1}
+{"instrument":"2099000107","year":"2099","reason":"no_parcel_in_metadata","detail":"closing deed parcels: 2","grantors":1}
+{"instrument":"2099000109","year":"2099","reason":"no_parcel_in_metadata","detail":"closing deed parcels: 0","grantors":1}
+{"instrument":"2099000115","year":"2099","reason":"parcel_id_not_in_atlas","detail":"PIN # field","grantors":1}
+{"instrument":"2099000116","year":"2099","reason":"seed_or_property_not_verified","detail":"PIN # field","grantors":1}
+{"instrument":"2099000117","year":"2099","reason":"no_parcel_in_metadata","detail":"closing deed parcels: 0","grantors":1}
+{"instrument":"2099000118","year":"2099","reason":"parcel_id_not_in_atlas","detail":"transaction 990118","grantors":1}
+{"instrument":"2099000124","year":"2099","reason":"multiple_parcels","detail":"PIN # field","grantors":1}

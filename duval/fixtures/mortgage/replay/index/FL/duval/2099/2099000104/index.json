@@ -1,14 +1,19 @@
 {
+ "instrumentNumber": "2099000104",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
  "clerk": {
   "source": "fixture",
-  "parserVersion": "duval-clerk-v2",
-  "harvestRun": "fixture",
-  "recordDateTime": "2099-03-02",
-  "instrument": "2099000104",
-  "bookPage": "99002/104",
-  "docType": "MORTGAGE",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000104",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000104",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "104",
+  "pageCount": 12,
   "docTypeCode": "MTG",
-  "executionDate": "2099-02-20",
+  "docTypeDescription": "MORTGAGE",
   "grantors": [
    "FIXTURE BORROWER"
   ],
@@ -16,29 +21,27 @@
    "FIXTURE BANK NA",
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
+  "consideration": 100104,
+  "executionDate": null,
   "legalDescriptions": [
    "L4 B1 FIXTURE ESTATES"
   ],
-  "legals": [],
-  "propertyAddresses": [],
-  "parcelNumber": null,
-  "parcelNumbers": [],
-  "relatedDocLinks": [],
-  "consideration": 100104,
-  "pageCount": 10
+  "pin": null,
+  "parcelIdentifier": null,
+  "parcelIdentifierSource": null,
+  "relatedDocuments": [],
+  "transactionId": 990104
  },
  "transaction": {
+  "builderVersion": "duval-tx-v1",
   "method": "transactionId",
   "transactionId": 990104,
   "documents": [
    {
-    "instrument": "20990001041",
-    "bookPage": "99001/104",
+    "instrumentNumber": "20990001041",
     "docType": "DEED",
-    "docTypeCode": "DEED",
-    "kind": "deed",
-    "recordDateTime": "2099-03-02",
-    "executionDate": "2099-02-20",
+    "recordDate": "2099-03-02",
+    "bookPage": "99001/1041",
     "grantors": [
      "FIXTURE SELLER"
     ],
@@ -46,15 +49,14 @@
      "FIXTURE BORROWER"
     ],
     "consideration": 200000,
-    "legal": "L4 B1 FIXTURE ESTATES",
-    "printedParcelNumbers": [
-     "9900010400"
-    ],
-    "relatedDocLinks": [],
-    "offset": -1,
-    "transactionItemId": 1,
-    "detailSha256": "fixture"
+    "legalDescription": "L4 B1 FIXTURE ESTATES",
+    "parcelIdentifier": "9900010400R",
+    "parcelIdentifierSource": "PIN # field",
+    "transactionItemId": 1
    }
+  ],
+  "deedParcels": [
+   "9900010400R"
   ]
  }
 }

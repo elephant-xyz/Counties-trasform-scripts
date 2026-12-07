@@ -1,0 +1,43 @@
+{
+ "instrumentNumber": "2099000122",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
+ "clerk": {
+  "source": "fixture",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000122",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000122",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "122",
+  "pageCount": 12,
+  "docTypeCode": "MTG",
+  "docTypeDescription": "MORTGAGE",
+  "grantors": [
+   "FIXTURE JOHN A JR ETAL",
+   "FIXTURE MARY ANN ETAL"
+  ],
+  "grantees": [
+   "FIXTURE BANK NA",
+   "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
+  ],
+  "consideration": 100122,
+  "executionDate": null,
+  "legalDescriptions": [
+   "L6 B1 FIXTURE ESTATES"
+  ],
+  "pin": "990001-0600",
+  "parcelIdentifier": "9900010600R",
+  "parcelIdentifierSource": "PIN # field",
+  "relatedDocuments": [],
+  "transactionId": 990122
+ },
+ "transaction": {
+  "builderVersion": "duval-tx-v1",
+  "method": "transactionId",
+  "transactionId": 990122,
+  "documents": [],
+  "deedParcels": []
+ }
+}

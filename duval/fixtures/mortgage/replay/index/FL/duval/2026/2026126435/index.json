@@ -1,0 +1,41 @@
+{
+ "instrumentNumber": "2026126435",
+ "recordDate": "2026-06-01",
+ "docType": "MORTGAGE",
+ "clerk": {
+  "source": "or.duvalclerk.com document detail page (real record, trimmed)",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2026126435",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2026126435",
+  "recordDate": "2026-06-01",
+  "bookType": "OR - Official Records",
+  "book": "21926",
+  "page": "265",
+  "pageCount": 11,
+  "docTypeCode": "MTG",
+  "docTypeDescription": "MORTGAGE",
+  "grantors": [
+   "1112 THIRD STREET LLC"
+  ],
+  "grantees": [
+   "FLORIDA CAPITAL BANK N A"
+  ],
+  "consideration": 12400000,
+  "executionDate": "2026-05-28",
+  "legalDescriptions": [
+   "L 1 B 1 NEPTUNE GARDENS &C"
+  ],
+  "pin": "172851-0000",
+  "parcelIdentifier": "1728510000R",
+  "parcelIdentifierSource": "PIN # field",
+  "relatedDocuments": [],
+  "transactionId": 5527825
+ },
+ "transaction": {
+  "builderVersion": "duval-tx-v1",
+  "method": "transactionId",
+  "transactionId": 5527825,
+  "documents": [],
+  "deedParcels": []
+ }
+}

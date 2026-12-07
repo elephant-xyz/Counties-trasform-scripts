@@ -1,0 +1,35 @@
+{
+  "borrowers": [
+    {
+      "grantor": 1,
+      "kind": "person",
+      "split": "confident"
+    },
+    {
+      "grantor": 2,
+      "kind": "person",
+      "split": "confident"
+    }
+  ],
+  "candidates": [],
+  "detail": "PIN # field",
+  "docType": "MORTGAGE",
+  "fileLinked": false,
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "bf11d77319c5a28ee0f779b4fcba4525c290fedade228092237f21de8f5d1687",
+    "indexSource": "file:FL/duval/2099/2099000122/index.json",
+    "inputsSha256": "acbf1acc56d0f80bed37e73e4cf9176edc976ce5722c891525b6337c22d40a99",
+    "transformVersion": "duval-mortgage-transform-v6"
+  },
+  "instrument": "2099000122",
+  "method": "clerk_pin",
+  "parcel": "9900010600R",
+  "parcelId": "9900010600",
+  "pdfCid": null,
+  "propertyCid": "baguqeerat7hyblnvfv4bupyzcx3hholxcsymbtytl5jb43hszndbcl2o7f3a",
+  "published": true,
+  "reason": null,
+  "recordDate": "2099-03-02",
+  "rule": "clerk_pin_or_closing_deed_pin"
+}

@@ -52,7 +52,7 @@ Detail page (`GET /Details/GetDocumentByInstrumentNumber/OR/<n>` then `/details/
 Not available from the clerk: property address, recording time. Not used: document images
 (never read for matching).
 
-## Matching rule in force (operator, 2026-12-04): clerk parcel ID only
+## Matching rule of 2026-12-04: clerk parcel ID only (superseded by v6, below)
 
 Link a mortgage ONLY by the parcel ID in its own clerk metadata (`clerk.parcelNumbers`: the
 detail page's `PIN #`, plus a PIN printed in the mortgage's own legal text). Do not match
@@ -206,6 +206,123 @@ Not uploaded or registered yet: the live lexicon has #223 but not #224, so it re
 `parcel_has_loan`. After #224 merges and the lexicon publishes, the group goes through stage 2
 and one Atlas PR replaces `groups.mortgage`.
 
+## Transform v6: publication rule, borrowers, PDF link (2026-12-07)
+
+Operator decisions (2026-12-07). Mortgage schema: the live manifest
+(`bafkreic623gqvsuf2xsktprfntmol4rfj6t242yypqb3e7n4ajj473myge`); `parcel_has_loan`,
+`person_has_loan` (`person_to_loan`), `company_has_loan` (`company_to_loan`) and `loan_has_file`
+(`loan_to_file`) are one-to-many. Input: the S3 `index.json` with clerk `duval-detail-v3` and
+transaction `duval-tx-v1`; a file without a v3 clerk section is not published
+(`clerk_section_not_v3`).
+
+### Publication rule (the only linking method; supersedes the clerk-parcel-ID-only rule above)
+
+A loan is published only when its own clerk metadata gives a parcel:
+
+| Order | Method (`links/<instrument>.json`, `method`) | Source |
+|---|---|---|
+| 1 | `clerk_pin` | `clerk.parcelIdentifier`: the mortgage's PIN #, or the PIN printed in its own clerk legal |
+| 2 | `closing_deed_pin` | `transaction.deedParcels` when it holds exactly one parcel: the PIN of the deed recorded under the same clerk TransactionId |
+
+No other linking: no legal-description or lot/block matching, no address matching, no Atlas deed
+lookups, no names, no adjacency (none of it is in the transform). Atlas is read only to find the
+property with that parcel number; the loan hangs off that property's Seed parcel. Not published:
+`no_parcel_in_metadata` (name-only: no clerk PIN and zero or 2+ closing-deed parcels; the county
+archive is keyed by property), `parcel_id_not_in_atlas`, `multiple_parcels` (Atlas has more than
+one property with the number), `seed_or_property_not_verified`. They are listed in
+`unpublished.jsonl` (instrument, year, reason, detail, grantor count; no names) and counted by year
+in `transform-summary.json` (`byYear`). The method is a run-report field, not a lexicon field.
+
+### Borrowers (`person_has_loan`, `company_has_loan`)
+
+Rules (`mortgage/borrowers.mjs`, tested in `tests/mortgage/borrowers.test.mjs`):
+
+| Rule | Detail |
+|---|---|
+| Source | Only `clerk.grantors` (on a mortgage the grantor is the mortgagor). Never a grantee: the lender stays `loan.lender_name`, MERS and trustees named by the lender are not read |
+| Which | Every grantor, in clerk order; a grantor string repeated on the same loan gives one record (`duplicate_on_loan`) |
+| Noise | ETAL, ET AL, ETUX, ET UX, ETVIR, ET VIR, DECEASED dropped; AKA/FKA/NKA (also A/K/A) and everything after it dropped |
+| Company | A whole word of `BUSINESS_MARKERS` (LLC, PLLC, INC, INCORPORATED, CORP, CORPORATION, COMPANY, LP, LLP, LLLP, LTD, LIMITED, TRUST, TRUSTS, TRUSTEE, TRUSTEES, BANK, ASSOCIATION, ASSN, ASSOC, HOLDINGS, PROPERTIES, PARTNERS, PARTNERSHIP, ENTERPRISES, GROUP, INVESTMENTS, REALTY, VENTURES, CHURCH, MINISTRIES, AUTHORITY, FOUNDATION, UNIVERSITY), a phrase of `BUSINESS_PHRASES` (L L C, CITY OF, COUNTY OF, STATE OF, ESTATE OF), CO after the first word, or ESTATE as the last word. `company.name` = the clerk text minus the noise; `sunbiz_document_number` null (no registry lookup here) |
+| Person | Everything else, clerk-indexed LAST FIRST MIDDLE [SUFFIX]: suffix JR → `Jr.`, SR → `Sr.`, II, III, IV (2ND/3RD/4TH → II/III/IV; a final V is read as an initial, the enum has no V); a leading particle (DE, DEL, DELA, DELLA, DA, DAS, DOS, DI, VAN, VON, ST, STE, MC, MAC, with LA/LAS/LOS/DER/DEN/DEL after it) is joined to the next word; last = first word, first = second, middle = the rest; title case to fit the class patterns; `.` and `,` removed. Prefix, birth date, citizenship, veteran status null |
+| Not written | `SEALED` (the clerk's placeholder), a single word, nothing left after the noise, or a part that fails the `person` name patterns. The reason is in `links/<instrument>.json` (`borrowers[]`) and `transform-summary.json` |
+| Identity | One record per borrower per loan; the same name on two loans is two records (a name is not a verified identity) |
+| Provenance | `request_identifier` `duval-or:<instrument>:grantor:<n>` (n = position in `clerk.grantors`); `source_http_request` GET `clerk.detailUrl` (v2 input: the `GetDocumentByInstrumentNumber` page that enrichment read) |
+| Files | `person_<loan>_<n>.json` / `company_<loan>_<n>.json`, `relationship_person_loan_<loan>_<n>.json` / `relationship_company_loan_<loan>_<n>.json`; the root lists them under `person_has_loan` / `company_has_loan` only when non-empty. Loan, parcel, Seed and `parcel_has_loan` files are unchanged |
+
+### PDF link (`loan_has_file`)
+
+For each published loan in the `--pdf-cids` map (JSON `{instrument: cid}` or JSONL
+`{"instrument","cid"}`, produced by the pin job; the transform pins nothing) the transform
+writes `file_<n>.json` (`file_format` `pdf`, `name` `<instrument>.pdf`, `ipfs_url`
+`ipfs://<cid>`, `original_url` and `source_http_request` GET
+`https://or.duvalclerk.com/Details/GetDocumentByInstrumentNumber/OR/<instrument>`,
+`request_identifier` the loan's, `document_type` null) and `relationship_loan_file_<n>.json`
+(loan → file). The CID is the UnixFS CID of the stored PDF bytes as
+`ipfs add --cid-version=1 --raw-leaves --chunker=size-262144` computes it (174 links per node);
+for 2026126435 it is `bafybeign6dzticclokhpzluukgzrhbbi2nfq25j4lx7ywl7fltmoioit44`, recomputed
+here from the stored PDF. A loan missing from the map is published without the file link and
+counted (`publishedWithoutFile`).
+
+### Measured on 502 real Duval mortgages
+
+Read-only from S3 (72 per year 2020–2025 and 68 of 2026 by seeded draw 20261207 from the
+245,034-row worklist, plus the examples 2021066433 and 2026126435), transformed locally against
+Atlas tables `baguqeerafgkzz5dw5zrrwruwzp6lbxxqj72jyip2itjbu655ctetgrmrtizq`, `--source-payload
+false`. PDF CIDs were computed locally for 21 published loans (20 drawn + 2026126435) to exercise
+`loan_has_file`; the full map comes from the pin job.
+
+| Year | Mortgages | Published, clerk PIN | Published, closing-deed PIN | Held name-only | Not in Atlas | With person links | With company links | With file link |
+|---|---|---|---|---|---|---|---|---|
+| 2020 | 72 | 40 | 2 | 28 | 2 | 42 | 0 | 5 |
+| 2021 | 73 | 43 | 2 | 27 | 1 | 44 | 1 | 4 |
+| 2022 | 72 | 50 | 7 | 12 | 3 | 48 | 10 | 2 |
+| 2023 | 72 | 57 | 5 | 10 | 0 | 55 | 7 | 3 |
+| 2024 | 72 | 54 | 4 | 11 | 3 | 54 | 5 | 3 |
+| 2025 | 72 | 56 | 9 | 5 | 2 | 54 | 11 | 2 |
+| 2026 | 69 | 62 | 0 | 5 | 2 | 57 | 5 | 2 |
+| All | 502 | 362 | 29 | 98 | 13 | 354 | 39 | 21 |
+
+391 loans published on 390 properties (0 held), 370 of them without a file link (not in the
+21-entry map). Validate (Elephant CLI 2 `ae7937a`): 390 of 390 properties, 0 error rows; the
+fixture output 10 of 10, 0 error rows.
+
+Borrowers:
+
+| Measure | All 502 | Published 391 |
+|---|---|---|
+| Grantors | 823 | 635 |
+| Person | 744 (90.4%) | 589 |
+| Company | 77 (9.4%): LLC-type 25, TRUSTEE 17, TRUST 9, HOLDINGS 7, PROPERTIES 5, other 14 | 46 |
+| Not written | 2: 1 `sealed`, 1 `duplicate_on_loan`; 0 single-word, 0 pattern failures | 0 |
+| Person split | 719 confident, 25 ambiguous (3.4%, four or five name words) | 568 / 21 |
+| Loans by grantor count | 1: 226, 2: 242, 3: 27, 4: 3, 5: 4 | 1: 179, 2: 187, 3: 20, 4: 3, 5: 2 |
+| Loans with 2+ borrower records | 275 (54.8%) | 212 (54.2%) |
+
+On the persons: 176 had ETAL-type noise dropped, 22 a suffix, 7 a hyphenated surname, 1 a joined
+particle surname, 1 DECEASED dropped; 295 have no middle name. Marker counts name the first
+marker word in the name (HOLDINGS LLC counts as HOLDINGS).
+
+Examples: 2026126435 (an LLC, clerk PIN → `company_has_loan` + `loan_has_file`), 2020014864
+(two people, ETAL dropped), 2022181767 (two name variants of one person, two TRUSTEE grantors
+and the trust: 2 persons + 3 companies). 2021066433 (one person) has no clerk PIN and no
+closing-deed parcel: held name-only.
+
+Ambiguous, recorded rather than guessed:
+
+- Person-shaped trustees (`<LAST> <FIRST> [MIDDLE] TRUSTEE`, 17 of 77 companies in the sample): written as a
+  `company` named as printed, per the operator's marker list. The same person can also appear
+  as a plain grantor and the trust as a third grantor (2022181767), so one person can give a
+  person record and a trustee company on the same loan.
+- Name variants on one loan (`X Y` and `X Y R`) are different strings, so both are written.
+- Double surnames: four or more name words (`FIXTURA FIXTURA SALVADOR R`) are split last = first
+  word, first = second, middle = the rest and recorded `split: "ambiguous"`; three words
+  (`FIXTURA FIXTURE AMY`) cannot be told apart from LAST FIRST MIDDLE and count as confident.
+- Particles: LE and DU are left out (Vietnamese and Chinese surnames); a leading DE/VAN/ST/MC
+  word is always joined to the next word.
+- `CO` as the first word is not a marker (it is a surname); `ESTATE` only as the last word or
+  in `ESTATE OF`.
+- `sunbiz_document_number` stays null: these names are not matched to Sunbiz here.
+
 ## Stage 2 (IPFS), pilot group (2026-12-03, superseded)
 
 Filebase bucket `elephant-oracle-county-repair`, Elephant CLI 2 build `ae7937a`:
@@ -283,8 +400,9 @@ of 2025 were transient (all recovered); the 14 of 2026 failed on both passes.
 - `loan` has no field for instrument, record date, book/page, doc type, execution date, the
   closing (transaction id, related documents) or the link evidence: these are in
   `source_payload`.
-- `loan_has_file` is live (lexicon #219) but needs the PDF stored first.
-- `person_has_loan` / `company_has_loan` wait for identity resolution.
+- `loan_has_file` is written since v6 for loans in the pin job's PDF CID map (`--pdf-cids`).
+- `person_has_loan` / `company_has_loan` are written from the clerk grantor names since v6 (one
+  record per loan, no identity resolution); `company.sunbiz_document_number` stays null.
 
 ## Tooling notes
 

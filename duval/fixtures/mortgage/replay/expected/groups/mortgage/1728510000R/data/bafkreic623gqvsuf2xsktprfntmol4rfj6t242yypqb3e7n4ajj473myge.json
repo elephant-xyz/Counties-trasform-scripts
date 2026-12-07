@@ -1,0 +1,20 @@
+{
+  "label": "Mortgage",
+  "relationships": {
+    "company_has_loan": [
+      {
+        "/": "./relationship_company_loan_1_1.json"
+      }
+    ],
+    "loan_has_file": [
+      {
+        "/": "./relationship_loan_file_1.json"
+      }
+    ],
+    "parcel_has_loan": [
+      {
+        "/": "./relationship_parcel_loan_1.json"
+      }
+    ]
+  }
+}

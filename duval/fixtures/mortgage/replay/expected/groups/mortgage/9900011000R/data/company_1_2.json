@@ -1,0 +1,9 @@
+{
+  "name": "FIXTURE ROBERT W TRUSTEE",
+  "request_identifier": "duval-or:2099000123:grantor:2",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000123"
+  },
+  "sunbiz_document_number": null
+}

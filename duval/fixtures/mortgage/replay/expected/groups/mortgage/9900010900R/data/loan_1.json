@@ -35,15 +35,12 @@
     "doc_type": "MORTGAGE",
     "doc_type_code": "MTG",
     "document_pdf": null,
-    "execution_date": "2099-02-20",
+    "execution_date": null,
     "instrument": "2099000119",
     "link": {
-      "clerk_parcel_ids": [
-        "9900010900",
-        "9900099990"
-      ],
-      "method": "clerk_parcel_id",
-      "rule": "clerk_parcel_id_only"
+      "method": "clerk_pin",
+      "parcel_id": "9900010900",
+      "rule": "clerk_pin_or_closing_deed_pin"
     },
     "record_date": "2099-03-02"
   },

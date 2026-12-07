@@ -1,14 +1,19 @@
 {
+ "instrumentNumber": "2099000107",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
  "clerk": {
   "source": "fixture",
-  "parserVersion": "duval-clerk-v2",
-  "harvestRun": "fixture",
-  "recordDateTime": "2099-03-02",
-  "instrument": "2099000107",
-  "bookPage": "99002/107",
-  "docType": "MORTGAGE",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000107",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000107",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "107",
+  "pageCount": 12,
   "docTypeCode": "MTG",
-  "executionDate": "2099-02-20",
+  "docTypeDescription": "MORTGAGE",
   "grantors": [
    "FIXTURE BORROWER"
   ],
@@ -16,29 +21,27 @@
    "FIXTURE BANK NA",
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
+  "consideration": 100107,
+  "executionDate": null,
   "legalDescriptions": [
    "L9 B1 FIXTURE ESTATES"
   ],
-  "legals": [],
-  "propertyAddresses": [],
-  "parcelNumber": null,
-  "parcelNumbers": [],
-  "relatedDocLinks": [],
-  "consideration": 100107,
-  "pageCount": 10
+  "pin": null,
+  "parcelIdentifier": null,
+  "parcelIdentifierSource": null,
+  "relatedDocuments": [],
+  "transactionId": 990107
  },
  "transaction": {
+  "builderVersion": "duval-tx-v1",
   "method": "transactionId",
   "transactionId": 990107,
   "documents": [
    {
-    "instrument": "20990001071",
-    "bookPage": "99001/1071",
+    "instrumentNumber": "20990001071",
     "docType": "DEED",
-    "docTypeCode": "DEED",
-    "kind": "deed",
-    "recordDateTime": "2099-03-02",
-    "executionDate": "2099-02-20",
+    "recordDate": "2099-03-02",
+    "bookPage": "99001/1071",
     "grantors": [
      "FIXTURE SELLER"
     ],
@@ -46,21 +49,16 @@
      "FIXTURE BORROWER"
     ],
     "consideration": 200000,
-    "legal": "L9 B1 FIXTURE ESTATES",
-    "printedParcelNumbers": [],
-    "relatedDocLinks": [],
-    "offset": -1,
-    "transactionItemId": 1,
-    "detailSha256": "fixture"
+    "legalDescription": "L9 B1 FIXTURE ESTATES",
+    "parcelIdentifier": "9900010300R",
+    "parcelIdentifierSource": "PIN # field",
+    "transactionItemId": 1
    },
    {
-    "instrument": "20990001072",
-    "bookPage": "99001/1072",
+    "instrumentNumber": "20990001072",
     "docType": "DEED",
-    "docTypeCode": "DEED",
-    "kind": "deed",
-    "recordDateTime": "2099-03-02",
-    "executionDate": "2099-02-20",
+    "recordDate": "2099-03-02",
+    "bookPage": "99001/1072",
     "grantors": [
      "FIXTURE SELLER"
     ],
@@ -68,13 +66,15 @@
      "FIXTURE BORROWER"
     ],
     "consideration": 200000,
-    "legal": "L9 B1 FIXTURE ESTATES",
-    "printedParcelNumbers": [],
-    "relatedDocLinks": [],
-    "offset": -2,
-    "transactionItemId": 1,
-    "detailSha256": "fixture"
+    "legalDescription": "L9 B1 FIXTURE ESTATES",
+    "parcelIdentifier": "9900010600R",
+    "parcelIdentifierSource": "PIN # field",
+    "transactionItemId": 2
    }
+  ],
+  "deedParcels": [
+   "9900010300R",
+   "9900010600R"
   ]
  }
 }
