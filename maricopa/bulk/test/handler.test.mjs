@@ -1,0 +1,232 @@
+// node --test maricopa/bulk/test/*.test.mjs — synthetic fixtures only (invented parcels, names and addresses).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest } from '../handler.js';
+import { pipeRows, commercialRecord, commercialApn, parcelFeatures, COMMERCIAL_FIELDS, COMPONENT_FIELDS } from '../split.mjs';
+import { zipFiles, zipEntries, zipMemberStream } from '../zip.mjs';
+
+const URL_SECURED = 'https://www.arcgis.com/sharing/rest/content/items/936bbba512bf4c368618cc6e79e64668/data';
+const URL_RES = 'https://www.arcgis.com/sharing/rest/content/items/e22983d41d91490d90965544b718a120/data';
+const URL_COM = 'https://www.arcgis.com/sharing/rest/content/items/12ce08cf4d264f9d97bb7ef4d6eb9944/data';
+const URL_SALES = 'https://www.arcgis.com/sharing/rest/content/items/f3484c72a938497286adc4e5de7e9963/data';
+const URL_GIS = 'https://www.arcgis.com/sharing/rest/content/items/c937f17330f64e64abd41976fc8bb17f/data';
+const PAGE = 'https://services.arcgis.com/x/ArcGIS/rest/services/Parcel_Data_View/FeatureServer/0/query?where=OBJECTID+%3E%3D+1&f=json';
+const PTS = 'https://gis.maricopa.gov/arcgis/rest/services/GIO/PermittingSupport/MapServer/0/query?where=1%3D1&f=json';
+const src = (url, at = '2026-11-24T00:00:00.000Z') => ({ request: { method: 'GET', url }, captured_at: at });
+
+const SECURED = {
+  FolioKey: '99900001', OwnerName: 'EXAMPLE OWNER', MailingAddress1: '1 MAIL ST', SitusAddress: '1234 E EXAMPLE RD', SitusUnitNumber: '', SitusCity: 'Phoenix',
+  SitusPostalCode: '85001', PropertyType: 'RESIDENTIAL', DeedNumber: '20200000001', DeedDate: '03152020', DeedType: 'WD', LandValue: '50000',
+  ImprovementValue: '200000', FCV: '250000', AssessedFCV: '25000', LPV: '180000', AssessedLPV: '18000', PUC: '0131', Lot: '12', Parcel_Block: '',
+  Parcel_Tract: '', LivingArea: '1800', TotalSqFt: '7200', ConstrYear: '1999', PoolSize: '0', SalePrice: '300000', SaleDate: '032020', MCR_Key: '1',
+  MCR_Name: 'EXAMPLE ESTATES', NumUnits: '', TaxAreaCode: '1',
+};
+const RESIDENTIAL = {
+  ParcelNumber: '99900001', ProportionComplete: '1.00', Class: 'CLASS R3', StoryCount: '2', AirConditioningType: 'RF - REFRIGERATION', HeatingType: 'Yes',
+  BathroomFixtures: '9', ExteriorWallMaterial: 'FS - FRAME STUCCO', RoofMaterial: 'CT - CONCRETE TILE', RoofStyle: '', ConstructionYear: '1999',
+  TotalLivingSqFt: '1800', '1stFloor': '1000', '2ndFloor': '800', '3rdFloor': '0', Basement: '0', ParkCode: 'G2-450 ; C1-200', Patios: 'CV-300 ; UC-120',
+  PoolSqFt: '400',
+};
+// a 100 ft square near Phoenix, clockwise (an outer ring in a shapefile)
+const SQUARE = { type: 15, parts: [0], points: [[630000, 880000], [630000, 880100], [630100, 880100], [630100, 880000], [630000, 880000]] };
+const gisRec = (apn, extra = {}) => ({ record_number: 1, deleted: false, attributes: { APN: apn, STR: '32 2N 2E', ...extra }, shape: SQUARE });
+
+function caps(o = {}) {
+  const s = { ...SECURED, ...(o.secured || {}) };
+  const apn = s.FolioKey;
+  return {
+    cama: {
+      parcel_identifier: apn,
+      source: { secured: src(URL_SECURED), residential: src(URL_RES), commercial: src(URL_COM) },
+      records: { secured: [s], residential: o.residential === undefined ? [] : o.residential, commercial: o.commercial || [], apartment: [] },
+    },
+    'sales-affidavits': { parcel_identifier: apn, source: src(URL_SALES), records: o.sales || [] },
+    'gis-parcels': { parcel_identifier: apn, source: src(URL_GIS), records: o.gis || [gisRec(apn)] },
+    'gis-parcel-values': { parcel_identifier: apn, source: src(PAGE.split('?')[0]), records: o.values || [] },
+    'gis-address-points': { parcel_identifier: apn, source: src(PTS.split('?')[0]), records: o.points || [] },
+  };
+}
+const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
+const rels = (g, type) => g.relationships.filter((r) => r.type === type);
+
+test('Seed: published address rule, unit, lot; no situs -> null address', () => {
+  const req = { method: 'GET', url: URL_SECURED };
+  const a = seedFiles(SECURED, req);
+  assert.deepEqual(a.parcel, { source_http_request: req, request_identifier: '99900001', parcel_identifier: '99900001' });
+  assert.equal(a.address.unnormalized_address, '1234 E EXAMPLE RD, PHOENIX, AZ 85001');
+  assert.equal(a.address.city_name, 'PHOENIX'); assert.equal(a.address.postal_code, '85001'); assert.equal(a.address.lot, '12');
+  assert.equal('block' in a.address, false);
+  const u = seedFiles({ ...SECURED, SitusUnitNumber: '# 104' }, req);
+  assert.equal(u.address.unnormalized_address, '1234 E EXAMPLE RD #104, PHOENIX, AZ 85001'); assert.equal(u.address.unit_identifier, '104');
+  const v = seedFiles({ ...SECURED, SitusAddress: '', Lot: '', Parcel_Block: 'B' }, req);
+  assert.deepEqual(v.address, { source_http_request: req, request_identifier: '99900001', unnormalized_address: null, block: 'B' });
+  assert.equal(situsKey(SECURED), '1234 E EXAMPLE RD|PHOENIX|85001');
+  assert.equal(pointKey({ PropertyFullStreetAddress: '1234 E EXAMPLE RD', PropertyCity: 'PHOENIX', PropertyZipCode: '85001' }), situsKey(SECURED));
+});
+
+test('residential: property, structure, utility, outdoor layouts, taxes, lot, geometry, located address', () => {
+  const g = buildGroup(caps({
+    residential: [RESIDENTIAL],
+    values: [{ page: 'pages/p-00001.json.gz', request: { method: 'GET', url: PAGE }, attributes: { OBJECTID: 7, APN: '99900001', ParcelValuationYear: 2026, FullCashValue: 240000, LandFullCashValue: 48000, ImprovementFullCashValue: 192000, AssessedLimitedPropertyValue: 17000 } }],
+    points: [{ page: 'pages/0000.json', request: { method: 'GET', url: PTS }, attributes: { PropertyFullStreetAddress: '1234 E EXAMPLE RD' }, geometry: { x: -112.01234567, y: 33.45678912 } }],
+  }), '99900001');
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'SingleFamily'); assert.equal(e.property.structure_form, 'SingleFamilyDetached');
+  assert.equal(e.property.livable_floor_area, '1800'); assert.equal(e.property.build_status, 'Improved'); assert.equal(e.property.subdivision, 'EXAMPLE ESTATES');
+  assert.equal(e.structure.exterior_wall_material_primary, 'Stucco'); assert.equal(e.structure.primary_framing_material, 'Wood Frame');
+  assert.equal(e.structure.roof_covering_material, 'Concrete Tile'); assert.equal(e.structure.number_of_stories, 2);
+  assert.equal(e.structure.finished_base_area, 1000); assert.equal(e.structure.finished_upper_story_area, 800);
+  assert.equal(e.structure.source_http_request.url, URL_RES);
+  assert.equal(e.utility.plumbing_fixture_count, 9);
+  const lays = g.entities.filter((x) => x.name.startsWith('layout_')).map((x) => [x.obj.space_type, x.obj.space_type_index, x.obj.size_square_feet]);
+  assert.deepEqual(lays, [['Carport', '1', 200], ['Patio', '1', 300], ['Patio', '2', 120], ['Pool Area', '1', 400]]); // garage: attachment not stated
+  assert.deepEqual([e.tax_1.tax_year, e.tax_1.property_market_value_amount, e.tax_1.property_assessed_value_amount], [2027, 250000, 18000]);
+  assert.deepEqual([e.tax_2.tax_year, e.tax_2.property_market_value_amount, e.tax_2.property_land_amount], [2026, 240000, 48000]);
+  assert.deepEqual(e.tax_2.source_http_request, sourceRequest(PAGE));
+  assert.equal(e.tax_2.source_http_request.url.includes('?'), false);
+  assert.equal(e.lot.lot_area_sqft, 7200); assert.equal(e.lot.lot_type, 'LessThanOrEqualToOneQuarterAcre');
+  assert.equal(e.geometry_1.polygon.length, 5); assert.equal(e.geometry_1.source_http_request.url, URL_GIS);
+  assert.ok(e.geometry_1.polygon[0].latitude > 33 && e.geometry_1.polygon[0].latitude < 34);
+  assert.equal(e.address_1.street_number, '1234'); assert.equal(e.address_1.street_pre_directional_text, 'E');
+  assert.equal(e.address_1.street_name, 'EXAMPLE'); assert.equal(e.address_1.street_suffix_type, 'Rd');
+  assert.deepEqual([e.address_1.section, e.address_1.township, e.address_1.range, e.address_1.lot], ['32', '2N', '2E', '12']);
+  assert.deepEqual([e.address_1.latitude, e.address_1.longitude], [33.4567891, -112.0123457]);
+  assert.equal(e.address_1.county_name, 'Maricopa');
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.deepEqual(rels(g, 'parcel_has_geometry')[0].from, 'parcel');
+});
+
+test('condo unit: unit carried into address_1; a condo without a unit gets no address link', () => {
+  const g = buildGroup(caps({ secured: { PUC: '0710', SitusUnitNumber: '204' } }), '99900001');
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'Condominium'); assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(e.address_1.unit_identifier, '204');
+  const stats = {};
+  const h = buildGroup(caps({ secured: { PUC: '0710' } }), '99900001', stats);
+  assert.equal(byName(h).address_1, undefined); assert.equal(rels(h, 'property_has_address').length, 0);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+});
+
+test('vacant land without situs: VacantLand, no address_1, no structure', () => {
+  const stats = {};
+  const g = buildGroup(caps({ secured: { PUC: '0010', PropertyType: 'VACANT', SitusAddress: '', ImprovementValue: '0', LivingArea: '0', ConstrYear: '', DeedType: 'PL' } }), '99900001', stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'VacantLand'); assert.equal(e.property.property_usage_type, 'Residential'); assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.address_1, undefined); assert.equal(e.structure, undefined); assert.equal(stats.address_repair_reason_NO_ADDRESS_TEXT, 1);
+  assert.equal(stats.roll_deed_plat_skipped, 1); assert.equal(e.sales_history_1, undefined);
+});
+
+const comRow = (imp, area, stories, cls, year = '2001') => ({
+  fields: { ...Object.fromEntries(COMMERCIAL_FIELDS.map((k) => [k, ''])), 'Parcel Book': '999', 'Parcel Map': '00', 'Parcel Item': '001', 'Improvement ID': imp,
+    'Total Floor Area': area, 'Ground Floor Area': area, 'Number of Stories': stories, 'Structure Class': cls, 'Construction Year': year, 'Completion Percent': '1.00' },
+  components: [],
+});
+
+test('commercial: one Building layout per improvement with floor area; one structure with the building count', () => {
+  const stats = {};
+  const g = buildGroup(caps({ secured: { PUC: '1500', PropertyType: 'COMMERCIAL' }, commercial: [comRow('000201', '5000', '2', 'C'), comRow('000101', '12000', '2', 'C', '1985'), comRow('000301', '0', '0', 'S')] }), '99900001', stats);
+  const e = byName(g);
+  assert.equal(e.property.property_usage_type, 'OfficeBuilding');
+  const b = g.entities.filter((x) => x.obj.space_type === 'Building').map((x) => x.obj);
+  assert.deepEqual(b.map((x) => [x.building_number, x.total_area_sq_ft, x.built_year, x.request_identifier]), [[1, 12000, 1985, '99900001:000101'], [2, 5000, 2001, '99900001:000201']]);
+  assert.equal(b[0].is_finished, true); assert.equal(b[0].source_http_request.url, URL_COM);
+  assert.equal(e.structure.number_of_buildings, 2); assert.equal(e.structure.number_of_stories, 2); assert.equal(e.structure.primary_framing_material, 'Masonry');
+  assert.equal(stats.commercial_improvement_without_floor_area, 1);
+  const mixed = byName(buildGroup(caps({ commercial: [comRow('000101', '100', '1', 'D'), comRow('000102', '100', '2', 'S')] }), '99900001'));
+  assert.equal(mixed.structure.number_of_stories, undefined); assert.equal(mixed.structure.primary_framing_material, null);
+});
+
+test('multi-sale: affidavit plus a later roll deed; companies only for organisations', () => {
+  const sale = { PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', GRANTEEOWNERNAME: 'EXAMPLE PERSON' };
+  const g = buildGroup(caps({ secured: { OwnerName: 'EXAMPLE HOLDINGS LLC' }, sales: [sale] }), '99900001');
+  const e = byName(g);
+  assert.deepEqual([e.sales_history_1.ownership_transfer_date, e.sales_history_1.purchase_price_amount], ['2015-06-01', 210000]);
+  assert.equal(e.sales_history_1.source_http_request.url, URL_SALES); assert.equal(e.deed_1.deed_type, 'Special Warranty Deed');
+  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.sales_history_2.purchase_price_amount, e.sales_history_2.request_identifier], ['2020-03-15', 300000, '99900001:20200000001']);
+  assert.equal(e.deed_2.deed_type, 'Warranty Deed'); assert.equal(e.deed_2.instrument_number, '20200000001');
+  assert.equal(e.company_1, undefined); assert.equal(e.company_2.name, 'EXAMPLE HOLDINGS LLC');
+  assert.equal(rels(g, 'sales_history_has_deed').length, 2);
+  // the same transfer in both files is written once
+  const same = byName(buildGroup(caps({ sales: [{ ...sale, DEEDNUMBER: '200000001', DEEDDATE_MMDDYYYY: '03152020' }] }), '99900001'));
+  assert.equal(same.sales_history_2, undefined);
+  // a roll sale price is used only when the roll sale month is the deed's month
+  const other = byName(buildGroup(caps({ secured: { SaleDate: '012019' } }), '99900001'));
+  assert.equal(other.sales_history_1.purchase_price_amount, undefined);
+});
+
+test('handler(): reads captures from ctx and writes entities and relationships', async () => {
+  const c = caps({ residential: [RESIDENTIAL] });
+  const written = {}; const relsOut = [];
+  await handler({
+    input: { request_identifier: '99900001', captures: { captures: Object.keys(c).map((name) => ({ name, path: `captures/${name}.json` })) } },
+    readCapture: async (n) => JSON.stringify(c[n]),
+    writeJson: async (n, o) => { written[n] = o; },
+    writeRelationship: async (r) => { relsOut.push(r); },
+  });
+  assert.ok(written.property && written.structure && written.geometry_1);
+  assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
+  await assert.rejects(handler({ input: { request_identifier: 'X', captures: { captures: [] } } }), /lists no cama/);
+});
+
+test('code tables and parsers', () => {
+  assert.equal(classify('0300').property_type, 'MultipleFamily');
+  assert.equal(classify('0342').number_of_units_type, 'Four');
+  assert.equal(classify('0712').property_type, 'Timeshare');
+  assert.equal(classify('9600').property_type, 'VacantLand');
+  assert.deepEqual(parkCodes('G2-461 ; O1-102'), [{ type: 'G', vehicles: 2, sqft: 461 }, { type: 'O', vehicles: 1, sqft: 102 }]);
+  assert.deepEqual(patios('CV-721 ; UC-284'), [{ type: 'CV', sqft: 721 }, { type: 'UC', sqft: 284 }]);
+  assert.deepEqual(parseSTR('7 1N 1E'), { section: '7', township: '1N', range: '1E' });
+  const [lat, lon] = stateplaneToLatLon(700000, 0); // the projection origin, then the datum shift (about a metre)
+  assert.ok(Math.abs(lat - 31) < 2e-5 && Math.abs(lon + 111.9166667) < 2e-5);
+  const hole = { parts: [0, 5], points: [...SQUARE.points, [630010, 880010], [630090, 880010], [630090, 880090], [630010, 880090], [630010, 880010]] };
+  assert.equal(outerRings(hole).length, 1); // the counter-clockwise ring is a hole
+});
+
+// ----------------------------------------------- split helpers -----------------------------------------------
+test('pipeRows rejoins a record broken by a line break and rejects a wrong width', async () => {
+  const text = 'A|B|C\r\n1|two\nlines|3\r\n4|5|6\r\n';
+  const rows = [];
+  for await (const { head, rec } of pipeRows(Readable.from([Buffer.from(text, 'latin1')]), 't')) rows.push([head, rec]);
+  assert.deepEqual(rows.map((r) => r[1]), [['1', 'two\nlines', '3'], ['4', '5', '6']]);
+  await assert.rejects(async () => { for await (const _ of pipeRows(Readable.from([Buffer.from('A|B\n1|2|3\n')]), 't')); }, /3 fields, expected 2/);
+});
+
+test('commercialRecord names the file spec columns and drops blank component slots', () => {
+  const rec = ['', '', '105', '25', '021', 'D', '2', '', '000201', ...Array(23).fill('x'), '1', '494', 'S', '71', '', '71', 'Pe', '1', '0', '0.00', '100', '987360   ', ...Array(119 * 12).fill('')];
+  const o = commercialRecord(rec);
+  assert.equal(commercialApn(o.fields), '10525021D'); assert.equal(o.fields['Improvement ID'], '000201');
+  assert.equal(o.components.length, 1); assert.equal(o.components[0].slot, 1); assert.equal(o.components[0].Cost, '987360   ');
+  assert.equal(Object.keys(o.components[0]).length, COMPONENT_FIELDS.length + 1);
+});
+
+test('zip reader and parcelFeatures read a PolygonZ shapefile with its DBF in step', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'maricopa-test-'));
+  try {
+    // DBF: one C(10) APN field, one C(10) STR field, 2 records
+    const fields = [['APN', 10], ['STR', 10]];
+    const headLen = 32 + 32 * fields.length + 1, recLen = 1 + 20;
+    const h = Buffer.alloc(headLen); h[0] = 3; h.writeUInt32LE(2, 4); h.writeUInt16LE(headLen, 8); h.writeUInt16LE(recLen, 10);
+    fields.forEach(([n, l], i) => { h.write(n, 32 + 32 * i, 'latin1'); h[32 + 32 * i + 11] = 67; h[32 + 32 * i + 16] = l; });
+    h[headLen - 1] = 0x0d;
+    const recs = [['99900001', '7 1N 1E'], ['99900002', '8 1N 1E']].map(([a, s]) => Buffer.from(` ${a.padEnd(10)}${s.padEnd(10)}`, 'latin1'));
+    // SHP: two PolygonZ records of one 5-point ring
+    const shpRec = (no) => {
+      const nq = 5, body = Buffer.alloc(44 + 4 + 16 * nq + 16 + 8 * nq);
+      body.writeInt32LE(15, 0); body.writeInt32LE(1, 36); body.writeInt32LE(nq, 40); body.writeInt32LE(0, 44);
+      SQUARE.points.forEach(([x, y], k) => { body.writeDoubleLE(x, 48 + 16 * k); body.writeDoubleLE(y + no, 56 + 16 * k); });
+      const rh = Buffer.alloc(8); rh.writeUInt32BE(no, 0); rh.writeUInt32BE(body.length / 2, 4);
+      return Buffer.concat([rh, body]);
+    };
+    const zip = path.join(dir, 'Parcels.zip');
+    writeFileSync(zip, zipFiles([['Parcels_All.cpg', 'UTF-8'], ['Parcels_All.dbf', Buffer.concat([h, ...recs])], ['Parcels_All.shp', Buffer.concat([Buffer.alloc(100), shpRec(1), shpRec(2)])]]));
+    assert.deepEqual(zipEntries(zip).map((e) => e.name), ['Parcels_All.cpg', 'Parcels_All.dbf', 'Parcels_All.shp']);
+    let t = ''; for await (const c of zipMemberStream(zip, 'Parcels_All.cpg')) t += c; assert.equal(t, 'UTF-8');
+    const out = []; for await (const f of parcelFeatures(zip)) out.push(f);
+    assert.deepEqual(out.map((f) => [f.record_number, f.attributes.APN, f.attributes.STR, f.shape.type, f.shape.points.length, f.shape.points[0][1]]),
+      [[1, '99900001', '7 1N 1E', 15, 5, 880001], [2, '99900002', '8 1N 1E', 15, 5, 880002]]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
