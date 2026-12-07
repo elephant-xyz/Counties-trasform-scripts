@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
-import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, mapUse, date10 } from '../handler.js';
+import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, nightlyAccount, mapUse, date10 } from '../handler.js';
 import { jsonArrayElements, xlsxRows, zipFiles, zipEntries, split } from '../split.mjs';
 import { buildEmbedded } from '../../../_shared/address-repair/sync.mjs';
 
@@ -226,6 +226,27 @@ test('account created after certification: built from its nightly roll row', () 
   assert.equal(byName.company_1.name, 'SAMPLE HOMES LLC');
   assert.equal(byName.mailing_address_company_1.unnormalized_address, '2 TEST RD, NOWHERE, TX 75000');
   assert.equal(names(byName, 'tax_').length, 0); assert.equal(stats.nightly_new_account, 1);
+});
+
+test('account created after certification: every nightly roll row of the account (one per owner, per situs)', () => {
+  const row = { pid: '900002', propType: 'R', stateCodes: 'A1', legalDescription: 'SAMPLE ADDN BLK C LOT 1', legalAcreage: '0.2', geoID: 'Z',
+    cad_zoning: '', imprvActualYearBuilt: '2026', imprvEffYearBuilt: '2026', imprvMainArea: '1800', imprvTotalArea: '2200', landTotalSqft: '8000',
+    situsStreetNumb: '10', situsStreetPrefix: '', situsStreetName: 'NEWBUILD', situsStreetSuff: 'WAY', situsCity: 'SAMPLETOWN', situsState: 'TX', situsZip: '75000',
+    name: 'SAMPLE HOMES LLC', addrDeliveryLine: '2 TEST RD', addrUnitDesignator: '', addrCity: 'NOWHERE', addrState: 'TX', addrZip: '75000',
+    deedID: '78', deedType: 'WD', deedDt: '46000', volume: '', page: '', instrumentNum: '2025-998', OBJECTID: 1, ownerPct: '50' };
+  const rows = [row, { ...row, OBJECTID: 2 }, { ...row, OBJECTID: 3, name: 'OTHER LAND LLC', addrDeliveryLine: '3 TEST RD', ownerPct: '50' },
+    { ...row, OBJECTID: 4, situsStreetNumb: '12' }];
+  const extra = { 'cama-nightly': { parcel_identifier: '900002', source: { request: NIGHTLY }, records: rows } };
+  const { byName, seed } = run(null, extra, true);
+  assert.equal(seed.address.unnormalized_address, '10 NEWBUILD WAY, SAMPLETOWN, TX 75000'); // the first row, as split.mjs
+  assert.deepEqual(names(byName, 'company_').sort(), ['company_1', 'company_2']); // the duplicate row is one owner
+  assert.equal(byName.company_2.name, 'OTHER LAND LLC');
+  assert.equal(byName.mailing_address_company_2.unnormalized_address, '3 TEST RD, NOWHERE, TX 75000');
+  assert.equal(names(byName, 'deed_').length, 1);
+  const rec = nightlyAccount(rows);
+  assert.deepEqual(rec.situses.map((x) => [x.streetNum, x.primarySitus]), [['10', 1], ['12', 0]]);
+  assert.throws(() => nightlyAccount([row, { ...row, legalDescription: 'ELSEWHERE' }]), /differ in legalDescription/);
+  assert.throws(() => buildGroup({ 'cama-nightly': { parcel_identifier: '900002', source: { request: NIGHTLY }, records: [] } }, '900002', seed, {}), /nightly roll rows for 900002/);
 });
 
 test('state codes and dates', () => {
