@@ -1,0 +1,187 @@
+// node --test wake/bulk/test/*.test.mjs
+// Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGroup, handler, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
+import { parseCsvLine } from '../split.mjs';
+
+const URLS = {
+  extract: 'https://services.wake.gov/realdata_extracts/RealEstData11252026.zip',
+  bills: 'https://services.wake.gov/collection_extracts/Real_Estate_Full853_11242026.zip',
+  roll_2023: 'https://services.wake.gov/realdata_extracts/Real_Est_Data_Final_Dec2023.xlsx',
+  roll_2019: 'https://services.wake.gov/realdata_extracts/Real_Est_Data_Final_Nov2019.xlsx',
+  qualified_sales: 'https://services.wake.gov/realdata_extracts/Qualified_Sales_Past_24Months.xlsx',
+};
+
+/** A 711-character extract card with the given fields (CARD layout, 1-based). */
+function card(f) {
+  const a = Array(711).fill(' ');
+  for (const [k, v] of Object.entries(f)) {
+    const [s, w] = CARD[k]; const t = String(v);
+    assert.ok(t.length <= w, `${k} wider than ${w}`);
+    const padded = /^(reid|card|cards|stnum|landSalePrice|saleTotal|bldg|land|units|heated|acres)$/.test(k) ? t.padStart(w, k === 'reid' || k === 'card' || k === 'cards' ? '0' : ' ') : t.padEnd(w, ' ');
+    for (let i = 0; i < w; i++) a[s - 1 + i] = padded[i];
+  }
+  return a.join('');
+}
+/** An 853-character tax bill line (BILL layout, 0-based). */
+function bill(f) {
+  const a = Array(853).fill('0');
+  for (const [k, v] of Object.entries(f)) { const [s, w] = BILL[k]; const t = String(v).padStart(w, '0'); for (let i = 0; i < w; i++) a[s + i] = t[i]; }
+  return a.join('');
+}
+const hubRow = (o) => ({
+  OBJECTID: '1', PIN_NUM: '', REID: '', OWNER: '', ADDR1: '', ADDR2: '', ADDR3: '', DEED_BOOK: '', DEED_PAGE: '', DEED_DATE: '', DEED_ACRES: '',
+  BLDG_VAL: '0', LAND_VAL: '0', TOTAL_VALUE_ASSD: '0', BILLING_CLASS_DECODE: 'Individual', PROPDESC: '', HEATEDAREA: '', STNAME: '', STYPE: '', STPRE: '',
+  STSUF: '', STNUM: '', STMISC: '', SITE_ADDRESS: '', CITY_DECODE: '', YEAR_BUILT: '', TOTSALPRICE: '', SALE_DATE: '', TYPE_USE_DECODE: '',
+  DESIGN_STYLE_DECODE: '', LAND_CLASS_DECODE: '', TOTUNITS: '0', ZIPNUM: '', SHAPEAREA: '', ...o,
+});
+function gisProp(pin, reid, hub, offset = 2000) {
+  const desc = { kind: 'gis', parcel_identifier: pin, request_identifier: pin, request: layerPageRequest(offset), site: gisSite(hub) };
+  return { key: pin, reids: [reid], seed: desc };
+}
+const types = (r) => r.relationships.reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
+const byName = (r) => Object.fromEntries(r.entities.map((e) => [e.name, e.obj]));
+
+test('layouts: card and bill fields, PIN, dates', () => {
+  const c = card({ reid: '0001234', card: '1', pin: '0123.45 67 8901 000' });
+  assert.equal(cardField(c, 'reid'), '0001234');
+  assert.deepEqual(cardPin(c), { pin: '0123678901', ext: '000' });
+  const b = bill({ reid: '0001234', tax_year: '2026', total_billed: '000001234.50' });
+  assert.equal(billField(b, 'reid'), '0001234');
+  assert.equal(hubDate('2024/12/16 00:00:00+00'), '2024-12-16');
+  assert.equal(hubDate(725673600000), '1992-12-30');
+  assert.equal(serialDate('44104'), '2020-09-30');
+  assert.deepEqual(parseCsvLine('1,"DOE, JANE",,x'), ['1', 'DOE, JANE', '', 'x']);
+});
+
+test('owner names: company, person, unparsed', () => {
+  assert.deepEqual(owner('EXAMPLE HOLDINGS LLC'), { kind: 'company', name: 'EXAMPLE HOLDINGS LLC' });
+  assert.deepEqual(owner('SAMPLE, ALEX QUINN'), { kind: 'person', last_name: 'Sample', first_name: 'Alex', middle_name: 'Quinn', suffix_name: null });
+  assert.equal(owner('SAMPLE, A1'), null);
+  assert.equal(owner(''), null);
+});
+
+test('Seed: GIS parcel uses its layer page; account uses the extract download', () => {
+  const hub = hubRow({ SITE_ADDRESS: '100 TESTING LN', CITY_DECODE: 'CARY', ZIPNUM: '27511' });
+  const s = seedFiles({ kind: 'gis', parcel_identifier: '0000000001', request_identifier: '0000000001', request: layerPageRequest(4000), site: gisSite(hub) });
+  assert.equal(s.parcel.parcel_identifier, '0000000001');
+  assert.deepEqual(s.parcel.source_http_request.multiValueQueryString.resultOffset, ['4000']);
+  assert.equal(s.address.unnormalized_address, '100 TESTING LN, CARY, NC 27511');
+  assert.equal(s.address.city_name, 'CARY');
+  const c = card({ reid: '0007777', card: '1', stnum: '12', stname: 'SAMPLE', stype: 'CT', stmisc: '204', city: 'RAL', zip: '27601', pin: '0123.45 67 8901 004' });
+  assert.equal(cardSite(c).unnormalized_address, '12 SAMPLE CT 204, RALEIGH, NC 27601');
+});
+
+test('residential GIS parcel: property, lot, tax years, sales with deeds, person owner, address_1', () => {
+  const hub = hubRow({
+    PIN_NUM: '0000000002', REID: '0000002', OWNER: 'SAMPLE, ALEX QUINN', ADDR1: '1 MAIL ST', ADDR2: 'CARY NC 27511', DEED_BOOK: '012345', DEED_PAGE: '00678',
+    DEED_DATE: '2021/05/04 00:00:00+00', SALE_DATE: '2021/05/04 00:00:00+00', TOTSALPRICE: '450000', DEED_ACRES: '0.3', SHAPEAREA: '13000.4',
+    BLDG_VAL: '300000', LAND_VAL: '100000', TOTAL_VALUE_ASSD: '400000', HEATEDAREA: '2100', YEAR_BUILT: '1999', TOTUNITS: '1', TYPE_USE_DECODE: 'SINGLFAM',
+    LAND_CLASS_DECODE: 'Residential Less Than 10 Acres', DESIGN_STYLE_DECODE: 'Ranch', PROPDESC: 'LO1 SAMPLE SUB', SITE_ADDRESS: '200 TESTING LN',
+    STNUM: '200', STNAME: 'TESTING', STYPE: 'LN', CITY_DECODE: 'CARY', ZIPNUM: '27511',
+  });
+  const prop = gisProp('0000000002', '0000002', hub);
+  const cama = {
+    parcel_identifier: '0000000002',
+    cards: [card({ reid: '0000002', card: '1', landSaleDate: '2015-02-01', landSalePrice: '90000' })],
+    bills: [bill({ account: '0000000002', tax_year: '2026', year_for: '2026', billing_type: '000000', reid: '0000002', building_value: '300000', land_value: '100000', total_real_value: '400000', net_billable_value: '400000', total_billed: '000003650.25' }),
+      bill({ account: '0000000002', tax_year: '2025', year_for: '2025', reid: '0000002' })],
+    roll_2023: [{ reid: '0000002', card: '01', bldg_value: '250000', land_value: '80000', total_sale_price: '450000', total_sale_date: '44320', land_sale_price: '0', land_sale_date: '', deed_book: '12345', deed_page: '678', deed_date: '44320' }],
+    roll_2019: [{ reid: '0000002', card: '01', bldg_value: '200000', land_value: '60000', total_sale_price: '310000', total_sale_date: '41000', land_sale_price: '', land_sale_date: '', deed_book: '9000', deed_page: '12', deed_date: '41000' }],
+    qualified_sales: [{ REID: '0000002', SALE_DATE: '44320', SALE_PRICE: '450000', SALE_DEED_BOOK: '012345', SALE_DEED_PAGE: '00678' }],
+  };
+  const stats = {};
+  const r = buildGroup(prop, { parcel_identifier: '0000000002', hub: [hub], layer: [], features: [] }, cama, URLS, stats);
+  const t = types(r); const e = byName(r);
+  assert.equal(e.property.property_type, 'SingleFamily');
+  assert.equal(e.property.livable_floor_area, '2100');
+  assert.equal(e.property.property_structure_built_year, 1999);
+  assert.equal(e.lot.lot_area_sqft, 13000);
+  assert.equal(e.structure.architectural_style_type, 'Ranch');
+  // tax: current (no year), 2023, 2019, 2026 bill (the 2025 bill is not a 2026 bill)
+  assert.equal(t.property_has_tax, 4);
+  const bill26 = r.entities.find((x) => x.obj.tax_year === 2026).obj;
+  assert.equal(bill26.yearly_tax_amount, 3650.25);
+  assert.equal(bill26.request_identifier, '0000002:0000000002:000000');
+  // sales: 2021 (GIS, deed), 2015 land sale (L), 2012 roll 2019 package sale (deed); Q and 2023 roll repeat 2021
+  assert.equal(t.property_has_sales_history, 3);
+  assert.equal(t.sales_history_has_deed, 2);
+  assert.equal(stats.qualified_sale_skip_same_date, 1);
+  assert.equal(t.sales_history_has_person, 1);
+  assert.equal(t.person_has_mailing_address, 1);
+  assert.equal(e.person_1.last_name, 'Sample');
+  assert.equal(e.address_1.street_name, 'TESTING');
+  assert.equal(e.address_1.street_suffix_type, 'Ln');
+  assert.equal(e.address_1.county_name, 'Wake');
+});
+
+test('condo unit account (no polygon): Seed from the extract, unit required and found', () => {
+  const c1 = card({ owner1: 'EXAMPLE TRUST', mail1: 'PO BOX 1', mail3: 'RALEIGH NC 27601', reid: '0007777', card: '1', cards: '1', stnum: '12', stname: 'SAMPLE', stype: 'CT', stmisc: '204', city: 'RAL', zip: '27601', pin: '0123.45 67 8901 004', landClass: 'N', typeUse: '01', bldg: '150000', land: '0', heated: '900', yearBuilt: '2005', saleDate: '2019-03-01', saleTotal: '180000', deedBook: '017000', deedPage: '00100', deedDate: '2019-03-01', desc: 'UNIT 204 SAMPLE CONDOS' });
+  const desc = { kind: 'account', parcel_identifier: '0123678901', request_identifier: '0007777', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const r = buildGroup({ key: '0007777', reids: ['0007777'], seed: desc }, { parcel_identifier: '0007777', hub: [], layer: [], features: [] }, { parcel_identifier: '0007777', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_type, 'Condominium');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(e.property.parcel_identifier, '0123678901');
+  assert.equal(e.address_1.unit_identifier, '204');
+  assert.equal(t.sales_history_has_company, 1);
+  assert.equal(e.sales_history_1.purchase_price_amount, 180000);
+  assert.equal(e.deed_1.book, '017000');
+});
+
+test('vacant land: no transfer, no owner without a transfer; land with no house number keeps only the Seed address', () => {
+  const hub = hubRow({ PIN_NUM: '0000000003', REID: '0000003', LAND_CLASS_DECODE: 'Vacant', LAND_VAL: '50000', TOTAL_VALUE_ASSD: '50000', DEED_ACRES: '12.5', SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000003', '0000003', hub), { parcel_identifier: '0000000003', hub: [hub], layer: [], features: [] }, null, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
+  assert.equal(t.property_has_sales_history, undefined);
+  assert.equal(t.property_has_address, undefined);
+  assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+});
+
+test('commercial parcel with a company owner, and an address the split would misread is not written', () => {
+  const hub = hubRow({ PIN_NUM: '0000000004', REID: '0000004', OWNER: 'EXAMPLE PROPERTIES LLC', DEED_BOOK: '010000', DEED_PAGE: '00001', DEED_DATE: '2010/01/15 00:00:00+00', TYPE_USE_DECODE: 'OFC GROSS', LAND_CLASS_DECODE: 'Commercial', BLDG_VAL: '900000', SITE_ADDRESS: '300 WEST SAMPLE RIDGE RD', STNUM: '300', STNAME: 'WEST SAMPLE RIDGE', STYPE: 'RD' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000004', '0000004', hub), { parcel_identifier: '0000000004', hub: [hub], layer: [], features: [] }, null, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_usage_type, 'OfficeBuilding');
+  assert.equal(e.company_1.name, 'EXAMPLE PROPERTIES LLC');
+  assert.equal(t.sales_history_has_deed, 1);
+  assert.equal(t.property_has_address, undefined);
+  assert.equal(stats.address_repair_disagrees_with_source_parts, 1);
+});
+
+test('multi-building account: heated area and units summed over the cards', () => {
+  const base = { reid: '0008888', cards: '2', stnum: '5', stname: 'SAMPLE', stype: 'AVE', city: 'CAR', zip: '27513', pin: '0123.45 67 0000 000', landClass: 'C', typeUse: '48', bldg: '800000', land: '200000', acres: '1.5' };
+  const cards = [card({ ...base, card: '2', heated: '3000', units: '2' }), card({ ...base, card: '1', heated: '5000', units: '3', yearBuilt: '1988' })];
+  const desc = { kind: 'account', parcel_identifier: '0123670000', request_identifier: '0008888', request: { method: 'GET', url: URLS.extract }, site: cardSite(cards[1]) };
+  const r = buildGroup({ key: '0008888', reids: ['0008888'], seed: desc }, null, { parcel_identifier: '0008888', cards, bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS);
+  const e = byName(r);
+  assert.equal(e.property.livable_floor_area, '8000');
+  assert.equal(e.property.number_of_units, 5);
+  assert.equal(e.property.property_structure_built_year, 1988);
+  assert.equal(e.tax_1.property_assessed_value_amount, 1000000);
+  assert.equal(e.lot.lot_size_acre, 1.5);
+});
+
+test('handler: reads the captures through ctx and writes entities and relationships', async () => {
+  const hub = hubRow({ PIN_NUM: '0000000005', REID: '0000005', LAND_CLASS_DECODE: 'Vacant', SITE_ADDRESS: '7 SAMPLE WAY', STNUM: '7', STNAME: 'SAMPLE', STYPE: 'WAY', CITY_DECODE: 'APEX', ZIPNUM: '27502' });
+  const prop = gisProp('0000000005', '0000005', hub);
+  const files = { [GIS]: { parcel_identifier: '0000000005', hub: [hub], layer: [], features: [] }, [CAMA]: { parcel_identifier: '0000000005', cards: [], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] } };
+  const out = {}; const rels = [];
+  const ctx = {
+    input: { request_identifier: '0000000005', captures: { captures: [{ name: GIS }, { name: CAMA }], provenance: { [CAMA]: { files: Object.fromEntries(Object.entries(URLS).map(([k, v]) => [k, { request_url: v }])) } }, property: prop } },
+    readCapture: async (n) => JSON.stringify(files[n]),
+    writeJson: async (n, o) => { out[n] = o; },
+    writeRelationship: async (r) => { rels.push(r); },
+  };
+  await handler(ctx);
+  assert.ok(out.property && out.address_1);
+  assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
+  ctx.input.request_identifier = 'other';
+  await assert.rejects(handler(ctx), /not other/);
+});

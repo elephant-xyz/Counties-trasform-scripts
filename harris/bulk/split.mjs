@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+// Harris County, TX (harris-tx): raw HCAD files -> one `elephant-cli package` input zip per real property account.
+//
+//   node harris/bulk/split.mjs --source hcad-real-acct-owner=<dir> --out <dir> [--parcels <file>] [--limit N] [--buckets N]
+//
+// --source  a local copy of the Oracle prepare capture folder
+//           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-real-acct-owner/bulk/<captureId>/ (receipt.json and the
+//           files it lists), or a folder holding exactly one such capture folder. Every file is checked against the
+//           receipt's sha256 before it is read.
+// --out     folder for <account>.zip (13-digit HCAD account number)
+// --parcels optional newline-delimited account allowlist; --limit N keeps the first N accounts (roll order) after it
+//
+// Each zip: parcel.json and address.json (the Seed, by handler.js seedFiles from the account's real_acct row, so the
+// property ID is the one the published conversion gave), captures.json (each capture's name, path and provenance:
+// request, capture time, prepare key, sha256 of the archived members) and captures/hcad-real-acct-owner.json:
+//   { parcel_identifier, source, records: { real_acct: [row], permits: [rows], parcel_tieback: [rows],
+//     jurisdictions: [rows of desc_r_12 for the codes the account's jurs and permits name] } }
+// with every row exactly as in the file (header -> field text, untrimmed). parcel_tieback rows are listed for both
+// of the accounts they tie (`acct` and `related_acct`).
+//
+// Memory stays bounded: each file is streamed once (gunzip + lines) into hash buckets on disk, then the zips are
+// written bucket by bucket; only one bucket is held in memory. No dependencies beyond Node 22.
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createGunzip } from 'node:zlib';
+import { createInterface } from 'node:readline';
+import { once } from 'node:events';
+import os from 'node:os';
+import path from 'node:path';
+import { seedFiles, sourceRequest, str, SOURCE } from './handler.js';
+import { zipFiles } from './zip.mjs';
+
+const MEMBERS = { real_acct: 'real_acct.txt.gz', permits: 'hcad-permits.txt.gz', parcel_tieback: 'parcel_tieback.txt.gz', jurisdictions: 'desc_r_12_real_jurisdictions.txt' };
+
+function sha256File(file) {
+  return new Promise((resolve, reject) => {
+    const h = createHash('sha256');
+    createReadStream(file).on('data', (d) => h.update(d)).on('end', () => resolve(h.digest('hex'))).on('error', reject);
+  });
+}
+
+/** The capture folder (holding receipt.json) at or directly under dir. */
+export function captureDir(dir) {
+  if (existsSync(path.join(dir, 'receipt.json'))) return dir;
+  const subs = readdirSync(dir).map((n) => path.join(dir, n)).filter((p) => statSync(p).isDirectory() && existsSync(path.join(p, 'receipt.json')));
+  if (subs.length !== 1) throw new Error(`${dir}: expected one capture folder with receipt.json, found ${subs.length}`);
+  return subs[0];
+}
+
+/** Verifies the capture against its receipt; returns { dir, receipt, provenance }. */
+export async function openCapture(dir0) {
+  const dir = captureDir(dir0);
+  const receipt = JSON.parse(readFileSync(path.join(dir, 'receipt.json'), 'utf8'));
+  if (receipt.source !== SOURCE) throw new Error(`${dir}: receipt is for source ${receipt.source}, not ${SOURCE}`);
+  const files = {};
+  for (const f of receipt.files) {
+    const sha = await sha256File(path.join(dir, f.name));
+    if (sha !== f.sha256) throw new Error(`${path.join(dir, f.name)}: sha256 ${sha} is not the receipt's ${f.sha256}`);
+    files[f.name] = { bytes: f.bytes, sha256: f.sha256 };
+  }
+  for (const m of Object.values(MEMBERS)) if (!files[m]) throw new Error(`${dir}: the receipt lists no ${m}`);
+  let zipReceipt = null;
+  if (files['Real_acct_owner.zip.receipt.json']) zipReceipt = JSON.parse(readFileSync(path.join(dir, 'Real_acct_owner.zip.receipt.json'), 'utf8'));
+  const provenance = {
+    request: sourceRequest(receipt.request.url),
+    captured_at: receipt.capturedAt,
+    archived_at: receipt.archivedAt,
+    prepare_key: `prepare/${receipt.state}/${receipt.county}/${receipt.source}/${receipt.kind}/${receipt.captureId}/`,
+    ...(zipReceipt ? { download: { sha256: zipReceipt.sha256, bytes: zipReceipt.bytes, last_modified: zipReceipt.headers?.['last-modified'] ?? null, fetched_at: zipReceipt.fetched_at } } : {}),
+    members: Object.fromEntries(Object.entries(MEMBERS).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
+  };
+  return { dir, receipt, provenance };
+}
+
+/** Tab-separated lines with a header (latin1) -> { header, rows: async iterable of [lineNo, fields[]] }. */
+async function* tsv(file) {
+  const raw = createReadStream(file);
+  const input = /\.gz$/.test(file) ? raw.pipe(createGunzip()) : raw;
+  input.setEncoding('latin1');
+  const rl = createInterface({ input, crlfDelay: Infinity });
+  let n = 0;
+  for await (const l of rl) { n++; yield [n, l]; }
+}
+
+const toObj = (head, r) => Object.fromEntries(head.map((h, i) => [h, r[i]]));
+
+/** real_acct.txt rows as header -> text objects. One known row has a tab inside `mailto`: those 2 fields are rejoined. */
+export async function* realAcctRows(file) {
+  let head = null;
+  for await (const [n, l] of tsv(file)) {
+    if (!head) { head = l.split('\t').map((s) => s.trim()); continue; }
+    if (!l) continue;
+    let r = l.split('\t');
+    if (r.length === head.length + 1) r = [r[0], r[1], `${r[2]}\t${r[3]}`, ...r.slice(4)];
+    if (r.length !== head.length) throw new Error(`real_acct.txt line ${n}: ${r.length} fields, expected ${head.length}`);
+    const o = toObj(head, r);
+    if (!/^\d{13}$/.test(o.acct.trim()) || !/^\d{4}$/.test(o.yr.trim())) throw new Error(`real_acct.txt line ${n}: bad acct/yr`);
+    if (str(o.site_addr_3) && !/^\d{5}/.test(str(o.site_addr_3))) throw new Error(`real_acct.txt line ${n}: misaligned row`);
+    yield o;
+  }
+}
+
+async function* plainRows(file, name, check) {
+  let head = null;
+  for await (const [n, l] of tsv(file)) {
+    const line = l.replace(/\r$/, '');
+    if (!head) { head = line.split('\t').map((s) => s.trim()); continue; }
+    if (!line) continue;
+    const r = line.split('\t');
+    if (r.length !== head.length) throw new Error(`${name} line ${n}: ${r.length} fields, expected ${head.length}`);
+    const o = toObj(head, r);
+    check(o, n);
+    yield o;
+  }
+}
+
+function parseArgs(argv) {
+  const a = { sources: {}, out: null, parcels: null, limit: null, buckets: 256, tmp: null };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i], v = argv[i + 1];
+    if (k === '--source') { const [n, d] = v.split('='); a.sources[n] = d; i++; }
+    else if (k === '--out') { a.out = v; i++; }
+    else if (k === '--parcels') { a.parcels = v; i++; }
+    else if (k === '--limit') { a.limit = Number(v); i++; }
+    else if (k === '--buckets') { a.buckets = Number(v); i++; }
+    else if (k === '--tmp') { a.tmp = v; i++; }
+    else throw new Error(`unknown option ${k}`);
+  }
+  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> --out <dir> [--parcels <file>] [--limit N]`);
+  for (const n of Object.keys(a.sources)) if (n !== SOURCE) throw new Error(`unknown source ${n} (Harris has one: ${SOURCE})`);
+  if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
+  return a;
+}
+
+const bucketOf = (k, n) => createHash('md5').update(k).digest().readUInt32BE(0) % n;
+
+export async function split(opts) {
+  const started = Date.now();
+  const { dir, provenance } = await openCapture(opts.sources[SOURCE]);
+  const file = (k) => path.join(dir, MEMBERS[k]);
+  const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
+  mkdirSync(opts.out, { recursive: true });
+  const tmp = mkdtempSync(path.join(opts.tmp || os.tmpdir(), 'harris-split-'));
+  const stats = { real_acct_rows: 0, accounts_selected: 0, permit_rows: 0, permit_rows_kept: 0, tieback_rows: 0, tieback_rows_kept: 0, parcels_written: 0, bytes_written: 0, orphan_permit_accounts: 0, orphan_tieback_accounts: 0 };
+  try {
+    const outs = Array.from({ length: opts.buckets }, (_, i) => createWriteStream(path.join(tmp, `b${i}`)));
+    const put = async (k, kind, row) => {
+      const s = outs[bucketOf(k, opts.buckets)];
+      if (!s.write(`${JSON.stringify([k, kind, row])}\n`)) await once(s, 'drain');
+    };
+    // 1. accounts (the anchor): selection by --parcels / --limit
+    const selected = allow || opts.limit ? new Set() : null;
+    for await (const o of realAcctRows(file('real_acct'))) {
+      stats.real_acct_rows++;
+      const k = o.acct.trim();
+      if (allow && !allow.has(k)) continue;
+      if (opts.limit && selected.size >= opts.limit) continue;
+      if (selected) selected.add(k);
+      stats.accounts_selected++;
+      await put(k, 'real_acct', o);
+    }
+    // 2. permits and tiebacks of those accounts
+    for await (const o of plainRows(file('permits'), 'permits.txt', (r, n) => { if (!/^\d{13}$/.test(r.acct.trim())) throw new Error(`permits.txt line ${n}: bad acct`); })) {
+      stats.permit_rows++;
+      const k = o.acct.trim();
+      if (selected && !selected.has(k)) continue;
+      stats.permit_rows_kept++;
+      await put(k, 'permits', o);
+    }
+    for await (const o of plainRows(file('parcel_tieback'), 'parcel_tieback.txt', (r, n) => { if (!/^\d{13}$/.test(r.acct.trim())) throw new Error(`parcel_tieback.txt line ${n}: bad acct`); })) {
+      stats.tieback_rows++;
+      const keys = [...new Set([o.acct.trim(), (o.related_acct || '').trim()].filter((k) => /^\d{13}$/.test(k)))];
+      for (const k of keys) {
+        if (selected && !selected.has(k)) continue;
+        stats.tieback_rows_kept++;
+        await put(k, 'parcel_tieback', o);
+      }
+    }
+    await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
+    // 3. the jurisdiction code table (small)
+    const jur = new Map();
+    for await (const o of plainRows(file('jurisdictions'), 'desc_r_12_real_jurisdictions.txt', () => {})) jur.set(o.Code.trim(), o);
+
+    // 4. zips, bucket by bucket
+    const found = new Set();
+    for (let i = 0; i < opts.buckets; i++) {
+      const per = new Map();
+      for (const line of readFileSync(path.join(tmp, `b${i}`), 'utf8').split('\n')) {
+        if (!line) continue;
+        const [k, kind, row] = JSON.parse(line);
+        let g = per.get(k);
+        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [] }));
+        g[kind].push(row);
+      }
+      for (const pid of [...per.keys()].sort()) {
+        const g = per.get(pid);
+        if (!g.real_acct.length) { if (g.permits.length) stats.orphan_permit_accounts++; if (g.parcel_tieback.length) stats.orphan_tieback_accounts++; continue; }
+        if (g.real_acct.length > 1) throw new Error(`account ${pid} has ${g.real_acct.length} real_acct rows`);
+        found.add(pid);
+        const a = g.real_acct[0];
+        const codes = new Set([...(str(a.jurs) || '').split(' '), ...g.permits.map((p) => str(p.agency_id))].filter(Boolean));
+        const records = { ...g, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
+        const { parcel, address } = seedFiles(a, provenance.request);
+        const captures = [{ name: SOURCE, path: `captures/${SOURCE}.json` }];
+        const zip = zipFiles([
+          ['parcel.json', JSON.stringify(parcel)],
+          ['address.json', JSON.stringify(address)],
+          ['captures.json', JSON.stringify({ captures, provenance: { [SOURCE]: provenance } })],
+          [`captures/${SOURCE}.json`, JSON.stringify({ parcel_identifier: pid, source: provenance, records })],
+        ]);
+        writeFileSync(path.join(opts.out, `${pid}.zip`), zip);
+        stats.parcels_written++; stats.bytes_written += zip.length;
+      }
+    }
+    if (allow) stats.parcels_requested_not_in_roll = [...allow].filter((p) => !found.has(p)).sort();
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  stats.seconds = Math.round((Date.now() - started) / 100) / 10;
+  return { county: 'harris-tx', source: provenance, stats };
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const opts = parseArgs(process.argv.slice(2));
+  const summary = await split(opts);
+  writeFileSync(path.join(opts.out, 'split-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
+  console.log(JSON.stringify(summary.stats));
+}
