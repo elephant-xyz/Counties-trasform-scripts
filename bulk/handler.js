@@ -1128,7 +1128,9 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
-  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  // A Seed address with no text and no street fields is NO_ADDRESS_TEXT (below): its County link is left out, as
+  // for every other reason, because the lexicon refuses an address with neither.
+  if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;

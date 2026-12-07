@@ -272,3 +272,29 @@ test('handler: reads the captures, writes entities then relationships, never the
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
+
+test('atlas-county-group: leaves out nulls the lexicon refuses and the County link to an empty Seed address', () => {
+  const recipe = { handler: { base: { step: 'atlas-county-group', source: 'atlas-county-group' }, overlays: [] }, sources: { 'atlas-county-group': { type: 'atlas-county-group', fields: null } } };
+  const src = { method: 'GET', url: 'https://example.test/roll.zip' };
+  const record = {
+    parcel_identifier: 'T1',
+    seed: { address_cid: 'A', parcel_cid: 'P' },
+    entities: {
+      A: { request_identifier: 'T1', source_http_request: src, unnormalized_address: null },
+      P: { request_identifier: 'T1', source_http_request: src, parcel_identifier: 'T1' },
+      PR: { request_identifier: 'T1', source_http_request: src, parcel_identifier: 'T1', property_type: 'LandParcel', build_status: null, livable_floor_area: null },
+      S: { request_identifier: 'T1', source_http_request: src, ownership_transfer_date: '2020-01-02' },
+      D: { request_identifier: 'T1', source_http_request: src, book: null, page: '125', deed_type: null, instrument_number: null },
+    },
+    relationships: { property_has_address: ['PR', 'A'], property_has_parcel: ['PR', 'P'], property_has_sales_history: [['PR', 'S']], sales_history_has_deed: [['S', 'D']], property_has_lot: null },
+  };
+  const stats = {};
+  const g = buildGroup(recipe, { 'atlas-county-group': { parcel_identifier: 'T1', records: [record] } }, 'T1', stats);
+  const ent = (n) => g.entities.find((e) => e.name === n).obj;
+  assert.deepEqual(ent('property_1'), { request_identifier: 'T1', source_http_request: src, parcel_identifier: 'T1', property_type: 'LandParcel', livable_floor_area: null });
+  assert.deepEqual(ent('deed_1'), { request_identifier: 'T1', source_http_request: src, page: '125' });
+  assert.equal(record.entities.PR.build_status, null); // the input is not changed
+  assert.equal(stats.address_repair_reason_NO_ADDRESS_TEXT, 1);
+  assert.equal(g.relationships.find((r) => r.type === 'property_has_address'), undefined);
+  assert.equal(g.relationships.length, 3);
+});
