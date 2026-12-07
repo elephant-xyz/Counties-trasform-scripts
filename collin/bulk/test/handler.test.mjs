@@ -208,3 +208,13 @@ test('split: one zip per real parcel with Seed, provenance and verbatim rows; pe
   writeFileSync(path.join(camaDir, 'pages/00001.json.gz'), gzipSync(Buffer.from('[]')));
   await assert.rejects(split({ sources: { cama: camaDir }, out, buckets: 2, tmp: root }), /sha256/);
 });
+
+test('a repeated exemption code (roll exemptcodes "HS,HS") writes each exemption once, as "HS" does', () => {
+  const once = buildGroup(cap(row({ exemptcodes: 'HS' })), null, '9001');
+  const twice = buildGroup(cap(row({ exemptcodes: 'HS,HS' })), null, '9001');
+  const names = twice.entities.map((e) => e.name);
+  assert.equal(new Set(names).size, names.length);
+  assert.deepEqual(twice.entities, once.entities);
+  assert.deepEqual(twice.relationships, once.relationships);
+  assert.ok(names.includes('tax_exemption_gcn_hs'));
+});
