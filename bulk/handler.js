@@ -851,7 +851,23 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  const group = { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  dropRefusedNulls(group);
+  return group;
+}
+// Published groups carry null for fields that are not required and whose lexicon schema refuses null (a property's
+// build_status: its enum has no null; a deed's book, page, volume, deed_type, instrument_number: string only). Null
+// means "no value", so such a key is left out: the record states the same thing and validates. Nothing else changes.
+const REFUSED_NULLS = { property: ['build_status'], deed: ['book', 'page', 'volume', 'deed_type', 'instrument_number'] };
+function dropRefusedNulls(group) {
+  const cls = classes(group);
+  for (const [k, e] of Object.entries(group.entities)) {
+    const keys = (REFUSED_NULLS[cls[k]] || []).filter((f) => f in e && e[f] === null);
+    if (!keys.length) continue;
+    const copy = { ...e };
+    for (const f of keys) delete copy[f];
+    group.entities[k] = copy;
+  }
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);
