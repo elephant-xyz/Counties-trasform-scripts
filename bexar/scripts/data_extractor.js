@@ -691,24 +691,34 @@ TAX_YEARS.forEach((y) => {
   const codes = view.codes;
   codes.filter((c) => !exemptionType(c)).forEach((c) => unmappedExempt.add(c));
   const mapped = [...new Set(codes.map(exemptionType).filter(Boolean))];
+  // Undivided-interest accounts list one row per owner for each jurisdiction. A row whose record repeats one
+  // already written for this year and jurisdiction is the same record: it is written (and linked) once. A row
+  // with a different record keeps its own numbered record.
+  const lineRecords = {};
   lines.forEach(({ t, type }) => {
     const cd = clean(t.entity_cd);
     if (!juris[cd]) {
       juris[cd] = `tax_jurisdiction_${++jurisN}`;
       write(juris[cd], { ...base(cap.source_http_request), jurisdiction_name: clean(t.entity_file_as_name), jurisdiction_type: type });
     }
-    rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    // output names must be lowercase snake_case stems; BCAD codes such as WSSID or RRF2 are upper case
-    const line = `tax_exemption_${y}_${cd.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
-    write(line, {
+    const record = {
       ...base(cap.source_http_request),
       tax_year: y,
       tax_rate: num(t.tax_rate),
       taxable_value_amount: num(t.taxable_val),
       exemption_value: exempt,
       exemption_type: exempt > 0 && mapped.length === 1 ? mapped[0] : null,
-    });
+    };
+    const seen = (lineRecords[cd] ||= []);
+    const json = JSON.stringify(record);
+    if (seen.includes(json)) return;
+    seen.push(json);
+    if (seen.length === 1) rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
+    // output names must be lowercase snake_case stems; BCAD codes such as WSSID or RRF2 are upper case
+    const stem = `tax_exemption_${y}_${cd.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+    const line = seen.length === 1 ? stem : `${stem}_${seen.length}`;
+    write(line, record);
     rel("tax_jurisdiction_has_tax_exemption", juris[cd], line);
   });
 });
