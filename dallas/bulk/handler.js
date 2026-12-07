@@ -536,7 +536,7 @@ const BLK_LOT = /^BLK ([0-9A-Z-]+)(?:\/\S+)? (?:LT|LOT) ([0-9A-Z-]+)$/;
 /** The Seed exactly as the published County group has it (ACCOUNT_INFO of the DCAD 2026 current roll). */
 export function seedFiles(info, req) {
   const id = info.ACCOUNT_NUM;
-  if (!/^[0-9A-Z]{17}$/.test(id || '')) throw new Error(`bad DCAD account ${id}`);
+  if (!/^[0-9A-Z+]{17}$/.test(id || '')) throw new Error(`bad DCAD account ${id}`);
   const base = { request_identifier: id, source_http_request: req };
   const no = str(info.STREET_NUM), half = str(info.STREET_HALF_NUM), street = str(info.FULL_STREET_NAME);
   const bldg = str(info.BLDG_ID), unit = str(info.UNIT_ID);

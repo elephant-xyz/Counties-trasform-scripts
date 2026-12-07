@@ -59,6 +59,7 @@ test('Seed: site line, city without "(DALLAS CO)", ZIP+4, block/lot only for a p
   assert.equal(noTown.city_name, undefined); assert.equal(noTown.block, undefined); assert.equal(noTown.postal_code, undefined);
   assert.equal(seedFiles(info('00000100000000002', { LEGAL2: 'BLK 1/100 LT 1.1' }), req).address.lot, undefined);
   assert.equal(seedFiles(info('00000100000000003', { LEGAL2: 'BLK G-1 LT 25' }), req).address.block, 'G-1');
+  assert.equal(seedFiles(info('00TEST0000000+001'), req).parcel.parcel_identifier, '00TEST0000000+001');
   assert.equal(rollKey('DCAD2025_CERTIFIED_07242025.zip'), '2025_CERTIFIED');
 });
 
