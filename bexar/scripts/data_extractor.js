@@ -185,8 +185,9 @@ if (land.length) {
     ...base(cur.source_http_request),
     lot_type: acres > 0 ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
     // BCAD effective frontage/depth; only for a single land segment, where it describes the lot
-    lot_length_feet: land.length === 1 && num(land[0].EffectiveDepth) > 0 ? Math.round(num(land[0].EffectiveDepth)) : null,
-    lot_width_feet: land.length === 1 && num(land[0].EffectiveFront) > 0 ? Math.round(num(land[0].EffectiveFront)) : null,
+    lot_length_feet: land.length === 1 && Math.round(num(land[0].EffectiveDepth)) >= 1 ? Math.round(num(land[0].EffectiveDepth)) : null,
+    // a frontage under half a foot (e.g. 0.11) is not a lot width in feet; like 0, it is left null
+    lot_width_feet: land.length === 1 && Math.round(num(land[0].EffectiveFront)) >= 1 ? Math.round(num(land[0].EffectiveFront)) : null,
     lot_area_sqft: sqft > 0 ? Math.round(sqft) : null,
     lot_size_acre: acres > 0 ? Math.round(acres * 10000) / 10000 : null,
     landscaping_features: null,
@@ -698,7 +699,8 @@ TAX_YEARS.forEach((y) => {
     }
     rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}`;
+    // output names must be lowercase snake_case stems; BCAD codes such as WSSID or RRF2 are upper case
+    const line = `tax_exemption_${y}_${cd.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
     write(line, {
       ...base(cap.source_http_request),
       tax_year: y,
