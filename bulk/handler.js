@@ -7,8 +7,7 @@
 //   base     builds the group from the anchor source's records for the parcel. The same step writes the Seed
 //            (parcel.json, address.json) during the split (SEED_STEPS), so the two always agree.
 //              fl-statewide-parcels  Florida Statewide Parcels layer rows (DOR NAL roll joined to polygons)
-//              atlas-county-group    a County group as published on Atlas, re-emitted unchanged except for the shape
-//                                    the current lexicon asks (atlasCurrentLexicon)
+//              atlas-county-group    a County group as published on Atlas, re-emitted unchanged
 //   overlay  changes the group with another source's records for the parcel, in the order the recipe lists them.
 //              appraiser-sales       a sales file's rows: sales and deeds; replaces a base sale it proves
 //              certified-roll        certified rolls: one tax row per roll year; replaces a base row it reproduces
@@ -852,37 +851,7 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  const entities = atlasCurrentLexicon({ ...b.entities }, classes({ relationships }));
-  return { entities, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
-}
-// A group published on Atlas before a lexicon change no longer validates as it is. Only the shape changes, never a
-// value: a null in an optional field the lexicon no longer lets be null is left out (null and absent both mean "no
-// value"), and a field the lexicon now requires (nullable) that the published entity does not carry is written as
-// null (the source had no value for it). Every other value is re-emitted unchanged.
-const ATLAS_OMIT_NULL = {
-  deed: ['book', 'deed_type', 'instrument_number', 'page', 'volume'],
-  tax: ['agricultural_valuation_amount', 'building_depreciated_value_amount', 'building_replacement_cost_amount',
-    'city_taxable_value_amount', 'college_taxable_value_amount', 'county_taxable_value_amount', 'homestead_cap_loss_amount',
-    'hospital_taxable_value_amount', 'property_assessed_value_amount', 'property_market_value_amount',
-    'property_taxable_value_amount', 'school_taxable_value_amount', 'special_district_taxable_value_amount'],
-};
-const ATLAS_REQUIRED_NULLABLE = {
-  utility: ['cooling_system_type', 'heating_system_type', 'public_utility_type', 'sewer_type', 'water_source_type',
-    'plumbing_system_type', 'plumbing_system_type_other_description', 'electrical_panel_capacity', 'electrical_wiring_type',
-    'hvac_condensing_unit_present', 'electrical_wiring_type_other_description', 'solar_panel_type',
-    'solar_panel_type_other_description', 'smart_home_features', 'smart_home_features_other_description',
-    'hvac_unit_condition', 'hvac_unit_issues'],
-};
-function atlasCurrentLexicon(entities, cls) {
-  for (const [k, e] of Object.entries(entities)) {
-    const omit = ATLAS_OMIT_NULL[cls[k]]; const need = ATLAS_REQUIRED_NULLABLE[cls[k]];
-    if (!omit && !need) continue;
-    const o = { ...e };
-    for (const f of omit || []) if (o[f] === null) delete o[f];
-    for (const f of need || []) if (!(f in o)) o[f] = null;
-    entities[k] = o;
-  }
-  return entities;
+  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);
