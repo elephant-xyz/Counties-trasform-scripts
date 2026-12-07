@@ -50,9 +50,11 @@ The rules Atlas's Denton County group (v0.5.2/v0.5.3, `pipeline/county-v052.sh`)
    `unnormalized_address`, `latitude` and `longitude` are null: a new property CID, not Atlas's. Which way to go is a
    person's call.
 
-Checked over the whole county: rules 1–2 over the archived files give 379,904 accounts; all 379,847 of Atlas's are among
-them (the other 57 are 56 certified accounts that are confidential in the nightly roll but whose nightly row does not say
-so in both columns Atlas read, and 1 nightly row). Atlas has 5,693 accounts with a parcel-only Seed (rule 3).
+Checked over the whole county (the archived 2026-11-25 nightly `.xlsx`): rules 1–2 select 379,848 accounts — all
+379,847 of Atlas's County group plus one account created after certification (Atlas read a nightly roll five days
+newer). 7,910 certified accounts are retired in the nightly roll, 56 are confidential there, 1,736 new accounts are
+confidential, 964 are builder plans. Of the 379,847, 5,693 have no situs (rule 3), so a default run writes the other
+374,154 (Atlas's `address_has_parcel` count).
 
 ## Seed (property CID)
 
@@ -108,12 +110,13 @@ node denton/bulk/split.mjs \
   --source cama=<dir> --source cama-nightly=<dir> \
   --source cama-roll-2015=<dir> ... --source cama-roll-2025=<dir> \
   --source gis-parcels=<dir> \
-  --out zips/ [--parcels list.txt] [--limit N] [--buckets 64] [--no-situs skip|null-address]
+  --out zips/ [--parcels list.txt] [--limit N] [--buckets 512] [--no-situs skip|null-address]
 elephant-cli package --input-zip zips/<pID>.zip --handler denton/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<pID> --json
 ```
 
-Memory: one record at a time while streaming, then one bucket (`--buckets`, default 64) when writing zips; the GIS
+Memory: one record at a time while streaming, then one bucket (`--buckets`, default 512; ~200 MB each for a
+whole-county run with all eleven rolls) when writing zips; the GIS
 table (~65 MB) and the nightly `.xlsx` (~160 MB) are read whole. Disk: the buckets are gzip; a whole-county run with all
 eleven rolls needs room for the source zips (~6.5 GB) plus a few GB of buckets and zips. Runtime is dominated by
 inflating the certified JSON (21 GB) and the rolls (~10 GB each).

@@ -33,13 +33,14 @@
 // and stored shape). `source` is the capture's provenance: request, capture time, prepare key, file, sha256, member.
 //
 // Memory stays bounded: each source streams once into gzip hash buckets on disk (<out>/.buckets), then the zips are
-// written bucket by bucket. Same inputs, same bytes.
+// written bucket by bucket (--buckets, default 512: with all eleven rolls a whole-county run puts ~100 GB of verbatim
+// lines through the buckets, so one bucket holds ~200 MB). Same inputs, same bytes.
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream, mkdirSync, readFileSync, writeFileSync, rmSync, openSync, readSync, closeSync, fstatSync, existsSync } from 'node:fs';
 import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
-import { createInflateRaw, createGzip, gunzipSync, deflateRawSync } from 'node:zlib';
+import { createInflateRaw, createGzip, createGunzip, deflateRawSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { readTable, catalog, tableFile } from './gdb.mjs';
 import { seedFromRecord, nightlyRecord, REFERENCE_PLAN_RE } from './handler.js';
@@ -247,13 +248,12 @@ class Buckets {
   async put(key, text) { const w = this.files[bucketOf(key, this.n)]; if (!w.write(`${JSON.stringify(key)}\t${text}\n`)) await once(w, 'drain'); }
   async close() { await Promise.all(this.files.map((w) => new Promise((r) => { w.on('finish', r); w.end(); }))); await new Promise((r) => setTimeout(r, 50)); }
 }
-function readBucket(dir, name, i) {
+// one bucket file -> Map(pid -> [record text]); read line by line (a bucket can be larger than one JS string)
+async function readBucket(dir, name, i) {
   const m = new Map(); const f = path.join(dir, `${name}.${i}.gz`);
   if (!existsSync(f)) return m;
-  const text = gunzipSync(readFileSync(f)).toString('utf8');
-  let p = 0;
-  while (p < text.length) {
-    const nl = text.indexOf('\n', p); const line = text.slice(p, nl < 0 ? text.length : nl); p = nl < 0 ? text.length : nl + 1;
+  const rl = createInterface({ input: createReadStream(f).pipe(createGunzip()), crlfDelay: Infinity });
+  for await (const line of rl) {
     if (!line) continue;
     const tab = line.indexOf('\t');
     const k = JSON.parse(line.slice(0, tab));
@@ -263,7 +263,7 @@ function readBucket(dir, name, i) {
 }
 
 // ---------------------------------------------------------------- split
-export async function split({ sources, out, parcels = null, limit = null, buckets = 64, noSitus = 'skip', gisLayer = 'Parcels_Certified_2026', verify = true, log = () => {} }) {
+export async function split({ sources, out, parcels = null, limit = null, buckets = 512, noSitus = 'skip', gisLayer = 'Parcels_Certified_2026', verify = true, log = () => {} }) {
   if (!sources.cama) throw new Error('--source cama=<dir> is required (the anchor)');
   for (const n of Object.keys(sources)) if (!/^(cama|cama-nightly|cama-roll-\d{4}|gis-parcels)$/.test(n)) throw new Error(`unknown source ${n} (cama, cama-nightly, cama-roll-<yyyy>, gis-parcels)`);
   if (!['skip', 'null-address'].includes(noSitus)) throw new Error('--no-situs is skip or null-address');
@@ -292,7 +292,7 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
   async function nightlyNew() {
     if (capped) { stats.nightly_new_not_checked_limit_reached = true; return; }
     for (let i = 0; i < buckets && !(limit && keep.size >= limit); i++) {
-      for (const [pid, rows] of readBucket(tmp, 'cama-nightly', i)) {
+      for (const [pid, rows] of await readBucket(tmp, 'cama-nightly', i)) {
         if (certified.has(pid) || (parcels && !parcels.has(pid))) continue;
         const rec = nightlyRecord(JSON.parse(rows[0]));
         if (!keepSeed(rec, provenance['cama-nightly'].request)) continue;
@@ -394,7 +394,8 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
   // pass 2: per bucket, each anchor parcel with every source's records
   const found = new Set();
   for (let i = 0; i < buckets; i++) {
-    const per = Object.fromEntries(names.map((n) => [n, readBucket(tmp, n, i)]));
+    const per = {};
+    for (const n of names) per[n] = await readBucket(tmp, n, i);
     const pids = [...new Set([...per.cama.keys(), ...[...nightlyNewIds].filter((p) => bucketOf(p, buckets) === i)])].sort();
     for (const pid of pids) {
       found.add(pid);
@@ -441,7 +442,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     process.exit(2);
   }
   const parcels = a.parcels ? new Set(readFileSync(a.parcels, 'utf8').split('\n').map((l) => l.split(/[\t,\s]/)[0].trim()).filter(Boolean)) : null;
-  const summary = await split({ sources: a.source, out: a.out, parcels, limit: a.limit ? Number(a.limit) : null, buckets: Number(a.buckets || 64),
+  const summary = await split({ sources: a.source, out: a.out, parcels, limit: a.limit ? Number(a.limit) : null, buckets: Number(a.buckets || 512),
     noSitus: a['no-situs'] || 'skip', gisLayer: a['gis-layer'] || 'Parcels_Certified_2026', log: (m) => console.error(m) });
   console.log(JSON.stringify(summary.stats));
 }
