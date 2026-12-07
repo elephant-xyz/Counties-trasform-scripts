@@ -1112,10 +1112,13 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
-  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  // A Seed address with no text (Clark: unnormalized_address null) parses to NO_ADDRESS_TEXT below, so its
+  // property_has_address link is omitted like every other unrepaired address (#768), instead of pointing at an
+  // address without street fields that the lexicon refuses.
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
