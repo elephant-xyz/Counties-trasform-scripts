@@ -1,0 +1,263 @@
+// node --test mecklenburg/bulk/test/*.test.mjs
+// Synthetic fixtures only: invented parcels, names and addresses shaped like the county layers' rows.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGroup, seedFiles, handler, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
+import { arcgisRequest } from '../split.mjs';
+
+const URL = (layer, lo) => `https://meckgis.mecklenburgcountync.gov/server/rest/services/${layer}/query?where=objectid%20%3E%3D%20${lo}%20AND%20objectid%20%3C%20${lo + 2000}&outFields=*&returnGeometry=false&f=json`;
+const page = (layer, n) => ({ request: arcgisRequest(URL(layer, n * 2000 + 1)), time: '2026-11-26T08:00:00Z', sha256: 'a'.repeat(64) });
+const cap = (pid, layer, rows) => ({
+  parcel_identifier: pid,
+  source: { request: null, captured_at: '2026-11-26T08:00:00Z', prepare_key: 'prepare/nc/mecklenburg/x/bulk/0/', pages: { '00001': page(layer, 1) } },
+  records: rows.map((attributes) => ({ page: '00001', attributes })),
+});
+
+const MIDNIGHT_EDT = Date.UTC(2011, 4, 27, 4); // 2011-05-27 local midnight
+const MIDNIGHT_EST = Date.UTC(1993, 2, 30, 5); // 1993-03-30 local midnight
+
+function gisRow(pid, over = {}) {
+  return {
+    objectid_1: 1, parcelid: pid, landuse_description: 'SINGLE FAMILY RESIDENTIAL', lusecode: 'R100', condo_town_flag: 0, vacorimprov: 'IMP',
+    legaldesc: 'L1 M1-1', yearid: 2026, totlandval: 50000, totalbldgval: 150000, totalvalue: 200000, totmarkval: 200000, heatedarea: 1800,
+    totalac: 0.25, landunit: 'ACRE', gisacres: 0.2512, taxmundist: 'CHARLOTTE', taxspecdist: 'NA', address: '100 EXAMPLE DR CHARLOTTE NC', loccity: 'CHARLOTTE',
+    xcoord: '35.2', ycoord: '-80.8', bldgtype: 'SINGLE FAMILY RESIDENTIAL', resunits: 1, yearbuilt: 1999, effyearblt: 2005, finarea: 1800, totalarea: 2300,
+    extwall: 'FACE BRICK', foundation: 'CRAWL SPACE', interwall: 'DRYWALL / SHEETROCK', roofcover: 'ARCHITECTURAL SHINGLE', frame: 'WOOD FRAME',
+    storyheight: '2.0 STORY', heat: 'FORCED AIR - DUCTED', heatfuel: 'GAS', bedrooms: 3, fullbath: 2, halfbath: 1, threequabath: 0,
+    ownrlstnme: 'SAMPLE', ownrfrstnme: 'ALEX Q', ownr2lstnme: '', ownr2frstnme: '', mailaddr1: '1 TEST WAY', mailaddr2: '', city: 'CHARLOTTE', state: 'NC', zipcode: '28200',
+    saledate: MIDNIGHT_EDT, saleprice: 250000, deed_book: '26500', deed_page: '100', typeofdeed: 'WD', naldesc: 'Qualified', validsale: ' ',
+    ...over,
+  };
+}
+function camaRow(pid, over = {}) {
+  return {
+    objectid: 1, parcelid: pid, yearid: 2026, landuse_description: 'SINGLE FAMILY RESIDENTIAL', location_address: '100 EXAMPLE DR CHARLOTTE NC', locationcity: 'CHARLOTTE',
+    gis2: '35.2', gis1: '-80.8', owner1lastname: 'SAMPLE', owner1firstname: 'ALEX Q', owner2lastname: 'SAMPLE', owner2firstname: 'JORDAN', owner3lastname: null, owner3firstname: null,
+    billingaddress: '1 TEST WAY', billingaddress2: '', city: 'CHARLOTTE', state: 'NC', zipcode: '28200', saledate: MIDNIGHT_EDT, saleprice: 250000,
+    deed_book: '26500', deed_page: '100', cde_typeofdeed: 'WD', naldesc: 'Qualified', salesvalidity: ' ', ...over,
+  };
+}
+const saleRow = (pid, over) => ({ objectid: 1, parcelid: pid, transferid: 1, saleprice: 0, saledate: MIDNIGHT_EST, deeddescription: 'WARRANTY DEED', legalreference: '07000-001', naldesc: ' ', salesvalidity: ' ', grantee: 'EXAMPLE CASEY J', ...over });
+const addrPoint = (pid, over) => ({ num_parent_parcel: pid, address: '100 EXAMPLE DR', cde_zip1: '28205', nme_po_city: 'CHARLOTTE', ...over });
+
+function caps(pid, { gis = [gisRow(pid)], cama = [camaRow(pid)], sales = [], points = [] } = {}) {
+  const c = {};
+  if (gis.length) c['gis-parcels'] = cap(pid, 'TaxParcel_camadata/FeatureServer/0', gis);
+  if (cama.length) c.cama = cap(pid, 'CamaDataTables/FeatureServer/3', cama);
+  if (sales.length) c['gis-sales'] = cap(pid, 'TaxParcelSales/FeatureServer/0', sales);
+  if (points.length) c['gis-master-address'] = cap(pid, 'MasterAddressPoints/FeatureServer/0', points);
+  return c;
+}
+const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
+const relsOf = (g, type) => g.relationships.filter((r) => r.type === type);
+
+test('dates: local midnight under EDT and EST', () => {
+  assert.equal(nyDate(MIDNIGHT_EDT), '2011-05-27');
+  assert.equal(nyDate(MIDNIGHT_EST), '1993-03-30');
+  assert.equal(nyDate(Date.UTC(1959, 5, 2, 4)), '1959-06-02');
+  assert.equal(nyDate(null), null);
+});
+
+test('request: ArcGIS page URL becomes GET + multiValueQueryString', () => {
+  const r = arcgisRequest(URL('TaxParcel_camadata/FeatureServer/0', 1));
+  assert.equal(r.method, 'GET');
+  assert.equal(r.url, 'https://meckgis.mecklenburgcountync.gov/server/rest/services/TaxParcel_camadata/FeatureServer/0/query');
+  assert.deepEqual(r.multiValueQueryString.where, ['objectid >= 1 AND objectid < 2001']);
+});
+
+test('residential: Seed, property, lot, tax, structure, utility, rooms, owners, address_1', () => {
+  const pid = '10000001';
+  const c = caps(pid, { points: [addrPoint(pid)] });
+  const seed = seedFiles(c, pid);
+  assert.deepEqual(Object.keys(seed.parcel).sort(), ['parcel_identifier', 'request_identifier', 'source_http_request']);
+  assert.equal(seed.address.unnormalized_address, '100 EXAMPLE DR CHARLOTTE NC');
+  assert.equal(seed.address.city_name, 'CHARLOTTE');
+  assert.equal(seed.address.latitude, 35.2);
+  const g = buildGroup(c, pid, {});
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'SingleFamily');
+  assert.equal(e.property.property_usage_type, 'Residential');
+  assert.equal(e.property.structure_form, 'SingleFamilyDetached');
+  assert.equal(e.property.livable_floor_area, '1800');
+  assert.equal(e.property.number_of_units, 1);
+  assert.equal(e.lot.lot_size_acre, 0.25);
+  assert.equal(e.lot.lot_area_sqft, 10890);
+  assert.equal(e.tax_1.property_market_value_amount, 200000);
+  assert.equal(e.tax_jurisdiction_1.jurisdiction_name, 'CHARLOTTE');
+  assert.equal(e.structure.exterior_wall_material_primary, 'Brick');
+  assert.equal(e.structure.number_of_stories, 2);
+  assert.equal(e.utility.heating_system_type, 'GasFurnace');
+  assert.equal(relsOf(g, 'property_has_layout').length, 6); // 3 bedrooms, 2 full, 1 half
+  assert.equal(e.address_1.street_name, 'EXAMPLE');
+  assert.equal(e.address_1.postal_code, '28205');
+  assert.equal(e.person_owner_1.first_name, 'Alex');
+  assert.equal(e.person_owner_1.middle_name, 'Q');
+  assert.equal(relsOf(g, 'person_has_mailing_address').length, 2);
+  // the latest sale (no TaxParcelSales row) is written from the ownership block, owners as buyers
+  assert.equal(e.sales_history_1.ownership_transfer_date, '2011-05-27');
+  assert.equal(e.sales_history_1.sale_type, 'TypicallyMotivated');
+  assert.equal(e.deed_1.deed_type, 'Warranty Deed');
+  assert.equal(relsOf(g, 'sales_history_has_person').length, 2);
+});
+
+test('multi-sale: transfer chain, latest sale merged, duplicate rows read once', () => {
+  const pid = '10000002';
+  const sales = [
+    saleRow(pid, { transferid: 1, saleprice: 120000, grantee: 'EXAMPLE CASEY J' }),
+    saleRow(pid, { objectid: 2, transferid: 2, saledate: MIDNIGHT_EDT, saleprice: 250000, legalreference: '26500-100', deeddescription: 'DEED STAMPS', grantee: 'SAMPLE ALEX Q' }),
+    saleRow(pid, { objectid: 3, transferid: 2, saledate: MIDNIGHT_EDT, saleprice: 250000, legalreference: '26500-100', deeddescription: 'DEED STAMPS', grantee: 'SAMPLE ALEX Q' }),
+    saleRow(pid, { objectid: 4, transferid: 3, saledate: Date.UTC(2000, 0, 3, 5), legalreference: '11000-5', deeddescription: 'QUIT CLAIM', naldesc: 'TRANSACTION IS BETWEEN RELATIVES OR RELATED PARTY', salesvalidity: 'E', grantee: 'EXAMPLE HOLDINGS LLC' }),
+  ];
+  const stats = {};
+  const g = buildGroup(caps(pid, { sales }), pid, stats);
+  const e = byName(g);
+  assert.equal(stats.sales_row_duplicate, 1);
+  assert.equal(relsOf(g, 'property_has_sales_history').length, 3);
+  assert.deepEqual(g.entities.filter((x) => x.name.startsWith('sales_history_')).map((x) => x.obj.ownership_transfer_date), ['1993-03-30', '2000-01-03', '2011-05-27']);
+  assert.equal(e.sales_history_1.purchase_price_amount, 120000);
+  assert.equal(e.sales_history_2.sale_type, undefined);
+  assert.equal(e.company_buyer_1.name, 'EXAMPLE HOLDINGS LLC');
+  assert.equal(e.person_buyer_1.last_name, 'Example');
+  // the matched latest transfer: deed type from the Assessor code, current owners (2) as buyers, no grantee entity
+  const latest = relsOf(g, 'sales_history_has_person').filter((r) => r.from === 'sales_history_3');
+  assert.equal(latest.length, 2);
+  const deed3 = relsOf(g, 'sales_history_has_deed').find((r) => r.from === 'sales_history_3');
+  assert.equal(e[deed3.to].deed_type, 'Warranty Deed');
+  assert.equal(e[deed3.to].book, '26500');
+});
+
+test('condo unit: Condominium estate; address repair needs a unit', () => {
+  const pid = '10000003';
+  const gis = [gisRow(pid, { landuse_description: 'CONDOMINIUM', lusecode: 'R300', condo_town_flag: 1, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES', address: '200 TOWER ST CHARLOTTE NC' })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '200 TOWER ST CHARLOTTE NC', landuse_description: 'CONDOMINIUM' })] }), pid, stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'Condominium');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(e.property.structure_form, 'ApartmentUnit');
+  assert.equal(e.address_1, undefined);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const g2 = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '200 TOWER ST UNIT 5 CHARLOTTE NC' })] }), pid, {});
+  assert.equal(byName(g2).address_1.unit_identifier, '5');
+});
+
+test('vacant land: no building, no structure or rooms; square-foot land unit', () => {
+  const pid = '10000004';
+  const blank = { bldgtype: ' ', yearbuilt: null, effyearblt: null, finarea: null, totalarea: null, bedrooms: null, fullbath: null, halfbath: null, extwall: ' ', heat: ' ', heatfuel: ' ' };
+  const gis = [gisRow(pid, { ...blank, landuse_description: 'WASTELAND, SLIVERS, GULLIES, ROCK OUTCROP', vacorimprov: 'VAC', totalac: 21780, landunit: 'SQUARE FEET', heatedarea: 0, address: null })];
+  const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: null, locationcity: 'UNINC' })] }), pid, {});
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.property.property_usage_type, null);
+  assert.equal(e.structure, undefined);
+  assert.equal(relsOf(g, 'property_has_layout').length, 0);
+  assert.equal(e.lot.lot_area_sqft, 21780);
+  assert.equal(e.lot.lot_size_acre, 0.5);
+  assert.equal(seedFiles(caps(pid, { gis, cama: [camaRow(pid, { location_address: null, locationcity: 'UNINC' })] }), pid).address.unnormalized_address, null);
+});
+
+test('commercial: LandParcel, company owner, care-of line skipped, no rooms from fixture counts', () => {
+  const pid = '10000005';
+  const gis = [gisRow(pid, { landuse_description: 'COMMERCIAL', lusecode: 'C700', bldgtype: 'RETAIL FREESTANDING', resunits: 0, bedrooms: 0, fullbath: 6, halfbath: 2, heat: 'PACKAGE ROOF', heatfuel: 'ELECTRIC', foundation: 'SLAB-COMMMERCIAL' })];
+  const cama = [camaRow(pid, { landuse_description: 'COMMERCIAL', owner1lastname: 'EXAMPLE RETAIL LLC', owner1firstname: null, owner2lastname: 'C/O EXAMPLE MANAGEMENT', owner2firstname: null })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis, cama }), pid, stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(e.property.property_usage_type, 'Commercial');
+  assert.equal(e.structure.foundation_type, 'Slab on Grade');
+  assert.equal(e.utility.heating_system_type, null);
+  assert.equal(e.utility.heating_fuel_type, 'Electric');
+  assert.equal(relsOf(g, 'property_has_layout').length, 0);
+  assert.equal(stats.room_counts_not_rooms_of_one_dwelling, 1);
+  assert.equal(e.company_owner_1.name, 'EXAMPLE RETAIL LLC');
+  assert.equal(stats.owner_line_care_of, 1);
+  assert.equal(relsOf(g, 'company_has_mailing_address').length, 1);
+});
+
+test('multi-building: one Building layout per building row, units summed, exact duplicate rows read once', () => {
+  const pid = '10000006';
+  const apt = (i, over = {}) => gisRow(pid, { objectid_1: i, landuse_description: 'MULTI FAMILY', lusecode: 'A500', bldgtype: 'APARTMENT-GARDEN <=3 STORIES', resunits: 12, bedrooms: 24, fullbath: 12, finarea: 11000 + i, address: `${300 + i} EXAMPLE DR CHARLOTTE NC`, ...over });
+  const gis = [apt(1), apt(2), apt(2, { objectid_1: 9 }), gisRow(pid, { objectid_1: 3, landuse_description: 'MULTI FAMILY', bldgtype: 'CLUB-LODGE', resunits: 0, bedrooms: null, fullbath: null, halfbath: null, finarea: 2500, heat: 'HEAT PUMP' })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis }), pid, stats);
+  const e = byName(g);
+  assert.equal(stats.gis_parcel_row_exact_duplicate, 1);
+  assert.equal(e.property.property_type, 'Apartment');
+  assert.equal(e.property.structure_form, 'MultiFamily5Plus');
+  assert.equal(e.property.number_of_units, 24);
+  assert.equal(e.structure, undefined);
+  const buildings = g.entities.filter((x) => x.obj.space_type === 'Building');
+  assert.equal(buildings.length, 3);
+  assert.deepEqual(buildings.map((b) => b.obj.building_number), [1, 2, 3]);
+  assert.equal(relsOf(g, 'layout_has_structure').length, 3);
+  assert.equal(relsOf(g, 'layout_has_utility').length, 3);
+  assert.equal(g.entities.filter((x) => x.obj.space_type === 'Bedroom').length, 0); // apartment totals are not rooms
+});
+
+test('dwelling rooms under buildings, implausible counts not turned into rooms', () => {
+  const pid = '10000007';
+  const gis = [gisRow(pid, { objectid_1: 1 }), gisRow(pid, { objectid_1: 2, bldgtype: 'TOWNHOUSE', bedrooms: 2, fullbath: 1, halfbath: 0, finarea: 900 })];
+  const g = buildGroup(caps(pid, { gis }), pid, {});
+  assert.equal(relsOf(g, 'layout_has_layout').length, 6 + 3);
+  assert.ok(g.entities.some((x) => x.obj.space_type_index === '2.1'));
+  const stats = {};
+  const g2 = buildGroup(caps('10000008', { gis: [gisRow('10000008', { bedrooms: 334 })], cama: [camaRow('10000008')] }), '10000008', stats);
+  assert.equal(relsOf(g2, 'property_has_layout').length, 0);
+  assert.equal(stats.room_counts_implausible, 1);
+});
+
+test('parcel only in cama: built from the Assessor row', () => {
+  const pid = '10000009';
+  const cama = [camaRow(pid, { landusecode: 'R100', legaldescription: 'L2 M1-1', txt_vacantorimproved: 'IMP', totallandvalue: 40000, totalbuildingvalue: 0, totalvalue: 40000, totalmarketvalue: 40000, landsize: 1, landunitdescription: 'ACRE', tax_mundist: 'MATTHEWS', tax_specialdist: 'NA' })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis: [], cama }), pid, stats);
+  const e = byName(g);
+  assert.equal(stats.parcel_without_gis_parcels_row, 1);
+  assert.equal(e.property.property_legal_description_text, 'L2 M1-1');
+  assert.equal(e.tax_1.property_land_amount, 40000);
+  assert.equal(e.lot.lot_size_acre, 1);
+});
+
+test('names, deeds, sale types, classes', () => {
+  assert.deepEqual(ownerOf('SAMPLE', 'ALEX Q JR'), { kind: 'person', first_name: 'Alex', last_name: 'Sample', middle_name: 'Q', suffix_name: 'Jr.' });
+  assert.equal(ownerOf('EXAMPLE CENTER OF GREATER', 'TOWN').kind, 'company');
+  assert.equal(ownerOf('EXAMPLE CENTER OF GREATER', 'TOWN').name, 'EXAMPLE CENTER OF GREATER TOWN');
+  assert.equal(ownerOf('C/O SOMEONE', null).kind, 'care_of');
+  assert.deepEqual(granteeOf('SAMPLE,ALEX Q'), { kind: 'person', first_name: 'Alex', last_name: 'Sample', middle_name: 'Q', suffix_name: null });
+  assert.equal(granteeOf('SAMPLE PAT R/T/U/A').kind, 'unparsed');
+  assert.deepEqual(legalRef('20560 -985'), { book: '20560', page: '985' });
+  assert.equal(legalRef('25825-'), null);
+  assert.equal(saleType(' ', ' '), 'TypicallyMotivated');
+  assert.equal(saleType('PROBATE', 'PB'), 'ProbateSale');
+  assert.equal(saleType('FORECLOSURE', 'FC'), null);
+  assert.equal(propertyType('MULTI FAMILY DUPLEX/TRIPLEX', 'DUPLEX-TRIPLEX-QUADRAPLEX', 2), 'Duplex');
+  assert.equal(propertyType('TOWN HOUSE SFR', 'TOWNHOUSE', 1), 'Townhouse');
+  assert.equal(propertyType('MOBILE HOME SUBDIVISION', 'MANUFACTURED HOME-SINGLEWIDE', 1), 'ManufacturedHousingSingleWide');
+  assert.equal(structureForm('DUPLEX-TRIPLEX-QUADRAPLEX', 3), 'Triplex');
+  assert.equal(heating('FORCED AIR - DUCTED', 'ELECTRIC'), 'ElectricFurnace');
+  assert.equal(USAGE['HOTEL/MOTEL > 6 FLOORS'], 'Hotel');
+});
+
+test('parcelRows: objectid_1 order', () => {
+  const pid = '10000010';
+  const rows = parcelRows({ 'gis-parcels': cap(pid, 'x', [gisRow(pid, { objectid_1: 5, finarea: 1 }), gisRow(pid, { objectid_1: 2, finarea: 2 })]) });
+  assert.deepEqual(rows.map((r) => r.attributes.objectid_1), [2, 5]);
+});
+
+test('handler: reads captures through ctx and writes entities and relationships', async () => {
+  const pid = '10000011';
+  const c = caps(pid);
+  const written = { json: [], rel: [] };
+  const ctx = {
+    input: { request_identifier: pid, captures: { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) } },
+    readCapture: async (n) => JSON.stringify(c[n]),
+    writeJson: async (name, obj) => written.json.push(name),
+    writeRelationship: async (r) => written.rel.push(r.type),
+  };
+  await handler(ctx);
+  assert.ok(written.json.includes('property'));
+  assert.ok(written.rel.includes('property_has_parcel'));
+  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, captures: { captures: [] } } }), /neither gis-parcels nor cama/);
+});
