@@ -864,8 +864,10 @@ export function repairSiteAddress(seed, prop, points, stats) {
   if ((unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
     || prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') && !parsed.fields.unit_identifier) {
     // a unit-less Seed text: the unit of this parcel's master address points at the same house number and street,
-    // only when every such point has a unit and they all name the same one ("19329 WATERMARK DR 432", txt_addr_unit 432)
-    const at = st.street ? points.map((p) => [str(p.attributes.address), str(p.attributes.txt_addr_unit)])
+    // only when every such point has a unit and they all name the same one ("19329 WATERMARK DR 432", txt_addr_unit 432).
+    // Not when the text had a word after the comma that is no unit ("300 TOWER ST, B" with no point naming B): a
+    // borrowed unit would contradict the Seed.
+    const at = st.street && !st.rejected ? points.map((p) => [str(p.attributes.address), str(p.attributes.txt_addr_unit)])
       .filter(([a, u]) => a === st.street || (u && a === `${st.street} ${u}`)) : [];
     const units = new Set(at.map(([, u]) => u && u.toUpperCase()));
     const unit = at.length && units.size === 1 && !units.has(null) ? [...units][0] : null;

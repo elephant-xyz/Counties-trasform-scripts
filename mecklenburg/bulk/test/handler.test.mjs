@@ -328,10 +328,17 @@ test('condo unit: the unit after the comma of the Seed text, else the one unit o
   const b = byName(buildGroup(c, pid, stats, regSeed(pid, '300 TOWER ST CHARLOTTE NC', 'CHARLOTTE'))).address_1;
   assert.deepEqual([b.unit_identifier, b.postal_code], ['12', '28202']);
   assert.equal(stats.address_unit_from_master_address, 1);
-  // the comma word REAR is no unit: counted, and the unit still comes from the master address point
+  // a word after the comma that is no unit: counted, and no unit is borrowed (it would contradict the Seed)
   const s3 = {};
-  const r3 = byName(buildGroup(c, pid, s3, regSeed(pid, '300 TOWER ST, REAR CHARLOTTE NC', 'CHARLOTTE'))).address_1;
-  assert.deepEqual([r3.unit_identifier, s3.address_word_after_comma_not_a_unit], ['12', 1]);
+  assert.equal(byName(buildGroup(c, pid, s3, regSeed(pid, '300 TOWER ST, REAR CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.deepEqual([s3.address_word_after_comma_not_a_unit, s3.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, s3.address_unit_from_master_address], [1, 1, undefined]);
+  // "300 TOWER ST, B" with only a master point for unit A: B is unconfirmed, and A is not borrowed
+  const cA = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST A', txt_addr_unit: 'A' })] });
+  const s5 = {};
+  assert.equal(byName(buildGroup(cA, pid, s5, regSeed(pid, '300 TOWER ST, B CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.deepEqual([s5.address_word_after_comma_not_a_unit, s5.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, s5.address_unit_from_master_address], [1, 1, undefined]);
+  // "300 TOWER ST, A" confirmed by that point: unit A
+  assert.equal(byName(buildGroup(cA, pid, {}, regSeed(pid, '300 TOWER ST, A CHARLOTTE NC', 'CHARLOTTE'))).address_1.unit_identifier, 'A');
   // a master point at the address without a unit: no unit is borrowed
   const c4 = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST 12', txt_addr_unit: '12' }), addrPoint(pid, { address: '300 TOWER ST' })] });
   const s4 = {};

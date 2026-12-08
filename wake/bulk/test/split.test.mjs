@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { parseArgs, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup } from '../split.mjs';
+import { parseArgs, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup, checkNotInRaw, needsGroupCid } from '../split.mjs';
 import { seedFiles, layerPageRequest } from '../handler.js';
 import { seedCid, openRegisteredSeeds } from '../registered-seeds.mjs';
 
@@ -88,7 +88,7 @@ test('the lookup is required for a run; --new-seeds only on request; the receipt
 test('split() itself refuses --new-seeds without --limit or --parcels', async () => {
   await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c' }, out: 'o', newSeeds: true }), /--new-seeds needs --limit or --parcels/);
   // a full run (no --limit / --parcels) must name the Atlas group the lookup was built from
-  await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c', 'registered-seeds': 'r' }, out: 'o' }), /a full run needs --expect-group-cid/);
+  await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c', 'registered-seeds': 'r' }, out: 'o' }), /a full run \(or --parcels with more than 1,000 IDs\) needs --expect-group-cid/);
   await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c', 'registered-seeds': 'r' }, out: 'o', expectGroupCid: 'bxyz', maxNotInRaw: -1 }), /--max-not-in-raw must be a whole number/);
 });
 
@@ -130,4 +130,27 @@ test('the lookup must be Wake\'s, of the expected group, keyed by PIN / REID, an
   await assert.rejects(scan([{ ...a, parcel_identifier: '11' }]), /parcel_identifier "11" is not a 10-digit PIN/);
   assert.throws(() => checkRegistered({ ...a, parcel_identifier: 11 }), /parcel_identifier 11 is not/);
   assert.throws(() => checkRegistered({ ...b, request_identifier: ' 0000012' }), /request_identifier " 0000012" is not a 10-digit PIN or 7-digit REID/);
+});
+
+test('after the zips: published properties skipped as a layer PIN with no records count against the cap and the floor', () => {
+  checkNotInRaw(458159, 36);
+  checkNotInRaw(458159, 100);
+  assert.throws(() => checkNotInRaw(458159, 101), /101 published properties have no raw records \(over --max-not-in-raw 100\)/);
+  assert.throws(() => checkNotInRaw(458159, 37, 0.95, 36), /over --max-not-in-raw 36/);
+  assert.throws(() => checkNotInRaw(100, 6, 0.95, 1000), /only 94 of 100 published properties have raw records/);
+});
+
+test('--expect-group-cid: needed without --limit, and for --parcels listing more than 1,000 IDs', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wake-parcels-'));
+  const list = (n) => { const f = path.join(dir, `p${n}.txt`); writeFileSync(f, Array.from({ length: n }, (_, i) => String(1000000000 + i)).join('\n') + '\n'); return f; };
+  assert.equal(needsGroupCid({}), true);
+  assert.equal(needsGroupCid({ limit: 5 }), false);
+  assert.equal(needsGroupCid({ parcels: list(1000) }), false);
+  assert.equal(needsGroupCid({ parcels: list(1001) }), true);
+});
+
+test('split() refuses --parcels over 1,000 IDs without --expect-group-cid', async () => {
+  const f = path.join(mkdtempSync(path.join(tmpdir(), 'wake-parcels-')), 'p.txt');
+  writeFileSync(f, Array.from({ length: 1001 }, (_, i) => String(1000000000 + i)).join('\n'));
+  await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c', 'registered-seeds': 'r' }, out: 'o', parcels: f }), /more than 1,000 IDs\) needs --expect-group-cid/);
 });

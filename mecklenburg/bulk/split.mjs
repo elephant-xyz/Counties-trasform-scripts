@@ -4,7 +4,7 @@
 //
 //   node mecklenburg/bulk/split.mjs --source gis-parcels=<dir> --source cama=<dir> --source gis-sales=<dir> \
 //     --source gis-master-address=<dir> [--source taxbill=<dir>] --source registered-seeds=<dir> --out <dir> \
-//     [--parcels <file>] [--limit N] [--buckets N] [--tmp <dir>] [--expect-group-cid <cid>] [--new-seeds]
+//     [--parcels <file>] [--limit N] [--buckets N] [--tmp <dir>] [--expect-group-cid <cid>] [--max-not-in-raw N] [--new-seeds]
 //
 // --source  a local copy of one Oracle prepare capture folder (receipt.json, manifest.ndjson, pages/*.json.gz), or a
 //           folder holding exactly one such capture folder:
@@ -22,7 +22,9 @@
 //           line count the receipt's, every parcel_identifier in the split's own form, and at least 95% of its
 //           parcels in gis-parcels or cama (the whole roll, whatever the selection).
 // --expect-group-cid  the Atlas County group CID the lookup must have been built from (receipt.source.cid); required
-//           for a full run (without --limit or --parcels). The lookup must be built with --geometry (with_geometry > 0).
+//           for a full run (without --limit) and for --parcels listing more than 1,000 IDs. The lookup must be built
+//           with --geometry (with_geometry > 0).
+// --max-not-in-raw N  at most N published parcels missing from gis-parcels and cama (default 100; 0 on 26 Nov 2026)
 // --out     folder for <parcel>.zip
 // --parcels optional newline-delimited parcel ID allowlist; --limit N keeps the first N parcels (gis-parcels page
 //           order, then parcels only in cama) after it
@@ -141,6 +143,7 @@ function parseArgs(argv) {
     else if (k === '--buckets') { a.buckets = Number(v); i++; }
     else if (k === '--tmp') { a.tmp = v; i++; }
     else if (k === '--expect-group-cid') { a.expectGroupCid = v; i++; }
+    else if (k === '--max-not-in-raw') { a.maxNotInRaw = Number(v); i++; }
     else if (k === '--new-seeds') a.newSeeds = true;
     else throw new Error(`unknown option ${k}`);
   }
@@ -152,12 +155,20 @@ function parseArgs(argv) {
   return a;
 }
 
+/** A run without --limit, or with --parcels listing more than 1,000 IDs, must name the Atlas group (--expect-group-cid). */
+export function needsGroupCid(opts) {
+  if (opts.limit) return false;
+  if (!opts.parcels) return true;
+  return readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
+}
+
 /** Without the registered Seeds lookup every parcel would get a new property ID: refused unless --new-seeds. */
 export function checkSeedSource(opts) {
   if (!opts.sources['registered-seeds'] && !opts.newSeeds) throw new Error('--source registered-seeds=<dir> is required (it keeps the published property IDs; --new-seeds builds every Seed anew, for tests only)');
   if (opts.sources['registered-seeds'] && opts.newSeeds) throw new Error('--new-seeds and --source registered-seeds exclude each other');
   if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
-  if (opts.sources['registered-seeds'] && !opts.limit && !opts.parcels && !opts.expectGroupCid) throw new Error('a full run needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
+  if (opts.sources['registered-seeds'] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --parcels with more than 1,000 IDs) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
+  if (opts.maxNotInRaw != null && !(Number.isInteger(opts.maxNotInRaw) && opts.maxNotInRaw >= 0)) throw new Error('--max-not-in-raw must be a whole number');
 }
 
 const bucketOf = (k, n) => createHash('md5').update(k).digest().readUInt32BE(0) % n;
@@ -231,6 +242,9 @@ export async function split(opts) {
       }
       // a lookup of another county or a roll of another layout matches almost nothing
       if (stats.lookup_in_raw < (opts.minLookupInRaw ?? 0.95) * stats.lookup_entries) throw new Error(`registered Seeds lookup: only ${stats.lookup_in_raw} of ${stats.lookup_entries} parcels are in gis-parcels or cama (under 95%)`);
+      // published parcels gone from the roll keep no zip: more than a handful needs a person (0 on 26 Nov 2026)
+      const gone = stats.lookup_entries - stats.lookup_in_raw;
+      if (gone > (opts.maxNotInRaw ?? 100)) throw new Error(`registered Seeds lookup: ${gone} published parcels are not in gis-parcels or cama (over --max-not-in-raw ${opts.maxNotInRaw ?? 100})`);
     }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
     if (writeError) throw writeError;

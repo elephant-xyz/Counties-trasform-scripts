@@ -81,8 +81,9 @@ place of a captured raw feature (a raw feature is written only for a property wi
 (it needs `--limit` or `--parcels`). The receipt must be `wake-nc`'s, its line count the receipt's, every
 `parcel_identifier` a 10-digit PIN (`request_identifier` a PIN or 7-digit REID), and at least 95% of the published
 properties must have raw records (whole read, whatever the selection), with at most `--max-not-in-raw` (default 100;
-36 today) without any. `--expect-group-cid <cid>` pins the Atlas County group it was built from (required for a full
-run, without `--limit` / `--parcels`); a lookup built without `--geometry` is refused.
+36 today) without any; both are checked again after the zips are written (a published layer PIN with no records
+gets no zip). `--expect-group-cid <cid>` pins the Atlas County group it was built from (required without `--limit`,
+and for `--parcels` listing more than 1,000 IDs); a lookup built without `--geometry` is refused.
 Only a property the group does not have gets the Seed built from the raw rows (below). `captures.json` provenance
 records the lookup (`registered-seeds`: Atlas group cid, tables, file sha256).
 

@@ -27,8 +27,9 @@
 //                          receipt's, every parcel_identifier a 10-digit PIN (request_identifier a PIN or 7-digit REID), and at least 95% of the
 //                          published properties must have raw records (the whole read, whatever the selection).
 //                          It must be built with --geometry (with_geometry > 0). --expect-group-cid: the Atlas County
-//                          group CID it must have been built from (required without --limit / --parcels).
-//                          --max-not-in-raw N (default 100): at most N published properties without raw records.
+//                          group CID it must have been built from (required without --limit, and for --parcels listing more than 1,000
+//                          IDs). --max-not-in-raw N (default 100): at most N published properties without raw records,
+//                          checked on the lookup and again after the zips (a layer PIN with no records is not written).
 // --out          folder for <id>.zip (id = PIN for a GIS parcel, REID for an account without a polygon)
 // --parcels      optional newline-delimited id allowlist; --shard i/n keeps every n-th id (sorted) from the i-th;
 //                --limit N keeps the first N ids after those
@@ -268,6 +269,13 @@ export function checkRegistered(e) {
   if (typeof e.request_identifier !== 'string' || !/^(\d{10}|\d{7})$/.test(e.request_identifier)) throw new Error(`registered Seeds lookup: request_identifier ${JSON.stringify(e.request_identifier)} is not a 10-digit PIN or 7-digit REID`);
 }
 
+/** A run without --limit, or with --parcels listing more than 1,000 IDs, must name the Atlas group (--expect-group-cid). */
+export function needsGroupCid(opts) {
+  if (opts.limit) return false;
+  if (!opts.parcels) return true;
+  return readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
+}
+
 /** The registered Seeds lookup of the Wake group (receipt checked), built with --geometry. */
 export function openLookup(dir, groupCid) {
   const reg = openRegisteredSeeds(dir, { county: 'wake-nc', groupCid });
@@ -287,12 +295,17 @@ export async function scanRegistered(reg, keys, reidKey, stats, min = 0.95, maxN
     if (keys.has(registeredKey(e, reidKey))) stats.lookup_in_raw++;
     if (/^\d{10}$/.test(e.request_identifier)) layerPub.add(e.request_identifier); else reidPub.push(e.request_identifier);
   }
-  // a lookup of another county or a read of another layout matches almost nothing
-  if (stats.lookup_in_raw < min * stats.lookup_entries) throw new Error(`registered Seeds lookup: only ${stats.lookup_in_raw} of ${stats.lookup_entries} published properties have raw records (under 95%)`);
-  // published properties gone from the raw files keep no zip: more than a handful needs a person
-  const gone = stats.lookup_entries - stats.lookup_in_raw;
-  if (gone > (maxNotInRaw ?? 100)) throw new Error(`registered Seeds lookup: ${gone} published properties have no raw records (over --max-not-in-raw ${maxNotInRaw ?? 100})`);
+  checkNotInRaw(stats.lookup_entries, stats.lookup_entries - stats.lookup_in_raw, min, maxNotInRaw);
   return { layerPub, reidPub };
+}
+
+/**
+ * Of `entries` published properties, `gone` get no zip: a lookup of another county or a read of another layout matches
+ * almost nothing (at least `min`, 95%, must), and more than `maxNotInRaw` (100) gone needs a person.
+ */
+export function checkNotInRaw(entries, gone, min = 0.95, maxNotInRaw = 100) {
+  if (entries - gone < (min ?? 0.95) * entries) throw new Error(`registered Seeds lookup: only ${entries - gone} of ${entries} published properties have raw records (under 95%)`);
+  if (gone > (maxNotInRaw ?? 100)) throw new Error(`registered Seeds lookup: ${gone} published properties have no raw records (over --max-not-in-raw ${maxNotInRaw ?? 100})`);
 }
 
 /** Gives each published REID whose key is a PIN published from the layer its own key again; returns those REIDs. */
@@ -309,7 +322,7 @@ export function ownKeys(reidKey, keys, layerPub, reidPub) {
 
 export async function split(opts) {
   if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
-  if (opts.sources[REG] && !opts.limit && !opts.parcels && !opts.expectGroupCid) throw new Error('a full run needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
+  if (opts.sources[REG] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --parcels with more than 1,000 IDs) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
   if (opts.maxNotInRaw != null && !(Number.isInteger(opts.maxNotInRaw) && opts.maxNotInRaw >= 0)) throw new Error('--max-not-in-raw must be a whole number');
   const started = Date.now();
   const gdirs = captureDirs(opts.sources[GIS]); const cdirs = captureDirs(opts.sources[CAMA]);
@@ -546,6 +559,9 @@ export async function split(opts) {
     }
     stats.properties = keys.size;
     stats.registered_not_in_raw = notInRaw.length;
+    stats.registered_layer_pin_no_records = notInRaw.filter((x) => x.reason === 'layer PIN with no records').length;
+    // again after pass 3: published properties skipped as a layer PIN with no records count as not in the raw read
+    if (reg) checkNotInRaw(stats.lookup_entries, notInRaw.length, opts.minLookupInRaw, opts.maxNotInRaw);
     if (allow) stats.parcels_requested_not_written = [...allow].filter((p) => !selected.has(p)).sort();
   } finally {
     rmSync(tmp, { recursive: true, force: true });
