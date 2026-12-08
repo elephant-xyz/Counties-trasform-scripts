@@ -26,13 +26,13 @@ test('layouts: rollKey, salesKey, saleField', () => {
   assert.equal(rollKey(line), '9990000010R');
   assert.equal(rollKey('00001'), null);
   assert.equal(rollKey('00001||x'), null);
-  const s = s00003('9990000010R', { seq: '3', grantee: 'SAMPLE BUYER', book: '15000', page: '00100', instrument: 'QC', date: '03/15/2010', recorded: '03/20/2010', price: '180000' });
+  const s = s00003('9990000010R', { seq: '3', grantor: 'SAMPLE BUYER', book: '15000', page: '00100', instrument: 'QC', date: '03/15/2010', recorded: '03/20/2010', price: '180000' });
   assert.equal(salesKey(s), '9990000010R');
   assert.equal(salesKey(s00001('9990000010R', 'SAMPLE OWNER')), '9990000010R');
   assert.equal(salesKey('00003            '), null);
   assert.equal(s.indexOf('180000'), 145);
   assert.equal(saleField(s, 'seq').trim(), '3');
-  assert.equal(saleField(s, 'grantee').trim(), 'SAMPLE BUYER');
+  assert.equal(saleField(s, 'grantor').trim(), 'SAMPLE BUYER');
   assert.equal(saleField(s, 'book').trim(), '15000');
   assert.equal(saleField(s, 'page').trim(), '00100');
   assert.equal(saleField(s, 'qualCode'), '11');
@@ -59,14 +59,14 @@ test('usDate: valid, invalid, before 1900, after the sales file date', () => {
   assert.equal(usDate('11/03/2026'), '2026-11-03');
 });
 
-test('saleRecords joins a grantee wrapped onto a second line', () => {
-  const full = s00003('9990000010R', { grantee: 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO', book: '15000', page: '00100', date: '03/15/2010', price: '180000' });
+test('saleRecords joins a grantor wrapped onto a second line', () => {
+  const full = s00003('9990000010R', { grantor: 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO', book: '15000', page: '00100', date: '03/15/2010', price: '180000' });
   const cut = 22 + 'SAMPLE BUYER ONE AND'.length;
   const other = s00003('9990000010R', { seq: '2', book: '16000', page: '00200', date: '01/01/2012', price: '1' });
   const recs = saleRecords([s00001('9990000010R', 'SAMPLE OWNER'), full.slice(0, cut), full.slice(cut), other]);
   assert.equal(recs.length, 3);
   assert.equal(recs[1], full);
-  assert.equal(saleField(recs[1], 'grantee').trim(), 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO');
+  assert.equal(saleField(recs[1], 'grantor').trim(), 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO');
   assert.equal(saleField(recs[1], 'price').trim(), '180000');
   assert.equal(recs[2], other);
   assert.deepEqual(saleRecords(null), []);
@@ -81,10 +81,11 @@ test('seedFiles: raw Seed from the 2026 roll (address line, TRS, zip5, request f
     url: 'https://files.example.test/getContentAsset/aaaa/bbbb/DCPAO-REAL-ESTATE-PIPE-DELIMITED-TEXT-CERTIFIED-AS-OF-10-13-26.zip',
     multiValueQueryString: { language: ['en'] },
   });
+  // the first 00004 is the parcel's own address; a later one (another building) is not the Seed's
   const roll = [
     r00001(re, { section: '01', township: '2S', range: '23E' }),
-    r00004(re, { number: '9000', name: 'SECOND', type: 'AVE', seq: '2', zip: '32211-    ' }),
-    r00004(re, { number: '1234', dir: 'N', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-5678', seq: '1' }),
+    r00004(re, { number: '1234', dir: 'N', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-5678', bldg: '1' }),
+    r00004(re, { number: '9000', name: 'SECOND', type: 'AVE', bldg: '2', zip: '32211-    ' }),
   ];
   const s = seedFiles({ parcel_identifier: re, request_identifier: re, request, roll_2026: roll });
   assert.deepEqual(s.parcel, { source_http_request: request, request_identifier: re, parcel_identifier: re });
@@ -110,7 +111,7 @@ function residential() {
     r00002(RES, 1, 'LOT 7'),
     r00003(RES, 1, 'SAMPLETON ALEX QUINN'),
     r00003(RES, 2, 'SAMPLETON JORDAN LEE JR'),
-    r00004(RES, { number: '1234', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-    ', seq: '1' }),
+    r00004(RES, { number: '1234', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-    ', bldg: '1' }),
     r00005(RES, { bldg: '1', yearBuilt: '1990', effYear: '1995', value: '150000', heated: '1800' }),
     r00006(RES, 1, 'EW', 6, 'Vertical Sheet'),
     r00007(RES, 1, 'BR', 'Bedrooms', 3),
@@ -127,10 +128,10 @@ function residential() {
   ];
   const sales = [
     s00001(RES, 'SAMPLETON ALEX QUINN'),
-    s00003(RES, { seq: '1', grantee: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
-    s00003(RES, { seq: '2', grantee: 'SAMPLETON ALEX QUINN', book: '19000', page: '00200', instrument: 'QC', date: '06/01/2020', recorded: '06/05/2020', price: '100' }),
+    s00003(RES, { seq: '1', grantor: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
+    s00003(RES, { seq: '2', grantor: 'SAMPLETON ALEX QUINN', book: '19000', page: '00200', instrument: 'QC', date: '06/01/2020', recorded: '06/05/2020', price: '100' }),
     s00003(RES, { seq: '3', book: '00042', page: '00007', instrument: 'PB', date: '01/01/1960', price: '' }),
-    s00003(RES, { seq: '4', grantee: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
+    s00003(RES, { seq: '4', grantor: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
     s00004(RES, '1234', 'TESTWOOD', 'DR'),
   ];
   return { roll_2026, roll_2025, sales };
@@ -238,7 +239,7 @@ const CONDO = '9990000020R';
 const condoRoll = (unit) => [
   r00001(CONDO, { use: '0414', mail1: '9 SAMPLE MAIL CT', mailCity: 'JACKSONVILLE', mailState: 'FL', mailZip: '32211', assessed: '90000', building: '90000', market: '95000', schoolTaxable: '90000', taxable: '90000', landSqft: '0' }),
   r00003(CONDO, 1, 'TESTER MORGAN'),
-  r00004(CONDO, { number: '500', name: 'SAMPLE HARBOR', type: 'BLVD', unit, city: 'JACKSONVILLE', zip: '32211-    ', seq: '1' }),
+  r00004(CONDO, { number: '500', name: 'SAMPLE HARBOR', type: 'BLVD', unit, city: 'JACKSONVILLE', zip: '32211-    ', bldg: '1' }),
   r00005(CONDO, { bldg: '1', typeCode: '0401', typeDesc: 'CONDO', yearBuilt: '2005', effYear: '2005', heated: '900' }),
 ];
 
@@ -272,7 +273,7 @@ test('vacant land with house number 0: VacantLand, no structure, no address_1, S
   const re = '9990000030R';
   const roll = [
     r00001(re, { use: '0000', landSqft: '87120', acres: '2.0000', assessed: '30000', building: '0', market: '30000', schoolTaxable: '30000', taxable: '30000' }),
-    r00004(re, { number: '0', name: 'TESTWOOD', type: 'RD', city: 'JACKSONVILLE', zip: '32210-    ', seq: '1' }),
+    r00004(re, { number: '0', name: 'TESTWOOD', type: 'RD', city: 'JACKSONVILLE', zip: '32210-    ', bldg: '1' }),
     r00012(re, { useCode: '0000', value: '30000' }),
   ];
   const { e, t, stats } = run(re, roll, [], null);
@@ -303,7 +304,7 @@ test('commercial: company + person owners, unmapped deed code, future and blank 
     r00003(re, 1, 'EXAMPLE HOLDINGS LLC'),
     r00003(re, 2, 'TESTER MORGAN'),
     r00003(re, 3, 'X'),
-    r00004(re, { number: '300', name: 'SAMPLE COMMERCE', type: 'PKWY', city: 'JACKSONVILLE', zip: '32256-    ', seq: '1' }),
+    r00004(re, { number: '300', name: 'SAMPLE COMMERCE', type: 'PKWY', city: 'JACKSONVILLE', zip: '32256-    ', bldg: '1' }),
     r00005(re, { bldg: '1', typeCode: '1701', typeDesc: 'OFFICE LOW RISE', yearBuilt: '2001', effYear: '2010', heated: '12000' }),
   ];
   const sales = [

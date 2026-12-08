@@ -45,8 +45,8 @@ export function r00012(re, v = {}) {
   return place(f, R12, v);
 }
 export const r00015 = (re, seq, name, code, desc, amount) => `00015|${re}|${seq}|${name}|${code}|${desc}|1.00|${amount}|-1`;
-export const r00017 = (re, seq, grantee, book, page, qual, vac, ins, insDesc, reason, reasonDesc, date, recorded, price) =>
-  `00017|${re}|${seq}|${grantee}|${book}|${page}|${qual}|${vac}|${ins}|${insDesc}|${reason}|${reasonDesc}|${date}|${recorded}|${price}`;
+export const r00017 = (re, seq, grantor, book, page, qual, vac, ins, insDesc, reason, reasonDesc, date, recorded, price) =>
+  `00017|${re}|${seq}|${grantor}|${book}|${page}|${qual}|${vac}|${ins}|${insDesc}|${reason}|${reasonDesc}|${date}|${recorded}|${price}`;
 
 /** Fixed-width text: each [col, value] padded to its SALE column width (price runs to the line end at column 145). */
 function fixed(type, values) {
@@ -62,7 +62,7 @@ function fixed(type, values) {
 }
 /** Sales file 00003 record (one recorded instrument). parcel is written as the 11-char RE number plus a blank. */
 export function s00003(re, v = {}) {
-  return fixed('00003', { parcel: re, seq: '1', grantee: '', book: '', page: '', qualCode: '11', vacant: 'I', instrument: 'WD', reason: 'SA', date: '', recorded: '', price: '', ...v });
+  return fixed('00003', { parcel: re, seq: '1', grantor: '', book: '', page: '', qualCode: '11', vacant: 'I', instrument: 'WD', reason: 'SA', date: '', recorded: '', price: '', ...v });
 }
 // The sales file's other record types (header / legal / site), shaped loosely like the archived file.
 export const s00001 = (re, name) => `00001${re.padEnd(12)}012S233401  N${name.padEnd(50)}100 SAMPLE MAIL RD`.padEnd(200);

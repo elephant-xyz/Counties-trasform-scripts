@@ -44,13 +44,13 @@ function capture(parent, source, key, lines, { sha = null, member = null, pad = 
 
 const roll26 = () => [
   r00001(A, { use: '0100', landSqft: '10000' }), r00002(A, 1, 'LOT 1 SAMPLE ACRES'), r00003(A, 1, 'SAMPLETON ALEX QUINN'),
-  r00004(A, { number: '1234', name: 'TESTWOOD', type: 'DR', zip: '32210-    ', seq: '1' }), r00005(A, { heated: '1500' }), r00012(A, { value: '30000' }),
+  r00004(A, { number: '1234', name: 'TESTWOOD', type: 'DR', zip: '32210-    ', bldg: '1' }), r00005(A, { heated: '1500' }), r00012(A, { value: '30000' }),
   r00001(B, { use: '0414', section: '07', township: '3S' }), r00004(B, { number: '500', name: 'SAMPLE HARBOR', type: 'BLVD', unit: '204', zip: '32211-    ' }),
   r00001(C, { use: '0000' }), r00004(C, { number: '0', name: 'TESTWOOD', type: 'RD' }),
   r00001(D, { use: '1700' }), r00003(D, 1, 'EXAMPLE HOLDINGS LLC'),
 ];
 const roll25 = () => [r00001(A, { use: '0100' }), r00001(X, { use: '0100' }), r00004(X, { number: '1', name: 'GONE', type: 'ST' }), r00001(B, { use: '0414' })];
-const WRAPPED = s00003(A, { seq: '2', grantee: 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO', book: '16000', page: '00200', instrument: 'WD', date: '01/01/2012', price: '200000' });
+const WRAPPED = s00003(A, { seq: '2', grantor: 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO', book: '16000', page: '00200', instrument: 'WD', date: '01/01/2012', price: '200000' });
 const CUT = 22 + 'SAMPLE BUYER ONE AND'.length;
 const sales = () => [
   s00001(A, 'SAMPLETON ALEX QUINN'),

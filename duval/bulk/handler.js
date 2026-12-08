@@ -513,7 +513,7 @@ export const R1 = { // 00001 parcel
   section: 2, township: 3, range: 4, mail1: 7, mail2: 8, mailCity: 9, mailState: 10, mailZip: 11, use: 12,
   subdivision: 14, assessed: 22, building: 23, market: 24, schoolTaxable: 25, taxable: 26, countyTaxable: 26, landSqft: 29, acres: 30,
 };
-export const R4 = { number: 2, dir: 3, name: 4, type: 5, unit: 6, city: 7, zip: 8, seq: 9 }; // 00004 site address
+export const R4 = { number: 2, dir: 3, name: 4, type: 5, unit: 6, city: 7, zip: 8, bldg: 9 }; // 00004 site address (one per address; field 9 is the building it belongs to)
 export const R5 = { bldg: 2, typeCode: 3, typeDesc: 4, yearBuilt: 8, effYear: 9, value: 11, heated: 12 }; // 00005 building
 export const R12 = { useCode: 2, useDesc: 3, zoning: 4, value: 10 }; // 00012 land line
 export const rollKey = (line) => { const i = line.indexOf('|'); const j = line.indexOf('|', i + 1); return i < 0 || j < 0 ? null : line.slice(i + 1, j).trim() || null; };
@@ -521,11 +521,11 @@ export const rollFields = (line) => line.split('|');
 const records = (lines, type) => (lines || []).filter((l) => l.startsWith(`${type}|`)).map(rollFields);
 
 // Sales file (fixed width): 00003 = one recorded instrument; columns (0-based, end exclusive) as rebuild_county.py.
-export const SALE = { parcel: [5, 17], seq: [17, 22], grantee: [22, 72], book: [72, 80], page: [80, 88], qualCode: [88, 90], vacant: [90, 91], instrument: [91, 93], reason: [93, 95], date: [95, 120], recorded: [120, 145], price: [145, null] };
+export const SALE = { parcel: [5, 17], seq: [17, 22], grantor: [22, 72], book: [72, 80], page: [80, 88], qualCode: [88, 90], vacant: [90, 91], instrument: [91, 93], reason: [93, 95], date: [95, 120], recorded: [120, 145], price: [145, null] };
 export const saleField = (line, k) => line.slice(SALE[k][0], SALE[k][1] ?? undefined);
 export const salesKey = (line) => line.slice(5, 17).trim() || null;
 /**
- * The sales file's records. A few grantee names hold a line break, so their record is archived as two lines; the
+ * The sales file's records. A few grantor names hold a line break, so their record is archived as two lines; the
  * second does not start with a record type and is joined back onto the first (the columns then line up again).
  */
 export function saleRecords(lines) {
@@ -540,9 +540,9 @@ export const SALES_FILE_DATE = '2026-11-02'; // the sales file's own date: later
 
 // ===================================== Seed =====================================
 const zip5 = (v) => { const m = str(v)?.match(/^(\d{5})/); return m && m[1] !== '00000' ? m[1] : null; };
-/** The parcel's primary site address record (00004, lowest sequence), as parts. */
+/** The parcel's primary site address record (the first 00004), as parts. */
 export function siteParts(roll) {
-  const recs = records(roll, '00004').sort((a, b) => Number(a[R4.seq]) - Number(b[R4.seq]));
+  const recs = records(roll, '00004'); // the roll lists the parcel's own (primary) address first
   const f = recs[0];
   if (!f) return null;
   const s = (k) => str(f[R4[k]]);
@@ -2062,8 +2062,9 @@ export function owner(raw, style = { comma: false, order: 'LAST FIRST' }) {
 }
 
 // ===================================== deeds =====================================
-// DCPAO instrument code -> lexicon deed_type: rebuild_county.py's seven, plus the codes whose DCPAO description (roll
-// record 00017) names exactly one lexicon deed type. Any other code writes the deed without deed_type (counted).
+// DCPAO instrument code -> lexicon deed_type (rebuild_county.py's map). The other codes in the sales file have no
+// lexicon deed type: CT Certificate of Title, CE Conservation Easement, RD, blank. Their deeds are written without
+// deed_type (counted as deed_type_unmapped_<code>); PB (Plat Book) rows are not transfers and are skipped.
 export const DEED_TYPE = {
   WD: 'Warranty Deed', SW: 'Special Warranty Deed', QC: 'Quitclaim Deed', TD: 'Tax Deed', RW: 'Right of Way Deed', AG: 'Contract for Deed', MS: 'Miscellaneous',
 };
@@ -2207,7 +2208,10 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
     const date = usDate(s('date'), SALES_FILE_DATE);
     const pr = s('price');
     const price = pr && /^[0-9]+$/.test(pr) && Number(pr) > 0 ? Number(pr) : null;
-    const book = strip0(s('book')), page = strip0(s('page'));
+    // Book or page 99999 is the appraiser's "unknown": no deed is written from it.
+    const known = (v) => (v && !/^9{5,}$/.test(v) ? v : null);
+    const book = known(strip0(s('book'))), page = known(strip0(s('page')));
+    if ([strip0(s('book')), strip0(s('page'))].some((v) => v && /^9{5,}$/.test(v))) bump(stats, 'deed_book_page_unknown');
     const deed = book && page ? { book, page, ...(ins && DEED_TYPE[ins] ? { deed_type: DEED_TYPE[ins] } : {}) } : null;
     if (deed && !deed.deed_type) bump(stats, `deed_type_unmapped_${ins || 'blank'}`);
     if (!date && price == null && !deed) { bump(stats, 'sale_skip_empty'); continue; }

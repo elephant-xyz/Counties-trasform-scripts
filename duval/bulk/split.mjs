@@ -130,7 +130,7 @@ async function* groups(lines, keyOf, label) {
     n++;
     if (!line.trim()) continue;
     // A line that does not start with a record type continues the record before it (the sales file has a few
-    // grantee names with a line break): it stays with that parcel, as archived.
+    // grantor names with a line break): it stays with that parcel, as archived.
     if (!/^\d{5}/.test(line)) {
       if (cur === null) throw new Error(`${label} line ${n}: a continuation line before any record`);
       buf.push(line.replace(/\r+$/, ''));
