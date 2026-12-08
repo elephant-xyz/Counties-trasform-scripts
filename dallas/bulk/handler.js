@@ -815,8 +815,9 @@ const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 // Words that make an owner name a company (business, trust, estate, government, church ...).
 const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|IRREVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
 
-// The lexicon's person name pattern (first, last and middle name).
+// The lexicon's person name patterns: first and last name, and the looser middle name.
 const NAME_PART = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
+const MIDDLE_NAME = /^[A-Z][a-zA-Z\s\-',.]*$/;
 
 /** OWNER_NAME1 -> { kind: 'company', name } | { kind: 'person', ... } | null (a name the rules cannot split). */
 export function parseOwner(raw) {
@@ -836,8 +837,8 @@ export function parseOwner(raw) {
   if (rest.length < 2 || rest.length > 3 || !rest.every((t) => /^[A-Z][A-Z'.-]*$/.test(t))) return null;
   const tc = (t) => { const u = t.replace(/\./g, ''); return u.charAt(0) + u.slice(1).toLowerCase(); }; // "A." initial -> "A"
   const parts = rest.map(tc);
-  // a part that is still not a name (a truncated "NAME-" before "&") means the name cannot be split: none is written
-  if (!parts.every((t) => NAME_PART.test(t))) return null;
+  // a part that is still not a name means the name cannot be split: none is written
+  if (!NAME_PART.test(parts[0]) || !NAME_PART.test(parts[1]) || (parts[2] && !MIDDLE_NAME.test(parts[2]))) return null;
   return { kind: 'person', last_name: parts[0], first_name: parts[1], middle_name: parts[2] || null, suffix_name: suffix };
 }
 /** Owner mailing address as one line: "LINE2[, LINE3][, LINE4], CITY, STATE ZIP5-ZIP4". LINE1 is a care-of / second name. */

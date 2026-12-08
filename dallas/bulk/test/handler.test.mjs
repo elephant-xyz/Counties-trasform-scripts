@@ -209,5 +209,6 @@ test('lexicon-invalid source values: sub-1 sq ft land, 1 sq ft commercial area, 
   assert.deepEqual(parseOwner('ALPHA- BETA GAMMA'), { kind: 'person', last_name: 'Alpha-beta', first_name: 'Gamma', middle_name: null, suffix_name: null });
   assert.deepEqual(parseOwner('ALPHA- BETA  GAMMA'), { kind: 'person', last_name: 'Alpha-beta', first_name: 'Gamma', middle_name: null, suffix_name: null });
   assert.equal(parseOwner('ALPHA- BETA IRREVOCABLE').kind, 'company');
-  assert.equal(parseOwner('ALPHA BETA GAM- &'), null); // a truncated name part is not split
+  assert.equal(parseOwner('ALPHA BETA GAM- &').middle_name, 'Gam-'); // the lexicon's middle name takes it as written
+  assert.equal(parseOwner('ALPHA- &'), null);
 });
