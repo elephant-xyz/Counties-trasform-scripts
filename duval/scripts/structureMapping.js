@@ -777,13 +777,24 @@ pushExactCodeMapping(
   },
 );
 
+// Classified once per (code, description): every building of a parcel gets the same extra-feature list, and the
+// answer depends on nothing else. Callers only read the classification.
+const FEATURE_CLASSIFICATIONS = new Map();
+
 function classifyExtraFeature(feature) {
   if (!feature) return null;
   const code = feature.code ? String(feature.code).trim().toUpperCase() : "";
   const description = feature.description
     ? String(feature.description).trim().toUpperCase()
     : "";
+  const key = `${code}\n${description}`;
+  if (!FEATURE_CLASSIFICATIONS.has(key)) {
+    FEATURE_CLASSIFICATIONS.set(key, classifyFeatureText(code, description));
+  }
+  return FEATURE_CLASSIFICATIONS.get(key);
+}
 
+function classifyFeatureText(code, description) {
   const layoutMatches = [];
   const accessoryMatches = [];
   const smartFeatureSet = new Set();
