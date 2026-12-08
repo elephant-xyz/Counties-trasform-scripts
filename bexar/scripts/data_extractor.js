@@ -706,7 +706,7 @@ TAX_YEARS.forEach((y) => {
     }
     rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}`;
+    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_").toLowerCase()}`; // output names must be snake_case
     write(line, {
       ...base(cap.source_http_request),
       tax_year: y,
