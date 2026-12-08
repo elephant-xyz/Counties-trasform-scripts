@@ -618,7 +618,11 @@ const USAGE = {
 const ESTATE = { '04': 'Condominium', '05': 'Cooperative', '93': 'SubsurfaceRights', '94': 'RightOfWay' };
 export const dorCode = (v) => { const s = str(v); return s && /^\d{1,3}$/.test(s) && Number(s) < 100 ? String(Number(s)).padStart(2, '0') : null; };
 
-const OUTPUT_FILE_LIMIT = 512; // Transform writes each entity and relationship as one file
+// File budget for the building records (structure, utility, layout); every entity and relationship is one file.
+// Transform runs elephant-cli build-7b80b9b, which has no 512-file cap; the limit that remains is the 1 MiB packed
+// County block (about 1,900 small files). Buildings give way first (Building layouts only, then one structure);
+// sales, deeds, tax and owners are never cut.
+const OUTPUT_FILE_LIMIT = 1500;
 // ===================================== buildings: structure, utility, layout =====================================
 // Port of the Duval page handler (duval/scripts/structureMapping.js, utilityMapping.js, layoutMapping.js and the
 // linking in data_extractor.js) onto the DCPAO certified roll. The page shows the same records the roll holds:
