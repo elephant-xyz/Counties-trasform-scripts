@@ -606,6 +606,14 @@ const BLDG = {
   Townhouse: { attach: 'Attached', form: 'TownhouseRowhouse' }, Duplex: { attach: 'Attached', form: 'Duplex' },
   'Mobile Home': { form: 'MobileHome' }, Condominium: { form: 'ApartmentUnit' },
 };
+// CAMA BldgType "Condominium" is also used on non-condo classes (351 class 107 Townhome parcels, a few 101/197/677).
+// ApartmentUnit only when the property class is a condo class; otherwise use the class's own form (107 -> townhouse).
+const CLASS_SHAPE = { 107: BLDG.Townhouse };
+function shapeOf(bldgType, propclas) {
+  const shape = BLDG[str(bldgType)] ?? null;
+  if (shape?.form !== 'ApartmentUnit' || CONDO.has(num(propclas))) return shape;
+  return CLASS_SHAPE[num(propclas)] ?? null;
+}
 const mapped = (table, raw) => { const v = str(raw); return v ? table[v] ?? null : null; };
 const stories = (v) => { const s = str(v); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n > 0 && n <= 60 ? n : null; };
 
@@ -637,8 +645,8 @@ const LAYOUT_REQUIRED = [
 const LOT_REQUIRED = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
   'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 
-function structureOf(b, base) {
-  const shape = BLDG[str(b.BldgType)] ?? null;
+function structureOf(b, base, propclas) {
+  const shape = shapeOf(b.BldgType, propclas);
   const fin = posInt(b.BsmtFin), area = posInt(b.BsmtArea);
   const s = {
     architectural_style_type: STYLE[str(b.BldgType)] ?? null,
@@ -765,7 +773,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const cls = classOf(r.PROPCLAS, r.PCDESC, stats);
   const dwellings = imps.filter((b) => str(b.ImprType) === 'DWELLING');
   const first = dwellings[0] ?? imps[0] ?? null;
-  const bt = first ? BLDG[str(first.BldgType)] : null;
+  const bt = first ? shapeOf(first.BldgType, r.PROPCLAS) : null;
   const heated = imps.length === 1 ? posInt(imps[0].FinSize) : (dwellings.length === 1 ? posInt(dwellings[0].FinSize) : null);
   const built = year(first?.YrBuilt);
   const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
@@ -883,7 +891,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     }
   };
   if (imps.length === 1) {
-    const s = structureOf(imps[0], base);
+    const s = structureOf(imps[0], base, r.PROPCLAS);
     if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
     addRooms(imps[0], 'property.json', 'property_has_layout');
   } else if (imps.length > 1) {
@@ -895,7 +903,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
         ...(posInt(b.FinSize) ? { livable_area_sq_ft: posInt(b.FinSize) } : {}),
       });
       (cty.property_has_layout ??= []).push(rel(`relationship_property_layout_${li}.json`, 'property.json', f));
-      const s = structureOf(b, base);
+      const s = structureOf(b, base, r.PROPCLAS);
       if (s) {
         files[`structure_${n}.json`] = s;
         (cty.layout_has_structure ??= []).push(rel(`relationship_layout_${li}_structure_${n}.json`, f, `structure_${n}.json`));
