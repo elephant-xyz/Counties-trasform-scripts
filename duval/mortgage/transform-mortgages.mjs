@@ -9,6 +9,9 @@
  *                     clerk legal (set by the duval-detail-v3 enrichment)
  *   closing_deed_pin  else transaction.deedParcels when it holds exactly one parcel: the PIN of
  *                     the deed recorded under the same clerk TransactionId (duval-tx-v1)
+ *   closing_deed_pin_clerk_pin_not_in_atlas  (operator, 2026-12-08) a clerk PIN that is not an
+ *                     Atlas parcel (typos, a parent tract's PIN) falls back to that single
+ *                     closing-deed parcel when it names exactly one Atlas property
  * Nothing else links: no legal-description or lot/block matching, no address matching, no Atlas
  * deed lookups, no names, no neighbouring documents. Atlas is read only to find the property
  * whose `parcel_identifier` is that parcel (the per-property output needs its Seed records).
@@ -55,7 +58,7 @@ import { openFixtureTables } from "./fixture-tables.mjs";
 import { rebuildProperties } from "./atlas-records.mjs";
 import { borrowersOf } from "./borrowers.mjs";
 
-export const TRANSFORM_VERSION = "duval-mortgage-transform-v6"; // v3: clerk parcel ID only; v4: parcel_has_loan; v5: loan_identifier, recording_date (lexicon #223); v6: clerk PIN or closing-deed PIN, borrowers, loan_has_file
+export const TRANSFORM_VERSION = "duval-mortgage-transform-v7"; // v7: closing-deed fallback for a clerk PIN not in Atlas; v3: clerk parcel ID only; v4: parcel_has_loan; v5: loan_identifier, recording_date (lexicon #223); v6: clerk PIN or closing-deed PIN, borrowers, loan_has_file
 export const MATCHING_RULE = "clerk_pin_or_closing_deed_pin";
 const CLERK_VERSION = "duval-detail-v3";
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1] === undefined || all[i + 1].startsWith("--") ? "true" : all[i + 1]]] : a), []));
@@ -105,15 +108,18 @@ function parcelSource(idx) {
   const c = idx.clerk;
   if (c?.parserVersion !== CLERK_VERSION) return { id: null, method: null, reason: "clerk_section_not_v3" };
   const pin = parcel10(c.parcelIdentifier);
-  if (pin) return { id: pin, method: "clerk_pin", detail: c.parcelIdentifierSource ?? null };
   const deeds = [...new Set((idx.transaction?.deedParcels ?? []).map(parcel10).filter(Boolean))];
+  // The single closing-deed parcel is kept as a fallback for a clerk PIN that names no Atlas parcel
+  // (typos, a parent tract's PIN): decide() uses it only then.
+  const deedFallback = deeds.length === 1 && deeds[0] !== pin ? { id: deeds[0], detail: `transaction ${idx.transaction.transactionId}` } : null;
+  if (pin) return { id: pin, method: "clerk_pin", detail: c.parcelIdentifierSource ?? null, deedFallback };
   if (deeds.length === 1) return { id: deeds[0], method: "closing_deed_pin", detail: `transaction ${idx.transaction.transactionId}` };
   return { id: null, method: null, reason: "no_parcel_in_metadata", detail: `closing deed parcels: ${deeds.length}` };
 }
 
 // ---------- the Atlas property that carries each parcel ----------
 const sources = new Map(mortgages.map((m) => [m, parcelSource(m.index)]));
-const wantIds = new Set([...sources.values()].map((s) => s.id).filter(Boolean));
+const wantIds = new Set([...sources.values()].flatMap((s) => [s.id, s.deedFallback?.id]).filter(Boolean));
 const t = args["tables-fixture"] ? openFixtureTables(args["tables-fixture"]) : await (await import("./atlas-tables.mjs")).openTables(args.tables, cache);
 const TABLES_CID = args["tables-fixture"] ? t.tablesCid : args.tables;
 const idProps = new Map(); // 10-digit RE number -> Set(property_cid)
@@ -134,6 +140,12 @@ function decide(src) {
   if (!src.id) return { decided: null, ...src, candidates: [] };
   const props = [...(idProps.get(src.id) ?? [])];
   if (props.length === 1) return { decided: props[0], ...src, reason: null, candidates: [] };
+  if (!props.length && src.deedFallback) {
+    const deedProps = [...(idProps.get(src.deedFallback.id) ?? [])];
+    if (deedProps.length === 1) {
+      return { decided: deedProps[0], id: src.deedFallback.id, method: "closing_deed_pin_clerk_pin_not_in_atlas", detail: `clerk PIN ${src.id} is not an Atlas parcel; ${src.deedFallback.detail}`, reason: null, candidates: [] };
+    }
+  }
   return { decided: null, ...src, reason: props.length ? "multiple_parcels" : "parcel_id_not_in_atlas", candidates: props.map(parcelOf).sort() };
 }
 
@@ -294,6 +306,7 @@ const yearCounts = (rs) => {
     mortgages: rs.length,
     publishedClerkPin: pub.filter((r) => r.method === "clerk_pin").length,
     publishedClosingDeedPin: pub.filter((r) => r.method === "closing_deed_pin").length,
+    publishedClosingDeedPinClerkPinNotInAtlas: pub.filter((r) => r.method === "closing_deed_pin_clerk_pin_not_in_atlas").length,
     heldNameOnly: rs.filter((r) => r.reason === "no_parcel_in_metadata").length,
     notPublishedOther: tally(rs.filter((r) => !r.published && r.reason !== "no_parcel_in_metadata"), (r) => r.reason),
     withPersonLinks: pub.filter((r) => r.borrowers.some((b) => b.kind === "person")).length,
