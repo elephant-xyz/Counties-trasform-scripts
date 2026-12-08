@@ -21,7 +21,7 @@
  *   (held) seed_or_property_not_verified  the Atlas Seed of the property does not verify
  *
  * Inputs: the enriched index.json files, from S3 (the documented input):
- *           --index-s3 [<bucket>] (default MORTGAGE_DOCUMENTS_BUCKET) [--instruments <csv|sample.json>] [--year YYYY]
+ *           --index-s3 [<bucket>] (default MORTGAGE_DOCUMENTS_BUCKET) [--instruments <csv|sample.json>] [--year YYYY] [--s3-concurrency N]
  *         or from a directory (offline replay): --index-dir <tree of index.json>;
  *         the Atlas county tables: --tables <tables CID> --cache <dir>, or --tables-fixture <dir> (tests);
  *         --manifest <lexicon manifest json>; output --out <run dir>;
@@ -73,7 +73,7 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x), 2);
 
 // ---------- inputs ----------
-const loaded = await loadIndexes({ indexDir, s3Bucket, instruments: instrumentList(args.instruments), year: args.year });
+const loaded = await loadIndexes({ indexDir, s3Bucket, instruments: instrumentList(args.instruments), year: args.year, concurrency: Number(args["s3-concurrency"] ?? 8) });
 const mortgages = loaded.entries; // { source, sha256 (of the bytes read), index }
 
 /** PDF CIDs from the pin job: JSON {instrument: cid} or JSONL of {"instrument", "cid"}. */
