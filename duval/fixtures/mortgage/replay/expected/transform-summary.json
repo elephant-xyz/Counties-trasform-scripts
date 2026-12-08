@@ -9,18 +9,18 @@
         "TRUST": 1,
         "TRUSTEE": 1
       },
-      "grantors": 24,
-      "loans": 20,
+      "grantors": 26,
+      "loans": 22,
       "loansByGrantorCount": {
-        "1": 18,
+        "1": 20,
         "2": 1,
         "4": 1
       },
       "loansWithTwoOrMoreRecords": 2,
-      "person": 19,
+      "person": 21,
       "personSplit": {
         "ambiguous": 1,
-        "confident": 18
+        "confident": 20
       },
       "skipped": {
         "sealed": 1
@@ -33,18 +33,18 @@
         "TRUST": 1,
         "TRUSTEE": 1
       },
-      "grantors": 16,
-      "loans": 12,
+      "grantors": 17,
+      "loans": 13,
       "loansByGrantorCount": {
-        "1": 10,
+        "1": 11,
         "2": 1,
         "4": 1
       },
       "loansWithTwoOrMoreRecords": 2,
-      "person": 11,
+      "person": 12,
       "personSplit": {
         "ambiguous": 1,
-        "confident": 10
+        "confident": 11
       },
       "skipped": {
         "sealed": 1
@@ -58,6 +58,7 @@
       "notPublishedOther": {},
       "publishedClerkPin": 1,
       "publishedClosingDeedPin": 0,
+      "publishedClosingDeedPinClerkPinNotInAtlas": 0,
       "publishedWithoutFile": 0,
       "withCompanyLinks": 1,
       "withFileLink": 1,
@@ -65,18 +66,19 @@
     },
     "2099": {
       "heldNameOnly": 4,
-      "mortgages": 19,
+      "mortgages": 21,
       "notPublishedOther": {
         "multiple_parcels": 1,
-        "parcel_id_not_in_atlas": 2,
+        "parcel_id_not_in_atlas": 3,
         "seed_or_property_not_verified": 1
       },
       "publishedClerkPin": 9,
       "publishedClosingDeedPin": 2,
-      "publishedWithoutFile": 11,
+      "publishedClosingDeedPinClerkPinNotInAtlas": 1,
+      "publishedWithoutFile": 12,
       "withCompanyLinks": 2,
       "withFileLink": 0,
-      "withPersonLinks": 10
+      "withPersonLinks": 11
     }
   },
   "expectedPropertyCids": {
@@ -165,7 +167,7 @@
     }
   ],
   "indexInput": {
-    "enriched": 20,
+    "enriched": 22,
     "from": "dir",
     "notEnriched": 0
   },
@@ -174,35 +176,37 @@
     "Seed": "bafkreigquj5dtculoggaejynrbqfoz7hwt4gzf3fkpxzdpipeutgqtxcju"
   },
   "matchingRule": "clerk_pin_or_closing_deed_pin",
-  "mortgages": 20,
+  "mortgages": 22,
   "notPublishedByReason": {
     "multiple_parcels": 1,
     "no_parcel_in_metadata": 4,
-    "parcel_id_not_in_atlas": 2,
+    "parcel_id_not_in_atlas": 3,
     "seed_or_property_not_verified": 1
   },
   "pdfCidsInMap": 1,
   "properties": 10,
-  "published": 12,
+  "published": 13,
   "publishedByMethod": {
     "clerk_pin": 10,
-    "closing_deed_pin": 2
+    "closing_deed_pin": 2,
+    "closing_deed_pin_clerk_pin_not_in_atlas": 1
   },
   "sourcePayload": true,
   "total": {
     "heldNameOnly": 4,
-    "mortgages": 20,
+    "mortgages": 22,
     "notPublishedOther": {
       "multiple_parcels": 1,
-      "parcel_id_not_in_atlas": 2,
+      "parcel_id_not_in_atlas": 3,
       "seed_or_property_not_verified": 1
     },
     "publishedClerkPin": 10,
     "publishedClosingDeedPin": 2,
-    "publishedWithoutFile": 11,
+    "publishedClosingDeedPinClerkPinNotInAtlas": 1,
+    "publishedWithoutFile": 12,
     "withCompanyLinks": 3,
     "withFileLink": 1,
-    "withPersonLinks": 10
+    "withPersonLinks": 11
   },
-  "transformVersion": "duval-mortgage-transform-v6"
+  "transformVersion": "duval-mortgage-transform-v7"
 }

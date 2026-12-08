@@ -111,6 +111,8 @@ const cases = {
   122: mortgage(122, { pin: "990001-0600", legal: "L6 B1 FIXTURE ESTATES", borrowers: ["FIXTURE JOHN A JR ETAL", "FIXTURE MARY ANN ETAL"] }), // two people
   123: mortgage(123, { pin: "990001-1000", legal: "L10 B1 FIXTURE ESTATES", borrowers: ["THE FIXTURE FAMILY REVOCABLE TRUST", "FIXTURE ROBERT W TRUSTEE", "SEALED", "FIXTURA FIXTURE MARIA ELENA"] }), // trust, trustee, placeholder, double surname
   124: mortgage(124, { pin: "990001-2000", legal: "L20 B1 FIXTURE ESTATES" }), // Atlas has two properties with this parcel number
+  125: mortgage(125, { pin: "990009-9991", legal: "L2 B1 FIXTURE ESTATES", deeds: [{ pin: "9900010200R" }] }), // clerk PIN not in Atlas, one closing-deed parcel that is -> closing_deed_pin_clerk_pin_not_in_atlas
+  126: mortgage(126, { pin: "990009-9992", legal: "L22 B1 FIXTURE ESTATES", deeds: [{ pin: "9900099993R" }] }), // clerk PIN and deed parcel both not in Atlas -> parcel_id_not_in_atlas
   // Real clerk facts of Duval 2026126435 (LLC borrower, PIN # field); its PDF CID is in pdf-cids.json.
   real: mortgage(126435, { instrument: "2026126435", record: "2026-06-01", pin: "172851-0000", legal: "L 1 B 1 NEPTUNE GARDENS &C", borrowers: ["1112 THIRD STREET LLC"], grantees: ["FLORIDA CAPITAL BANK N A"], amount: 12400000 }),
 };

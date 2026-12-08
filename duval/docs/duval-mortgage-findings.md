@@ -223,6 +223,7 @@ A loan is published only when its own clerk metadata gives a parcel:
 |---|---|---|
 | 1 | `clerk_pin` | `clerk.parcelIdentifier`: the mortgage's PIN #, or the PIN printed in its own clerk legal |
 | 2 | `closing_deed_pin` | `transaction.deedParcels` when it holds exactly one parcel: the PIN of the deed recorded under the same clerk TransactionId |
+| 1b (v7, operator 2026-12-08) | `closing_deed_pin_clerk_pin_not_in_atlas` | The clerk PIN names no Atlas property (typo, a parent tract's PIN) and the single closing-deed parcel names exactly one: that parcel |
 
 No other linking: no legal-description or lot/block matching, no address matching, no Atlas deed
 lookups, no names, no adjacency (none of it is in the transform). Atlas is read only to find the

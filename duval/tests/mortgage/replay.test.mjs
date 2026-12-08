@@ -43,7 +43,7 @@ test("deterministic: two runs give identical files", () => {
   assert.deepEqual(tree(first), tree(second));
 });
 
-test("publication rule: clerk PIN, else exactly one closing-deed PIN, nothing else", () => {
+test("publication rule: clerk PIN, else exactly one closing-deed PIN (also when the clerk PIN is not in Atlas), nothing else", () => {
   const want = {
     101: ["9900010100R", "clerk_pin", null], // the closing deed's PIN is not needed
     102: ["9900010200R", "clerk_pin", null],
@@ -64,6 +64,8 @@ test("publication rule: clerk PIN, else exactly one closing-deed PIN, nothing el
     122: ["9900010600R", "clerk_pin", null],
     123: ["9900011000R", "clerk_pin", null],
     124: [null, "clerk_pin", "multiple_parcels"],
+    125: ["9900010200R", "closing_deed_pin_clerk_pin_not_in_atlas", null], // clerk PIN not in Atlas; the deed's parcel is
+    126: [null, "clerk_pin", "parcel_id_not_in_atlas"], // neither is an Atlas parcel
   };
   for (const [n, [parcel, method, reason]] of Object.entries(want)) {
     const l = link(`2099000${n}`);
@@ -71,14 +73,16 @@ test("publication rule: clerk PIN, else exactly one closing-deed PIN, nothing el
     assert.equal(l.rule, "clerk_pin_or_closing_deed_pin");
   }
   assert.deepEqual(link("2099000124").candidates, ["9900012000A", "9900012000R"]);
+  assert.equal(link("2099000125").parcelId, "9900010200");
+  assert.match(link("2099000125").detail, /^clerk PIN 9900099991 is not an Atlas parcel; transaction 990125$/);
   const unpublished = readFileSync(join(first, "unpublished.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(unpublished.filter((u) => u.reason === "no_parcel_in_metadata").map((u) => u.instrument), ["2099000103", "2099000107", "2099000109", "2099000117"]);
   assert.ok(unpublished.every((u) => !("grantorNames" in u) && Object.keys(u).every((k) => ["instrument", "year", "reason", "detail", "grantors"].includes(k))), "no names in the unpublished list");
   const summary = JSON.parse(readFileSync(join(first, "transform-summary.json"), "utf8"));
   assert.deepEqual(summary.byYear["2099"], {
-    mortgages: 19, publishedClerkPin: 9, publishedClosingDeedPin: 2, heldNameOnly: 4,
-    notPublishedOther: { multiple_parcels: 1, parcel_id_not_in_atlas: 2, seed_or_property_not_verified: 1 },
-    withPersonLinks: 10, withCompanyLinks: 2, withFileLink: 0, publishedWithoutFile: 11,
+    mortgages: 21, publishedClerkPin: 9, publishedClosingDeedPin: 2, publishedClosingDeedPinClerkPinNotInAtlas: 1, heldNameOnly: 4,
+    notPublishedOther: { multiple_parcels: 1, parcel_id_not_in_atlas: 3, seed_or_property_not_verified: 1 },
+    withPersonLinks: 11, withCompanyLinks: 2, withFileLink: 0, publishedWithoutFile: 12,
   });
   assert.deepEqual(summary.held.map((h) => [h.parcel, h.reason]), [["9900011300R", "seed_or_property_not_verified"]]);
 });
@@ -162,5 +166,5 @@ test("loan_has_file: the stored PDF by its UnixFS CID, only for loans in the map
     assert.ok(!files(parcel).some((f) => f.startsWith("file_")), `${parcel}: no PDF CID in the map, no file link`);
   }
   const summary = JSON.parse(readFileSync(join(first, "transform-summary.json"), "utf8"));
-  assert.deepEqual([summary.total.withFileLink, summary.total.publishedWithoutFile], [1, 11]);
+  assert.deepEqual([summary.total.withFileLink, summary.total.publishedWithoutFile], [1, 12]);
 });

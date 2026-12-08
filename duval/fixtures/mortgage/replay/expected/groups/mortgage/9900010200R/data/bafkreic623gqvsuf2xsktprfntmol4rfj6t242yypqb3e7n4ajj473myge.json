@@ -4,11 +4,17 @@
     "parcel_has_loan": [
       {
         "/": "./relationship_parcel_loan_1.json"
+      },
+      {
+        "/": "./relationship_parcel_loan_2.json"
       }
     ],
     "person_has_loan": [
       {
         "/": "./relationship_person_loan_1_1.json"
+      },
+      {
+        "/": "./relationship_person_loan_2_1.json"
       }
     ]
   }

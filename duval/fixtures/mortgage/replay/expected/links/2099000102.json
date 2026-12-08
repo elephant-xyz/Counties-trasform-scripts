@@ -14,8 +14,8 @@
     "atlasTablesCid": "fixture-tables-v1",
     "indexSha256": "31815cd727ce8cb383ab5b67151e9157efb1b6ccc67189c50884831688cee0a0",
     "indexSource": "file:FL/duval/2099/2099000102/index.json",
-    "inputsSha256": "10d36312e0b8b129023d944db340fd7bc43b7d672c1beb5ee925336dc89c0f4d",
-    "transformVersion": "duval-mortgage-transform-v6"
+    "inputsSha256": "9e520934cc11515c1d448bf49fd2640b1327071d7eca73325edcc59f4653945b",
+    "transformVersion": "duval-mortgage-transform-v7"
   },
   "instrument": "2099000102",
   "method": "clerk_pin",
