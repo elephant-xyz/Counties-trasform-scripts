@@ -66,7 +66,7 @@ Ported from the converter above, rule for rule, so every published record is reb
 - address_1: the Seed's `unnormalized_address` is split by the synced `_shared/address-repair` rules (the
   `// === BEGIN GENERATED _shared/address-repair (sync.mjs) ===` block, identical to `bulk/handler.js`'s; do not
   edit by hand). The result is linked by `property_has_address`, and `county_name` is Gwinnett. When the rules give
-  no address (no house number, unparseable, or a condo/unit with no unit in the address), `property_has_address` is
+  no address (no house number, unparseable, or a condo/unit, or a building whose `structure_form` is ApartmentUnit/Loft, with no unit in the address), `property_has_address` is
   left out, as `bulk/handler.js` does (#768). The Seed is never changed.
 
 Whole county, run in Node over all 315,343 split zips: 0 errors; 846,145 sales (the published count); 305,803

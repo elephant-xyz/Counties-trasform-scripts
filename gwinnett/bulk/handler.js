@@ -930,7 +930,8 @@ function classes(group) {
 }
 
 // The Seed's unnormalized site address -> a new structured address linked from property_has_address (bulk/handler.js
-// repairSiteAddress, unchanged). The Seed's address entity stays untouched so the property ID never changes.
+// repairSiteAddress, plus the structure_form check below). The Seed's address entity stays untouched so the property ID never changes.
+const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
@@ -945,8 +946,10 @@ function repairSiteAddress(group, stats) {
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
-  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) {
+  // The lexicon's property_to_address also needs a unit for structure_form ApartmentUnit/Loft (a CAMA "Condominium"
+  // building on a non-condo class); unitRequired does not check structure_form.
+  if ((unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+    || UNIT_FORMS.has(prop?.structure_form)) && !parsed.fields.unit_identifier) {
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     return;
