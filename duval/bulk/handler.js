@@ -2074,6 +2074,10 @@ export const DEED_TYPE = {
 };
 export const NOT_A_TRANSFER = new Set(['PB']); // plat book recordings
 
+// DCPAO owner lines end with how the owners hold title (R/S right of survivorship, T/C tenants in common, B/E by the
+// entirety, J/T joint tenancy, T/E): not part of the name, removed before the name is read (as the page handler did).
+export const ownerLine = (raw) => String(raw ?? '').replace(/(^|\s)(R\/S|T\/C|B\/E|J\/T|T\/E|JTR\/S|JT\/RS)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+
 // ===================================== shapes =====================================
 const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height', 'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 const TAX_NULLS = { monthly_tax_amount: null, period_start_date: null, period_end_date: null };
@@ -2224,7 +2228,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
   const owners = records(lines, '00003').sort((a, b) => Number(a[2]) - Number(b[2])).map((f) => f.slice(3).join('|'));
   const parsed = [];
   for (const raw of owners) {
-    const o = owner(raw);
+    const o = owner(ownerLine(raw));
     bump(stats, `owner_${o?.kind ?? (str(raw) ? 'unparsed' : 'none')}`);
     if (o && !parsed.some((x) => JSON.stringify(x) === JSON.stringify(o))) parsed.push(o);
   }

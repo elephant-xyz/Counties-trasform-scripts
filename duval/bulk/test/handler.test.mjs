@@ -434,3 +434,12 @@ test('handler: id mismatches and a missing property description are errors', asy
   assert.equal(d.out.sales_history_1.ownership_transfer_date, null);
   assert.equal(d.out.sales_history_2, undefined);
 });
+
+test('owner lines: tenancy designations are removed before the name is read; masked lines stay masked', async () => {
+  const { ownerLine, owner } = await import('../handler.js');
+  assert.equal(ownerLine('SAMPLE ALEX Q R/S'), 'SAMPLE ALEX Q');
+  assert.equal(ownerLine('TESTER JORDAN T/C'), 'TESTER JORDAN');
+  assert.equal(ownerLine('EXAMPLE HOLDINGS LLC'), 'EXAMPLE HOLDINGS LLC');
+  assert.deepEqual(owner(ownerLine('SAMPLE ALEX Q R/S')), { kind: 'person', last_name: 'Sample', first_name: 'Alex', middle_name: 'Q', suffix_name: null });
+  assert.equal(owner(ownerLine('** CONFIDENTIAL **')), null);
+});
