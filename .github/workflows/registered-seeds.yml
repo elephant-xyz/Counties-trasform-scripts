@@ -1,0 +1,24 @@
+name: Registered Seeds lookup
+
+on:
+  pull_request:
+    paths:
+      - "_shared/registered-seeds/**"
+      - "*/bulk/registered-seeds.mjs"
+      - ".github/workflows/registered-seeds.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests for the lookup
+        run: node --test _shared/registered-seeds/test/*.test.mjs
+      - name: Every county copy matches the master
+        run: node _shared/registered-seeds/sync.mjs --check

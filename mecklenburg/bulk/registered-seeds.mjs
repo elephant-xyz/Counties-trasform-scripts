@@ -12,16 +12,23 @@ import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
+import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 
 export const FILE = 'registered-seeds.ndjson.gz';
 
-/** Checks <dir>/registered-seeds.ndjson.gz against <dir>/receipt.json; returns { file, receipt }. */
-export function openRegisteredSeeds(dir) {
+/**
+ * Checks <dir>/registered-seeds.ndjson.gz against <dir>/receipt.json; returns { file, receipt }.
+ * `county` (e.g. 'tarrant-tx') must equal receipt.county; `groupCid`, when given, must equal receipt.source.cid (the
+ * Atlas County group the lookup was built from).
+ */
+export function openRegisteredSeeds(dir, { county, groupCid } = {}) {
   const receiptFile = path.join(dir, 'receipt.json');
   if (!existsSync(receiptFile)) throw new Error(`${dir}: no receipt.json (registered Seeds lookup)`);
   const receipt = JSON.parse(readFileSync(receiptFile, 'utf8'));
   if (receipt.kind !== 'registered-seeds') throw new Error(`${receiptFile}: not a registered-seeds receipt`);
+  if (county !== undefined && receipt.county !== county) throw new Error(`${receiptFile}: county ${receipt.county}, expected ${county}`);
+  if (groupCid !== undefined && (receipt.source || {}).cid !== groupCid) throw new Error(`${receiptFile}: built from group ${(receipt.source || {}).cid}, expected ${groupCid}`);
   const entry = (receipt.files || []).find((f) => f.name === FILE);
   if (!entry) throw new Error(`${receiptFile}: lists no ${FILE}`);
   const file = path.join(dir, FILE);
@@ -30,10 +37,23 @@ export function openRegisteredSeeds(dir) {
   return { file, receipt };
 }
 
-/** Every line of a checked lookup: { parcel_identifier, request_identifier, property_cid, parcel, address[, geometry] }. */
-export async function* registeredSeeds(file) {
-  const lines = createInterface({ input: createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity });
-  for await (const line of lines) if (line) yield JSON.parse(line);
+/**
+ * Every line of a checked lookup: { parcel_identifier, request_identifier, property_cid, parcel, address[, geometry] }.
+ * `lines` (receipt.properties), when given, must equal the number of lines read; a gzip error fails the read.
+ */
+export async function* registeredSeeds(file, lines = null) {
+  const gunzip = createGunzip();
+  const read = pipeline(createReadStream(file), gunzip);
+  read.catch(() => {}); // awaited below; a consumer that stops early must not leave an unhandled rejection
+  let n = 0, done = false;
+  try {
+    for await (const line of createInterface({ input: gunzip, crlfDelay: Infinity })) if (line) { n++; yield JSON.parse(line); }
+    await read;
+    done = true;
+  } finally {
+    if (!done) gunzip.destroy();
+  }
+  if (lines != null && n !== lines) throw new Error(`${file}: ${n} lines, the receipt lists ${lines}`);
 }
 
 // ---------- the property CID of a Seed, as elephant-cli computes it (src/canonical.rs, src/hash.rs) ----------

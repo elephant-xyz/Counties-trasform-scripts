@@ -3,7 +3,7 @@
 //
 //   node wake/bulk/split.mjs --source gis-parcels=<dir> --source cama=<dir> --out <dir>
 //                            --source registered-seeds=<dir> [--parcels <file>] [--shard i/n] [--limit N] [--buckets N]
-//                            [--tmp <dir>] [--new-seeds]
+//                            [--tmp <dir>] [--expect-group-cid <cid>] [--new-seeds]
 //
 // --source  a local copy of Oracle prepare capture folders (each with its receipt.json), or a folder holding them:
 //             gis-parcels  s3://elephant-oracle-prepare/prepare/nc/wake/gis-parcels/bulk/
@@ -22,7 +22,11 @@
 //                          the Seed every property of the published Atlas County group was registered with
 //                          (_shared/registered-seeds). A published property's zip gets that Seed verbatim, so its
 //                          property CID does not change; only a property the group does not have gets a built Seed.
-//                          Required: without it the split refuses to run (--new-seeds builds every Seed; tests only).
+//                          Required: without it the split refuses to run (--new-seeds builds every Seed; tests only,
+//                          with --limit or --parcels). The receipt must be Wake's (county wake-nc), the line count the
+//                          receipt's, every parcel_identifier a 10-digit PIN (request_identifier a PIN or 7-digit REID), and at least 95% of the
+//                          published properties must have raw records (the whole read, whatever the selection).
+//                          --expect-group-cid: the Atlas County group CID it must have been built from.
 // --out          folder for <id>.zip (id = PIN for a GIS parcel, REID for an account without a polygon)
 // --parcels      optional newline-delimited id allowlist; --shard i/n keeps every n-th id (sorted) from the i-th;
 //                --limit N keeps the first N ids after those
@@ -213,11 +217,13 @@ export function parseArgs(argv) {
     else if (k === '--buckets') { a.buckets = Number(v); i++; }
     else if (k === '--shard') { const [x, n] = v.split('/').map(Number); if (!(n > 0 && x >= 0 && x < n)) throw new Error('--shard i/n'); a.shard = [x, n]; i++; }
     else if (k === '--tmp') { a.tmp = v; i++; }
+    else if (k === '--expect-group-cid') { a.expectGroupCid = v; i++; }
     else if (k === '--new-seeds') a.newSeeds = true;
     else throw new Error(`unknown option ${k}`);
   }
   if (!a.sources[GIS] || !a.sources[CAMA] || !a.out) throw new Error(`usage: split.mjs --source ${GIS}=<dir> --source ${CAMA}=<dir> --out <dir> --source ${REG}=<dir> [--parcels <file>] [--limit N]`);
   if (!a.sources[REG] && !a.newSeeds) throw new Error(`--source ${REG}=<dir> is required (the published Seeds keep every published property ID); --new-seeds only for tests`);
+  if (a.newSeeds && !a.limit && !a.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
   for (const n of Object.keys(a.sources)) if (![GIS, CAMA, REG].includes(n)) throw new Error(`unknown source ${n} (Wake uses ${GIS}, ${CAMA} and ${REG}; see README for the others)`);
   if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
   return a;
@@ -252,6 +258,30 @@ export function zipSeed(desc, entry, stats = {}) {
   return { parcel, address };
 }
 
+/** A lookup line's identifiers must be in the form the split keys on: parcel_identifier a 10-digit PIN,
+ * request_identifier a PIN (published from the layer) or a 7-digit REID (published from the extract). */
+export function checkRegistered(e) {
+  if (typeof e.parcel_identifier !== 'string' || !/^\d{10}$/.test(e.parcel_identifier)) throw new Error(`registered Seeds lookup: parcel_identifier ${JSON.stringify(e.parcel_identifier)} is not a 10-digit PIN`);
+  if (typeof e.request_identifier !== 'string' || !/^(\d{10}|\d{7})$/.test(e.request_identifier)) throw new Error(`registered Seeds lookup: request_identifier ${JSON.stringify(e.request_identifier)} is not a 10-digit PIN or 7-digit REID`);
+}
+
+/**
+ * First read of the lookup: checks every line (identifiers, line count) and that at least `min` (95%) of the published
+ * properties have raw records; returns the published layer PINs and REIDs (for ownKeys).
+ */
+export async function scanRegistered(reg, keys, reidKey, stats, min = 0.95) {
+  const layerPub = new Set(); const reidPub = [];
+  for await (const e of registeredSeeds(reg.file, reg.receipt.properties)) {
+    checkRegistered(e);
+    stats.lookup_entries++;
+    if (keys.has(registeredKey(e, reidKey))) stats.lookup_in_raw++;
+    if (/^\d{10}$/.test(e.request_identifier)) layerPub.add(e.request_identifier); else reidPub.push(e.request_identifier);
+  }
+  // a lookup of another county or a read of another layout matches almost nothing
+  if (stats.lookup_in_raw < min * stats.lookup_entries) throw new Error(`registered Seeds lookup: only ${stats.lookup_in_raw} of ${stats.lookup_entries} published properties have raw records (under 95%)`);
+  return { layerPub, reidPub };
+}
+
 /** Gives each published REID whose key is a PIN published from the layer its own key again; returns those REIDs. */
 export function ownKeys(reidKey, keys, layerPub, reidPub) {
   const moved = [];
@@ -265,6 +295,7 @@ export function ownKeys(reidKey, keys, layerPub, reidPub) {
 }
 
 export async function split(opts) {
+  if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
   const started = Date.now();
   const gdirs = captureDirs(opts.sources[GIS]); const cdirs = captureDirs(opts.sources[CAMA]);
   const F = {
@@ -286,8 +317,8 @@ export async function split(opts) {
     qualified_sales: await downloadUrl(cdirs, 'Qualified_Sales_Past_24Months.xlsx'),
   };
   for (const [k, v] of Object.entries(URL_OF)) if (!v) throw new Error(`no download receipt for the ${k} file`);
-  const reg = opts.sources[REG] ? openRegisteredSeeds(opts.sources[REG]) : null;
-  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_registered: 0, seed_new: 0, seed_registered_differs_from_raw: 0, seed_registered_kind_differs: 0, registered_seeds: 0, registered_not_in_raw: 0, registered_reid_own_key: [], registered_geometry_properties: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], parcels_written: 0, bytes_written: 0 };
+  const reg = opts.sources[REG] ? openRegisteredSeeds(opts.sources[REG], { county: 'wake-nc', groupCid: opts.expectGroupCid }) : null;
+  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_registered: 0, seed_new: 0, seed_registered_differs_from_raw: 0, seed_registered_kind_differs: 0, registered_seeds: 0, registered_not_in_raw: 0, lookup_entries: 0, lookup_in_raw: 0, registered_reid_own_key: [], registered_geometry_properties: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], parcels_written: 0, bytes_written: 0 };
 
   // ---------- pass 1: index ----------
   // layer pages (MapServer layer 0, OBJECTID order, 2,000 per page): PIN -> { oid, reid, page, request }
@@ -367,8 +398,7 @@ export async function split(opts) {
   // Every published property keeps its own zip: a REID published as its own (extract) property whose records now go
   // to a GIS PIN that was itself published from the layer gets its own account key again, as when it was published.
   if (reg) {
-    const layerPub = new Set(); const reidPub = [];
-    for await (const e of registeredSeeds(reg.file)) if (/^\d{10}$/.test(e.request_identifier)) layerPub.add(e.request_identifier); else reidPub.push(e.request_identifier);
+    const { layerPub, reidPub } = await scanRegistered(reg, keys, reidKey, stats, opts.minLookupInRaw);
     stats.registered_reid_own_key = ownKeys(reidKey, keys, layerPub, reidPub);
   }
   const accountSeed = (r, fallbackPin) => {
@@ -428,7 +458,7 @@ export async function split(opts) {
     }
     for (const key of ['roll_2023', 'roll_2019']) for await (const r of csvRows(F[key].file)) { const k = reidKey.get(str(r.reid)); if (want(k)) await put(k, key, r); }
     for await (const r of xlsxRows(F.qualified_sales.file)) { const k = reidKey.get(str(r.REID)); if (want(k)) await put(k, 'qualified_sales', r); }
-    if (reg) for await (const e of registeredSeeds(reg.file)) {
+    if (reg) for await (const e of registeredSeeds(reg.file, reg.receipt.properties)) {
       stats.registered_seeds++;
       const k = regKey(e);
       if (!keys.has(k)) notInRaw.push({ key: k, parcel_identifier: e.parcel_identifier, request_identifier: e.request_identifier, property_cid: e.property_cid, reason: 'no raw records' });

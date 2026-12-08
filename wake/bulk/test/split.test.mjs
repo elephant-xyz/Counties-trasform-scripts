@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { parseArgs, registeredKey, zipSeed, ownKeys } from '../split.mjs';
+import { parseArgs, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split } from '../split.mjs';
 import { seedFiles, layerPageRequest } from '../handler.js';
 import { seedCid, openRegisteredSeeds } from '../registered-seeds.mjs';
 
@@ -70,7 +70,10 @@ test('a REID published as its own property keeps its own zip when its records no
 test('the lookup is required for a run; --new-seeds only on request; the receipt sha256 is checked', () => {
   const base = ['--source', 'gis-parcels=g', '--source', 'cama=c', '--out', 'o'];
   assert.throws(() => parseArgs(base), /registered-seeds=<dir> is required/);
-  assert.equal(parseArgs([...base, '--new-seeds']).newSeeds, true);
+  assert.throws(() => parseArgs([...base, '--new-seeds']), /--new-seeds needs --limit or --parcels/);
+  assert.equal(parseArgs([...base, '--new-seeds', '--limit', '5']).newSeeds, true);
+  assert.equal(parseArgs([...base, '--new-seeds', '--parcels', 'p.txt']).newSeeds, true);
+  assert.equal(parseArgs([...base, '--source', 'registered-seeds=r', '--expect-group-cid', 'bxyz']).expectGroupCid, 'bxyz');
   assert.equal(parseArgs([...base, '--source', 'registered-seeds=r']).sources['registered-seeds'], 'r');
   const dir = mkdtempSync(path.join(tmpdir(), 'wake-reg-'));
   const body = gzipSync('{}\n');
@@ -80,4 +83,38 @@ test('the lookup is required for a run; --new-seeds only on request; the receipt
   assert.throws(() => openRegisteredSeeds(dir), /is not the receipt's/);
   writeFileSync(path.join(dir, 'receipt.json'), receipt(createHash('sha256').update(body).digest('hex')));
   assert.equal(openRegisteredSeeds(dir).file, path.join(dir, 'registered-seeds.ndjson.gz'));
+});
+
+test('split() itself refuses --new-seeds without --limit or --parcels', async () => {
+  await assert.rejects(split({ sources: { 'gis-parcels': 'g', cama: 'c' }, out: 'o', newSeeds: true }), /--new-seeds needs --limit or --parcels/);
+});
+
+// A lookup folder as _shared/registered-seeds/build.py writes it.
+function lookupDir(lines, extra = {}) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wake-reg-'));
+  const gz = gzipSync(Buffer.from(lines.map((l) => `${JSON.stringify(l)}\n`).join('')));
+  writeFileSync(path.join(dir, 'registered-seeds.ndjson.gz'), gz);
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ kind: 'registered-seeds', county: 'wake-nc', source: { cid: 'bxyz' }, properties: lines.length, ...extra, files: [{ name: 'registered-seeds.ndjson.gz', sha256: createHash('sha256').update(gz).digest('hex') }] }));
+  return dir;
+}
+
+test('the lookup must be Wake\'s, of the expected group, keyed by PIN / REID, and mostly in the raw read', async () => {
+  assert.throws(() => openRegisteredSeeds(lookupDir([], { county: 'tarrant-tx' }), { county: 'wake-nc' }), /county tarrant-tx, expected wake-nc/);
+  assert.throws(() => openRegisteredSeeds(lookupDir([]), { county: 'wake-nc', groupCid: 'bother' }), /built from group bxyz, expected bother/);
+  const a = entryOf(gisDesc('0000000011', 0));
+  const b = entryOf({ kind: 'account', parcel_identifier: '0000000012', request_identifier: '0000012', request: EXTRACT, site: {} });
+  const keys = new Map([['0000000011', { key: '0000000011', reids: [] }], ['0000012', { key: '0000012', reids: ['0000012'] }]]);
+  const reidKey = new Map([['0000012', '0000012']]);
+  const scan = async (lines, extra, min) => scanRegistered(openRegisteredSeeds(lookupDir(lines, extra), { county: 'wake-nc' }), keys, reidKey, { lookup_entries: 0, lookup_in_raw: 0 }, min);
+  const ok = await scan([a, b]);
+  assert.deepEqual([[...ok.layerPub], ok.reidPub], [['0000000011'], ['0000012']]);
+  // 1 of 2 published properties with raw records is under 95%
+  const gone = entryOf(gisDesc('0000000099', 0));
+  await assert.rejects(scan([a, gone]), /only 1 of 2 published properties have raw records/);
+  await scan([a, gone], {}, 0.5);
+  await assert.rejects(scan([a, b], { properties: 3 }), /2 lines, the receipt lists 3/);
+  await assert.rejects(scan([{ ...a, parcel_identifier: null }]), /parcel_identifier null is not a 10-digit PIN/);
+  await assert.rejects(scan([{ ...a, parcel_identifier: '11' }]), /parcel_identifier "11" is not a 10-digit PIN/);
+  assert.throws(() => checkRegistered({ ...a, parcel_identifier: 11 }), /parcel_identifier 11 is not/);
+  assert.throws(() => checkRegistered({ ...b, request_identifier: ' 0000012' }), /request_identifier " 0000012" is not a 10-digit PIN or 7-digit REID/);
 });

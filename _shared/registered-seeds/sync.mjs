@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-export const COUNTIES = ['mecklenburg', 'wake', 'tarrant'];
+export const COUNTIES = ['mecklenburg', 'wake']; // Tarrant joins in its own change
 const HEADER = '// GENERATED from _shared/registered-seeds/seeds.mjs by _shared/registered-seeds/sync.mjs: do not edit.\n';
 
 export const copyText = () => HEADER + readFileSync(path.join(import.meta.dirname, 'seeds.mjs'), 'utf8');

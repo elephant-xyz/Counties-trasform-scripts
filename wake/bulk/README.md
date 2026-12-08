@@ -77,7 +77,11 @@ group gets its registered Seed verbatim**, from `--source registered-seeds=<dir>
 `registered-seeds.ndjson.gz`, built by `_shared/registered-seeds/build.py --geometry` from the group's tables; every
 Seed checked against its property CID, every geometry object against its CID). A published property's boundary goes
 into the zip as `captures/registered-seeds.json` (`{parcel_identifier, geometry}`); the handler writes it verbatim when
-the property has no geometry of its own. The split refuses to run without it; `--new-seeds` builds every Seed and is for tests only.
+the property has no geometry of its own. The split refuses to run without it; `--new-seeds` builds every Seed and is for tests only
+(it needs `--limit` or `--parcels`). The receipt must be `wake-nc`'s, its line count the receipt's, every
+`parcel_identifier` a 10-digit PIN (`request_identifier` a PIN or 7-digit REID), and at least 95% of the published
+properties must have raw records (whole read, whatever the selection); `--expect-group-cid <cid>` also pins the Atlas
+County group it was built from.
 Only a property the group does not have gets the Seed built from the raw rows (below). `captures.json` provenance
 records the lookup (`registered-seeds`: Atlas group cid, tables, file sha256).
 
@@ -201,7 +205,7 @@ aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prep
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/cama/bulk/8c489828e5942de52b345064441e691445b3da69bcebe563444cf91c17d02526/ raw/cama/8c48/ --exclude '*.xlsx'
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/registered-seeds/<county group cid>/ raw/registered-seeds/
 node wake/bulk/split.mjs --source gis-parcels=raw/gis --source cama=raw/cama --source registered-seeds=raw/registered-seeds \
-  --out zips/ [--parcels list.txt] [--shard i/n] [--limit N]
+  --out zips/ [--parcels list.txt] [--shard i/n] [--limit N] [--expect-group-cid <county group cid>]
 elephant-cli package --input-zip zips/<id>.zip --handler wake/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<id> --json
 node --test wake/bulk/test/*.test.mjs
