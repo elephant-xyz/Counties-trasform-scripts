@@ -11,11 +11,12 @@
 // The rules are the ones that built Tarrant's first County publish (Atlas pull request 160):
 // tarrant/transform/tarrant-tx/transform.mjs and the `pack` step of tarrant/capture/tarrant-tx/fetch.mjs on
 // branch tarrant-recovered-code (pull request 756), ported unchanged except that the records come from the raw rows
-// in the input zip instead of a packed rows.ndjson.gz. The split writes the Seed with seedFor() below, so the Seed
-// and the County group always agree.
+// in the input zip instead of a packed rows.ndjson.gz. The split writes the registered Seed of a published account
+// (verbatim) or, for a new one, the Seed built by seedFor() below.
 //
-// Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
-// address_1 linked from property_has_address (same step as bulk/handler.js; the Seed stays unchanged).
+// Then the unnormalized site address of the Seed in the input zip (ctx.input.address, whichever way it was written)
+// is split by the synced _shared/address-repair rules into a structured address_1 linked from property_has_address
+// (same step as bulk/handler.js; the Seed stays unchanged).
 
 export const config = { timeoutMs: 60000 };
 
@@ -916,9 +917,14 @@ function repairSiteAddress(group, stats) {
 }
 
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
-// [{type, name, from, to}].
-export function buildGroup(caps, pid, stats = {}) {
+// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address}); the site address is read from it.
+// Without it, the Seed seedFor() builds.
+export function buildGroup(caps, pid, stats = {}, seed = null) {
   const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats);
+  if (seed) {
+    if (!seed.parcel || seed.parcel.parcel_identifier !== pid || !seed.address) throw new Error(`the input Seed is not the Seed of ${pid}`);
+    files['parcel.json'] = seed.parcel; files['address.json'] = seed.address;
+  }
   const group = filesToGroup(files, county);
   // No site address in any source (no True Prodigy situs, blank Situs_Address): the Seed's address carries no value,
   // so the property is not linked to it (the lexicon requires a linked address to have its street parts).
@@ -950,7 +956,7 @@ export async function handler(ctx) {
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
-  const { entities, relationships, stats } = buildGroup(caps, pid);
+  const { entities, relationships, stats } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address });
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

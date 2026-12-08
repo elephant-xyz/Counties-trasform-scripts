@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { zipFiles } from '../zip.mjs';
 import { split } from '../split.mjs';
+import { seedCid } from '../registered-seeds.mjs';
 import { buildEmbedded } from '../../../_shared/address-repair/sync.mjs';
 import { PD_HEADER, pdLine, tpLine, square, PAGE_URL } from './fixtures.mjs';
 
@@ -54,7 +55,7 @@ test('the handler carries the current _shared/address-repair block', () => {
 test('split: one zip per real-property account, verbatim rows, Seed and provenance', async () => {
   const root = fixtureSources();
   const out = path.join(root, 'out');
-  const s = await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out, buckets: 3 });
+  const s = await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out, buckets: 3, newSeeds: true });
   assert.equal(s.accounts, 3);
   assert.deepEqual(readdirSync(out).filter((f) => f.endsWith('.zip')).sort(), ['00001111.zip', '00002222.zip', '00004444.zip']);
   const z = path.join(out, '00001111.zip');
@@ -76,7 +77,7 @@ test('split: one zip per real-property account, verbatim rows, Seed and provenan
   assert.deepEqual(caps.map((c) => c.name), ['cama', 'gis-parcels']);
   // same inputs, same bytes, whatever the bucket count
   const out2 = path.join(root, 'out2');
-  await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: out2, buckets: 1 });
+  await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: out2, buckets: 1, newSeeds: true });
   assert.ok(readFileSync(z).equals(readFileSync(path.join(out2, '00001111.zip'))));
 });
 
@@ -84,10 +85,10 @@ test('split: --parcels and --limit', async () => {
   const root = fixtureSources();
   const src = { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') };
   writeFileSync(path.join(root, 'list.txt'), '2222\n00005555\n');
-  const a = await split({ sources: src, out: path.join(root, 'a'), buckets: 2, parcels: path.join(root, 'list.txt') });
+  const a = await split({ sources: src, out: path.join(root, 'a'), buckets: 2, parcels: path.join(root, 'list.txt'), newSeeds: true });
   assert.equal(a.zips, 1);
   assert.deepEqual(a.missing_from_allowlist, ['00005555']);
-  const b = await split({ sources: src, out: path.join(root, 'b'), buckets: 2, limit: 1 });
+  const b = await split({ sources: src, out: path.join(root, 'b'), buckets: 2, limit: 1, newSeeds: true });
   assert.equal(b.zips, 1);
   assert.ok(readdirSync(path.join(root, 'b')).includes('00001111.zip'));
 });
@@ -95,5 +96,51 @@ test('split: --parcels and --limit', async () => {
 test('split: a file that does not match its receipt is refused', async () => {
   const root = fixtureSources();
   writeFileSync(path.join(root, 'cama', 'bulk', 'aaa', 'PropertyData.zip'), 'tampered');
-  await assert.rejects(split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: path.join(root, 'o'), buckets: 2 }), /sha256/);
+  await assert.rejects(split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: path.join(root, 'o'), buckets: 2, newSeeds: true }), /sha256/);
+});
+
+// A lookup as _shared/registered-seeds/build.py writes it: 00001111 published with an older address text, 00007777
+// published but no longer in PropertyData.
+const PD_URL = 'https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP';
+function lookupDir(root) {
+  const dir = path.join(root, 'registered-seeds'); mkdirSync(dir, { recursive: true });
+  const entry = (pid, unnormalized) => {
+    const parcel = { parcel_identifier: pid, request_identifier: pid, source_http_request: { method: 'GET', url: PD_URL } };
+    const address = { request_identifier: pid, source_http_request: { method: 'GET', url: PD_URL }, unnormalized_address: unnormalized, ...(unnormalized ? { state_code: 'TX', country_code: 'US' } : {}) };
+    return { parcel_identifier: pid, request_identifier: pid, property_cid: seedCid(parcel, address), parcel, address };
+  };
+  const lines = [entry('00001111', '1 TEST ST, TX'), entry('00007777', null)];
+  const gz = gzipSync(Buffer.from(lines.map((l) => JSON.stringify(l) + '\n').join('')));
+  writeFileSync(path.join(dir, 'registered-seeds.ndjson.gz'), gz);
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ kind: 'registered-seeds', county: 'tarrant-tx', source: { atlas_file: 'counties/TX/tarrant.json', cid: 'bxyz' }, properties: 2, files: [{ name: 'registered-seeds.ndjson.gz', sha256: sha(gz), bytes: gz.length }] }));
+  return { dir, lines };
+}
+
+test('split: the registered Seed is written verbatim, a new account gets a built Seed', async () => {
+  const root = fixtureSources();
+  const { dir, lines } = lookupDir(root);
+  const out = path.join(root, 'out');
+  const s = await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels'), 'registered-seeds': dir }, out, buckets: 2 });
+  assert.deepEqual([s.seed_registered, s.seed_new, s.registered_not_in_raw], [1, 2, 1]);
+  assert.equal(readFileSync(path.join(out, 'registered-not-in-raw.txt'), 'utf8'), '00007777\n');
+  const z = path.join(out, '00001111.zip');
+  assert.equal(execFileSync('unzip', ['-p', z, 'parcel.json']).toString('utf8'), JSON.stringify(lines[0].parcel));
+  assert.equal(execFileSync('unzip', ['-p', z, 'address.json']).toString('utf8'), JSON.stringify(lines[0].address));
+  assert.equal(seedCid(read(z, 'parcel.json'), read(z, 'address.json')), lines[0].property_cid);
+  const seed = read(z, 'captures.json').seed;
+  assert.deepEqual([seed.registered, seed.property_cid, seed.source.cid], [true, lines[0].property_cid, 'bxyz']);
+  // not in the lookup: the Seed seedFor() builds
+  const n = path.join(out, '00002222.zip');
+  assert.equal(read(n, 'address.json').unnormalized_address, '1 TEST ST, TX');
+  assert.equal(read(n, 'captures.json').seed.registered, false);
+});
+
+test('split: no registered Seeds lookup -> refused (unless --new-seeds); a tampered lookup -> refused', async () => {
+  const root = fixtureSources();
+  const src = { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') };
+  await assert.rejects(split({ sources: src, out: path.join(root, 'o'), buckets: 2 }), /registered-seeds=<dir> is required/);
+  const { dir } = lookupDir(root);
+  await assert.rejects(split({ sources: { ...src, 'registered-seeds': dir }, out: path.join(root, 'o'), buckets: 2, newSeeds: true }), /exclude each other/);
+  writeFileSync(path.join(dir, 'registered-seeds.ndjson.gz'), gzipSync(Buffer.from('{}\n')));
+  await assert.rejects(split({ sources: { ...src, 'registered-seeds': dir }, out: path.join(root, 'o'), buckets: 2 }), /sha256/);
 });
