@@ -851,7 +851,10 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  const entities = { ...b.entities };
+  // a published deed's null deed_type is not a valid value: re-emit the deed without it
+  for (const [, to] of pairsOf(relationships.sales_history_has_deed)) if (entities[to] && entities[to].deed_type === null) { const { deed_type, ...rest } = entities[to]; entities[to] = rest; }
+  return { entities, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);
@@ -1112,10 +1115,15 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
-  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  if (!seedAddr.unnormalized_address) { // no site address at all: do not link an address that cannot validate
+    delete group.relationships.property_has_address;
+    bump(stats, 'address_repair_reason_NO_SITE_ADDRESS');
+    return;
+  }
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
