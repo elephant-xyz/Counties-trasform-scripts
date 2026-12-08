@@ -188,3 +188,29 @@ test("company words: JV and other entity abbreviations make a company; names wit
   assert.deepEqual(parties("GRAHAM LC MARCEL III").companies, []);
   assert.deepEqual(parties("FUENTES, JOSE JR & PA").companies, []);
 });
+
+// Registered-Seeds re-prepare: the published boundary rides in the page under registered_geometry and is written as
+// published (same CID as Atlas), linked from the Seed parcel. Without it no geometry is written.
+test("published geometry under registered_geometry is written verbatim and linked from the parcel", () => {
+  const { createHash } = require("node:crypto");
+  const canonical = (v) => (v === null || typeof v !== "object" ? JSON.stringify(v)
+    : Array.isArray(v) ? `[${v.map(canonical).join(",")}]`
+      : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`);
+  const cid = (v) => {
+    const bytes = Buffer.concat([Buffer.from([0x01, 0xa9, 0x02, 0x12, 0x20]), createHash("sha256").update(canonical(v)).digest()]);
+    let out = "b", bits = 0, value = 0;
+    for (const b of bytes) { value = (value << 8) | b; bits += 8; while (bits >= 5) { out += "abcdefghijklmnopqrstuvwxyz234567"[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+    return bits ? out + "abcdefghijklmnopqrstuvwxyz234567"[(value << (5 - bits)) & 31] : out;
+  };
+  const published = JSON.parse(fs.readFileSync(path.join(FIXTURE, "published-geometry.jsonl"), "utf8").split("\n")[0]);
+  const r = run((input) => { input.registered_geometry = { source: { atlas_file: "counties/TX/bexar.json" }, geometry: [published.geometry] }; });
+  assert.deepEqual(r.read("geometry_1"), published.geometry);
+  assert.equal(cid(r.read("geometry_1")), published.geometry_cid);
+  assert.deepEqual(r.read("relationship_parcel_has_geometry_1"), { from: { "/": "./parcel.json" }, to: { "/": "./geometry_1.json" } });
+  assert.equal(cid({ from: { "/": cid(r.read("parcel")) }, to: { "/": published.geometry_cid } }), published.parcel_has_geometry_cid);
+  assert.ok(!r.files.includes("geometry_2.json"));
+  fs.rmSync(r.dir, { recursive: true, force: true });
+  const plain = run();
+  assert.ok(!plain.files.some((f) => f.startsWith("geometry") || f.includes("has_geometry")));
+  fs.rmSync(plain.dir, { recursive: true, force: true });
+});

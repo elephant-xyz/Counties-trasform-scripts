@@ -72,3 +72,10 @@
     chose (`LEE Q SMITH & JANE A` gives Jane A Smith, was Jane A Lee).
   - tax: a frozen row caps the levy only when `freeze_ceiling` is a number; a blank or non-numeric
     ceiling leaves the levy uncapped (it was capped to 0).
+
+- 2026-12-08: published parcel boundaries. A zip re-prepared with `bexar/registered-seeds/reseed.mjs --geometry
+  registered_geometry` carries the parcel's published geometry records (Atlas County group, `geometry` via
+  `parcel_has_geometry`) in the page under `registered_geometry`; `data_extractor.js` writes each one as published
+  (`geometry_<n>`) and links it from the Seed parcel (`relationship_parcel_has_geometry_<n>`), so the records keep
+  their Atlas CIDs. Without that key nothing changes. Reason: the BCAD pages hold no boundaries, so a re-run on
+  prepared zips dropped all 710,319 published geometry records.

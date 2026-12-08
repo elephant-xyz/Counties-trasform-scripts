@@ -68,6 +68,14 @@ const base = (req) => ({ source_http_request: req, request_identifier: rid });
 // Seed parcel unchanged: it fixes the property CID to the published one.
 write("parcel", parcel);
 
+// Published parcel boundaries, carried over byte for byte (BCAD pages have none): the re-prepared zip
+// (bexar/registered-seeds/reseed.mjs --geometry registered_geometry) adds the published geometry records to the page
+// under registered_geometry. Each is written as published and linked from the Seed parcel.
+((input.registered_geometry || {}).geometry || []).forEach((g, i) => {
+  write(`geometry_${i + 1}`, g);
+  rel("parcel_has_geometry", "parcel", `geometry_${i + 1}`);
+});
+
 // ---------- structured site address ----------
 // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
 // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only the
