@@ -44,7 +44,25 @@ of the county.
 `split.mjs` over the full files: 405,725 zips (1.35 GB), 48 min on a laptop (disk-bound), 218 MB peak RSS. 5,208 RE
 numbers only in the 2025 roll or the sales file were counted and not written.
 
-`buildGroup` over all 405,725 zips: {{DRY}}
+`buildGroup` over all 405,725 zips: **0 errors.** At most 2,507 entities + relationships on one parcel (1425040100R, 622 transfers; its CAR is 716 KB,
+under the 1 MiB packed-block limit); 1 parcel over 1,500 files; 47 parcels keep Building layouts only (46) or one
+parcel structure (1) to stay within the 1,500-file building budget.
+
+Relationships: tax 804,054, sales 2,056,434, deeds 2,038,172, person 477,713, company 147,007, lot 405,725, layout
+393,030 (+ 2,719,807 child links), structure 390,535, utility 361,066.
+
+| Address outcome | Parcels |
+|---|---|
+| Structured `address_1` linked | 375,217 (92.5%) |
+| No house number (`0 …`, road-only situs) | 28,730 |
+| The split disagrees with the roll's own parts (left unlinked) | 1,099 |
+| Unparseable / schema pattern / no address text | 370 / 109 / 10 |
+| Condo-like property with no unit in its site address | 190 |
+| Confidential parcels, withheld by a rule added after this run (they were among the linked ones) | 11 |
+
+Owner lines: 493,702 people and 147,217 companies parsed; 5,017 lines not parsed (masked `** CONFIDENTIAL **` lines and
+names the shared parser cannot split safely) are left in the captures. 11,417 parcels have owners but no dated
+transfer: their owners go on one undated transfer.
 
 ## Compared with Atlas (50 parcels)
 
