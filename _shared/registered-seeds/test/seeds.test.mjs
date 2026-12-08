@@ -69,6 +69,23 @@ test('openRegisteredSeeds checks the receipt sha256; registeredSeeds streams eve
   assert.throws(() => openRegisteredSeeds(mkdtempSync(path.join(os.tmpdir(), 'none-'))), /no receipt.json/);
 });
 
+test('openRegisteredSeeds checks county and group; registeredSeeds checks the line count and the gzip', async () => {
+  const dir = lookupDir(PUBLISHED);
+  const receiptFile = path.join(dir, 'receipt.json');
+  const r = JSON.parse(readFileSync(receiptFile, 'utf8'));
+  writeFileSync(receiptFile, JSON.stringify({ ...r, county: 'tarrant-tx', source: { cid: 'bgroup' }, properties: 2 }));
+  assert.equal(openRegisteredSeeds(dir, { county: 'tarrant-tx', groupCid: 'bgroup' }).receipt.properties, 2);
+  assert.throws(() => openRegisteredSeeds(dir, { county: 'wake-nc' }), /county tarrant-tx, expected wake-nc/);
+  assert.throws(() => openRegisteredSeeds(dir, { groupCid: 'bother' }), /built from group bgroup, expected bother/);
+  const { file } = openRegisteredSeeds(dir);
+  const all = async (lines) => { const got = []; for await (const l of registeredSeeds(file, lines)) got.push(l); return got; };
+  assert.equal((await all(2)).length, 2);
+  await assert.rejects(all(3), /2 lines, the receipt lists 3/);
+  const gz = readFileSync(file);
+  writeFileSync(file, gz.subarray(0, gz.length - 12)); // truncated
+  await assert.rejects(all(null));
+});
+
 test('every county copy equals the master (node _shared/registered-seeds/sync.mjs)', () => {
   const root = path.resolve(import.meta.dirname, '..', '..', '..');
   for (const c of COUNTIES) assert.equal(readFileSync(path.join(root, c, 'bulk', 'registered-seeds.mjs'), 'utf8'), copyText(), c);

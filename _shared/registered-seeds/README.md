@@ -11,17 +11,20 @@ and builds a new Seed only for a parcel that is not there. The repaired site add
 | File | What |
 |---|---|
 | `build.py` | Published County group tables -> `registered-seeds.ndjson.gz` + `receipt.json` (needs `pyarrow`) |
-| `seeds.mjs` | What a split uses: `openRegisteredSeeds` (checks the receipt sha256), `registeredSeeds` (streams the lines), `chooseSeed`, `seedCid` |
+| `seeds.mjs` | What a split uses: `openRegisteredSeeds` (checks the receipt sha256, and the county and group the split expects), `registeredSeeds` (streams the lines, checks their count against the receipt), `chooseSeed`, `seedCid` |
 | `sync.mjs` | Writes the copy each split imports (`<county>/bulk/registered-seeds.mjs`); `--check` fails on a stale copy |
 | `test/` | `node --test _shared/registered-seeds/test/*.test.mjs` |
 
-Used by `mecklenburg/bulk`, `wake/bulk` and `tarrant/bulk` (`--source registered-seeds=<dir>`).
+Used by `tarrant/bulk` only (`--source registered-seeds=<dir>`). Wake and Mecklenburg will use it in a later change;
+`sync.mjs` writes a copy only for the counties that use it. CI (`.github/workflows/registered-seeds.yml`) runs the
+tests and `sync.mjs --check`.
 
 ## Build a lookup
 
 From the county's file on `elephant-xyz/atlas` main (`counties/<ST>/<county>.json`, group `county`): fetch the
 `tables` root (`https://ipfs.filebase.io/ipfs/<tables>?format=dag-json`) and the parts of `parcel`, `address`,
-`address_has_parcel` (Mecklenburg also `geometry`, `parcel_has_geometry`) into one folder, then
+`address_has_parcel` (with `--geometry`, which Tarrant needs, also `geometry` and `parcel_has_geometry`) into one
+folder, then
 
 ```bash
 python3 _shared/registered-seeds/build.py --tables <dir> --atlas <county>.json --out out/ [--geometry]

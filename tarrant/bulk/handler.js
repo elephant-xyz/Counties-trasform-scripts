@@ -14,9 +14,15 @@
 // in the input zip instead of a packed rows.ndjson.gz. The split writes the registered Seed of a published account
 // (verbatim) or, for a new one, the Seed built by seedFor() below.
 //
-// Then the unnormalized site address of the Seed in the input zip (ctx.input.address, whichever way it was written)
-// is split by the synced _shared/address-repair rules into a structured address_1 linked from property_has_address
-// (same step as bulk/handler.js; the Seed stays unchanged).
+// The Seed in the input zip (ctx.input.parcel, ctx.input.address) is never changed: a registered Seed keeps the
+// published property ID. The site address of the current roll (the address seedFor() builds, which equals the Seed's
+// for every account whose situs did not change) is split by the synced _shared/address-repair rules into a
+// structured address_1 linked from property_has_address (same step as bulk/handler.js). address_1 is its own entity,
+// not the Seed's address object, so it follows the roll.
+//
+// Boundaries: an account with published geometry (captures/registered-geometry.json, from the registered Seeds
+// lookup) gets those geometry objects verbatim, so their CIDs and parcel_has_geometry stay the published ones; an
+// account without falls back to its OD_Parcels polygons.
 
 export const config = { timeoutMs: 60000 };
 
@@ -865,9 +871,9 @@ function classes(group) {
   }
   return cls;
 }
-function repairSiteAddress(group, stats) {
+// `seedAddr` is the current roll's site address (not necessarily the Seed's address object).
+function repairSiteAddress(group, stats, seedAddr) {
   const seedKey = group.seed.address;
-  const seedAddr = group.entities[seedKey];
   if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
@@ -916,20 +922,37 @@ function repairSiteAddress(group, stats) {
   bump(stats, 'address_repaired');
 }
 
+const canonicalJson = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v)
+  : Array.isArray(v) ? `[${v.map(canonicalJson).join(',')}]`
+    : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`);
+
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
-// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address}); the site address is read from it.
-// Without it, the Seed seedFor() builds.
+// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address}): it is the group's Seed (the
+// relationships point to it). Without it, the Seed seedFor() builds. The site address is always the current roll's.
 export function buildGroup(caps, pid, stats = {}, seed = null) {
   const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats);
+  const site = files['address.json']; // seedFor(caps, pid).address
   if (seed) {
     if (!seed.parcel || seed.parcel.parcel_identifier !== pid || !seed.address) throw new Error(`the input Seed is not the Seed of ${pid}`);
     files['parcel.json'] = seed.parcel; files['address.json'] = seed.address;
+    if (canonicalJson(seed.address) !== canonicalJson(site)) bump(stats, 'seed_address_not_current_roll');
+  }
+  const reg = caps['registered-geometry'];
+  if (reg) {
+    if (reg.parcel_identifier !== pid || !Array.isArray(reg.geometry) || !reg.geometry.length) throw new Error(`registered-geometry capture is not ${pid}'s`);
+    for (const k of Object.keys(files)) if (/^(relationship_parcel_)?geometry_\d+\.json$/.test(k)) delete files[k];
+    county.parcel_has_geometry = reg.geometry.map((g, i) => {
+      files[`geometry_${i + 1}.json`] = g;
+      files[`relationship_parcel_geometry_${i + 1}.json`] = { from: link('parcel.json'), to: link(`geometry_${i + 1}.json`) };
+      return link(`relationship_parcel_geometry_${i + 1}.json`);
+    });
+    bump(stats, 'geometry_registered');
   }
   const group = filesToGroup(files, county);
-  // No site address in any source (no True Prodigy situs, blank Situs_Address): the Seed's address carries no value,
-  // so the property is not linked to it (the lexicon requires a linked address to have its street parts).
-  if (!group.entities[group.seed.address].unnormalized_address) { delete group.relationships.property_has_address; bump(stats, 'address_none_in_source'); }
-  repairSiteAddress(group, stats);
+  // No site address in the current roll (no True Prodigy situs, blank Situs_Address): the property is not linked to
+  // an address (the lexicon requires a linked address to have its street parts).
+  if (!site.unnormalized_address) { delete group.relationships.property_has_address; bump(stats, 'address_none_in_source'); }
+  repairSiteAddress(group, stats, site);
   const cls = classes(group);
   const name = {}; const counters = {}; const entities = [];
   for (const [k, e] of Object.entries(group.entities)) {
