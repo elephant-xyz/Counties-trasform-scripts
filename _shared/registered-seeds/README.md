@@ -15,9 +15,9 @@ and builds a new Seed only for a parcel that is not there. The repaired site add
 | `sync.mjs` | Writes the copy each split imports (`<county>/bulk/registered-seeds.mjs`); `--check` fails on a stale copy |
 | `test/` | `node --test _shared/registered-seeds/test/*.test.mjs` |
 
-Used by `tarrant/bulk` only (`--source registered-seeds=<dir>`). Wake and Mecklenburg will use it in a later change;
-`sync.mjs` writes a copy only for the counties that use it. CI (`.github/workflows/registered-seeds.yml`) runs the
-tests and `sync.mjs --check`.
+Used by `tarrant/bulk`, `wake/bulk` and `mecklenburg/bulk` (`--source registered-seeds=<dir>`); `sync.mjs` writes a
+copy for each of them. CI (`.github/workflows/registered-seeds.yml`) runs the
+tests, `sync.mjs --check` and the Wake and Mecklenburg split and handler tests.
 
 ## Build a lookup
 

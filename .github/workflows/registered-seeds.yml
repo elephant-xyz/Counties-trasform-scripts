@@ -5,6 +5,8 @@ on:
     paths:
       - "_shared/registered-seeds/**"
       - "*/bulk/registered-seeds.mjs"
+      - "wake/bulk/**"
+      - "mecklenburg/bulk/**"
       - ".github/workflows/registered-seeds.yml"
 
 permissions:
@@ -22,3 +24,7 @@ jobs:
         run: node --test _shared/registered-seeds/test/*.test.mjs
       - name: Every county copy matches the master
         run: node _shared/registered-seeds/sync.mjs --check
+      - name: Wake split and handler
+        run: node --test wake/bulk/test/*.test.mjs
+      - name: Mecklenburg split and handler
+        run: node --test mecklenburg/bulk/test/*.test.mjs
