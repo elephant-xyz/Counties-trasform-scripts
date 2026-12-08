@@ -93,6 +93,52 @@ function withFastLookups($) {
   return dom;
 }
 
+// Building sections. The page repeats a building once per unit address: "Building 1" at 8299 W BEAVER ST Unit 21,
+// then "Building 1" again at Unit 11, and so on (0062170400R shows its 4 buildings 11 times). The copies are the same
+// markup apart from the repeater item in the ids and the two site address lines. buildingSections($) returns the
+// "#details_buildings .actualBuildingData" sections in page order, leaving out a section only when an earlier one
+// has the same "Building N" header and the same markup once those two differences are set aside. Sections that
+// differ in anything else (type, year, value, areas, elements, attributes, traverse) stay, even under one number.
+// The site address lines are not read by any script, so leaving out a copy drops no value the output uses.
+const REPEATER_ITEM = /repeaterBuilding_ctl\d+_/g;
+const SITE_ADDRESS_LINE = /(<span\b[^>]*\bid="[^"]*lblBuildingSiteAddressLine\d*"[^>]*>)[^<]*(<\/span>)/g;
+
+let sectionsFor = null;
+let cachedSections = null;
+
+// The text of the nearest h3 before the section among its siblings (the page's "Building N" header), or "".
+function buildingHeader($, el) {
+  for (let node = el.prev; node; node = node.prev) {
+    if (node.type === "tag" && node.name === "h3") return $(node).text().replace(/\s+/g, " ").trim();
+  }
+  return "";
+}
+
+function buildingSections($) {
+  if (sectionsFor === $ && cachedSections) return $(cachedSections);
+  // Serialising a section is slow on a 100+ building page, so only sections that share a header are compared.
+  const markup = new Map();
+  const markupOf = (el) => {
+    if (!markup.has(el)) {
+      markup.set(el, $.html(el).replace(REPEATER_ITEM, "repeaterBuilding_").replace(SITE_ADDRESS_LINE, "$1$2"));
+    }
+    return markup.get(el);
+  };
+  const keptByHeader = new Map();
+  const kept = [];
+  $("#details_buildings .actualBuildingData").each((_, el) => {
+    const header = buildingHeader($, el);
+    const earlier = keptByHeader.get(header);
+    if (earlier && earlier.some((other) => markupOf(other) === markupOf(el))) return;
+    if (earlier) earlier.push(el);
+    else keptByHeader.set(header, [el]);
+    kept.push(el);
+  });
+  sectionsFor = $;
+  cachedSections = kept;
+  return $(kept);
+}
+
 function loadDom(html) {
   if (cachedDom && cachedHtml === html) return cachedDom;
   cachedDom = withFastLookups(cheerio.load(html));
@@ -100,4 +146,4 @@ function loadDom(html) {
   return cachedDom;
 }
 
-module.exports = { loadDom };
+module.exports = { loadDom, buildingSections, buildingHeader };
