@@ -146,7 +146,7 @@ test('handler writes every entity and relationship through ctx', async () => {
   const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
   const written = {}; const rs = [];
   const ctx = {
-    input: { request_identifier: '01234567', captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    input: { request_identifier: '01234567', ...seedFor(c, '01234567'), captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (n, o) => { written[n] = o; },
     writeRelationship: async (r) => { rs.push(r); },
@@ -154,4 +154,25 @@ test('handler writes every entity and relationship through ctx', async () => {
   await handler(ctx);
   for (const r of rs) for (const e of [r.from, r.to]) assert.ok(e === 'parcel' || e === 'address' || written[e], `${r.type} -> ${e}`);
   assert.ok(written.property_1 && written.tax_1 && written.lot_1 && written.address_1);
+});
+
+test('the site address is repaired from the Seed in the input zip (a registered Seed), not rebuilt from the rows', async () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const built = seedFor(c, '01234567');
+  // unchanged Seed: the same County group as without one
+  assert.deepEqual(buildGroup(c, '01234567', {}, built), buildGroup(c, '01234567'));
+  // a registered Seed with an older address text
+  const address = { ...built.address, unnormalized_address: '40 EXAMPLE DR, FORT WORTH, TX' };
+  delete address.postal_code;
+  const written = {};
+  await handler({
+    input: { request_identifier: '01234567', parcel: built.parcel, address, captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    readCapture: async (n) => JSON.stringify(c[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async () => {},
+  });
+  assert.equal(written.address_1.street_number, '40');
+  assert.equal(written.address_1.postal_code ?? null, null);
+  // a Seed with no site address: the property is not linked to an address
+  const g = buildGroup(c, '01234567', {}, { parcel: built.parcel, address: { ...built.address, unnormalized_address: null } });
+  assert.deepEqual(g.relationships.filter((r) => r.type === 'property_has_address'), []);
+  assert.throws(() => buildGroup(c, '01234567', {}, { parcel: { ...built.parcel, parcel_identifier: '07654321' }, address }), /not the Seed of 01234567/);
 });

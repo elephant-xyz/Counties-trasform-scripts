@@ -478,7 +478,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 })();
 // === END GENERATED _shared/address-repair ===
 
-export const SOURCES = ['gis-parcels', 'cama', 'gis-sales', 'gis-master-address', 'taxbill'];
+export const SOURCES = ['gis-parcels', 'cama', 'gis-sales', 'gis-master-address', 'taxbill', 'registered-seeds'];
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -829,19 +829,46 @@ function ownershipBlock(caps) {
 // parse hint. "UNINC" is no city: the postal city and the ZIP come from the county master address point of this
 // parcel with the same house number and street, when all such points agree. An address the rules cannot repair leaves
 // no property_has_address link.
-export function repairSiteAddress(seed, cityInText, prop, points, stats) {
+// The Seed's site address text in the county's forms: "<street> <city> NC", or "<street>, <unit> <city> NC" (a unit
+// after the comma: "17811 HALF MOON LN, A CORNELIUS NC"), either sometimes ending " -<zip>"; <city> is the Seed's
+// city_name or UNINC. Given to the shared rules as "<street> UNIT <unit> <city> NC <zip>" with <city> as the hint.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function siteText(address) {
+  const t = str(address && address.unnormalized_address);
+  if (t) {
+    for (const c of [str(address.city_name), 'UNINC']) {
+      const m = c && t.match(new RegExp(`^(.*?) ${esc(c)} NC(?: -?(\\d{5}))?$`));
+      if (!m) continue;
+      const u = m[1].match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
+      const street = u ? u[1].trim() : m[1];
+      return { text: `${street}${u ? ` UNIT ${u[2].toUpperCase()}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit: u ? u[2].toUpperCase() : null };
+    }
+  }
+  return { text: t, city: null, street: t && str(t.split(',')[0]), unit: null };
+}
+
+export function repairSiteAddress(seed, prop, points, stats) {
   const sa = seed.address;
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
-  const parsed = parseAddress(sa.unnormalized_address, { city: cityInText, state: 'NC' });
+  const st = siteText(sa);
+  let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
   // the lexicon's property_has_address rule also requires a unit for structure_form ApartmentUnit / Loft
   if ((unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
-    || prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+    || prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') && !parsed.fields.unit_identifier) {
+    // a unit-less Seed text: the unit of this parcel's master address points at the same house number and street,
+    // when they name exactly one unit ("19329 WATERMARK DR 432", txt_addr_unit 432)
+    const units = new Set(points.map((p) => [str(p.attributes.address), str(p.attributes.txt_addr_unit)])
+      .filter(([a, u]) => u && st.street && a === `${st.street} ${u}`).map(([, u]) => u.toUpperCase()));
+    const unit = units.size === 1 ? [...units][0] : null;
+    const again = unit && st.city && st.text.startsWith(`${st.street} `) ? parseAddress(`${st.street} UNIT ${unit}${st.text.slice(st.street.length)}`, { city: st.city, state: 'NC' }) : null;
+    if (!again || again.status !== 'parsed' || !again.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+    parsed = again; bump(stats, 'address_unit_from_master_address');
+  }
   const f = { ...parsed.fields };
   if (f.city_name === 'UNINC') f.city_name = null;
-  // master address points of the parcel at this house number and street (unit-less points first)
-  const street = sa.unnormalized_address.replace(new RegExp(`\\s+${(cityInText || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+NC$`), '');
-  const hits = points.filter((p) => str(p.attributes.address) === street);
+  // master address points of the parcel at this house number and street (with or without a unit)
+  const hits = points.filter((p) => { const a = str(p.attributes.address), u = str(p.attributes.txt_addr_unit); return a === st.street || (u && a === `${st.street} ${u}`); });
   const zips = new Set(hits.map((p) => str(p.attributes.cde_zip1)).filter((z) => z && /^\d{5}$/.test(z)));
   const pocity = new Set(hits.map((p) => str(p.attributes.nme_po_city)).filter(Boolean));
   if (!f.postal_code && zips.size === 1) { const z = [...zips][0]; if (!schemaProblem({ ...f, postal_code: z })) { f.postal_code = z; bump(stats, 'address_postal_code_from_master_address'); } }
@@ -863,7 +890,7 @@ export function repairSiteAddress(seed, cityInText, prop, points, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(caps, pid, stats = {}) {
+export function buildGroup(caps, pid, stats = {}, seed = null) {
   for (const s of SOURCES) if (caps[s] && caps[s].parcel_identifier !== pid) throw new Error(`capture ${s} is for ${caps[s].parcel_identifier}, not ${pid}`);
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
@@ -924,10 +951,14 @@ export function buildGroup(caps, pid, stats = {}) {
   };
   const propName = ent('property', prop);
   rel('property_has_parcel', propName, 'parcel');
+  // parcel geometry: the published group's geometry objects of this parcel (registered Seeds lookup), verbatim
+  const geometry = (caps['registered-seeds'] && caps['registered-seeds'].geometry) || [];
+  geometry.forEach((obj, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, obj)));
+  if (geometry.length) bump(stats, 'geometry_written', geometry.length);
 
   // address_1 (structured site address, from the Seed)
-  const seed = seedFiles(caps, pid);
-  const site = repairSiteAddress(seed, seed.cityInText, prop, recs(caps, 'gis-master-address'), stats);
+  const theSeed = seed && seed.address ? seed : seedFiles(caps, pid);
+  const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats);
   if (site) rel('property_has_address', propName, ent('address_1', site));
 
   // lot: ACRE -> acres as given; SQUARE FEET -> square feet as given; lot-style units (LOT, WATERFRONT, ...) carry a
@@ -1073,7 +1104,8 @@ export async function handler(ctx) {
   const caps = {};
   for (const s of SOURCES) if (listed.includes(s)) caps[s] = JSON.parse(await ctx.readCapture(s));
   if (!caps['gis-parcels'] && !caps.cama) throw new Error('captures.json lists neither gis-parcels nor cama');
-  const { entities, relationships, stats } = buildGroup(caps, pid);
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const { entities, relationships, stats } = buildGroup(caps, pid, {}, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
