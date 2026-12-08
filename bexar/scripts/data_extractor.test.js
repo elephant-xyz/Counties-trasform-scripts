@@ -214,3 +214,29 @@ test("published geometry under registered_geometry is written verbatim and linke
   assert.ok(!plain.files.some((f) => f.startsWith("geometry") || f.includes("has_geometry")));
   fs.rmSync(plain.dir, { recursive: true, force: true });
 });
+
+test("an undivided-interest account (a taxing unit once per owner) gets one exemption line per owner", () => {
+  const { read, files, dir } = run((input) => {
+    const rows = input.detail_2026.response.TaxingJurisdictions.Details;
+    const county = rows.find((t) => t.entity_cd.trim() === "11");
+    rows.push({ ...county, owner_id: 999, taxable_val: 1000 });
+  });
+  assert.ok(!files.includes("tax_exemption_2026_11.json"));
+  assert.equal(read("tax_exemption_2026_11_owner_381530").taxable_value_amount, 280168);
+  assert.equal(read("tax_exemption_2026_11_owner_999").taxable_value_amount, 1000);
+  assert.ok(files.includes("tax_exemption_2026_55.json")); // units listed once keep their name
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("a GIS-layer Seed (request_identifier BCAD<account>-OID<n>) checks the page against the account", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-bcad-"));
+  fs.copyFileSync(path.join(FIXTURE, "input.json"), path.join(dir, "input.json"));
+  fs.copyFileSync(path.join(FIXTURE, "address.json"), path.join(dir, "address.json"));
+  const parcel = JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8"));
+  fs.writeFileSync(path.join(dir, "parcel.json"), JSON.stringify({ ...parcel, request_identifier: `BCAD${parcel.parcel_identifier}-OID1` }));
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const property = JSON.parse(fs.readFileSync(path.join(dir, "data", "property.json"), "utf8"));
+  assert.equal(property.parcel_identifier, parcel.parcel_identifier);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

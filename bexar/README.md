@@ -83,7 +83,19 @@ node --test bexar/registered-seeds/test/*.test.mjs
 ```
 
 `build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
-the row's `property_cid`. A parcel not in the lookup keeps its prepared Seed and gets no geometry. As a
+the row's `property_cid`. A parcel not in the lookup keeps its prepared Seed and gets no geometry. The run stops on a
+zip whose `parcel.json` names another parcel or another request than the published Seed (the only accepted difference:
+11 GIS Seeds registered as `BCAD<account>-OID<n>`), on more new parcels than `--max-new` (2026-12-06: 1, `633905`),
+and on a published parcel with no prepared zip unless `--allow-missing` lists it.
+
+**Published parcels with no prepared zip (a person's decision).** 2,747 of the 751,360 published accounts are not in
+the 2026-12-06 prepare (`registered-seeds/allow-missing-2026-12-06.txt`); 5 of them carry a published boundary
+(1091497, 1251282, 1253767, 1312636, 1465534: BCAD answers 204 for 2026, so they are retired). A random 30 of the
+2,747: 12 are deleted or merged for 2026 per their BCAD comment, 18 still answer for 2026 with no such note (missing
+from the advanced-search account list). A run with `--allow-missing allow-missing-2026-12-06.txt` drops all of them
+from the County group; preparing them first keeps them. The other 7 published boundaries not carried by run cf066ce5
+belong to parcels that run excluded (`ADDRESS_CONFIDENTIAL`); their zips carry the boundary, so it is written if a
+re-run gets them through. As a
 county-pipeline split (the zips land under `runs/elephant-splits/` and use the `county-archive-bexar-tx` mapping, as
 there is no `-bulk` one):
 
@@ -95,7 +107,7 @@ there is no `-bulk` one):
     "registered-seeds": "s3://elephant-oracle-prepare/prepare/tx/bexar/registered-seeds/baguqeeraov2niad7imguqfblf7jbogtbzyqsmudrrz6spwdfddvn6o4vawda/"
   },
   "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "bexar/registered-seeds", "entry": "reseed.mjs" },
-  "extra_args": ["--geometry", "registered_geometry"],
+  "extra_args": ["--geometry", "registered_geometry", "--max-new", "1"],
   "upload_concurrency": 64,
   "timeout_minutes": 720
 }

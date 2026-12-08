@@ -147,7 +147,10 @@ node --test cobb/registered-seeds/test/*.test.mjs
 
 `build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
 the row's `property_cid`. `reseed.mjs` changes only `parcel.json`, `address.json` and `captures.json` (`seed`:
-registered, property CID, lookup source); a parcel not in the lookup keeps its prepared Seed. Cobb publishes no
+registered, property CID, lookup source); a parcel not in the lookup keeps its prepared Seed. The run stops on a zip whose
+`parcel.json` names another parcel or another request than the published Seed, on more new parcels than `--max-new`
+(2026-12-06: 8), and on a published parcel with no prepared zip unless `--allow-missing <file>` lists it (2026-12-06:
+none; all 266,246 published parcels have a zip). Cobb publishes no
 parcel geometry. As a county-pipeline split (the zips land under `runs/elephant-splits/` and use the
 `county-archive-cobb-ga` mapping, as there is no `-bulk` one):
 
@@ -159,6 +162,7 @@ parcel geometry. As a county-pipeline split (the zips land under `runs/elephant-
     "registered-seeds": "s3://elephant-oracle-prepare/prepare/ga/cobb/registered-seeds/baguqeeragaqgpeix2i3l4z7x3iockpich72gkgio5h6vc5pi435i5hws4ifa/"
   },
   "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "cobb/registered-seeds", "entry": "reseed.mjs" },
+  "extra_args": ["--max-new", "8"],
   "upload_concurrency": 64,
   "timeout_minutes": 360
 }
