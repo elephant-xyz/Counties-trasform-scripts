@@ -225,8 +225,8 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.equal(a.township, null);
 
   // structure (loose: the structure mapping is still changing)
-  assert.equal(t.property_has_structure, 1);
-  assert.equal(e.structure.number_of_buildings, 1);
+  assert.equal(t.layout_has_structure, 1); // one structure per building, linked from its Building layout
+  assert.equal(e.structure_1.number_of_buildings, 1);
 
   // every relationship names entities that exist (or the Seed's)
   const names = new Set([...Object.keys(e), 'parcel', 'address']);
@@ -282,6 +282,7 @@ test('vacant land with house number 0: VacantLand, no structure, no address_1, S
   assert.ok(!('property_structure_built_year' in e.property));
   assert.ok(!('livable_floor_area' in e.property));
   assert.equal(t.property_has_structure, undefined);
+  assert.equal(t.layout_has_structure, undefined);
   assert.equal(t.property_has_address, undefined);
   assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
   assert.equal(e.lot.lot_size_acre, 2);
@@ -364,7 +365,7 @@ test('multi-building parcel: buildings counted, heated area and units summed, fi
   ];
   const { e } = run(re, roll);
   assert.equal(e.property.property_type, 'MultiFamilyLessThan10');
-  assert.equal(e.structure.number_of_buildings, 2);
+  assert.equal(e.structure_1.number_of_buildings, 2);
   assert.equal(e.property.livable_floor_area, '2500');
   assert.equal(e.property.number_of_units, 5);
   assert.equal(e.property.property_structure_built_year, 1980);

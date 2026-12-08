@@ -618,17 +618,1386 @@ const USAGE = {
 const ESTATE = { '04': 'Condominium', '05': 'Cooperative', '93': 'SubsurfaceRights', '94': 'RightOfWay' };
 export const dorCode = (v) => { const s = str(v); return s && /^\d{1,3}$/.test(s) && Number(s) < 100 ? String(Number(s)).padStart(2, '0') : null; };
 
-const STRUCTURE_NULLS = ['architectural_style_type', 'attachment_type', 'exterior_wall_material_primary',
-  'exterior_wall_material_secondary', 'exterior_wall_condition', 'exterior_wall_insulation_type',
-  'flooring_material_primary', 'flooring_material_secondary', 'subfloor_material', 'flooring_condition',
-  'interior_wall_structure_material', 'interior_wall_surface_material_primary', 'interior_wall_surface_material_secondary',
-  'interior_wall_finish_primary', 'interior_wall_finish_secondary', 'interior_wall_condition', 'roof_covering_material',
-  'roof_underlayment_type', 'roof_structure_material', 'roof_design_type', 'roof_condition', 'roof_age_years',
-  'gutters_material', 'gutters_condition', 'roof_material_type', 'foundation_type', 'foundation_material',
-  'foundation_waterproofing', 'foundation_condition', 'ceiling_structure_material', 'ceiling_surface_material',
-  'ceiling_insulation_type', 'ceiling_height_average', 'ceiling_condition', 'exterior_door_material',
-  'interior_door_material', 'window_frame_material', 'window_glazing_type', 'window_operation_type',
-  'window_screen_material', 'primary_framing_material', 'secondary_framing_material', 'structural_damage_indicators'];
+const OUTPUT_FILE_LIMIT = 512; // Transform writes each entity and relationship as one file
+// ===================================== buildings: structure, utility, layout =====================================
+// Port of the Duval page handler (duval/scripts/structureMapping.js, utilityMapping.js, layoutMapping.js and the
+// linking in data_extractor.js) onto the DCPAO certified roll. The page shows the same records the roll holds:
+//   00005 building  -> the page's building section (type "0101 - SFR 1 STORY", year built)
+//   00006 element   -> the Elements table: label (from the element code, BUILDING_ELEMENT_LABEL), code, detail text
+//   00007 attribute -> the Attributes table: label (field 4, e.g. "Stories"), value (field 5)
+//   00008 subarea   -> the Area table: type (field 4, e.g. "Base Area"), gross 5, effective 6, heated 7; the page's
+//                      "Total" row is the sum of the rows
+//   00009 condo     -> the condo unit block ("Beds" field 8, "Baths" field 9)
+//   00011 feature   -> the Extra Features table: building 2, code 3, description 4, length 6, width 7, units 8, value 12
+// Everything sits inside one closure so that its names cannot clash with the handler's.
+const { structuresOf, utilitiesOf, layoutsOf, buildingGroup, BUILDING_LIMITS } = (() => {
+
+const FEATURE_MAPPINGS = [
+  {
+    matchers: [/^POL/i, /^PLX/i, /POOL/i],
+    layout: { spaceType: "Outdoor Pool", isExterior: true, isFinished: false },
+    accessory: { type: "Pool" },
+  },
+  {
+    matchers: [
+      /^SPAC/i,
+      /^SPAR/i,
+      /^SPAB/i,
+      /^JAC/i,
+      /HOT\s*TUB/i,
+      /JACUZZI/i,
+      /\bSPA\b(?=.*(HOT|TUB|JACUZZI))/i,
+    ],
+    layout: { spaceType: "Hot Tub / Spa Area", isExterior: true, isFinished: false },
+    accessory: { type: "Hot Tub" },
+  },
+  {
+    matchers: [
+      /^SCP/i,
+      /^SCN/i,
+      /^SC[A-Z]/i,
+      /^FSP/i,
+      /^FDS/i,
+      /^UDS/i,
+      /^USP/i,
+      /SCREEN(?:ED)?\s*PORCH/i,
+    ],
+    layout: { spaceType: "Screened Porch", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^FEP/i, /^ENCL?/i, /ENCLOSED PORCH/i],
+    layout: { spaceType: "Enclosed Porch", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^FOP/i, /^OP(?!P)/i, /OPEN\s+PORCH/i],
+    layout: { spaceType: "Open Porch", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^DCK/i, /^DC/i, /DECK/i],
+    layout: { spaceType: "Deck", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^PTO/i, /^PAT/i, /PATIO/i],
+    layout: { spaceType: "Patio", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^BAL/i, /^LOG/i, /BALCONY/i],
+    layout: { spaceType: "Balcony", isExterior: true, isFinished: false },
+  },
+  {
+    matchers: [/^CAB/i, /CABANA/i],
+    layout: { spaceType: "Enclosed Cabana", isExterior: true, isFinished: false },
+    accessory: { type: "Cabana" },
+  },
+  {
+    matchers: [/^GZ/i, /GAZEBO/i],
+    layout: { spaceType: "Gazebo", isExterior: true, isFinished: false },
+    accessory: { type: "Gazebo" },
+  },
+  {
+    matchers: [/^CP/i, /^CPP/i, /CARPORT/i],
+    layout: { spaceType: "Detached Carport", isExterior: true, isFinished: false },
+    accessory: { type: "Carport" },
+  },
+  {
+    matchers: [/^FCP/i, /^FDC/i, /DET\s*CARPORT/i],
+    layout: { spaceType: "Detached Carport", isExterior: true, isFinished: false },
+    accessory: { type: "Carport" },
+  },
+  {
+    matchers: [/^FGR/i, /^FDG/i, /GARAGE/i],
+    layout: { spaceType: "Detached Garage", isExterior: true, isFinished: false },
+    accessory: { type: "Garage" },
+  },
+  {
+    matchers: [/^GR/i],
+    layout: { spaceType: "Detached Garage", isExterior: true, isFinished: false },
+    accessory: { type: "Garage" },
+  },
+  {
+    matchers: [/^SH/i, /^TS/i, /^HS/i, /^ST/i, /SHED/i],
+    layout: { spaceType: "Shed", isExterior: true, isFinished: false },
+    accessory: { type: "Shed" },
+  },
+  {
+    matchers: [/^GH/i, /GREENHOUSE/i],
+    layout: { spaceType: "Greenhouse", isExterior: true, isFinished: true },
+    accessory: { type: "Greenhouse" },
+  },
+  {
+    matchers: [/^MZ/i, /LOFT/i],
+    layout: { spaceType: "Storage Loft", isExterior: false, isFinished: true },
+    accessory: { type: "Storage Loft" },
+  },
+  {
+    matchers: [/^RB/i, /GAME ROOM/i],
+    layout: { spaceType: "Game Room", isExterior: false, isFinished: true },
+  },
+  {
+    matchers: [/^PV/i, /PAV(?:E|ING)/i],
+    accessory: { type: "Paved Surface" },
+  },
+  {
+    matchers: [/^FCL/i, /^FCB/i, /^FC/i, /^FW/i, /FENCE/i],
+    accessory: { type: "Fence" },
+  },
+  {
+    matchers: [/^WM/i, /WALL/i],
+    accessory: { type: "Retaining Wall" },
+  },
+  {
+    matchers: [/^LP/i, /LIGHT\s*POLE/i],
+    accessory: { type: "Light Pole" },
+    utilitySmartFeature: "Exterior Lighting",
+  },
+  {
+    matchers: [/^FP/i, /FIREPLACE/i],
+    utilitySmartFeature: "Fireplace",
+  },
+  {
+    matchers: [/^EL/i, /ELEVATOR/i],
+    utilitySmartFeature: "Elevator",
+  },
+  {
+    matchers: [/^ES\d/i, /ESCALATOR/i],
+    utilitySmartFeature: "Escalator",
+  },
+  {
+    matchers: [/^FE(?!NC)/i, /FREIGHT\s+ELEV/i],
+    utilitySmartFeature: "Freight Elevator",
+  },
+  {
+    matchers: [/^SDS/i, /^SWS/i, /SPRINKLER/i],
+    utilitySmartFeature: "Fire Sprinkler System",
+  },
+  {
+    matchers: [/^SN/i, /SAUNA/i],
+    utilitySmartFeature: "Sauna",
+  },
+  {
+    matchers: [/^SV/i, /^VAL/i, /SOUND/i, /AUDIO/i],
+    utilitySmartFeature: "Sound System",
+  },
+  {
+    matchers: [/^SOL/i, /SOLAR/i],
+    utilityAdjustments: { solarPanelPresent: true },
+  },
+];
+
+const CODE_MATCHER_CACHE = new Map();
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function createCodeMatcher(code) {
+  if (code == null) return null;
+  const normalized = String(code).trim().toUpperCase();
+  if (!normalized) return null;
+  if (!CODE_MATCHER_CACHE.has(normalized)) {
+    CODE_MATCHER_CACHE.set(
+      normalized,
+      new RegExp(`^${escapeRegex(normalized)}$`, "i"),
+    );
+  }
+  return CODE_MATCHER_CACHE.get(normalized);
+}
+
+function pushExactCodeMapping(codes, descriptor = {}) {
+  if (!Array.isArray(codes) || codes.length === 0) return;
+  const matchers = codes
+    .map(createCodeMatcher)
+    .filter((regex) => regex instanceof RegExp);
+  if (matchers.length === 0) return;
+
+  const mapping = { matchers };
+  if (descriptor.layout && descriptor.layout.spaceType) {
+    const { spaceType, isExterior = false, isFinished = false } =
+      descriptor.layout;
+    mapping.layout = {
+      spaceType,
+      isExterior,
+      isFinished,
+    };
+  }
+  if (descriptor.accessory && descriptor.accessory.type) {
+    mapping.accessory = {
+      type: descriptor.accessory.type,
+    };
+  }
+  if (descriptor.utilitySmartFeature) {
+    mapping.utilitySmartFeature = descriptor.utilitySmartFeature;
+  }
+  if (descriptor.utilityAdjustments) {
+    mapping.utilityAdjustments = Object.assign(
+      {},
+      descriptor.utilityAdjustments,
+    );
+  }
+  if (descriptor.structureAdjustments) {
+    mapping.structureAdjustments = Object.assign(
+      {},
+      descriptor.structureAdjustments,
+    );
+  }
+
+  FEATURE_MAPPINGS.push(mapping);
+}
+
+pushExactCodeMapping(["ADD", "ADT", "APT", "AD", "ADP", "ADX"], {
+  layout: { spaceType: "Living Area", isFinished: true },
+});
+
+pushExactCodeMapping(["AOF", "FOF", "GOF", "LOF", "MOF"], {
+  layout: { spaceType: "Office Room", isFinished: true },
+});
+
+const BUSINESS_AREA_CODES = [
+  "BUA",
+  "BUB",
+  "BUC",
+  "BUD",
+  "BUE",
+  "BUF",
+  "BUG",
+  "BUH",
+  "BUI",
+  "BUJ",
+  "BUK",
+  "BUL",
+  "BUM",
+  "BUN",
+  "BUO",
+  "BUP",
+  "BUQ",
+  "BUR",
+  "BUS",
+  "BUT",
+  "BUU",
+];
+
+pushExactCodeMapping(BUSINESS_AREA_CODES, {
+  layout: { spaceType: "Common Room", isFinished: true },
+});
+
+pushExactCodeMapping(["BRA", "BRG", "BRS"], {
+  layout: { spaceType: "Bar Area", isFinished: true },
+});
+
+pushExactCodeMapping(["BA", "BAL", "BP"], {
+  layout: { spaceType: "Balcony", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["BAS"], {
+  layout: { spaceType: "First Floor", isFinished: true },
+});
+
+pushExactCodeMapping(["BSM", "SFB", "UBM"], {
+  layout: { spaceType: "Basement", isFinished: false },
+});
+
+pushExactCodeMapping(["FBM"], {
+  layout: { spaceType: "Basement", isFinished: true },
+});
+
+pushExactCodeMapping(["BRCK"], {
+  structureAdjustments: { exterior_wall_material_primary: "Brick" },
+});
+
+pushExactCodeMapping(["FAT", "FHS"], {
+  layout: { spaceType: "Attic", isFinished: true },
+});
+
+pushExactCodeMapping(["FST"], {
+  layout: { spaceType: "Storage Room", isFinished: true },
+});
+
+pushExactCodeMapping(["SC"], {
+  layout: { spaceType: "Storage Room", isFinished: true },
+});
+
+pushExactCodeMapping(["UST"], {
+  layout: { spaceType: "Storage Room", isFinished: false },
+});
+
+pushExactCodeMapping(["ST"], {
+  layout: { spaceType: "Storage Room", isFinished: false },
+});
+
+pushExactCodeMapping(["FDU"], {
+  layout: {
+    spaceType: "Detached Utility Closet",
+    isExterior: true,
+    isFinished: true,
+  },
+});
+
+pushExactCodeMapping(["UDU"], {
+  layout: {
+    spaceType: "Detached Utility Closet",
+    isExterior: true,
+    isFinished: false,
+  },
+});
+
+const FINISHED_UPPER_STORY_CODES = Array.from({ length: 20 }, (_, index) =>
+  `FU${String.fromCharCode(65 + index)}`,
+);
+
+FINISHED_UPPER_STORY_CODES.forEach((code, idx) => {
+  const floorNumber = idx + 2;
+  const spaceType =
+    floorNumber === 2
+      ? "Second Floor"
+      : floorNumber === 3
+        ? "Third Floor"
+        : floorNumber === 4
+          ? "Fourth Floor"
+          : "Floor";
+  pushExactCodeMapping([code], {
+    layout: { spaceType, isFinished: true },
+  });
+});
+
+pushExactCodeMapping(["UUS"], {
+  layout: { spaceType: "Floor", isFinished: false },
+});
+
+pushExactCodeMapping(["KTA", "KTG"], {
+  layout: { spaceType: "Kitchen", isFinished: true },
+});
+
+pushExactCodeMapping(["LBA", "LBG"], {
+  layout: { spaceType: "Lobby / Entry Hall", isFinished: true },
+});
+
+pushExactCodeMapping(["RSA", "RSG"], {
+  layout: { spaceType: "Dining Room", isFinished: true },
+});
+
+pushExactCodeMapping(["SDA"], {
+  layout: { spaceType: "Common Room", isFinished: true },
+});
+
+pushExactCodeMapping(["SPA"], {
+  layout: { spaceType: "Plant Floor", isFinished: true },
+});
+
+pushExactCodeMapping(["MEZ", "LF", "MZSC6", "MZWC6", "MZWR7"], {
+  layout: { spaceType: "Storage Loft", isFinished: true },
+});
+
+pushExactCodeMapping(
+  ["CAN", "CDN", "CDCC2", "CDMC2", "CDMR2", "CDWC2", "CDWR2"],
+  {
+    layout: { spaceType: "Porch", isExterior: true, isFinished: false },
+  },
+);
+
+pushExactCodeMapping(["CLP", "ULP"], {
+  layout: { spaceType: "Patio", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["CVPC2", "CVPR2", "OPP"], {
+  layout: { spaceType: "Patio", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["STP"], {
+  layout: { spaceType: "Stoop", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["ASP", "SLB", "SL", "MHPC3", "MHPR5"], {
+  accessory: { type: "Paved Surface" },
+});
+
+pushExactCodeMapping(
+  ["UCP", "UDC", "CP", "CPP", "CPAC2", "CPAR2", "CPMC2", "CPMR2", "CPWC2", "CPWR2"],
+  {
+    layout: {
+      spaceType: "Detached Carport",
+      isExterior: true,
+      isFinished: false,
+    },
+    accessory: { type: "Carport" },
+  },
+);
+
+pushExactCodeMapping(["UDG", "UGR"], {
+  layout: {
+    spaceType: "Detached Garage",
+    isExterior: true,
+    isFinished: false,
+  },
+  accessory: { type: "Garage" },
+});
+
+pushExactCodeMapping(["UCB"], {
+  layout: {
+    spaceType: "Enclosed Cabana",
+    isExterior: true,
+    isFinished: false,
+  },
+  accessory: { type: "Cabana" },
+});
+
+pushExactCodeMapping(["UEP"], {
+  layout: { spaceType: "Enclosed Porch", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["UOP"], {
+  layout: { spaceType: "Open Porch", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["EP", "GP", "GPP", "GPX"], {
+  layout: { spaceType: "Enclosed Porch", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(["SO", "SFRC2", "SFRR2"], {
+  layout: { spaceType: "Sunroom", isFinished: true },
+});
+
+pushExactCodeMapping(
+  ["SCNA", "SCNF", "SCNG", "SEFP", "SCNC5", "SCNR3"],
+  {
+    layout: {
+      spaceType: "Screen Enclosure (Custom)",
+      isExterior: true,
+      isFinished: false,
+    },
+  },
+);
+
+pushExactCodeMapping(["SP", "SPP", "SPX", "SCPC2", "SCPR2"], {
+  layout: { spaceType: "Screened Porch", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(
+  ["BCWC5", "BCWR6"],
+  {
+    accessory: { type: "Boat Cover" },
+  },
+);
+
+pushExactCodeMapping(
+  ["BS", "BSP", "BSPP", "BSS", "BSVC5", "BSVR6"],
+  {
+    accessory: { type: "Boat Slip" },
+  },
+);
+
+pushExactCodeMapping(
+  [
+    "BHAC1",
+    "BHCC1",
+    "BHPC1",
+    "BHPR6",
+    "BHSC1",
+    "BHWC1",
+    "BHWR6",
+  ],
+  {
+    accessory: { type: "Bulkhead" },
+  },
+);
+
+pushExactCodeMapping(["BVMC6"], {
+  layout: { spaceType: "Safe Room / Panic Room", isFinished: true },
+});
+
+pushExactCodeMapping(["BVRC6"], {
+  layout: { spaceType: "Storage Room", isFinished: true },
+});
+
+pushExactCodeMapping(
+  [
+    "CRCC2",
+    "CRCR2",
+    "CSDC2",
+    "CSDR2",
+    "CSSR2",
+    "DACC2",
+    "DACR2",
+    "HSDC2",
+    "HSDR2",
+    "HSSC2",
+    "HSSR2",
+    "STCC2",
+    "STCR2",
+    "STDC2",
+    "STDR2",
+    "STSC2",
+    "STSR2",
+  ],
+  {
+    accessory: { type: "Barn" },
+  },
+);
+
+pushExactCodeMapping(
+  [
+    "DHCC5",
+    "DHCR6",
+    "DHWC5",
+    "DHWR6",
+    "DLWC5",
+    "DLWR6",
+    "DMCC5",
+    "DMCR6",
+    "DMWC5",
+    "DMWR6",
+    "DK",
+    "RWDC1",
+  ],
+  {
+    accessory: { type: "Dock" },
+  },
+);
+
+pushExactCodeMapping(["PHCR2", "PHDR2"], {
+  accessory: { type: "Poultry House" },
+});
+
+pushExactCodeMapping(["DKWC2", "DKWR2"], {
+  layout: { spaceType: "Deck", isExterior: true, isFinished: false },
+});
+
+pushExactCodeMapping(
+  ["ESDC2", "ESDR2", "ESSC2", "ESSR2", "ESMR2"],
+  {
+    accessory: { type: "Shed" },
+  },
+);
+
+pushExactCodeMapping(["FVYC1"], {
+  accessory: { type: "Fence" },
+});
+
+pushExactCodeMapping(
+  ["GBCC2", "GBCR2", "GBDC2", "GBDR2", "GBSR2"],
+  {
+    accessory: { type: "Barn" },
+  },
+);
+
+pushExactCodeMapping(["GLSC1", "GLSR5"], {
+  accessory: { type: "Guardrail" },
+});
+
+pushExactCodeMapping(["GOFC5", "GOMC5"], {
+  accessory: { type: "Golf Course" },
+});
+
+pushExactCodeMapping(
+  ["GRBC2", "GRBR2", "GRCC2", "GRCR2", "GRMC2", "GRMR2", "GRWC2", "GRWR2"],
+  {
+    accessory: { type: "Garage" },
+  },
+);
+
+pushExactCodeMapping(["LITC1", "LITR5"], {
+  accessory: { type: "Exterior Lighting" },
+  utilitySmartFeature: "Exterior Lighting",
+});
+
+pushExactCodeMapping(["RBCC5", "RBCR2"], {
+  accessory: { type: "Sports Court" },
+});
+
+pushExactCodeMapping(["RELC6", "RELR7"], {
+  utilitySmartFeature: "Elevator",
+});
+
+pushExactCodeMapping(
+  ["ESAC6", "ESAR7", "ESCC6", "ESCR7", "ESHC6", "ESHR7", "ESRC6", "ESRR7"],
+  {
+    utilitySmartFeature: "Elevator",
+  },
+);
+
+pushExactCodeMapping(["RRSC1", "RRSR5"], {
+  accessory: { type: "Railroad Spur" },
+});
+
+pushExactCodeMapping(["SIMR5"], {
+  accessory: { type: "Site Improvement" },
+});
+
+pushExactCodeMapping(["SNAC5", "SNAR7"], {
+  utilitySmartFeature: "Sauna",
+});
+
+pushExactCodeMapping(["SPAC5", "SPAR3"], {
+  layout: { spaceType: "Hot Tub / Spa Area", isExterior: true, isFinished: false },
+  accessory: { type: "Hot Tub" },
+});
+
+pushExactCodeMapping(
+  ["TCAC5", "TCAR5", "TCCC5", "TCCR5", "TCLC5", "TCLR5"],
+  {
+    accessory: { type: "Tennis Court" },
+  },
+);
+
+pushExactCodeMapping(
+  ["TSCC2", "TSCR2", "TSDR2", "TSSC2", "TSSR2"],
+  {
+    accessory: { type: "Shed" },
+  },
+);
+
+pushExactCodeMapping(
+  ["UTCC2", "UTCR2", "UTDC2", "UTDR2", "UTSC2", "UTSR2"],
+  {
+    accessory: { type: "Utility Building" },
+  },
+);
+
+// ---------- roll records ----------
+const recs = (lines, type) => (lines || []).filter((l) => typeof l === 'string' && l.startsWith(`${type}|`)).map((l) => l.split('|'));
+const txt = (v) => (v == null ? '' : String(v).trim());
+// The page's parseNumber: keep digits, dot and minus.
+function parseNumber(v) {
+  if (v == null) return null;
+  const s = String(v).replace(/[^0-9.\-]/g, '');
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isNaN(n) ? null : n;
+}
+
+// Element code (00006 field 3) -> the page's Elements label. The page handler reads the label, so only these matter.
+// FR is the commercial frame class ("3 C-Masonry", "4 D-Wood Frame", "5 S-Steel", "1 A-Fireproof St"); its page label
+// "Comm Frame" is taken from structureMapping.js (no page capture with a frame row was available to compare).
+// FG (heat/AC zoning), CW (ceiling/wall finish) and QA (quality) carry no rule in the page handler.
+const BUILDING_ELEMENT_LABEL = {
+  EW: 'Exterior Wall', RS: 'Roof Struct', RC: 'Roofing Cover', IW: 'Interior Wall', IF: 'Int Flooring',
+  HF: 'Heating Fuel', HT: 'Heating Type', AC: 'Air Cond', FR: 'Comm Frame',
+};
+
+/** The parcel's buildings in building-number order, each with its page tables. */
+function parseBuildings(lines) {
+  const byNo = new Map();
+  for (const f of recs(lines, '00005')) {
+    const no = Number(txt(f[2]));
+    if (!Number.isFinite(no)) continue;
+    byNo.set(no, { number: no, typeCode: txt(f[3]), typeDesc: txt(f[4]), yearBuilt: txt(f[8]), elements: [], attributes: [], areas: [] });
+  }
+  const at = (f) => byNo.get(Number(txt(f[2])));
+  for (const f of recs(lines, '00006')) {
+    const b = at(f); if (!b) continue;
+    b.elements.push({ element: BUILDING_ELEMENT_LABEL[txt(f[3])] ?? txt(f[3]), code: txt(f[4]), detail: txt(f[5]) });
+  }
+  for (const f of recs(lines, '00007')) {
+    const b = at(f); if (!b) continue;
+    b.attributes.push({ code: txt(f[3]), label: txt(f[4]), value: parseNumber(f[5]) });
+  }
+  for (const f of recs(lines, '00008')) {
+    const b = at(f); if (!b) continue;
+    b.areas.push({ code: txt(f[3]), type: txt(f[4]), gross: parseNumber(f[5]), effective: parseNumber(f[6]), heated: parseNumber(f[7]) });
+  }
+  return [...byNo.values()].sort((a, b) => a.number - b.number);
+}
+
+/** The Extra Features table (00011), in roll order. */
+function parseExtraFeatures(lines) {
+  return recs(lines, '00011').map((f) => {
+    const bn = parseNumber(f[2]);
+    return {
+      code: txt(f[3]), description: txt(f[4]),
+      buildingNumber: Number.isFinite(bn) && bn > 0 ? bn : null,
+      length: parseNumber(f[6]), width: parseNumber(f[7]), totalUnits: parseNumber(f[8]),
+      value: txt(f[12]) || null,
+    };
+  });
+}
+
+/** The condo unit block (00009): the page's "Beds" / "Baths" rows outside the building attributes. */
+function parseCondo(lines) {
+  const f = recs(lines, '00009')[0];
+  if (!f) return { beds: null, baths: null };
+  return { beds: txt(f[8]) === '' ? null : parseNumber(f[8]), baths: txt(f[9]) === '' ? null : parseNumber(f[9]) };
+}
+
+// data_extractor.filterExtraFeaturesByBuilding: features of that building, plus those with no building.
+function featuresOfBuilding(features, buildingNumber) {
+  if (buildingNumber == null) return features;
+  return features.filter((ft) => ft.buildingNumber == null || ft.buildingNumber === buildingNumber);
+}
+
+const FEATURE_CLASSIFICATIONS = new Map();
+function classifyExtraFeature(feature) {
+  if (!feature) return null;
+  const code = feature.code ? String(feature.code).trim().toUpperCase() : '';
+  const description = feature.description ? String(feature.description).trim().toUpperCase() : '';
+  const key = `${code}\n${description}`;
+  if (FEATURE_CLASSIFICATIONS.has(key)) return FEATURE_CLASSIFICATIONS.get(key);
+  const layoutMatches = []; const smart = new Set(); const utilityAdjustments = {}; const structureAdjustments = {};
+  let accessory = false;
+  for (const mapping of FEATURE_MAPPINGS) {
+    if (!mapping.matchers.some((re) => (code && re.test(code)) || (description && re.test(description)))) continue;
+    if (mapping.layout) layoutMatches.push({ spaceType: mapping.layout.spaceType, isExterior: mapping.layout.isExterior ?? false, isFinished: mapping.layout.isFinished ?? false });
+    if (mapping.accessory) accessory = true;
+    if (mapping.utilitySmartFeature) smart.add(mapping.utilitySmartFeature);
+    if (mapping.utilityAdjustments) Object.assign(utilityAdjustments, mapping.utilityAdjustments);
+    if (mapping.structureAdjustments) Object.assign(structureAdjustments, mapping.structureAdjustments);
+  }
+  // Deviation: several mappings often name the same space for one feature (SCPR2 "Scr Porch" matches /^SC[A-Z]/ and
+  // the exact SCPR2 code, both "Screened Porch"); the page wrote one layout per match, i.e. two porches. One per type.
+  const layout = [];
+  for (const m of layoutMatches) if (!layout.some((x) => x.spaceType === m.spaceType)) layout.push(m);
+  const out = (!layout.length && !accessory && !smart.size && !Object.keys(utilityAdjustments).length && !Object.keys(structureAdjustments).length)
+    ? null : { layout, utilitySmartFeatures: [...smart], utilityAdjustments, structureAdjustments };
+  FEATURE_CLASSIFICATIONS.set(key, out);
+  return out;
+}
+
+// ---------- data_extractor's fuzzy extra-feature fill (applyExtraFeaturesTo{Structure,Utility}) ----------
+// Kept because the page handler did it. It is loose: "Shed wood" fills roof_design_type Shed and roof_material_type
+// Wood, "Firep Gas" fills heating_system_type Gas. Set APPLY_FUZZY_EXTRA_FEATURES = false to drop it.
+const APPLY_FUZZY_EXTRA_FEATURES = false;
+const normFeature = (v) => (v ? String(v).trim().toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').replace(/[_-]+/g, ' ') : '');
+const enumMap = (values) => { const m = new Map(); for (const v of values) { const k = normFeature(v); if (!m.has(k)) m.set(k, v); } return m; };
+function findEnumMatch(map, raw) {
+  const input = normFeature(raw);
+  if (!input) return null;
+  if (map.has(input)) return map.get(input);
+  for (const [k, canonical] of map.entries()) {
+    if (input.length >= 3 && (k.includes(input) || input.includes(k))) return canonical;
+  }
+  return null;
+}
+const FUZZY_STRUCTURE = {
+  roof_design_type: enumMap(['Gable', 'Hip', 'Flat', 'Mansard', 'Gambrel', 'Shed', 'Saltbox', 'Butterfly', 'Bonnet', 'Clerestory', 'Dome', 'Barrel', 'Combination']),
+  roof_material_type: enumMap(['Manufactured', 'EngineeredWood', 'Terazzo', 'Brick', 'Wood', 'CinderBlock', 'Concrete', 'Shingle', 'Composition', 'Linoleum', 'Stone', 'CeramicTile', 'Block', 'WoodSiding', 'ImpactGlass', 'Carpet', 'Marble', 'Vinyl', 'Tile', 'PouredConcrete', 'Metal', 'Glass', 'Laminate']),
+  exterior_wall_material_primary: enumMap(['Brick', 'Natural Stone', 'Manufactured Stone', 'Stucco', 'Vinyl Siding', 'Wood Siding', 'Fiber Cement Siding', 'Metal Siding', 'Concrete Block', 'EIFS', 'Log', 'Adobe', 'Precast Concrete', 'Curtain Wall']),
+  flooring_material_primary: enumMap(['Solid Hardwood', 'Engineered Hardwood', 'Laminate', 'Luxury Vinyl Plank', 'Sheet Vinyl', 'Ceramic Tile', 'Porcelain Tile', 'Natural Stone Tile', 'Carpet', 'Area Rugs', 'Polished Concrete', 'Bamboo', 'Cork', 'Linoleum', 'Terrazzo', 'Epoxy Coating']),
+  attachment_type: enumMap(['Attached', 'SemiDetached', 'Detached']),
+};
+const FUZZY_UTILITY = {
+  cooling_system_type: enumMap(['CeilingFans', 'Electric', 'Ductless', 'Hybrid', 'CentralAir', 'WindowAirConditioner', 'WholeHouseFan', 'CeilingFan', 'GeothermalCooling', 'Zoned']),
+  heating_system_type: enumMap(['ElectricFurnace', 'Electric', 'GasFurnace', 'Ductless', 'Radiant', 'Solar', 'HeatPump', 'Central', 'Baseboard', 'Gas']),
+  heating_fuel_type: enumMap(['Electric', 'NaturalGas', 'Propane', 'Oil', 'Kerosene', 'WoodPellet', 'Wood', 'Geothermal', 'Solar', 'DistrictSteam', 'Other']),
+  water_source_type: enumMap(['Well', 'Aquifer', 'Public']),
+  sewer_type: enumMap(['Sanitary', 'Public', 'Combined', 'Septic']),
+};
+// The page's feature object exposes name (description || code), detail (code || description), code, description, value.
+const featureCandidates = (ft) => [ft.description || ft.code, ft.code || ft.description, ft.code, ft.description, ft.value].filter(Boolean);
+const SECONDARY_WALL = { Brick: 'Brick Accent', 'Natural Stone': 'Stone Accent', 'Manufactured Stone': 'Stone Accent', Stucco: 'Stucco Accent', 'Vinyl Siding': 'Vinyl Accent', 'Wood Siding': 'Wood Trim', 'Fiber Cement Siding': 'Wood Trim', 'Metal Siding': 'Metal Trim', 'Concrete Block': 'Decorative Block', EIFS: 'Stucco Accent' };
+
+function fuzzyStructure(features, s) {
+  for (const ft of features) {
+    for (const value of featureCandidates(ft)) {
+      if (normFeature(value).length < 3) continue;
+      const roof = findEnumMatch(FUZZY_STRUCTURE.roof_design_type, value);
+      if (roof && !s.roof_design_type) s.roof_design_type = roof;
+      const rm = findEnumMatch(FUZZY_STRUCTURE.roof_material_type, value);
+      if (rm && !s.roof_material_type) s.roof_material_type = rm;
+      const wall = findEnumMatch(FUZZY_STRUCTURE.exterior_wall_material_primary, value);
+      if (wall) {
+        if (!s.exterior_wall_material_primary) s.exterior_wall_material_primary = wall;
+        else if (s.exterior_wall_material_primary !== wall && !s.exterior_wall_material_secondary) s.exterior_wall_material_secondary = SECONDARY_WALL[wall] ?? null;
+      }
+      // Deviation: the page filled flooring from the long list (Sheet Vinyl, Terrazzo ...) that its own element rule
+      // drops; the fill is kept to the element rule's list so that one field has one vocabulary.
+      const fl = findEnumMatch(FUZZY_STRUCTURE.flooring_material_primary, value);
+      if (fl && !s.flooring_material_primary && STRUCTURE_ENUMS.flooringMaterial.has(fl)) s.flooring_material_primary = fl;
+      const att = findEnumMatch(FUZZY_STRUCTURE.attachment_type, value);
+      if (att && !s.attachment_type) s.attachment_type = att;
+    }
+  }
+}
+function fuzzyUtility(features, u) {
+  for (const ft of features) {
+    for (const value of featureCandidates(ft)) {
+      if (normFeature(value).length < 3) continue;
+      for (const [field, map] of Object.entries(FUZZY_UTILITY)) {
+        if (u[field] != null && u[field] !== '') continue;
+        const m = findEnumMatch(map, value);
+        if (m) u[field] = m;
+      }
+    }
+  }
+}
+
+// ---------- structure (structureMapping.js) ----------
+const STRUCTURE_ENUMS = {
+  exteriorWallMaterial: new Set(['Brick', 'Natural Stone', 'Manufactured Stone', 'Stucco', 'Vinyl Siding', 'Wood Siding', 'Fiber Cement Siding', 'Metal Siding', 'Concrete Block', 'EIFS', 'Log', 'Adobe', 'Precast Concrete', 'Curtain Wall']),
+  exteriorWallMaterialSecondary: new Set(['Brick Accent', 'Stone Accent', 'Wood Trim', 'Metal Trim', 'Stucco Accent', 'Vinyl Accent', 'Decorative Block']),
+  roofDesignType: new Set(['Gable', 'Hip', 'Flat', 'Mansard', 'Gambrel', 'Shed', 'Saltbox', 'Butterfly', 'Bonnet', 'Clerestory', 'Dome', 'Barrel', 'Combination']),
+  roofCoveringMaterial: new Set(['3-Tab Asphalt Shingle', 'Architectural Asphalt Shingle', 'Metal Standing Seam', 'Metal Corrugated', 'Clay Tile', 'Concrete Tile', 'Natural Slate', 'Synthetic Slate', 'Wood Shake', 'Wood Shingle', 'TPO Membrane', 'EPDM Membrane', 'Modified Bitumen', 'Built-Up Roof', 'Green Roof System', 'Solar Integrated Tiles']),
+  roofStructureMaterial: new Set(['Wood Truss', 'Wood Rafter', 'Steel Truss', 'Concrete Beam', 'Engineered Lumber']),
+  roofMaterialType: new Set(['Manufactured', 'EngineeredWood', 'Terazzo', 'Brick', 'Wood', 'CinderBlock', 'Concrete', 'Shingle', 'Composition', 'Linoleum', 'Stone', 'CeramicTile', 'Block', 'WoodSiding', 'ImpactGlass', 'Carpet', 'Marble', 'Vinyl', 'Tile', 'PouredConcrete', 'Metal', 'Glass', 'Laminate']),
+  interiorWallSurface: new Set(['Drywall', 'Plaster', 'Wood Paneling', 'Exposed Brick', 'Exposed Block', 'Wainscoting', 'Shiplap', 'Board and Batten', 'Tile', 'Stone Veneer', 'Metal Panels', 'Glass Panels', 'Concrete']),
+  interiorWallSurfaceSecondary: new Set(['Wainscoting', 'Chair Rail', 'Crown Molding', 'Baseboards', 'Wood Trim', 'Stone Accent', 'Tile Accent', 'Metal Accent', 'Glass Insert', 'Decorative Panels', 'Feature Wall Material']),
+  flooringMaterial: new Set(['Solid Hardwood', 'Engineered Hardwood', 'Laminate', 'Luxury Vinyl Plank', 'Ceramic Tile', 'Carpet', 'Area Rugs', 'Transition Strips']),
+  primaryFramingMaterial: new Set(['Wood Frame', 'Steel Frame', 'Concrete Block', 'Poured Concrete', 'Masonry', 'Engineered Lumber', 'Post and Beam', 'Log Construction']),
+  attachmentType: new Set(['Attached', 'SemiDetached', 'Detached']),
+};
+const ensureEnum = (v, set) => (typeof v === 'string' && set.has(v.trim()) ? v.trim() : null);
+
+function mapExteriorWall(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/VINYL/.test(upper)) return 'Vinyl Siding';
+  if (/ALUM/.test(upper)) return 'Metal Siding';
+  if (/BRICK/.test(upper)) return 'Brick';
+  if (/STUCCO/.test(upper)) return 'Stucco';
+  if (/CONCRETE\s*BLK|C\.?B\.?/i.test(detail)) return 'Concrete Block';
+  if (/FIBER|HARDI|LAP/.test(upper)) return 'Fiber Cement Siding';
+  if (/CEDAR|REDWOOD|WOOD|VERTICAL SHEET|HORIZONTAL LAP/.test(upper)) return 'Wood Siding';
+  if (/STONE/.test(upper)) return 'Manufactured Stone';
+  return null;
+}
+function mapRoofDesign(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/GABLE/.test(upper) && /HIP/.test(upper)) return 'Combination';
+  if (/GABLE/.test(upper)) return 'Gable';
+  if (/HIP/.test(upper)) return 'Hip';
+  if (/FLAT/.test(upper)) return 'Flat';
+  if (/SHED/.test(upper)) return 'Shed';
+  if (/MANSARD/.test(upper)) return 'Mansard';
+  if (/GAMBREL/.test(upper)) return 'Gambrel';
+  return null;
+}
+function mapRoofCovering(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/ASPH|COMP|SHNG/.test(upper)) return 'Architectural Asphalt Shingle';
+  if (/BUILT\s*UP|BUILT-UP|T&G/.test(upper)) return 'Built-Up Roof';
+  if (/METAL/.test(upper)) return 'Metal Standing Seam';
+  if (/CLAY TILE/.test(upper)) return 'Clay Tile';
+  if (/CONC(?:RETE)?\s*TILE/.test(upper)) return 'Concrete Tile';
+  return null;
+}
+function mapRoofStructure(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/WOOD\s*TRUSS/.test(upper)) return 'Wood Truss';
+  if (/WOOD\s*RAFTER/.test(upper)) return 'Wood Rafter';
+  if (/REINF|CONC/.test(upper)) return 'Concrete Beam';
+  if (/RIGID|BAR\s*J/.test(upper)) return 'Steel Truss';
+  if (/STEEL/.test(upper)) return 'Steel Truss';
+  if (/ENGINEERED/.test(upper)) return 'Engineered Lumber';
+  return null;
+}
+function mapRoofMaterial(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/WOOD/.test(upper)) return 'Wood';
+  if (/CONC/.test(upper)) return 'Concrete';
+  if (/STEEL|METAL/.test(upper)) return 'Metal';
+  if (/SHING/.test(upper)) return 'Shingle';
+  if (/COMP/.test(upper)) return 'Composition';
+  if (/CERAMIC|TILE/.test(upper)) return 'CeramicTile';
+  if (/VINYL/.test(upper)) return 'Vinyl';
+  if (/GLASS/.test(upper)) return 'Glass';
+  if (/LAMINATE/.test(upper)) return 'Laminate';
+  if (/BLOCK/.test(upper)) return 'Block';
+  return null;
+}
+function mapInteriorWallSurface(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/DRYWALL/.test(upper)) return 'Drywall';
+  if (/PLASTER/.test(upper)) return 'Plaster';
+  if (/MASONRY/.test(upper) || /BLOCK/.test(upper)) return 'Exposed Block';
+  if (/WOOD/.test(upper)) return 'Wood Paneling';
+  if (/BRICK/.test(upper)) return 'Exposed Brick';
+  if (/TILE|DECOR/.test(upper)) return 'Tile';
+  return null;
+}
+function mapInteriorWallSurfaceSecondary(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/WAINSCOT/.test(upper)) return 'Wainscoting';
+  if (/CHAIR\s*RAIL/.test(upper)) return 'Chair Rail';
+  if (/CROWN\s*MOLD/.test(upper)) return 'Crown Molding';
+  if (/BASEBOARD/.test(upper)) return 'Baseboards';
+  if (/WOOD\s*TRIM|TRIM/.test(upper)) return 'Wood Trim';
+  if (/WOOD\s*CUSTOM|WOOD\s*PANEL|WOOD/.test(upper)) return 'Wood Trim';
+  if (/STONE\s*ACCENT/.test(upper)) return 'Stone Accent';
+  if (/TILE\s*ACCENT/.test(upper)) return 'Tile Accent';
+  if (/METAL\s*ACCENT/.test(upper)) return 'Metal Accent';
+  if (/GLASS\s*INSERT/.test(upper)) return 'Glass Insert';
+  if (/DECORAT/.test(upper)) return 'Decorative Panels';
+  if (/FEATURE\s*WALL/.test(upper)) return 'Feature Wall Material';
+  return null;
+}
+function addFlooringMaterial(detail, set) {
+  if (!detail) return;
+  const upper = detail.toUpperCase();
+  if (/NONE/.test(upper)) return;
+  if (/CARPET/.test(upper)) set.add('Carpet');
+  if (/HARDWOOD/.test(upper)) set.add('Solid Hardwood');
+  if (/PARQUET/.test(upper)) set.add('Solid Hardwood');
+  if (/VINYL|VNYL/.test(upper)) set.add('Sheet Vinyl');
+  if (/CORK/.test(upper)) set.add('Cork');
+  if (/CER|TILE/.test(upper)) set.add('Ceramic Tile');
+  if (/PORCELAIN/.test(upper)) set.add('Porcelain Tile');
+  if (/STONE|MARBLE/.test(upper)) set.add('Natural Stone Tile');
+  if (/LAMINATE/.test(upper)) set.add('Laminate');
+  if (/CONCRETE/.test(upper)) set.add('Polished Concrete');
+  if (/LINOL/.test(upper)) set.add('Linoleum');
+  if (/TERRAZZO/.test(upper)) set.add('Terrazzo');
+  if (/ASPHALT/.test(upper)) set.add('Sheet Vinyl');
+}
+function mapFramingMaterial(detail) {
+  if (!detail) return null;
+  const upper = detail.toUpperCase();
+  if (/WOOD/.test(upper)) return 'Wood Frame';
+  if (/MASONRY/.test(upper)) return 'Masonry';
+  if (/CONC/.test(upper)) return 'Concrete Block';
+  if (/STEEL/.test(upper)) return 'Steel Frame';
+  return null;
+}
+
+// Every structure field the page handler wrote (building_number / total_buildings are dropped before writing).
+const STRUCTURE_FIELDS = ['architectural_style_type', 'attachment_type', 'ceiling_condition', 'ceiling_height_average',
+  'ceiling_insulation_type', 'ceiling_structure_material', 'ceiling_surface_material', 'exterior_door_installation_date',
+  'exterior_door_material', 'exterior_wall_condition', 'exterior_wall_condition_primary', 'exterior_wall_condition_secondary',
+  'exterior_wall_insulation_type', 'exterior_wall_insulation_type_primary', 'exterior_wall_insulation_type_secondary',
+  'exterior_wall_material_primary', 'exterior_wall_material_secondary', 'finished_base_area', 'finished_basement_area',
+  'finished_upper_story_area', 'flooring_condition', 'flooring_material_primary', 'flooring_material_secondary',
+  'foundation_condition', 'foundation_material', 'foundation_repair_date', 'foundation_type', 'foundation_waterproofing',
+  'gutters_condition', 'gutters_material', 'interior_door_material', 'interior_wall_condition', 'interior_wall_finish_primary',
+  'interior_wall_finish_secondary', 'interior_wall_structure_material', 'interior_wall_structure_material_primary',
+  'interior_wall_structure_material_secondary', 'interior_wall_surface_material_primary', 'interior_wall_surface_material_secondary',
+  'number_of_buildings', 'number_of_stories', 'primary_framing_material', 'roof_age_years', 'roof_condition',
+  'roof_covering_material', 'roof_date', 'roof_design_type', 'roof_material_type', 'roof_structure_material',
+  'roof_underlayment_type', 'secondary_framing_material', 'siding_installation_date', 'structural_damage_indicators',
+  'subfloor_material', 'unfinished_base_area', 'unfinished_basement_area', 'unfinished_upper_story_area',
+  'window_frame_material', 'window_glazing_type', 'window_installation_date', 'window_operation_type', 'window_screen_material'];
+const emptyOf = (fields) => Object.fromEntries(fields.map((k) => [k, null]));
+const int = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Math.round(Number(v)));
+// Deviation: lexicon integers. The page wrote the raw attribute value (Stories "1.00" -> 1); a fractional or zero
+// story count is not a count of stories, so it is dropped rather than rounded.
+const posInt = (v) => (v != null && Number.isInteger(v) && v > 0 ? v : null);
+
+/** structureMapping.buildStructureRecord: null when the building has no element rows. */
+function structureOfBuilding(b, features, totalBuildings) {
+  if (!b.elements.length) return null;
+  const details = (name) => b.elements.filter((e) => e.element.toLowerCase() === name.toLowerCase()).map((e) => e.detail);
+  const exteriorWalls = details('Exterior Wall');
+  const roofStruct = details('Roof Struct')[0] || '';
+  const roofCover = details('Roofing Cover')[0] || '';
+  const interiorWalls = details('Interior Wall');
+  const intFlooring = details('Int Flooring');
+  const commFrame = details('Comm Frame')[0] || '';
+
+  let finishedBase = null; let finishedUpper = null;
+  for (const a of b.areas) {
+    if (a.type === 'Base Area') finishedBase = a.heated;
+    else if (a.type.toLowerCase().startsWith('finished upper story')) finishedUpper = a.heated; // last row wins (page)
+  }
+  let stories = null; let ceiling = null;
+  for (const a of b.attributes) {
+    if (a.label === 'Stories') stories = a.value;
+    else if (/avg\s*story\s*height/i.test(a.label) && a.value != null) ceiling = a.value;
+  }
+  const walls = [];
+  for (const d of exteriorWalls) { const m = mapExteriorWall(d); if (m && !walls.includes(m)) walls.push(m); }
+  const floors = new Set();
+  intFlooring.forEach((d) => addFlooringMaterial(d, floors));
+  const fl = [...floors];
+
+  const s = emptyOf(STRUCTURE_FIELDS);
+  Object.assign(s, {
+    attachment_type: /TOWNHOUSE/i.test(b.typeDesc) ? 'Attached' : null,
+    // Deviation: an average story height of 0 is "not recorded", not a 0 ft ceiling.
+    ceiling_height_average: ceiling != null && ceiling > 0 ? ceiling : null,
+    exterior_wall_material_primary: ensureEnum(walls[0], STRUCTURE_ENUMS.exteriorWallMaterial),
+    exterior_wall_material_secondary: ensureEnum(SECONDARY_WALL[walls[1]] ?? null, STRUCTURE_ENUMS.exteriorWallMaterialSecondary),
+    finished_base_area: int(finishedBase),
+    finished_upper_story_area: int(finishedUpper),
+    flooring_material_primary: ensureEnum(fl[0], STRUCTURE_ENUMS.flooringMaterial),
+    flooring_material_secondary: ensureEnum(fl[1], STRUCTURE_ENUMS.flooringMaterial),
+    interior_wall_surface_material_primary: ensureEnum(mapInteriorWallSurface(interiorWalls[0] || ''), STRUCTURE_ENUMS.interiorWallSurface),
+    interior_wall_surface_material_secondary: ensureEnum(mapInteriorWallSurfaceSecondary(interiorWalls[1] || ''), STRUCTURE_ENUMS.interiorWallSurfaceSecondary),
+    number_of_buildings: totalBuildings,
+    number_of_stories: posInt(stories),
+    primary_framing_material: ensureEnum(mapFramingMaterial(commFrame), STRUCTURE_ENUMS.primaryFramingMaterial),
+    roof_covering_material: ensureEnum(mapRoofCovering(roofCover), STRUCTURE_ENUMS.roofCoveringMaterial),
+    // Deviation: the page put the building's year built into roof_date; that is not a roof date, so it stays null.
+    roof_date: null,
+    roof_design_type: ensureEnum(mapRoofDesign(roofStruct), STRUCTURE_ENUMS.roofDesignType),
+    roof_material_type: ensureEnum(mapRoofMaterial(roofStruct) || mapRoofMaterial(roofCover), STRUCTURE_ENUMS.roofMaterialType),
+    roof_structure_material: ensureEnum(mapRoofStructure(roofStruct), STRUCTURE_ENUMS.roofStructureMaterial),
+  });
+  // structureAdjustments of the building's extra features (BRCK -> Brick) fill nulls.
+  for (const ft of features) {
+    const c = classifyExtraFeature(ft);
+    for (const [k, v] of Object.entries(c?.structureAdjustments ?? {})) if (v != null && k in s && s[k] == null) s[k] = v;
+  }
+  return s;
+}
+
+/** data_extractor.extractStructure (used only when no building has element rows): building 1, gross areas. */
+function fallbackStructure(b, totalBuildings) {
+  const s = emptyOf(STRUCTURE_FIELDS);
+  s.number_of_buildings = totalBuildings;
+  for (const a of b.attributes) if (/stories/i.test(a.label) && a.value != null) s.number_of_stories = posInt(a.value);
+  for (const a of b.areas) {
+    if (/base area/i.test(a.type) && a.gross) s.finished_base_area = int(a.gross);
+    if (/finished upper story/i.test(a.type) && a.gross) s.finished_upper_story_area = int(a.gross);
+  }
+  return s;
+}
+
+/**
+ * One structure per building with element rows (page order = building number), each with every structure field.
+ * Returns [{ buildingNumber, obj }]. Building with no element rows (a condo unit, a parking booth) gets no record;
+ * when no building has any, building 1 gets the page's fallback record (count, stories, gross base area).
+ */
+function structureRecords(lines, base, parsed = parseParcel(lines)) {
+  const { buildings, features } = parsed;
+  if (!buildings.length) return [];
+  const total = buildings.length;
+  const out = [];
+  for (const b of buildings) {
+    const s = structureOfBuilding(b, featuresOfBuilding(features, b.number), total);
+    if (s) out.push({ buildingNumber: b.number, s });
+  }
+  if (!out.length) out.push({ buildingNumber: buildings[0].number, s: fallbackStructure(buildings[0], total) });
+  return out.map(({ buildingNumber, s }) => {
+    if (APPLY_FUZZY_EXTRA_FEATURES) fuzzyStructure(featuresOfBuilding(features, buildingNumber), s);
+    for (const [k, set] of [['exterior_wall_material_primary', STRUCTURE_ENUMS.exteriorWallMaterial], ['exterior_wall_material_secondary', STRUCTURE_ENUMS.exteriorWallMaterialSecondary], ['roof_design_type', STRUCTURE_ENUMS.roofDesignType], ['roof_material_type', STRUCTURE_ENUMS.roofMaterialType], ['flooring_material_primary', STRUCTURE_ENUMS.flooringMaterial], ['attachment_type', STRUCTURE_ENUMS.attachmentType]]) {
+      s[k] = s[k] == null ? null : ensureEnum(s[k], set);
+    }
+    return { buildingNumber, obj: { ...base, ...s } };
+  });
+}
+
+// ---------- utility (utilityMapping.js) ----------
+const UTILITY_FIELDS = ['cooling_system_type', 'electrical_panel_capacity', 'electrical_panel_installation_date',
+  'electrical_rewire_date', 'electrical_wiring_type', 'electrical_wiring_type_other_description', 'heating_fuel_type',
+  'heating_system_type', 'hvac_capacity_kw', 'hvac_capacity_tons', 'hvac_condensing_unit_present', 'hvac_equipment_component',
+  'hvac_equipment_manufacturer', 'hvac_equipment_model', 'hvac_installation_date', 'hvac_seer_rating', 'hvac_system_configuration',
+  'hvac_unit_condition', 'hvac_unit_issues', 'plumbing_system_installation_date', 'plumbing_system_type',
+  'plumbing_system_type_other_description', 'public_utility_type', 'sewer_connection_date', 'sewer_type',
+  'smart_home_features', 'smart_home_features_other_description', 'solar_installation_date', 'solar_inverter_installation_date',
+  'solar_inverter_manufacturer', 'solar_inverter_model', 'solar_inverter_visible', 'solar_panel_present', 'solar_panel_type',
+  'solar_panel_type_other_description', 'water_connection_date', 'water_heater_installation_date', 'water_heater_manufacturer',
+  'water_heater_model', 'water_source_type', 'well_installation_date'];
+const UTILITY_ENUMS = {
+  heatingSystemType: new Set(['ElectricFurnace', 'Electric', 'GasFurnace', 'Ductless', 'Radiant', 'Solar', 'HeatPump', 'Central', 'Baseboard', 'Gas']),
+  heatingFuelType: new Set(['Electric', 'NaturalGas', 'Propane', 'Oil', 'Kerosene', 'WoodPellet', 'Wood', 'Geothermal', 'Solar', 'DistrictSteam', 'Other']),
+  coolingSystemType: new Set(['CeilingFans', 'Electric', 'Ductless', 'Hybrid', 'CentralAir', 'WindowAirConditioner', 'WholeHouseFan', 'CeilingFan', 'GeothermalCooling', 'Zoned']),
+  waterSourceType: new Set(['Well', 'Aquifer', 'Public']),
+  sewerType: new Set(['Sanitary', 'Public', 'Combined', 'Septic']),
+  smartHomeFeatures: new Set(['Fireplace', 'Elevator', 'Escalator', 'Freight Elevator', 'Fire Sprinkler System', 'Sauna', 'Sound System', 'Exterior Lighting']),
+};
+
+/** utilityMapping.computeUtilityRecord: null when the building has no element rows. */
+function utilityOfBuilding(b, features) {
+  if (!b.elements.length) return null;
+  const det = (name) => b.elements.find((e) => e.element.toLowerCase() === name.toLowerCase())?.detail ?? '';
+  const ht = det('Heating Type');
+  let heating = null;
+  if (/none/i.test(ht)) heating = null;
+  else if (/forced/i.test(ht) && /duct/i.test(ht)) heating = 'Central';
+  else if (/heat\s*pump/i.test(ht)) heating = 'HeatPump';
+  else if (/forced/i.test(ht) && /not\s*duct/i.test(ht)) heating = 'Radiant';
+  const hf = det('Heating Fuel');
+  let fuel = null;
+  if (/electric/i.test(hf)) fuel = 'Electric';
+  else if (/gas/i.test(hf)) fuel = 'NaturalGas';
+  else if (/propane/i.test(hf)) fuel = 'Propane';
+  else if (/oil/i.test(hf)) fuel = 'Oil';
+  else if (/kerosene/i.test(hf)) fuel = 'Kerosene';
+  const ac = det('Air Cond');
+  let cooling = null;
+  if (/none/i.test(ac)) cooling = null;
+  else if (/central/i.test(ac)) cooling = 'CentralAir';
+  else if (/pack/i.test(ac)) cooling = 'CentralAir';
+  else if (/wall/i.test(ac)) cooling = 'WindowAirConditioner';
+  else if (/ductless|mini\s*split/i.test(ac)) cooling = 'Ductless';
+
+  const u = emptyOf(UTILITY_FIELDS);
+  u.heating_system_type = ensureEnum(heating, UTILITY_ENUMS.heatingSystemType);
+  u.heating_fuel_type = ensureEnum(fuel, UTILITY_ENUMS.heatingFuelType);
+  u.cooling_system_type = ensureEnum(cooling, UTILITY_ENUMS.coolingSystemType);
+  u.hvac_condensing_unit_present = u.cooling_system_type ? (u.cooling_system_type === 'CentralAir' ? 'Yes' : 'No') : null;
+  const smart = new Set(); let solar = false;
+  for (const ft of features) {
+    const c = classifyExtraFeature(ft);
+    if (!c) continue;
+    c.utilitySmartFeatures.forEach((x) => smart.add(x));
+    if (c.utilityAdjustments.solarPanelPresent) solar = true;
+  }
+  const sm = [...smart].filter((x) => UTILITY_ENUMS.smartHomeFeatures.has(x));
+  if (sm.length) u.smart_home_features = sm;
+  u.solar_panel_present = solar;
+  u.solar_inverter_visible = false;
+  return u;
+}
+
+/**
+ * One utility per building with element rows. Deviation: the page gave every building every extra feature's smart
+ * features (its utility script did not read the feature's building column); here each building gets its own.
+ */
+function utilityRecords(lines, base, parsed = parseParcel(lines)) {
+  const { buildings, features } = parsed;
+  const out = [];
+  for (const b of buildings) {
+    const own = featuresOfBuilding(features, b.number);
+    const u = utilityOfBuilding(b, own);
+    if (!u) continue;
+    if (APPLY_FUZZY_EXTRA_FEATURES) fuzzyUtility(own, u);
+    u.cooling_system_type = u.cooling_system_type == null ? null : ensureEnum(u.cooling_system_type, UTILITY_ENUMS.coolingSystemType);
+    u.heating_system_type = u.heating_system_type == null ? null : ensureEnum(u.heating_system_type, UTILITY_ENUMS.heatingSystemType);
+    u.heating_fuel_type = u.heating_fuel_type == null ? null : ensureEnum(u.heating_fuel_type, UTILITY_ENUMS.heatingFuelType);
+    u.water_source_type = u.water_source_type == null ? null : ensureEnum(u.water_source_type, UTILITY_ENUMS.waterSourceType);
+    u.sewer_type = u.sewer_type == null ? null : ensureEnum(u.sewer_type, UTILITY_ENUMS.sewerType);
+    out.push({ buildingNumber: b.number, obj: { ...base, ...u } });
+  }
+  return out;
+}
+
+// ---------- layout (layoutMapping.js) ----------
+const LAYOUT_FIELDS = ['adjustable_area_sq_ft', 'area_under_air_sq_ft', 'bathroom_renovation_date', 'building_number',
+  'cabinet_style', 'clutter_level', 'condition_issues', 'countertop_material', 'decor_elements', 'design_style',
+  'fixture_finish_quality', 'flooring_installation_date', 'flooring_material_type', 'flooring_wear', 'furnished',
+  'has_windows', 'heated_area_sq_ft', 'installation_date', 'is_exterior', 'is_finished', 'kitchen_renovation_date',
+  'lighting_features', 'livable_area_sq_ft', 'natural_light_quality', 'paint_condition', 'pool_condition', 'pool_equipment',
+  'pool_installation_date', 'pool_surface_type', 'pool_type', 'pool_water_quality', 'safety_features', 'size_square_feet',
+  'spa_installation_date', 'spa_type', 'space_index', 'space_type', 'space_type_index', 'story_type', 'total_area_sq_ft',
+  'view_type', 'visible_damage', 'window_design_type', 'window_material_type', 'window_treatment_type'];
+const LAYOUT_SPACE_TYPES = new Set(['Building', 'Living Room', 'Family Room', 'Great Room', 'Dining Room', 'Office Room',
+  'Conference Room', 'Class Room', 'Plant Floor', 'Kitchen', 'Breakfast Nook', 'Pantry', 'Primary Bedroom', 'Secondary Bedroom',
+  'Guest Bedroom', "Children's Bedroom", 'Nursery', 'Full Bathroom', 'Three-Quarter Bathroom', 'Half Bathroom / Powder Room',
+  'En-Suite Bathroom', 'Jack-and-Jill Bathroom', 'Primary Bathroom', 'Laundry Room', 'Mudroom', 'Closet', 'Bedroom',
+  'Walk-in Closet', 'Mechanical Room', 'Storage Room', 'Server/IT Closet', 'Home Office', 'Library', 'Den', 'Study',
+  'Media Room / Home Theater', 'Game Room', 'Home Gym', 'Music Room', 'Craft Room / Hobby Room', 'Prayer Room / Meditation Room',
+  'Safe Room / Panic Room', 'Wine Cellar', 'Bar Area', 'Greenhouse', 'Attached Garage', 'Detached Garage', 'Carport', 'Workshop',
+  'Storage Loft', 'Porch', 'Screened Porch', 'Sunroom', 'Deck', 'Patio', 'Pergola', 'Balcony', 'Terrace', 'Gazebo', 'Pool House',
+  'Outdoor Kitchen', 'Lobby / Entry Hall', 'Common Room', 'Utility Closet', 'Elevator Lobby', 'Mail Room', "Janitor's Closet",
+  'Pool Area', 'Indoor Pool', 'Outdoor Pool', 'Hot Tub / Spa Area', 'Shed', 'Lanai', 'Open Porch', 'Enclosed Porch', 'Attic',
+  'Enclosed Cabana', 'Attached Carport', 'Detached Carport', 'Detached Utility Closet', 'Jacuzzi', 'Courtyard', 'Open Courtyard',
+  'Screen Porch (1-Story)', 'Screen Enclosure (2-Story)', 'Screen Enclosure (3-Story)', 'Screen Enclosure (Custom)',
+  'Lower Garage', 'Lower Screened Porch', 'Stoop', 'First Floor', 'Second Floor', 'Third Floor', 'Fourth Floor', 'Floor',
+  'Basement', 'Sub-Basement', 'Living Area']);
+const BEDROOM_LIKE = new Set(['Bedroom', 'Primary Bedroom', 'Secondary Bedroom', 'Guest Bedroom', "Children's Bedroom", 'Nursery', 'Living Area']);
+const CHILD_PRIORITY = new Map([['Primary Bedroom', 1], ['Bedroom', 2], ['Primary Bathroom', 3], ['Full Bathroom', 4], ['Half Bathroom / Powder Room', 5], ['Living Area', 6], ['Kitchen', 7]]);
+const DEFAULT_PRIORITY = 100;
+const prio = (t) => CHILD_PRIORITY.get(t) ?? DEFAULT_PRIORITY;
+const BUILDING_LIMITS = { maxLayouts: 400 };
+
+function adjustSpaceType(spaceType, usage) {
+  if (!usage || !BEDROOM_LIKE.has(spaceType)) return spaceType;
+  if (usage.includes('school') || usage.includes('university') || usage.includes('college')) return 'Class Room';
+  if (usage.includes('office')) return 'Office Room';
+  return spaceType;
+}
+
+/** layoutMapping.assignSpaceTypeIndexes: "1", "1.1", "1.2" ... per space type under each parent. */
+function assignSpaceTypeIndexes(entries) {
+  const byId = new Map(entries.map((e) => [e.localId, e]));
+  const kids = new Map(); const roots = [];
+  for (const e of entries) {
+    if (e.parentLocalId && byId.has(e.parentLocalId)) { if (!kids.has(e.parentLocalId)) kids.set(e.parentLocalId, []); kids.get(e.parentLocalId).push(e.localId); }
+    else roots.push(e.localId);
+  }
+  roots.sort((a, b) => {
+    const ta = byId.get(a).record.space_type; const tb = byId.get(b).record.space_type;
+    if (ta === 'Building' && tb !== 'Building') return -1;
+    if (ta !== 'Building' && tb === 'Building') return 1;
+    return a.localeCompare(b);
+  });
+  const walk = (id, path) => {
+    const byType = new Map();
+    for (const k of kids.get(id) || []) { const t = byId.get(k).record.space_type; if (!byType.has(t)) byType.set(t, []); byType.get(t).push(k); }
+    byType.forEach((ids) => ids.sort((a, b) => a.localeCompare(b)));
+    [...byType.keys()].sort((a, b) => (prio(a) - prio(b)) || a.localeCompare(b)).forEach((t) => {
+      byType.get(t).forEach((k, i) => { const p = path.concat(String(i + 1)); byId.get(k).record.space_type_index = p.join('.'); walk(k, p); });
+    });
+  };
+  roots.forEach((id, i) => { byId.get(id).record.space_type_index = String(i + 1); walk(id, [String(i + 1)]); });
+}
+
+/**
+ * The page's layouts: one Building per building, its Living Area / bedroom / bathroom children, and one layout per
+ * extra feature with a layout mapping (under its building). With more than BUILDING_LIMITS.maxLayouts records, only
+ * the Building layouts are kept (capped: true).
+ * Returns { layouts: [obj], links: [[parentIndex, childIndex]], buildingIndexOf: { [buildingNumber]: index }, capped }.
+ */
+function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(lines), limits = BUILDING_LIMITS) {
+  const { buildings, features, condo } = parsed;
+  const usage = typeof propertyUsageType === 'string' ? propertyUsageType.trim().toLowerCase() : '';
+  const run = (buildingsOnly) => {
+    const entries = []; let counter = 0; const buildingLocal = new Map();
+    const add = (localId, spaceType, overrides, parentLocalId = null) => {
+      const t = adjustSpaceType(spaceType, usage);
+      if (!LAYOUT_SPACE_TYPES.has(t)) return null;
+      counter += 1;
+      const record = { ...emptyOf(LAYOUT_FIELDS), space_type: t, space_index: counter, is_finished: true, is_exterior: false, ...overrides };
+      const e = { localId, parentLocalId, record };
+      entries.push(e);
+      return e;
+    };
+    buildings.forEach((b, index) => {
+      const localId = `building_${index + 1}`;
+      const bn = b.number;
+      // The page's Total row = the sum of the area rows.
+      let totalGross = null; let totalHeated = null; let totalEffective = null;
+      if (b.areas.length) {
+        totalGross = b.areas.reduce((s, a) => s + (a.gross ?? 0), 0);
+        totalHeated = b.areas.reduce((s, a) => s + (a.heated ?? 0), 0);
+        totalEffective = b.areas.reduce((s, a) => s + (a.effective ?? 0), 0);
+      }
+      const floorAreas = [];
+      for (const a of b.areas) {
+        let floor = null;
+        if (/base/i.test(a.type)) floor = 1;
+        const m = a.type.match(/upper\s*story\s*(\d+)/i);
+        if (m) floor = 1 + Number(m[1]);
+        if (floor != null) floorAreas.push({ floor, gross: a.gross, heated: a.heated, effective: a.effective });
+      }
+      let beds = 0; let baths = 0; let stories = null; let hasBed = false; let hasBath = false;
+      for (const a of b.attributes) {
+        if (/bedroom/i.test(a.label)) { hasBed = true; if (a.value != null) beds = Math.max(0, Math.round(a.value)); }
+        if (/bath/i.test(a.label)) { hasBath = true; if (a.value != null) baths = Number(a.value); }
+        if (/stories/i.test(a.label) && a.value != null) stories = Math.round(a.value);
+      }
+      if (buildings.length === 1 && !hasBed && condo.beds != null) beds = Math.max(0, Math.round(condo.beds));
+      if (buildings.length === 1 && !hasBath && condo.baths != null) baths = Number(condo.baths);
+      const useCode = b.typeCode.match(/^(\d{2})\d{2}$/);
+      if (useCode && Number(useCode[1]) >= 10 && !hasBed) baths = 0;
+      if (!floorAreas.length && stories && stories > 0) for (let f = 1; f <= stories; f += 1) floorAreas.push({ floor: f, gross: null, heated: null, effective: null });
+      if (totalGross == null && floorAreas.length) totalGross = floorAreas.reduce((s, fa) => s + (fa.gross ?? 0), 0);
+      if (totalHeated == null && floorAreas.length) totalHeated = floorAreas.reduce((s, fa) => s + (fa.heated ?? 0), 0);
+      if (totalEffective == null && floorAreas.length) {
+        const eff = floorAreas.map((fa) => fa.effective).filter((v) => v != null);
+        if (eff.length) totalEffective = eff.reduce((s, v) => s + v, 0);
+      }
+      const be = add(localId, 'Building', {
+        building_number: bn,
+        total_area_sq_ft: int(totalGross), size_square_feet: int(totalGross),
+        livable_area_sq_ft: int(totalHeated), area_under_air_sq_ft: int(totalHeated), heated_area_sq_ft: int(totalHeated),
+        adjustable_area_sq_ft: int(totalEffective),
+      });
+      buildingLocal.set(bn, be.localId);
+      if (buildingsOnly) return;
+      const pending = []; let seq = 0;
+      const queue = (id, t, o) => pending.push({ id, t, o: { building_number: bn, ...o }, seq: (seq += 1) });
+      const sorted = floorAreas.slice().sort((a, c) => a.floor - c.floor);
+      let living = false;
+      sorted.forEach((fa, i) => {
+        if (fa.heated == null || fa.heated <= 0) return;
+        living = true;
+        const h = Math.round(fa.heated);
+        queue(sorted.length > 1 ? `${localId}_living_${i + 1}` : `${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(fa.effective) });
+      });
+      if (!living && totalHeated != null && totalHeated > 0) {
+        const h = Math.round(totalHeated);
+        queue(`${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(totalEffective) });
+      }
+      for (let i = 0; i < beds; i += 1) queue(i === 0 ? `${localId}_primary_bedroom` : `${localId}_bedroom_${i + 1}`, i === 0 ? 'Primary Bedroom' : 'Bedroom', {});
+      const full = Math.floor(baths);
+      for (let i = 0; i < full; i += 1) queue(`${localId}_bathroom_${i + 1}`, i === 0 ? 'Primary Bathroom' : 'Full Bathroom', {});
+      if (baths - full >= 0.5) queue(`${localId}_half_bath`, 'Half Bathroom / Powder Room', {});
+      pending.sort((a, c) => (prio(a.t) - prio(c.t)) || (a.seq - c.seq)).forEach((c) => add(c.id, c.t, c.o, localId));
+    });
+    if (!buildingsOnly) {
+      const only = buildingLocal.size === 1 ? [...buildingLocal.entries()][0] : null;
+      features.forEach((ft, index) => {
+        const c = classifyExtraFeature(ft);
+        if (!c || !c.layout.length) return;
+        const parent = (ft.buildingNumber != null && buildingLocal.get(ft.buildingNumber)) || (only ? only[1] : null);
+        const bn = ft.buildingNumber != null ? ft.buildingNumber : parent && only ? only[0] : null;
+        let area = null;
+        if (ft.totalUnits != null && ft.totalUnits > 0) area = ft.totalUnits;
+        else if (ft.length > 0 && ft.width > 0) area = ft.length * ft.width;
+        c.layout.forEach((li, j) => add(c.layout.length === 1 ? `extra_feature_layout_${index + 1}` : `extra_feature_layout_${index + 1}_${j + 1}`, li.spaceType, {
+          building_number: bn, size_square_feet: int(area), total_area_sq_ft: int(area), is_finished: li.isFinished, is_exterior: li.isExterior,
+        }, parent));
+      });
+    }
+    return { entries, buildingLocal };
+  };
+  let res = run(!!limits.buildingsOnly); let capped = !!limits.buildingsOnly;
+  if (!capped && res.entries.length > limits.maxLayouts) { res = run(true); capped = true; }
+  // A parcel with more buildings than the limit keeps its first maxLayouts buildings.
+  if (res.entries.length > limits.maxLayouts) res.entries = res.entries.slice(0, limits.maxLayouts);
+  assignSpaceTypeIndexes(res.entries);
+  const idx = new Map(res.entries.map((e, i) => [e.localId, i]));
+  const links = [];
+  res.entries.forEach((e, i) => { if (e.parentLocalId && idx.has(e.parentLocalId)) links.push([idx.get(e.parentLocalId), i]); });
+  const buildingIndexOf = {};
+  for (const [bn, lid] of res.buildingLocal) if (idx.has(lid)) buildingIndexOf[bn] = idx.get(lid);
+  return { layouts: res.entries.map((e) => ({ ...base, ...e.record })), links, buildingIndexOf, capped };
+}
+
+function parseParcel(lines) {
+  return { buildings: parseBuildings(lines), features: parseExtraFeatures(lines), condo: parseCondo(lines) };
+}
+
+/**
+ * Structure, utility and layout entities and their relationships for one parcel, inside a file budget (Transform
+ * writes each entity and each relationship as one file and accepts at most 512 per parcel).
+ *   names: entity name prefixes are "structure_", "utility_", "layout_" (1-based); the property entity is `property`.
+ *   Every structure / utility hangs under its building's Building layout (layout_has_structure / layout_has_utility);
+ *   root layouts hang under the property (property_has_layout); children under their parent (layout_has_layout).
+ * Tiers, first that fits `maxFiles` (default 400 files): 1 everything; 2 Building layouts only (+ structures,
+ * utilities); 3 the Building layouts and one parcel structure { number_of_buildings } under the property (the
+ * lexicon allows one property_has_structure); 4 that parcel structure alone.
+ * Returns { entities: [{name, obj}], relationships: [{type, from, to}], stats: { tier, layouts, structures, utilities, files } }.
+ */
+function buildingGroup(lines, base, propertyUsageType, { property = 'property', maxFiles = 400, maxLayouts = BUILDING_LIMITS.maxLayouts } = {}) {
+  const parsed = parseParcel(lines);
+  const structures = structureRecords(lines, base, parsed);
+  const utilities = utilityRecords(lines, base, parsed);
+  const assemble = (lay) => {
+    const entities = []; const relationships = [];
+    const lname = lay.layouts.map((obj, i) => { const n = `layout_${i + 1}`; entities.push({ name: n, obj }); return n; });
+    const child = new Set(lay.links.map(([, c]) => c));
+    lay.layouts.forEach((_, i) => { if (!child.has(i)) relationships.push({ type: 'property_has_layout', from: property, to: lname[i] }); });
+    lay.links.forEach(([p, c]) => relationships.push({ type: 'layout_has_layout', from: lname[p], to: lname[c] }));
+    // property_has_structure / property_has_utility allow one relationship per property (lexicon): a record whose
+    // building has no layout goes under the property only if it is the first such; any other is left out.
+    const hang = (list, prefix, type, fallbackType) => {
+      let n = 0; let onProperty = false;
+      for (const r of list) {
+        const li = lay.buildingIndexOf[r.buildingNumber];
+        if (li == null && onProperty) continue;
+        const name = `${prefix}_${++n}`; entities.push({ name, obj: r.obj });
+        if (li != null) relationships.push({ type, from: lname[li], to: name });
+        else { relationships.push({ type: fallbackType, from: property, to: name }); onProperty = true; }
+      }
+    };
+    hang(structures, 'structure', 'layout_has_structure', 'property_has_structure');
+    hang(utilities, 'utility', 'layout_has_utility', 'property_has_utility');
+    return { entities, relationships };
+  };
+  const files = (g) => g.entities.length + g.relationships.length;
+  const full = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts });
+  let g = assemble(full); let tier = full.capped ? 2 : 1;
+  if (files(g) > maxFiles && !full.capped) { g = assemble(layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true })); tier = 2; }
+  const parcelStructure = () => ({ ...base, ...emptyOf(STRUCTURE_FIELDS), number_of_buildings: parsed.buildings.length });
+  if (files(g) > maxFiles) {
+    const lay = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true });
+    g = assemble({ ...lay, links: [], buildingIndexOf: {} });
+    g = { entities: g.entities.filter((e) => e.name.startsWith('layout_')), relationships: g.relationships.filter((r) => r.type === 'property_has_layout') };
+    g.entities.push({ name: 'structure_1', obj: parcelStructure() });
+    g.relationships.push({ type: 'property_has_structure', from: property, to: 'structure_1' });
+    tier = 3;
+  }
+  if (files(g) > maxFiles) {
+    g = { entities: [{ name: 'structure_1', obj: parcelStructure() }], relationships: [{ type: 'property_has_structure', from: property, to: 'structure_1' }] };
+    tier = 4;
+  }
+  const count = (p) => g.entities.filter((e) => e.name.startsWith(p)).length;
+  return { ...g, stats: { tier, layouts: count('layout_'), structures: count('structure_'), utilities: count('utility_'), files: files(g) } };
+}
+
+const structuresOf = (lines, base) => structureRecords(lines, base).map((r) => r.obj);
+const utilitiesOf = (lines, base) => utilityRecords(lines, base).map((r) => r.obj);
+const layoutsOf = (lines, base, propertyUsageType) => layoutRecords(lines, base, propertyUsageType);
+return { structuresOf, utilitiesOf, layoutsOf, buildingGroup, BUILDING_LIMITS };
+})();
+// ===================================== end buildings =====================================
+
+
+export { structuresOf, utilitiesOf, layoutsOf, buildingGroup };
 
 // ===================================== owners (statewide owner(); one owner per DCPAO owner line) =====================================
 
@@ -883,7 +2252,13 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
   }
 
   // ---------- structure ----------
-  if (bldgs.length) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), number_of_buildings: bldgs.length }));
+  // ---------- structure, utility, layout (building section of the page handler) ----------
+  {
+    const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - entities.length - relationships.length) });
+    for (const e of bg.entities) ent(e.name, e.obj);
+    for (const r of bg.relationships) rel(r.type, r.from, r.to);
+    bump(stats, 'building_tier_' + bg.stats.tier);
+  }
   return { entities, relationships, stats };
 }
 
