@@ -540,6 +540,8 @@ export const SALES_FILE_DATE = '2026-11-02'; // the sales file's own date: later
 
 // ===================================== Seed =====================================
 const zip5 = (v) => { const m = str(v)?.match(/^(\d{5})/); return m && m[1] !== '00000' ? m[1] : null; };
+/** The 2026 roll marks the parcel confidential (Florida public-records exemption): 00001 field 6 = Y. */
+export const isConfidential = (roll2026) => str(records(roll2026, '00001')[0]?.[R1.confidential]) === 'Y';
 /** The parcel's primary site address record (the first 00004), as parts. */
 export function siteParts(roll) {
   const recs = records(roll, '00004'); // the roll lists the parcel's own (primary) address first
@@ -719,7 +721,7 @@ const FEATURE_MAPPINGS = [
     accessory: { type: "Garage" },
   },
   {
-    matchers: [/^SH/i, /^TS/i, /^HS/i, /^ST/i, /SHED/i],
+    matchers: [/^SH/i, /^TS/i, /^HS/i, /^ST(?!P|OOP)/i, /SHED/i], // a stoop (code STP..., description "Stoop") is not a shed
     layout: { spaceType: "Shed", isExterior: true, isFinished: false },
     accessory: { type: "Shed" },
   },
@@ -1698,9 +1700,10 @@ function utilityOfBuilding(b, features) {
   const ht = det('Heating Type');
   let heating = null;
   if (/none/i.test(ht)) heating = null;
-  else if (/forced/i.test(ht) && /duct/i.test(ht)) heating = 'Central';
+  // Non-ducted first: "Forced Air Not Ducted" also contains "duct". The roll abbreviates it "Frcd Not Ductd".
+  else if (/(forced|frcd)/i.test(ht) && /not\s*duct/i.test(ht)) heating = 'Radiant';
+  else if (/(forced|frcd)/i.test(ht) && /duct/i.test(ht)) heating = 'Central';
   else if (/heat\s*pump/i.test(ht)) heating = 'HeatPump';
-  else if (/forced/i.test(ht) && /not\s*duct/i.test(ht)) heating = 'Radiant';
   const hf = det('Heating Fuel');
   let fuel = null;
   if (/electric/i.test(hf)) fuel = 'Electric';
@@ -2090,18 +2093,39 @@ const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/[.']/g, '')
  * the split gives back the source's own house number, street name and unit (nothing the source states is dropped
  * or moved), and, for a condo-like property, only with its unit.
  */
-export function siteAddress(parts, prop, req, requestIdentifier, stats) {
-  const line = siteLine(parts);
+/**
+ * The shared rules' street key (number, directions, street, suffix, ZIP) of a parcel that is a home, from its 2026 roll
+ * lines; null for a parcel that is not a home (land, vacant, common areas), has no house number or does not parse.
+ * split.mjs counts homes per key over the whole county: two or more homes at one street address need a unit.
+ */
+export function homeKey(roll2026) {
+  const p1 = records(roll2026, '00001')[0];
+  const use = p1 ? str(p1[R1.use]) : null;
+  const type = (use && /^\d{4}$/.test(use) && TYPE[use.slice(0, 2)]) || 'LandParcel';
+  if (!isHome({ propertyType: type })) return null;
+  const parts = siteParts(roll2026);
+  if (!parts?.number || /^0+$/.test(parts.number)) return null;
+  const r = parseAddress(siteLine({ ...parts, unit: null }), { city: parts.city, state: 'FL' });
+  if (r.status !== 'parsed') return null;
+  const f = r.fields;
+  return [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].map((x) => x ?? '').join('|');
+}
+const UNIT_WORD = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)\b\s*#?\s*/i;
+export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtStreetAddress = 1) {
+  // The unit is a field of its own in the roll: give it a designator so the parser cannot read a unit "N" as a
+  // post-direction (the Seed's own text format is unchanged).
+  const srcUnit = parts?.unit ? parts.unit.replace(UNIT_WORD, '').trim() || null : null;
+  const line = siteLine(parts && parts.unit ? { ...parts, unit: UNIT_WORD.test(parts.unit) ? parts.unit : `UNIT ${parts.unit}` } : parts);
   if (!line) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(line, { city: parts.city, state: 'FL' });
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
-  const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 });
+  const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress });
   if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   const f = parsed.fields;
   const nameParts = [parts.dir, parts.name, parts.type].filter(Boolean).map(up).join(' ');
   const gotStreet = [f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text].filter(Boolean).map(up).join(' ');
-  if (up(f.street_number) !== up(parts.number) || (parts.unit && up(f.unit_identifier) !== up(parts.unit)) || !up(gotStreet).includes(up(parts.name))
+  if (up(f.street_number) !== up(parts.number) || (srcUnit && up(f.unit_identifier) !== up(srcUnit)) || !up(gotStreet).includes(up(parts.name))
     || gotStreet.replace(/\s+/g, '').length > nameParts.replace(/\s+/g, '').length + 2) {
     bump(stats, 'address_repair_disagrees_with_source_parts'); return null;
   }
@@ -2174,9 +2198,9 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
   const parts = siteParts(lines);
   // A parcel the appraiser marks confidential (Florida public-records exemption, 00001 field 6 = Y) gets no owner, no
   // mailing address and no structured site address, as the statewide conversion did for withheld rows.
-  const confidential = f1('confidential') === 'Y';
+  const confidential = isConfidential(lines);
   if (confidential) bump(stats, 'confidential_parcel_owner_and_address_withheld');
-  const site = confidential ? null : siteAddress(parts, propObj, rollReq, id, stats);
+  const site = confidential ? null : siteAddress(parts, propObj, rollReq, id, stats, prop.homes_at_street_address ?? 1);
   if (site) rel('property_has_address', p, ent('address_1', site));
 
   // ---------- lot ----------
@@ -2282,7 +2306,7 @@ export async function handler(ctx) {
   const meta = ctx.input.captures || {};
   const listed = (meta.captures || []).map((c) => c.name);
   const prop = meta.property;
-  if (!prop || !prop.seed) throw new Error('captures.json has no property description');
+  if (!prop || !prop.seed) throw new Error('captures.json has no property description: this zip was not written by duval/bulk/split.mjs (re-split the parcel before rerunning it)');
   if (prop.seed.request_identifier !== ctx.input.request_identifier) throw new Error(`captures.json is for ${prop.seed.request_identifier}, not ${ctx.input.request_identifier}`);
   const read = async (name) => {
     if (!listed.includes(name)) return null;

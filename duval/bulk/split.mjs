@@ -30,7 +30,7 @@ import { createHash } from 'node:crypto';
 import { createInflateRaw, inflateRawSync } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
-import { seedFiles, requestOf, rollKey, salesKey, ROLL, SALES, ANCHOR, COUNTY } from './handler.js';
+import { seedFiles, requestOf, rollKey, salesKey, homeKey, isConfidential, ROLL, SALES, ANCHOR, COUNTY } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 // ===================================== files =====================================
@@ -212,13 +212,22 @@ export async function split(opts) {
   const stats = {
     roll_2026_parcels: 0, roll_2025_parcels: 0, sales_parcels: 0, parcels_considered: 0, parcels_written: 0, bytes_written: 0,
     not_in_roll_2026_not_written: 0, not_in_roll_2026_examples: [], seed_raw: 0, seed_anchor_used: 0, seed_anchor_missing: 0,
-    seed_anchor_differs_from_raw: 0, seed_anchor_other_parcel: 0,
+    seed_anchor_differs_from_raw: 0, seed_anchor_other_parcel: 0, seed_anchor_skipped_confidential: 0,
   };
   const provenance = {
     [ROLL]: { roll_2026: prov(roll.roll_2026), roll_2025: prov(roll.roll_2025) },
     [SALES]: { sales: prov(salesFile) },
     ...(anchorDir ? { [ANCHOR]: { note: 'published per-parcel input zips (prepare/fl/duval/parcels/2026-12-06/); only parcel.json and address.json are read, and only when they name the same parcel' } } : {}),
   };
+
+  // Pass 1 (2026 roll only): homes per street address over the whole county. The shared rules require a unit when
+  // two or more homes share one street address; a single parcel cannot see that on its own.
+  const homes = new Map();
+  for await (const [, lines] of groups(zipLines(roll.roll_2026.file).lines, rollKey, roll.roll_2026.name)) {
+    const hk = homeKey(lines);
+    if (hk) homes.set(hk, (homes.get(hk) ?? 0) + 1);
+  }
+  stats.street_addresses_with_several_homes = [...homes.values()].filter((n) => n > 1).length;
 
   const cursors = {
     roll_2026: new Cursor(groups(zipLines(roll.roll_2026.file).lines, rollKey, roll.roll_2026.name)),
@@ -257,7 +266,9 @@ export async function split(opts) {
     const desc = { parcel_identifier: k, request_identifier: k, request: requestOf(roll.roll_2026.request_url), roll_2026: g.roll_2026 };
     let { parcel, address } = seedFiles(desc);
     let seedFrom = 'raw';
-    if (anchorDir) {
+    // A parcel the 2026 roll marks confidential never takes a published Seed (it could carry the address).
+    if (anchorDir && isConfidential(g.roll_2026)) stats.seed_anchor_skipped_confidential++;
+    else if (anchorDir) {
       const a = anchorSeed(anchorDir, k);
       if (!a) stats.seed_anchor_missing++;
       else if (a.parcel.parcel_identifier !== k || a.parcel.request_identifier !== k) stats.seed_anchor_other_parcel++;
@@ -267,8 +278,9 @@ export async function split(opts) {
       }
     }
     if (seedFrom === 'anchor') stats.seed_anchor_used++; else stats.seed_raw++;
+    const hk = homeKey(g.roll_2026);
     const property = {
-      key: k, seed_from: seedFrom,
+      key: k, seed_from: seedFrom, homes_at_street_address: hk ? homes.get(hk) ?? 1 : 1,
       seed: { parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, request: parcel.source_http_request },
     };
     const captures = [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }];

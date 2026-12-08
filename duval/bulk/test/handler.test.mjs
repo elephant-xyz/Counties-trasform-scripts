@@ -457,3 +457,31 @@ test('confidential parcel (00001 field 6 = Y): no owner, no mailing address, no 
   assert.ok(!names.some((n) => /^(person|company|mailing_address|address_1)/.test(n)), names.join(','));
   assert.equal(stats.confidential_parcel_owner_and_address_withheld, 1);
 });
+
+test('review fixes: unit "N" is a unit, two homes at one street address need a unit, non-ducted heating, stoop', async () => {
+  const { siteAddress, siteParts, homeKey, utilitiesOf, layoutsOf } = await import('../handler.js');
+  const re = '9990000077R';
+  const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
+  const parts = siteParts([`00004|${re}|123||SAMPLE|ST|N|JACKSONVILLE|32210-    |1`]);
+  const st = {};
+  const a = siteAddress(parts, { property_type: 'SingleFamily' }, req, re, st);
+  assert.equal(a.unit_identifier, 'N');
+  assert.equal(a.street_post_directional_text ?? null, null);
+  // the same street address shared by two homes, no unit: no structured address
+  const noUnit = siteParts([`00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]);
+  const st2 = {};
+  assert.equal(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, re, st2, 2), null);
+  assert.equal(st2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.ok(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, re, {}, 1));
+  // homeKey: a home with a house number has a key; vacant land has none
+  const p1 = (use) => `00001|${re}|01|2S|23E|1|N|||||32210|${use}|||||||||||||||||`;
+  assert.ok(homeKey([p1('0100'), `00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]));
+  assert.equal(homeKey([p1('0000'), `00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]), null);
+  // heating: "Frcd Not Ductd" is not ducted; "Forced-Ducted" is central
+  const bld = (ht) => [`00005|${re}|1|0101|SFR|01|4|03|1990|1990|1.00|1|1000`, `00006|${re}|1|HT|3|${ht}|1.00`];
+  assert.equal(utilitiesOf(bld('3 Frcd Not Ductd'), {})[0].heating_system_type, 'Radiant');
+  assert.equal(utilitiesOf(bld('4 Forced-Ducted'), {})[0].heating_system_type, 'Central');
+  // an STP stoop is not also a shed
+  const lay = layoutsOf([...bld('4 Forced-Ducted'), `00011|${re}|1|STPR2|Stoop|3|5|5|25.00|1.00|2000|2000|100`], {}, 'Residential');
+  assert.ok(!lay.layouts.some((l) => l.space_type === 'Shed'));
+});

@@ -172,7 +172,7 @@ test('split: captures.json lists the captures and the provenance of each raw fil
   await split(o);
   const c = json(unzip(path.join(o.out, `${C}.zip`)), 'captures.json');
   assert.deepEqual(c.captures, [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }]);
-  assert.deepEqual(c.property, { key: C, seed_from: 'raw', seed: { parcel_identifier: C, request_identifier: C, request: requestOf(URLS.roll_2026) } });
+  assert.deepEqual(c.property, { key: C, seed_from: 'raw', homes_at_street_address: 1, seed: { parcel_identifier: C, request_identifier: C, request: requestOf(URLS.roll_2026) } });
   for (const [src, key] of [[ROLL, 'roll_2026'], [ROLL, 'roll_2025'], [SALES, 'sales']]) {
     const p = c.provenance[src][key];
     const file = path.join(o.sources[src], CAPTURE_ID[key], NAMES[key]);

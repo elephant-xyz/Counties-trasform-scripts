@@ -16,7 +16,7 @@ output files in the county.
 | Split, with the published Seed (seed anchor) | 2,471 |
 | Split, raw Seed (no published zip) | 29 (+2 large ones split without the anchor) |
 | `elephant-cli package` ok (handler, lexicon validation, hash, CAR self-check) | **2,501 / 2,501** |
-| Property CID equal to the published one (parcels with an anchor) | **2,467 / 2,467** |
+| Property CID equal to the published one (parcels with an anchor) | **2,464 / 2,464** (2,467 / 2,467 in the run before the review fixes) |
 
 Property types in the sample: SingleFamily 952, LandParcel 872 (commercial, industrial, agricultural, institutional and
 government DOR classes), Condominium 217, VacantLand 186, MultiFamily <10 74, MultiFamily >10 70, ManufacturedHousing 68,
@@ -30,7 +30,7 @@ eight retries in the next). All of them passed when the manifest answered. Symli
 
 | Parcel | What | Files | Wall |
 |---|---|---|---|
-| 1425040100R | 622 recorded transfers with deeds (master parcel) | 2,507 (CAR 716 KB) | 2.4 s |
+| 1425040100R | 622 recorded transfers with deeds (master parcel) | 2,507 (CAR 716 KB) | 2.7 s |
 | 1693970200R | 176 buildings | 1,094 (CAR 438 KB) | 1.7 s |
 | 1207390030R | 177 buildings | 1,084 (CAR 373 KB) | 1.7 s |
 | 1485210030R | 118 buildings, 4,770 roll records | 750 (CAR 490 KB) | 1.4 s |
@@ -53,14 +53,14 @@ Relationships: tax 804,054, sales 2,056,434, deeds 2,038,172, person 477,713, co
 
 | Address outcome | Parcels |
 |---|---|
-| Structured `address_1` linked | 375,206 (92.5%) |
+| Structured `address_1` linked | 375,286 (92.5%) |
 | No house number (`0 …`, road-only situs) | 28,730 |
-| The split disagrees with the roll's own parts (left unlinked) | 1,099 |
-| Unparseable / schema pattern / no address text | 370 / 109 / 10 |
-| Condo-like property with no unit in its site address | 190 |
+| The split disagrees with the roll's own parts (left unlinked) | 1,027 |
+| Unparseable / schema pattern / no address text | 80 / 109 / 10 |
+| Unit required but none in the site address (condo-like, or one of 2+ homes at the same street address: 1,010 such addresses) | 472 |
 | Confidential parcel (00001 field 6 = Y), withheld | 11 |
 
-Owner lines: 493,702 people and 147,217 companies parsed; 5,017 lines not parsed (masked `** CONFIDENTIAL **` lines and
+Owner lines: 493,700 people and 147,217 companies parsed; 4,997 lines not parsed (masked `** CONFIDENTIAL **` lines and
 names the shared parser cannot split safely) are left in the captures. 11,417 parcels have owners but no dated
 transfer: their owners go on one undated transfer.
 

@@ -76,7 +76,7 @@ Whether a production run uses the anchor is a person's decision; without it ever
 | Class | From | Rule |
 |---|---|---|
 | property | 00001, 00002, 00005, 00007, 00012 | DOR class of the use code (statewide maps): `property_type`, `property_usage_type`, `ownership_estate_type`, `build_status`; built / effective year of building 1; `livable_floor_area` = heated area of all buildings; `number_of_units` (Rooms / Units); full legal text; subdivision; zoning |
-| address_1 | 00004 (first) | The roll's own site-address parts, joined and split by the shared `_shared/address-repair` rules, written only when the split gives back the same house number, street and unit; a condo-like property needs its unit |
+| address_1 | 00004 (first) | The roll's own site-address parts (the unit given as `UNIT <u>`), split by the shared `_shared/address-repair` rules, written only when the split gives back the same house number, street and unit. A unit is required for a condo-like property and when 2 or more homes share the street address (counted county-wide by `split.mjs`, passed as `homes_at_street_address`). Confidential parcels (00001 field 6) get none |
 | lot | 00001 land sq ft | As published (`lot_area_sqft`, `lot_size_acre`, `lot_type`) |
 | tax | 00001 of the 2025 and 2026 rolls | `rebuild_county.py`: assessed, building, market, school / county taxable; land = sum of 00012 (none for agricultural parcels) |
 | sales_history + deed | Sales file 00003 | `rebuild_county.py`: plat-book rows and exact duplicates skipped; dates after the file date or before 1900 are null; book/page `99999` (unknown) writes no deed; 7 instrument codes map to a lexicon deed type (CT, CE and blanks have none) |
