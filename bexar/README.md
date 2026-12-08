@@ -195,8 +195,8 @@ the files saved here. `tests/run_tests.sh` replays the fixtures:
 
 | Test | Fixture | Result (2026-12-02) |
 |---|---|---|
-| `scripts/data_extractor.test.js` (BCAD) | `fixtures/bcad` (one account, all years, deed history, published geometry) | 8 of 8 pass (2026-12-08) |
-| `registered-seeds/test/*.test.mjs` | synthetic | 7 of 7 pass (2026-12-08) |
+| `scripts/data_extractor.test.js` (BCAD) | `fixtures/bcad` (one account, all years, deed history, published geometry) | 10 of 10 pass (2026-12-09) |
+| `registered-seeds/test/*.test.mjs` | synthetic | 10 of 10 pass (2026-12-09) |
 | `tests/clerk_handler.test.js` (Clerk deed handler) | `fixtures/clerk/426080` | 7 of 7 pass |
 | `tests/test_permit_rid.py`, `tests/test_merge_county.py` | built into the tests, `fixtures/bcad` | 14 run, 2 skipped (they need `ELEPHANT_CLI`) |
 
