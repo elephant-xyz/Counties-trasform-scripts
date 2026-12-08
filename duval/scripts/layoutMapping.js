@@ -5,7 +5,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { loadDom } = require("./sharedDom");
+const { loadDom, buildingSections: uniqueBuildingSections, buildingHeader } = require("./sharedDom");
 const fallbackHtml = `<!DOCTYPE html><html><body>
 <div id="details_value">
   <div id="propDetail"><table>
@@ -1196,18 +1196,17 @@ function main() {
     return entry;
   };
 
-  const buildingSections = $("#details_buildings .actualBuildingData");
+  const buildingSections = uniqueBuildingSections($);
 
   buildingSections.each((index, el) => {
     const buildingIndex = index + 1;
     const buildingNode = $(el);
     const buildingLocalId = `building_${buildingIndex}`;
 
-    const buildingHeaderText = buildingNode
-      .find("span[id$='lblBuildingNumber']")
-      .first()
-      .text()
-      .trim();
+    // The "Building N" label sits inside the section in some markup and in the h3 just before it on the live page.
+    const buildingHeaderText =
+      buildingNode.find("span[id$='lblBuildingNumber']").first().text().trim() ||
+      buildingHeader($, el);
     const buildingNumberMatch = buildingHeaderText.match(/(\d+)/);
     const buildingNumber = buildingNumberMatch
       ? Number(buildingNumberMatch[1])

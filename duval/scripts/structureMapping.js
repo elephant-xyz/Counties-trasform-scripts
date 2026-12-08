@@ -6,7 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { loadDom } = require("./sharedDom");
+const { loadDom, buildingSections: uniqueBuildingSections } = require("./sharedDom");
 // Fallback HTML from provided input_file
 const fallbackHtml = `
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -1548,7 +1548,7 @@ function main() {
   const propKey = `property_${reId}`;
   const extraFeatures = extractExtraFeatures($);
 
-  const buildingSections = $("#details_buildings .actualBuildingData");
+  const buildingSections = uniqueBuildingSections($);
   const reportedBuildingCount =
     parseNumber(textTrim($, "#ctl00_cphBody_lblNumberOfBuildings")) ||
     (buildingSections.length > 0 ? buildingSections.length : null);

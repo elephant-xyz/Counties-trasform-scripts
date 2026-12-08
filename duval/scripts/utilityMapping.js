@@ -4,7 +4,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { loadDom } = require("./sharedDom");
+const { loadDom, buildingSections: uniqueBuildingSections } = require("./sharedDom");
 const fallbackHtml = `<!DOCTYPE html><html><body>
 <div id="details_value">
   <div id="propDetail"><table>
@@ -1054,7 +1054,7 @@ function main() {
   const propKey = `property_${reId}`;
   const extraFeatures = extractExtraFeatures($);
 
-  const buildingSections = $("#details_buildings .actualBuildingData");
+  const buildingSections = uniqueBuildingSections($);
   const totalBuildings =
     parseNumber(textTrim($, "#ctl00_cphBody_lblNumberOfBuildings")) ||
     (buildingSections.length > 0 ? buildingSections.length : null);
