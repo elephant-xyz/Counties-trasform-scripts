@@ -937,7 +937,9 @@ class Group {
   }
 }
 
-// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null}
+// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null, property?}.
+// seed.property is the registered Seed of a property published without an address (`package --property-seed` stages
+// it as property.json): it is the County group's property, so it is linked from, never rewritten.
 export function buildGroup(caps, pid, seed, stats = {}) {
   const warn = (k) => bump(stats, `warn_${k}`);
   // the base: the certified record, or for an account created since certification its nightly roll row
@@ -959,7 +961,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   // ---- property
   const area = num(prof.imprvMainArea); const totalArea = num(prof.imprvTotalArea); const units = intval(prof.imprvUnits);
   const nUnits = units && units > 0 ? units : null;
-  g.add('property', {
+  if (seed && seed.property) { g.names.add('property'); bump(stats, 'registered_property_seed'); } else g.add('property', {
     ...base,
     parcel_identifier: pid,
     property_legal_description_text: s(legal.legalDescription) || null,
@@ -1288,7 +1290,8 @@ export async function handler(ctx) {
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, property: ctx.input.property || null };
+  if (seed.property && seed.address) throw new Error(`${pid}: the input has both an address and a registered property Seed`);
   const { entities, relationships, stats } = buildGroup(caps, pid, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
