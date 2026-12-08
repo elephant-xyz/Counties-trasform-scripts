@@ -1,0 +1,434 @@
+// node --test duval/bulk/test/*.test.mjs
+// Synthetic fixtures only (see fixtures.mjs): made-up names, streets and numbers laid out like the raw DCPAO files.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildGroup, handler, seedFiles, requestOf, rollKey, salesKey, saleField, saleRecords, usDate, siteParts, siteLine,
+  SALES_FILE_DATE, ROLL, SALES,
+} from '../handler.js';
+import {
+  URLS, r00001, r00002, r00003, r00004, r00005, r00006, r00007, r00008, r00012, r00015, r00017, s00001, s00003, s00004,
+} from './fixtures.mjs';
+
+const types = (r) => r.relationships.reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
+const byName = (r) => Object.fromEntries(r.entities.map((e) => [e.name, e.obj]));
+const rel = (r, type) => r.relationships.filter((x) => x.type === type);
+const propOf = (re) => ({ key: re, seed_from: 'raw', seed: { parcel_identifier: re, request_identifier: re, request: requestOf(URLS.roll_2026) } });
+const run = (re, roll_2026, roll_2025 = [], sales = []) => {
+  const stats = {};
+  const r = buildGroup(propOf(re), { parcel_identifier: re, roll_2026, roll_2025 }, sales == null ? null : { parcel_identifier: re, sales }, URLS, stats);
+  return { r, e: byName(r), t: types(r), stats };
+};
+
+// ---------------------------------------------------------------- layouts
+test('layouts: rollKey, salesKey, saleField', () => {
+  const line = r00001('9990000010R', { use: '0100' });
+  assert.equal(rollKey(line), '9990000010R');
+  assert.equal(rollKey('00001'), null);
+  assert.equal(rollKey('00001||x'), null);
+  const s = s00003('9990000010R', { seq: '3', grantee: 'SAMPLE BUYER', book: '15000', page: '00100', instrument: 'QC', date: '03/15/2010', recorded: '03/20/2010', price: '180000' });
+  assert.equal(salesKey(s), '9990000010R');
+  assert.equal(salesKey(s00001('9990000010R', 'SAMPLE OWNER')), '9990000010R');
+  assert.equal(salesKey('00003            '), null);
+  assert.equal(s.indexOf('180000'), 145);
+  assert.equal(saleField(s, 'seq').trim(), '3');
+  assert.equal(saleField(s, 'grantee').trim(), 'SAMPLE BUYER');
+  assert.equal(saleField(s, 'book').trim(), '15000');
+  assert.equal(saleField(s, 'page').trim(), '00100');
+  assert.equal(saleField(s, 'qualCode'), '11');
+  assert.equal(saleField(s, 'vacant'), 'I');
+  assert.equal(saleField(s, 'instrument'), 'QC');
+  assert.equal(saleField(s, 'reason'), 'SA');
+  assert.equal(saleField(s, 'date').trim(), '03/15/2010');
+  assert.equal(saleField(s, 'recorded').trim(), '03/20/2010');
+  assert.equal(saleField(s, 'price').trim(), '180000');
+});
+
+test('usDate: valid, invalid, before 1900, after the sales file date', () => {
+  assert.equal(usDate('3/5/2020'), '2020-03-05');
+  assert.equal(usDate('03/05/2020'), '2020-03-05');
+  assert.equal(usDate(' 03/05/2020   '), '2020-03-05');
+  assert.equal(usDate('02/30/2020'), null);
+  assert.equal(usDate('13/01/2020'), null);
+  assert.equal(usDate('2020-03-05'), null);
+  assert.equal(usDate(''), null);
+  assert.equal(usDate(null), null);
+  assert.equal(usDate('01/01/1899'), null); // the file's "no date" filler
+  assert.equal(usDate('11/02/2026', SALES_FILE_DATE), '2026-11-02');
+  assert.equal(usDate('11/03/2026', SALES_FILE_DATE), null);
+  assert.equal(usDate('11/03/2026'), '2026-11-03');
+});
+
+test('saleRecords joins a grantee wrapped onto a second line', () => {
+  const full = s00003('9990000010R', { grantee: 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO', book: '15000', page: '00100', date: '03/15/2010', price: '180000' });
+  const cut = 22 + 'SAMPLE BUYER ONE AND'.length;
+  const other = s00003('9990000010R', { seq: '2', book: '16000', page: '00200', date: '01/01/2012', price: '1' });
+  const recs = saleRecords([s00001('9990000010R', 'SAMPLE OWNER'), full.slice(0, cut), full.slice(cut), other]);
+  assert.equal(recs.length, 3);
+  assert.equal(recs[1], full);
+  assert.equal(saleField(recs[1], 'grantee').trim(), 'SAMPLE BUYER ONE AND SAMPLE BUYER TWO');
+  assert.equal(saleField(recs[1], 'price').trim(), '180000');
+  assert.equal(recs[2], other);
+  assert.deepEqual(saleRecords(null), []);
+});
+
+// ---------------------------------------------------------------- Seed
+test('seedFiles: raw Seed from the 2026 roll (address line, TRS, zip5, request form)', () => {
+  const re = '9990000010R';
+  const request = requestOf(URLS.roll_2026);
+  assert.deepEqual(request, {
+    method: 'GET',
+    url: 'https://files.example.test/getContentAsset/aaaa/bbbb/DCPAO-REAL-ESTATE-PIPE-DELIMITED-TEXT-CERTIFIED-AS-OF-10-13-26.zip',
+    multiValueQueryString: { language: ['en'] },
+  });
+  const roll = [
+    r00001(re, { section: '01', township: '2S', range: '23E' }),
+    r00004(re, { number: '9000', name: 'SECOND', type: 'AVE', seq: '2', zip: '32211-    ' }),
+    r00004(re, { number: '1234', dir: 'N', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-5678', seq: '1' }),
+  ];
+  const s = seedFiles({ parcel_identifier: re, request_identifier: re, request, roll_2026: roll });
+  assert.deepEqual(s.parcel, { source_http_request: request, request_identifier: re, parcel_identifier: re });
+  assert.deepEqual(s.address, {
+    source_http_request: request, request_identifier: re,
+    unnormalized_address: '1234 N TESTWOOD DR, JACKSONVILLE, FL 32210',
+    county_name: 'Duval', state_code: 'FL', country_code: 'US', city_name: 'JACKSONVILLE', postal_code: '32210',
+    township: '02S', range: '23E', section: '1',
+  });
+  // no site address, section 00, odd township: those keys are left out
+  const s2 = seedFiles({ parcel_identifier: re, request_identifier: re, request, roll_2026: [r00001(re, { section: '00', township: 'XX', range: '' })] });
+  assert.equal(s2.address.unnormalized_address, null);
+  for (const k of ['township', 'range', 'section', 'city_name', 'postal_code']) assert.ok(!(k in s2.address), k);
+  assert.equal(siteLine(siteParts([r00004(re, { number: '5', name: 'SAMPLE', type: 'CT', unit: '204', zip: '00000-    ' })])), '5 SAMPLE CT 204, JACKSONVILLE, FL');
+});
+
+// ---------------------------------------------------------------- residential
+const RES = '9990000010R';
+function residential() {
+  const roll_2026 = [
+    r00001(RES, { mail1: '100 SAMPLE MAIL RD', mail2: 'SUITE 5', mailCity: 'Jacksonville', mailState: 'fl', mailZip: '32210-1234', use: '0100', subdivision: 'SAMPLE ACRES UNIT 2', assessed: '200000', building: '150000', market: '250000', schoolTaxable: '225000', taxable: '175000', landSqft: '12345', acres: '0.2834' }),
+    r00002(RES, 2, 'BLK 3 SAMPLE ACRES UNIT 2'),
+    r00002(RES, 1, 'LOT 7'),
+    r00003(RES, 1, 'SAMPLETON ALEX QUINN'),
+    r00003(RES, 2, 'SAMPLETON JORDAN LEE JR'),
+    r00004(RES, { number: '1234', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-    ', seq: '1' }),
+    r00005(RES, { bldg: '1', yearBuilt: '1990', effYear: '1995', value: '150000', heated: '1800' }),
+    r00006(RES, 1, 'EW', 6, 'Vertical Sheet'),
+    r00007(RES, 1, 'BR', 'Bedrooms', 3),
+    r00007(RES, 1, 'RM', 'Rooms / Units', 1),
+    r00008(RES, 1, 'BAS', 'Base Area', 1800, 1800, 1800),
+    r00012(RES, { useCode: '0100', zoning: 'RLD-60', value: '40000' }),
+    r00012(RES, { useCode: '9602', zoning: 'RLD-60', value: '10000' }),
+    r00015(RES, 1, 'SAMPLETON ALEX QUINN', 'HX', 'Homestead', 25000),
+    r00017(RES, 2, 'SAMPLETON ALEX QUINN', '19000', '00200', '11', 'I', 'QC', 'Quit Claim', 'OI', 'Other Items', '06/01/2020', '06/05/2020', '100'),
+  ];
+  const roll_2025 = [
+    r00001(RES, { use: '0100', assessed: '190000', building: '140000', market: '240000', schoolTaxable: '215000', taxable: '165000', landSqft: '12345' }),
+    r00012(RES, { value: '45000' }),
+  ];
+  const sales = [
+    s00001(RES, 'SAMPLETON ALEX QUINN'),
+    s00003(RES, { seq: '1', grantee: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
+    s00003(RES, { seq: '2', grantee: 'SAMPLETON ALEX QUINN', book: '19000', page: '00200', instrument: 'QC', date: '06/01/2020', recorded: '06/05/2020', price: '100' }),
+    s00003(RES, { seq: '3', book: '00042', page: '00007', instrument: 'PB', date: '01/01/1960', price: '' }),
+    s00003(RES, { seq: '4', grantee: 'FIRSTBUYER CASEY', book: '15000', page: '00100', instrument: 'WD', date: '03/15/2010', recorded: '03/20/2010', price: '180000' }),
+    s00004(RES, '1234', 'TESTWOOD', 'DR'),
+  ];
+  return { roll_2026, roll_2025, sales };
+}
+
+test('residential single-family parcel: property, lot, tax, sales, deeds, owners, mailing, address_1', () => {
+  const { roll_2026, roll_2025, sales } = residential();
+  const { r, e, t, stats } = run(RES, roll_2026, roll_2025, sales);
+  // the Seed's entities are never rewritten
+  assert.ok(!('parcel' in e) && !('address' in e));
+  assert.deepEqual(rel(r, 'property_has_parcel')[0], { type: 'property_has_parcel', name: 'relationship_property_has_parcel_1', from: 'property', to: 'parcel' });
+
+  const p = e.property;
+  assert.equal(p.parcel_identifier, RES);
+  assert.equal(p.request_identifier, RES);
+  assert.deepEqual(p.source_http_request, requestOf(URLS.roll_2026));
+  assert.equal(p.property_type, 'SingleFamily');
+  assert.equal(p.property_usage_type, 'Residential');
+  assert.equal(p.build_status, 'Improved');
+  assert.equal(p.property_structure_built_year, 1990);
+  assert.equal(p.property_effective_built_year, 1995);
+  assert.equal(p.livable_floor_area, '1800');
+  assert.equal(p.number_of_units, 1);
+  assert.equal(p.subdivision, 'SAMPLE ACRES UNIT 2');
+  assert.equal(p.zoning, 'RLD-60');
+  assert.equal(p.property_legal_description_text, 'LOT 7 BLK 3 SAMPLE ACRES UNIT 2');
+  assert.ok(!('ownership_estate_type' in p));
+
+  // lot from 00001 land sqft; acres rounded to 4 places
+  assert.equal(e.lot.lot_area_sqft, 12345);
+  assert.equal(e.lot.lot_size_acre, 0.2834);
+  assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
+  assert.equal(t.property_has_lot, 1);
+
+  // tax: 2025 then 2026, land = sum of the year's 00012 values
+  assert.equal(t.property_has_tax, 2);
+  assert.equal(e.tax_1.tax_year, 2025);
+  assert.deepEqual(e.tax_1.source_http_request, requestOf(URLS.roll_2025));
+  assert.equal(e.tax_1.property_land_amount, 45000);
+  assert.equal(e.tax_1.property_assessed_value_amount, 190000);
+  assert.equal(e.tax_2.tax_year, 2026);
+  assert.deepEqual(e.tax_2.source_http_request, requestOf(URLS.roll_2026));
+  assert.equal(e.tax_2.property_land_amount, 50000);
+  assert.equal(e.tax_2.property_assessed_value_amount, 200000);
+  assert.equal(e.tax_2.property_building_amount, 150000);
+  assert.equal(e.tax_2.property_market_value_amount, 250000);
+  assert.equal(e.tax_2.school_taxable_value_amount, 225000);
+  assert.equal(e.tax_2.property_taxable_value_amount, 175000);
+  assert.equal(e.tax_2.county_taxable_value_amount, 175000);
+  assert.equal(e.tax_2.monthly_tax_amount, null);
+
+  // sales: WD 2010 and QC 2020; the PB plat recording and the repeated 2010 line are skipped
+  assert.equal(t.property_has_sales_history, 2);
+  assert.equal(stats.sale_skip_plat_book, 1);
+  assert.equal(stats.sale_skip_duplicate, 1);
+  assert.equal(e.sales_history_1.ownership_transfer_date, '2010-03-15');
+  assert.equal(e.sales_history_1.purchase_price_amount, 180000);
+  assert.deepEqual(e.sales_history_1.source_http_request, requestOf(URLS.sales));
+  assert.equal(e.sales_history_2.ownership_transfer_date, '2020-06-01');
+  assert.equal(e.sales_history_2.purchase_price_amount, 100);
+  assert.equal(t.sales_history_has_deed, 2);
+  assert.equal(e.deed_1.book, '15000');
+  assert.equal(e.deed_1.page, '100');
+  assert.equal(e.deed_1.deed_type, 'Warranty Deed');
+  assert.equal(e.deed_2.book, '19000');
+  assert.equal(e.deed_2.page, '200');
+  assert.equal(e.deed_2.deed_type, 'Quitclaim Deed');
+
+  // owners (00003 lines) on the newest dated transfer, each with the mailing address
+  assert.equal(t.sales_history_has_person, 2);
+  for (const x of rel(r, 'sales_history_has_person')) assert.equal(x.from, 'sales_history_2');
+  assert.deepEqual([e.person_1.last_name, e.person_1.first_name, e.person_1.middle_name, e.person_1.suffix_name], ['Sampleton', 'Alex', 'Quinn', null]);
+  assert.deepEqual([e.person_2.last_name, e.person_2.first_name, e.person_2.middle_name, e.person_2.suffix_name], ['Sampleton', 'Jordan', 'Lee', 'Jr.']);
+  assert.equal(stats.owner_person, 2);
+  assert.equal(t.person_has_mailing_address, 2);
+  assert.equal(e.mailing_address_1.unnormalized_address, '100 SAMPLE MAIL RD, SUITE 5, JACKSONVILLE, FL 32210');
+  assert.equal(e.mailing_address_1.city_name, 'JACKSONVILLE');
+
+  // address_1 from 00004, agreeing with the source parts
+  assert.equal(t.property_has_address, 1);
+  assert.equal(stats.address_repaired, 1);
+  const a = e.address_1;
+  assert.equal(a.street_number, '1234');
+  assert.equal(a.street_name, 'TESTWOOD');
+  assert.equal(a.street_suffix_type, 'Dr');
+  assert.equal(a.unit_identifier, null);
+  assert.equal(a.city_name, 'JACKSONVILLE');
+  assert.equal(a.state_code, 'FL');
+  assert.equal(a.postal_code, '32210');
+  assert.equal(a.county_name, 'Duval');
+  assert.equal(a.request_identifier, RES);
+  assert.equal(a.township, null);
+
+  // structure (loose: the structure mapping is still changing)
+  assert.equal(t.property_has_structure, 1);
+  assert.equal(e.structure.number_of_buildings, 1);
+
+  // every relationship names entities that exist (or the Seed's)
+  const names = new Set([...Object.keys(e), 'parcel', 'address']);
+  for (const x of r.relationships) assert.ok(names.has(x.from) && names.has(x.to), JSON.stringify(x));
+});
+
+// ---------------------------------------------------------------- condo
+const CONDO = '9990000020R';
+const condoRoll = (unit) => [
+  r00001(CONDO, { use: '0414', mail1: '9 SAMPLE MAIL CT', mailCity: 'JACKSONVILLE', mailState: 'FL', mailZip: '32211', assessed: '90000', building: '90000', market: '95000', schoolTaxable: '90000', taxable: '90000', landSqft: '0' }),
+  r00003(CONDO, 1, 'TESTER MORGAN'),
+  r00004(CONDO, { number: '500', name: 'SAMPLE HARBOR', type: 'BLVD', unit, city: 'JACKSONVILLE', zip: '32211-    ', seq: '1' }),
+  r00005(CONDO, { bldg: '1', typeCode: '0401', typeDesc: 'CONDO', yearBuilt: '2005', effYear: '2005', heated: '900' }),
+];
+
+test('condo unit: Condominium + estate; address_1 carries the unit', () => {
+  const { e, t, stats } = run(CONDO, condoRoll('204'));
+  assert.equal(e.property.property_type, 'Condominium');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(e.property.property_usage_type, 'Residential');
+  assert.equal(t.property_has_address, 1);
+  assert.equal(e.address_1.street_number, '500');
+  assert.equal(e.address_1.unit_identifier, '204');
+  assert.equal(stats.address_repaired, 1);
+  // no land sqft -> no lot; a 2026 roll without 00012 -> no property_land_amount; not on the 2025 roll -> one tax row
+  assert.equal(t.property_has_lot, undefined);
+  assert.equal(t.property_has_tax, 1);
+  assert.equal(e.tax_1.tax_year, 2026);
+  assert.ok(!('property_land_amount' in e.tax_1));
+  assert.equal(stats.tax_2025_parcel_not_in_roll, 1);
+});
+
+test('condo without a unit in 00004: no address_1, UNIT_REQUIRED_NOT_FOUND', () => {
+  const { e, t, stats } = run(CONDO, condoRoll(''));
+  assert.equal(e.property.property_type, 'Condominium');
+  assert.equal(t.property_has_address, undefined);
+  assert.ok(!('address_1' in e));
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+});
+
+// ---------------------------------------------------------------- vacant
+test('vacant land with house number 0: VacantLand, no structure, no address_1, Seed still written', () => {
+  const re = '9990000030R';
+  const roll = [
+    r00001(re, { use: '0000', landSqft: '87120', acres: '2.0000', assessed: '30000', building: '0', market: '30000', schoolTaxable: '30000', taxable: '30000' }),
+    r00004(re, { number: '0', name: 'TESTWOOD', type: 'RD', city: 'JACKSONVILLE', zip: '32210-    ', seq: '1' }),
+    r00012(re, { useCode: '0000', value: '30000' }),
+  ];
+  const { e, t, stats } = run(re, roll, [], null);
+  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.property.property_usage_type, 'Residential');
+  assert.ok(!('property_structure_built_year' in e.property));
+  assert.ok(!('livable_floor_area' in e.property));
+  assert.equal(t.property_has_structure, undefined);
+  assert.equal(t.property_has_address, undefined);
+  assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(e.lot.lot_size_acre, 2);
+  assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
+  // no sales and no owners: no transfer at all
+  assert.equal(t.property_has_sales_history, undefined);
+  assert.equal(stats.transfers_0, 1);
+  // the Seed keeps the roll's own line
+  const s = seedFiles({ parcel_identifier: re, request_identifier: re, request: requestOf(URLS.roll_2026), roll_2026: roll });
+  assert.equal(s.address.unnormalized_address, '0 TESTWOOD RD, JACKSONVILLE, FL 32210');
+});
+
+// ---------------------------------------------------------------- commercial
+test('commercial: company + person owners, unmapped deed code, future and blank dates', () => {
+  const re = '9990000040R';
+  const roll = [
+    r00001(re, { use: '1700', mail1: 'PO BOX 123', mailCity: 'SAMPLEVILLE', mailState: 'GA', mailZip: '30000-0000', assessed: '900000', building: '700000', market: '900000', schoolTaxable: '900000', taxable: '900000', landSqft: '43560' }),
+    r00003(re, 1, 'EXAMPLE HOLDINGS LLC'),
+    r00003(re, 2, 'TESTER MORGAN'),
+    r00003(re, 3, 'X'),
+    r00004(re, { number: '300', name: 'SAMPLE COMMERCE', type: 'PKWY', city: 'JACKSONVILLE', zip: '32256-    ', seq: '1' }),
+    r00005(re, { bldg: '1', typeCode: '1701', typeDesc: 'OFFICE LOW RISE', yearBuilt: '2001', effYear: '2010', heated: '12000' }),
+  ];
+  const sales = [
+    s00003(re, { seq: '1', book: '12000', page: '00010', instrument: 'CT', date: '05/05/2005', price: '1500000' }),
+    s00003(re, { seq: '2', book: '20000', page: '00020', instrument: 'WD', date: '12/01/2026', price: '0' }),
+    s00003(re, { seq: '3', book: '', page: '', instrument: '  ', date: '01/01/1899', price: '0' }),
+  ];
+  const { r, e, t, stats } = run(re, roll, [], sales);
+  assert.equal(e.property.property_usage_type, 'OfficeBuilding');
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(e.property.build_status, 'Improved');
+  assert.equal(e.lot.lot_size_acre, 1);
+  // CT: deed without deed_type; future date: undated; blank line: skipped
+  assert.equal(t.property_has_sales_history, 2);
+  assert.equal(stats.sale_skip_empty, 1);
+  assert.equal(e.sales_history_1.ownership_transfer_date, '2005-05-05');
+  assert.equal(e.sales_history_1.purchase_price_amount, 1500000);
+  assert.ok(!('deed_type' in e.deed_1));
+  assert.equal(stats.deed_type_unmapped_CT, 1);
+  assert.equal(e.sales_history_2.ownership_transfer_date, null);
+  assert.ok(!('purchase_price_amount' in e.sales_history_2));
+  assert.equal(e.deed_2.book, '20000');
+  // owners on the 2005 transfer (the only dated one)
+  assert.equal(e.company_1.name, 'EXAMPLE HOLDINGS LLC');
+  assert.equal(e.person_1.last_name, 'Tester');
+  assert.equal(stats.owner_unparsed, 1);
+  assert.equal(rel(r, 'sales_history_has_company')[0].from, 'sales_history_1');
+  assert.equal(rel(r, 'sales_history_has_person')[0].from, 'sales_history_1');
+  assert.equal(t.company_has_mailing_address, 1);
+  assert.equal(t.person_has_mailing_address, 1);
+  assert.equal(e.mailing_address_1.unnormalized_address, 'PO BOX 123, SAMPLEVILLE, GA 30000');
+  assert.equal(e.mailing_address_1.city_name, 'SAMPLEVILLE');
+  assert.equal(e.address_1.street_name, 'SAMPLE COMMERCE');
+});
+
+test('no sales at all but an owner: one undated transfer carrying the owner', () => {
+  const re = '9990000050R';
+  const roll = [r00001(re, { use: '0100', mail1: '1 SAMPLE MAIL ST', mailCity: 'JACKSONVILLE', mailState: 'FL', mailZip: '32210' }), r00003(re, 1, 'TESTER MORGAN')];
+  const { r, e, t, stats } = run(re, roll, [], []);
+  assert.equal(t.property_has_sales_history, 1);
+  assert.deepEqual(Object.keys(e.sales_history_1).sort(), ['ownership_transfer_date', 'request_identifier', 'source_http_request']);
+  assert.equal(e.sales_history_1.ownership_transfer_date, null);
+  assert.equal(t.sales_history_has_deed, undefined);
+  assert.equal(stats.owner_on_undated_transfer, 1);
+  assert.equal(rel(r, 'sales_history_has_person')[0].from, 'sales_history_1');
+  // no building, not vacant: no build_status
+  assert.ok(!('build_status' in e.property));
+});
+
+test('multi-building parcel: buildings counted, heated area and units summed, first building years', () => {
+  const re = '9990000060R';
+  const roll = [
+    r00001(re, { use: '0800' }),
+    r00005(re, { bldg: '2', yearBuilt: '2001', effYear: '2002', heated: '1000' }),
+    r00005(re, { bldg: '1', yearBuilt: '1980', effYear: '1985', heated: '1500' }),
+    r00007(re, 1, 'RM', 'Rooms / Units', 2),
+    r00007(re, 2, 'RM', 'Rooms / Units', 3),
+    r00007(re, 2, 'BR', 'Bedrooms', 4),
+  ];
+  const { e } = run(re, roll);
+  assert.equal(e.property.property_type, 'MultiFamilyLessThan10');
+  assert.equal(e.structure.number_of_buildings, 2);
+  assert.equal(e.property.livable_floor_area, '2500');
+  assert.equal(e.property.number_of_units, 5);
+  assert.equal(e.property.property_structure_built_year, 1980);
+  assert.equal(e.property.property_effective_built_year, 1985);
+});
+
+test('buildGroup throws without a 2026 00001 record or a 2026 roll URL', () => {
+  assert.throws(() => buildGroup(propOf(RES), { roll_2026: [r00004(RES, { number: '1', name: 'X' })] }, null, URLS), /no 2026 roll record 00001/);
+  assert.throws(() => buildGroup(propOf(RES), { roll_2026: [r00001(RES)] }, null, { ...URLS, roll_2026: null }), /no download request/);
+});
+
+// ---------------------------------------------------------------- handler(ctx)
+function fakeCtx(re, files, over = {}) {
+  const out = {}; const rels = []; const logs = [];
+  const prop = propOf(re);
+  const ctx = {
+    input: {
+      request_identifier: re,
+      captures: {
+        captures: [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }],
+        provenance: {
+          [ROLL]: { roll_2026: { request_url: URLS.roll_2026 }, roll_2025: { request_url: URLS.roll_2025 } },
+          [SALES]: { sales: { request_url: URLS.sales } },
+        },
+        property: prop,
+        ...over,
+      },
+    },
+    readCapture: async (n) => JSON.stringify(files[n]),
+    writeJson: async (n, o) => { out[n] = o; },
+    writeRelationship: async (r) => { rels.push(r); },
+    logger: { info: (m) => logs.push(m) },
+  };
+  return { ctx, out, rels, logs };
+}
+
+test('handler: reads the captures through ctx and writes entities, relationships and stats', async () => {
+  const { roll_2026, roll_2025, sales } = residential();
+  const files = { [ROLL]: { parcel_identifier: RES, roll_2026, roll_2025 }, [SALES]: { parcel_identifier: RES, sales } };
+  const { ctx, out, rels, logs } = fakeCtx(RES, files);
+  await handler(ctx);
+  assert.equal(out.property.property_type, 'SingleFamily');
+  assert.ok(out.address_1 && out.tax_2 && out.deed_2 && out.person_2 && out.mailing_address_1);
+  assert.ok(!('parcel' in out) && !('address' in out));
+  assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
+  assert.ok(rels.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
+  assert.equal(logs.length, 1);
+  assert.equal(JSON.parse(logs[0]).parcel, RES);
+  assert.equal(JSON.parse(logs[0]).stats.sale_skip_plat_book, 1);
+});
+
+test('handler: id mismatches and a missing property description are errors', async () => {
+  const { roll_2026, roll_2025, sales } = residential();
+  const good = { [ROLL]: { parcel_identifier: RES, roll_2026, roll_2025 }, [SALES]: { parcel_identifier: RES, sales } };
+  const a = fakeCtx(RES, good);
+  a.ctx.input.request_identifier = '9990000099R';
+  await assert.rejects(handler(a.ctx), /captures.json is for 9990000010R, not 9990000099R/);
+  const b = fakeCtx(RES, { ...good, [SALES]: { parcel_identifier: '9990000099R', sales } });
+  await assert.rejects(handler(b.ctx), /capture appraiser-sales is for 9990000099R, not 9990000010R/);
+  const c = fakeCtx(RES, good, { property: null });
+  await assert.rejects(handler(c.ctx), /no property description/);
+  // a capture not listed in captures.json is not read: no sales -> owners on one undated transfer
+  const d = fakeCtx(RES, good, { captures: [{ name: ROLL, path: `captures/${ROLL}.json` }] });
+  await handler(d.ctx);
+  assert.equal(d.out.sales_history_1.ownership_transfer_date, null);
+  assert.equal(d.out.sales_history_2, undefined);
+});

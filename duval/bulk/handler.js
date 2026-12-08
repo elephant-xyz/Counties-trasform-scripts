@@ -812,12 +812,15 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
     const v = (k) => num(r[R1[k]]);
     const vals = { assessed: v('assessed'), building: v('building'), market: v('market'), school: v('schoolTaxable'), taxable: v('taxable') };
     if (Object.values(vals).some((x) => x == null)) { bump(stats, `tax_${year}_row_unparseable`); continue; }
-    const land = records(roll[key], '00012').reduce((s, f) => s + (num(f[R12.value]) ?? 0), 0);
+    // Land value: the sum of the land lines (00012). An agricultural parcel is valued on its ag lines (00013) instead
+    // and has no land line: no land amount is written for it rather than a 0.
+    const landLines = records(roll[key], '00012');
+    const land = landLines.length ? landLines.reduce((s, f) => s + (num(f[R12.value]) ?? 0), 0) : null;
     rel('property_has_tax', p, ent(`tax_${++tn}`, {
       source_http_request: reqOf(key), request_identifier: id, tax_year: year,
       property_assessed_value_amount: vals.assessed, property_building_amount: vals.building, property_market_value_amount: vals.market,
       school_taxable_value_amount: vals.school, property_taxable_value_amount: vals.taxable, county_taxable_value_amount: vals.taxable,
-      property_land_amount: land, ...TAX_NULLS,
+      ...(land != null ? { property_land_amount: land } : {}), ...TAX_NULLS,
     }));
   }
 
@@ -867,6 +870,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
   const mail = mailStreet.length ? {
     ...base,
     unnormalized_address: [...mailStreet, mailCity, [mailState, zip5(f1('mailZip'))].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+    ...(mailCity && /^[A-Z\s\-']+$/.test(mailCity) ? { city_name: mailCity } : {}),
   } : null;
   let mailName = null; let pn = 0, cn = 0;
   for (const o of parsed) {

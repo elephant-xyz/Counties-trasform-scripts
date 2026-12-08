@@ -113,7 +113,11 @@ function memberBuffer(file, entry) {
 function zipLines(file) {
   const entries = zipEntries(file).filter((e) => !e.name.endsWith('/'));
   if (entries.length !== 1) throw new Error(`${file}: expected one member, found ${entries.length}`);
-  return { member: entries[0].name, lines: createInterface({ input: memberStream(file, entries[0]).setEncoding('latin1'), crlfDelay: Infinity }) };
+  const rl = createInterface({ input: memberStream(file, entries[0]).setEncoding('latin1'), crlfDelay: Infinity });
+  // Take the async iterator now: readline starts reading at once, and lines emitted before an iterator is attached
+  // would be lost (three files are opened together and consumed in turns by the merge).
+  const it = rl[Symbol.asyncIterator]();
+  return { member: entries[0].name, lines: { [Symbol.asyncIterator]: () => it } };
 }
 
 /**
