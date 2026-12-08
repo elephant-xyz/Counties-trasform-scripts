@@ -84,9 +84,16 @@ so the built Seed address switched between `"<situs>, <CITY>, TX <zip>"` and `"<
 keeps their IDs. The other 24 published accounts are no longer in PropertyData (TAD retired them; 23 new accounts
 appeared): the split cannot write them and lists them in `registered-not-in-raw.txt`.
 
-Whole county (Dec 2 roll, Atlas group `baguqeerahsndtre…`, lookup built with `--geometry`): 725,964 of the 725,988
-published accounts are in PropertyData (99.997%); 24 published accounts are not; 717,481 published properties carry
-geometry.
+Whole county (Dec 2 roll, Atlas group `baguqeerahsndtre…`, lookup built with `--geometry`, sha256 `0a3576eb…`):
+725,964 of the 725,988 published accounts are in PropertyData (99.997%) and get their registered Seed; 24 are not;
+23 accounts are new. 717,458 of the registered accounts carry their published geometry (724,199 objects); the other
+8,506 have none in the group and fall back to OD_Parcels. Of the 11 accounts whose registered Seed address is not
+the roll's, `address_1` changes on 9 (the other 2 have no repairable address either way).
+
+`package` (elephant-cli build-7b80b9b) on 2,034 accounts (2,000 random, the 11 above, the 23 new): 2,034 ok; property
+CID equal to Atlas on 2,011/2,011 published accounts; geometry and `parcel_has_geometry` CIDs equal to Atlas on
+1,985/1,985 accounts with published geometry. The first 96,563 zips of a whole-county split all give their published
+property CID (2 new).
 
 A new Seed is built exactly as the publish built it:
 
