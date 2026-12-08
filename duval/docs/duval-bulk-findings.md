@@ -53,10 +53,10 @@ Relationships: tax 804,054, sales 2,056,434, deeds 2,038,172, person 477,713, co
 
 | Address outcome | Parcels |
 |---|---|
-| Structured `address_1` linked | 375,286 (92.5%) |
+| Structured `address_1` linked | 375,299 (92.5%) |
 | No house number (`0 …`, road-only situs) | 28,730 |
-| The split disagrees with the roll's own parts (left unlinked) | 1,027 |
-| Unparseable / schema pattern / no address text | 80 / 109 / 10 |
+| The split disagrees with the roll's own parts (left unlinked) | 1,016 |
+| Unparseable / schema pattern / no address text | 78 / 109 / 10 |
 | Unit required but none in the site address (condo-like, or one of 2+ homes at the same street address: 1,010 such addresses) | 472 |
 | Confidential parcel (00001 field 6 = Y), withheld | 11 |
 

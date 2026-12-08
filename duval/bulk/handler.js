@@ -2110,7 +2110,8 @@ export function homeKey(roll2026) {
   const f = r.fields;
   return [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].map((x) => x ?? '').join('|');
 }
-const UNIT_WORD = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)\b\s*#?\s*/i;
+// A designator word counts only when a space or '#' follows it ("PH-1" is a unit value, not PH + "-1").
+const UNIT_WORD = /^(?:(?:APT|APARTMENT|UNIT|STE|SUITE|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)(?:\s+#?|\s*#)\s*|#\s*)/i;
 export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtStreetAddress = 1) {
   // The unit is a field of its own in the roll: give it a designator so the parser cannot read a unit "N" as a
   // post-direction (the Seed's own text format is unchanged).

@@ -485,3 +485,14 @@ test('review fixes: unit "N" is a unit, two homes at one street address need a u
   const lay = layoutsOf([...bld('4 Forced-Ducted'), `00011|${re}|1|STPR2|Stoop|3|5|5|25.00|1.00|2000|2000|100`], {}, 'Residential');
   assert.ok(!lay.layouts.some((l) => l.space_type === 'Shed'));
 });
+
+test('review fix: hyphenated unit values keep their structured address', async () => {
+  const { siteAddress, siteParts } = await import('../handler.js');
+  const re = '9990000078R'; const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
+  for (const [unit, want] of [['PH-1', 'PH-1'], ['APT 5', '5'], ['#12', '12'], ['N', 'N'], ['105-108', '105-108']]) {
+    const parts = siteParts([`00004|${re}|500||SAMPLE HARBOR|BLVD|${unit}|JACKSONVILLE|32211-    |1`]);
+    const a = siteAddress(parts, { property_type: 'Condominium', ownership_estate_type: 'Condominium' }, req, re, {});
+    assert.ok(a, unit);
+    assert.equal(a.unit_identifier, want, unit);
+  }
+});
