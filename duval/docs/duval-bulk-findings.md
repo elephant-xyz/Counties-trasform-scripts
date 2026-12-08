@@ -53,12 +53,12 @@ Relationships: tax 804,054, sales 2,056,434, deeds 2,038,172, person 477,713, co
 
 | Address outcome | Parcels |
 |---|---|
-| Structured `address_1` linked | 375,217 (92.5%) |
+| Structured `address_1` linked | 375,206 (92.5%) |
 | No house number (`0 …`, road-only situs) | 28,730 |
 | The split disagrees with the roll's own parts (left unlinked) | 1,099 |
 | Unparseable / schema pattern / no address text | 370 / 109 / 10 |
 | Condo-like property with no unit in its site address | 190 |
-| Confidential parcels, withheld by a rule added after this run (they were among the linked ones) | 11 |
+| Confidential parcel (00001 field 6 = Y), withheld | 11 |
 
 Owner lines: 493,702 people and 147,217 companies parsed; 5,017 lines not parsed (masked `** CONFIDENTIAL **` lines and
 names the shared parser cannot split safely) are left in the captures. 11,417 parcels have owners but no dated
