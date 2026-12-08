@@ -81,4 +81,5 @@
   prepared zips dropped all 710,319 published geometry records.
 - 2026-12-08: tax exemption output names are lower case (`tax_exemption_2026_ccsid`). `elephant-cli package` refuses
   an output name that is not snake_case, so a parcel with an upper-case taxing-unit code (`CCSID`, `WPPID`, ...)
-  failed (50 of 2,324 sampled parcels).
+  failed (50 of 2,324 sampled parcels). Two lines with the same lower-cased name stop the parcel (they used to
+  overwrite each other).

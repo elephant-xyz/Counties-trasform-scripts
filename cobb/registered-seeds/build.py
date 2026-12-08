@@ -130,6 +130,9 @@ def main():
     lines = []
     for r in rows(a.tables, "parcel"):
         pc = r["property_cid"]; parcel = verified(r, "parcel")
+        for k in ("parcel_identifier", "request_identifier"):
+            if not isinstance(parcel.get(k), str) or not parcel[k]:
+                raise SystemExit(f"{pc}: parcel {k} is {parcel.get(k)!r}, not a non-empty string (zips are matched by it)")
         link = rel.get(pc)
         if not link or link["to_cid"] != r["cid"]: raise SystemExit(f"{pc}: no address_has_parcel to its parcel")
         if seed_root_cid(r["cid"], link["from_cid"]) != pc: raise SystemExit(f"{pc}: Seed root does not give the property CID")

@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import { seedCid, cidOf, FILE } from '../seeds.mjs';
-import { main, readZip, writeZip, addKey } from '../reseed.mjs';
+import { main, readZip, writeZip, addKey, sameRequest } from '../reseed.mjs';
 
 const QP = (id) => ({ url: 'https://qpublic.schneidercorp.com/Application.aspx', method: 'GET',
   multiValueQueryString: { AppID: ['1051'], LayerID: ['23951'], PageTypeID: ['4'], PageID: ['9969'], KeyValue: [id] } });
@@ -35,13 +35,15 @@ function fixture({ geometry = false } = {}) {
   writeFileSync(path.join(seeds, FILE), gz);
   writeFileSync(path.join(seeds, 'receipt.json'), JSON.stringify({ kind: 'registered-seeds', source: { atlas_file: 'counties/GA/cobb.json', cid: 'bagu-test' },
     with_geometry: geometry ? 1 : null, files: [{ name: FILE, sha256: createHash('sha256').update(gz).digest('hex') }] }));
-  return { dir, parcels, seeds, out: path.join(dir, 'out') };
+  const allow = path.join(dir, 'allow.txt'); writeFileSync(allow, '01000100005\n');
+  return { dir, parcels, seeds, allow, out: path.join(dir, 'out') };
 }
 const member = (zip, name) => readZip(readFileSync(zip)).find(([n]) => n === name)[1].toString('utf8');
 
 test('a published parcel gets its registered Seed verbatim; a new parcel keeps the prepared one', async () => {
   const f = fixture();
-  const s = await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--out', f.out]);
+  const args = ['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--allow-missing', f.allow, '--max-new', '1'];
+  const s = await main([...args, '--out', f.out]);
   assert.equal(seedCid(REGISTERED.parcel, REGISTERED.address), REGISTERED.property_cid);
   const z = path.join(f.out, '01000100010.zip');
   assert.equal(seedCid(JSON.parse(member(z, 'parcel.json')), JSON.parse(member(z, 'address.json'))), REGISTERED.property_cid);
@@ -55,13 +57,13 @@ test('a published parcel gets its registered Seed verbatim; a new parcel keeps t
     { zips: 2, seed_registered: 1, seed_new: 1, registered_not_in_prepared: 1 });
   assert.equal(readFileSync(path.join(f.out, 'registered-not-in-prepared.txt'), 'utf8'), '01000100005\n');
   // same inputs, same bytes
-  await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--out', `${f.out}2`]);
+  await main([...args, '--out', `${f.out}2`]);
   for (const name of readdirSync(f.out)) assert.deepEqual(readFileSync(path.join(f.out, name)), readFileSync(path.join(`${f.out}2`, name)));
 });
 
 test('--geometry adds the published geometry to the JSON page, the page text kept', async () => {
   const f = fixture({ geometry: true });
-  const s = await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--out', f.out, '--geometry', 'registered_geometry']);
+  const s = await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--allow-missing', f.allow, '--max-new', '1', '--out', f.out, '--geometry', 'registered_geometry']);
   const page = member(path.join(f.out, '01000100010.zip'), 'captures/page.json');
   assert.ok(page.startsWith('{\n  "detail_2026": {"response": {"PropertyId": 1, "x": 1.50}},\n  "registered_geometry": '));
   const g = JSON.parse(page).registered_geometry;
@@ -77,4 +79,32 @@ test('refuses to run without the lookup (every parcel would get a new property I
   await assert.rejects(main(['--source', `parcels=${f.parcels}`, '--out', f.out]), /registered-seeds=<dir> is required/);
   const s = await main(['--source', `parcels=${f.parcels}`, '--out', f.out, '--new-seeds']);
   assert.equal(s.seed_new, 2);
+});
+
+test('stops on a published parcel with no zip, on too many new parcels, and on a geometry lookup without a choice', async () => {
+  const f = fixture({ geometry: true });
+  const base = ['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--out', f.out];
+  await assert.rejects(main([...base, '--geometry', 'g', '--max-new', '1']), /1 published parcels have no prepared zip and are not in --allow-missing \(first: 01000100005/);
+  await assert.rejects(main([...base, '--geometry', 'g', '--allow-missing', f.allow]), /1 prepared parcels have no published Seed \(--max-new 0\)/);
+  await assert.rejects(main([...base, '--allow-missing', f.allow, '--max-new', '1']), /carries published geometry: pass --geometry/);
+  await assert.rejects(main([...base, '--geometry', 'g', '--no-geometry']), /together/);
+  const s = await main([...base, '--no-geometry', '--allow-missing', f.allow, '--max-new', '1']);
+  assert.equal(s.geometry_parcels, 0);
+  assert.equal(JSON.parse(readFileSync(path.join(f.out, 'split-summary.json'), 'utf8')).allowed_missing, 1);
+});
+
+test('stops on a zip whose parcel.json names another parcel or another request than the published Seed', async () => {
+  const f = fixture();
+  const base = ['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--out', f.out, '--allow-missing', f.allow, '--max-new', '1'];
+  const swap = (id, parcel) => writeFileSync(path.join(f.parcels, `${id}.zip`), writeZip(prepared(id).map(([n, b]) => [n, n === 'parcel.json' ? JSON.stringify(parcel) : b])));
+  swap('01000100010', { source_http_request: QP('01000100010'), request_identifier: '01000100010', parcel_identifier: '01000100020' });
+  await assert.rejects(main(base), /01000100010.zip: parcel.json is parcel 01000100020/);
+  swap('01000100010', { source_http_request: QP('01000100010'), request_identifier: '1000100010', parcel_identifier: '01000100010' });
+  await assert.rejects(main(base), /01000100010.zip: request_identifier 1000100010 is not the published 01000100010/);
+});
+
+test('the one known request_identifier difference: a Bexar GIS Seed BCAD<account>-OID<n>', () => {
+  assert.ok(sameRequest('1383590', { request_identifier: '1383590' }, { request_identifier: 'BCAD1383590-OID699523' }));
+  assert.ok(!sameRequest('1383590', { request_identifier: '1383590' }, { request_identifier: 'BCAD1383591-OID699523' }));
+  assert.ok(!sameRequest('1383590', { request_identifier: '1383590' }, { request_identifier: 'BCAD1383590' }));
 });

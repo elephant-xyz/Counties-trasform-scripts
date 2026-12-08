@@ -3,7 +3,8 @@
 // parcel was registered with in the published Atlas County group, so a re-run keeps every published property ID.
 //
 //   node bexar/registered-seeds/reseed.mjs --source parcels=<dir> --source registered-seeds=<dir> --out <dir>
-//                                            [--parcels <file>] [--limit N] [--geometry <page key>] [--new-seeds]
+//                                            [--geometry <page key> | --no-geometry] [--allow-missing <file>]
+//                                            [--max-new N] [--parcels <file>] [--limit N] [--new-seeds]
 //
 // --source parcels=<dir>           the prepared zips (<parcel>.zip, a local copy of s3://elephant-oracle-prepare/
 //                                  prepare/<st>/<county>/parcels/<date>/)
@@ -13,7 +14,12 @@
 // --parcels                        only these parcels (first column of each line); --limit: the first N, sorted
 // --geometry <key>                 also carry each parcel's published geometry (a lookup built with --geometry): added
 //                                  to the JSON page capture (captures[0]) under <key> as {source, geometry: [...]},
-//                                  the page's own text kept as it is. The county's data_extractor writes them.
+//                                  the page's own text kept as it is. The county's data_extractor writes them. A
+//                                  lookup with geometry needs --geometry or an explicit --no-geometry.
+// --allow-missing <file>           published parcels (one per line) that may have no prepared zip. A full run stops
+//                                  when a published parcel has no zip and is not listed (it would vanish from the
+//                                  county). A relative path is read from the working folder, else from this folder.
+// --max-new N                      at most N prepared parcels without a published Seed (default 0); more stops the run
 // --out                            <out>/<parcel>.zip and <out>/split-summary.json, <out>/registered-not-in-prepared.txt
 //
 // Works as a Transform split (county-pipeline `split.splitter`: dir bexar/registered-seeds, entry reseed.mjs).
@@ -21,7 +27,7 @@
 // parcel in the lookup; the prepared Seed otherwise), captures.json (gains `seed`: {registered, property_cid,
 // source}) and, with --geometry, the page capture. The zips are read in parcel order alongside the lookup (it is
 // sorted by parcel_identifier), so memory holds one lookup line at a time. Same inputs, same bytes.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed, seedCid } from './seeds.mjs';
@@ -119,8 +125,17 @@ export function reseedZip(files, entry, { source, geometryKey } = {}) {
   return { files: files.map(([n, b]) => [n, n in replace ? replace[n] : b]), chosen, preparedCid, geometry: geometry.length };
 }
 
+/**
+ * Known, harmless request_identifier differences: the only one is Bexar's GIS-layer Seed for a parcel whose GIS row
+ * had no situs address, registered as "BCAD<account>-OID<GIS OBJECTID>" (11 parcels, e.g. BCAD1383590-OID699523), where
+ * the prepared zip says "<account>". The registered parcel.json is written verbatim, so the output is as published.
+ */
+export function sameRequest(stem, prepared, entry) {
+  return String(prepared.request_identifier) === stem && new RegExp(`^BCAD${stem}-OID\\d+$`).test(String(entry.request_identifier));
+}
+
 function parseArgs(argv) {
-  const a = { sources: {}, out: null, parcels: null, limit: Infinity, geometry: null, newSeeds: false };
+  const a = { sources: {}, out: null, parcels: null, limit: Infinity, geometry: null, noGeometry: false, newSeeds: false, allowMissing: null, maxNew: 0 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { const x = argv[++i]; if (x === undefined) throw new Error(`${k} needs a value`); return x; };
@@ -129,11 +144,15 @@ function parseArgs(argv) {
     else if (k === '--parcels') a.parcels = v();
     else if (k === '--limit') a.limit = Number(v());
     else if (k === '--geometry') a.geometry = v();
+    else if (k === '--no-geometry') a.noGeometry = true;
+    else if (k === '--allow-missing') a.allowMissing = v();
+    else if (k === '--max-new') { a.maxNew = Number(v()); if (!Number.isInteger(a.maxNew) || a.maxNew < 0) throw new Error('--max-new needs a whole number'); }
     else if (k === '--new-seeds') a.newSeeds = true;
     else if (k === '--buckets' || k === '--tmp') v(); // split options this tool does not need
     else throw new Error(`unknown argument ${k}`);
   }
   if (!a.sources.parcels || !a.out) throw new Error('usage: reseed.mjs --source parcels=<dir> --source registered-seeds=<dir> --out <dir> [--parcels f] [--limit N] [--geometry key]');
+  if (a.geometry && a.noGeometry) throw new Error('--geometry and --no-geometry together');
   if (!a.sources['registered-seeds'] && !a.newSeeds) throw new Error('--source registered-seeds=<dir> is required (it keeps the published property IDs); --new-seeds only for tests');
   return a;
 }
@@ -143,6 +162,14 @@ export async function main(argv) {
   const lookup = a.sources['registered-seeds'] ? openRegisteredSeeds(a.sources['registered-seeds']) : null;
   const source = lookup ? { ...lookup.receipt.source, sha256: lookup.receipt.files.find((f) => f.name === 'registered-seeds.ndjson.gz').sha256 } : null;
   if (a.geometry && lookup && !lookup.receipt.with_geometry) throw new Error('--geometry needs a lookup built with --geometry');
+  if (lookup && lookup.receipt.with_geometry && !a.geometry && !a.noGeometry) {
+    throw new Error('the lookup carries published geometry: pass --geometry <page key> (or --no-geometry to drop it)');
+  }
+  const allowed = new Set();
+  if (a.allowMissing) {
+    const file = path.isAbsolute(a.allowMissing) || existsSync(a.allowMissing) ? a.allowMissing : path.join(import.meta.dirname, a.allowMissing);
+    for (const l of readFileSync(file, 'utf8').split('\n')) if (l.trim()) allowed.add(l.split(/[\t, ]/)[0].trim());
+  }
   let stems = readdirSync(a.sources.parcels).filter((f) => f.endsWith('.zip')).map((f) => f.slice(0, -4));
   if (a.parcels) {
     const want = new Set(readFileSync(a.parcels, 'utf8').split('\n').map((l) => l.split(/[\t, ]/)[0].trim()).filter(Boolean));
@@ -155,36 +182,45 @@ export async function main(argv) {
   const it = lookup ? registeredSeeds(lookup.file) : null;
   let next = it ? (await it.next()).value : undefined;
   let last = '';
+  const id = (e) => String(e.parcel_identifier);
   const advance = async () => {
-    const id = next.parcel_identifier;
+    const id = String(next.parcel_identifier);
     if (id < last) throw new Error(`lookup is not sorted by parcel_identifier at ${id}`);
     last = id; next = (await it.next()).value;
   };
   const notInPrepared = [];
-  const s = { zips: 0, seed_registered: 0, seed_new: 0, prepared_seed_already_registered: 0, request_identifier_differs: 0, geometry_parcels: 0, geometry_objects: 0 };
+  const s = { zips: 0, seed_registered: 0, seed_new: 0, prepared_seed_already_registered: 0, geometry_parcels: 0, geometry_objects: 0 };
   for (const stem of stems) {
-    while (next && next.parcel_identifier < stem) { if (!a.parcels && a.limit === Infinity) notInPrepared.push(next.parcel_identifier); await advance(); }
+    while (next && id(next) < stem) { if (!a.parcels && a.limit === Infinity) notInPrepared.push(id(next)); await advance(); }
     let entry;
-    if (next && next.parcel_identifier === stem) { entry = next; await advance(); }
-    if (next && next.parcel_identifier === stem) throw new Error(`lookup has two Seeds for ${stem}`);
+    if (next && id(next) === stem) { entry = next; await advance(); }
+    if (next && id(next) === stem) throw new Error(`lookup has two Seeds for ${stem}`);
     const files = readZip(readFileSync(path.join(a.sources.parcels, `${stem}.zip`)));
+    // The zip must be the parcel its name says, and name the same request as the published Seed.
+    const prepared = JSON.parse(files.find(([n]) => n === 'parcel.json')?.[1] ?? 'null');
+    if (!prepared || String(prepared.parcel_identifier) !== stem) throw new Error(`${stem}.zip: parcel.json is parcel ${prepared && prepared.parcel_identifier}`);
+    if (entry && String(prepared.request_identifier) !== String(entry.request_identifier) && !sameRequest(stem, prepared, entry)) {
+      throw new Error(`${stem}.zip: request_identifier ${prepared.request_identifier} is not the published ${entry.request_identifier}`);
+    }
     const r = reseedZip(files, entry, { source, geometryKey: a.geometry });
-    if (String(r.chosen.parcel.parcel_identifier) !== stem && !entry) throw new Error(`${stem}.zip: parcel.json is parcel ${r.chosen.parcel.parcel_identifier}`);
     writeFileSync(path.join(a.out, `${stem}.zip`), writeZip(r.files));
     s.zips++;
     if (r.chosen.registered) {
       s.seed_registered++;
       if (r.preparedCid === entry.property_cid) s.prepared_seed_already_registered++;
-      const preparedRid = JSON.parse(files.find(([n]) => n === 'parcel.json')[1]).request_identifier;
-      if (String(preparedRid) !== String(entry.request_identifier)) s.request_identifier_differs++;
     } else s.seed_new++;
     if (r.geometry) { s.geometry_parcels++; s.geometry_objects += r.geometry; }
   }
-  if (!a.parcels && a.limit === Infinity) while (next) { notInPrepared.push(next.parcel_identifier); await advance(); }
+  if (!a.parcels && a.limit === Infinity) while (next) { notInPrepared.push(id(next)); await advance(); }
   writeFileSync(path.join(a.out, 'registered-not-in-prepared.txt'), notInPrepared.map((x) => `${x}\n`).join(''));
-  const summary = { ...s, registered_not_in_prepared: a.parcels || a.limit !== Infinity ? null : notInPrepared.length, source };
+  const summary = { ...s, registered_not_in_prepared: a.parcels || a.limit !== Infinity ? null : notInPrepared.length, allowed_missing: allowed.size, source };
   writeFileSync(path.join(a.out, 'split-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary));
+  const unexpected = notInPrepared.filter((x) => !allowed.has(x));
+  if (unexpected.length) {
+    throw new Error(`${unexpected.length} published parcels have no prepared zip and are not in --allow-missing (first: ${unexpected.slice(0, 5).join(', ')}; all in registered-not-in-prepared.txt)`);
+  }
+  if (lookup && s.seed_new > a.maxNew) throw new Error(`${s.seed_new} prepared parcels have no published Seed (--max-new ${a.maxNew}): they would get new property IDs`);
   return summary;
 }
 
