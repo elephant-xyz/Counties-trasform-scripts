@@ -305,3 +305,25 @@ test('atlas-county-group: a seed address with no street and no unnormalized_addr
   assert.equal(g.relationships.find((r) => r.type === 'property_has_address'), undefined);
   assert.ok(!g.entities.some((e) => e.name === 'address' || e.name === 'address_1'));
 });
+
+test('atlas-county-group: a published mailing address with a null county_name is re-emitted without it, nothing else lost', () => {
+  const req = { method: 'GET', url: 'https://example.test/FeatureServer/0/query' };
+  const mail = (county) => ({ request_identifier: PID, source_http_request: req, unnormalized_address: '421 W VIOLET ST, TAMPA, FL 33603', city_name: 'TAMPA', state_code: 'FL', postal_code: '33603', country_code: null, county_name: county, range: null, section: null, township: null });
+  const run = (kind, county) => {
+    const { recipe, caps: c } = atlasCaps({ deedType: 'Warranty Deed', unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
+    const g = c.atlas.records[0];
+    g.entities.O = kind === 'company' ? { request_identifier: PID, source_http_request: req, name: 'ACME LLC' } : { request_identifier: PID, source_http_request: req, first_name: 'Ann', last_name: 'Lee' };
+    g.entities.M = mail(county);
+    g.relationships[`sales_history_has_${kind}`] = [['S', 'O']];
+    g.relationships[`${kind}_has_mailing_address`] = [['O', 'M']];
+    const out = buildGroup(recipe, c, PID);
+    const rel = out.relationships.find((r) => r.type === `${kind}_has_mailing_address`);
+    return out.entities.find((e) => e.name === rel.to).obj;
+  };
+  for (const kind of ['person', 'company']) {
+    const { county_name, ...rest } = mail(null);
+    assert.deepEqual(run(kind, null), rest);
+  }
+  // a set county_name is kept as published
+  assert.deepEqual(run('person', 'Hillsborough'), mail('Hillsborough'));
+});

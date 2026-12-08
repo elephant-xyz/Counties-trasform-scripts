@@ -854,6 +854,15 @@ function atlasBase(records, pid) {
   const entities = { ...b.entities };
   // a published deed's null deed_type is not a valid value: re-emit the deed without it
   for (const [, to] of pairsOf(relationships.sales_history_has_deed)) if (entities[to] && entities[to].deed_type === null) { const { deed_type, ...rest } = entities[to]; entities[to] = rest; }
+  // a published mailing address (unnormalized_address plus city, state, ZIP) with a null county_name is not valid
+  // (county_name must be a string when present): re-emit it without the null, every other field unchanged
+  for (const [t, v] of Object.entries(relationships)) {
+    if (!t.endsWith('_has_mailing_address')) continue;
+    for (const [, to] of pairsOf(v)) {
+      const e = entities[to];
+      if (to !== b.seed.address_cid && e && e.county_name === null && e.unnormalized_address) { const { county_name, ...rest } = e; entities[to] = rest; }
+    }
+  }
   return { entities, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
 }
 function atlasSeed(records, pid) {
