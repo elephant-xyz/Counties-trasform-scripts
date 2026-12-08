@@ -63,6 +63,11 @@ Not used, and why:
 - Whole county: 458,388 ids. 270 of them are layer-only PINs with nothing but `OBJECTID, PIN, REID` (no hub row, no
   feature, no card of their own; none of them was published). They are listed in `split-summary.json`
   (`pins_without_records_not_written`) and get no zip, which leaves 458,118 property zips.
+- A **retired PIN** still in the Nov 20 hub export whose REID the Nov 26 layer carries on a new PIN (6 such PINs, the
+  re-mapped Nov 2026 parcels, for example hub `0687930213` / layer `0687930460`, REID `0253386`) gets no zip: every
+  record of its REID goes to the new PIN, and its account Seed would be byte-identical to the new PIN's. They are
+  listed in `split-summary.json` (`pins_duplicating_account_seed_not_written`). Before this rule they were written
+  with no card and the handler refused them (`neither a GIS row nor an extract card`).
 
 ## Seed and property CIDs
 

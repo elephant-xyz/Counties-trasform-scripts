@@ -250,7 +250,7 @@ export async function split(opts) {
     qualified_sales: await downloadUrl(cdirs, 'Qualified_Sales_Past_24Months.xlsx'),
   };
   for (const [k, v] of Object.entries(URL_OF)) if (!v) throw new Error(`no download receipt for the ${k} file`);
-  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_anchor_used: 0, seed_anchor_missing: 0, seed_anchor_differs_from_raw: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], parcels_written: 0, bytes_written: 0 };
+  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_anchor_used: 0, seed_anchor_missing: 0, seed_anchor_differs_from_raw: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], pins_duplicating_account_seed_not_written: [], parcels_written: 0, bytes_written: 0 };
 
   // ---------- pass 1: index ----------
   // layer pages (MapServer layer 0, OBJECTID order, 2,000 per page): PIN -> { oid, reid, page, request }
@@ -342,6 +342,13 @@ export async function split(opts) {
     return { kind: 'gis', parcel_identifier: k, request_identifier: k, request: layerPageRequest(offset), site: null };
   };
 
+  // A PIN whose REID's records went to another PIN (a retired PIN still in the hub export while the layer carries
+  // the REID's new PIN) would get an account Seed identical to that PIN's (same card PIN, same REID) and no records
+  // of its own: a duplicate of that property, not a property. Counted and listed, not written.
+  const dupSeed = new Set();
+  for (const [p, r] of pinReid) if (r && !ppr.has(r) && card1.has(r) && reidKey.get(r) !== p) dupSeed.add(p);
+  stats.pins_duplicating_account_seed_not_written = [...dupSeed].sort();
+
   // selection
   let ids = [...keys.keys()].sort();
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
@@ -407,6 +414,7 @@ export async function split(opts) {
         // A PIN of the Nov 26 layer pages with no hub row, no captured feature and no extract card of its own has
         // nothing to transform (only OBJECTID, PIN and REID): counted and listed, not written.
         if (!g.hub.length && !g.feature_full.length && !g.card.length) { stats.pins_without_records_not_written.push(k); continue; }
+        if (dupSeed.has(k)) continue;
         const desc = seedOf(k);
         if (desc.kind === 'gis') {
           const attrs = g.hub[0] ?? g.feature_full[0]?.feature.properties ?? null;
