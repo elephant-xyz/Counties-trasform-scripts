@@ -212,3 +212,32 @@ test('lexicon-invalid source values: sub-1 sq ft land, 1 sq ft commercial area, 
   assert.equal(parseOwner('ALPHA BETA GAM- &').middle_name, 'Gam-'); // the lexicon's middle name takes it as written
   assert.equal(parseOwner('ALPHA- &'), null);
 });
+
+test('business owner names that are not person-shaped become a company, not a dropped or split person', () => {
+  const a = '00000100000000060';
+  // 4 words with a business word: was parsed as a person, had more than 3 words and was dropped
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'LONE STAR SELF STORAGE' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { DIVISION_CD: 'COM' })], LAND: [land(a)] }), trw(a, []), a, {});
+  const c = byClass(g);
+  assert.equal(c.company[0].name, 'LONE STAR SELF STORAGE'); assert.equal(c.person, undefined);
+  // business words: a company whatever the name's shape
+  for (const n of ['SAMPLE SELF STORAGE', 'SAMPLE APARTMENTS', 'SAMPLE MOTEL', 'SAMPLE ROAD HOTEL', 'IGLESIA SAMPLE', 'SAMPLE MINISTERIES',
+    'MINISTERIOS SAMPLE DE FE', 'SAMPLE CREDIT UNION', 'SAMPLE  JOINT VENTURE', 'SAMPLE TOWNHOMES', 'SAMPLE MISSIONARY', 'SAMPLE SFR BORROWER',
+    'SAMPLE CEMETERY', 'DART & FT WORTH TRANSP AUTH', 'HUD']) {
+    assert.deepEqual(parseOwner(n), { kind: 'company', name: n.replace(/\s*&$/, '').replace(/\s+/g, ' ') }, n);
+  }
+  // business words that are also name parts: a company only when the first owner is not 2 or 3 words
+  for (const n of ['SAMPLE SHOPPING PLAZA EAST', 'SAMPLE HILL CHAPEL AME', 'SAMPLE ROAD FUNERAL HOME', 'SAMPLE VILLAS AT LAKE', 'DART']) {
+    assert.equal(parseOwner(n).kind, 'company', n);
+  }
+  for (const [n, last, first] of [['PLAZA JANE Q', 'Plaza', 'Jane'], ['DART JOHN A', 'Dart', 'John'], ['CATHOLIC JANE', 'Catholic', 'Jane'],
+    ['SAMPLE CHAPEL &', 'Sample', 'Chapel'], ['SELF JANE Q', 'Self', 'Jane'], ['MERCADO JOHN', 'Mercado', 'John'], ['SAMPLE HOA', 'Sample', 'Hoa'],
+    ['TEMPLE JOHN A', 'Temple', 'John'], ['MISSION JANE', 'Mission', 'Jane']]) {
+    const p = parseOwner(n);
+    assert.equal(p.kind, 'person', n); assert.equal(p.last_name, last); assert.equal(p.first_name, first);
+  }
+  // long person names with no business word stay unsplit (no owner), as before
+  assert.equal(parseOwner('SAMPLE JANE MARIA EXAMPLE &'), null);
+  assert.equal(parseOwner('SAMPLE CHRISTIAN JOHN EXAMPLE'), null);
+  assert.equal(parseOwner('SAMPLE JOHN Q TEMPLE'), null);
+});

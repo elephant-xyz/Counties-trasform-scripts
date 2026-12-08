@@ -815,6 +815,32 @@ const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 // Words that make an owner name a company (business, trust, estate, government, church ...).
 const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|IRREVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
 
+// More business words, found in the DCAD 2026 roll's owner names: never a person's name part, so a name holding one is a
+// company whatever its shape (reviewed against every 2026 roll owner name) ("LONE STAR SELF STORAGE", "IGLESIA BAUTISTA ...", "MESQUITE CREDIT UNION").
+export const BUSINESS_WORDS = [
+  'STORAGE', 'APARTMENTS', 'APARTMENT', 'APTS', 'HOTEL', 'HOTELS', 'MOTEL', 'MOTELS', 'SUITES', 'TOWNHOMES', 'TOWNHOUSES',
+  'CONDOMINIUM', 'CONDOMINIUMS', 'CONDOS', 'RESIDENCES', 'MULTIFAMILY', 'SFR', 'BORROWER', 'HOMEBUYER', 'HOMBUYER', 'PROPCO',
+  'JOINT VENTURE', 'CREDIT UNION', 'SAVINGS', 'MORTGAGE', 'MORTAGE', 'LENDING', 'FINANCIAL', 'EQUITIES', 'INSURERS',
+  'LEASING', 'RENTAL', 'RENTALS', 'INDUSTRIES', 'INDUSTRIAL', 'LOGISTICS', 'WAREHOUSE', 'SHOPPING', 'GROCERY', 'FOODS',
+  'RESTAURANT', 'BBQ', 'MOTORS', 'RAILROAD', 'AIRLINES', 'THEATRES', 'THEATERS', 'CONDITIONING', 'UTILITY', 'UTILITIES',
+  'ORGANIZATION', 'GOVERNMENT', 'AIR FORCE', 'FLOOD CONTROL', 'TRANSP', 'AUTH', 'DIST', 'HUD', 'DISD', 'TXDOT',
+  'SCHOOLS', 'CEMETERY', 'CEMETARY', 'OWNRS', 'HOMEOWNRS', 'HMOWNR', 'HOMEOW', 'TTEE', 'TRST', 'TRSTEE', 'TRUSTE',
+  'MINISTERIES', 'MINSTRIES', 'MINISTERIO', 'MINISTERIOS', 'IGLESIA', 'TEMPLO', 'TABERNACULO', 'TABERNACLE', 'GOSPEL',
+  'FELLOWSHIP', 'FELLOWSHP', 'PENTECOSTAL', 'PENTECOSTES', 'APOSTOLIC', 'APOSTOLICA', 'EVANGELICAL', 'EVANGELICA',
+  'CONGREGACION', 'ASAMBLEA', 'MISSIONARY', 'OUTREACH', 'DIOCESE',
+];
+// Business words that are also someone's name part (PLAZA, CHAPEL, MISSION ...): they make a company only of a name
+// the person rule cannot split by its shape (the first owner, before "&", is not 2 or 3 words).
+export const BUSINESS_WORDS_LONG_NAME = [
+  'PLAZA', 'CHAPEL', 'HOLY', 'MISSION', 'MEMORIAL', 'CRISTIANA', 'CRISTIANO', 'VILLAS', 'LOFTS',
+  'ENCLAVE', 'MARKET', 'AUTO', 'SALES', 'REPAIR', 'STORE', 'SHOP', 'MALL', 'TOWER', 'TOWERS', 'OFFICE', 'BUILDING',
+  'PARKING', 'STATION', 'FARM', 'FARMS', 'RANCH', 'CATTLE', 'SOCIETY', 'ACADEMY', 'HOSPITAL', 'MEDICAL', 'CLINIC',
+  'FEDERAL', 'NATIONAL', 'COUNCIL', 'MASONIC', 'FUNERAL', 'CHARTER', 'INVEST', 'INTL', 'VENTURE', 'DART', 'CATHOLIC',
+];
+const wordsRe = (ws) => new RegExp(`\\b(${ws.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`);
+const BUSINESS = wordsRe(BUSINESS_WORDS);
+const BUSINESS_LONG_NAME = wordsRe(BUSINESS_WORDS_LONG_NAME);
+
 // The lexicon's person name patterns: first and last name, and the looser middle name.
 const NAME_PART = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
 const MIDDLE_NAME = /^[A-Z][a-zA-Z\s\-',.]*$/;
@@ -825,7 +851,8 @@ export function parseOwner(raw) {
   if (!n) return null;
   n = n.replace(/\s*&$/, '').trim();
   if (!n) return null;
-  if (COMPANY.test(n)) return { kind: 'company', name: n };
+  if (COMPANY.test(n) || BUSINESS.test(n)) return { kind: 'company', name: n };
+  const full = n;
   n = n.replace(/\s+(ET AL|ETAL)$/, '').trim();
   // DCAD writes a hyphenated surname with a space after the hyphen ("SURNAME- SURNAME2 FIRST"): one name part
   n = n.replace(/([A-Z])-\s+(?=[A-Z])/g, '$1-');
@@ -834,6 +861,8 @@ export function parseOwner(raw) {
   let suffix = null;
   const rest = [];
   for (const t of toks) { if (SUFFIX[t] && rest.length >= 2 && !suffix) suffix = SUFFIX[t]; else rest.push(t); }
+  // not person-shaped (the first owner is not 2 or 3 words) and holding a business word: a company
+  if ((rest.length < 2 || rest.length > 3) && BUSINESS_LONG_NAME.test(full)) return { kind: 'company', name: full };
   if (rest.length < 2 || rest.length > 3 || !rest.every((t) => /^[A-Z][A-Z'.-]*$/.test(t))) return null;
   const tc = (t) => { const u = t.replace(/\./g, ''); return u.charAt(0) + u.slice(1).toLowerCase(); }; // "A." initial -> "A"
   const parts = rest.map(tc);
