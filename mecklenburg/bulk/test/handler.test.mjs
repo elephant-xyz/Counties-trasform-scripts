@@ -2,7 +2,7 @@
 // Synthetic fixtures only: invented parcels, names and addresses shaped like the county layers' rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, seedFiles, handler, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
+import { buildGroup, seedFiles, handler, repairSiteAddress, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
 import { arcgisRequest } from '../split.mjs';
 
 const URL = (layer, lo) => `https://meckgis.mecklenburgcountync.gov/server/rest/services/${layer}/query?where=objectid%20%3E%3D%20${lo}%20AND%20objectid%20%3C%20${lo + 2000}&outFields=*&returnGeometry=false&f=json`;
@@ -139,6 +139,32 @@ test('condo unit: Condominium estate; address repair needs a unit', () => {
   assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
   const g2 = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '200 TOWER ST UNIT 5 CHARLOTTE NC' })] }), pid, {});
   assert.equal(byName(g2).address_1.unit_identifier, '5');
+});
+
+test('condo-type buildings on a non-condo lot: not an apartment unit, site address linked', () => {
+  const pid = '10000013';
+  const bld = (i, over = {}) => gisRow(pid, { objectid_1: i, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES', resunits: 1, address: null, ...over });
+  const gis = [bld(1, { finarea: 2600 }), bld(2, { finarea: 2900 })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '210 EXAMPLE RD CHARLOTTE NC' })] }), pid, stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'SingleFamily');
+  assert.equal(e.property.ownership_estate_type, undefined);
+  assert.equal(e.property.structure_form, undefined);
+  assert.equal(e.address_1.street_number, '210');
+  assert.equal(e.address_1.unit_identifier ?? null, null);
+  assert.equal(relsOf(g, 'property_has_address').length, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+});
+
+test('repairSiteAddress: structure_form ApartmentUnit or Loft needs a unit, as the lexicon does', () => {
+  const seed = { address: { unnormalized_address: '210 EXAMPLE RD CHARLOTTE NC', source_http_request: null, request_identifier: '10000014' } };
+  for (const structure_form of ['ApartmentUnit', 'Loft']) {
+    const stats = {};
+    assert.equal(repairSiteAddress(seed, 'CHARLOTTE', { property_type: 'SingleFamily', structure_form }, [], stats), null);
+    assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  }
+  assert.equal(repairSiteAddress(seed, 'CHARLOTTE', { property_type: 'SingleFamily', structure_form: 'SingleFamilyDetached' }, [], {}).street_number, '210');
 });
 
 test('vacant land: no building, no structure or rooms; square-foot land unit', () => {

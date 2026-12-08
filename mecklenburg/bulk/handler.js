@@ -834,8 +834,9 @@ export function repairSiteAddress(seed, cityInText, prop, points, stats) {
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(sa.unnormalized_address, { city: cityInText, state: 'NC' });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+  // the lexicon's property_has_address rule also requires a unit for structure_form ApartmentUnit / Loft
+  if ((unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+    || prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
   const f = { ...parsed.fields };
   if (f.city_name === 'UNINC') f.city_name = null;
   // master address points of the parcel at this house number and street (unit-less points first)
@@ -901,7 +902,10 @@ export function buildGroup(caps, pid, stats = {}) {
   const usage = P.desc && USAGE_N.has(P.desc) ? USAGE_N.get(P.desc) : null;
   if (P.desc && !USAGE_N.has(P.desc)) bump(stats, 'unmapped_landuse_description');
   const ptype = propertyType(P.desc, bt, pUnits);
-  const sform = primary ? structureForm(bt, pUnits) : null;
+  // ApartmentUnit only for a parcel that is one unit (condo_town_flag 1 or a condominium land use): a whole lot whose
+  // building the Assessor types as a condominium is not an apartment unit, and its site address carries no unit.
+  const form = primary ? structureForm(bt, pUnits) : null;
+  const sform = form === 'ApartmentUnit' && P.condo !== 1 && ptype !== 'Condominium' ? null : form;
   const yb = primary ? pos(primary.yearbuilt) : null, eyb = primary ? pos(primary.effyearblt) : null;
   const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
   const prop = {
