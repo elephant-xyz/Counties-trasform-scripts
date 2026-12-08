@@ -443,3 +443,17 @@ test('owner lines: tenancy designations are removed before the name is read; mas
   assert.deepEqual(owner(ownerLine('SAMPLE ALEX Q R/S')), { kind: 'person', last_name: 'Sample', first_name: 'Alex', middle_name: 'Q', suffix_name: null });
   assert.equal(owner(ownerLine('** CONFIDENTIAL **')), null);
 });
+
+test('confidential parcel (00001 field 6 = Y): no owner, no mailing address, no address_1', async () => {
+  const { buildGroup, R1 } = await import('../handler.js');
+  const re = '9990000099R';
+  const f = Array(31).fill('');
+  Object.assign(f, { 0: '00001', 1: re, [R1.confidential]: 'Y', [R1.mail1]: '1 SAMPLE WAY', [R1.mailCity]: 'JACKSONVILLE', [R1.mailState]: 'FL', [R1.mailZip]: '32210', [R1.use]: '0100', 22: '1', 23: '1', 24: '1', 25: '1', 26: '1', [R1.landSqft]: '5000' });
+  const roll = { parcel_identifier: re, roll_2026: [f.join('|'), `00003|${re}|1|SAMPLE ALEX`, `00004|${re}|12|| SAMPLE|ST||JACKSONVILLE|32210-    |1`], roll_2025: [] };
+  const prop = { key: re, seed: { parcel_identifier: re, request_identifier: re, request: { method: 'GET', url: 'https://files.example.test/roll.zip' } } };
+  const stats = {};
+  const g = buildGroup(prop, roll, { parcel_identifier: re, sales: [] }, { roll_2026: 'https://files.example.test/roll.zip?language=en' }, stats);
+  const names = g.entities.map((e) => e.name);
+  assert.ok(!names.some((n) => /^(person|company|mailing_address|address_1)/.test(n)), names.join(','));
+  assert.equal(stats.confidential_parcel_owner_and_address_withheld, 1);
+});

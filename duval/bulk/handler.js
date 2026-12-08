@@ -510,7 +510,7 @@ export function usDate(v, max) {
 // Certified roll (pipe-delimited, one record per line, field 0 the record type, field 1 the RE number).
 // Field numbers are 0-based after splitting on '|'. See README "Layouts" for how each was established.
 export const R1 = { // 00001 parcel
-  section: 2, township: 3, range: 4, mail1: 7, mail2: 8, mailCity: 9, mailState: 10, mailZip: 11, use: 12,
+  section: 2, township: 3, range: 4, confidential: 6, mail1: 7, mail2: 8, mailCity: 9, mailState: 10, mailZip: 11, use: 12,
   subdivision: 14, assessed: 22, building: 23, market: 24, schoolTaxable: 25, taxable: 26, countyTaxable: 26, landSqft: 29, acres: 30,
 };
 export const R4 = { number: 2, dir: 3, name: 4, type: 5, unit: 6, city: 7, zip: 8, bldg: 9 }; // 00004 site address (one per address; field 9 is the building it belongs to)
@@ -572,7 +572,7 @@ export function seedFiles(desc) {
   const twpM = twp?.match(/^(\d{1,2})([NS])$/);
   const address = {
     ...base,
-    unnormalized_address: siteLine(parts),
+    unnormalized_address: str(p1[R1.confidential]) === 'Y' ? null : siteLine(parts), // confidential parcel: no address text
     county_name: 'Duval', state_code: 'FL', country_code: 'US',
     ...(parts?.city && /^[A-Z\s\-']+$/.test(parts.city) ? { city_name: parts.city } : {}),
     ...(parts?.zip ? { postal_code: parts.zip } : {}),
@@ -2172,7 +2172,11 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
 
   // ---------- address_1 (structured site address) ----------
   const parts = siteParts(lines);
-  const site = siteAddress(parts, propObj, rollReq, id, stats);
+  // A parcel the appraiser marks confidential (Florida public-records exemption, 00001 field 6 = Y) gets no owner, no
+  // mailing address and no structured site address, as the statewide conversion did for withheld rows.
+  const confidential = f1('confidential') === 'Y';
+  if (confidential) bump(stats, 'confidential_parcel_owner_and_address_withheld');
+  const site = confidential ? null : siteAddress(parts, propObj, rollReq, id, stats);
   if (site) rel('property_has_address', p, ent('address_1', site));
 
   // ---------- lot ----------
@@ -2225,7 +2229,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
     if (!date && price == null && !deed) { bump(stats, 'sale_skip_empty'); continue; }
     transfers.push({ date, price, deed });
   }
-  const owners = records(lines, '00003').sort((a, b) => Number(a[2]) - Number(b[2])).map((f) => f.slice(3).join('|'));
+  const owners = confidential ? [] : records(lines, '00003').sort((a, b) => Number(a[2]) - Number(b[2])).map((f) => f.slice(3).join('|'));
   const parsed = [];
   for (const raw of owners) {
     const o = owner(ownerLine(raw));
