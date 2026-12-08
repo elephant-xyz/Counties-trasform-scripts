@@ -1,7 +1,8 @@
 # Wake County, NC (`wake-nc`): raw Wake County files through the per-parcel pipeline
 
 One `elephant-cli package` run per property, from one input zip per property, built from the raw Wake County GIS
-and Tax Administration files archived in Oracle prepare. Nothing here reads a published Atlas County group.
+and Tax Administration files archived in Oracle prepare. The only thing read from the published Atlas County group is
+its registered Seeds (`--source registered-seeds`), so that every published property keeps its property CID.
 
 | File | What |
 |---|---|
@@ -9,7 +10,8 @@ and Tax Administration files archived in Oracle prepare. Nothing here reads a pu
 | `handler.js` | Per-property County handler for `elephant-cli package` (self-contained ES module, about 60 KB) |
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
-| `test/handler.test.mjs` | `node --test wake/bulk/test/*.test.mjs`: synthetic fixtures only |
+| `registered-seeds.mjs` | GENERATED copy of `_shared/registered-seeds/seeds.mjs` (`node _shared/registered-seeds/sync.mjs`) |
+| `test/` | `node --test wake/bulk/test/*.test.mjs`: synthetic fixtures only |
 
 The rules are ported from the published conversion: `wake/transform/county/transform.mjs` (GIS rows), `assessor.mjs`
 (extract accounts with no polygon), `add_sales.py`, `add_owners.py`, `add_rolls_tax.py` (Atlas `NC/wake`).
@@ -18,6 +20,7 @@ The rules are ported from the published conversion: `wake/transform/county/trans
 
 All under `s3://elephant-oracle-prepare/prepare/nc/wake/`. `split.mjs` takes `--source gis-parcels=<dir>` and
 `--source cama=<dir>`. Each one points at a local copy of the capture folders below, or at a folder that holds them.
+It also takes `--source registered-seeds=<dir>` (required; see "Seed and property CIDs").
 
 | Source | Capture | File | What | Rows |
 |---|---|---|---|---|
@@ -60,13 +63,50 @@ Not used, and why:
   order only. They are never copied to a second property.
 - An **extract account** that no GIS PIN carries (condominium units, leaseholds, air rights, parcels not in the layer)
   becomes its own property. Its zip is `<REID>.zip`.
-- Whole county: 458,388 ids. 270 of them are layer-only PINs with nothing but `OBJECTID, PIN, REID` (no hub row, no
-  feature, no card of their own; none of them was published). They are listed in `split-summary.json`
-  (`pins_without_records_not_written`) and get no zip, which leaves 458,118 property zips.
+- Whole county (with the Dec 2026 registered Seeds): 458,389 ids. 264 of them are layer-only PINs with nothing but
+  `OBJECTID, PIN, REID` (no hub row, no feature, no card of their own; none of them was published). They are listed in
+  `split-summary.json` (`pins_without_records_not_written`) and get no zip, which leaves 458,125 property zips:
+  458,123 published properties with their registered Seed (every property CID equal) and 2 new parcels. 36 published
+  PINs have no raw records at all (removed from the layer): `registered-not-in-raw.ndjson`.
 
 ## Seed and property CIDs
 
-The split writes the Seed as the published conversion did:
+A property's ID is the CID of its Seed (`parcel.json` + `address.json`). **Every property of the published County
+group gets its registered Seed verbatim**, from `--source registered-seeds=<dir>`: a local copy of
+`s3://elephant-oracle-prepare/prepare/nc/wake/registered-seeds/<county group cid>/` (`receipt.json` +
+`registered-seeds.ndjson.gz`, built by `_shared/registered-seeds/build.py --geometry` from the group's tables; every
+Seed checked against its property CID, every geometry object against its CID). A published property's boundary goes
+into the zip as `captures/registered-seeds.json` (`{parcel_identifier, geometry}`); the handler writes it verbatim when
+the property has no geometry of its own. The split refuses to run without it; `--new-seeds` builds every Seed and is for tests only.
+Only a property the group does not have gets the Seed built from the raw rows (below). `captures.json` provenance
+records the lookup (`registered-seeds`: Atlas group cid, tables, file sha256).
+
+Published `(parcel_identifier, request_identifier)` -> zip key (`registeredKey`):
+
+| Published Seed | Rows (Dec 2026 group) | Zip key |
+|---|---|---|
+| Layer page, `request_identifier` = PIN | 439,550 | the PIN |
+| Extract download, `request_identifier` = REID | 18,609 | the key the REID's records go to: the first GIS PIN carrying it, or the REID itself (account with no polygon) |
+
+The group has 458,159 properties on 439,702 PINs: 1,343 PINs carry several properties (19,800 rows; condominium units,
+leaseholds and other accounts of one PIN). Each is its own extract account here, with its own `<REID>.zip`, so every
+published property has its own zip. Two cases needed a rule so that no two published properties share a key:
+
+- REID `0196541` was published as its own account (PIN `0677966330`), but today the layer puts it on PIN `0677967121`,
+  which was itself published from the layer. A published REID whose records would go to a PIN published on its own
+  keeps its own `<REID>.zip` (`registered_reid_own_key`; 1 REID).
+- A REID on several PINs (6 REIDs, from the Nov 2026 layer) has its account Seed only on the PIN its records go to.
+  The other PIN gets its own Seed; before, both zips got the same Seed and so the same property CID.
+
+If two published properties still map to one key, the split stops rather than drop one. The handler reads the Seed's identifiers, request and kind
+(layer page: the GIS row; extract: the cards) from the Seed actually written.
+
+`split-summary.json`: `seed_registered`, `seed_new`, `registered_reid_own_key`, `seed_registered_differs_from_raw` (registered Seed differs from
+the one the raw rows would give, almost always the page offset below), `seed_registered_kind_differs`,
+`registered_not_in_raw` (published properties with no raw records today; listed in `registered-not-in-raw.ndjson`,
+whole lookup whatever `--shard` / `--parcels` select).
+
+**Built Seed** (a property the published group does not have):
 
 - **GIS parcel whose REID is in `published-polygon-reids.txt`**: `parcel_identifier` = `request_identifier` = PIN.
   `source_http_request` = the GeoJSON page of MapServer layer 0 that held the row (`where=1=1, outFields=*,
@@ -78,25 +118,12 @@ The split writes the Seed as the published conversion did:
   `source_http_request` = the `RealEstData11252026.zip` download. The address is composed from the card's situs
   parts, as `assessor.mjs` did.
 
-**The GeoJSON pages themselves were never archived.** `resultOffset` is reconstructed from the row's position in the
-hub export, which keeps the layer's OBJECTID order: `floor((OBJECTID - 1) / 2000) * 2000`. For a PIN that is not in
-the hub, it is reconstructed from its rank in the archived layer pages. The layer changed between the published
-capture (about Nov 10) and these captures (Nov 20 and Nov 26), so this matches the published page for about 94% of
-parcels. A different offset changes the property CID.
-
-- **Checked:** 459 properties: 59 picked across land class × type-and-use, the added parcels and extract accounts,
-  plus 400 random published PINs. Published Seeds came from `prepare/nc/wake/parcels/2026-12-06/<id>.zip`.
-  433/459 property CIDs are equal (94.3%). All 26 differences are the page offset only: parcel identifier, request
-  identifier and every address field are equal for all 459.
-- **`--seed-anchor <dir>`** (optional) points the split at those published per-parcel Seed zips. It reads only their
-  `parcel.json` / `address.json`, and only when the published Seed names the same `parcel_identifier`. The County
-  group is still built from the raw files. With it, 459/459 CIDs are equal. `seed_anchor_differs_from_raw` in
-  `split-summary.json` counts the Seeds it replaced (26 of 459 in the sample). Whether a production run may use
-  the anchor is a person's decision; see "Known gaps".
-- Published id naming. 105 published 7-digit ids are a second listing of a Nov 2026 parcel that also has a PIN zip,
-  with the same Seed and property CID (for example `0059724` / `1797224181`); this split writes it once, as
-  `<PIN>.zip`. 8 accounts were published as `00000000NN.zip` and are `<REID>.zip` here (same CID, checked on
-  `0015921`). 76 published PINs are in none of these captures: they were removed from the layer after Nov 10.
+The GeoJSON pages themselves were never archived: `resultOffset` is reconstructed from the row's position in the hub
+export (`floor((OBJECTID - 1) / 2000) * 2000`), or its rank in the archived layer pages. The layer changed between the
+published capture and these captures, so this gives the published page for only about 94% of parcels; the other ~6%
+(25,463 parcels in the Dec 8 2026 run, which had no Seed lookup) got new property IDs. The registered Seeds replace
+the earlier `--seed-anchor` option (published per-parcel zips, only when `parcel_identifier` matched): the lookup
+covers every published property, is checked by CID, and is one archived file.
 
 ## County group (`handler.js`)
 
@@ -105,7 +132,7 @@ parcels. A different offset changes the property CID.
 | property | Hub row (GIS parcel) or extract cards (account) | `transform.mjs classify` / `assessor.mjs`: land class + type-and-use + design style -> `property_type`, `property_usage_type`, `structure_form`, `number_of_units_type`. Also `build_status`, `property_structure_built_year` (1700-2100), `livable_floor_area` (≥ 10, summed over cards for accounts), `number_of_units`, life estate, historic, condo unit / leasehold estate |
 | address_1 | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts) |
 | lot | `DEED_ACRES`, `SHAPEAREA` / card acres | As published |
-| geometry | GeoJSON features (the 104 added parcels) | One per polygon part, outer ring. Nothing for the rest (not archived) |
+| geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim, linked from `parcel` |
 | tax | Hub values (no year), 2023 and 2019 roll (card 01, building + land > 0), 2026 bills (`tax_year = year_for = 2026`; one per bill, `REID:account:billing type`) | As published. Bills carry taxable value, yearly tax and the tax-relief amount as `property_exemption_amount` |
 | sales_history + deed | Hub sale/deed (or card sale/deed), qualified sales, card 1 land sale, 2023/2019 roll package and land sales | Published order and de-duplication: same date skipped; roll sales within 31 days of an earlier transfer skipped; deed only when book/page are present and the deed date is the sale date. An owner with no dated transfer gets one undated transfer (GIS rows only, as published) |
 | person / company (+ mailing) | `OWNER`, `ADDR1-3` (account: Owner 1, mailing 1-3; added parcels: today's GIS row) | `transform.mjs owner()`: company by keywords or no comma, else the first `LAST, FIRST [MIDDLE]`. Linked to the base transfer that carries the deed, else the newest one. Mailing address unnormalized |
@@ -147,12 +174,18 @@ Relationships: tax 1,675,345, sales 806,984, deed 546,808, person 352,565, compa
 ## Known gaps (need a person)
 
 - **Geometry not archived.** The published group has a polygon for almost every parcel; it came from GeoJSON pages
-  of `Property/Parcels/MapServer/0` that are not in Oracle prepare. Only the 104 added parcels have geometry here.
-  Archive the layer (GeoJSON pages with their requests) as a `gis-parcels` capture. The handler already reads
+  of `Property/Parcels/MapServer/0` that are not in Oracle prepare. Only the 104 added parcels have geometry of their
+  own here; every other published parcel carries its published boundary over from the registered Seeds lookup (built
+  with `build.py --geometry`), so a parcel new to the group has none. Archive the layer (GeoJSON pages with their
+  requests) as a `gis-parcels` capture to build boundaries from raw files. The handler already reads
   `features: [{source_url, feature}]`; the split would need that capture added next to `rows.ndjson`.
-- **Seed page offset reconstructed (94.3% CID match).** Without those pages, the published Seed request of about 6%
-  of GIS parcels cannot be rebuilt from raw files. Either archive the original pages, or decide to run with
-  `--seed-anchor` (identity only), or accept new property ids for those parcels.
+- **104 carried boundaries get a new geometry CID.** These properties were published from the extract
+  (`request_identifier` = REID), but their geometry was published with the PIN. `elephant-cli` (`stamp_entity`) always
+  sets an entity's `request_identifier` from `parcel.json`, so the packaged geometry has the REID and a different CID
+  (polygon and request unchanged). Keeping them byte-identical needs `stamp_entity` to keep a `request_identifier`
+  the handler already set. The other 439,514 carried boundaries package to the published CIDs.
+- **Seed page offset reconstructed.** Only matters for a parcel the published group does not have (a published one
+  takes its registered Seed). Archive the layer pages to build those exactly.
 - **`recorder-tyler`** has no archived files, so there is no deed type or instrument number. Deeds carry book/page only.
 - The 2019/2023 rolls are read from their CSV conversion (in the same capture, made at capture time). The workbooks
   are archived only in pieces.
@@ -166,11 +199,14 @@ aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prep
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/gis-parcels/bulk/6a2ed8b05455a68dc8a83f312ebec727ffa1c0e9a1dcced91353831281f925d3/ raw/gis/6a2e/
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/cama/bulk/7c651bd8a926f17c14f4dfb71e0c15a35e24e628e3fdf09b40c494c0a7597788/ raw/cama/7c65/
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/cama/bulk/8c489828e5942de52b345064441e691445b3da69bcebe563444cf91c17d02526/ raw/cama/8c48/ --exclude '*.xlsx'
-node wake/bulk/split.mjs --source gis-parcels=raw/gis --source cama=raw/cama --out zips/ [--parcels list.txt] [--shard i/n] [--limit N] [--seed-anchor <dir>]
+aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/nc/wake/registered-seeds/<county group cid>/ raw/registered-seeds/
+node wake/bulk/split.mjs --source gis-parcels=raw/gis --source cama=raw/cama --source registered-seeds=raw/registered-seeds \
+  --out zips/ [--parcels list.txt] [--shard i/n] [--limit N]
 elephant-cli package --input-zip zips/<id>.zip --handler wake/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<id> --json
 node --test wake/bulk/test/*.test.mjs
 node wake/bulk/sync-address.mjs --check     # after a change to _shared/address-repair: run without --check
+node _shared/registered-seeds/sync.mjs --check   # registered-seeds.mjs is a copy of _shared/registered-seeds/seeds.mjs
 ```
 
 The sources are about 370 MB. Every run streams all of them once (about 25 s); peak RSS is about 760 MB for a quarter

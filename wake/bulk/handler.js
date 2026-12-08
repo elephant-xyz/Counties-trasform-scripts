@@ -1,6 +1,6 @@
 // Wake County, NC (wake-nc): per-parcel County handler for `elephant-cli package`, from the raw Wake County files
 // archived in Oracle prepare (see README.md). Self-contained ES module: no network, no filesystem, no imports.
-// Never reads a published Atlas group.
+// Reads nothing of the published Atlas group but what the split put in the zip from the registered Seeds lookup.
 //
 // Input (one zip per property, written by split.mjs):
 //   parcel.json, address.json   the Seed (seedFiles below; the rules of the published conversion)
@@ -8,6 +8,8 @@
 //   captures/gis-parcels.json   { parcel_identifier, hub: [CSV row], layer: [{page, request, attributes}], features: [{source_url, feature}] }
 //   captures/cama.json          { parcel_identifier, cards: [711-char extract line], bills: [853-char bill line],
 //                                 roll_2023: [CSV row], roll_2019: [CSV row], qualified_sales: [xlsx row] }
+//   captures/registered-seeds.json  { parcel_identifier, geometry: [published geometry object] } (only when the
+//                                 published group has a boundary for this property)
 //
 // Rules ported from the published conversion (wake/transform/county/transform.mjs, assessor.mjs, add_sales.py,
 // add_owners.py, add_rolls_tax.py; Atlas NC/wake). Nothing the sources do not state is inferred.
@@ -475,6 +477,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 
 export const CAMA = 'cama';
 export const GIS = 'gis-parcels';
+export const REG = 'registered-seeds';
 export const LAYER_URL = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 export const PAGE_SIZE = 2000;
 export const TEST_REID = '0888800'; // REIDs from here on are TEST / "VARIOUS <town>" placeholder accounts
@@ -777,7 +780,7 @@ export function siteAddress(seedAddress, prop, parts, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(prop, gis, cama, urls, stats = {}) {
+export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null) {
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -875,6 +878,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     const req = requestOf(fe.source_url);
     for (const polygon of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, request_identifier: prop.key, polygon }));
   }
+  // No feature of its own: the published group's boundary of this parcel (registered Seeds lookup), verbatim.
+  if (!gi) for (const obj of reg?.geometry ?? []) { rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, obj)); bump(stats, 'geometry_registered'); }
   if (!gi) bump(stats, 'geometry_not_archived');
 
   // ---------- more transfers: qualified sales (Q), land sale of card 1 (L), then the 2023 / 2019 rolls ----------
@@ -989,7 +994,8 @@ export async function handler(ctx) {
   const gis = await read(GIS);
   const cama = await read(CAMA);
   const urls = Object.fromEntries(Object.entries(meta.provenance?.[CAMA]?.files ?? {}).map(([k, v]) => [k, v.request_url ?? null]));
-  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls);
+  const reg = await read(REG);
+  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));
