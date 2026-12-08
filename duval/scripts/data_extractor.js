@@ -14,7 +14,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 
 // Working directory constants
 const WORKING_DIR = process.cwd();
@@ -2359,7 +2359,7 @@ function main() {
     if (fs.existsSync(altPath)) html = fs.readFileSync(altPath, "utf8");
     else throw err;
   }
-  const $ = cheerio.load(html);
+  const $ = loadDom(html);
   const unnormalizedAddress = fs.existsSync(unnormalizedAddressPath)
     ? readJSON(unnormalizedAddressPath)
     : null;
@@ -2824,7 +2824,10 @@ function main() {
           personPaths.push(`./${fileName}`);
         } else if (owner.type === "company") {
           const fileName = `company_${companyPaths.length + 1}.json`;
-          writeJSON(fileName, { name: owner.name || null });
+          writeJSON(fileName, {
+            name: owner.name || null,
+            sunbiz_document_number: null,
+          });
           companyPaths.push(`./${fileName}`);
         }
       });
