@@ -1,0 +1,48 @@
+{
+  "borrower_count": 1,
+  "condominium_rider_indicator": null,
+  "end_date": null,
+  "interest_rate_type": null,
+  "legal_description_as_written": null,
+  "lender_name": "FIXTURE HOME LOANS INC ETAL",
+  "lien_priority_type": null,
+  "loan_amount": 100120,
+  "loan_closing_date": null,
+  "loan_identifier": "12031:2099000120",
+  "loan_purpose_type": null,
+  "loan_term_months": null,
+  "mers_mortgage_identification_number": null,
+  "mortgage_type": null,
+  "note_amount": null,
+  "note_date": null,
+  "note_rate_percent": null,
+  "occupancy": null,
+  "planned_unit_development_rider_indicator": null,
+  "prepayment_penalty_indicator": null,
+  "property_address_as_written": null,
+  "recording_date": "2099-03-02",
+  "request_identifier": "duval-or:2099000120",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://or.duvalclerk.com/Details/GetDocumentByInstrumentNumber/OR/2099000120"
+  },
+  "source_payload": {
+    "book_page": "99002/120",
+    "closing": {
+      "related_documents": [],
+      "transaction_id": 990120
+    },
+    "doc_type": "MORTGAGE",
+    "doc_type_code": "MTG",
+    "document_pdf": null,
+    "execution_date": null,
+    "instrument": "2099000120",
+    "link": {
+      "method": "clerk_pin",
+      "parcel_id": "9900010300",
+      "rule": "clerk_pin_or_closing_deed_pin"
+    },
+    "record_date": "2099-03-02"
+  },
+  "trustee_name": null
+}

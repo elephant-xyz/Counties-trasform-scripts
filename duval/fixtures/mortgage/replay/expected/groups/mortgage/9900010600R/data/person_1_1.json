@@ -1,0 +1,15 @@
+{
+  "birth_date": null,
+  "first_name": "John",
+  "last_name": "Fixture",
+  "middle_name": "A",
+  "prefix_name": null,
+  "request_identifier": "duval-or:2099000122:grantor:1",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000122"
+  },
+  "suffix_name": "Jr.",
+  "us_citizenship_status": null,
+  "veteran_status": null
+}

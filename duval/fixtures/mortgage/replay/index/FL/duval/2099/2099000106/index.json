@@ -1,14 +1,19 @@
 {
+ "instrumentNumber": "2099000106",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
  "clerk": {
   "source": "fixture",
-  "parserVersion": "duval-clerk-v2",
-  "harvestRun": "fixture",
-  "recordDateTime": "2099-03-02",
-  "instrument": "2099000106",
-  "bookPage": "99002/106",
-  "docType": "MORTGAGE",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000106",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000106",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "106",
+  "pageCount": 12,
   "docTypeCode": "MTG",
-  "executionDate": "2099-02-20",
+  "docTypeDescription": "MORTGAGE",
   "grantors": [
    "FIXTURE BORROWER"
   ],
@@ -16,31 +21,27 @@
    "FIXTURE BANK NA",
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
+  "consideration": 100106,
+  "executionDate": null,
   "legalDescriptions": [
    "FIXTURE PARK MASTER"
   ],
-  "legals": [],
-  "propertyAddresses": [],
-  "parcelNumber": "9900070000",
-  "parcelNumbers": [
-   "9900070000"
-  ],
-  "relatedDocLinks": [],
-  "consideration": 100106,
-  "pageCount": 10
+  "pin": "990007-0000",
+  "parcelIdentifier": "9900070000R",
+  "parcelIdentifierSource": "PIN # field",
+  "relatedDocuments": [],
+  "transactionId": 990106
  },
  "transaction": {
+  "builderVersion": "duval-tx-v1",
   "method": "transactionId",
   "transactionId": 990106,
   "documents": [
    {
-    "instrument": "20990001061",
-    "bookPage": "99001/106",
+    "instrumentNumber": "20990001061",
     "docType": "DEED",
-    "docTypeCode": "DEED",
-    "kind": "deed",
-    "recordDateTime": "2099-03-02",
-    "executionDate": "2099-02-20",
+    "recordDate": "2099-03-02",
+    "bookPage": "99001/1061",
     "grantors": [
      "FIXTURE SELLER"
     ],
@@ -48,15 +49,14 @@
      "FIXTURE BORROWER"
     ],
     "consideration": 200000,
-    "legal": "FIXTURE PARK MASTER",
-    "printedParcelNumbers": [
-     "9900070010"
-    ],
-    "relatedDocLinks": [],
-    "offset": -1,
-    "transactionItemId": 1,
-    "detailSha256": "fixture"
+    "legalDescription": "FIXTURE PARK MASTER",
+    "parcelIdentifier": "9900070010R",
+    "parcelIdentifierSource": "PIN # field",
+    "transactionItemId": 1
    }
+  ],
+  "deedParcels": [
+   "9900070010R"
   ]
  }
 }

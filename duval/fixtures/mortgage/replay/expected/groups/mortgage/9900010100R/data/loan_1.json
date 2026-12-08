@@ -31,10 +31,9 @@
     "closing": {
       "related_documents": [
         {
-          "book_page": "99001/101",
+          "book_page": "99001/1011",
           "doc_type": "DEED",
-          "instrument": "20990001011",
-          "offset": -1
+          "instrument": "20990001011"
         }
       ],
       "transaction_id": 990101
@@ -42,14 +41,12 @@
     "doc_type": "MORTGAGE",
     "doc_type_code": "MTG",
     "document_pdf": null,
-    "execution_date": "2099-02-20",
+    "execution_date": null,
     "instrument": "2099000101",
     "link": {
-      "clerk_parcel_ids": [
-        "9900010100"
-      ],
-      "method": "clerk_parcel_id",
-      "rule": "clerk_parcel_id_only"
+      "method": "clerk_pin",
+      "parcel_id": "9900010100",
+      "rule": "clerk_pin_or_closing_deed_pin"
     },
     "record_date": "2099-03-02"
   },

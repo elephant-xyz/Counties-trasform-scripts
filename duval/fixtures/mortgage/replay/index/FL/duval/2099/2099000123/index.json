@@ -1,0 +1,45 @@
+{
+ "instrumentNumber": "2099000123",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
+ "clerk": {
+  "source": "fixture",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000123",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000123",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "123",
+  "pageCount": 12,
+  "docTypeCode": "MTG",
+  "docTypeDescription": "MORTGAGE",
+  "grantors": [
+   "THE FIXTURE FAMILY REVOCABLE TRUST",
+   "FIXTURE ROBERT W TRUSTEE",
+   "SEALED",
+   "FIXTURA FIXTURE MARIA ELENA"
+  ],
+  "grantees": [
+   "FIXTURE BANK NA",
+   "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
+  ],
+  "consideration": 100123,
+  "executionDate": null,
+  "legalDescriptions": [
+   "L10 B1 FIXTURE ESTATES"
+  ],
+  "pin": "990001-1000",
+  "parcelIdentifier": "9900011000R",
+  "parcelIdentifierSource": "PIN # field",
+  "relatedDocuments": [],
+  "transactionId": 990123
+ },
+ "transaction": {
+  "builderVersion": "duval-tx-v1",
+  "method": "transactionId",
+  "transactionId": 990123,
+  "documents": [],
+  "deedParcels": []
+ }
+}

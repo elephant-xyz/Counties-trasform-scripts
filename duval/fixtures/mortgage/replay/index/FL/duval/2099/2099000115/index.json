@@ -1,14 +1,19 @@
 {
+ "instrumentNumber": "2099000115",
+ "recordDate": "2099-03-02",
+ "docType": "MORTGAGE",
  "clerk": {
   "source": "fixture",
-  "parserVersion": "duval-clerk-v2",
-  "harvestRun": "fixture",
-  "recordDateTime": "2099-03-02",
-  "instrument": "2099000115",
-  "bookPage": "99002/115",
-  "docType": "MORTGAGE",
+  "detailUrl": "https://or.duvalclerk.com/details/JumpToInstrumentNumber/2/2099000115",
+  "parserVersion": "duval-detail-v3",
+  "instrumentNumber": "2099000115",
+  "recordDate": "2099-03-02",
+  "bookType": "OR - Official Records",
+  "book": "99002",
+  "page": "115",
+  "pageCount": 12,
   "docTypeCode": "MTG",
-  "executionDate": "2099-02-20",
+  "docTypeDescription": "MORTGAGE",
   "grantors": [
    "FIXTURE BORROWER"
   ],
@@ -16,22 +21,22 @@
    "FIXTURE BANK NA",
    "MORTGAGE ELECTRONIC REGISTRATION SYSTEMS INC"
   ],
+  "consideration": 100115,
+  "executionDate": null,
   "legalDescriptions": [
    "L22 B1 FIXTURE ESTATES"
   ],
-  "legals": [],
-  "propertyAddresses": [],
-  "parcelNumber": "9900099990",
-  "parcelNumbers": [
-   "9900099990"
-  ],
-  "relatedDocLinks": [],
-  "consideration": 100115,
-  "pageCount": 10
+  "pin": "990009-9990",
+  "parcelIdentifier": "9900099990R",
+  "parcelIdentifierSource": "PIN # field",
+  "relatedDocuments": [],
+  "transactionId": 990115
  },
  "transaction": {
-  "method": "none",
+  "builderVersion": "duval-tx-v1",
+  "method": "transactionId",
   "transactionId": 990115,
-  "documents": []
+  "documents": [],
+  "deedParcels": []
  }
 }

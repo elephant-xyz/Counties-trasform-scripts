@@ -1,0 +1,48 @@
+{
+  "borrower_count": 1,
+  "condominium_rider_indicator": null,
+  "end_date": null,
+  "interest_rate_type": null,
+  "legal_description_as_written": null,
+  "lender_name": "FLORIDA CAPITAL BANK N A",
+  "lien_priority_type": null,
+  "loan_amount": 12400000,
+  "loan_closing_date": null,
+  "loan_identifier": "12031:2026126435",
+  "loan_purpose_type": null,
+  "loan_term_months": null,
+  "mers_mortgage_identification_number": null,
+  "mortgage_type": null,
+  "note_amount": null,
+  "note_date": null,
+  "note_rate_percent": null,
+  "occupancy": null,
+  "planned_unit_development_rider_indicator": null,
+  "prepayment_penalty_indicator": null,
+  "property_address_as_written": null,
+  "recording_date": "2026-06-01",
+  "request_identifier": "duval-or:2026126435",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://or.duvalclerk.com/Details/GetDocumentByInstrumentNumber/OR/2026126435"
+  },
+  "source_payload": {
+    "book_page": "21926/265",
+    "closing": {
+      "related_documents": [],
+      "transaction_id": 5527825
+    },
+    "doc_type": "MORTGAGE",
+    "doc_type_code": "MTG",
+    "document_pdf": "ipfs://bafybeign6dzticclokhpzluukgzrhbbi2nfq25j4lx7ywl7fltmoioit44",
+    "execution_date": "2026-05-28",
+    "instrument": "2026126435",
+    "link": {
+      "method": "clerk_pin",
+      "parcel_id": "1728510000",
+      "rule": "clerk_pin_or_closing_deed_pin"
+    },
+    "record_date": "2026-06-01"
+  },
+  "trustee_name": null
+}

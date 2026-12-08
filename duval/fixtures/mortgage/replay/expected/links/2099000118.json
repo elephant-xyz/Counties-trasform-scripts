@@ -1,25 +1,30 @@
 {
-  "candidates": [
-    "9900011100R",
-    "9900011200R"
+  "borrowers": [
+    {
+      "grantor": 1,
+      "kind": "person",
+      "split": "confident"
+    }
   ],
-  "clerkParcelIds": [
-    "9900011100",
-    "9900011200"
-  ],
+  "candidates": [],
+  "detail": "transaction 990118",
   "docType": "MORTGAGE",
+  "fileLinked": false,
   "inputs": {
     "atlasTablesCid": "fixture-tables-v1",
-    "indexSha256": "bfa9a9586afd8cb961d7a74703582ff3b6f12bfb7db8ca62169805e42f67d752",
+    "indexSha256": "30c3074c39f8a869d7fbc7469cc645e8ae44fc297cb77099bb4a456686e4a755",
     "indexSource": "file:FL/duval/2099/2099000118/index.json",
-    "inputsSha256": "64ba1d14ccbb47793658f6bee51bc4617b1b4a03c57bcb3e12ffb830aed9d0fb",
-    "transformVersion": "duval-mortgage-transform-v5"
+    "inputsSha256": "b9f575163a799ace44513750f7646eaa398246ce3e258a80c86b00fc31a90959",
+    "transformVersion": "duval-mortgage-transform-v7"
   },
   "instrument": "2099000118",
-  "method": null,
+  "method": "closing_deed_pin",
   "parcel": null,
+  "parcelId": "9900099990",
+  "pdfCid": null,
   "propertyCid": null,
-  "reason": "multiple_parcels",
+  "published": false,
+  "reason": "parcel_id_not_in_atlas",
   "recordDate": "2099-03-02",
-  "rule": "clerk_parcel_id_only"
+  "rule": "clerk_pin_or_closing_deed_pin"
 }

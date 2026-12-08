@@ -1,0 +1,30 @@
+{
+  "borrowers": [
+    {
+      "grantor": 1,
+      "kind": "person",
+      "split": "confident"
+    }
+  ],
+  "candidates": [],
+  "detail": "clerk PIN 9900099991 is not an Atlas parcel; transaction 990125",
+  "docType": "MORTGAGE",
+  "fileLinked": false,
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "1c570321c875e9f173077a13d1805f6b4d2a4e2b89d193e220551fc49787f94d",
+    "indexSource": "file:FL/duval/2099/2099000125/index.json",
+    "inputsSha256": "7f8834af28b6cf6ef1fdcda2bb9f4c06cded39d17db51631721572f575046228",
+    "transformVersion": "duval-mortgage-transform-v7"
+  },
+  "instrument": "2099000125",
+  "method": "closing_deed_pin_clerk_pin_not_in_atlas",
+  "parcel": "9900010200R",
+  "parcelId": "9900010200",
+  "pdfCid": null,
+  "propertyCid": "baguqeeran6ofiei42ug255awmj74xcp4lkf3pfsbc5xfokz5rjj7djqfmx4q",
+  "published": true,
+  "reason": null,
+  "recordDate": "2099-03-02",
+  "rule": "clerk_pin_or_closing_deed_pin"
+}

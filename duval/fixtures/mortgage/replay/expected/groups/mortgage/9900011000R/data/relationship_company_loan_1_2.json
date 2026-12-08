@@ -1,0 +1,8 @@
+{
+  "from": {
+    "/": "./company_1_2.json"
+  },
+  "to": {
+    "/": "./loan_1.json"
+  }
+}

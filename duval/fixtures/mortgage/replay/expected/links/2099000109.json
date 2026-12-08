@@ -1,19 +1,30 @@
 {
+  "borrowers": [
+    {
+      "grantor": 1,
+      "kind": "person",
+      "split": "confident"
+    }
+  ],
   "candidates": [],
-  "clerkParcelIds": [],
+  "detail": "closing deed parcels: 0",
   "docType": "MORTGAGE",
+  "fileLinked": false,
   "inputs": {
     "atlasTablesCid": "fixture-tables-v1",
-    "indexSha256": "d726bf7e5ef8b9752ee401ba04e96b5736f9d8e6f455aa75db986247ec18632e",
+    "indexSha256": "454de5f3567280d9c2fc2e9cf6497bf0d1d1c41e5ac4b975c55adfdd0c7eee48",
     "indexSource": "file:FL/duval/2099/2099000109/index.json",
-    "inputsSha256": "42c26749b989bef185781a40c626ce17cefe19594d2bafdadb41e13466b60013",
-    "transformVersion": "duval-mortgage-transform-v5"
+    "inputsSha256": "cc59f08ac579941dc4f198b093f11490bdb6e21917413415af4c61756969de48",
+    "transformVersion": "duval-mortgage-transform-v7"
   },
   "instrument": "2099000109",
   "method": null,
   "parcel": null,
+  "parcelId": null,
+  "pdfCid": null,
   "propertyCid": null,
-  "reason": "no_parcel_id_in_clerk_metadata",
+  "published": false,
+  "reason": "no_parcel_in_metadata",
   "recordDate": "2099-03-02",
-  "rule": "clerk_parcel_id_only"
+  "rule": "clerk_pin_or_closing_deed_pin"
 }

@@ -13,8 +13,9 @@
  *   each Parquet part     as one raw block; its sha256 must give the CID the index records
  *   the county archive    every block section verbatim from the archive CAR (header dropped)
  * Every block's sha256 is checked against its CID before writing. No CID changes; nothing is
- * re-encoded. Parts must be single-block (raw CID, <= 256 KiB chunk), as small groups are;
- * a larger part stops the script.
+ * re-encoded. A part up to 256 KiB is one raw block; a larger part is written as the UnixFS DAG
+ * `ipfs add --cid-version=1 --raw-leaves --chunker=size-262144` builds (raw leaves, balanced dag-pb
+ * file nodes, at most 174 links each), and its root must equal the CID the index records.
  *
  * Usage: node bundle-tables-car.mjs --tables <tables-dir> --archive <county-group.car> --out <file.car>
  * Prints one JSON summary line.
@@ -30,6 +31,37 @@ const B32 = "abcdefghijklmnopqrstuvwxyz234567";
 const base32 = (bytes) => { let bits = 0, value = 0, out = "b"; for (const byte of bytes) { value = (value << 8) | byte; bits += 8; while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; } } if (bits > 0) out += B32[(value << (5 - bits)) & 31]; return out; };
 const varint = (n) => { const out = []; do { let b = n & 0x7f; n = Math.floor(n / 128); if (n) b |= 0x80; out.push(b); } while (n); return Buffer.from(out); };
 const sha256 = (b) => createHash("sha256").update(b).digest();
+
+/** UnixFS file DAG as Kubo's add --cid-version=1 --raw-leaves --chunker=size-262144 builds it. */
+const CHUNK = 262144, LINKS = 174;
+const cidOf = (codec, data) => Buffer.concat([Buffer.from([0x01, codec, 0x12, 0x20]), sha256(data)]);
+const field = (key, payload) => Buffer.concat([Buffer.from([key]), varint(payload.length), payload]);
+function unixfsBlocks(bytes) {
+  const blocks = [];
+  let nodes = [];
+  for (let at = 0; at < bytes.length || (at === 0 && !nodes.length); at += CHUNK) {
+    const data = bytes.subarray(at, Math.min(at + CHUNK, bytes.length));
+    const cidBytes = cidOf(0x55, data);
+    blocks.push({ cid: base32(cidBytes), cidBytes, data });
+    nodes.push({ cidBytes, fileBytes: data.length, dagBytes: data.length });
+    if (!bytes.length) break;
+  }
+  while (nodes.length > 1) {
+    const next = [];
+    for (let i = 0; i < nodes.length; i += LINKS) {
+      const kids = nodes.slice(i, i + LINKS);
+      const fileBytes = kids.reduce((t, c) => t + c.fileBytes, 0);
+      const unixfs = Buffer.concat([Buffer.from([0x08, 0x02, 0x18]), varint(fileBytes), ...kids.map((c) => Buffer.concat([Buffer.from([0x20]), varint(c.fileBytes)]))]);
+      const links = kids.map((c) => field(0x12, Buffer.concat([field(0x0a, c.cidBytes), field(0x12, Buffer.alloc(0)), Buffer.from([0x18]), varint(c.dagBytes)])));
+      const data = Buffer.concat([...links, field(0x0a, unixfs)]);
+      const cidBytes = cidOf(0x70, data);
+      blocks.push({ cid: base32(cidBytes), cidBytes, data });
+      next.push({ cidBytes, fileBytes, dagBytes: data.length + kids.reduce((t, c) => t + c.dagBytes, 0) });
+    }
+    nodes = next;
+  }
+  return { root: base32(nodes[0].cidBytes), blocks };
+}
 
 /** Parse a CARv1: header bytes and each block section (bytes verbatim) with its CID and data. */
 function readCar(file) {
@@ -60,18 +92,20 @@ if (index.label !== "CountyTables") throw new Error("tables.car root is not a Co
 
 const sections = [tablesCar.header, indexBlock.section];
 const seen = new Set([indexBlock.cid]);
-let partCount = 0;
+let partCount = 0, partBlocks = 0;
 for (const [table, entry] of Object.entries(index.tables)) {
   for (const [at, part] of entry.parts.entries()) {
     const bytes = readFileSync(join(args.tables, table, `part-${String(at).padStart(5, "0")}.parquet`));
     if (bytes.length !== part.bytes) throw new Error(`${table} part ${at}: ${bytes.length} bytes, index records ${part.bytes}`);
-    if (bytes.length > 262144) throw new Error(`${table} part ${at} is larger than one 256 KiB raw block; use the CLI path`);
-    const cidBytes = Buffer.concat([Buffer.from([0x01, 0x55, 0x12, 0x20]), sha256(bytes)]);
-    const cid = base32(cidBytes);
-    if (cid !== part.cid["/"]) throw new Error(`${table} part ${at}: sha256 gives ${cid}, index records ${part.cid["/"]}`);
-    if (seen.has(cid)) continue;
-    seen.add(cid); partCount++;
-    sections.push(varint(cidBytes.length + bytes.length), cidBytes, bytes);
+    const { root, blocks } = unixfsBlocks(bytes);
+    if (root !== part.cid["/"]) throw new Error(`${table} part ${at}: UnixFS gives ${root}, index records ${part.cid["/"]}`);
+    if (seen.has(root)) continue;
+    partCount++;
+    for (const b of blocks) {
+      if (seen.has(b.cid)) continue;
+      seen.add(b.cid); partBlocks++;
+      sections.push(varint(b.cidBytes.length + b.data.length), b.cidBytes, b.data);
+    }
   }
 }
 
@@ -82,4 +116,4 @@ if (!seen.has(index.county_root["/"])) throw new Error(`the archive does not hol
 
 const out = Buffer.concat(sections);
 writeFileSync(args.out, out);
-console.log(JSON.stringify({ out: args.out, tablesRoot: indexBlock.cid, countyRoot: index.county_root["/"], parts: partCount, archiveBlocks, blocks: seen.size, bytes: out.length }));
+console.log(JSON.stringify({ out: args.out, tablesRoot: indexBlock.cid, countyRoot: index.county_root["/"], parts: partCount, partBlocks, archiveBlocks, blocks: seen.size, bytes: out.length }));
