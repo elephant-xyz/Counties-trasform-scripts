@@ -479,6 +479,7 @@ export const COUNTY = 'duval-fl';
 export const ROLL = 'appraiser-roll';
 export const SALES = 'appraiser-sales';
 export const ANCHOR = 'seed-anchor';
+export const GEOMETRY = 'registered-geometry';
 
 // ===================================== small helpers =====================================
 const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -2151,7 +2152,7 @@ export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtS
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(prop, roll, sales, urls, stats = {}) {
+export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null) {
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -2194,6 +2195,12 @@ export function buildGroup(prop, roll, sales, urls, stats = {}) {
   };
   const p = ent('property', propObj);
   rel('property_has_parcel', p, 'parcel');
+
+  // ---------- parcel boundaries (registered-geometry: the published County group's geometry, verbatim) ----------
+  // The DCPAO files have no geometry. The boundaries published on Atlas are carried over unchanged (same objects,
+  // same CIDs); a parcel the published group did not have gets none.
+  (geometry?.geometries ?? []).forEach((x, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, x.entity)));
+  bump(stats, geometry?.geometries?.length ? 'geometry_registered' : 'geometry_none');
 
   // ---------- address_1 (structured site address) ----------
   const parts = siteParts(lines);
@@ -2317,9 +2324,10 @@ export async function handler(ctx) {
   };
   const roll = await read(ROLL);
   const sales = await read(SALES);
+  const geometry = await read(GEOMETRY);
   const pv = meta.provenance || {};
   const urls = { roll_2026: pv[ROLL]?.roll_2026?.request_url ?? null, roll_2025: pv[ROLL]?.roll_2025?.request_url ?? null, sales: pv[SALES]?.sales?.request_url ?? null };
-  const { entities, relationships, stats } = buildGroup(prop, roll, sales, urls);
+  const { entities, relationships, stats } = buildGroup(prop, roll, sales, urls, {}, geometry);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));

@@ -16,7 +16,8 @@ output files in the county.
 | Split, with the published Seed (seed anchor) | 2,471 |
 | Split, raw Seed (no published zip) | 29 (+2 large ones split without the anchor) |
 | `elephant-cli package` ok (handler, lexicon validation, hash, CAR self-check) | **2,501 / 2,501** |
-| Property CID equal to the published one (parcels with an anchor) | **2,464 / 2,464** (2,467 / 2,467 in the run before the review fixes) |
+| Parcel boundaries: published parcels whose `parcel_has_geometry` CIDs equal the published ones | **2,472 / 2,472** (2,555 polygons); the 29 parcels with no published zip get none |
+| Property CID equal to the published one (parcels with an anchor) | **2,472 / 2,472** (final run, with geometry; the 2 largest-output parcels included) |
 
 Property types in the sample: SingleFamily 952, LandParcel 872 (commercial, industrial, agricultural, institutional and
 government DOR classes), Condominium 217, VacantLand 186, MultiFamily <10 74, MultiFamily >10 70, ManufacturedHousing 68,
@@ -30,10 +31,10 @@ eight retries in the next). All of them passed when the manifest answered. Symli
 
 | Parcel | What | Files | Wall |
 |---|---|---|---|
-| 1425040100R | 622 recorded transfers with deeds (master parcel) | 2,507 (CAR 716 KB) | 2.7 s |
-| 1693970200R | 176 buildings | 1,094 (CAR 438 KB) | 1.7 s |
-| 1207390030R | 177 buildings | 1,084 (CAR 373 KB) | 1.7 s |
-| 1485210030R | 118 buildings, 4,770 roll records | 750 (CAR 490 KB) | 1.4 s |
+| 1425040100R | 622 recorded transfers with deeds (master parcel) | 2,509 (CAR 718 KB) | 3.8 s |
+| 1693970200R | 176 buildings | 1,096 (CAR 445 KB) | 2.4 s |
+| 1207390030R | 177 buildings | 1,086 (CAR 376 KB) | 2.3 s |
+| 1485210030R | 118 buildings, 4,770 roll records | 752 (CAR 500 KB) | 1.9 s |
 
 Median 1.2 s over the 34 largest. This includes validation, hashing and the CAR write, so the handler alone is well
 inside Transform's 25 s handler and 30 s Lambda limits. `buildGroup` itself (Node) takes at most 0.9 s on any parcel
@@ -64,6 +65,15 @@ Owner lines: 493,700 people and 147,217 companies parsed; 4,997 lines not parsed
 names the shared parser cannot split safely) are left in the captures. 11,417 parcels have owners but no dated
 transfer: their owners go on one undated transfer.
 
+## Parcel boundaries
+
+The DCPAO files have no geometry, so the boundaries are carried over from the published County group (a decision,
+8 Dec): `registered-geometry.py` joins the `parcel`, `parcel_has_geometry` and `geometry` parts of its CountyTables.
+403,777 parcels and 407,488 polygons, every published parcel has at least one; the capture is 69 MB
+(`duval-registered-geometry.ndjson.gz`, sha256 `1eacc5df…c054`). On the sample, every published parcel's
+`parcel_has_geometry` targets in the packed County block are the published geometry CIDs (checked against the
+12-06 zips, not against the lookup). Of the 405,725 roll parcels, the 2,081 new since the statewide capture get none.
+
 ## Compared with Atlas (50 parcels)
 
 The 50 parcels were compared class by class with the published group in the 12-06 zips (values without provenance;
@@ -80,7 +90,7 @@ identical objects counted once, as their CID is one).
 | tax | 96 | 96 | 37 | 3/50 |
 | property | 50 | 50 | 0 | 0/50 |
 | structure | 36 | 230 | 1 | 1/36 |
-| geometry | 68 | 0 | 0 | 0/50 |
+| geometry | 68 | 68 | 68 | 50/50 |
 | utility, layout | 0 | 51, 720 | | |
 
 Every difference has one of these causes:
@@ -100,7 +110,7 @@ Every difference has one of these causes:
   address) on the 2026 roll.
 - **structure, utility, layout**: per building from the roll (page-handler rules). Atlas had one structure with
   `number_of_buildings` only.
-- **geometry**: not in the DCPAO files (see README "Known gaps").
+- **geometry**: carried over from the published group (`registered-geometry`): identical on all 50.
 
 ## Address repair
 

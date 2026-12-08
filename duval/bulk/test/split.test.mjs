@@ -261,3 +261,35 @@ test('split: the 2025 roll and sales lines are not lost when the 2026 roll is sl
   assert.equal(stats.sales_parcels, 3);
   assert.equal(json(unzip(path.join(o.out, `${A}.zip`)), `captures/${SALES}.json`).sales.length, 5);
 });
+
+test('split: registered-geometry is merged by parcel and copied verbatim; parcels without one get no capture', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const { GEOMETRY, buildGroup } = await import('../handler.js');
+  const o = inputs();
+  const req = { method: 'GET', url: 'https://gis.example.test/arcgis/rest/services/Sample/FeatureServer/0/query', multiValueQueryString: { where: ['OBJECTID>=1 AND OBJECTID<2001'] } };
+  const geo = (pid, n) => ({ cid: `bagcid${pid}${n}`, entity: { polygon: [{ latitude: 30.1, longitude: -81.1 }, { latitude: 30.2, longitude: -81.1 }, { latitude: 30.2, longitude: -81.2 }, { latitude: 30.1, longitude: -81.1 }], request_identifier: pid, source_http_request: req } });
+  // A has two boundaries, C one; X (not on the 2026 roll) one; B and D none
+  const lines = [[A, [geo(A, 1), geo(A, 2)]], [C, [geo(C, 1)]], [X, [geo(X, 1)]]].sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([pid, g]) => JSON.stringify({ parcel_identifier: pid, geometries: g })).join('\n') + '\n';
+  const gz = gzipSync(Buffer.from(lines));
+  const sha = createHash('sha256').update(gz).digest('hex');
+  const dir = path.join(path.dirname(o.sources[ROLL]), 'registered-geometry', sha);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, 'duval-registered-geometry.ndjson.gz'), gz);
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ state: 'fl', county: 'duval', source: 'registered-geometry', kind: 'bulk', captureId: sha, capturedAt: '2026-12-08T00:00:00.000Z', request: { method: 'GET', url: 'https://ipfs.example.test/ipfs/bafygeometrypart' }, files: [{ name: 'duval-registered-geometry.ndjson.gz', sha256: sha }] }));
+  o.sources[GEOMETRY] = path.dirname(dir);
+  const { stats } = await split(o);
+  assert.equal(stats.parcels_with_registered_geometry, 2);
+  assert.equal(stats.parcels_without_registered_geometry, 2);
+  const fa = unzip(path.join(o.out, `${A}.zip`));
+  assert.deepEqual(json(fa, `captures/${GEOMETRY}.json`), { parcel_identifier: A, geometries: [geo(A, 1), geo(A, 2)] });
+  const meta = json(fa, 'captures.json');
+  assert.ok(meta.captures.some((c) => c.name === GEOMETRY));
+  assert.equal(meta.provenance[GEOMETRY].geometry.sha256, sha);
+  assert.ok(!(`captures/${GEOMETRY}.json` in unzip(path.join(o.out, `${B}.zip`))));
+  // the handler writes each published boundary unchanged, linked from the Seed parcel
+  const g = buildGroup(meta.property, json(fa, `captures/${ROLL}.json`), json(fa, `captures/${SALES}.json`), { roll_2026: URLS.roll_2026 }, {}, json(fa, `captures/${GEOMETRY}.json`));
+  const geoms = g.entities.filter((e) => e.name.startsWith('geometry_'));
+  assert.deepEqual(geoms.map((e) => e.obj), [geo(A, 1).entity, geo(A, 2).entity]);
+  assert.deepEqual(g.relationships.filter((r) => r.type === 'parcel_has_geometry').map((r) => [r.from, r.to]), [['parcel', 'geometry_1'], ['parcel', 'geometry_2']]);
+});

@@ -1,8 +1,8 @@
 # Duval County, FL (`duval-fl`): raw DCPAO files through the per-parcel pipeline
 
 One `elephant-cli package` run per parcel, from one input zip per parcel, built from the raw Duval County Property
-Appraiser (DCPAO) files archived in Oracle prepare. Nothing here reads a published Atlas County group; the published
-per-parcel zips are read for their Seed only (see "Seed").
+Appraiser (DCPAO) files archived in Oracle prepare. Two things come from what is already published, by decision: the Seed identity
+(see "Seed") and the parcel boundaries (see "Parcel boundaries"); everything else is mapped from the raw files.
 
 | File | What |
 |---|---|
@@ -20,7 +20,8 @@ the property page. Findings, coverage and comparisons: `duval/docs/duval-bulk-fi
 ## Raw sources
 
 All under `s3://elephant-oracle-prepare/prepare/fl/duval/`. `split.mjs` takes `--source appraiser-roll=<dir>`,
-`--source appraiser-sales=<dir>` and optionally `--source seed-anchor=<dir>`, each a local copy of the prefix below.
+`--source appraiser-sales=<dir>` and optionally `--source seed-anchor=<dir>` and `--source registered-geometry=<dir>`,
+each a local copy of the prefix below.
 
 | Source | Capture | File | What | Parcels |
 |---|---|---|---|---|
@@ -28,6 +29,7 @@ All under `s3://elephant-oracle-prepare/prepare/fl/duval/`. `split.mjs` takes `-
 | `appraiser-roll` | `bulk/53dc3db1…` | `…CERTIFIED-AS-OF-10-13-25.zip` | 2025 certified roll, same layout (tax year 2025 only) | 399,911 |
 | `appraiser-sales` | `bulk/413ca953…` | `DCPAO-REAL-ESTATE-SALES-FIXED-FORMAT-TEXT-FILE-11-02-2026.zip` | Sales file, fixed width; 00003 = one recorded instrument | 408,857 |
 | `seed-anchor` | `parcels/2026-12-06/` | `<RE>.zip` | The published per-parcel input zips; only `parcel.json` / `address.json` are read | 403,777 |
+| `registered-geometry` | `bulk/1eacc5df…` | `duval-registered-geometry.ndjson.gz` | The parcel boundaries of the published County group (one line per parcel, sorted), built by `registered-geometry.py` | 403,777 parcels, 407,488 polygons |
 
 Every raw file is checked against its capture's `receipt.json` sha256, and its download request comes from that
 receipt. Not used: `appraiser-sales/bulk/40b104bf…` (sales at certification, 10-13-26; its receipt records
@@ -80,6 +82,7 @@ Whether a production run uses the anchor is a person's decision; without it ever
 | lot | 00001 land sq ft | As published (`lot_area_sqft`, `lot_size_acre`, `lot_type`) |
 | tax | 00001 of the 2025 and 2026 rolls | `rebuild_county.py`: assessed, building, market, school / county taxable; land = sum of 00012 (none for agricultural parcels) |
 | sales_history + deed | Sales file 00003 | `rebuild_county.py`: plat-book rows and exact duplicates skipped; dates after the file date or before 1900 are null; book/page `99999` (unknown) writes no deed; 7 instrument codes map to a lexicon deed type (CT, CE and blanks have none) |
+| geometry | registered-geometry | The published boundaries, verbatim (same objects, same CIDs), linked by `parcel_has_geometry` from the Seed parcel. Parcels the published group did not have (new on the 2026 roll) get none |
 | person / company + mailing_address | 00003, 00001 | Statewide `owner()` on each owner line, after removing tenancy designations (R/S, T/C, B/E, J/T); linked to the newest dated transfer (or to one undated transfer when there is none); mailing address unnormalized + city |
 | structure, utility, layout | 00005-00011 | Page handler rules per building (`buildingGroup`): one Building layout per building with floors, rooms and extra-feature spaces; its structure and utility linked by `layout_has_structure` / `layout_has_utility`. A parcel whose records would pass 1,500 files keeps Building layouts only, then one parcel structure |
 
@@ -89,8 +92,9 @@ Whether a production run uses the anchor is a person's decision; without it ever
 aws s3 cp --recursive s3://elephant-oracle-prepare/prepare/fl/duval/appraiser-roll/bulk/ raw/roll/
 aws s3 cp --recursive s3://elephant-oracle-prepare/prepare/fl/duval/appraiser-sales/bulk/ raw/sales/ --exclude '40b104bf*'
 aws s3 sync s3://elephant-oracle-prepare/prepare/fl/duval/parcels/2026-12-06/ raw/seed-anchor/     # optional, 2 GB, 403,777 objects
+aws s3 cp --recursive s3://elephant-oracle-prepare/prepare/fl/duval/registered-geometry/bulk/ raw/registered-geometry/   # optional, 69 MB
 node duval/bulk/split.mjs --source appraiser-roll=raw/roll --source appraiser-sales=raw/sales \
-  --source seed-anchor=raw/seed-anchor --out zips/ [--parcels list.txt] [--shard i/n] [--limit N]
+  --source seed-anchor=raw/seed-anchor --source registered-geometry=raw/registered-geometry --out zips/ [--parcels list.txt] [--shard i/n] [--limit N]
 elephant-cli package --input-zip zips/<RE>.zip --handler duval/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<RE> --json
 node --test duval/bulk/test/*.test.mjs
@@ -108,7 +112,8 @@ laptop, almost all of it writing 405,725 zips (1.35 GB).
   "sources": {
     "appraiser-roll": "s3://elephant-oracle-prepare/prepare/fl/duval/appraiser-roll/bulk/",
     "appraiser-sales": "s3://elephant-oracle-prepare/prepare/fl/duval/appraiser-sales/bulk/",
-    "seed-anchor": "s3://elephant-oracle-prepare/prepare/fl/duval/parcels/2026-12-06/"
+    "seed-anchor": "s3://elephant-oracle-prepare/prepare/fl/duval/parcels/2026-12-06/",
+    "registered-geometry": "s3://elephant-oracle-prepare/prepare/fl/duval/registered-geometry/bulk/"
   },
   "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "duval/bulk" },
   "upload_concurrency": 64,
@@ -119,10 +124,26 @@ laptop, almost all of it writing 405,725 zips (1.35 GB).
 The `seed-anchor` prefix is 403,777 small objects; Transform downloads them 16 at a time. Zips land under
 `runs/elephant-splits/` and use the `county-archive-duval-fl-bulk` mapping (`duval/bulk/handler.js`).
 
+## Parcel boundaries (`registered-geometry`)
+
+`registered-geometry.py` builds the capture from the published County group's tables (Atlas `counties/FL/duval.json`,
+county root `baguqeerax3v…`, CountyTables `baguqeerafgk…`): it joins the `parcel`, `parcel_has_geometry` and
+`geometry` parquet parts and writes one line per parcel `{parcel_identifier, geometries: [{cid, entity}]}`, sorted, with
+an Oracle receipt (`captureId` = the file's sha256). The entity is the published object (polygon, request_identifier,
+the statewide `source_http_request`), so `package` gives back the published geometry CIDs.
+
+```bash
+for t in geometry:bafybeihp4ebemgy2emtzjy76bnusvqb3ae7ae3uksj6ho6vsl2gxgmid6m parcel_has_geometry:bafybeigwxtkbtfol6xs2cwx3epzoshwijpszscw4k764s2b76vx2za2ptu parcel:bafybeigt4vidpav5xgeyaciglimkxdzkdyzewfrwx6pqr3utvgwcybffx4; do
+  curl -sSf -o tables/${t%%:*}.parquet https://ipfs.filebase.io/ipfs/${t#*:}; done
+python3 duval/bulk/registered-geometry.py --tables tables --out geo/ --atlas-commit <atlas sha>
+aws s3 cp --recursive geo/ s3://elephant-oracle-prepare/prepare/fl/duval/registered-geometry/bulk/<captureId>/
+```
+
 ## Known gaps
 
-- **No parcel geometry.** The published polygons came from the statewide layer, which is not archived for Duval. Archive
-  it (`prepare/fl/duval/fl-statewide-parcels/bulk/`) to restore `parcel_has_geometry`.
+- **Parcel boundaries are carried over, not re-derived.** The DCPAO files have no geometry and the statewide layer is not
+  archived for Duval, so the boundaries come from the published County group (`registered-geometry`). The 2,081
+  parcels new on the 2026 roll have no published boundary and get none.
 - **Seed anchor.** See "Seed". The 133 published parcels that are no longer on the 2026 roll get no zip.
 - **331 parcels with sales only in the at-certification file** get no sales: that file has no recorded download URL.
   Re-archive it with its asset URL to add it as a second sales source.

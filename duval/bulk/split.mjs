@@ -27,10 +27,10 @@
 // with every line exactly as in the archived file (latin1 decoded, line ends removed). No dependencies beyond Node 22.
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, openSync, readSync, closeSync, fstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { createInflateRaw, inflateRawSync } from 'node:zlib';
+import { createGunzip, createInflateRaw, inflateRawSync } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
-import { seedFiles, requestOf, rollKey, salesKey, homeKey, isConfidential, ROLL, SALES, ANCHOR, COUNTY } from './handler.js';
+import { seedFiles, requestOf, rollKey, salesKey, homeKey, isConfidential, ROLL, SALES, ANCHOR, GEOMETRY, COUNTY } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 // ===================================== files =====================================
@@ -120,18 +120,26 @@ function zipLines(file) {
   return { member: entries[0].name, lines: { [Symbol.asyncIterator]: () => it } };
 }
 
+/** Lines of a gzipped text file (the registered-geometry capture: one JSON line per parcel, sorted by parcel). */
+function gzLines(file) {
+  const rl = createInterface({ input: createReadStream(file, { highWaterMark: 1 << 20 }).pipe(createGunzip()).setEncoding('utf8'), crlfDelay: Infinity });
+  const it = rl[Symbol.asyncIterator]();
+  return { [Symbol.asyncIterator]: () => it };
+}
+const geoKey = (line) => line.match(/^\{"parcel_identifier":"([^"]+)"/)?.[1] ?? null;
+
 /**
  * Groups the lines of a parcel-sorted file by parcel: yields [parcel, lines] in file order. Throws when a parcel
  * comes back after another one (the merge below relies on every file being sorted by parcel the same way).
  */
-async function* groups(lines, keyOf, label) {
+async function* groups(lines, keyOf, label, isRecord = (l) => /^\d{5}/.test(l)) {
   let cur = null, buf = [], n = 0;
   for await (const line of lines) {
     n++;
     if (!line.trim()) continue;
     // A line that does not start with a record type continues the record before it (the sales file has a few
     // grantor names with a line break): it stays with that parcel, as archived.
-    if (!/^\d{5}/.test(line)) {
+    if (!isRecord(line)) {
       if (cur === null) throw new Error(`${label} line ${n}: a continuation line before any record`);
       buf.push(line.replace(/\r+$/, ''));
       continue;
@@ -188,8 +196,8 @@ export function parseArgs(argv) {
     else if (k === '--buckets' || k === '--tmp') i++; // accepted, not needed (sorted streaming merge)
     else throw new Error(`unknown option ${k}`);
   }
-  if (!a.sources[ROLL] || !a.sources[SALES] || !a.out) throw new Error(`usage: split.mjs --source ${ROLL}=<dir> --source ${SALES}=<dir> [--source ${ANCHOR}=<dir>] --out <dir> [--parcels <file>] [--limit N] [--shard i/n]`);
-  for (const n of Object.keys(a.sources)) if (![ROLL, SALES, ANCHOR].includes(n)) throw new Error(`unknown source ${n} (Duval uses ${ROLL}, ${SALES} and optionally ${ANCHOR})`);
+  if (!a.sources[ROLL] || !a.sources[SALES] || !a.out) throw new Error(`usage: split.mjs --source ${ROLL}=<dir> --source ${SALES}=<dir> [--source ${ANCHOR}=<dir>] [--source ${GEOMETRY}=<dir>] --out <dir> [--parcels <file>] [--limit N] [--shard i/n]`);
+  for (const n of Object.keys(a.sources)) if (![ROLL, SALES, ANCHOR, GEOMETRY].includes(n)) throw new Error(`unknown source ${n} (Duval uses ${ROLL}, ${SALES} and optionally ${ANCHOR}, ${GEOMETRY})`);
   if (a.limit != null && !(Number.isInteger(a.limit) && a.limit > 0)) throw new Error('--limit must be a positive integer');
   return a;
 }
@@ -207,16 +215,19 @@ export async function split(opts) {
   if (!salesFile) throw new Error(`no DCPAO sales file (SALES-FIXED-FORMAT-TEXT-FILE) with a receipt under ${opts.sources[SALES]}`);
   for (const f of [roll.roll_2026, roll.roll_2025, salesFile]) if (!f.request_url) throw new Error(`${f.file}: its receipt records no download request`);
   const anchorDir = opts.sources[ANCHOR] ?? null;
+  const geoFile = opts.sources[GEOMETRY] ? (await locateAll(captureDirs(opts.sources[GEOMETRY]), /^duval-registered-geometry\.ndjson\.gz$/))[0] : null;
+  if (opts.sources[GEOMETRY] && !geoFile) throw new Error(`no duval-registered-geometry.ndjson.gz with a receipt under ${opts.sources[GEOMETRY]}`);
 
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
   const stats = {
     roll_2026_parcels: 0, roll_2025_parcels: 0, sales_parcels: 0, parcels_considered: 0, parcels_written: 0, bytes_written: 0,
     not_in_roll_2026_not_written: 0, not_in_roll_2026_examples: [], seed_raw: 0, seed_anchor_used: 0, seed_anchor_missing: 0,
-    seed_anchor_differs_from_raw: 0, seed_anchor_other_parcel: 0, seed_anchor_skipped_confidential: 0,
+    seed_anchor_differs_from_raw: 0, seed_anchor_other_parcel: 0, seed_anchor_skipped_confidential: 0, parcels_with_registered_geometry: 0, parcels_without_registered_geometry: 0,
   };
   const provenance = {
     [ROLL]: { roll_2026: prov(roll.roll_2026), roll_2025: prov(roll.roll_2025) },
     [SALES]: { sales: prov(salesFile) },
+    ...(geoFile ? { [GEOMETRY]: { geometry: prov(geoFile) } } : {}),
     ...(anchorDir ? { [ANCHOR]: { note: 'published per-parcel input zips (prepare/fl/duval/parcels/2026-12-06/); only parcel.json and address.json are read, and only when they name the same parcel' } } : {}),
   };
 
@@ -233,6 +244,7 @@ export async function split(opts) {
     roll_2026: new Cursor(groups(zipLines(roll.roll_2026.file).lines, rollKey, roll.roll_2026.name)),
     roll_2025: new Cursor(groups(zipLines(roll.roll_2025.file).lines, rollKey, roll.roll_2025.name)),
     sales: new Cursor(groups(zipLines(salesFile.file).lines, salesKey, salesFile.name)),
+    ...(geoFile ? { geometry: new Cursor(groups(gzLines(geoFile.file), geoKey, geoFile.name, () => true)) } : {}),
   };
   for (const c of Object.values(cursors)) await c.next();
   mkdirSync(opts.out, { recursive: true });
@@ -243,7 +255,7 @@ export async function split(opts) {
     const keys = Object.values(cursors).map((c) => c.key).filter((k) => k != null);
     if (!keys.length) break;
     const k = keys.reduce((m, x) => (x < m ? x : m));
-    const g = { roll_2026: await cursors.roll_2026.take(k), roll_2025: await cursors.roll_2025.take(k), sales: await cursors.sales.take(k) };
+    const g = { roll_2026: await cursors.roll_2026.take(k), roll_2025: await cursors.roll_2025.take(k), sales: await cursors.sales.take(k), geometry: cursors.geometry ? await cursors.geometry.take(k) : [] };
     if (g.roll_2026.length) stats.roll_2026_parcels++;
     if (g.roll_2025.length) stats.roll_2025_parcels++;
     if (g.sales.length) stats.sales_parcels++;
@@ -283,13 +295,17 @@ export async function split(opts) {
       key: k, seed_from: seedFrom, homes_at_street_address: hk ? homes.get(hk) ?? 1 : 1,
       seed: { parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, request: parcel.source_http_request },
     };
-    const captures = [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }];
+    const geometries = g.geometry.flatMap((l) => JSON.parse(l).geometries);
+    if (geoFile) { if (geometries.length) stats.parcels_with_registered_geometry++; else stats.parcels_without_registered_geometry++; }
+    const captures = [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` },
+      ...(geometries.length ? [{ name: GEOMETRY, path: `captures/${GEOMETRY}.json` }] : [])];
     const zip = zipFiles([
       ['parcel.json', JSON.stringify(parcel)],
       ['address.json', JSON.stringify(address)],
       ['captures.json', JSON.stringify({ captures, provenance, property })],
       [`captures/${ROLL}.json`, JSON.stringify({ parcel_identifier: k, roll_2026: g.roll_2026, roll_2025: g.roll_2025 })],
       [`captures/${SALES}.json`, JSON.stringify({ parcel_identifier: k, sales: g.sales })],
+      ...(geometries.length ? [[`captures/${GEOMETRY}.json`, JSON.stringify({ parcel_identifier: k, geometries })]] : []),
     ]);
     writeFileSync(path.join(opts.out, `${k}.zip`), zip);
     stats.parcels_written++; stats.bytes_written += zip.length;
