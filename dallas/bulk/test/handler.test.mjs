@@ -191,3 +191,23 @@ test('handler writes through ctx; split helpers parse CSV, TRW and zip members',
     assert.equal(text, '"ACCOUNT_NUM"\n"X"\n');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('lexicon-invalid source values: sub-1 sq ft land, 1 sq ft commercial area, hyphen-space and irrevocable owner names', () => {
+  const a = '00000100000000040';
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'ALPHA- BETA GAMMA' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'F10', DIVISION_CD: 'COM', BLDG_CLASS_CD: 'SPECIAL' })],
+    COM_DETAIL: [{ ACCOUNT_NUM: a, TAX_OBJ_ID: a, BLDG_CLASS_DESC: 'SPECIAL', YEAR_BUILT: '1950', GROSS_BLDG_AREA: '1', NUM_UNITS: '0', PCT_COMPLETE: '1.00' }],
+    LAND: [land(a, { FRONT_DIM: '0', DEPTH_DIM: '0', AREA_SIZE: '.230', AREA_UOM_DESC: 'SQUARE FEET' })] }), trw(a, []), a, {});
+  const c = byClass(g);
+  assert.equal(c.property[0].total_area, undefined); // DCAD's 1 sq ft placeholder is no area
+  assert.equal(c.lot, undefined); // .230 "SQUARE FEET" with no dimensions: no lot area, no acreage, no lot
+  const g2 = buildGroup(cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a)],
+    LAND: [land(a, { FRONT_DIM: '43', DEPTH_DIM: '120', AREA_SIZE: '.118', AREA_UOM_DESC: 'SQUARE FEET' })] }), trw(a, []), a, {});
+  const lot = byClass(g2).lot[0];
+  assert.equal(lot.lot_area_sqft, null); assert.equal(lot.lot_size_acre, null); assert.equal(lot.lot_type, null);
+  assert.equal(lot.lot_width_feet, 43); assert.equal(lot.lot_length_feet, 120);
+  assert.deepEqual(parseOwner('ALPHA- BETA GAMMA'), { kind: 'person', last_name: 'Alpha-beta', first_name: 'Gamma', middle_name: null, suffix_name: null });
+  assert.deepEqual(parseOwner('ALPHA- BETA  GAMMA'), { kind: 'person', last_name: 'Alpha-beta', first_name: 'Gamma', middle_name: null, suffix_name: null });
+  assert.equal(parseOwner('ALPHA- BETA IRREVOCABLE').kind, 'company');
+  assert.equal(parseOwner('ALPHA BETA GAM- &'), null); // a truncated name part is not split
+});

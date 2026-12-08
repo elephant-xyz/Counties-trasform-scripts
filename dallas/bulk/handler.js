@@ -813,7 +813,10 @@ export function taxRecord(ay, year, req, acct, assessedIsCapped = false) {
 // ===================================== owners =====================================
 const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 // Words that make an owner name a company (business, trust, estate, government, church ...).
-const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|IRREVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+
+// The lexicon's person name pattern (first, last and middle name).
+const NAME_PART = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
 
 /** OWNER_NAME1 -> { kind: 'company', name } | { kind: 'person', ... } | null (a name the rules cannot split). */
 export function parseOwner(raw) {
@@ -823,6 +826,8 @@ export function parseOwner(raw) {
   if (!n) return null;
   if (COMPANY.test(n)) return { kind: 'company', name: n };
   n = n.replace(/\s+(ET AL|ETAL)$/, '').trim();
+  // DCAD writes a hyphenated surname with a space after the hyphen ("SURNAME- SURNAME2 FIRST"): one name part
+  n = n.replace(/([A-Z])-\s+(?=[A-Z])/g, '$1-');
   // a person: the first owner named, before "&" (the second owner's name is not split: it may not carry a last name)
   const toks = n.replace(/\s*&.*$/, '').trim().split(' ');
   let suffix = null;
@@ -830,7 +835,10 @@ export function parseOwner(raw) {
   for (const t of toks) { if (SUFFIX[t] && rest.length >= 2 && !suffix) suffix = SUFFIX[t]; else rest.push(t); }
   if (rest.length < 2 || rest.length > 3 || !rest.every((t) => /^[A-Z][A-Z'.-]*$/.test(t))) return null;
   const tc = (t) => { const u = t.replace(/\./g, ''); return u.charAt(0) + u.slice(1).toLowerCase(); }; // "A." initial -> "A"
-  return { kind: 'person', last_name: tc(rest[0]), first_name: tc(rest[1]), middle_name: rest[2] ? tc(rest[2]) : null, suffix_name: suffix };
+  const parts = rest.map(tc);
+  // a part that is still not a name (a truncated "NAME-" before "&") means the name cannot be split: none is written
+  if (!parts.every((t) => NAME_PART.test(t))) return null;
+  return { kind: 'person', last_name: parts[0], first_name: parts[1], middle_name: parts[2] || null, suffix_name: suffix };
 }
 /** Owner mailing address as one line: "LINE2[, LINE3][, LINE4], CITY, STATE ZIP5-ZIP4". LINE1 is a care-of / second name. */
 export function mailingLine(i) {
@@ -928,7 +936,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     const yrs = cd.map((r) => num(r.YEAR_BUILT)).filter((y) => y >= 1700 && y <= 2100);
     built = yrs.length ? Math.min(...yrs) : null;
     const ga = cd.reduce((s, r) => s + (num(r.GROSS_BLDG_AREA) || 0), 0);
-    totalArea = ga > 0 ? String(Math.round(ga)) : null;
+    totalArea = ga >= 10 ? String(Math.round(ga)) : null; // DCAD writes 1 sq ft on special-use and fraternal buildings
   }
   const propObj = {
     ...base, parcel_identifier: pid, ...cls,
@@ -955,8 +963,10 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     if (land.length === 1 && num(l.FRONT_DIM) > 0) front = num(l.FRONT_DIM);
     if (land.length === 1 && num(l.DEPTH_DIM) > 0) depth = num(l.DEPTH_DIM);
   }
-  const areaAcre = acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : sqft > 0 ? Math.round((sqft / 43560) * 1e6) / 1e6 : null;
-  const areaSqft = acres > 0 ? Math.round(acres * 43560 + sqft) : sqft > 0 ? Math.round(sqft) : null;
+  // DCAD writes some lots as a fraction of one "SQUARE FEET" (.230): under 1 sq ft is no usable area, in either unit
+  const usable = acres > 0 || sqft >= 0.5;
+  const areaAcre = !usable ? null : acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : Math.round((sqft / 43560) * 1e6) / 1e6;
+  const areaSqft = !usable ? null : acres > 0 ? Math.round(acres * 43560 + sqft) : Math.round(sqft);
   const fence = rd.length ? FENCE[str(rd[0].FENCE_TYP_DESC)] || null : null;
   const lot = pick({ lot_area_sqft: areaSqft, lot_size_acre: areaAcre, lot_type: areaAcre == null ? null : areaAcre > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     lot_width_feet: front, lot_length_feet: depth, fencing_type: fence });
