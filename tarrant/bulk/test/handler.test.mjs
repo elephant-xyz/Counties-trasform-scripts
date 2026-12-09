@@ -146,7 +146,7 @@ test('handler writes every entity and relationship through ctx', async () => {
   const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
   const written = {}; const rs = [];
   const ctx = {
-    input: { request_identifier: '01234567', captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    input: { request_identifier: '01234567', ...seedFor(c, '01234567'), captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (n, o) => { written[n] = o; },
     writeRelationship: async (r) => { rs.push(r); },
@@ -154,4 +154,47 @@ test('handler writes every entity and relationship through ctx', async () => {
   await handler(ctx);
   for (const r of rs) for (const e of [r.from, r.to]) assert.ok(e === 'parcel' || e === 'address' || written[e], `${r.type} -> ${e}`);
   assert.ok(written.property_1 && written.tax_1 && written.lot_1 && written.address_1);
+});
+
+test('a registered Seed stays the Seed; address_1 is repaired from the current roll, not from the Seed', async () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const built = seedFor(c, '01234567');
+  // unchanged Seed: the same County group as without one
+  assert.deepEqual(buildGroup(c, '01234567', {}, built), buildGroup(c, '01234567'));
+  // a registered Seed with an older address text: address_1 still follows the roll (42 EXAMPLE DR, 76100)
+  const address = { ...built.address, unnormalized_address: '40 EXAMPLE DR, FORT WORTH, TX' };
+  delete address.postal_code;
+  const written = {}; const rs = [];
+  await handler({
+    input: { request_identifier: '01234567', parcel: built.parcel, address, captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    readCapture: async (n) => JSON.stringify(c[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async (r) => { rs.push(r); },
+  });
+  assert.equal(written.address_1.street_number, '42');
+  assert.equal(written.address_1.postal_code, '76100');
+  assert.equal(written.address, undefined); // the Seed's address is never rewritten
+  assert.deepEqual(rs.filter((r) => r.type === 'property_has_address').map((r) => r.to), ['address_1']);
+  assert.equal(buildGroup(c, '01234567', {}, { parcel: built.parcel, address }).stats.seed_address_not_current_roll, 1);
+  // a registered Seed with no site address while the roll has one: the property gets the roll's address_1
+  const g = buildGroup(c, '01234567', {}, { parcel: built.parcel, address: { ...built.address, unnormalized_address: null } });
+  assert.equal(ent(g, 'address_1')[0].street_number, '42');
+  // no site address in the roll: the property is not linked to an address, whatever the registered Seed says
+  const none = caps('01234567', [{ ...RES, Situs_Address: '' }], [], []);
+  const g2 = buildGroup(none, '01234567', {}, { parcel: built.parcel, address });
+  assert.deepEqual(g2.relationships.filter((r) => r.type === 'property_has_address'), []);
+  assert.throws(() => buildGroup(c, '01234567', {}, { parcel: { ...built.parcel, parcel_identifier: '07654321' }, address }), /not the Seed of 01234567/);
+});
+
+test('published boundaries (registered-geometry capture) replace the OD_Parcels polygons; none -> OD_Parcels', () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const fromGis = buildGroup(c, '01234567');
+  assert.equal(ent(fromGis, 'geometry_').length, 1);
+  const published = [
+    { latitude: null, longitude: null, request_identifier: '01234567', source_http_request: { method: 'GET', url: 'https://example.test/older-page' }, polygon: [{ latitude: 1, longitude: 2 }] },
+    { request_identifier: '01234567', source_http_request: { method: 'GET', url: 'https://example.test/older-page' }, polygon: [{ latitude: 3, longitude: 4 }] },
+  ];
+  const g = buildGroup({ ...c, 'registered-geometry': { parcel_identifier: '01234567', geometry: published } }, '01234567');
+  assert.deepEqual(ent(g, 'geometry_'), published);
+  assert.deepEqual(rels(g, 'parcel_has_geometry'), [['parcel', 'geometry_1'], ['parcel', 'geometry_2']]);
+  assert.equal(g.stats.geometry_registered, 1);
+  assert.throws(() => buildGroup({ ...c, 'registered-geometry': { parcel_identifier: '07654321', geometry: published } }, '01234567'), /not 01234567's/);
 });

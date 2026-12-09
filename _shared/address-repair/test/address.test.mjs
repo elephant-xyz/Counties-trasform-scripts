@@ -174,3 +174,21 @@ test('unit rule: only homes sharing an address need a unit (decision Dec 3)', ()
     l1: 'MULTIPLE_PARCEL_MATCH', l2: 'MULTIPLE_PARCEL_MATCH',
   });
 });
+
+test('two-letter county suffixes CR, BV, PY, TL, only for a text that does not parse otherwise (Mecklenburg)', () => {
+  const x = f('18341 TORRENCE CHAPEL ESTATES CR, CORNELIUS, NC');
+  assert.deepEqual([x.street_name, x.street_suffix_type], ['TORRENCE CHAPEL ESTATES', 'Cir']);
+  assert.equal(f('19190 RIVER CROSSING BV, DAVIDSON, NC').street_suffix_type, 'Blvd');
+  assert.equal(f('14301 WYNFIELD CREEK PY, HUNTERSVILLE, NC').street_suffix_type, 'Pkwy');
+  assert.equal(f('12401 BLUFF MEADOW TL, HUNTERSVILLE, NC').street_suffix_type, 'Trl');
+  assert.deepEqual([f('4948 AIRPORT CENTER PY UNIT A, CHARLOTTE, NC').street_suffix_type, f('4948 AIRPORT CENTER PY UNIT A, CHARLOTTE, NC').unit_identifier], ['Pkwy', 'A']);
+  assert.deepEqual(parseAddress('12401 BLUFF MEADOW TL HUNTERSVILLE NC', { city: 'HUNTERSVILLE', state: 'NC' }).fields.street_name, 'BLUFF MEADOW');
+  // a text that parses without them is unchanged
+  assert.deepEqual([f('274 PONDEROSA CR, MOORESVILLE, NC').street_name, f('274 PONDEROSA CR, MOORESVILLE, NC').street_suffix_type], ['PONDEROSA CR', null]);
+  // not the last word, or after a bare number: a county road, never a suffix
+  assert.deepEqual([f('100 SMITH CR 12').street_name, f('100 SMITH CR 12').street_suffix_type], ['SMITH CR 12', null]);
+  assert.equal(parseAddress('11128 TWIN HILLS CR PVT').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('1100 OAK ST 140 CR').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('12611 RIFLEMAN TRL TL, CYPRESS, TX 77429').reason, 'UNPARSEABLE');
+  assert.deepEqual([f('500 CR 23').street_name, f('500 CR 23').street_suffix_type], ['CR 23', null]);
+});

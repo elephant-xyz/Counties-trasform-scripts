@@ -1,6 +1,6 @@
 // Wake County, NC (wake-nc): per-parcel County handler for `elephant-cli package`, from the raw Wake County files
 // archived in Oracle prepare (see README.md). Self-contained ES module: no network, no filesystem, no imports.
-// Never reads a published Atlas group.
+// Reads nothing of the published Atlas group but what the split put in the zip from the registered Seeds lookup.
 //
 // Input (one zip per property, written by split.mjs):
 //   parcel.json, address.json   the Seed (seedFiles below; the rules of the published conversion)
@@ -8,13 +8,15 @@
 //   captures/gis-parcels.json   { parcel_identifier, hub: [CSV row], layer: [{page, request, attributes}], features: [{source_url, feature}] }
 //   captures/cama.json          { parcel_identifier, cards: [711-char extract line], bills: [853-char bill line],
 //                                 roll_2023: [CSV row], roll_2019: [CSV row], qualified_sales: [xlsx row] }
+//   captures/registered-seeds.json  { parcel_identifier, geometry: [published geometry object] } (only when the
+//                                 published group has a boundary for this property)
 //
 // Rules ported from the published conversion (wake/transform/county/transform.mjs, assessor.mjs, add_sales.py,
 // add_owners.py, add_rolls_tax.py; Atlas NC/wake). Nothing the sources do not state is inferred.
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -269,6 +271,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -329,6 +340,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -356,7 +374,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -367,10 +385,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -475,6 +493,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 
 export const CAMA = 'cama';
 export const GIS = 'gis-parcels';
+export const REG = 'registered-seeds';
 export const LAYER_URL = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 export const PAGE_SIZE = 2000;
 export const TEST_REID = '0888800'; // REIDs from here on are TEST / "VARIOUS <town>" placeholder accounts
@@ -777,7 +796,7 @@ export function siteAddress(seedAddress, prop, parts, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(prop, gis, cama, urls, stats = {}) {
+export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null) {
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -869,9 +888,13 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
   if (lotObj) rel('property_has_lot', p, ent('lot', lotObj));
   if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }));
 
-  // ---------- geometry (GeoJSON features captured for parcels added after the hub export) ----------
+  // ---------- geometry ----------
+  // The published group's boundary of this parcel (registered Seeds lookup), verbatim, so its CID stays the published
+  // one; else the GeoJSON features captured for parcels added after the hub export.
   let gi = 0;
-  for (const fe of gis?.features ?? []) {
+  for (const obj of reg?.geometry ?? []) { rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, obj)); bump(stats, 'geometry_registered'); }
+  if (gi && gis?.features?.length) bump(stats, 'geometry_raw_feature_skipped');
+  if (!gi) for (const fe of gis?.features ?? []) {
     const req = requestOf(fe.source_url);
     for (const polygon of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, request_identifier: prop.key, polygon }));
   }
@@ -989,7 +1012,8 @@ export async function handler(ctx) {
   const gis = await read(GIS);
   const cama = await read(CAMA);
   const urls = Object.fromEntries(Object.entries(meta.provenance?.[CAMA]?.files ?? {}).map(([k, v]) => [k, v.request_url ?? null]));
-  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls);
+  const reg = await read(REG);
+  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));

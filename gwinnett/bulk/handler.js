@@ -15,7 +15,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -270,6 +270,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -330,6 +339,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -357,7 +373,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -368,10 +384,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -606,6 +622,14 @@ const BLDG = {
   Townhouse: { attach: 'Attached', form: 'TownhouseRowhouse' }, Duplex: { attach: 'Attached', form: 'Duplex' },
   'Mobile Home': { form: 'MobileHome' }, Condominium: { form: 'ApartmentUnit' },
 };
+// CAMA BldgType "Condominium" is also used on non-condo classes (351 class 107 Townhome parcels, a few 101/197/677).
+// ApartmentUnit only when the property class is a condo class; otherwise use the class's own form (107 -> townhouse).
+const CLASS_SHAPE = { 107: BLDG.Townhouse };
+function shapeOf(bldgType, propclas) {
+  const shape = BLDG[str(bldgType)] ?? null;
+  if (shape?.form !== 'ApartmentUnit' || CONDO.has(num(propclas))) return shape;
+  return CLASS_SHAPE[num(propclas)] ?? null;
+}
 const mapped = (table, raw) => { const v = str(raw); return v ? table[v] ?? null : null; };
 const stories = (v) => { const s = str(v); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n > 0 && n <= 60 ? n : null; };
 
@@ -637,8 +661,8 @@ const LAYOUT_REQUIRED = [
 const LOT_REQUIRED = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
   'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 
-function structureOf(b, base) {
-  const shape = BLDG[str(b.BldgType)] ?? null;
+function structureOf(b, base, propclas) {
+  const shape = shapeOf(b.BldgType, propclas);
   const fin = posInt(b.BsmtFin), area = posInt(b.BsmtArea);
   const s = {
     architectural_style_type: STYLE[str(b.BldgType)] ?? null,
@@ -765,7 +789,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const cls = classOf(r.PROPCLAS, r.PCDESC, stats);
   const dwellings = imps.filter((b) => str(b.ImprType) === 'DWELLING');
   const first = dwellings[0] ?? imps[0] ?? null;
-  const bt = first ? BLDG[str(first.BldgType)] : null;
+  const bt = first ? shapeOf(first.BldgType, r.PROPCLAS) : null;
   const heated = imps.length === 1 ? posInt(imps[0].FinSize) : (dwellings.length === 1 ? posInt(dwellings[0].FinSize) : null);
   const built = year(first?.YrBuilt);
   const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
@@ -883,7 +907,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     }
   };
   if (imps.length === 1) {
-    const s = structureOf(imps[0], base);
+    const s = structureOf(imps[0], base, r.PROPCLAS);
     if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
     addRooms(imps[0], 'property.json', 'property_has_layout');
   } else if (imps.length > 1) {
@@ -895,7 +919,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
         ...(posInt(b.FinSize) ? { livable_area_sq_ft: posInt(b.FinSize) } : {}),
       });
       (cty.property_has_layout ??= []).push(rel(`relationship_property_layout_${li}.json`, 'property.json', f));
-      const s = structureOf(b, base);
+      const s = structureOf(b, base, r.PROPCLAS);
       if (s) {
         files[`structure_${n}.json`] = s;
         (cty.layout_has_structure ??= []).push(rel(`relationship_layout_${li}_structure_${n}.json`, f, `structure_${n}.json`));
@@ -930,7 +954,8 @@ function classes(group) {
 }
 
 // The Seed's unnormalized site address -> a new structured address linked from property_has_address (bulk/handler.js
-// repairSiteAddress, unchanged). The Seed's address entity stays untouched so the property ID never changes.
+// repairSiteAddress, plus the structure_form check below). The Seed's address entity stays untouched so the property ID never changes.
+const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
@@ -945,8 +970,10 @@ function repairSiteAddress(group, stats) {
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
-  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) {
+  // The lexicon's property_to_address also needs a unit for structure_form ApartmentUnit/Loft (a CAMA "Condominium"
+  // building on a non-condo class); unitRequired does not check structure_form.
+  if ((unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+    || UNIT_FORMS.has(prop?.structure_form)) && !parsed.fields.unit_identifier) {
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     return;

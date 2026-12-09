@@ -11,16 +11,23 @@
 // The rules are the ones that built Tarrant's first County publish (Atlas pull request 160):
 // tarrant/transform/tarrant-tx/transform.mjs and the `pack` step of tarrant/capture/tarrant-tx/fetch.mjs on
 // branch tarrant-recovered-code (pull request 756), ported unchanged except that the records come from the raw rows
-// in the input zip instead of a packed rows.ndjson.gz. The split writes the Seed with seedFor() below, so the Seed
-// and the County group always agree.
+// in the input zip instead of a packed rows.ndjson.gz. The split writes the registered Seed of a published account
+// (verbatim) or, for a new one, the Seed built by seedFor() below.
 //
-// Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
-// address_1 linked from property_has_address (same step as bulk/handler.js; the Seed stays unchanged).
+// The Seed in the input zip (ctx.input.parcel, ctx.input.address) is never changed: a registered Seed keeps the
+// published property ID. The site address of the current roll (the address seedFor() builds, which equals the Seed's
+// for every account whose situs did not change) is split by the synced _shared/address-repair rules into a
+// structured address_1 linked from property_has_address (same step as bulk/handler.js). address_1 is its own entity,
+// not the Seed's address object, so it follows the roll.
+//
+// Boundaries: an account with published geometry (captures/registered-geometry.json, from the registered Seeds
+// lookup) gets those geometry objects verbatim, so their CIDs and parcel_has_geometry stay the published ones; an
+// account without falls back to its OD_Parcels polygons.
 
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -275,6 +282,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -335,6 +351,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -362,7 +385,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -373,10 +396,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -864,9 +887,9 @@ function classes(group) {
   }
   return cls;
 }
-function repairSiteAddress(group, stats) {
+// `seedAddr` is the current roll's site address (not necessarily the Seed's address object).
+function repairSiteAddress(group, stats, seedAddr) {
   const seedKey = group.seed.address;
-  const seedAddr = group.entities[seedKey];
   if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
@@ -915,15 +938,37 @@ function repairSiteAddress(group, stats) {
   bump(stats, 'address_repaired');
 }
 
+const canonicalJson = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v)
+  : Array.isArray(v) ? `[${v.map(canonicalJson).join(',')}]`
+    : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`);
+
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
-// [{type, name, from, to}].
-export function buildGroup(caps, pid, stats = {}) {
+// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address}): it is the group's Seed (the
+// relationships point to it). Without it, the Seed seedFor() builds. The site address is always the current roll's.
+export function buildGroup(caps, pid, stats = {}, seed = null) {
   const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats);
+  const site = files['address.json']; // seedFor(caps, pid).address
+  if (seed) {
+    if (!seed.parcel || seed.parcel.parcel_identifier !== pid || !seed.address) throw new Error(`the input Seed is not the Seed of ${pid}`);
+    files['parcel.json'] = seed.parcel; files['address.json'] = seed.address;
+    if (canonicalJson(seed.address) !== canonicalJson(site)) bump(stats, 'seed_address_not_current_roll');
+  }
+  const reg = caps['registered-geometry'];
+  if (reg) {
+    if (reg.parcel_identifier !== pid || !Array.isArray(reg.geometry) || !reg.geometry.length) throw new Error(`registered-geometry capture is not ${pid}'s`);
+    for (const k of Object.keys(files)) if (/^(relationship_parcel_)?geometry_\d+\.json$/.test(k)) delete files[k];
+    county.parcel_has_geometry = reg.geometry.map((g, i) => {
+      files[`geometry_${i + 1}.json`] = g;
+      files[`relationship_parcel_geometry_${i + 1}.json`] = { from: link('parcel.json'), to: link(`geometry_${i + 1}.json`) };
+      return link(`relationship_parcel_geometry_${i + 1}.json`);
+    });
+    bump(stats, 'geometry_registered');
+  }
   const group = filesToGroup(files, county);
-  // No site address in any source (no True Prodigy situs, blank Situs_Address): the Seed's address carries no value,
-  // so the property is not linked to it (the lexicon requires a linked address to have its street parts).
-  if (!group.entities[group.seed.address].unnormalized_address) { delete group.relationships.property_has_address; bump(stats, 'address_none_in_source'); }
-  repairSiteAddress(group, stats);
+  // No site address in the current roll (no True Prodigy situs, blank Situs_Address): the property is not linked to
+  // an address (the lexicon requires a linked address to have its street parts).
+  if (!site.unnormalized_address) { delete group.relationships.property_has_address; bump(stats, 'address_none_in_source'); }
+  repairSiteAddress(group, stats, site);
   const cls = classes(group);
   const name = {}; const counters = {}; const entities = [];
   for (const [k, e] of Object.entries(group.entities)) {
@@ -950,7 +995,7 @@ export async function handler(ctx) {
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
-  const { entities, relationships, stats } = buildGroup(caps, pid);
+  const { entities, relationships, stats } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address });
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

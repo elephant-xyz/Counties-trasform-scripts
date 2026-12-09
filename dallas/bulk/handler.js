@@ -16,7 +16,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -271,6 +271,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -331,6 +340,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -358,7 +374,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -369,10 +385,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -813,7 +829,37 @@ export function taxRecord(ay, year, req, acct, assessedIsCapped = false) {
 // ===================================== owners =====================================
 const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 // Words that make an owner name a company (business, trust, estate, government, church ...).
-const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|IRREVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+
+// More business words, found in the DCAD 2026 roll's owner names: never a person's name part, so a name holding one is a
+// company whatever its shape (reviewed against every 2026 roll owner name) ("LONE STAR SELF STORAGE", "IGLESIA BAUTISTA ...", "MESQUITE CREDIT UNION").
+export const BUSINESS_WORDS = [
+  'STORAGE', 'APARTMENTS', 'APARTMENT', 'APTS', 'HOTEL', 'HOTELS', 'MOTEL', 'MOTELS', 'SUITES', 'TOWNHOMES', 'TOWNHOUSES',
+  'CONDOMINIUM', 'CONDOMINIUMS', 'CONDOS', 'RESIDENCES', 'MULTIFAMILY', 'SFR', 'BORROWER', 'HOMEBUYER', 'HOMBUYER', 'PROPCO',
+  'JOINT VENTURE', 'CREDIT UNION', 'SAVINGS', 'MORTGAGE', 'MORTAGE', 'LENDING', 'FINANCIAL', 'EQUITIES', 'INSURERS',
+  'LEASING', 'RENTAL', 'RENTALS', 'INDUSTRIES', 'INDUSTRIAL', 'LOGISTICS', 'WAREHOUSE', 'SHOPPING', 'GROCERY', 'FOODS',
+  'RESTAURANT', 'BBQ', 'MOTORS', 'RAILROAD', 'AIRLINES', 'THEATRES', 'THEATERS', 'CONDITIONING', 'UTILITY', 'UTILITIES',
+  'ORGANIZATION', 'GOVERNMENT', 'AIR FORCE', 'FLOOD CONTROL', 'TRANSP', 'AUTH', 'DIST', 'HUD', 'DISD', 'TXDOT',
+  'SCHOOLS', 'CEMETERY', 'CEMETARY', 'OWNRS', 'HOMEOWNRS', 'HMOWNR', 'HOMEOW', 'TTEE', 'TRST', 'TRSTEE', 'TRUSTE',
+  'MINISTERIES', 'MINSTRIES', 'MINISTERIO', 'MINISTERIOS', 'IGLESIA', 'TEMPLO', 'TABERNACULO', 'TABERNACLE', 'GOSPEL',
+  'FELLOWSHIP', 'FELLOWSHP', 'PENTECOSTAL', 'PENTECOSTES', 'APOSTOLIC', 'APOSTOLICA', 'EVANGELICAL', 'EVANGELICA',
+  'CONGREGACION', 'ASAMBLEA', 'MISSIONARY', 'OUTREACH', 'DIOCESE',
+];
+// Business words that are also someone's name part (PLAZA, CHAPEL, MISSION ...): they make a company only of a name
+// the person rule cannot split by its shape (the first owner, before "&", is not 2 or 3 words).
+export const BUSINESS_WORDS_LONG_NAME = [
+  'PLAZA', 'CHAPEL', 'HOLY', 'MISSION', 'MEMORIAL', 'CRISTIANA', 'CRISTIANO', 'VILLAS', 'LOFTS',
+  'ENCLAVE', 'MARKET', 'AUTO', 'SALES', 'REPAIR', 'STORE', 'SHOP', 'MALL', 'TOWER', 'TOWERS', 'OFFICE', 'BUILDING',
+  'PARKING', 'STATION', 'FARM', 'FARMS', 'RANCH', 'CATTLE', 'SOCIETY', 'ACADEMY', 'HOSPITAL', 'MEDICAL', 'CLINIC',
+  'FEDERAL', 'NATIONAL', 'COUNCIL', 'MASONIC', 'FUNERAL', 'CHARTER', 'INVEST', 'INTL', 'VENTURE', 'DART', 'CATHOLIC',
+];
+const wordsRe = (ws) => new RegExp(`\\b(${ws.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`);
+const BUSINESS = wordsRe(BUSINESS_WORDS);
+const BUSINESS_LONG_NAME = wordsRe(BUSINESS_WORDS_LONG_NAME);
+
+// The lexicon's person name patterns: first and last name, and the looser middle name.
+const NAME_PART = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
+const MIDDLE_NAME = /^[A-Z][a-zA-Z\s\-',.]*$/;
 
 /** OWNER_NAME1 -> { kind: 'company', name } | { kind: 'person', ... } | null (a name the rules cannot split). */
 export function parseOwner(raw) {
@@ -821,16 +867,24 @@ export function parseOwner(raw) {
   if (!n) return null;
   n = n.replace(/\s*&$/, '').trim();
   if (!n) return null;
-  if (COMPANY.test(n)) return { kind: 'company', name: n };
+  if (COMPANY.test(n) || BUSINESS.test(n)) return { kind: 'company', name: n };
+  const full = n;
   n = n.replace(/\s+(ET AL|ETAL)$/, '').trim();
+  // DCAD writes a hyphenated surname with a space after the hyphen ("SURNAME- SURNAME2 FIRST"): one name part
+  n = n.replace(/([A-Z])-\s+(?=[A-Z])/g, '$1-');
   // a person: the first owner named, before "&" (the second owner's name is not split: it may not carry a last name)
   const toks = n.replace(/\s*&.*$/, '').trim().split(' ');
   let suffix = null;
   const rest = [];
   for (const t of toks) { if (SUFFIX[t] && rest.length >= 2 && !suffix) suffix = SUFFIX[t]; else rest.push(t); }
+  // not person-shaped (the first owner is not 2 or 3 words) and holding a business word: a company
+  if ((rest.length < 2 || rest.length > 3) && BUSINESS_LONG_NAME.test(full)) return { kind: 'company', name: full };
   if (rest.length < 2 || rest.length > 3 || !rest.every((t) => /^[A-Z][A-Z'.-]*$/.test(t))) return null;
   const tc = (t) => { const u = t.replace(/\./g, ''); return u.charAt(0) + u.slice(1).toLowerCase(); }; // "A." initial -> "A"
-  return { kind: 'person', last_name: tc(rest[0]), first_name: tc(rest[1]), middle_name: rest[2] ? tc(rest[2]) : null, suffix_name: suffix };
+  const parts = rest.map(tc);
+  // a part that is still not a name means the name cannot be split: none is written
+  if (!NAME_PART.test(parts[0]) || !NAME_PART.test(parts[1]) || (parts[2] && !MIDDLE_NAME.test(parts[2]))) return null;
+  return { kind: 'person', last_name: parts[0], first_name: parts[1], middle_name: parts[2] || null, suffix_name: suffix };
 }
 /** Owner mailing address as one line: "LINE2[, LINE3][, LINE4], CITY, STATE ZIP5-ZIP4". LINE1 is a care-of / second name. */
 export function mailingLine(i) {
@@ -928,7 +982,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     const yrs = cd.map((r) => num(r.YEAR_BUILT)).filter((y) => y >= 1700 && y <= 2100);
     built = yrs.length ? Math.min(...yrs) : null;
     const ga = cd.reduce((s, r) => s + (num(r.GROSS_BLDG_AREA) || 0), 0);
-    totalArea = ga > 0 ? String(Math.round(ga)) : null;
+    totalArea = ga >= 10 ? String(Math.round(ga)) : null; // DCAD writes 1 sq ft on special-use and fraternal buildings
   }
   const propObj = {
     ...base, parcel_identifier: pid, ...cls,
@@ -955,8 +1009,10 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     if (land.length === 1 && num(l.FRONT_DIM) > 0) front = num(l.FRONT_DIM);
     if (land.length === 1 && num(l.DEPTH_DIM) > 0) depth = num(l.DEPTH_DIM);
   }
-  const areaAcre = acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : sqft > 0 ? Math.round((sqft / 43560) * 1e6) / 1e6 : null;
-  const areaSqft = acres > 0 ? Math.round(acres * 43560 + sqft) : sqft > 0 ? Math.round(sqft) : null;
+  // DCAD writes some lots as a fraction of one "SQUARE FEET" (.230): under 1 sq ft is no usable area, in either unit
+  const usable = acres > 0 || sqft >= 0.5;
+  const areaAcre = !usable ? null : acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : Math.round((sqft / 43560) * 1e6) / 1e6;
+  const areaSqft = !usable ? null : acres > 0 ? Math.round(acres * 43560 + sqft) : Math.round(sqft);
   const fence = rd.length ? FENCE[str(rd[0].FENCE_TYP_DESC)] || null : null;
   const lot = pick({ lot_area_sqft: areaSqft, lot_size_acre: areaAcre, lot_type: areaAcre == null ? null : areaAcre > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     lot_width_feet: front, lot_length_feet: depth, fencing_type: fence });

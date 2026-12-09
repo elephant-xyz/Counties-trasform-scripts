@@ -2,7 +2,7 @@
 // Synthetic fixtures only: invented parcels, names and addresses shaped like the county layers' rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, seedFiles, handler, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
+import { buildGroup, seedFiles, handler, repairSiteAddress, siteText, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
 import { arcgisRequest } from '../split.mjs';
 
 const URL = (layer, lo) => `https://meckgis.mecklenburgcountync.gov/server/rest/services/${layer}/query?where=objectid%20%3E%3D%20${lo}%20AND%20objectid%20%3C%20${lo + 2000}&outFields=*&returnGeometry=false&f=json`;
@@ -141,6 +141,32 @@ test('condo unit: Condominium estate; address repair needs a unit', () => {
   assert.equal(byName(g2).address_1.unit_identifier, '5');
 });
 
+test('condo-type buildings on a non-condo lot: not an apartment unit, site address linked', () => {
+  const pid = '10000013';
+  const bld = (i, over = {}) => gisRow(pid, { objectid_1: i, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES', resunits: 1, address: null, ...over });
+  const gis = [bld(1, { finarea: 2600 }), bld(2, { finarea: 2900 })];
+  const stats = {};
+  const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '210 EXAMPLE RD CHARLOTTE NC' })] }), pid, stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'SingleFamily');
+  assert.equal(e.property.ownership_estate_type, undefined);
+  assert.equal(e.property.structure_form, undefined);
+  assert.equal(e.address_1.street_number, '210');
+  assert.equal(e.address_1.unit_identifier ?? null, null);
+  assert.equal(relsOf(g, 'property_has_address').length, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+});
+
+test('repairSiteAddress: structure_form ApartmentUnit or Loft needs a unit, as the lexicon does', () => {
+  const seed = { address: { unnormalized_address: '210 EXAMPLE RD CHARLOTTE NC', city_name: 'CHARLOTTE', source_http_request: null, request_identifier: '10000014' } };
+  for (const structure_form of ['ApartmentUnit', 'Loft']) {
+    const stats = {};
+    assert.equal(repairSiteAddress(seed, { property_type: 'SingleFamily', structure_form }, [], stats), null);
+    assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  }
+  assert.equal(repairSiteAddress(seed, { property_type: 'SingleFamily', structure_form: 'SingleFamilyDetached' }, [], {}).street_number, '210');
+});
+
 test('vacant land: no building, no structure or rooms; square-foot land unit', () => {
   const pid = '10000004';
   const blank = { bldgtype: ' ', yearbuilt: null, effyearblt: null, finarea: null, totalarea: null, bedrooms: null, fullbath: null, halfbath: null, extwall: ' ', heat: ' ', heatfuel: ' ' };
@@ -250,8 +276,10 @@ test('handler: reads captures through ctx and writes entities and relationships'
   const pid = '10000011';
   const c = caps(pid);
   const written = { json: [], rel: [] };
+  const listed = { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) };
+  const { parcel, address } = seedFiles(c, pid);
   const ctx = {
-    input: { request_identifier: pid, captures: { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) } },
+    input: { request_identifier: pid, parcel, address, captures: listed },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (name, obj) => written.json.push(name),
     writeRelationship: async (r) => written.rel.push(r.type),
@@ -260,4 +288,117 @@ test('handler: reads captures through ctx and writes entities and relationships'
   assert.ok(written.json.includes('property'));
   assert.ok(written.rel.includes('property_has_parcel'));
   await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, captures: { captures: [] } } }), /neither gis-parcels nor cama/);
+  // the Seed of the input zip is required and must be this parcel's: no Seed is rebuilt from the rows
+  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, parcel, captures: listed } }), /the input Seed is not the Seed of 10000011/);
+  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, address, captures: listed } }), /the input Seed is not the Seed of 10000011/);
+  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, parcel: { ...parcel, parcel_identifier: '10000099' }, address, captures: listed } }), /the input Seed is not the Seed of 10000011/);
+});
+
+// A registered Seed as the published group has it: "<street>, <unit> <city> NC", the city in city_name.
+const regSeed = (pid, text, city) => ({
+  parcel: { parcel_identifier: pid, request_identifier: pid, source_http_request: { method: 'GET', url: 'https://example.invalid/q' } },
+  address: { country_code: 'US', request_identifier: pid, source_http_request: { method: 'GET', url: 'https://example.invalid/q' }, state_code: 'NC', unnormalized_address: text, ...(city ? { city_name: city } : {}) },
+});
+
+test('siteText: the registered Seed text forms', () => {
+  assert.deepEqual(siteText({ unnormalized_address: '100 EXAMPLE DR CHARLOTTE NC', city_name: 'CHARLOTTE' }), { text: '100 EXAMPLE DR CHARLOTTE NC', city: 'CHARLOTTE', street: '100 EXAMPLE DR', unit: null, rejected: null });
+  assert.deepEqual(siteText({ unnormalized_address: '100 EXAMPLE LN, 4B CORNELIUS NC', city_name: 'CORNELIUS' }), { text: '100 EXAMPLE LN UNIT 4B CORNELIUS NC', city: 'CORNELIUS', street: '100 EXAMPLE LN', unit: '4B', rejected: null });
+  assert.deepEqual(siteText({ unnormalized_address: '7 SAMPLE RD UNINC NC -28078' }), { text: '7 SAMPLE RD UNINC NC 28078', city: 'UNINC', street: '7 SAMPLE RD', unit: null, rejected: null });
+  // one letter: a unit only when a master address point names it at this street address
+  const pt = (address, unit) => ({ attributes: { address, txt_addr_unit: unit } });
+  const a = { unnormalized_address: '100 EXAMPLE LN, A CORNELIUS NC', city_name: 'CORNELIUS' };
+  assert.deepEqual(siteText(a, [pt('100 EXAMPLE LN A', 'A')]), { text: '100 EXAMPLE LN UNIT A CORNELIUS NC', city: 'CORNELIUS', street: '100 EXAMPLE LN', unit: 'A', rejected: null });
+  assert.deepEqual(siteText(a), { text: '100 EXAMPLE LN CORNELIUS NC', city: 'CORNELIUS', street: '100 EXAMPLE LN', unit: null, rejected: 'A' });
+  assert.equal(siteText(a, [pt('100 EXAMPLE LN B', 'B'), pt('101 EXAMPLE LN A', 'A')]).unit, null);
+  // words and directions after the comma are no unit
+  for (const w of ['REAR', 'FRONT', 'LOT', 'BLDG', 'EXT', 'W', 'NE']) {
+    const s = siteText({ unnormalized_address: `100 EXAMPLE LN, ${w} CORNELIUS NC`, city_name: 'CORNELIUS' }, [pt('100 EXAMPLE LN', null)]);
+    assert.deepEqual([s.text, s.unit, s.rejected], ['100 EXAMPLE LN CORNELIUS NC', null, w], w);
+  }
+  assert.equal(siteText({ unnormalized_address: '9 ODD PL, SOMEWHERE' }).street, '9 ODD PL');
+});
+
+test('condo unit: the unit after the comma of the Seed text, else the one unit of the master address points', () => {
+  const pid = '10000021';
+  const gis = [gisRow(pid, { landuse_description: 'CONDOMINIUM', condo_town_flag: 1, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES' })];
+  const c = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST 12', txt_addr_unit: '12', cde_zip1: '28202' })] });
+  const a = byName(buildGroup(c, pid, {}, regSeed(pid, '300 TOWER ST, 4B CHARLOTTE NC', 'CHARLOTTE'))).address_1;
+  assert.deepEqual([a.street_number, a.unit_identifier, a.city_name], ['300', '4B', 'CHARLOTTE']);
+  const stats = {};
+  const b = byName(buildGroup(c, pid, stats, regSeed(pid, '300 TOWER ST CHARLOTTE NC', 'CHARLOTTE'))).address_1;
+  assert.deepEqual([b.unit_identifier, b.postal_code], ['12', '28202']);
+  assert.equal(stats.address_unit_from_master_address, 1);
+  // a word after the comma that is no unit: counted, and no unit is borrowed (it would contradict the Seed)
+  const s3 = {};
+  assert.equal(byName(buildGroup(c, pid, s3, regSeed(pid, '300 TOWER ST, REAR CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.deepEqual([s3.address_word_after_comma_not_a_unit, s3.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, s3.address_unit_from_master_address], [1, 1, undefined]);
+  // "300 TOWER ST, B" with only a master point for unit A: B is unconfirmed, and A is not borrowed
+  const cA = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST A', txt_addr_unit: 'A' })] });
+  const s5 = {};
+  assert.equal(byName(buildGroup(cA, pid, s5, regSeed(pid, '300 TOWER ST, B CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.deepEqual([s5.address_word_after_comma_not_a_unit, s5.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, s5.address_unit_from_master_address], [1, 1, undefined]);
+  // "300 TOWER ST, A" confirmed by that point: unit A
+  assert.equal(byName(buildGroup(cA, pid, {}, regSeed(pid, '300 TOWER ST, A CHARLOTTE NC', 'CHARLOTTE'))).address_1.unit_identifier, 'A');
+  // a master point at the address without a unit: no unit is borrowed
+  const c4 = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST 12', txt_addr_unit: '12' }), addrPoint(pid, { address: '300 TOWER ST' })] });
+  const s4 = {};
+  assert.equal(byName(buildGroup(c4, pid, s4, regSeed(pid, '300 TOWER ST CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.equal(s4.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  // two units at the address: none chosen
+  const c2 = caps(pid, { gis, points: [addrPoint(pid, { address: '300 TOWER ST 12', txt_addr_unit: '12' }), addrPoint(pid, { address: '300 TOWER ST 14', txt_addr_unit: '14' })] });
+  const s2 = {};
+  assert.equal(byName(buildGroup(c2, pid, s2, regSeed(pid, '300 TOWER ST CHARLOTTE NC', 'CHARLOTTE'))).address_1, undefined);
+  assert.equal(s2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+});
+
+test('registered Seed and geometry: the Seed given is repaired, the published geometry written verbatim', async () => {
+  const pid = '10000022';
+  const geometry = [{ polygon: [{ latitude: 35.2, longitude: -80.8 }, { latitude: 35.3, longitude: -80.8 }, { latitude: 35.2, longitude: -80.8 }], request_identifier: pid, source_http_request: { method: 'GET', url: 'https://example.invalid/q' } }];
+  const c = { ...caps(pid), 'registered-seeds': { parcel_identifier: pid, source: { cid: 'bxyz' }, property_cid: 'bseed', geometry } };
+  const seed = regSeed(pid, '102 OTHER DR UNINC NC');
+  const g = buildGroup(c, pid, {}, seed);
+  const e = byName(g);
+  assert.deepEqual(e.geometry_1, geometry[0]);
+  assert.deepEqual(relsOf(g, 'parcel_has_geometry').map((r) => [r.from, r.to]), [['parcel', 'geometry_1']]);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_name, e.address_1.city_name ?? null], ['102', 'OTHER', null]);
+  // handler: the Seed comes from ctx.input
+  const written = {};
+  await handler({
+    input: { request_identifier: pid, parcel: seed.parcel, address: seed.address, captures: { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) } },
+    readCapture: async (n) => JSON.stringify(c[n]),
+    writeJson: async (name, obj) => { written[name] = obj; },
+    writeRelationship: async () => {},
+  });
+  assert.equal(written.address_1.street_name, 'OTHER');
+  assert.deepEqual(written.geometry_1, geometry[0]);
+});
+
+test('repairSiteAddress: a LandParcel with a street but no house number links the street with no number', () => {
+  const seed = (t) => ({ address: { unnormalized_address: t, source_http_request: null, request_identifier: '10000015' } });
+  const stats = {};
+  const a = repairSiteAddress(seed('NANTZ RD UNINC NC -28031'), { property_type: 'LandParcel' }, [], stats);
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code, a.postal_code, a.unit_identifier], [null, 'NANTZ', 'Rd', null, 'NC', '28031', null]);
+  assert.deepEqual([stats.address_repaired, stats.address_repaired_land_street_only], [1, 1]);
+  assert.equal(repairSiteAddress({ address: { ...seed('8TH ST CHARLOTTE NC').address, city_name: 'CHARLOTTE' } }, { property_type: 'LandParcel' }, [], {}).street_name, '8TH');
+  // anything else without a house number stays unlinked: the lexicon needs a street_number for it
+  for (const property_type of ['VacantLand', 'ResidentialCommonElementsAreas', 'SingleFamily']) {
+    const s = {};
+    assert.equal(repairSiteAddress(seed('NANTZ RD UNINC NC'), { property_type }, [], s), null);
+    assert.equal(s.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  }
+  // a zero house number is no street name
+  const s0 = {};
+  assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'LandParcel' }, [], s0), null);
+  assert.equal(s0.address_repair_reason_NO_HOUSE_NUMBER, 1);
+});
+
+test('repairSiteAddress: a street-only LandParcel link is skipped when the street would come out wrong', () => {
+  const seed = (t, c) => ({ address: { unnormalized_address: t, ...(c ? { city_name: c } : {}), source_http_request: null, request_identifier: '10000016' } });
+  for (const [t, c] of [['N C 73 HY UNINC NC'], ['W T HARRIS BV CHARLOTTE NC', 'CHARLOTTE'], ['WEST BV CHARLOTTE NC', 'CHARLOTTE'], ['NORTHEAST PY UNINC NC']]) {
+    const s = {};
+    assert.equal(repairSiteAddress(seed(t, c), { property_type: 'LandParcel' }, [], s), null, t);
+    assert.deepEqual([s.address_land_street_only_unclear, s.address_repair_reason_NO_HOUSE_NUMBER], [1, 1], t);
+  }
+  assert.equal(repairSiteAddress(seed('PARK RD UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'PARK');
+  assert.equal(repairSiteAddress(seed('W CATAWBA AV UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'CATAWBA');
 });

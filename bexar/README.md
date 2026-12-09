@@ -60,6 +60,59 @@ County, Sales and Tax:
    It calls `upload.py range-get`, `unpack.py merge`, `car.mjs parts`, `build.py merge-tables`, `car.mjs tables` and `upload.py readback` in the same folder.
 7. Sales and Tax gap fill (Atlas 215): `transform/sales/sales.py` stages the gap sales (`gapfill_classify.mjs` sorts them), then `pipeline/county/build.py gapfill-fetch`, `transform/sales/sales.py gapfill-merge`, `pipeline/county/build.py gapfill-shards`, `build.py gapfill-tables`, `car.mjs gapfill-tables` and `upload.py gap-upload`.
 
+Seed, property CIDs and parcel boundaries (county-pipeline re-runs). A property's ID is the CID of its Seed
+(`parcel.json` + `address.json`), and `elephant-cli package` takes the Seed from the input zip as it is; the scripts
+cannot change it. The published Seeds come from the County GIS parcel layer (`maps.bexar.org` query page; address
+`"<street>, <city>, TX <zip>"` with `city_name`, `postal_code`, `state_code`). Most Seeds Oracle prepared on 2026-12-06
+come from BCAD's advanced search instead, so a re-run on those zips gives 709,958 of 748,606 parcels a new property ID
+(the 397,303 permits and the HOA records stay on the old ones). The published boundaries (709,970 parcels, 710,319
+`geometry` records, from the same GIS layer) are not on the BCAD pages, so such a run also drops them. Before a re-run,
+rewrite each prepared zip with `registered-seeds/`: the registered Seed verbatim, and the parcel's published geometry
+added to the page (`captures/page.json`) under `registered_geometry`. `scripts/data_extractor.js` writes each geometry
+record as published (`geometry_<n>`, linked by `parcel_has_geometry` from the Seed parcel), so it keeps its Atlas CID.
+
+```bash
+# lookup from the County group in counties/TX/bexar.json: the parcel, address, address_has_parcel, geometry and
+# parcel_has_geometry table parts (Seeds and boundaries in one file)
+python3 bexar/registered-seeds/build.py --tables <tables dir> --atlas bexar.json --out <lookup dir> --geometry
+aws s3 cp --recursive <lookup dir>/ \
+  s3://elephant-oracle-prepare/prepare/tx/bexar/registered-seeds/baguqeeraov2niad7imguqfblf7jbogtbzyqsmudrrz6spwdfddvn6o4vawda/
+node bexar/registered-seeds/reseed.mjs --source parcels=<prepared zips> --source registered-seeds=<lookup dir> \
+  --out <dir> --geometry registered_geometry
+node --test bexar/registered-seeds/test/*.test.mjs
+```
+
+`build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
+the row's `property_cid`. A parcel not in the lookup keeps its prepared Seed and gets no geometry. The run stops on a
+zip whose `parcel.json` names another parcel or another request than the published Seed (the only accepted difference:
+11 GIS Seeds registered as `BCAD<account>-OID<n>`), on more new parcels than `--max-new` (2026-12-06: 1, `633905`),
+and on a published parcel with no prepared zip unless `--allow-missing` lists it.
+
+**Published parcels with no prepared zip (a person's decision).** 2,747 of the 751,360 published accounts are not in
+the 2026-12-06 prepare (`registered-seeds/allow-missing-2026-12-06.txt`); 5 of them carry a published boundary
+(1091497, 1251282, 1253767, 1312636, 1465534: BCAD answers 204 for 2026, so they are retired). A random 30 of the
+2,747: 12 are deleted or merged for 2026 per their BCAD comment, 18 still answer for 2026 with no such note (missing
+from the advanced-search account list). A run with `--allow-missing allow-missing-2026-12-06.txt` drops all of them
+from the County group; preparing them first keeps them. The other 7 published boundaries not carried by run cf066ce5
+belong to parcels that run excluded (`ADDRESS_CONFIDENTIAL`); their zips carry the boundary, so it is written if a
+re-run gets them through. As a
+county-pipeline split (the zips land under `runs/elephant-splits/` and use the `county-archive-bexar-tx` mapping, as
+there is no `-bulk` one):
+
+```json
+"split": {
+  "county": "bexar-tx",
+  "sources": {
+    "parcels": "s3://elephant-oracle-prepare/prepare/tx/bexar/parcels/2026-12-06/",
+    "registered-seeds": "s3://elephant-oracle-prepare/prepare/tx/bexar/registered-seeds/baguqeeraov2niad7imguqfblf7jbogtbzyqsmudrrz6spwdfddvn6o4vawda/"
+  },
+  "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "bexar/registered-seeds", "entry": "reseed.mjs" },
+  "extra_args": ["--geometry", "registered_geometry", "--max-new", "1"],
+  "upload_concurrency": 64,
+  "timeout_minutes": 720
+}
+```
+
 Permits, last build (Atlas 263):
 
 1. Capture per source with `capture/permits/<source>/`.
@@ -142,7 +195,8 @@ the files saved here. `tests/run_tests.sh` replays the fixtures:
 
 | Test | Fixture | Result (2026-12-02) |
 |---|---|---|
-| `scripts/data_extractor.test.js` (BCAD) | `fixtures/bcad` (one account, all years, deed history) | 7 of 7 pass |
+| `scripts/data_extractor.test.js` (BCAD) | `fixtures/bcad` (one account, all years, deed history, published geometry) | 10 of 10 pass (2026-12-09) |
+| `registered-seeds/test/*.test.mjs` | synthetic | 10 of 10 pass (2026-12-09) |
 | `tests/clerk_handler.test.js` (Clerk deed handler) | `fixtures/clerk/426080` | 7 of 7 pass |
 | `tests/test_permit_rid.py`, `tests/test_merge_county.py` | built into the tests, `fixtures/bcad` | 14 run, 2 skipped (they need `ELEPHANT_CLI`) |
 

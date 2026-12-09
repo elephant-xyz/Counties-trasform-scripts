@@ -19,7 +19,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -274,6 +274,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -334,6 +343,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -361,7 +377,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -372,10 +388,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -478,7 +494,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 })();
 // === END GENERATED _shared/address-repair ===
 
-export const SOURCES = ['gis-parcels', 'cama', 'gis-sales', 'gis-master-address', 'taxbill'];
+export const SOURCES = ['gis-parcels', 'cama', 'gis-sales', 'gis-master-address', 'taxbill', 'registered-seeds'];
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -827,26 +843,88 @@ function ownershipBlock(caps) {
 // Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address; the
 // Seed's address is never rewritten. The text carries the city (or UNINC) and NC with no commas: the city is the
 // parse hint. "UNINC" is no city: the postal city and the ZIP come from the county master address point of this
-// parcel with the same house number and street, when all such points agree. An address the rules cannot repair leaves
-// no property_has_address link.
-export function repairSiteAddress(seed, cityInText, prop, points, stats) {
+// parcel with the same house number and street, when all such points agree. A LandParcel's street with no house number
+// is linked with no street_number (the lexicon allows that only for a LandParcel). An address the rules cannot repair
+// leaves no property_has_address link.
+// The Seed's site address text in the county's forms: "<street> <city> NC", or "<street>, <unit> <city> NC" (a unit
+// after the comma: "17811 HALF MOON LN, A CORNELIUS NC"), either sometimes ending " -<zip>"; <city> is the Seed's
+// city_name or UNINC. Given to the shared rules as "<street> UNIT <unit> <city> NC <zip>" with <city> as the hint.
+// The word after the comma is a unit only when it holds a digit ("4B", "12-A") or is one letter that a master address
+// point of the parcel names as its unit at this street address (txt_addr_unit). Anything else (REAR, FRONT, LOT,
+// BLDG, EXT, a direction, an unconfirmed letter) is no unit: it is dropped from the text and returned as `rejected`.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function siteText(address, points = []) {
+  const t = str(address && address.unnormalized_address);
+  if (t) {
+    for (const c of [str(address.city_name), 'UNINC']) {
+      const m = c && t.match(new RegExp(`^(.*?) ${esc(c)} NC(?: -?(\\d{5}))?$`));
+      if (!m) continue;
+      const u = m[1].match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
+      const street = u ? u[1].trim() : m[1];
+      const word = u ? u[2].toUpperCase() : null;
+      const confirmed = (w) => points.some((p) => { const pu = str(p.attributes.txt_addr_unit); return pu && pu.toUpperCase() === w && str(p.attributes.address) === `${street} ${pu}`; });
+      const unit = word && (/\d/.test(word) || (/^[A-Z]$/.test(word) && confirmed(word))) ? word : null;
+      return { text: `${street}${unit ? ` UNIT ${unit}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit, rejected: word && !unit ? word : null };
+    }
+  }
+  return { text: t, city: null, street: t && str(t.split(',')[0]), unit: null, rejected: null };
+}
+
+// The street-only link is skipped when the rules would give it a wrong street: a text that starts with a one-letter
+// direction and then a single letter ("N C 73 HY" is NC Highway 73, "W T HARRIS BV" a name with initials), or a street
+// name that is itself only a street type ("WEST BV" parses as direction W, street BV). Those parcels stay unlinked.
+// Street-type abbreviations (USPS and the county's own two-letter forms); spelled-out words (PARK, RIDGE) are names.
+const STREET_TYPE_ABBR = new Set(['CR', 'BV', 'PY', 'TL', 'LP', 'HY', 'WY', 'AV', 'AVE', 'ST', 'RD', 'DR', 'LN', 'CT', 'PL', 'CIR',
+  'BLVD', 'PKWY', 'PKY', 'TRL', 'HWY', 'CV', 'TER', 'PT', 'XING', 'EXPY', 'FWY', 'SQ', 'TRCE', 'RDG', 'CRK', 'LNDG', 'PLZ']);
+export function streetOnlyShape(text, name) {
+  if (/^[NSEW] [A-Z](?: |$)/.test(text)) return false;
+  return !!name && !STREET_TYPE_ABBR.has(name);
+}
+
+export function repairSiteAddress(seed, prop, points, stats) {
   const sa = seed.address;
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
-  const parsed = parseAddress(sa.unnormalized_address, { city: cityInText, state: 'NC' });
+  const st = siteText(sa, points);
+  if (st.rejected) bump(stats, 'address_word_after_comma_not_a_unit');
+  let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
+  // A LandParcel whose site text names only the street ("NANTZ RD UNINC NC", "8TH ST CHARLOTTE NC"): the lexicon's
+  // property_has_address rule needs no street_number for a LandParcel, so it is linked to the street with no number.
+  // The rules parse a house number first, so the text is parsed behind a stand-in "1" that is then removed again; a
+  // text whose first word is a zero house number ("0 CHERYL CR") is not a street name and stays unlinked.
+  let streetOnly = false;
+  if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel' && !/^0+\s/.test(st.text)) {
+    const p = parseAddress(`1 ${st.text}`, { city: st.city, state: 'NC' });
+    if (p.status !== 'parsed' || p.fields.street_number !== '1') { bump(stats, `address_repair_reason_${p.status === 'parsed' ? 'NO_HOUSE_NUMBER' : p.reason}`); return null; }
+    if (!streetOnlyShape(st.text, p.fields.street_name)) { bump(stats, 'address_land_street_only_unclear'); bump(stats, 'address_repair_reason_NO_HOUSE_NUMBER'); return null; }
+    parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true;
+  }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+  // the lexicon's property_has_address rule also requires a unit for structure_form ApartmentUnit / Loft
+  if ((unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+    || prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') && !parsed.fields.unit_identifier) {
+    // a unit-less Seed text: the unit of this parcel's master address points at the same house number and street,
+    // only when every such point has a unit and they all name the same one ("19329 WATERMARK DR 432", txt_addr_unit 432).
+    // Not when the text had a word after the comma that is no unit ("300 TOWER ST, B" with no point naming B): a
+    // borrowed unit would contradict the Seed.
+    const at = st.street && !st.rejected ? points.map((p) => [str(p.attributes.address), str(p.attributes.txt_addr_unit)])
+      .filter(([a, u]) => a === st.street || (u && a === `${st.street} ${u}`)) : [];
+    const units = new Set(at.map(([, u]) => u && u.toUpperCase()));
+    const unit = at.length && units.size === 1 && !units.has(null) ? [...units][0] : null;
+    const again = unit && st.city && st.text.startsWith(`${st.street} `) ? parseAddress(`${st.street} UNIT ${unit}${st.text.slice(st.street.length)}`, { city: st.city, state: 'NC' }) : null;
+    if (!again || again.status !== 'parsed' || !again.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+    parsed = again; bump(stats, 'address_unit_from_master_address');
+  }
   const f = { ...parsed.fields };
   if (f.city_name === 'UNINC') f.city_name = null;
-  // master address points of the parcel at this house number and street (unit-less points first)
-  const street = sa.unnormalized_address.replace(new RegExp(`\\s+${(cityInText || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+NC$`), '');
-  const hits = points.filter((p) => str(p.attributes.address) === street);
+  // master address points of the parcel at this house number and street (with or without a unit)
+  const hits = points.filter((p) => { const a = str(p.attributes.address), u = str(p.attributes.txt_addr_unit); return a === st.street || (u && a === `${st.street} ${u}`); });
   const zips = new Set(hits.map((p) => str(p.attributes.cde_zip1)).filter((z) => z && /^\d{5}$/.test(z)));
   const pocity = new Set(hits.map((p) => str(p.attributes.nme_po_city)).filter(Boolean));
   if (!f.postal_code && zips.size === 1) { const z = [...zips][0]; if (!schemaProblem({ ...f, postal_code: z })) { f.postal_code = z; bump(stats, 'address_postal_code_from_master_address'); } }
   if (!f.city_name && pocity.size === 1) { const c = [...pocity][0]; if (/^[A-Z][A-Z\s\-']*$/.test(c) && !schemaProblem({ ...f, city_name: c })) { f.city_name = c; bump(stats, 'address_city_from_master_address'); } }
   if (!f.state_code) f.state_code = 'NC';
   bump(stats, 'address_repaired');
+  if (streetOnly) bump(stats, 'address_repaired_land_street_only');
   return {
     source_http_request: sa.source_http_request,
     request_identifier: sa.request_identifier,
@@ -862,7 +940,7 @@ export function repairSiteAddress(seed, cityInText, prop, points, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(caps, pid, stats = {}) {
+export function buildGroup(caps, pid, stats = {}, seed = null) {
   for (const s of SOURCES) if (caps[s] && caps[s].parcel_identifier !== pid) throw new Error(`capture ${s} is for ${caps[s].parcel_identifier}, not ${pid}`);
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
@@ -901,7 +979,10 @@ export function buildGroup(caps, pid, stats = {}) {
   const usage = P.desc && USAGE_N.has(P.desc) ? USAGE_N.get(P.desc) : null;
   if (P.desc && !USAGE_N.has(P.desc)) bump(stats, 'unmapped_landuse_description');
   const ptype = propertyType(P.desc, bt, pUnits);
-  const sform = primary ? structureForm(bt, pUnits) : null;
+  // ApartmentUnit only for a parcel that is one unit (condo_town_flag 1 or a condominium land use): a whole lot whose
+  // building the Assessor types as a condominium is not an apartment unit, and its site address carries no unit.
+  const form = primary ? structureForm(bt, pUnits) : null;
+  const sform = form === 'ApartmentUnit' && P.condo !== 1 && ptype !== 'Condominium' ? null : form;
   const yb = primary ? pos(primary.yearbuilt) : null, eyb = primary ? pos(primary.effyearblt) : null;
   const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
   const prop = {
@@ -920,10 +1001,16 @@ export function buildGroup(caps, pid, stats = {}) {
   };
   const propName = ent('property', prop);
   rel('property_has_parcel', propName, 'parcel');
+  // parcel geometry: the published group's geometry objects of this parcel (registered Seeds lookup), verbatim
+  const geometry = (caps['registered-seeds'] && caps['registered-seeds'].geometry) || [];
+  geometry.forEach((obj, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, obj)));
+  if (geometry.length) bump(stats, 'geometry_written', geometry.length);
 
   // address_1 (structured site address, from the Seed)
-  const seed = seedFiles(caps, pid);
-  const site = repairSiteAddress(seed, seed.cityInText, prop, recs(caps, 'gis-master-address'), stats);
+  // the Seed in the input zip (the handler passes ctx.input's); only a direct call without one builds it
+  if (seed && (!seed.parcel || !seed.address || seed.parcel.parcel_identifier !== pid)) throw new Error(`the input Seed is not the Seed of ${pid}`);
+  const theSeed = seed || seedFiles(caps, pid);
+  const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats);
   if (site) rel('property_has_address', propName, ent('address_1', site));
 
   // lot: ACRE -> acres as given; SQUARE FEET -> square feet as given; lot-style units (LOT, WATERFRONT, ...) carry a
@@ -1069,7 +1156,8 @@ export async function handler(ctx) {
   const caps = {};
   for (const s of SOURCES) if (listed.includes(s)) caps[s] = JSON.parse(await ctx.readCapture(s));
   if (!caps['gis-parcels'] && !caps.cama) throw new Error('captures.json lists neither gis-parcels nor cama');
-  const { entities, relationships, stats } = buildGroup(caps, pid);
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const { entities, relationships, stats } = buildGroup(caps, pid, {}, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
