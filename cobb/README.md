@@ -202,7 +202,7 @@ and writes a linked bulk snapshot every 20 minutes to
 Accela needs a logged-in session. Run `accela-account.mjs` (`--login-only`, or `--reuse-tab` to log
 in again in the harvester's tab).
 
-**Permit supersets (Atlas #219, #231, #234, #265, #283).**
+**Permit supersets (Atlas #219, #231, #234, #265, #283, #321).**
 
 1. Freeze a snapshot. Copy the bulk folders into `data/publish/cobb/<run>/snapshot/` right after a
    `snapshot_written` log line; do not run `--snapshot-only` while a harvester is running.
@@ -223,6 +223,13 @@ in again in the harvester's tab).
      earlier PR: #231 snapshot details, #265 enriched records, and #265-added rows that had a page in
      the #265 snapshot. Every other base Accela record is list-mapped and is rebuilt from its page once
      the page is held. A page whose parcel contradicts the base placement never changes the record.
+   - From `permits-20261209` (#321) on, use `build-superset-20261209.mjs` and `superset-check-20261209.mjs`
+     (base #283, same rules). The County group is Atlas #308 (Enact republish, 266,254 parcels; every
+     #186 property CID kept). Its inputs live in `<run>/work/county308/`, built from #308's tables:
+     `parcels.csv` (parcel, property CID) and `seed-308-recon.json` (property/address/parcel of the
+     8 parcels new in #308 and the 7 whose `property` record #308 changed, each rebuilt so its
+     sorted dag-json CID equals #308's record CID). `work/county-permits-index.json` comes from #308's
+     `property_improvement` table joined to `parcel` on `property_cid`.
 3. Validate, hash, export and upload as for #191. Check that `hash` used the latest lexicon schema
    CIDs. The lexicon changed between #219 and #234.
 
