@@ -70,8 +70,8 @@ layer was renumbered since, so a Seed built from the archived read never has the
 **Whole county (archived read of 26 Nov 2026, lookup of Atlas County group `baguqeeraj2l4joz7sxbbh65b46r6iylrpjo2urv4g7fdpyjn5reyxyyywnga`):**
 430,411 zips; all 430,369 published parcels keep their property CID (0 changed, 0 published parcels missing from the
 read); 42 parcels are new (built Seed). All 433,980 published geometry objects are written with their published CID.
-`property_has_address` links 392,217 parcels; not linked: no house number 19,851, condo / apartment without a unit
-14,352, unparseable 3,633, schema pattern 358 (580 words after the comma are not units: REAR, LOT, a direction, ...). `elephant-cli package` (build 7b80b9b) on 1,000 random parcels: property
+`property_has_address` links 392,171 parcels; not linked: no house number 19,851, condo / apartment without a unit
+14,398, unparseable 3,633, schema pattern 358 (580 words after the comma are not units: REAR, LOT, a direction, ...). `elephant-cli package` (build 7b80b9b) on 1,000 random parcels: property
 CID equal to Atlas for 1,000 of 1,000, geometry CIDs equal to the published ones for every parcel with published
 geometry.
 
