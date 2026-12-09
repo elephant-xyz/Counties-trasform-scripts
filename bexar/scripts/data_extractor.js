@@ -39,6 +39,7 @@ function titleWord(w) {
 // ---------- output ----------
 fs.mkdirSync(OUT, { recursive: true });
 const relCount = {};
+const exemptionNames = new Set(); // tax_exemption_<year>_<unit>: a second one would overwrite the first
 function write(name, obj) {
   fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify(obj, null, 2));
 }
@@ -62,11 +63,22 @@ if (!detailYears.length) throw new Error(`no detail capture for ${rid}`);
 const currentYear = detailYears.includes(2026) ? 2026 : Math.max(...detailYears);
 const cur = input[`detail_${currentYear}`];
 const D = cur.response;
-if (String(D.PropertyId) !== rid) throw new Error(`detail PropertyId ${D.PropertyId} != ${rid}`);
+// The account is parcel_identifier. request_identifier is the same number except for 11 GIS-layer Seeds registered as
+// "BCAD<account>-OID<GIS OBJECTID>" (parcels whose GIS row had no situs address); the registered Seed keeps it.
+const account = String(parcel.parcel_identifier);
+if (String(D.PropertyId) !== account) throw new Error(`detail PropertyId ${D.PropertyId} != account ${account} (${rid})`);
 const base = (req) => ({ source_http_request: req, request_identifier: rid });
 
 // Seed parcel unchanged: it fixes the property CID to the published one.
 write("parcel", parcel);
+
+// Published parcel boundaries, carried over byte for byte (BCAD pages have none): the re-prepared zip
+// (bexar/registered-seeds/reseed.mjs --geometry registered_geometry) adds the published geometry records to the page
+// under registered_geometry. Each is written as published and linked from the Seed parcel.
+((input.registered_geometry || {}).geometry || []).forEach((g, i) => {
+  write(`geometry_${i + 1}`, g);
+  rel("parcel_has_geometry", "parcel", `geometry_${i + 1}`);
+});
 
 // ---------- structured site address ----------
 // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
@@ -161,7 +173,7 @@ function builtYear() {
 const legal = clean([D.Values.LegalDescription, D.Values.LegalDescription2].filter(Boolean).join(" "));
 write("property", {
   ...base(cur.source_http_request),
-  parcel_identifier: rid,
+  parcel_identifier: account,
   property_legal_description_text: legal,
   property_type: propertyType(stateCode),
   property_usage_type: usageType(stateCode),
@@ -690,6 +702,10 @@ TAX_YEARS.forEach((y) => {
   const codes = view.codes;
   codes.filter((c) => !exemptionType(c)).forEach((c) => unmappedExempt.add(c));
   const mapped = [...new Set(codes.map(exemptionType).filter(Boolean))];
+  // A taxing unit repeats once per owner on undivided-interest accounts (same unit, other owner_id): one exemption
+  // line per owner then, named by the owner, so none overwrites another.
+  const perUnit = {};
+  lines.forEach(({ t }) => { const k = clean(t.entity_cd); perUnit[k] = (perUnit[k] || 0) + 1; });
   lines.forEach(({ t, type }) => {
     const cd = clean(t.entity_cd);
     if (!juris[cd]) {
@@ -698,7 +714,10 @@ TAX_YEARS.forEach((y) => {
     }
     rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}`;
+    const owner = perUnit[cd] > 1 ? `_owner_${clean(t.owner_id)}` : "";
+    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}${owner}`.toLowerCase(); // output names must be snake_case
+    if (exemptionNames.has(line)) throw new Error(`two tax exemption lines named ${line} (taxing unit ${cd}, ${y})`);
+    exemptionNames.add(line);
     write(line, {
       ...base(cap.source_http_request),
       tax_year: y,

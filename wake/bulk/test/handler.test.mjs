@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -40,6 +40,7 @@ function gisProp(pin, reid, hub, offset = 2000) {
   const desc = { kind: 'gis', parcel_identifier: pin, request_identifier: pin, request: layerPageRequest(offset), site: gisSite(hub) };
   return { key: pin, reids: [reid], seed: desc };
 }
+const LAYER = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 const types = (r) => r.relationships.reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
 const byName = (r) => Object.fromEntries(r.entities.map((e) => [e.name, e.obj]));
 
@@ -184,4 +185,32 @@ test('handler: reads the captures through ctx and writes entities and relationsh
   assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   ctx.input.request_identifier = 'other';
   await assert.rejects(handler(ctx), /not other/);
+});
+
+test('geometry: the published boundary is written verbatim; a raw feature only without one', async () => {
+  const hub = hubRow({ PIN_NUM: '0000000006', REID: '0000006', LAND_CLASS_DECODE: 'Vacant', SITE_ADDRESS: '6 SAMPLE WAY', CITY_DECODE: 'APEX', ZIPNUM: '27502' });
+  const geometry = [{ source_http_request: layerPageRequest(0), request_identifier: '0000000006', polygon: [{ latitude: 35.1, longitude: -78.1 }, { latitude: 35.2, longitude: -78.1 }, { latitude: 35.2, longitude: -78.2 }, { latitude: 35.1, longitude: -78.1 }], latitude: null, longitude: null }];
+  const files = { [GIS]: { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [] }, [CAMA]: null, [REG]: { parcel_identifier: '0000000006', geometry } };
+  const out = {}; const rels = [];
+  const ctx = {
+    input: { request_identifier: '0000000006', captures: { captures: [{ name: GIS }, { name: REG }], provenance: {}, property: gisProp('0000000006', '0000006', hub) } },
+    readCapture: async (n) => JSON.stringify(files[n]),
+    writeJson: async (n, o) => { out[n] = o; },
+    writeRelationship: async (r) => { rels.push(r); },
+  };
+  await handler(ctx);
+  assert.deepEqual(out.geometry_1, geometry[0]);
+  assert.ok(rels.some((r) => r.type === 'parcel_has_geometry' && r.from === 'parcel' && r.to === 'geometry_1'));
+  // The published boundary wins over a captured feature, which is not added next to it.
+  const feature = { source_url: `${LAYER}?where=PIN_NUM%3D'0000000006'&f=geojson`, feature: { type: 'Feature', properties: hub, geometry: { type: 'Polygon', coordinates: [[[-78.3, 35.3], [-78.3, 35.4], [-78.4, 35.4], [-78.3, 35.3]]] } } };
+  const stats = {};
+  const r = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [feature] }, null, URLS, stats, files[REG]);
+  const geos = r.entities.filter((e) => e.name.startsWith('geometry_'));
+  assert.deepEqual(geos.map((e) => e.obj), geometry);
+  assert.equal(stats.geometry_raw_feature_skipped, 1);
+  // no published boundary: the captured feature
+  const r2 = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [feature] }, null, URLS, {}, { parcel_identifier: '0000000006', geometry: [] });
+  const g2 = r2.entities.filter((e) => e.name.startsWith('geometry_'));
+  assert.equal(g2.length, 1);
+  assert.notDeepEqual(g2[0].obj, geometry[0]);
 });
