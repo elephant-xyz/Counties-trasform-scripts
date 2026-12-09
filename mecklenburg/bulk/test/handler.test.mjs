@@ -372,3 +372,22 @@ test('registered Seed and geometry: the Seed given is repaired, the published ge
   assert.equal(written.address_1.street_name, 'OTHER');
   assert.deepEqual(written.geometry_1, geometry[0]);
 });
+
+test('repairSiteAddress: a LandParcel with a street but no house number links the street with no number', () => {
+  const seed = (t) => ({ address: { unnormalized_address: t, source_http_request: null, request_identifier: '10000015' } });
+  const stats = {};
+  const a = repairSiteAddress(seed('NANTZ RD UNINC NC -28031'), { property_type: 'LandParcel' }, [], stats);
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code, a.postal_code, a.unit_identifier], [null, 'NANTZ', 'Rd', null, 'NC', '28031', null]);
+  assert.deepEqual([stats.address_repaired, stats.address_repaired_land_street_only], [1, 1]);
+  assert.equal(repairSiteAddress({ address: { ...seed('8TH ST CHARLOTTE NC').address, city_name: 'CHARLOTTE' } }, { property_type: 'LandParcel' }, [], {}).street_name, '8TH');
+  // anything else without a house number stays unlinked: the lexicon needs a street_number for it
+  for (const property_type of ['VacantLand', 'ResidentialCommonElementsAreas', 'SingleFamily']) {
+    const s = {};
+    assert.equal(repairSiteAddress(seed('NANTZ RD UNINC NC'), { property_type }, [], s), null);
+    assert.equal(s.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  }
+  // a zero house number is no street name
+  const s0 = {};
+  assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'LandParcel' }, [], s0), null);
+  assert.equal(s0.address_repair_reason_NO_HOUSE_NUMBER, 1);
+});

@@ -19,7 +19,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -274,6 +274,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -334,6 +343,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -361,7 +377,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -372,10 +388,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -827,8 +843,9 @@ function ownershipBlock(caps) {
 // Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address; the
 // Seed's address is never rewritten. The text carries the city (or UNINC) and NC with no commas: the city is the
 // parse hint. "UNINC" is no city: the postal city and the ZIP come from the county master address point of this
-// parcel with the same house number and street, when all such points agree. An address the rules cannot repair leaves
-// no property_has_address link.
+// parcel with the same house number and street, when all such points agree. A LandParcel's street with no house number
+// is linked with no street_number (the lexicon allows that only for a LandParcel). An address the rules cannot repair
+// leaves no property_has_address link.
 // The Seed's site address text in the county's forms: "<street> <city> NC", or "<street>, <unit> <city> NC" (a unit
 // after the comma: "17811 HALF MOON LN, A CORNELIUS NC"), either sometimes ending " -<zip>"; <city> is the Seed's
 // city_name or UNINC. Given to the shared rules as "<street> UNIT <unit> <city> NC <zip>" with <city> as the hint.
@@ -859,6 +876,16 @@ export function repairSiteAddress(seed, prop, points, stats) {
   const st = siteText(sa, points);
   if (st.rejected) bump(stats, 'address_word_after_comma_not_a_unit');
   let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
+  // A LandParcel whose site text names only the street ("NANTZ RD UNINC NC", "8TH ST CHARLOTTE NC"): the lexicon's
+  // property_has_address rule needs no street_number for a LandParcel, so it is linked to the street with no number.
+  // The rules parse a house number first, so the text is parsed behind a stand-in "1" that is then removed again; a
+  // text whose first word is a zero house number ("0 CHERYL CR") is not a street name and stays unlinked.
+  let streetOnly = false;
+  if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel' && !/^0+\s/.test(st.text)) {
+    const p = parseAddress(`1 ${st.text}`, { city: st.city, state: 'NC' });
+    if (p.status !== 'parsed' || p.fields.street_number !== '1') { bump(stats, `address_repair_reason_${p.status === 'parsed' ? 'NO_HOUSE_NUMBER' : p.reason}`); return null; }
+    parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true;
+  }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
   // the lexicon's property_has_address rule also requires a unit for structure_form ApartmentUnit / Loft
   if ((unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
@@ -885,6 +912,7 @@ export function repairSiteAddress(seed, prop, points, stats) {
   if (!f.city_name && pocity.size === 1) { const c = [...pocity][0]; if (/^[A-Z][A-Z\s\-']*$/.test(c) && !schemaProblem({ ...f, city_name: c })) { f.city_name = c; bump(stats, 'address_city_from_master_address'); } }
   if (!f.state_code) f.state_code = 'NC';
   bump(stats, 'address_repaired');
+  if (streetOnly) bump(stats, 'address_repaired_land_street_only');
   return {
     source_http_request: sa.source_http_request,
     request_identifier: sa.request_identifier,
