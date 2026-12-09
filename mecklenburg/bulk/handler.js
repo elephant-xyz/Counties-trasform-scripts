@@ -870,6 +870,17 @@ export function siteText(address, points = []) {
   return { text: t, city: null, street: t && str(t.split(',')[0]), unit: null, rejected: null };
 }
 
+// The street-only link is skipped when the rules would give it a wrong street: a text that starts with a one-letter
+// direction and then a single letter ("N C 73 HY" is NC Highway 73, "W T HARRIS BV" a name with initials), or a street
+// name that is itself only a street type ("WEST BV" parses as direction W, street BV). Those parcels stay unlinked.
+// Street-type abbreviations (USPS and the county's own two-letter forms); spelled-out words (PARK, RIDGE) are names.
+const STREET_TYPE_ABBR = new Set(['CR', 'BV', 'PY', 'TL', 'LP', 'HY', 'WY', 'AV', 'AVE', 'ST', 'RD', 'DR', 'LN', 'CT', 'PL', 'CIR',
+  'BLVD', 'PKWY', 'PKY', 'TRL', 'HWY', 'CV', 'TER', 'PT', 'XING', 'EXPY', 'FWY', 'SQ', 'TRCE', 'RDG', 'CRK', 'LNDG', 'PLZ']);
+export function streetOnlyShape(text, name) {
+  if (/^[NSEW] [A-Z](?: |$)/.test(text)) return false;
+  return !!name && !STREET_TYPE_ABBR.has(name);
+}
+
 export function repairSiteAddress(seed, prop, points, stats) {
   const sa = seed.address;
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
@@ -884,6 +895,7 @@ export function repairSiteAddress(seed, prop, points, stats) {
   if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel' && !/^0+\s/.test(st.text)) {
     const p = parseAddress(`1 ${st.text}`, { city: st.city, state: 'NC' });
     if (p.status !== 'parsed' || p.fields.street_number !== '1') { bump(stats, `address_repair_reason_${p.status === 'parsed' ? 'NO_HOUSE_NUMBER' : p.reason}`); return null; }
+    if (!streetOnlyShape(st.text, p.fields.street_name)) { bump(stats, 'address_land_street_only_unclear'); bump(stats, 'address_repair_reason_NO_HOUSE_NUMBER'); return null; }
     parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true;
   }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }

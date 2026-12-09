@@ -391,3 +391,14 @@ test('repairSiteAddress: a LandParcel with a street but no house number links th
   assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'LandParcel' }, [], s0), null);
   assert.equal(s0.address_repair_reason_NO_HOUSE_NUMBER, 1);
 });
+
+test('repairSiteAddress: a street-only LandParcel link is skipped when the street would come out wrong', () => {
+  const seed = (t, c) => ({ address: { unnormalized_address: t, ...(c ? { city_name: c } : {}), source_http_request: null, request_identifier: '10000016' } });
+  for (const [t, c] of [['N C 73 HY UNINC NC'], ['W T HARRIS BV CHARLOTTE NC', 'CHARLOTTE'], ['WEST BV CHARLOTTE NC', 'CHARLOTTE'], ['NORTHEAST PY UNINC NC']]) {
+    const s = {};
+    assert.equal(repairSiteAddress(seed(t, c), { property_type: 'LandParcel' }, [], s), null, t);
+    assert.deepEqual([s.address_land_street_only_unclear, s.address_repair_reason_NO_HOUSE_NUMBER], [1, 1], t);
+  }
+  assert.equal(repairSiteAddress(seed('PARK RD UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'PARK');
+  assert.equal(repairSiteAddress(seed('W CATAWBA AV UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'CATAWBA');
+});

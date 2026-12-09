@@ -70,12 +70,12 @@ layer was renumbered since, so a Seed built from the archived read never has the
 **Whole county (archived read of 26 Nov 2026, lookup of Atlas County group `baguqeeraj2l4joz7sxbbh65b46r6iylrpjo2urv4g7fdpyjn5reyxyyywnga`):**
 430,411 zips; all 430,369 published parcels keep their property CID (0 changed, 0 published parcels missing from the
 read); 42 parcels are new (built Seed). All 433,980 published geometry objects are written with their published CID.
-`property_has_address` links 399,719 parcels (392,171 before the two-letter suffixes and the LandParcel street-only
-link: +2,605 parsed with `CR`/`BV`/`PY`/`TL`, +4,943 LandParcels with no house number); not linked: no house number
-14,853 (not a LandParcel, which the lexicon requires a `street_number` for), condo / apartment without a unit 14,471,
+`property_has_address` links 399,645 parcels (392,171 before the two-letter suffixes and the LandParcel street-only
+link: +2,605 parsed with `CR`/`BV`/`PY`/`TL`, +4,869 LandParcels with no house number); not linked: no house number
+14,927 (not a LandParcel, which the lexicon requires a `street_number` for, or a LandParcel whose street would come out wrong: `"N C 73 HY"`, `"WEST BV"`), condo / apartment without a unit 14,471,
 unparseable 982, schema pattern 386 (a one-letter initial that is a direction in the street name, `"W T HARRIS BV"`,
 `"J N PEASE PL"`, which the lexicon's `street_name` pattern rejects) (580 words after the comma are not units: REAR,
-LOT, a direction, ...). `elephant-cli package` (build 41206b9) on 1,000 random parcels: 1,000 ok (928 with
+LOT, a direction, ...). `elephant-cli package` (build 41206b9) on 1,000 random parcels: 1,000 ok (927 with
 `property_has_address`), property CID equal to Atlas for 1,000 of 1,000, geometry CIDs equal to the published ones for
 every parcel with published geometry; street-only LandParcel and two-letter-suffix links pass its validation.
 
