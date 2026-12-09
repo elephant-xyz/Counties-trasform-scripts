@@ -188,3 +188,55 @@ test("company words: JV and other entity abbreviations make a company; names wit
   assert.deepEqual(parties("GRAHAM LC MARCEL III").companies, []);
   assert.deepEqual(parties("FUENTES, JOSE JR & PA").companies, []);
 });
+
+// Registered-Seeds re-prepare: the published boundary rides in the page under registered_geometry and is written as
+// published (same CID as Atlas), linked from the Seed parcel. Without it no geometry is written.
+test("published geometry under registered_geometry is written verbatim and linked from the parcel", () => {
+  const { createHash } = require("node:crypto");
+  const canonical = (v) => (v === null || typeof v !== "object" ? JSON.stringify(v)
+    : Array.isArray(v) ? `[${v.map(canonical).join(",")}]`
+      : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`);
+  const cid = (v) => {
+    const bytes = Buffer.concat([Buffer.from([0x01, 0xa9, 0x02, 0x12, 0x20]), createHash("sha256").update(canonical(v)).digest()]);
+    let out = "b", bits = 0, value = 0;
+    for (const b of bytes) { value = (value << 8) | b; bits += 8; while (bits >= 5) { out += "abcdefghijklmnopqrstuvwxyz234567"[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+    return bits ? out + "abcdefghijklmnopqrstuvwxyz234567"[(value << (5 - bits)) & 31] : out;
+  };
+  const published = JSON.parse(fs.readFileSync(path.join(FIXTURE, "published-geometry.jsonl"), "utf8").split("\n")[0]);
+  const r = run((input) => { input.registered_geometry = { source: { atlas_file: "counties/TX/bexar.json" }, geometry: [published.geometry] }; });
+  assert.deepEqual(r.read("geometry_1"), published.geometry);
+  assert.equal(cid(r.read("geometry_1")), published.geometry_cid);
+  assert.deepEqual(r.read("relationship_parcel_has_geometry_1"), { from: { "/": "./parcel.json" }, to: { "/": "./geometry_1.json" } });
+  assert.equal(cid({ from: { "/": cid(r.read("parcel")) }, to: { "/": published.geometry_cid } }), published.parcel_has_geometry_cid);
+  assert.ok(!r.files.includes("geometry_2.json"));
+  fs.rmSync(r.dir, { recursive: true, force: true });
+  const plain = run();
+  assert.ok(!plain.files.some((f) => f.startsWith("geometry") || f.includes("has_geometry")));
+  fs.rmSync(plain.dir, { recursive: true, force: true });
+});
+
+test("an undivided-interest account (a taxing unit once per owner) gets one exemption line per owner", () => {
+  const { read, files, dir } = run((input) => {
+    const rows = input.detail_2026.response.TaxingJurisdictions.Details;
+    const county = rows.find((t) => t.entity_cd.trim() === "11");
+    rows.push({ ...county, owner_id: 999, taxable_val: 1000 });
+  });
+  assert.ok(!files.includes("tax_exemption_2026_11.json"));
+  assert.equal(read("tax_exemption_2026_11_owner_381530").taxable_value_amount, 280168);
+  assert.equal(read("tax_exemption_2026_11_owner_999").taxable_value_amount, 1000);
+  assert.ok(files.includes("tax_exemption_2026_55.json")); // units listed once keep their name
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("a GIS-layer Seed (request_identifier BCAD<account>-OID<n>) checks the page against the account", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-bcad-"));
+  fs.copyFileSync(path.join(FIXTURE, "input.json"), path.join(dir, "input.json"));
+  fs.copyFileSync(path.join(FIXTURE, "address.json"), path.join(dir, "address.json"));
+  const parcel = JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8"));
+  fs.writeFileSync(path.join(dir, "parcel.json"), JSON.stringify({ ...parcel, request_identifier: `BCAD${parcel.parcel_identifier}-OID1` }));
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const property = JSON.parse(fs.readFileSync(path.join(dir, "data", "property.json"), "utf8"));
+  assert.equal(property.parcel_identifier, parcel.parcel_identifier);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

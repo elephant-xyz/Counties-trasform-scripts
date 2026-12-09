@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 
 function loadHtml() {
   const primary = path.join(process.cwd(), "input.html");
@@ -12,7 +12,7 @@ function loadHtml() {
 
 // Read input HTML
 const html = loadHtml();
-const $ = cheerio.load(html);
+const $ = loadDom(html);
 
 // Utility: clean text
 function cleanText(str) {
@@ -51,8 +51,25 @@ function isCompanyName(name) {
     "property",
     "management",
   ];
-  return keywords.some((k) => s.includes(k));
+  if (keywords.some((k) => s.includes(k))) return true;
+  // Government bodies and other organisations ("JACKSONVILLE HOUSING AUTHORITY", "CITY OF JACKSONVILLE"), as whole
+  // words. Words that are also surnames only count after the first word, since persons are listed LAST FIRST.
+  const words = s.split(/[^a-z0-9&'-]+/).filter(Boolean);
+  if (words.some((w) => ORGANISATION_WORDS.has(w))) return true;
+  if (words.slice(1).some((w) => ORGANISATION_WORDS_NOT_FIRST.has(w))) return true;
+  return ORGANISATION_PHRASES.some((re) => re.test(s));
 }
+
+const ORGANISATION_WORDS = new Set([
+  "authority", "housing", "county", "district", "board", "commission", "commissioners", "department", "dept",
+  "agency", "government", "federal", "municipal", "school", "schools", "university", "academy", "institute",
+  "hospital", "ministry", "ministries", "diocese", "archdiocese", "congregation", "synagogue", "mosque", "society",
+  "club", "council", "fellowship", "charities", "charity", "fund", "partnership", "enterprises", "group", "ventures",
+  "investments", "realty", "condominium", "condominiums", "homeowners", "hoa", "poa", "cooperative", "utilities",
+  "utility", "railroad", "railway", "airport", "humanity", "development", "bancorp", "lending", "mortgage",
+]);
+const ORGANISATION_WORDS_NOT_FIRST = new Set(["church", "temple", "bank", "mission", "league", "college", "chapel"]);
+const ORGANISATION_PHRASES = [/\bcity of\b/, /\bstate of\b/, /\btown of\b/, /\bunited states\b/, /\bcredit union\b/];
 
 function removeEtAl(name) {
   return cleanText(
@@ -100,13 +117,17 @@ function toTitleCaseName(s) {
     .join(" ");
 }
 
-// Classification of a raw owner string
-function classifyOwner(raw, invalid) {
+// Mailing "attention" and care-of lines: "ATTN PROPERTY TAX DEPARTMENT", "ATTENTION: TAX DEPT", "CARE OF ...", "% ...".
+const CARE_OF_LINE = /^(?:attn\b|attention\b|care\s+of\b|%)/i;
+
+// Classification of a raw owner string. `ownerName` is true for the page's own owner name fields, which may hold
+// digits ("1509 PARK STREET LLC", "AMH 2014 1 BORROWER LLC") and are never a street address.
+function classifyOwner(raw, invalid, ownerName = false) {
   let name = cleanText(raw);
   if (!name) return null;
 
   // Exclude obvious non-owner patterns
-  if (/^c\/?o\b|\bc\/?o\b/i.test(name)) {
+  if (/^c\/?o\b|\bc\/?o\b/i.test(name) || CARE_OF_LINE.test(name)) {
     invalid.push({ raw: name, reason: "care-of entry, not an owner" });
     return null;
   }
@@ -119,6 +140,7 @@ function classifyOwner(raw, invalid) {
 
   // If mostly address-like (contains digits and street terms), exclude
   if (
+    !ownerName &&
     /\d/.test(name) &&
     /(st|street|ave|avenue|blvd|road|rd|ct|court|ln|lane|dr|drive|fl|zip)/i.test(
       name,
@@ -270,6 +292,24 @@ function extractPropertyId($) {
   return "unknown_id";
 }
 
+// The page's owner name fields (one per owner): the h2 span and repeaterOwnerInformation_ctlNN_lblOwnerName.
+function extractOwnerNameFields($) {
+  const names = new Set();
+  const ownerHeader = cleanText($("#ownerName h2 span").first().text());
+  if (ownerHeader) names.add(ownerHeader);
+  $('[id$="_lblOwnerName"]').each((_, el) => {
+    const t = cleanText($(el).text());
+    if (t) names.add(t);
+  });
+  return names;
+}
+
+// The mailing address lines (repeaterOwnerInformation_ctlNN_lblMailingAddressLineN) are the owner's mailing address,
+// written to mailing_address.json, and never an owner: line 1 is often a care-of line ("ATTN PROPERTY TAX DEPARTMENT").
+function isMailingAddressLine($, el) {
+  return /MailingAddress/i.test($(el).attr("id") || "");
+}
+
 // Extract plausible owner name strings from DOM
 function extractRawOwnerStrings($) {
   const candidates = new Set();
@@ -280,14 +320,9 @@ function extractRawOwnerStrings($) {
 
   // 2) Any element id/class containing "Owner" likely indicates owner fields
   $('[id*="Owner" i], [class*="Owner" i]').each((_, el) => {
+    if (isMailingAddressLine($, el)) return;
     const t = cleanText($(el).text());
     if (t && t.length <= 200) candidates.add(t);
-  });
-
-  // 3) Exclude mailing address C/O lines as owners but capture to review
-  $("#ownerName .data li span").each((_, el) => {
-    const t = cleanText($(el).text());
-    if (t) candidates.add(t);
   });
 
   // Return array
@@ -323,6 +358,7 @@ function extractSaleDates($) {
 const propertyId = extractPropertyId($);
 
 const rawOwners = extractRawOwnerStrings($);
+const ownerNameFields = extractOwnerNameFields($);
 const invalidOwners = [];
 
 // Build lists of valid owners
@@ -333,9 +369,11 @@ for (const raw of rawOwners) {
   // Skip obvious non-owner labels and long blocks
   const text = cleanText(raw);
   if (!text) continue;
+  const ownerName = ownerNameFields.has(text);
   const lower = text.toLowerCase();
   if (
-    lower.includes("mailing address") ||
+    !ownerName &&
+    (lower.includes("mailing address") ||
     lower.includes("primary site address") ||
     lower.includes("official record book") ||
     lower.includes("tile #") ||
@@ -347,12 +385,12 @@ for (const raw of rawOwners) {
     lower.includes("note") ||
     lower.includes("exemptions") ||
     lower.includes("sales history") ||
-    /\$|\d{2,}/.test(text) // amounts or heavy numerics
+    /\$|\d{2,}/.test(text)) // amounts or heavy numerics
   ) {
     continue;
   }
 
-  const ownerObj = classifyOwner(text, invalidOwners);
+  const ownerObj = classifyOwner(text, invalidOwners, ownerName);
   if (!ownerObj) continue;
   const key = normalizeNameKey(ownerObj);
   if (!key) continue;
@@ -367,7 +405,7 @@ if (validOwnerObjects.length === 0) {
     $("#ctl00_cphBody_repeaterOwnerInformation_ctl00_lblOwnerName").text(),
   );
   if (fallback) {
-    const obj = classifyOwner(fallback, invalidOwners);
+    const obj = classifyOwner(fallback, invalidOwners, true);
     if (obj) validOwnerObjects.push(obj);
   }
 }

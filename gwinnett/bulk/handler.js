@@ -1,0 +1,1048 @@
+// Gwinnett County, GA: per-parcel County handler for `elephant-cli package` (Transform's elephant engine), built from
+// the raw Board of Assessors "Property Ownership Database" (oracle-prepare prepare/ga/gwinnett/tax-digest/): the 2026
+// tax digest ownership roll, CamaFull_Improv (buildings) and CamaFull_Land (land, utilities, instrument numbers).
+//
+// The input zip (gwinnett/bulk/split.mjs) carries captures/tax-digest.json: the parcel's verbatim rows of the three
+// files plus the archived capture's provenance. No network, no filesystem, no published Atlas record is read.
+//
+// Rules: ported from gwinnett/transform/gwinnett-ga/transform.mjs (branch gwinnett-oracle-code), the converter that
+// built the published County group (Atlas #169), so every record it published is rebuilt from the raw rows. The
+// Seed (parcel.json, address.json) is written by the split with seedOf() below, the same rules as the converter's
+// propertyCore, so the property ID equals the published one. Then the Seed's unnormalized site address is split by
+// the synced _shared/address-repair rules into a structured address_1 linked from property_has_address (the Seed is
+// never rewritten; an address the rules cannot parse leaves property_has_address out, as bulk/handler.js does).
+
+export const config = { timeoutMs: 60000 };
+
+// === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
+const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
+// Deterministic US site-address repair for Elephant county data.
+// Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
+
+const enums = {
+ "street_suffix_type": [
+  "Rds",
+  "Blvd",
+  "Lk",
+  "Pike",
+  "Ky",
+  "Vw",
+  "Curv",
+  "Psge",
+  "Ldg",
+  "Mt",
+  "Un",
+  "Mdw",
+  "Via",
+  "Cor",
+  "Kys",
+  "Vl",
+  "Pr",
+  "Cv",
+  "Isle",
+  "Lgt",
+  "Hbr",
+  "Btm",
+  "Hl",
+  "Mews",
+  "Hls",
+  "Pnes",
+  "Lgts",
+  "Strm",
+  "Hwy",
+  "Trwy",
+  "Skwy",
+  "Is",
+  "Est",
+  "Vws",
+  "Ave",
+  "Exts",
+  "Cvs",
+  "Row",
+  "Rte",
+  "Fall",
+  "Gtwy",
+  "Wls",
+  "Clb",
+  "Frk",
+  "Cpe",
+  "Fwy",
+  "Knls",
+  "Rdg",
+  "Jct",
+  "Rst",
+  "Spgs",
+  "Cir",
+  "Crst",
+  "Expy",
+  "Smt",
+  "Trfy",
+  "Cors",
+  "Land",
+  "Uns",
+  "Jcts",
+  "Ways",
+  "Trl",
+  "Way",
+  "Trlr",
+  "Aly",
+  "Spg",
+  "Pkwy",
+  "Cmn",
+  "Dr",
+  "Grns",
+  "Oval",
+  "Cirs",
+  "Pt",
+  "Shls",
+  "Vly",
+  "Hts",
+  "Clf",
+  "Flt",
+  "Mall",
+  "Frds",
+  "Cyn",
+  "Lndg",
+  "Mdws",
+  "Rd",
+  "Xrds",
+  "Ter",
+  "Prt",
+  "Radl",
+  "Grvs",
+  "Rdgs",
+  "Inlt",
+  "Trak",
+  "Byu",
+  "Vlgs",
+  "Ctr",
+  "Ml",
+  "Cts",
+  "Arc",
+  "Bnd",
+  "Riv",
+  "Flds",
+  "Mtwy",
+  "Msn",
+  "Shrs",
+  "Rue",
+  "Crse",
+  "Cres",
+  "Anx",
+  "Drs",
+  "Sts",
+  "Holw",
+  "Vlg",
+  "Prts",
+  "Sta",
+  "Fld",
+  "Xrd",
+  "Wall",
+  "Tpke",
+  "Ft",
+  "Bg",
+  "Knl",
+  "Plz",
+  "St",
+  "Cswy",
+  "Bgs",
+  "Rnch",
+  "Frks",
+  "Ln",
+  "Mtn",
+  "Ctrs",
+  "Orch",
+  "Iss",
+  "Brks",
+  "Br",
+  "Fls",
+  "Trce",
+  "Park",
+  "Gdns",
+  "Rpds",
+  "Shl",
+  "Lf",
+  "Rpd",
+  "Lcks",
+  "Gln",
+  "Pl",
+  "Path",
+  "Vis",
+  "Lks",
+  "Run",
+  "Frg",
+  "Brg",
+  "Sqs",
+  "Xing",
+  "Pln",
+  "Glns",
+  "Blfs",
+  "Plns",
+  "Dl",
+  "Clfs",
+  "Ext",
+  "Pass",
+  "Gdn",
+  "Brk",
+  "Grn",
+  "Mnr",
+  "Cp",
+  "Pne",
+  "Spur",
+  "Opas",
+  "Upas",
+  "Tunl",
+  "Sq",
+  "Lck",
+  "Ests",
+  "Shr",
+  "Dm",
+  "Mls",
+  "Wl",
+  "Mnrs",
+  "Stra",
+  "Frgs",
+  "Frst",
+  "Flts",
+  "Ct",
+  "Mtns",
+  "Frd",
+  "Nck",
+  "Ramp",
+  "Vlys",
+  "Pts",
+  "Bch",
+  "Loop",
+  "Byp",
+  "Cmns",
+  "Fry",
+  "Walk",
+  "Hbrs",
+  "Dv",
+  "Hvn",
+  "Blf",
+  "Grv",
+  "Crk"
+ ],
+ "directional": [
+  "N",
+  "S",
+  "E",
+  "W",
+  "NE",
+  "NW",
+  "SE",
+  "SW"
+ ],
+ "source": "https://lexicon.elephant.xyz address class bafkreibrkscqlj2ny5yakwhkmtmjdwwuw6xx35fq4ef5jltvkgzbylti74"
+};
+const ALLOWED_SUFFIX = new Set(enums.street_suffix_type);
+const DIRS = new Set(enums.directional);
+const DIR_WORDS = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW' };
+
+// USPS Publication 28 street suffixes: common spelling -> standard abbreviation (lexicon casing).
+const SUFFIX_FORMS = {
+  Aly: ['ALLEY', 'ALLY', 'ALY'], Ave: ['AVENUE', 'AVE', 'AV', 'AVEN', 'AVENU', 'AVN', 'AVNUE'],
+  Blvd: ['BOULEVARD', 'BLVD', 'BOUL', 'BOULV'], Bnd: ['BEND', 'BND'], Cir: ['CIRCLE', 'CIR', 'CIRC', 'CIRCL', 'CRCL', 'CRCLE'],
+  Cirs: ['CIRCLES', 'CIRS'], Ct: ['COURT', 'CT', 'CRT'], Cts: ['COURTS', 'CTS'], Cv: ['COVE', 'CV'], Cres: ['CRESCENT', 'CRES', 'CRSENT', 'CRSNT'],
+  Crk: ['CREEK', 'CRK'], Xing: ['CROSSING', 'XING', 'CRSSNG'], Dr: ['DRIVE', 'DR', 'DRIV', 'DRV'], Drs: ['DRIVES', 'DRS'],
+  Expy: ['EXPRESSWAY', 'EXPY', 'EXP', 'EXPR', 'EXPRESS', 'EXPW'], Fwy: ['FREEWAY', 'FWY', 'FREEWY', 'FRWAY', 'FRWY'],
+  Gln: ['GLEN', 'GLN'], Grn: ['GREEN', 'GRN'], Grv: ['GROVE', 'GRV', 'GROV'], Hbr: ['HARBOR', 'HBR', 'HARB', 'HARBR', 'HRBOR'],
+  Hts: ['HEIGHTS', 'HTS', 'HT'], Hwy: ['HIGHWAY', 'HWY', 'HIGHWY', 'HIWAY', 'HIWY', 'HWAY'], Hl: ['HILL', 'HL'], Hls: ['HILLS', 'HLS'],
+  Holw: ['HOLLOW', 'HOLW', 'HLLW', 'HOLLOWS', 'HOLWS'], Is: ['ISLAND', 'IS', 'ISLND'], Jct: ['JUNCTION', 'JCT', 'JCTION', 'JCTN', 'JUNCTN', 'JUNCTON'],
+  Knl: ['KNOLL', 'KNL', 'KNOL'], Lk: ['LAKE', 'LK'], Lks: ['LAKES', 'LKS'], Lndg: ['LANDING', 'LNDG', 'LNDNG'], Ln: ['LANE', 'LN'],
+  Loop: ['LOOP', 'LOOPS'], Mall: ['MALL'], Mdw: ['MEADOW', 'MDW'], Mdws: ['MEADOWS', 'MDWS', 'MEDOWS'], Mews: ['MEWS'], Ml: ['MILL', 'ML'],
+  Mnr: ['MANOR', 'MNR'], Oval: ['OVAL', 'OVL'], Park: ['PARK', 'PRK'], Pkwy: ['PARKWAY', 'PKWY', 'PARKWY', 'PKWAY', 'PKY'],
+  Pass: ['PASS'], Path: ['PATH', 'PATHS'], Pike: ['PIKE', 'PIKES'], Pl: ['PLACE', 'PL'], Plz: ['PLAZA', 'PLZ', 'PLZA'], Pt: ['POINT', 'PT'],
+  Pnes: ['PINES', 'PNES'], Prt: ['PORT', 'PRT'], Rd: ['ROAD', 'RD'], Rds: ['ROADS', 'RDS'], Rdg: ['RIDGE', 'RDG', 'RDGE'], Riv: ['RIVER', 'RIV', 'RVR', 'RIVR'],
+  Row: ['ROW'], Rue: ['RUE'], Run: ['RUN'], Shr: ['SHORE', 'SHR', 'SHOAR'], Shrs: ['SHORES', 'SHRS', 'SHOARS'], Spg: ['SPRING', 'SPG', 'SPNG', 'SPRNG'],
+  Spgs: ['SPRINGS', 'SPGS', 'SPNGS', 'SPRNGS'], Sq: ['SQUARE', 'SQ', 'SQR', 'SQRE', 'SQU'], St: ['STREET', 'ST', 'STRT', 'STR'], Sts: ['STREETS', 'STS'],
+  Ter: ['TERRACE', 'TER', 'TERR'], Trce: ['TRACE', 'TRCE', 'TRACES'], Trl: ['TRAIL', 'TRL', 'TRAILS', 'TRLS'], Tpke: ['TURNPIKE', 'TPKE', 'TRNPK', 'TURNPK'],
+  Vw: ['VIEW', 'VW'], Vis: ['VISTA', 'VIS', 'VIST', 'VST', 'VSTA'], Vlg: ['VILLAGE', 'VLG', 'VILL', 'VILLAG', 'VILLG', 'VILLIAGE'], Vly: ['VALLEY', 'VLY', 'VALLY', 'VLLY'],
+  Walk: ['WALK', 'WALKS'], Way: ['WAY', 'WY'], Ways: ['WAYS'], Xrd: ['CROSSROAD', 'XRD'], Cswy: ['CAUSEWAY', 'CSWY', 'CAUSWA'], Ctr: ['CENTER', 'CTR', 'CEN', 'CENT', 'CENTR', 'CNTER', 'CNTR'],
+  Est: ['ESTATE', 'EST'], Ests: ['ESTATES', 'ESTS'], Fls: ['FALLS', 'FLS'], Frst: ['FOREST', 'FRST', 'FORESTS'], Gdns: ['GARDENS', 'GDNS', 'GARDNS'], Gdn: ['GARDEN', 'GDN', 'GARDN', 'GRDEN', 'GRDN'],
+  Isle: ['ISLE', 'ISLES'], Cyn: ['CANYON', 'CYN', 'CANYN', 'CNYN'], Br: ['BRANCH', 'BR', 'BRNCH'], Brg: ['BRIDGE', 'BRG', 'BRDGE'], Bch: ['BEACH', 'BCH'],
+  Cmn: ['COMMON', 'CMN'], Crse: ['COURSE', 'CRSE'], Cor: ['CORNER', 'COR'], Frk: ['FORK', 'FRK'], Byp: ['BYPASS', 'BYP', 'BYPA', 'BYPAS', 'BYPS'], Trak: ['TRACK', 'TRAK', 'TRACKS', 'TRK', 'TRKS'],
+};
+const SUFFIX = new Map();
+for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
+  if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
+  for (const f of forms) SUFFIX.set(f, abbr);
+}
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
+
+const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
+// A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
+const UNIT_VALUE = /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/;
+// A unit with no designator, trailing the street: one token with a digit, or a single letter ("1", "202C", "A").
+const TRAILING_UNIT = /^(?=[A-Z0-9-]*\d)[A-Z0-9]+(?:-[A-Z0-9]+)*$|^[A-Z]$/;
+const STATE_ZIP = /^([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/;
+const HOUSE = /^(\d+[A-Z]?|\d+-\d+[A-Z]?|[A-Z]?\d+)$/;
+
+const clean = (s) => s.toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Split "CITY, ST 12345" style tails. Returns { street, city, state, zip, zip4 }. */
+function splitLine(text, hint) {
+  const parts = clean(text).split(',').map((p) => p.trim()).filter(Boolean);
+  const out = { street: parts[0] ?? '', city: null, state: null, zip: null, zip4: null, unit: null };
+  // "4080 GLENCOE AVE, 219, MARINA DEL REY 90292": a short numeric segment after the street is a unit.
+  if (parts.length >= 3 && /^#?[0-9][0-9A-Z-]{0,5}$/.test(parts[1])) { out.unit = parts[1].replace(/^#/, ''); parts.splice(1, 1); }
+  if (parts.length < 2) {
+    // Comma-less "15915 BEATTIES FORD RD HUNTERSVILLE NC" when the seed carries city_name and state_code.
+    if (hint?.city && hint?.state && out.street) {
+      const hc = clean(String(hint.city));
+      const hs = clean(String(hint.state));
+      if (hc && /^[A-Z]{2}$/.test(hs)) {
+        const esc = hc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hm = out.street.match(new RegExp(`^(.+?)\\s+${esc}\\s+${hs}(?:\\s+(\\d{5})(?:-?(\\d{4}))?)?$`));
+        if (hm) {
+          out.street = hm[1].trim();
+          out.city = hc;
+          out.state = hs;
+          out.zip = hm[2] ?? null;
+          out.zip4 = hm[3] && hm[3] !== '0000' ? hm[3] : null;
+        }
+      }
+    }
+    return out;
+  }
+  let last = parts[parts.length - 1];
+  // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
+  const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
+  if (cz && !/(^|\s)[A-Z]{2}$/.test(cz[1].trim())) {
+    out.city = cz[1].trim(); out.zip = cz[2]; out.zip4 = cz[3] && cz[3] !== '0000' ? cz[3] : null;
+    return out;
+  }
+  // "FUQUAY VARINA NC 27526-3703" (city and state in one segment)
+  const m = last.match(/^(.*?)\s*\b([A-Z]{2})(?:\s+(\d{5})(?:-?(\d{4}))?)?$/);
+  if (m && STATE_ZIP.test(`${m[2]}${m[3] ? ' ' + m[3] : ''}`)) {
+    out.state = m[2]; out.zip = m[3] ?? null; out.zip4 = m[4] && m[4] !== '0000' ? m[4] : null;
+    if (m[1]) out.city = m[1].trim();
+    else if (parts.length >= 3) out.city = parts[parts.length - 2];
+  } else if (parts.length >= 2) {
+    out.city = last;
+  }
+  return out;
+}
+
+/**
+ * Parse one address. Returns { status: 'parsed', fields, unitSource } or { status: 'reason', reason }.
+ * fields use Elephant lexicon names.
+ */
+function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
+  if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
+  if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const line = splitLine(String(text), hint);
+  // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
+  let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+
+  // House number (keep "1/2" with it).
+  if (!HOUSE.test(toks[0]) || /^0+$/.test(toks[0])) return { status: 'reason', reason: 'NO_HOUSE_NUMBER' };
+  let number = toks.shift();
+  if (toks[0] && /^\d\/\d$/.test(toks[0])) number += ' ' + toks.shift();
+
+  // Explicit unit: designator + value, or "#K-204", at the end.
+  let unit = line.unit, unitSource = line.unit ? 'segment' : null;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.startsWith('#') && t.length > 1) { unit = t.slice(1); toks = toks.slice(0, i); unitSource = 'designator'; break; }
+    if (UNIT_DESIGNATOR.test(t) && i + 1 < toks.length && i > 0) {
+      unit = toks.slice(i + 1).join(' ').replace(/^#/, ''); toks = toks.slice(0, i); unitSource = 'designator'; break;
+    }
+  }
+
+  // Pre-directional (only if a name still follows). A spelled-out direction followed directly by the only
+  // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
+  let pre = null;
+  const d0 = DIR_WORDS[toks[0]] ?? toks[0];
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
+  if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
+
+  // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
+  const ROUTE = /^((US|STATE|COUNTY|SR|CR|FM|RM|RR|I|INTERSTATE|OLD) )*(HIGHWAY|HWY|ROAD|RD|ROUTE|RTE|FM|SR|CR)\s+\d+[A-Z]?$/;
+  const lastTok = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+  const routeToks = toks.length >= 2 && DIRS.has(lastTok) ? toks.slice(0, -1) : toks;
+  const isRoute = ROUTE.test(routeToks.join(' '));
+
+  // Rightmost suffix with a name before it.
+  let sIdx = -1;
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
+  let suffix = null, post = null, nameToks = toks;
+  if (sIdx >= 1) {
+    suffix = suffixOf(toks[sIdx]);
+    nameToks = toks.slice(0, sIdx);
+    let rest = toks.slice(sIdx + 1);
+    const r0 = DIR_WORDS[rest[0]] ?? rest[0];
+    if (rest.length && DIRS.has(r0)) { post = r0; rest = rest.slice(1); }
+    // City repeated after the street ("8504 HILLCREST DR MACCLENNY, MACCLENNY") or a designator with no value ("APT").
+    if (rest.length && line.city && rest.join(' ') === line.city) rest = [];
+    if (rest.length === 1 && UNIT_DESIGNATOR.test(rest[0])) rest = [];
+    if (rest.length && !unit) {
+      // Anything else after the street must look like a unit; "& 41 MCIVER W", "CR 23D", "- CR 23A N" do not.
+      if (rest.length !== 1 || !TRAILING_UNIT.test(rest[0])) return { status: 'reason', reason: 'UNPARSEABLE' };
+      unit = rest[0]; unitSource = 'trailing';
+    }
+    else if (rest.length && rest.join(' ') !== unit) return { status: 'reason', reason: 'UNPARSEABLE' };
+  } else {
+    // No suffix: "BROADWAY", "US HIGHWAY 27 N". A trailing directional is post-directional.
+    const last = DIR_WORDS[toks[toks.length - 1]] ?? toks[toks.length - 1];
+    if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
+  }
+  if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
+  if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
+  const name = nameToks.join(' ');
+
+  const fields = {
+    street_number: number,
+    street_pre_directional_text: pre,
+    street_name: name,
+    street_suffix_type: suffix,
+    street_post_directional_text: post,
+    unit_identifier: unit,
+    city_name: line.city,
+    state_code: line.state,
+    postal_code: line.zip,
+    plus_four_postal_code: line.zip4,
+  };
+  const bad = schemaProblem(fields);
+  if (bad) return { status: 'reason', reason: 'SCHEMA_PATTERN_FAIL', detail: bad };
+  return { status: 'parsed', fields, unitSource };
+}
+
+/** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
+function schemaProblem(f) {
+  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
+  if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
+  if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
+  if (f.plus_four_postal_code && !/^\d{4}$/.test(f.plus_four_postal_code)) return 'plus_four_postal_code';
+  return null;
+}
+
+const CONDO_TYPES = new Set(['Condominium', 'DetachedCondominium', 'NonWarrantableCondo', 'Cooperative', 'Unit', 'Apartment', 'Timeshare']);
+// Land without a home on it. A home and its empty lot often share one situs address; that is not a unit.
+const NOT_A_HOME = new Set(['LandParcel', 'VacantLand', 'ResidentialCommonElementsAreas']);
+/** A row counts as a home unless its property type says it is land only. Unknown types count as homes. */
+const isHome = (r) => !NOT_A_HOME.has(r.propertyType);
+
+/**
+ * Decision D3, as agreed Dec 3: a unit is required for condo-like properties, or when two or more
+ * HOMES share one street address. Land sharing an address with a home does not make it a unit.
+ */
+function unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress, parcelsAtStreetAddress }) {
+  const homes = homesAtStreetAddress ?? parcelsAtStreetAddress ?? 1;
+  return CONDO_TYPES.has(propertyType) || CONDO_TYPES.has(ownershipEstateType) || homes > 1;
+}
+
+const streetKey = (f) => [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].join('|');
+const fullKey = (f) => streetKey(f) + '|' + (f.unit_identifier ?? '');
+
+/**
+ * Repair one county's site addresses.
+ * rows: [{ id, parcelId|null, text, propertyType?, ownershipEstateType? }]
+ * Returns rows with { status: 'repaired', fields } or { status: 'reason', reason }. Order kept.
+ * Sharing is counted within one class (homes with homes, land with land), so a home and its empty
+ * lot at one address are each matched to their own parcel.
+ */
+function repairCounty(rows) {
+  const parsed = rows.map((r) => ({ r, p: parseAddress(r.text) }));
+  const byStreet = new Map(), byFull = new Map();
+  const add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  for (const { r, p } of parsed) {
+    if (p.status !== 'parsed' || !r.parcelId) continue;
+    const cls = isHome(r) ? 'H' : 'L';
+    add(byStreet, cls + streetKey(p.fields), r.parcelId);
+    add(byFull, cls + fullKey(p.fields), r.parcelId);
+  }
+  return parsed.map(({ r, p }) => {
+    if (p.status !== 'parsed') return { id: r.id, status: 'reason', reason: p.reason };
+    if (!r.parcelId) return { id: r.id, status: 'reason', reason: 'NO_PARCEL_MATCH' };
+    const cls = isHome(r) ? 'H' : 'L';
+    const homes = cls === 'H' ? byStreet.get('H' + streetKey(p.fields)).size : 1;
+    if (unitRequired({ ...r, homesAtStreetAddress: homes }) && !p.fields.unit_identifier)
+      return { id: r.id, status: 'reason', reason: 'UNIT_REQUIRED_NOT_FOUND' };
+    if (byFull.get(cls + fullKey(p.fields)).size > 1) return { id: r.id, status: 'reason', reason: 'MULTIPLE_PARCEL_MATCH' };
+    return { id: r.id, status: 'repaired', fields: p.fields, unitSource: p.unitSource };
+  });
+}
+
+const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PATTERN_FAIL', 'NO_PARCEL_MATCH', 'MULTIPLE_PARCEL_MATCH', 'UNIT_REQUIRED_NOT_FOUND'];
+  return { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS };
+})();
+// === END GENERATED _shared/address-repair ===
+
+// ===================================== helpers =====================================
+const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
+const num = (v) => (v == null || String(v).trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const pos = (v) => (num(v) != null && num(v) > 0 ? num(v) : null);
+const posInt = (v) => (pos(v) != null && Number.isInteger(num(v)) ? num(v) : null);
+const year = (v) => { const n = num(v); return Number.isInteger(n) && n >= 1700 && n <= 2100 ? n : null; };
+const nulls = (keys) => Object.fromEntries(keys.map((k) => [k, null]));
+const titleCase = (s) => s.toLowerCase().replace(/(^|[ \-',.])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+const link = (f) => ({ '/': `./${f}` });
+const bump = (stats, key, n = 1) => { stats[key] = (stats[key] || 0) + n; };
+const isList = (v) => Array.isArray(v) && (v.length === 0 || Array.isArray(v[0]));
+const pairsOf = (v) => (v === undefined ? [] : isList(v) ? v : [v]);
+
+// Excel date serial (1900 system, as the workbooks hold dates) -> YYYY-MM-DD.
+export const excelDate = (v) => {
+  const n = num(v);
+  if (n == null || n < 1 || n > 80000) return null;
+  return new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000).toISOString().slice(0, 10);
+};
+
+// The archived capture's request (receipt.json `request`) -> lexicon source_http_request
+export function sourceRequest(request) {
+  if (!request || !request.url) throw new Error('the tax-digest capture carries no request');
+  const u = new URL(request.url);
+  const mv = {};
+  for (const [k, v] of u.searchParams) (mv[k] = mv[k] || []).push(v);
+  return { method: request.method || 'GET', url: `${u.origin}${u.pathname}`, multiValueQueryString: mv };
+}
+
+// The three files of the tax digest capture, by the `table` each record carries
+export const TABLES = { ownership: '2026 Property Ownership.tsv', improvement: 'CamaFull_Improv.tsv', land: 'CamaFull_Land.tsv' };
+
+// ---- property type / usage from the 2026 property class code (PROPCLAS) ----------------------
+// [property_type, property_usage_type]. Unlisted codes: type from the class description (vacant -> VacantLand, else
+// LandParcel), usage null.
+const CLASS = {
+  100: ['VacantLand', 'Residential'], 101: ['SingleFamily', 'Residential'], 102: ['Duplex', 'Residential'],
+  103: ['3Units', 'Residential'], 105: ['LandParcel', 'Residential'], 106: ['Condominium', 'Residential'],
+  107: ['Townhouse', 'Residential'], 108: ['MobileHome', 'Residential'], 109: ['LandParcel', 'Residential'],
+  110: ['LandParcel', 'Residential'], 111: ['MobileHome', 'Residential'], 112: ['LandParcel', 'Conservation'],
+  113: ['VacantLand', 'Conservation'], 115: ['VacantLand', 'Conservation'], 117: ['LandParcel', 'Conservation'],
+  119: ['ResidentialCommonElementsAreas', 'ResidentialCommonElementsAreas'], 120: ['ResidentialCommonElementsAreas', 'ResidentialCommonElementsAreas'],
+  122: ['ResidentialCommonElementsAreas', 'ResidentialCommonElementsAreas'], 123: ['VacantLand', 'Residential'],
+  124: ['VacantLand', 'Agricultural'], 125: ['LandParcel', 'Agricultural'], 140: ['LandParcel', 'Residential'],
+  141: ['LandParcel', 'Residential'], 150: ['VacantLand', 'Residential'], 151: ['LandParcel', 'Residential'],
+  197: ['LandParcel', 'Residential'], 198: ['LandParcel', 'Residential'], 199: ['LandParcel', 'Residential'],
+  202: ['Duplex', 'Residential'], 203: ['3Units', 'Residential'], 204: ['4Units', 'Residential'],
+  211: ['Apartment', 'Residential'], 212: ['Apartment', 'Residential'], 213: ['LandParcel', 'MobileHomePark'],
+  214: ['Apartment', 'Residential'], 252: ['LandParcel', 'Hotel'], 253: ['LandParcel', 'Hotel'], 254: ['LandParcel', 'Hotel'],
+  255: ['LandParcel', 'Hotel'], 256: ['LandParcel', 'Hotel'], 257: ['LandParcel', 'Hotel'], 299: ['LandParcel', 'Commercial'],
+  300: ['VacantLand', 'Commercial'], 301: ['LandParcel', 'Commercial'], 303: ['LandParcel', 'Entertainment'],
+  316: ['LandParcel', 'HomesForAged'], 320: ['LandParcel', 'Commercial'], 321: ['LandParcel', 'Restaurant'],
+  322: ['LandParcel', 'Commercial'], 325: ['LandParcel', 'Restaurant'], 329: ['LandParcel', 'AutoSalesRepair'],
+  331: ['LandParcel', 'AutoSalesRepair'], 332: ['LandParcel', 'AutoSalesRepair'], 336: ['LandParcel', 'AutoSalesRepair'],
+  337: ['LandParcel', 'AutoSalesRepair'], 340: ['LandParcel', 'ShoppingCenterRegional'], 341: ['LandParcel', 'ShoppingCenterRegional'],
+  342: ['LandParcel', 'ShoppingCenterCommunity'], 343: ['LandParcel', 'ShoppingCenterCommunity'], 344: ['LandParcel', 'ShoppingCenterCommunity'],
+  345: ['LandParcel', 'DepartmentStore'], 346: ['LandParcel', 'DepartmentStore'], 347: ['LandParcel', 'Supermarket'],
+  348: ['LandParcel', 'ServiceStation'], 349: ['LandParcel', 'MedicalOffice'], 351: ['LandParcel', 'FinancialInstitution'],
+  353: ['LandParcel', 'OfficeBuilding'], 354: ['LandParcel', 'OfficeBuilding'], 355: ['Unit', 'OfficeBuilding'],
+  356: ['Unit', 'RetailStore'], 357: ['Unit', 'Warehouse'], 361: ['LandParcel', 'MortuaryCemetery'], 362: ['LandParcel', 'Commercial'],
+  365: ['LandParcel', 'Theater'], 367: ['LandParcel', 'ClubsLodges'], 368: ['LandParcel', 'TransportationTerminal'],
+  369: ['LandParcel', 'Commercial'], 370: ['LandParcel', 'NurseryGreenhouse'], 371: ['LandParcel', 'RetailStore'],
+  373: ['LandParcel', 'RetailStore'], 374: ['LandParcel', 'RetailStore'], 375: ['LandParcel', 'ServiceStation'],
+  381: ['LandParcel', 'Entertainment'], 382: ['LandParcel', 'Entertainment'], 383: ['LandParcel', 'Recreational'],
+  385: ['LandParcel', 'Recreational'], 387: ['LandParcel', 'GolfCourse'], 388: ['LandParcel', 'ClubsLodges'],
+  390: ['LandParcel', 'Entertainment'], 391: ['LandParcel', 'DataCenter'], 392: ['LandParcel', 'LumberYard'],
+  395: ['LandParcel', 'TransportationTerminal'], 396: ['LandParcel', 'Warehouse'], 397: ['LandParcel', 'Warehouse'],
+  398: ['LandParcel', 'Warehouse'], 399: ['LandParcel', 'Warehouse'], 401: ['LandParcel', 'Industrial'],
+  412: ['LandParcel', 'PrivateHospital'], 459: ['LandParcel', 'MineralProcessing'], 500: ['VacantLand', 'Commercial'],
+  501: ['LandParcel', 'SewageDisposal'], 506: ['LandParcel', 'SewageDisposal'], 520: ['LandParcel', 'Commercial'],
+  600: ['VacantLand', null], 601: ['LandParcel', 'MortuaryCemetery'], 605: ['LandParcel', 'Residential'],
+  610: ['LandParcel', 'Recreational'], 611: ['LandParcel', 'CulturalOrganization'], 612: ['LandParcel', 'PublicSchool'],
+  613: ['LandParcel', 'PrivateSchool'], 615: ['LandParcel', null], 620: ['LandParcel', 'Church'], 621: ['SingleFamily', 'Church'],
+  626: ['LandParcel', 'GovernmentProperty'], 630: ['LandParcel', 'NonProfitCharity'], 634: ['LandParcel', 'HomesForAged'],
+  637: ['LandParcel', 'ClubsLodges'], 640: ['LandParcel', 'PublicHospital'],
+  650: ['VacantLand', 'GovernmentProperty'], 651: ['LandParcel', 'GovernmentProperty'], 654: ['LandParcel', 'GovernmentProperty'],
+  655: ['LandParcel', 'ForestParkRecreation'], 657: ['LandParcel', 'GovernmentProperty'], 658: ['LandParcel', 'GovernmentProperty'],
+  659: ['LandParcel', 'GovernmentProperty'], 660: ['LandParcel', 'GovernmentProperty'], 661: ['LandParcel', 'GovernmentProperty'],
+  662: ['LandParcel', 'GovernmentProperty'], 663: ['LandParcel', 'TransportationTerminal'], 664: ['LandParcel', 'TransportationTerminal'],
+  665: ['LandParcel', 'Utility'], 670: ['LandParcel', 'GovernmentProperty'],
+  671: ['LandParcel', 'GovernmentProperty'], 673: ['LandParcel', 'GovernmentProperty'], 674: ['LandParcel', 'GovernmentProperty'],
+  675: ['LandParcel', 'GovernmentProperty'], 676: ['LandParcel', 'GovernmentProperty'], 677: ['LandParcel', 'GovernmentProperty'],
+  678: ['LandParcel', 'GovernmentProperty'], 679: ['LandParcel', 'GovernmentProperty'], 681: ['LandParcel', 'GovernmentProperty'],
+  682: ['LandParcel', 'GovernmentProperty'], 683: ['LandParcel', 'GovernmentProperty'], 684: ['LandParcel', 'GovernmentProperty'],
+  685: ['LandParcel', 'GovernmentProperty'], 686: ['LandParcel', 'GovernmentProperty'], 690: ['LandParcel', 'GovernmentProperty'],
+  691: ['LandParcel', 'GovernmentProperty'], 699: ['LandParcel', null],
+  700: ['VacantLand', 'Utility'], 701: ['LandParcel', 'Railroad'], 702: ['LandParcel', 'Utility'], 703: ['LandParcel', 'Utility'],
+  706: ['LandParcel', 'Utility'], 710: ['LandParcel', 'TelecommunicationsFacility'], 711: ['LandParcel', 'TelecommunicationsFacility'],
+  799: ['LandParcel', 'Utility'],
+};
+const CONDO = new Set([106, 122, 322, 355, 356, 357]);
+export function classOf(code, desc, stats = {}) {
+  const m = CLASS[num(code)];
+  if (m) return { type: m[0], usage: m[1] };
+  bump(stats, 'property_class_unmapped');
+  return { type: /vacant/i.test(desc ?? '') ? 'VacantLand' : 'LandParcel', usage: null };
+}
+
+// ---- building codes (CamaFull_Improv) ------------------------------------------------------
+const EXTWALL = {
+  'Wood siding': 'Wood Siding', 'Wood siding-economy': 'Wood Siding', Brick: 'Brick', 'Brick veneer': 'Brick',
+  'Vinyl siding': 'Vinyl Siding', Stucco: 'Stucco', Metal: 'Metal Siding', 'Hardi-Plank Lap Siding': 'Fiber Cement Siding',
+  Stone: 'Natural Stone', 'Log rustic': 'Log', 'Conc block 12': 'Concrete Block', 'Dryvit (EIFS)': 'EIFS',
+};
+// Roof material: composition shingle (240-260 lb) -> roof_material_type Composition only (3-tab vs architectural is
+// not stated).
+const ROOFMAT = {
+  'Comp sh 240-260#': { roof_material_type: 'Composition' }, 'Asphalt shingles': { roof_material_type: 'Shingle' },
+  Metal: { roof_material_type: 'Metal' }, 'Metal stand seam': { roof_material_type: 'Metal', roof_covering_material: 'Metal Standing Seam' },
+  'Metal flat seam': { roof_material_type: 'Metal' }, 'Aluminum sheet': { roof_material_type: 'Metal' },
+  'Clay tile': { roof_material_type: 'Tile', roof_covering_material: 'Clay Tile' }, 'Shake shingles-med': { roof_material_type: 'Wood', roof_covering_material: 'Wood Shake' },
+};
+const ROOFDESIGN = { 'Gable-Hip': 'Combination', Gable: 'Gable', Gambrel: 'Gambrel', Complex: 'Combination' };
+// Foundation: share of the footprint over basement / crawl space.
+function foundationOf(raw) {
+  const v = str(raw);
+  if (!v || v === 'None') return null;
+  if (/^Full Bsmt$/.test(v)) return 'Full Basement';
+  if (/Bsmt/.test(v)) return 'Partial Basement';
+  if (/Crawl/.test(v)) return 'Crawl Space';
+  return null;
+}
+const FRAME = {
+  'Wood frame': 'Wood Frame', 'Wood Frame': 'Wood Frame', 'Wood 2x4 stud 24"oc': 'Wood Frame', 'Reinforced Concrete': 'Poured Concrete',
+  'Fireproof Steel': 'Steel Frame', Steel: 'Steel Frame', 'Metal stud': 'Steel Frame', Masonry: 'Masonry', 'Concrete block': 'Concrete Block',
+  'Custom log other': 'Log Construction', 'Kit Log 8"': 'Log Construction',
+};
+const STYLE = { Ranch: 'Ranch', Colonial: 'Colonial' };
+const BLDG = {
+  Townhouse: { attach: 'Attached', form: 'TownhouseRowhouse' }, Duplex: { attach: 'Attached', form: 'Duplex' },
+  'Mobile Home': { form: 'MobileHome' }, Condominium: { form: 'ApartmentUnit' },
+};
+// CAMA BldgType "Condominium" is also used on non-condo classes (351 class 107 Townhome parcels, a few 101/197/677).
+// ApartmentUnit only when the property class is a condo class; otherwise use the class's own form (107 -> townhouse).
+const CLASS_SHAPE = { 107: BLDG.Townhouse };
+function shapeOf(bldgType, propclas) {
+  const shape = BLDG[str(bldgType)] ?? null;
+  if (shape?.form !== 'ApartmentUnit' || CONDO.has(num(propclas))) return shape;
+  return CLASS_SHAPE[num(propclas)] ?? null;
+}
+const mapped = (table, raw) => { const v = str(raw); return v ? table[v] ?? null : null; };
+const stories = (v) => { const s = str(v); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n > 0 && n <= 60 ? n : null; };
+
+const STRUCTURE_REQUIRED = [
+  'architectural_style_type', 'attachment_type', 'exterior_wall_material_primary', 'exterior_wall_material_secondary',
+  'exterior_wall_condition', 'exterior_wall_insulation_type', 'flooring_material_primary', 'flooring_material_secondary',
+  'subfloor_material', 'flooring_condition', 'interior_wall_structure_material', 'interior_wall_surface_material_primary',
+  'interior_wall_surface_material_secondary', 'interior_wall_finish_primary', 'interior_wall_finish_secondary',
+  'interior_wall_condition', 'roof_covering_material', 'roof_underlayment_type', 'roof_structure_material', 'roof_design_type',
+  'roof_condition', 'roof_age_years', 'gutters_material', 'gutters_condition', 'roof_material_type', 'foundation_type',
+  'foundation_material', 'foundation_waterproofing', 'foundation_condition', 'ceiling_structure_material',
+  'ceiling_surface_material', 'ceiling_insulation_type', 'ceiling_height_average', 'ceiling_condition', 'exterior_door_material',
+  'interior_door_material', 'window_frame_material', 'window_glazing_type', 'window_operation_type', 'window_screen_material',
+  'primary_framing_material', 'secondary_framing_material', 'structural_damage_indicators',
+];
+const UTILITY_REQUIRED = [
+  'cooling_system_type', 'heating_system_type', 'public_utility_type', 'sewer_type', 'water_source_type', 'plumbing_system_type',
+  'plumbing_system_type_other_description', 'electrical_panel_capacity', 'electrical_wiring_type', 'hvac_condensing_unit_present',
+  'electrical_wiring_type_other_description', 'solar_panel_type', 'solar_panel_type_other_description', 'smart_home_features',
+  'smart_home_features_other_description', 'hvac_unit_condition', 'hvac_unit_issues',
+];
+const LAYOUT_REQUIRED = [
+  'flooring_material_type', 'size_square_feet', 'has_windows', 'window_design_type', 'window_material_type',
+  'window_treatment_type', 'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage',
+  'countertop_material', 'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements',
+  'pool_type', 'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues',
+  'pool_condition', 'pool_surface_type', 'pool_water_quality',
+];
+const LOT_REQUIRED = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
+  'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
+
+function structureOf(b, base, propclas) {
+  const shape = shapeOf(b.BldgType, propclas);
+  const fin = posInt(b.BsmtFin), area = posInt(b.BsmtArea);
+  const s = {
+    architectural_style_type: STYLE[str(b.BldgType)] ?? null,
+    attachment_type: shape?.attach ?? null,
+    exterior_wall_material_primary: mapped(EXTWALL, b.ExtDesc1),
+    roof_design_type: mapped(ROOFDESIGN, b.RoofDesc),
+    foundation_type: foundationOf(b.Foundat),
+    primary_framing_material: mapped(FRAME, b.ConstFr),
+    roof_covering_material: null,
+    roof_material_type: null,
+  };
+  const rm = mapped(ROOFMAT, b.RoofMatD);
+  if (rm) Object.assign(s, rm);
+  const st = stories(b.Stories);
+  const extra = {
+    ...(st != null ? { number_of_stories: st } : {}),
+    ...(fin != null ? { finished_basement_area: fin } : {}),
+    ...(area != null && (fin ?? 0) <= area ? { unfinished_basement_area: area - (fin ?? 0) } : {}),
+  };
+  if (!Object.values(s).some((v) => v != null) && !Object.keys(extra).length) return null;
+  return { ...base, ...nulls(STRUCTURE_REQUIRED), ...s, ...extra };
+}
+// Heating from the improvement record; cooling from the central-AC flag; public water / sewer from the land record's
+// utility flags (Y = the utility serves the parcel; blank = not recorded).
+const HEAT = { 'Forced hot air-gas': 'GasFurnace', 'Forced hot air-elec': 'ElectricFurnace', 'Forced hot air': 'Central', 'Central Warm Air': 'Central', 'Heat pump': 'HeatPump' };
+function utilityOf(b, land, base) {
+  const heat = str(b?.HeatDesc);
+  const hs = heat && HEAT[heat] ? HEAT[heat] : null;
+  const cool = str(b?.CentrlAC) === 'Y' ? 'CentralAir' : null;
+  const water = str(land?.Water) === 'Y' ? 'Public' : null;
+  const sewer = str(land?.Sewer) === 'Y' ? 'Public' : null;
+  if (!hs && !cool && !water && !sewer) return null;
+  return { ...base, ...nulls(UTILITY_REQUIRED), heating_system_type: hs, cooling_system_type: cool, water_source_type: water, sewer_type: sewer };
+}
+// Rooms: bedrooms; 2-fixture baths = half baths; 3-, 4- and 5-fixture baths = full baths. A count of 100 or more is
+// not a room count (the CAMA field holds a code there) and gives no rooms.
+function roomsOf(b) {
+  const out = [];
+  const add = (n, type) => { const k = posInt(n); for (let i = 0; i < (k && k < 100 ? k : 0); i++) out.push(type); };
+  add(b.NumBdRms, 'Bedroom'); add(b.Num3Baths, 'Full Bathroom'); add(b.Num4Baths, 'Full Bathroom'); add(b.Num5Baths, 'Full Bathroom');
+  add(b.Num2Baths, 'Half Bathroom / Powder Room');
+  return out;
+}
+
+// ---- owners -------------------------------------------------------------------------------
+// The roll prints each owner as one string, "LAST FIRST [MIDDLE]" for people. A name that is neither an organization
+// nor a clean 2-4 token person name is not written (never guessed).
+const ORG = /(^\d)|\b(L ?L ?C|INC|CORP|CORPORATION|CO|COMPANY|L ?P|LLP|LLLP|LTD|TRUST|TRUSTEES?|TR|TRS|BANK|ASSN|ASSOC|ASSOCIATES?|ASSOCIATION|REALTY|HOLDINGS?|PROPERTIES|PROPERTY|DEVELOPMENT|DEV|MANAGEMENT|MGMT|GROUP|ENTERPRISES?|PARTNERS|PARTNERSHIP|CHURCH|MINISTRIES|TEMPLE|CONGREGATION|SOCIETY|FOUNDATION|AUTHORITY|DISTRICT|TOWN|CITY|COUNTY|STATE|SCHOOL|UNIVERSITY|COLLEGE|HOSPITAL|CLUB|FUND|INSTITUTE|CENTER|RAILROAD|RAILWAY|DEPT|DEPARTMENT|ELECTRIC|GEORGIA|GWINNETT|HOMES|HOMEOWNERS|HOA|ESTATE|ESTATES|SERVICES?|SYSTEMS?|NATIONAL|AMERICA|AMERICAN|UNITED|USA|INTERNATIONAL|COMMUNITY|BOARD|COMMISSION|CONDOMINIUM|VENTURES?|INVESTMENTS?|CAPITAL|FUNDING|LENDING|MORTGAGE|BORROWER|OWNER|LIVING|REVOCABLE|IRREVOCABLE|FAMILY|PLLC|PC|PA|SFR|RESIDENTIAL|RENTAL|RENTALS|LEASING|LANDCO|FINANCE)\b/;
+const CARE_OF = /^(C\/O\b|ATTN\b|%)/i;
+const NAME_TOKEN = /^[A-Z]+(['\-][A-Z]+)*$/;
+const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
+export function owner(raw) {
+  const name = str(raw);
+  if (!name || CARE_OF.test(name)) return null;
+  const up = name.toUpperCase();
+  if (ORG.test(up)) return { kind: 'company', name };
+  let suffix = null;
+  const t = up.split('&')[0].replace(/[,.]/g, ' ').trim().split(/\s+/)
+    .filter((x) => (SUFFIX[x] && !suffix ? ((suffix = SUFFIX[x]), false) : true));
+  if (t.length < 2 || t.length > 4 || !t.every((x) => NAME_TOKEN.test(x))) return null;
+  return { kind: 'person', last_name: titleCase(t[0]), first_name: titleCase(t[1]), middle_name: t.length > 2 ? titleCase(t.slice(2).join(' ')) : null, suffix_name: suffix };
+}
+
+// Deed reference "56311 18" (book page). "00000 00000" / "0 0" are placeholders, not a deed.
+function deedRef(raw) {
+  const v = str(raw);
+  if (!v) return null;
+  const [book, page, ...rest] = v.split(' ');
+  if (rest.length || !/^\d+$/.test(book ?? '')) return { ref: v, book: null, page: null };
+  if (/^0+$/.test(book) && (!page || /^0+$/.test(page))) return null;
+  return { ref: v, book: String(Number(book)), page: page && /^\d+$/.test(page) && !/^0+$/.test(page) ? String(Number(page)) : null };
+}
+const instrument = (raw) => { const v = str(raw); return v && v !== '0' ? v : null; };
+
+// ===================================== Seed =====================================
+// The parcel's rows of a tax-digest capture: { roll, imps (in record order), land }
+export function rowsOf(cap) {
+  const recs = (cap && cap.records) || [];
+  const pick = (t) => recs.filter((r) => r.table === t).map((r) => r.row);
+  const roll = pick('ownership');
+  const land = pick('land');
+  if (roll.length !== 1) throw new Error(`expected one ownership roll row for ${cap && cap.parcel_identifier}, got ${roll.length}`);
+  if (land.length > 1) throw new Error(`expected at most one land row for ${cap.parcel_identifier}, got ${land.length}`);
+  return { roll: roll[0], imps: pick('improvement'), land: land[0] ?? null };
+}
+
+// Seed: parcel.json and address.json (the converter's propertyCore). Site line "STREET, CITY, GA ZIP"; city only when
+// it is a plain name; municipality from the tax district when it is a city (district 2 and up, not a CID/TAD).
+export function seedOf(roll, request) {
+  const pin = str(roll.PIN);
+  if (!pin) throw new Error('roll row without PIN');
+  const base = { source_http_request: sourceRequest(request), request_identifier: pin };
+  const situs = str(roll.PROPERTYSTREET);
+  const city = str(roll.PROPERTYCity);
+  const zip = str(roll.PROPERTYZip)?.match(/^(\d{5})/)?.[1] ?? null;
+  const cityOk = city && /^[A-Za-z][A-Za-z \-']+$/.test(city) && city.toUpperCase() !== 'COUNTY' ? city.toUpperCase() : null;
+  const line = situs ? [situs, cityOk, ['GA', zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') : null;
+  const dist = str(roll.DISTNUM_DESC);
+  const muniNum = num(roll.DISTNUM);
+  const muni = Number.isInteger(muniNum) && muniNum >= 2 && dist && !/CID|TAD/.test(dist) ? titleCase(dist) : null;
+  return {
+    parcel: { ...base, parcel_identifier: pin },
+    address: {
+      ...base,
+      unnormalized_address: line,
+      ...(line && cityOk ? { city_name: cityOk } : {}),
+      ...(line ? { state_code: 'GA', country_code: 'US' } : {}),
+      ...(line && zip ? { postal_code: zip } : {}),
+      ...(line && muni ? { municipality_name: muni } : {}),
+    },
+  };
+}
+
+// ===================================== County group =====================================
+// One property from its roll row, improvement rows and land row -> { files, cty } (file names -> entities /
+// relationship files, County root). The Seed's parcel.json and address.json are included so the group can link them.
+export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
+  const seed = seedOf(r, request);
+  const pin = seed.parcel.parcel_identifier;
+  const base = { source_http_request: seed.parcel.source_http_request, request_identifier: pin };
+  const files = {}; const cty = {};
+  const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
+
+  const cls = classOf(r.PROPCLAS, r.PCDESC, stats);
+  const dwellings = imps.filter((b) => str(b.ImprType) === 'DWELLING');
+  const first = dwellings[0] ?? imps[0] ?? null;
+  const bt = first ? shapeOf(first.BldgType, r.PROPCLAS) : null;
+  const heated = imps.length === 1 ? posInt(imps[0].FinSize) : (dwellings.length === 1 ? posInt(dwellings[0].FinSize) : null);
+  const built = year(first?.YrBuilt);
+  const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
+
+  files['parcel.json'] = seed.parcel;
+  files['address.json'] = seed.address;
+  files['property.json'] = {
+    ...base, parcel_identifier: pin,
+    property_type: cls.type,
+    property_usage_type: cls.usage,
+    property_legal_description_text: str(r.LEGAL1),
+    ...(imps.length ? { build_status: 'Improved' } : vacant ? { build_status: 'VacantLand' } : {}),
+    ...(num(r.PROPCLAS) === 199 || num(r.PROPCLAS) === 198 ? { build_status: 'UnderConstruction' } : {}),
+    ...(heated != null && heated >= 10 ? { livable_floor_area: String(heated) } : {}),
+    ...(built ? { property_structure_built_year: built } : {}),
+    ...(bt?.form ? { structure_form: bt.form } : {}),
+    ...(CONDO.has(num(r.PROPCLAS)) ? { ownership_estate_type: 'Condominium' } : {}),
+    ...(str(r.ZONEDESC) ? { zoning: str(r.ZONEDESC) } : {}),
+  };
+  cty.property_has_parcel = [rel('relationship_property_parcel.json', 'property.json', 'parcel.json')];
+  cty.property_has_address = rel('relationship_property_address.json', 'property.json', 'address.json');
+
+  // lot: land record size (square feet / acres), else the roll's legal acreage.
+  const sqft = posInt(land?.SqFt), acres = pos(land?.Acres) ?? pos(r.LEGALAC);
+  if (sqft || acres) {
+    const ac = acres ? Math.round(acres * 10000) / 10000 : Math.round((sqft / 43560) * 10000) / 10000;
+    const sf = sqft ?? (acres ? Math.round(acres * 43560) : null);
+    files['lot.json'] = { ...base, ...nulls(LOT_REQUIRED), lot_area_sqft: sf > 0 ? sf : null, lot_size_acre: ac > 0 ? ac : null,
+      lot_type: ac > 0 ? (ac > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre') : null };
+    cty.property_has_lot = rel('relationship_property_lot.json', 'property.json', 'lot.json');
+  }
+
+  // tax: the digest year. Appraised (fair market) land / building (+ other improvements) / total and the 40% assessed.
+  const taxYear = Number(excelDate(r.ASSMNT1D)?.slice(0, 4)) || 2026;
+  const land$ = num(r.LANDVAL1), bldg$ = num(r.DWLGVAL1), oth$ = num(r.OTHVAL1), total$ = num(r.TOTVAL1), assessed$ = num(r.TAXTOT1);
+  if ([land$, bldg$, total$, assessed$].some((v) => v != null)) {
+    files['tax_1.json'] = {
+      ...base, tax_year: taxYear,
+      property_building_amount: bldg$ != null ? bldg$ + (oth$ ?? 0) : null, monthly_tax_amount: null, period_start_date: null, period_end_date: null,
+      ...(land$ != null ? { property_land_amount: land$ } : {}),
+      ...(total$ != null ? { property_market_value_amount: total$ } : {}),
+      ...(assessed$ != null ? { property_assessed_value_amount: assessed$ } : {}),
+    };
+    cty.property_has_tax = [rel('relationship_property_tax_1.json', 'property.json', 'tax_1.json')];
+  }
+
+  // sales 1..3 (most recent first): date, price, deed book/page and the land record's instrument number (only when
+  // the land record carries the same deed reference and date in that slot). The roll repeats one transfer across
+  // slots: an exact repeat is one sale.
+  const sales = [];
+  for (const i of [1, 2, 3]) {
+    const date = excelDate(r[`SALE${i}D`]);
+    const amt = pos(r[`SALE${i}AMT`]);
+    const deed = deedRef(r[`DOC${i}REF`]);
+    const landSame = land && str(land[`Doc${i}Ref`]) === str(r[`DOC${i}REF`]) && excelDate(land[`Sale${i}D`]) === date;
+    const inst = landSame ? instrument(land[`Doc${i}Num`]) : null;
+    if (!date && !amt && !deed && !inst) continue;
+    const key = JSON.stringify([date, amt, deed?.ref, inst]);
+    if (sales.some((s) => s.key === key)) continue;
+    sales.push({ key, date, amt, deed, inst });
+  }
+  sales.forEach((s, k) => {
+    const n = k + 1;
+    files[`sales_history_${n}.json`] = { ...base, ownership_transfer_date: s.date, ...(s.amt ? { purchase_price_amount: s.amt } : {}) };
+    (cty.property_has_sales_history ??= []).push(rel(`relationship_property_sales_history_${n}.json`, 'property.json', `sales_history_${n}.json`));
+    if (s.deed?.book || s.deed?.page || s.inst) {
+      files[`deed_${n}.json`] = { ...base, ...(s.deed?.book ? { book: s.deed.book } : {}), ...(s.deed?.page ? { page: s.deed.page } : {}), ...(s.inst ? { instrument_number: s.inst } : {}) };
+      (cty.sales_history_has_deed ??= []).push(rel(`relationship_sales_history_${n}_deed_${n}.json`, `sales_history_${n}.json`, `deed_${n}.json`));
+    }
+  });
+  bump(stats, 'sales', sales.length);
+
+  // current owners of record: buyers on the most recent sale (an undated sale when the roll has none), with the
+  // roll's mailing address.
+  const owners = [owner(r.OWNERNAME1), owner(r.OWNERNAME2)];
+  for (const raw of [r.OWNERNAME1, r.OWNERNAME2]) if (str(raw) && !owner(raw)) bump(stats, CARE_OF.test(str(raw)) ? 'owner_care_of' : 'owner_unparsed');
+  if (owners.some(Boolean)) {
+    if (!sales.length) {
+      files['sales_history_1.json'] = { ...base, ownership_transfer_date: null };
+      cty.property_has_sales_history = [rel('relationship_property_sales_history_1.json', 'property.json', 'sales_history_1.json')];
+    }
+    const mailStreet = str(r.OWNERADDRESS1), mailCity = str(r.OWNERCITY);
+    const mail = [mailStreet, mailCity, [str(r.OWNERSTATE), str(r.OWNERZIP)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    const n = { person: 0, company: 0 }; const seen = new Set(); let mailWritten = false;
+    for (const o of owners) {
+      if (!o) continue;
+      const k = JSON.stringify(o); if (seen.has(k)) continue; seen.add(k);
+      const i = ++n[o.kind]; const f = `${o.kind}_${i}.json`;
+      files[f] = o.kind === 'company'
+        ? { ...base, name: o.name, sunbiz_document_number: null }
+        : { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null,
+            suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
+      (cty[`sales_history_has_${o.kind}`] ??= []).push(rel(`relationship_sales_history_${o.kind}_${i}.json`, 'sales_history_1.json', f));
+      if (mailStreet || mailCity) {
+        if (!mailWritten) { files['address_2.json'] = { ...base, unnormalized_address: mail }; mailWritten = true; }
+        (cty[`${o.kind}_has_mailing_address`] ??= []).push(rel(`relationship_${o.kind}_mailing_address_${i}.json`, f, 'address_2.json'));
+      }
+    }
+  }
+
+  // buildings. One improvement: property -> structure, room layouts. Several: property -> Building layout i ->
+  // structure i and room layouts. Utility from the first dwelling (or first improvement) and the land record.
+  bump(stats, 'buildings', imps.length);
+  const u = utilityOf(first, land, base);
+  if (u) { files['utility.json'] = u; cty.property_has_utility = rel('relationship_property_utility.json', 'property.json', 'utility.json'); }
+  const layoutBase = (extra) => ({ ...base, ...nulls(LAYOUT_REQUIRED), is_finished: true, is_exterior: false, ...extra });
+  let li = 0;
+  const addRooms = (b, parentFile, relKey, building) => {
+    const counter = {};
+    for (const t of roomsOf(b)) {
+      counter[t] = (counter[t] ?? 0) + 1;
+      const f = `layout_${++li}.json`;
+      files[f] = layoutBase({ space_type: t, space_type_index: building ? `${building}.${counter[t]}` : String(counter[t]) });
+      (cty[relKey] ??= []).push(rel(`relationship_${parentFile.replace('.json', '')}_layout_${li}.json`, parentFile, f));
+    }
+  };
+  if (imps.length === 1) {
+    const s = structureOf(imps[0], base, r.PROPCLAS);
+    if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
+    addRooms(imps[0], 'property.json', 'property_has_layout');
+  } else if (imps.length > 1) {
+    imps.forEach((b, i) => {
+      const n = i + 1; const f = `layout_${++li}.json`;
+      files[f] = layoutBase({
+        space_type: 'Building', space_type_index: String(n), building_number: n,
+        ...(year(b.YrBuilt) ? { built_year: year(b.YrBuilt) } : {}),
+        ...(posInt(b.FinSize) ? { livable_area_sq_ft: posInt(b.FinSize) } : {}),
+      });
+      (cty.property_has_layout ??= []).push(rel(`relationship_property_layout_${li}.json`, 'property.json', f));
+      const s = structureOf(b, base, r.PROPCLAS);
+      if (s) {
+        files[`structure_${n}.json`] = s;
+        (cty.layout_has_structure ??= []).push(rel(`relationship_layout_${li}_structure_${n}.json`, f, `structure_${n}.json`));
+      }
+      addRooms(b, f, 'layout_has_layout', n);
+    });
+  }
+  return { files, cty };
+}
+
+// files + County root -> the group form (keys are the file names without .json)
+function filesToGroup(files, cty) {
+  const stem = (l) => l['/'].replace(/^\.\//, '').replace(/\.json$/, '');
+  const relationships = {};
+  for (const [t, v] of Object.entries(cty)) {
+    const pair = (l) => { const r = files[`${stem(l)}.json`]; return [stem(r.from), stem(r.to)]; };
+    relationships[t] = Array.isArray(v) ? v.map(pair) : pair(v);
+  }
+  const entities = {};
+  for (const [f, v] of Object.entries(files)) if (!(v && v.from && v.to)) entities[f.replace(/\.json$/, '')] = v;
+  return { entities, relationships, seed: { address: 'address', parcel: 'parcel' } };
+}
+
+// Which class each entity is, from the relationship types that link it (mailing_address is an address).
+function classes(group) {
+  const cls = {};
+  for (const [t, v] of Object.entries(group.relationships)) {
+    const [a, b0] = t.split('_has_'); const b = b0 === 'mailing_address' ? 'address' : b0;
+    for (const [fr, to] of pairsOf(v)) { cls[fr] = a; cls[to] = b; }
+  }
+  return cls;
+}
+
+// The Seed's unnormalized site address -> a new structured address linked from property_has_address (bulk/handler.js
+// repairSiteAddress, plus the structure_form check below). The Seed's address entity stays untouched so the property ID never changes.
+const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
+function repairSiteAddress(group, stats) {
+  const seedKey = group.seed.address;
+  const seedAddr = group.entities[seedKey];
+  const cur = pairsOf(group.relationships.property_has_address);
+  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return; }
+  if (!cur.length || !cur.some(([, to]) => to === seedKey)) return;
+  const propKey = cur[0][0];
+  const prop = group.entities[propKey];
+  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  if (parsed.status !== 'parsed') {
+    delete group.relationships.property_has_address;
+    bump(stats, `address_repair_reason_${parsed.reason}`);
+    return;
+  }
+  // The lexicon's property_to_address also needs a unit for structure_form ApartmentUnit/Loft (a CAMA "Condominium"
+  // building on a non-condo class); unitRequired does not check structure_form.
+  if ((unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+    || UNIT_FORMS.has(prop?.structure_form)) && !parsed.fields.unit_identifier) {
+    delete group.relationships.property_has_address;
+    bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
+    return;
+  }
+  const f = { ...parsed.fields };
+  for (const k of ['city_name', 'state_code', 'postal_code']) {
+    if (!f[k] && seedAddr[k]) {
+      const cand = { ...f, [k]: seedAddr[k] };
+      if (!schemaProblem(cand)) f[k] = seedAddr[k];
+    }
+  }
+  const siteKey = '+site_address';
+  group.entities[siteKey] = {
+    source_http_request: seedAddr.source_http_request,
+    request_identifier: seedAddr.request_identifier,
+    ...f,
+    county_name: 'Gwinnett',
+    ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
+    country_code: seedAddr.country_code || 'US',
+    route_number: null,
+    township: null,
+    range: null,
+    section: null,
+    block: null,
+  };
+  group.relationships.property_has_address = [propKey, siteKey];
+  bump(stats, 'address_repaired');
+}
+
+// ===================================== driver =====================================
+// The County group for one parcel's tax-digest capture: entities [{name, obj}] (not the Seed's address and parcel)
+// and relationships [{type, name, from, to}].
+export function buildGroup(cap, pid, stats = {}) {
+  if (!cap) throw new Error(`no tax-digest capture for ${pid}`);
+  if (cap.parcel_identifier !== pid) throw new Error(`capture tax-digest is for ${cap.parcel_identifier}, not ${pid}`);
+  const rows = rowsOf(cap);
+  if (str(rows.roll.PIN) !== pid) throw new Error(`roll row ${rows.roll.PIN} is not ${pid}`);
+  const { files, cty } = transformParcel(rows, cap.source && cap.source.request, stats);
+  const group = filesToGroup(files, cty);
+  const cls0 = classes(group);
+  repairSiteAddress(group, stats);
+  const cls = { ...cls0, ...classes(group) };
+  const name = {}; const counters = {}; const entities = [];
+  for (const [k, e] of Object.entries(group.entities)) {
+    if (k === group.seed.parcel) { name[k] = 'parcel'; continue; }
+    if (k === group.seed.address) { name[k] = 'address'; continue; }
+    if (k === '+site_address') { name[k] = 'address_1'; entities.push({ name: 'address_1', obj: e }); continue; }
+    if (!cls[k]) throw new Error(`entity ${k} without relationship in ${pid}`);
+    counters[cls[k]] = (counters[cls[k]] || 0) + 1;
+    const n = `${cls[k] === 'address' ? 'mailing_' : ''}${cls[k]}_${counters[cls[k]]}`;
+    name[k] = n; entities.push({ name: n, obj: e });
+  }
+  const relationships = []; const rc = {};
+  for (const [t, v] of Object.entries(group.relationships)) {
+    for (const [fr, to] of pairsOf(v)) {
+      rc[t] = (rc[t] || 0) + 1;
+      relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
+    }
+  }
+  return { entities, relationships, stats };
+}
+
+export async function handler(ctx) {
+  const pid = ctx.input.request_identifier;
+  const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
+  if (!listed.includes('tax-digest')) throw new Error('captures.json lists no tax-digest capture');
+  const cap = JSON.parse(await ctx.readCapture('tax-digest'));
+  const { entities, relationships, stats } = buildGroup(cap, pid);
+  for (const e of entities) await ctx.writeJson(e.name, e.obj);
+  for (const r of relationships) await ctx.writeRelationship(r);
+  if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
+}

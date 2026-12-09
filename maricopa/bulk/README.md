@@ -1,0 +1,118 @@
+# Maricopa County, AZ (`maricopa-az`): raw Assessor files through the per-parcel pipeline
+
+One `elephant-cli package` run per parcel, from one input zip per parcel, built from the Maricopa County Assessor's
+raw files archived in Oracle prepare. Nothing here reads a published Atlas group.
+
+| File | What |
+|---|---|
+| `split.mjs` | Raw captures -> one input zip per parcel (streaming, bounded memory, no dependencies) |
+| `handler.js` | Per-parcel County handler for `elephant-cli package` (self-contained ES module, about 56 KB) |
+| `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
+| `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) plus a small zip reader for the split |
+| `test/handler.test.mjs` | `node --test maricopa/bulk/test/*.test.mjs`: synthetic fixtures only |
+
+## Raw sources
+
+All under `s3://elephant-oracle-prepare/prepare/az/maricopa-az/` (note the `-az` suffix). Each capture folder has a
+`receipt.json` (request, capture time, sha256 of every file); the split checks every file against it.
+
+| Source | Capture | File(s) | Rows | Join key |
+|---|---|---|---|---|
+| `cama` | `cama/bulk/bac64303.../` | `Secured_Master.zip`: `Data/Secured_Master_BK{100..500}.txt`, pipe, header | 1,762,181 rows, 1,762,180 parcels | `FolioKey` (the APN, e.g. `10101001C`) |
+| `cama` | `cama/bulk/1f15be09.../` | `Residential_Master.zip`: `Data/Residential_Master.txt` | 1,426,751 | `ParcelNumber` |
+| `cama` | `cama/bulk/469e596d.../` | `Commercial_Master.zip`: `Data/Commercial_Master.txt`, no header, 32 + 120 x 12 columns | 301,538 improvements | Parcel Book + Map + Item + Split Letter |
+| `cama` | `cama/bulk/b668dd3b.../` | `Apartment_Master.zip`: `Data/Apartment_Master.txt` | 3,329 complexes | `LeadParcel` |
+| `sales-affidavits` | `sales-affidavits/bulk/c9010adb.../` | `Sales_Affidavits.zip` holding `Sales_Affidavits.zip` holding `Data/Sales_Affidavits.txt` | 897,490 (one per parcel: the last affidavit) | `PARCELNUMBER` |
+| `gis-parcels` | `gis-parcels/bulk/ad22e46d.../` | `Parcels.zip`: `Parcels_All.shp/.dbf` (PolygonZ, NAD83 HARN Arizona Central, intl feet) | 1,763,231 features | `APN` |
+| `gis-parcel-values` | `gis-parcel-values/bulk/d6626138.../` | `pages/p-NNNNN.json.gz` + `.receipt.json` (Parcel_Data_View layer, 2026 values) | 1,742,671 | `APN` |
+| `gis-address-points` | `gis-address-points/bulk/aaf3285d.../` | `pages/NNNN.json` + `receipts.ndjson` (county address points) | 1,560,866 | situs address (no APN in the layer) |
+
+The four CAMA files and the sales file are the ArcGIS item downloads the published County group cites
+(`https://www.arcgis.com/sharing/rest/content/items/<item>/data`); every entity cites the GET of the file its fields
+came from, and a 2026 tax row or an address point cites the GET of its layer page (query string as
+`multiValueQueryString`).
+
+Source quirks the split handles (and counts in `split-summary.json`):
+
+- A record broken by a line break inside a field (one Secured Master row, one sales affidavit, one apartment row)
+  arrives as two physical lines; lines are joined while the field count is short, the line break kept in the field
+  (the published prepare step joined them the same way). Any other wrong width stops the split.
+- The Commercial Master's spec says "no header row", but this copy starts with a `Column 0|Column 1|...` placeholder
+  line; it is skipped. Its rows are named by the file spec (`File Spec/Commercial_Master.pdf`); blank component
+  slots are left out.
+- One Apartment Master complex name holds a literal `|`; a row one field too wide whose 5th field is a 4-digit PUC
+  and 4th is not is rejoined into the name.
+- `Secured_Master` and `Residential_Master` each list one parcel number twice: both rows go into the capture, the
+  handler uses the first (as the published conversion did) and counts it.
+
+## Seed and property CIDs
+
+The Seed is built by `handler.js` `seedFiles` from the parcel's Secured Master row, exactly as the published conversion
+(`maricopa/transform/maricopa-az/transform.mjs` + `engine.mjs` `propertyCore`, branch `maricopa-oracle-code`; Atlas
+County PRs 171 and 209) wrote it:
+
+- `parcel.json`: `parcel_identifier` = `request_identifier` = `FolioKey`; `source_http_request` = GET of `Secured_Master.zip`.
+- `address.json`: with a `SitusAddress`, `unnormalized_address` = `"<SitusAddress>[ #<unit>], <CITY>, AZ[ <zip5>]"` plus
+  `state_code`, `country_code`, `city_name` (letters only), `postal_code`, `unit_identifier`; without one,
+  `unnormalized_address: null`. `lot` (`Lot`) and `block` (`Parcel_Block`) whenever present.
+
+Checked against the published per-parcel archive (`prepare/az/maricopa-az/parcels/2026-12-0{5,6}/<APN>.zip`, which
+carries each published `property_cid` and the published entities): 280 of 280 sample parcels give the published
+property CID, and the Seed `parcel.json` / `address.json` are equal on all 253 compared.
+
+## County group (`handler.js`)
+
+| Class | From | Rule |
+|---|---|---|
+| property | Secured Master `PUC`, `PropertyType`, `ConstrYear`, `LivingArea`, `NumUnits`, `MCR_Name`, `ImprovementValue` | As published (ADOR Property Use Code table) |
+| address_1 | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules, linked from `property_has_address`; plus `county_name`, `lot`/`block`, `section`/`township`/`range` (parcel layer `STR`) and `latitude`/`longitude` of the county address point at the same street, city and ZIP when all matching points share one location. An address the rules cannot repair leaves no `property_has_address` link; the Seed is never rewritten |
+| geometry | `Parcels_All` polygons | Outer rings of every feature of the APN (identical rings once), as published: EPSG:2868 inverse Transverse Mercator, then the NAD83(HARN) -> WGS 84 7-parameter Helmert PROJ applied to the published polygons (matched to 7 decimals on 975 vertices) |
+| tax_1 | Secured Master `LandValue`, `ImprovementValue`, `FCV`, `AssessedLPV` | Tax year 2027, as published |
+| tax_2 | Parcel_Data_View `ParcelValuationYear`, `LandFullCashValue`, `ImprovementFullCashValue`, `FullCashValue`, `AssessedLimitedPropertyValue` | New: the 2026 values (built by the published transform but not published) |
+| lot | Secured Master `TotalSqFt` | As published |
+| structure | Residential Master wall, roof, stories | As published, plus `finished_base_area` (1st floor) and `finished_upper_story_area` (2nd + 3rd floor) |
+| structure (no residential row) | Commercial Master | New: `number_of_buildings`; `number_of_stories` and `primary_framing_material` (Marshall & Swift class A/S steel, B concrete, C masonry, D wood) only when every building has the same |
+| utility | Residential Master `BathroomFixtures` | New: `plumbing_fixture_count` |
+| layout | Residential Master `ParkCode`, `Patios`, `PoolSqFt` | New: `Carport`, `Patio` (covered and uncovered), `Pool Area`, each with its square footage |
+| layout (Building) | Commercial Master, one per improvement with floor area | New: `building_number`, `built_year`, `total_area_sq_ft`, `size_square_feet` (ground floor), `is_finished` (completion 100%); `request_identifier` `<APN>:<improvement id>` |
+| sales_history, deed, company | Sales affidavit + Secured Master last deed | As published: the affidavit; the roll deed too when it is a later, different transfer (plats `PL` skipped; the roll sale price only when its month is the deed's); deed type for WD/SD/QD/QC/TD only; buyer company only for an organisation name |
+
+Measured on the 253-parcel sample against the published groups: every published property, geometry, tax, lot,
+sales_history, deed, company and structure entity is reproduced with the same field values (published -> ours:
+geometry 262/262, tax 253/493, sales 246/246, deeds 246/246, companies 154/154, structures 68/147, plus 954 layouts,
+68 utilities and 188 structured addresses that the published group did not have). Address repair: 188 of the 192
+sample parcels with a situs address (2 condos without a unit, 2 without a house number).
+
+## Known gaps and parcel blockers (need a person)
+
+- **Output limit:** 5 parcels have more commercial buildings (262 to 807) than fit in Transform's 512 output files:
+  `50152001X`, `30450003N`, `50152007`, `10218981`, `10216846`. Their records are valid (packaged in 200-building
+  slices: 14 of 14 pass, published property CID). Nothing is trimmed; raising the limit is a person's decision.
+- **Not written, kept in the captures:** garages (`ParkCode` `G`: the file does not say attached or detached, and the
+  lexicon has only those two), golf cart, porte cochere and RV parking; residential air conditioning and heating
+  (no certain lexicon value); basement area (finished or not is not stated); commercial components (no code table);
+  the Apartment Master (one row per complex on its lead parcel: unit mix and rents have no lexicon home); affidavit
+  financing, partial-interest and validation codes; owner and grantor/grantee people and mailing addresses (the
+  published group wrote none); tax area and legal class codes (no names in these files); most deed type codes (no
+  published code table, as published).
+- A commercial improvement without floor area (yard items) is not a building and gets no layout (counted).
+
+## Run
+
+```bash
+for s in cama sales-affidavits gis-parcels gis-parcel-values gis-address-points; do
+  aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/az/maricopa-az/$s/bulk/ raw/$s/
+done   # about 1.3 GB
+node maricopa/bulk/split.mjs --source cama=raw/cama --source sales-affidavits=raw/sales-affidavits \
+  --source gis-parcels=raw/gis-parcels --source gis-parcel-values=raw/gis-parcel-values \
+  --source gis-address-points=raw/gis-address-points --out zips/ [--parcels list.txt] [--limit N] [--tmp <dir>]
+elephant-cli package --input-zip zips/<APN>.zip --handler maricopa/bulk/handler.js --data-group County \
+  --timeout-ms 120000 --output-dir out/<APN> --json
+node --test maricopa/bulk/test/*.test.mjs
+node maricopa/bulk/sync-address.mjs --check     # after a change to _shared/address-repair: run without --check
+```
+
+The split streams every file once (about 70 s for all sources on the sandbox, peak RSS about 225 MB for a 253-parcel
+allowlist) into 256 hash buckets on disk, then writes the zips bucket by bucket. For the whole county point `--tmp` at
+a disk with room for the buckets (several GB, mostly polygons and commercial rows); the address-point join keeps one
+situs key per parcel in memory (about 1.7M keys). The zips are byte-identical between runs.

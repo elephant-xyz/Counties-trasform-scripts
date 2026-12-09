@@ -1,0 +1,234 @@
+// node --test gwinnett/bulk/test/*.test.mjs
+// Synthetic fixtures only: made-up PINs, names, streets and values (no personal data).
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { inflateRawSync } from 'node:zlib';
+import { buildGroup, excelDate, handler, owner, seedOf } from '../handler.js';
+import { split } from '../split.mjs';
+
+const REQUEST = { method: 'GET', url: 'https://example.test/tax_assessor_property_ownership_data.zip' };
+const SOURCE = { type: 'gwinnett-tax-digest', request: REQUEST, captured_at: '2026-01-01T00:00:00Z' };
+
+const ROLL_COLS = ['LRSNum', 'PIN', 'Public_NeiNum', 'PROPERTYSTREET', 'PROPERTYCity', 'PROPERTYState', 'PROPERTYZip', 'OWNERNAME1', 'OWNERNAME2',
+  'OWNERADDRESS1', 'OWNERCITY', 'OWNERSTATE', 'OWNERZIP', 'LEGALAC', 'LEGAL1', 'PCDESC', 'ZONEDESC', 'ASSMNT1D', 'LANDVAL1', 'DWLGVAL1', 'OTHVAL1',
+  'TOTVAL1', 'TAXLAND1', 'TAXDWLG1', 'TAXOTH1', 'TAXTOT1', 'SALE1D', 'SALE2D', 'SALE3D', 'SALE1AMT', 'SALE2AMT', 'SALE3AMT', 'GRANTORNAME1',
+  'GRANTORNAME2', 'GRANTORNAME3', 'DOC1REF', 'DOC2REF', 'DOC3REF', 'DISTNUM', 'DISTNUM_DESC', 'PROPCLAS', 'PROPCLAS_DESC'];
+const IMP_COLS = ['PIN', 'ImprType', 'BldgType', 'Stories', 'YrBuilt', 'FinSize', 'Foundat', 'ConstFr', 'ExtDesc1', 'RoofDesc', 'RoofMatD',
+  'NumBdRms', 'Num2Baths', 'Num3Baths', 'Num4Baths', 'Num5Baths', 'HeatDesc', 'CentrlAC', 'BsmtArea', 'BsmtFin', 'PropExt'];
+const LAND_COLS = ['PIN', 'SqFt', 'Acres', 'Water', 'Sewer', 'Sale1D', 'Sale2D', 'Sale3D', 'Doc1Ref', 'Doc2Ref', 'Doc3Ref', 'Doc1Num', 'Doc2Num', 'Doc3Num'];
+const blank = (cols) => Object.fromEntries(cols.map((c) => [c, '']));
+
+const roll = (o) => ({ ...blank(ROLL_COLS), PROPERTYCity: 'TESTVILLE', PROPERTYState: 'GA', PROPERTYZip: '30000-1234', ASSMNT1D: '46023',
+  LANDVAL1: '50000', DWLGVAL1: '200000', OTHVAL1: '1000', TOTVAL1: '251000', TAXTOT1: '100400', DISTNUM: '1', DISTNUM_DESC: 'UNINCORPORATED',
+  LEGAL1: 'L1 BA SAMPLE SUBDIVISION', ZONEDESC: 'R100-Single Family', ...o });
+const imp = (o) => ({ ...blank(IMP_COLS), ImprType: 'DWELLING', BldgType: 'Ranch', Stories: '1', YrBuilt: '1995', FinSize: '1800',
+  Foundat: 'Full Bsmt', ConstFr: 'Wood frame', ExtDesc1: 'Brick', RoofDesc: 'Gable', RoofMatD: 'Comp sh 240-260#', NumBdRms: '3',
+  Num3Baths: '2', HeatDesc: 'Forced hot air-gas', CentrlAC: 'Y', BsmtArea: '1000', BsmtFin: '400', PropExt: 'R01', ...o });
+const land = (o) => ({ ...blank(LAND_COLS), SqFt: '10890', Acres: '0.25', Water: 'Y', Sewer: 'Y', ...o });
+const cap = (pid, r, imps = [], l = null) => ({
+  parcel_identifier: pid, source: SOURCE,
+  records: [{ table: 'ownership', row: r }, ...imps.map((row) => ({ table: 'improvement', row })), ...(l ? [{ table: 'land', row: l }] : [])],
+});
+const ents = (g, cls) => g.entities.filter((e) => e.name.replace(/^mailing_/, '').replace(/_\d+$/, '') === cls && e.name !== 'address_1').map((e) => e.obj);
+const rels = (g, t) => g.relationships.filter((r) => r.type === t);
+
+test('excel serial dates', () => {
+  assert.equal(excelDate('46023'), '2026-01-01');
+  assert.equal(excelDate(''), null);
+  assert.equal(excelDate('0'), null);
+});
+
+test('Seed: raw PIN with its space, site line, city, zip5, municipality only for a city district', () => {
+  const s = seedOf(roll({ PIN: 'R9999 001', PROPERTYSTREET: '100 SAMPLE ST', DISTNUM: '7', DISTNUM_DESC: 'TESTVILLE' }), REQUEST);
+  assert.equal(s.parcel.parcel_identifier, 'R9999 001');
+  assert.equal(s.parcel.request_identifier, 'R9999 001');
+  assert.deepEqual(s.parcel.source_http_request, { method: 'GET', url: REQUEST.url, multiValueQueryString: {} });
+  assert.equal(s.address.unnormalized_address, '100 SAMPLE ST, TESTVILLE, GA 30000');
+  assert.equal(s.address.city_name, 'TESTVILLE');
+  assert.equal(s.address.postal_code, '30000');
+  assert.equal(s.address.municipality_name, 'Testville');
+  const u = seedOf(roll({ PIN: 'R9999 002', PROPERTYSTREET: '1 SAMPLE ST' }), REQUEST);
+  assert.equal(u.address.municipality_name, undefined);
+  const none = seedOf(roll({ PIN: 'R9999 003' }), REQUEST);
+  assert.equal(none.address.unnormalized_address, null);
+  assert.equal(none.address.state_code, undefined);
+});
+
+test('owner names: people LAST FIRST [MIDDLE], organizations as companies, care-of and odd strings not written', () => {
+  assert.deepEqual(owner('SAMPLE ALEX B JR'), { kind: 'person', last_name: 'Sample', first_name: 'Alex', middle_name: 'B', suffix_name: 'Jr.' });
+  assert.deepEqual(owner('EXAMPLE HOLDINGS LLC'), { kind: 'company', name: 'EXAMPLE HOLDINGS LLC' });
+  assert.equal(owner('C/O SOMEONE'), null);
+  assert.equal(owner('X'), null);
+});
+
+test('residential: property, lot, tax, sales with deeds, owners, structure, utility, rooms, address_1', () => {
+  const pid = 'R9999 010';
+  const r = roll({ PIN: pid, PROPERTYSTREET: '12 EXAMPLE DR', PROPCLAS: '101', PCDESC: 'Residential', OWNERNAME1: 'SAMPLE ALEX', OWNERNAME2: 'SAMPLE JORDAN',
+    OWNERADDRESS1: 'PO BOX 1', OWNERCITY: 'TESTVILLE', OWNERSTATE: 'GA', OWNERZIP: '30000',
+    SALE1D: '44000', SALE1AMT: '300000', DOC1REF: '50000 100', SALE2D: '40000', SALE2AMT: '200000', DOC2REF: '40000 00050' });
+  const g = buildGroup(cap(pid, r, [imp({ PIN: pid, Num2Baths: '1' })], land({ PIN: pid, Sale1D: '44000', Doc1Ref: '50000 100', Doc1Num: '067-2020-000001' })), pid);
+  const [p] = ents(g, 'property');
+  assert.equal(p.property_type, 'SingleFamily');
+  assert.equal(p.build_status, 'Improved');
+  assert.equal(p.livable_floor_area, '1800');
+  assert.equal(p.property_structure_built_year, 1995);
+  const [t] = ents(g, 'tax');
+  assert.deepEqual([t.tax_year, t.property_land_amount, t.property_building_amount, t.property_market_value_amount, t.property_assessed_value_amount], [2026, 50000, 201000, 251000, 100400]);
+  const sales = ents(g, 'sales_history');
+  assert.deepEqual(sales.map((s) => [s.ownership_transfer_date, s.purchase_price_amount]), [['2020-06-18', 300000], ['2009-07-06', 200000]]);
+  assert.deepEqual(ents(g, 'deed'), [
+    { source_http_request: sales[0].source_http_request, request_identifier: pid, book: '50000', page: '100', instrument_number: '067-2020-000001' },
+    { source_http_request: sales[0].source_http_request, request_identifier: pid, book: '40000', page: '50' }]);
+  assert.equal(ents(g, 'person').length, 2);
+  assert.equal(rels(g, 'sales_history_has_person').every((x) => x.from === 'sales_history_1'), true);
+  assert.equal(rels(g, 'person_has_mailing_address').length, 2);
+  const [st] = ents(g, 'structure');
+  assert.deepEqual([st.foundation_type, st.exterior_wall_material_primary, st.roof_material_type, st.finished_basement_area, st.unfinished_basement_area, st.number_of_buildings],
+    ['Full Basement', 'Brick', 'Composition', 400, 600, 1]);
+  const [u] = ents(g, 'utility');
+  assert.deepEqual([u.heating_system_type, u.cooling_system_type, u.water_source_type, u.sewer_type], ['GasFurnace', 'CentralAir', 'Public', 'Public']);
+  assert.deepEqual(ents(g, 'layout').map((l) => l.space_type).sort(), ['Bedroom', 'Bedroom', 'Bedroom', 'Full Bathroom', 'Full Bathroom', 'Half Bathroom / Powder Room']);
+  const a1 = g.entities.find((e) => e.name === 'address_1').obj;
+  assert.deepEqual([a1.street_number, a1.street_name, a1.street_suffix_type, a1.city_name, a1.postal_code, a1.county_name], ['12', 'EXAMPLE', 'Dr', 'TESTVILLE', '30000', 'Gwinnett']);
+  assert.deepEqual(rels(g, 'property_has_address').map((x) => [x.from, x.to]), [['property_1', 'address_1']]);
+  assert.deepEqual(rels(g, 'property_has_parcel').map((x) => x.to), ['parcel']);
+});
+
+test('condo without a unit in the site address: no property_has_address (the shared unit rule), Seed untouched', () => {
+  const pid = 'R9999 020';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT', PROPCLAS: '106', PCDESC: 'Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  const [p] = ents(g, 'property');
+  assert.equal(p.property_type, 'Condominium');
+  assert.equal(p.ownership_estate_type, 'Condominium');
+  assert.equal(p.structure_form, 'ApartmentUnit');
+  assert.equal(rels(g, 'property_has_address').length, 0);
+  assert.equal(g.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const unit = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT UNIT 204', PROPCLAS: '106', PCDESC: 'Condominium' }), [], land({ PIN: pid })), pid);
+  assert.equal(unit.entities.find((e) => e.name === 'address_1').obj.unit_identifier, '204');
+});
+
+test('townhome class with a CAMA Condominium building: TownhouseRowhouse, address kept; a condo class keeps ApartmentUnit', () => {
+  // CAMA BldgType "Condominium" also appears on class 107 Townhome. ApartmentUnit (which needs a unit) only for condo classes.
+  const pid = 'R9999 021';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE DR', PROPCLAS: '107', PCDESC: 'Townhome' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  const [p] = ents(g, 'property');
+  assert.equal(p.property_type, 'Townhouse');
+  assert.equal(p.ownership_estate_type, undefined);
+  assert.equal(p.structure_form, 'TownhouseRowhouse');
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.equal(g.entities.find((e) => e.name === 'address_1').obj.unit_identifier, null);
+  const sfr = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE DR', PROPCLAS: '101', PCDESC: 'Residential SFR' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  assert.equal(ents(sfr, 'property')[0].structure_form, undefined);
+  assert.equal(rels(sfr, 'property_has_address').length, 1);
+  const condo = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE DR', PROPCLAS: '106', PCDESC: 'Residential Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  assert.equal(ents(condo, 'property')[0].structure_form, 'ApartmentUnit');
+  assert.equal(rels(condo, 'property_has_address').length, 0);
+});
+
+test('vacant land: no buildings, legal acreage lot when the land row has no size, owner on an undated sale', () => {
+  const pid = 'R9999 030';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE RD', PROPCLAS: '100', PCDESC: 'Vacant Residential', LEGALAC: '2.5',
+    DWLGVAL1: '0', OTHVAL1: '0', OWNERNAME1: 'SAMPLE LAND LLC' }), [], land({ PIN: pid, SqFt: '0', Acres: '0', Water: '', Sewer: '' })), pid);
+  const [p] = ents(g, 'property');
+  assert.deepEqual([p.property_type, p.build_status], ['VacantLand', 'VacantLand']);
+  const [lot] = ents(g, 'lot');
+  assert.deepEqual([lot.lot_size_acre, lot.lot_area_sqft, lot.lot_type], [2.5, 108900, 'GreaterThanOneQuarterAcre']);
+  assert.equal(ents(g, 'structure').length, 0);
+  assert.equal(ents(g, 'utility').length, 0);
+  assert.deepEqual(ents(g, 'sales_history').map((s) => s.ownership_transfer_date), [null]);
+  assert.equal(ents(g, 'company').length, 1);
+  assert.equal(rels(g, 'property_has_address').length, 0); // no house number: the shared rules give no address_1
+  assert.equal(g.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+});
+
+test('commercial, several buildings: one Building layout per improvement row, structure under each, nothing dropped', () => {
+  const pid = 'R9999 040';
+  const imps = [1, 2, 3].map((i) => imp({ PIN: pid, ImprType: 'COMMERCIAL', BldgType: 'Office', YrBuilt: String(1980 + i), FinSize: String(1000 * i),
+    NumBdRms: '', Num3Baths: '', HeatDesc: '', CentrlAC: '', Foundat: '', BsmtArea: '', BsmtFin: '', PropExt: `C${i}` }));
+  imps.push({ ...imps[2] }); // two identical rows are two buildings
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '900 EXAMPLE PKWY', PROPCLAS: '353', PCDESC: 'Office', OWNERNAME1: 'EXAMPLE OFFICE PARTNERS LP' }), imps, land({ PIN: pid })), pid);
+  const [p] = ents(g, 'property');
+  assert.deepEqual([p.property_type, p.property_usage_type, p.livable_floor_area], ['LandParcel', 'OfficeBuilding', undefined]);
+  const b = ents(g, 'layout').filter((l) => l.space_type === 'Building');
+  assert.deepEqual(b.map((l) => [l.building_number, l.built_year, l.livable_area_sq_ft]), [[1, 1981, 1000], [2, 1982, 2000], [3, 1983, 3000], [4, 1983, 3000]]);
+  assert.equal(rels(g, 'layout_has_structure').length, 4);
+  assert.equal(rels(g, 'property_has_structure').length, 0);
+});
+
+test('multi-sale: a repeated roll slot is one sale; placeholder deed refs give no deed', () => {
+  const pid = 'R9999 050';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE WAY', PROPCLAS: '101', SALE1D: '45000', SALE1AMT: '400000', DOC1REF: '60000 1',
+    SALE2D: '45000', SALE2AMT: '400000', DOC2REF: '60000 1', SALE3D: '38000', SALE3AMT: '0', DOC3REF: '00000 00000' }), [imp({ PIN: pid })], land({ PIN: pid })), pid);
+  assert.deepEqual(ents(g, 'sales_history').map((s) => s.ownership_transfer_date), ['2023-03-15', '2004-01-14']);
+  assert.equal(ents(g, 'deed').length, 1);
+});
+
+test('handler writes through ctx and refuses a capture for another parcel', async () => {
+  const pid = 'R9999 060';
+  const c = cap(pid, roll({ PIN: pid, PROPERTYSTREET: '3 EXAMPLE LN', PROPCLAS: '101' }), [imp({ PIN: pid })], land({ PIN: pid }));
+  const written = []; const relsOut = [];
+  const ctx = (capture) => ({
+    input: { request_identifier: pid, captures: { captures: [{ name: 'tax-digest', path: 'captures/tax-digest.json' }] } },
+    readCapture: async (n) => { assert.equal(n, 'tax-digest'); return JSON.stringify(capture); },
+    writeJson: async (n, o) => written.push([n, o]),
+    writeRelationship: async (r) => relsOut.push(r),
+  });
+  await handler(ctx(c));
+  assert.ok(written.some(([n]) => n === 'property_1'));
+  assert.ok(written.some(([n]) => n === 'address_1'));
+  assert.ok(!written.some(([n]) => n === 'parcel' || n === 'address'));
+  for (const r of relsOut) for (const end of [r.from, r.to]) assert.ok(end === 'parcel' || end === 'address' || written.some(([n]) => n === end), `${r.name} -> ${end}`);
+  await assert.rejects(handler(ctx({ ...c, parcel_identifier: 'R9999 061' })), /not R9999 060/);
+});
+
+// ---- split ----
+function readZip(file) {
+  const buf = readFileSync(file); const out = {};
+  const e = buf.length - 22; const n = buf.readUInt16LE(e + 10); let o = buf.readUInt32LE(e + 16);
+  for (let i = 0; i < n; i++) {
+    const csz = buf.readUInt32LE(o + 20), nl = buf.readUInt16LE(o + 28), lo = buf.readUInt32LE(o + 42);
+    const name = buf.toString('utf8', o + 46, o + 46 + nl); const ln = buf.readUInt16LE(lo + 26) + buf.readUInt16LE(lo + 28);
+    out[name] = inflateRawSync(buf.subarray(lo + 30 + ln, lo + 30 + ln + csz)).toString('utf8');
+    o += 46 + nl + buf.readUInt16LE(o + 30) + buf.readUInt16LE(o + 32);
+  }
+  return out;
+}
+function writeCapture(dir, files) {
+  const listed = [];
+  for (const [name, [cols, rows]] of Object.entries(files)) {
+    const text = [cols.join('\t'), ...rows.map((r) => cols.map((c) => r[c] ?? '').join('\t'))].join('\n') + '\n';
+    writeFileSync(path.join(dir, name), text);
+    listed.push({ name, bytes: Buffer.byteLength(text), sha256: createHash('sha256').update(text).digest('hex') });
+  }
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ state: 'ga', county: 'gwinnett', source: 'tax-digest', kind: 'bulk', captureId: 'abc',
+    capturedAt: '2026-01-01T00:00:00Z', request: REQUEST, files: listed }));
+}
+
+test('split: one zip per roll parcel, Seed from the roll, raw rows kept, improvements in PropExt order, orphans counted', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'gw-src-')); const out = mkdtempSync(path.join(tmpdir(), 'gw-out-'));
+  writeCapture(dir, {
+    '2026 Property Ownership.tsv': [ROLL_COLS, [roll({ PIN: 'R9999 001', PROPERTYSTREET: '1 EXAMPLE ST' }), roll({ PIN: 'R9999A002', PROPERTYSTREET: '2 EXAMPLE ST' })]],
+    'CamaFull_Improv.tsv': [IMP_COLS, [imp({ PIN: 'R9999 001', PropExt: 'R02' }), imp({ PIN: 'R9999 001', PropExt: 'R01' }), imp({ PIN: 'R9999 777' })]],
+    'CamaFull_Land.tsv': [LAND_COLS, [land({ PIN: 'R9999 001' }), land({ PIN: 'R9999A002' })]],
+  });
+  const { stats } = await split({ dir, out, buckets: 4 });
+  assert.equal(stats.parcels_written, 2);
+  assert.equal(stats.improvement_pins_not_on_roll, 1);
+  assert.deepEqual(readdirSync(out).filter((f) => f.endsWith('.zip')).sort(), ['R9999A002.zip', 'R9999_001.zip']);
+  const z = readZip(path.join(out, 'R9999_001.zip'));
+  assert.deepEqual(Object.keys(z), ['parcel.json', 'address.json', 'captures.json', 'captures/tax-digest.json']);
+  assert.equal(JSON.parse(z['parcel.json']).parcel_identifier, 'R9999 001');
+  assert.equal(JSON.parse(z['address.json']).unnormalized_address, '1 EXAMPLE ST, TESTVILLE, GA 30000');
+  const c = JSON.parse(z['captures/tax-digest.json']);
+  assert.equal(c.source.archive, 'prepare/ga/gwinnett/tax-digest/bulk/abc/');
+  assert.deepEqual(c.records.map((r) => [r.table, r.row.PropExt ?? null]), [['ownership', null], ['improvement', 'R01'], ['improvement', 'R02'], ['land', null]]);
+  assert.equal(c.records[1].row.LRSN, undefined); // only the file's own columns, as text
+  const lim = mkdtempSync(path.join(tmpdir(), 'gw-lim-'));
+  assert.equal((await split({ dir, out: lim, limit: 1, buckets: 2 })).stats.parcels_written, 1);
+  writeFileSync(path.join(dir, 'CamaFull_Land.tsv'), 'tampered\n');
+  await assert.rejects(split({ dir, out: mkdtempSync(path.join(tmpdir(), 'gw-bad-')) }), /sha256/);
+});

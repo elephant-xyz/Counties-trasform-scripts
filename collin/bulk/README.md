@@ -1,0 +1,125 @@
+# Collin County, TX (`collin-tx`): raw Collin CAD files through the per-parcel pipeline
+
+One `elephant-cli package` run per real-property account, from one input zip per account, built from the raw Collin
+Central Appraisal District (CCAD) captures archived in Oracle prepare. Nothing here reads a published Atlas group.
+
+| File | What |
+|---|---|
+| `split.mjs` | Raw CCAD captures -> one input zip per account (streaming page by page, bounded memory, no dependencies) |
+| `handler.js` | Per-account County handler for `elephant-cli package` (self-contained ES module, about 48 KB) |
+| `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
+| `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
+| `test/handler.test.mjs` | `node --test collin/bulk/test/*.test.mjs`: synthetic fixtures only |
+
+The rules are ported from the published conversion (branch `collin-tx-scripts`, PR #750: `collin/adapter/transform.mjs`,
+`geometry.mjs`, `run/process-chunks.mjs`; Atlas `TX/collin`).
+
+## Raw sources
+
+| Source | Prepare folder | What | Rows |
+|---|---|---|---|
+| `cama` | `s3://elephant-oracle-prepare/prepare/tx/collin/cama/bulk/1fc4143930661d1d86ba4c6e59d95925f12054e407ffe703b13fbe69262e04d6/` | Collin CAD 2026 roll on data.texas.gov (Socrata `5tkr-3759`), 101 pages of 5,000 rows ordered by `propid`, captured 2026-11-25 | 502,669 accounts (461,216 Real, 2,593 Mobile Home, 38,855 Personal, 5 Mineral), one row each |
+| `gis-parcels` | `s3://elephant-oracle-prepare/prepare/tx/collin/gis-parcels/bulk/a19d0af9004e2e3729ca981d424afb4fddfa9643def7078d7b4925c51e2a2286/` | CCAD ArcGIS `CCAD_Parcel_Feature_Set/FeatureServer/4`, 221 pages of 2,000 features (`OBJECTID`, `propID`, WGS84 rings) | 441,838 features (6,669 without `propID`) |
+
+Each capture folder holds `receipt.json` (sha256 of every archived file), `receipts.jsonl` (one line per page: the
+exact GET, fetch time and the sha256 of the response body) and `pages/NNNNN.json.gz`. The split checks both: each file
+against `receipt.json`, each gunzipped page against its `receipts.jsonl` line.
+
+Join key: the roll's `propid` = the GIS feature's `propID` (string, never digit-normalized). An account may have
+several GIS features; each outer ring becomes one geometry.
+
+## Seed and property CIDs
+
+`handler.js` `seedFiles` (used by the split) writes the Seed exactly as the published conversion did:
+
+- `parcel.json`: `parcel_identifier` = `request_identifier` = `propid`; `source_http_request` = the roll page GET whose
+  stored response holds the row (from `receipts.jsonl`, e.g. `$order=propid&$limit=5000&$where=propid > '534595'`).
+- `address.json`: structured (`street_number`, `street_name`, `street_pre_directional_text`, `street_suffix_type`,
+  `unit_identifier`, `city_name`, `postal_code`, `plus_four_postal_code`, `state_code` TX, `county_name` Collin,
+  `country_code` US, `block`/`lot` from the legal) when every situs part maps to the lexicon (house number present, no
+  direction inside the street name, prefix a direction, suffix an exact USPS abbreviation, city and ZIP present);
+  otherwise the same common fields plus `unnormalized_address` = the roll's `situsconcat` (null when the roll has none).
+
+Personal (BPP) and Mineral accounts are not parcels and get no zip (the published group has 463,809 = 461,216 Real +
+2,593 Mobile Home).
+
+**Checked:** 72 sample accounts (every state category present, condo/UDI units, vacant land, commercial/industrial,
+mobile homes, utilities, accounts without a deed, without GIS, with several GIS features, foreign mailing addresses,
+unmapped suffixes, directions inside street names) packaged with `elephant-cli package`: 72/72 pass with 0 findings and
+72/72 property CIDs equal the published ones (`prepare/tx/collin/parcels/2026-12-06/<propid>.zip`, which carries the
+published `property_cid`).
+
+## County group (`handler.js`)
+
+Every record's `source_http_request` is the roll page GET (geometry: the GIS page GET; jurisdictions: the entity-list
+GET filtered to the code and year, as published).
+
+| Class | From | Rule |
+|---|---|---|
+| property | `propcategorycode`, `propsubtype`, `udipropflag`, `currvalimprv`, `legaldescription`, `legalabssubname`, `imprvyearbuilt`, `imprvmainarea`, `imprvunits` | Published state-category table (A -> SingleFamily / Unit when UDI, B MultipleFamily, C VacantLand, D LandParcel Agricultural, F1/F2 Building or LandParcel, J Utility, M MobileHome, ...); `build_status` from improvement value; built year 1700..2100; `livable_floor_area` from main area >= 10 |
+| address | Seed | Structured Seed: linked as is. One-line Seed: split by the synced `_shared/address-repair` rules into `address_1`, written only when the split agrees with the roll's own number / street name / unit. See "Address" below |
+| lot | `landsizesqft`, `landsizeacres` | As published |
+| geometry | GIS features | One per outer (clockwise) ring, closed, `{latitude, longitude}` points; holes counted, not written |
+| tax | `currval*`, `prevval*` | One per year (`tax_year`, land, building, market, assessed, homestead cap loss, calendar period) |
+| tax_jurisdiction | `entitycodes` x CCAD entity list | Current roll year; `jurisdiction_type` from the entity type (ISD / school, city, county, college, MUD, WCID, water, special) |
+| tax_exemption | `exemptcodes` | HS, OV65(S), DP, DV1-4, DVHS, linked to each jurisdiction whose entity-list `exemptionsoffered` names the code (as published) |
+| sales_history + deed | `deedeffdate` (else `deedfiledate`), `deedtypecd`, `deednum`, `deedbook`, `deedpage` | The latest recorded deed (the roll carries one); no price (Texas is a non-disclosure state) |
+| company / person (+ mailing address) | `ownername`, `owneraddr*` | Owner as the deed's buyer: company by name keywords, a person only when the name is one unambiguous `LAST FIRST [MIDDLE]`; mailing address unnormalized |
+
+Compared with the published groups of the 72 sample accounts: every relationship count is equal (tax 129, jurisdiction
+282, exemption links 45, sales/deed 60, owners 45 + mailing, geometry 56, lot, parcel) except `property_has_address`
+(see below). Identical exemption records shared by several jurisdictions are one entity after hashing (as on Atlas).
+
+### Address
+
+Whole county (463,809 accounts, `buildGroup` over the full roll, 0 errors):
+
+| Outcome | Accounts |
+|---|---|
+| Structured Seed linked | 418,822 |
+| One-line Seed repaired into `address_1` | 268 |
+| No house number on the roll (`NO_HOUSE_NUMBER`: county roads, FM roads, street-only situs) | 24,103 |
+| No situs on the roll (`NO_ADDRESS_TEXT`) | 11,583 |
+| Condo/UDI unit without a unit number (`UNIT_REQUIRED_NOT_FOUND`) | 8,401 |
+| Split disagrees with the roll's parts (e.g. Plano's lettered `E AVE`, street `E`, read as a direction) | 544 |
+| `SCHEMA_PATTERN_FAIL` / `UNPARSEABLE` | 67 / 21 |
+
+The published County groups linked every Seed address from `property_has_address`; the current County schema accepts
+only a structured address there (and a unit for condo-like properties), so the 44,719 accounts in the lower rows keep
+their Seed address (in the Seed group, unchanged) but have no `property_has_address`. Nothing is invented to fill them.
+
+## Known gaps (need a person)
+
+- **Entity list not archived:** the jurisdiction names, types and offered exemptions come from the CCAD entity list
+  (data.texas.gov `6jr2-fr7b`, `?year=2026&$limit=1000`, 89 entities, sha256 `a0e76631...`), which is not in Oracle
+  prepare. `handler.js` embeds it as the `ENTITIES` table (copied from the published conversion's fixture, with its
+  receipt). Archive it under `prepare/tx/collin/` and turn it into a third source when the roll year changes; for
+  another year the handler writes no jurisdictions (`jurisdictions_not_written_entity_year_mismatch`).
+- **Entity codes not in the list:** 55 codes on the roll are not in the 2026 entity list: TIF / reinvestment-zone
+  codes (`T*`, up to 3,191 accounts per code) and six small `W*` districts (29 accounts). They are counted, not written.
+- **Owners not mapped (as published):** joint or complex names (`&`, `%`, an `ownernameaddtl` line: 209,720 accounts),
+  names that do not parse as one person (6,589), and owners of accounts without a deed (14,400).
+- **Exemptions not linked (as published):** codes with no lexicon value (`EX-XV`, `145B`, `SO`, `HT`, `DVHSS`, ...) and
+  state exemptions (DVHS, DV1-4) whose entity-list `exemptionsoffered` does not name them.
+- **Deed types without a lexicon mapping** (PLAT, DNL, OT, IS, AFF, DEED, PRB, ...): the deed is written without
+  `deed_type`.
+- **History:** the roll carries only the current and previous year's values and the latest deed; earlier sales are
+  not in these sources. The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
+  lexicon field.
+- Polygon holes are not written (the lexicon polygon has no hole notation).
+
+## Run
+
+```bash
+aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/tx/collin/cama/bulk/ raw/cama/
+aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/tx/collin/gis-parcels/bulk/ raw/gis/
+node collin/bulk/split.mjs --source cama=raw/cama --source gis-parcels=raw/gis --out zips/ [--parcels list.txt] [--limit N] [--tmp <dir>]
+elephant-cli package --input-zip zips/<propid>.zip --handler collin/bulk/handler.js --data-group County \
+  --timeout-ms 120000 --output-dir out/<propid> --json
+node --test collin/bulk/test/*.test.mjs
+node collin/bulk/sync-address.mjs --check     # after a change to _shared/address-repair: run without --check
+```
+
+The two captures are about 135 MB compressed. The split parses one page at a time into 64 hash buckets on disk, then
+writes the zips bucket by bucket: 50,000 accounts took 30 s with a peak RSS of 418 MB. The whole county is 463,809 zips,
+about 1.9 GB.

@@ -1,0 +1,8 @@
+{
+  "name": "maricopa-bulk",
+  "private": true,
+  "type": "module",
+  "description": "Maricopa County, AZ: raw Assessor files to per-parcel package inputs (split.mjs) and the per-parcel County handler (handler.js)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

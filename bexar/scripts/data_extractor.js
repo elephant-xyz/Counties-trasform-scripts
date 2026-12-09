@@ -39,6 +39,7 @@ function titleWord(w) {
 // ---------- output ----------
 fs.mkdirSync(OUT, { recursive: true });
 const relCount = {};
+const exemptionNames = new Set(); // tax_exemption_<year>_<unit>: a second one would overwrite the first
 function write(name, obj) {
   fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify(obj, null, 2));
 }
@@ -62,11 +63,22 @@ if (!detailYears.length) throw new Error(`no detail capture for ${rid}`);
 const currentYear = detailYears.includes(2026) ? 2026 : Math.max(...detailYears);
 const cur = input[`detail_${currentYear}`];
 const D = cur.response;
-if (String(D.PropertyId) !== rid) throw new Error(`detail PropertyId ${D.PropertyId} != ${rid}`);
+// The account is parcel_identifier. request_identifier is the same number except for 11 GIS-layer Seeds registered as
+// "BCAD<account>-OID<GIS OBJECTID>" (parcels whose GIS row had no situs address); the registered Seed keeps it.
+const account = String(parcel.parcel_identifier);
+if (String(D.PropertyId) !== account) throw new Error(`detail PropertyId ${D.PropertyId} != account ${account} (${rid})`);
 const base = (req) => ({ source_http_request: req, request_identifier: rid });
 
 // Seed parcel unchanged: it fixes the property CID to the published one.
 write("parcel", parcel);
+
+// Published parcel boundaries, carried over byte for byte (BCAD pages have none): the re-prepared zip
+// (bexar/registered-seeds/reseed.mjs --geometry registered_geometry) adds the published geometry records to the page
+// under registered_geometry. Each is written as published and linked from the Seed parcel.
+((input.registered_geometry || {}).geometry || []).forEach((g, i) => {
+  write(`geometry_${i + 1}`, g);
+  rel("parcel_has_geometry", "parcel", `geometry_${i + 1}`);
+});
 
 // ---------- structured site address ----------
 // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
@@ -161,7 +173,7 @@ function builtYear() {
 const legal = clean([D.Values.LegalDescription, D.Values.LegalDescription2].filter(Boolean).join(" "));
 write("property", {
   ...base(cur.source_http_request),
-  parcel_identifier: rid,
+  parcel_identifier: account,
   property_legal_description_text: legal,
   property_type: propertyType(stateCode),
   property_usage_type: usageType(stateCode),
@@ -186,7 +198,7 @@ if (land.length) {
     lot_type: acres > 0 ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
     // BCAD effective frontage/depth; only for a single land segment, where it describes the lot
     lot_length_feet: land.length === 1 && Math.round(num(land[0].EffectiveDepth)) >= 1 ? Math.round(num(land[0].EffectiveDepth)) : null,
-    // a frontage under half a foot (e.g. 0.11) is not a lot width in feet; like 0, it is left null
+    // a frontage under half a foot (e.g. 0.11 on a 0.22-acre lot) is not a lot width in feet; like 0, it is left null
     lot_width_feet: land.length === 1 && Math.round(num(land[0].EffectiveFront)) >= 1 ? Math.round(num(land[0].EffectiveFront)) : null,
     lot_area_sqft: sqft > 0 ? Math.round(sqft) : null,
     lot_size_acre: acres > 0 ? Math.round(acres * 10000) / 10000 : null,
@@ -691,34 +703,30 @@ TAX_YEARS.forEach((y) => {
   const codes = view.codes;
   codes.filter((c) => !exemptionType(c)).forEach((c) => unmappedExempt.add(c));
   const mapped = [...new Set(codes.map(exemptionType).filter(Boolean))];
-  // Undivided-interest accounts list one row per owner for each jurisdiction. A row whose record repeats one
-  // already written for this year and jurisdiction is the same record: it is written (and linked) once. A row
-  // with a different record keeps its own numbered record.
-  const lineRecords = {};
+  // A taxing unit repeats once per owner on undivided-interest accounts (same unit, other owner_id): one exemption
+  // line per owner then, named by the owner, so none overwrites another.
+  const perUnit = {};
+  lines.forEach(({ t }) => { const k = clean(t.entity_cd); perUnit[k] = (perUnit[k] || 0) + 1; });
   lines.forEach(({ t, type }) => {
     const cd = clean(t.entity_cd);
     if (!juris[cd]) {
       juris[cd] = `tax_jurisdiction_${++jurisN}`;
       write(juris[cd], { ...base(cap.source_http_request), jurisdiction_name: clean(t.entity_file_as_name), jurisdiction_type: type });
     }
+    rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    const record = {
+    const owner = perUnit[cd] > 1 ? `_owner_${clean(t.owner_id)}` : "";
+    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}${owner}`.toLowerCase(); // output names must be snake_case
+    if (exemptionNames.has(line)) throw new Error(`two tax exemption lines named ${line} (taxing unit ${cd}, ${y})`);
+    exemptionNames.add(line);
+    write(line, {
       ...base(cap.source_http_request),
       tax_year: y,
       tax_rate: num(t.tax_rate),
       taxable_value_amount: num(t.taxable_val),
       exemption_value: exempt,
       exemption_type: exempt > 0 && mapped.length === 1 ? mapped[0] : null,
-    };
-    const seen = (lineRecords[cd] ||= []);
-    const json = JSON.stringify(record);
-    if (seen.includes(json)) return;
-    seen.push(json);
-    if (seen.length === 1) rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
-    // output names must be lowercase snake_case stems; BCAD codes such as WSSID or RRF2 are upper case
-    const stem = `tax_exemption_${y}_${cd.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
-    const line = seen.length === 1 ? stem : `${stem}_${seen.length}`;
-    write(line, record);
+    });
     rel("tax_jurisdiction_has_tax_exemption", juris[cd], line);
   });
 });
