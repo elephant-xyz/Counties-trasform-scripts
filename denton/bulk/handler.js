@@ -580,6 +580,39 @@ function sheetDate(v) {
   const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000);
   return d.toISOString().slice(0, 10);
 }
+// The nightly roll lists an account once per owner and once per situs (and per polygon part): the property columns
+// repeat on every row; the owner, situs, owner value split and shape columns differ. The account is all of its rows:
+// the first row is the base (the row split.mjs builds the Seed from), each further distinct owner is an owner and each
+// further distinct situs a secondary situs. Rows whose property columns differ are not one account: throw.
+const NIGHTLY_PROPERTY_COLUMNS = ['pid', 'propType', 'stateCodes', 'legalDescription', 'legalAcreage', 'geoID', 'cad_zoning',
+  'imprvActualYearBuilt', 'imprvEffYearBuilt', 'imprvMainArea', 'imprvTotalArea', 'landTotalSqft',
+  'deedID', 'deedType', 'deedDt', 'volume', 'page', 'instrumentNum'];
+export function nightlyAccount(rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error('no nightly roll row');
+  const [first, ...more] = rows;
+  for (const r of more) {
+    for (const k of NIGHTLY_PROPERTY_COLUMNS) {
+      if (nv(r[k]) !== nv(first[k])) throw new Error(`nightly roll rows of ${nv(first.pid)} differ in ${k}`);
+    }
+  }
+  const rec = nightlyRecord(first);
+  const situsKey = ({ primarySitus, ...x }) => JSON.stringify(x);
+  const situsKeys = new Set(rec.situses.map(situsKey));
+  const ownerKeys = new Set(rec.owners.map((x) => JSON.stringify(x)));
+  for (const r of more) {
+    const o = nightlyRecord(r);
+    for (const x of o.situses) {
+      const k = situsKey(x);
+      if (situsKeys.has(k)) continue;
+      situsKeys.add(k); rec.situses.push({ ...x, primarySitus: 0 });
+    }
+    for (const x of o.owners) {
+      const k = JSON.stringify(x);
+      if (!ownerKeys.has(k)) { ownerKeys.add(k); rec.owners.push(x); }
+    }
+  }
+  return rec;
+}
 export function nightlyRecord(r) {
   const codes = (r.stateCodes || '').split(',').filter((c) => c.trim());
   const acres = nv(r.legalAcreage);
@@ -960,10 +993,11 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   const warn = (k) => bump(stats, `warn_${k}`);
   // the base: the certified record, or for an account created since certification its nightly roll row
   const cama = caps.cama || caps['cama-nightly'];
-  if (!cama || !Array.isArray(cama.records) || cama.records.length !== 1 || (caps.cama && caps['cama-nightly'])) {
-    throw new Error(`expected one DCAD certified record or one nightly roll row for ${pid}`);
+  if (!cama || !Array.isArray(cama.records) || (caps.cama && caps['cama-nightly'])
+    || (caps.cama ? cama.records.length !== 1 : cama.records.length < 1)) {
+    throw new Error(`expected one DCAD certified record or the nightly roll rows for ${pid}`);
   }
-  const rec = caps.cama ? cama.records[0] : nightlyRecord(cama.records[0]);
+  const rec = caps.cama ? cama.records[0] : nightlyAccount(cama.records);
   if (!caps.cama) bump(stats, 'nightly_new_account');
   if (s(rec.pID) !== pid) throw new Error(`DCAD record is for ${rec.pID}, not ${pid}`);
   const req = requestOf(cama.source.request);
