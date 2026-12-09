@@ -88,7 +88,7 @@ test('split: no registered Seeds lookup -> refused (unless --new-seeds); a tampe
 test('split: the lookup must be Mecklenburg\'s, of the expected group, keyed as the split keys, mostly in the roll', async () => {
   const run = (f, extra = {}) => split({ sources: { ...f.sources, 'registered-seeds': f.dir }, out: path.join(f.root, 'o'), buckets: 2, expectGroupCid: 'bxyz', ...extra });
   // a full run must name the Atlas group; a lookup without geometry is refused
-  await assert.rejects(run(fixture(), { expectGroupCid: undefined }), /a full run \(or --parcels with more than 1,000 IDs\) needs --expect-group-cid/);
+  await assert.rejects(run(fixture(), { expectGroupCid: undefined }), /a full run \(or --limit \/ --parcels over 1,000\) needs --expect-group-cid/);
   await assert.rejects(run(fixture({ receipt: { with_geometry: 0 } }), { minLookupInRaw: 0.5 }), /built without --geometry/);
   await assert.rejects(run(fixture({ receipt: { with_geometry: null } }), { minLookupInRaw: 0.5 }), /built without --geometry/);
   await assert.rejects(run(fixture({ receipt: { county: 'wake-nc' } })), /county wake-nc, expected mecklenburg-nc/);
@@ -103,9 +103,13 @@ test('split: the lookup must be Mecklenburg\'s, of the expected group, keyed as 
   // --parcels listing more than 1,000 IDs needs --expect-group-cid; up to 1,000 does not
   const f0 = fixture();
   const big = path.join(f0.root, 'big.txt'); writeFileSync(big, Array.from({ length: 1001 }, (_, i) => String(10000001 + i)).join('\n'));
-  await assert.rejects(run(f0, { parcels: big, expectGroupCid: undefined, minLookupInRaw: 0.5 }), /more than 1,000 IDs\) needs --expect-group-cid/);
+  await assert.rejects(run(f0, { parcels: big, expectGroupCid: undefined, minLookupInRaw: 0.5 }), /--parcels over 1,000\) needs --expect-group-cid/);
   await run(f0, { parcels: big, minLookupInRaw: 0.5 });
   const small = path.join(f0.root, 'small.txt'); writeFileSync(small, '10000001\n');
+  // --limit over 1,000 needs it too; up to 1,000 does not
+  await assert.rejects(run(fixture(), { limit: 1001, expectGroupCid: undefined, minLookupInRaw: 0.5 }), /--limit \/ --parcels over 1,000\) needs --expect-group-cid/);
+  await run(fixture(), { limit: 1001, minLookupInRaw: 0.5 });
+  await run(fixture(), { limit: 1000, expectGroupCid: undefined, minLookupInRaw: 0.5 });
   await run(f0, { parcels: small, expectGroupCid: undefined, minLookupInRaw: 0.5 });
   const one = (pid) => (entry) => [{ ...entry('10000001', '1 OLD ST CHARLOTTE NC'), parcel_identifier: pid }];
   await assert.rejects(run(fixture({ lines: one(null) })), /parcel_identifier null is not a Mecklenburg parcel ID/);

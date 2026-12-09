@@ -27,9 +27,9 @@
 //                          receipt's, every parcel_identifier a 10-digit PIN (request_identifier a PIN or 7-digit REID), and at least 95% of the
 //                          published properties must have raw records (the whole read, whatever the selection).
 //                          It must be built with --geometry (with_geometry > 0). --expect-group-cid: the Atlas County
-//                          group CID it must have been built from (required without --limit, and for --parcels listing more than 1,000
-//                          IDs). --max-not-in-raw N (default 100): at most N published properties without raw records,
-//                          checked on the lookup and again after the zips (a layer PIN with no records is not written).
+//                          group CID it must have been built from (required unless --limit or --parcels selects at most
+//                          1,000). --max-not-in-raw N (default 100): at most N published properties without raw records,
+//                          counting a published layer PIN with no records (it gets no zip); decided county-wide before any zip.
 // --out          folder for <id>.zip (id = PIN for a GIS parcel, REID for an account without a polygon)
 // --parcels      optional newline-delimited id allowlist; --shard i/n keeps every n-th id (sorted) from the i-th;
 //                --limit N keeps the first N ids after those
@@ -269,11 +269,14 @@ export function checkRegistered(e) {
   if (typeof e.request_identifier !== 'string' || !/^(\d{10}|\d{7})$/.test(e.request_identifier)) throw new Error(`registered Seeds lookup: request_identifier ${JSON.stringify(e.request_identifier)} is not a 10-digit PIN or 7-digit REID`);
 }
 
-/** A run without --limit, or with --parcels listing more than 1,000 IDs, must name the Atlas group (--expect-group-cid). */
+/**
+ * A run must name the Atlas group (--expect-group-cid) unless it is small: --limit of at most 1,000 or --parcels listing
+ * at most 1,000 IDs. Neither given, --limit over 1,000 or --parcels over 1,000 IDs: required.
+ */
 export function needsGroupCid(opts) {
-  if (opts.limit) return false;
-  if (!opts.parcels) return true;
-  return readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
+  if (!opts.limit && !opts.parcels) return true;
+  if (opts.limit && opts.limit > 1000) return true;
+  return !!opts.parcels && readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
 }
 
 /** The registered Seeds lookup of the Wake group (receipt checked), built with --geometry. */
@@ -288,15 +291,28 @@ export function openLookup(dir, groupCid) {
  * properties have raw records and that at most `maxNotInRaw` (100) have none; returns the published layer PINs and REIDs (for ownKeys).
  */
 export async function scanRegistered(reg, keys, reidKey, stats, min = 0.95, maxNotInRaw = 100) {
-  const layerPub = new Set(); const reidPub = [];
+  const layerPub = new Set(); const reidPub = []; const requestIds = [];
   for await (const e of registeredSeeds(reg.file, reg.receipt.properties)) {
     checkRegistered(e);
+    requestIds.push(e.request_identifier);
     stats.lookup_entries++;
     if (keys.has(registeredKey(e, reidKey))) stats.lookup_in_raw++;
     if (/^\d{10}$/.test(e.request_identifier)) layerPub.add(e.request_identifier); else reidPub.push(e.request_identifier);
   }
   checkNotInRaw(stats.lookup_entries, stats.lookup_entries - stats.lookup_in_raw, min, maxNotInRaw);
-  return { layerPub, reidPub };
+  return { layerPub, reidPub, requestIds };
+}
+
+/**
+ * The keys of published properties (by request_identifier) whose key has no hub row, no captured feature and no
+ * extract card: pass 3 writes no zip for them ("layer PIN with no records"). Computed over every key, before the
+ * selection, so each --shard / --parcels run checks the county-wide count. Returns { keys, entries }: the keys, and
+ * the number of published properties on them (two on one key both get no zip).
+ */
+export function registeredWithoutRecords(requestIds, keys, reidKey, hub, added, accounts) {
+  const noRecords = (k) => !hub.has(k) && !added.has(k) && !keys.get(k).reids.some((r) => accounts.has(r));
+  const hit = requestIds.map((r) => registeredKey({ request_identifier: r }, reidKey)).filter((k) => keys.has(k) && noRecords(k));
+  return { keys: new Set(hit), entries: hit.length };
 }
 
 /**
@@ -322,7 +338,7 @@ export function ownKeys(reidKey, keys, layerPub, reidPub) {
 
 export async function split(opts) {
   if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
-  if (opts.sources[REG] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --parcels with more than 1,000 IDs) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
+  if (opts.sources[REG] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --limit / --parcels over 1,000) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
   if (opts.maxNotInRaw != null && !(Number.isInteger(opts.maxNotInRaw) && opts.maxNotInRaw >= 0)) throw new Error('--max-not-in-raw must be a whole number');
   const started = Date.now();
   const gdirs = captureDirs(opts.sources[GIS]); const cdirs = captureDirs(opts.sources[CAMA]);
@@ -413,6 +429,7 @@ export async function split(opts) {
     }
   }
   // ---------- keys and Seeds ----------
+  let noRecordKeys = new Set();
   const reidKey = new Map(); // REID -> property id its extract / roll / bill records go to
   const keys = new Map();    // id -> { key, reids, seedDesc }
   for (const [p, r] of pinReid) {
@@ -426,8 +443,14 @@ export async function split(opts) {
   // Every published property keeps its own zip: a REID published as its own (extract) property whose records now go
   // to a GIS PIN that was itself published from the layer gets its own account key again, as when it was published.
   if (reg) {
-    const { layerPub, reidPub } = await scanRegistered(reg, keys, reidKey, stats, opts.minLookupInRaw, opts.maxNotInRaw);
+    const { layerPub, reidPub, requestIds } = await scanRegistered(reg, keys, reidKey, stats, opts.minLookupInRaw, opts.maxNotInRaw);
     stats.registered_reid_own_key = ownKeys(reidKey, keys, layerPub, reidPub);
+    // Published properties that will get no zip: gone from the raw read, or a layer PIN with no records. Decided here,
+    // county-wide and before any zip is written, whatever --shard / --parcels / --limit select.
+    const none = registeredWithoutRecords(requestIds, keys, reidKey, hub, added, accounts);
+    noRecordKeys = none.keys;
+    stats.registered_layer_pin_no_records = none.entries;
+    checkNotInRaw(stats.lookup_entries, stats.lookup_entries - stats.lookup_in_raw + none.entries, opts.minLookupInRaw, opts.maxNotInRaw);
   }
   const accountSeed = (r, fallbackPin) => {
     const c = card1.get(r);
@@ -521,6 +544,7 @@ export async function split(opts) {
         // nothing to transform (only OBJECTID, PIN and REID): counted and listed, not written.
         if (!g.hub.length && !g.feature_full.length && !g.card.length) {
           stats.pins_without_records_not_written.push(k);
+          if (g.registered.length && !noRecordKeys.has(k)) throw new Error(`${k}: a published property with no records that the county-wide count missed`);
           for (const e of g.registered) notInRaw.push({ key: k, parcel_identifier: e.parcel_identifier, request_identifier: e.request_identifier, property_cid: e.property_cid, reason: 'layer PIN with no records' });
           continue;
         }
@@ -559,9 +583,6 @@ export async function split(opts) {
     }
     stats.properties = keys.size;
     stats.registered_not_in_raw = notInRaw.length;
-    stats.registered_layer_pin_no_records = notInRaw.filter((x) => x.reason === 'layer PIN with no records').length;
-    // again after pass 3: published properties skipped as a layer PIN with no records count as not in the raw read
-    if (reg) checkNotInRaw(stats.lookup_entries, notInRaw.length, opts.minLookupInRaw, opts.maxNotInRaw);
     if (allow) stats.parcels_requested_not_written = [...allow].filter((p) => !selected.has(p)).sort();
   } finally {
     rmSync(tmp, { recursive: true, force: true });

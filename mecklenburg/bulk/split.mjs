@@ -22,7 +22,7 @@
 //           line count the receipt's, every parcel_identifier in the split's own form, and at least 95% of its
 //           parcels in gis-parcels or cama (the whole roll, whatever the selection).
 // --expect-group-cid  the Atlas County group CID the lookup must have been built from (receipt.source.cid); required
-//           for a full run (without --limit) and for --parcels listing more than 1,000 IDs. The lookup must be built
+//           unless --limit or --parcels selects at most 1,000. The lookup must be built
 //           with --geometry (with_geometry > 0).
 // --max-not-in-raw N  at most N published parcels missing from gis-parcels and cama (default 100; 0 on 26 Nov 2026)
 // --out     folder for <parcel>.zip
@@ -155,11 +155,14 @@ function parseArgs(argv) {
   return a;
 }
 
-/** A run without --limit, or with --parcels listing more than 1,000 IDs, must name the Atlas group (--expect-group-cid). */
+/**
+ * A run must name the Atlas group (--expect-group-cid) unless it is small: --limit of at most 1,000 or --parcels listing
+ * at most 1,000 IDs. Neither given, --limit over 1,000 or --parcels over 1,000 IDs: required.
+ */
 export function needsGroupCid(opts) {
-  if (opts.limit) return false;
-  if (!opts.parcels) return true;
-  return readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
+  if (!opts.limit && !opts.parcels) return true;
+  if (opts.limit && opts.limit > 1000) return true;
+  return !!opts.parcels && readFileSync(opts.parcels, 'utf8').split(/\r?\n/).filter((s) => s.trim()).length > 1000;
 }
 
 /** Without the registered Seeds lookup every parcel would get a new property ID: refused unless --new-seeds. */
@@ -167,7 +170,7 @@ export function checkSeedSource(opts) {
   if (!opts.sources['registered-seeds'] && !opts.newSeeds) throw new Error('--source registered-seeds=<dir> is required (it keeps the published property IDs; --new-seeds builds every Seed anew, for tests only)');
   if (opts.sources['registered-seeds'] && opts.newSeeds) throw new Error('--new-seeds and --source registered-seeds exclude each other');
   if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
-  if (opts.sources['registered-seeds'] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --parcels with more than 1,000 IDs) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
+  if (opts.sources['registered-seeds'] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --limit / --parcels over 1,000) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
   if (opts.maxNotInRaw != null && !(Number.isInteger(opts.maxNotInRaw) && opts.maxNotInRaw >= 0)) throw new Error('--max-not-in-raw must be a whole number');
 }
 

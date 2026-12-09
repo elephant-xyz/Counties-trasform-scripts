@@ -47,7 +47,7 @@ and the parcel's published geometry objects. The split refuses to run without th
 Seed anew, for tests only, and needs `--limit` or `--parcels`). The receipt must be `mecklenburg-nc`'s, its line
 count the receipt's, every `parcel_identifier` a string in the split's own key form, and at least 95% of the lookup's
 parcels in `gis-parcels` or `cama` (the whole roll, whatever `--parcels` / `--limit`); `--expect-group-cid <cid>`
-pins the Atlas County group it was built from (required without `--limit`, and for `--parcels` listing more than 1,000 IDs); at most `--max-not-in-raw` (default
+pins the Atlas County group it was built from (required unless `--limit` or `--parcels` selects at most 1,000); at most `--max-not-in-raw` (default
 100; 0 today) published parcels may be missing from the roll; a lookup built
 without `--geometry` is refused. The handler requires the Seed of the input zip (`ctx.input.parcel` /
 `ctx.input.address`, naming this parcel) and never rebuilds one. `split-summary.json` counts `seed_registered`, `seed_new`, `registered_not_in_raw`
