@@ -34,15 +34,22 @@ The Seed is built from the roll row by `handler.js` `seedOf()`, which uses the s
 built the published group (`gwinnett/transform/gwinnett-ga/transform.mjs` + `engine.mjs` `propertyCore`, branch
 `gwinnett-oracle-code`, Atlas #169):
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = the PIN as the roll prints it, space included (`R1001 001`).
+- `parcel.json`: `parcel_identifier` = the PIN as the roll prints it, space included (`R1001 001`).
 - `address.json`: `unnormalized_address` = `"<PROPERTYSTREET>, <CITY>, GA <zip5>"`. The city is included only when it
   is a plain name and is upper-cased. `city_name`, `state_code` GA, `country_code` US and `postal_code` are set when
   there is a street. `municipality_name` is the title-cased `DISTNUM_DESC` when `DISTNUM` ≥ 2 and the district is
   not a CID/TAD. With no street, `unnormalized_address` is null.
-- `source_http_request` is the receipt's request (the GET of the county ZIP, empty `multiValueQueryString`).
+- `source_http_request.json` (the Seed's request) is the receipt's request (the GET of the county ZIP, empty
+  `multiValueQueryString`).
 
 Checked against the published group (`prepare/ga/gwinnett/parcels/2026-12-06/<PIN>.zip` holds each published County
-record with its `property_cid`): all 460 sampled parcels have a byte-identical Seed and the same property CID.
+record with its `property_cid`): all 460 sampled parcels have a byte-identical Seed and the same property CID (before
+lexicon #225).
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
+property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
+linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
+distinct request, the Seed's `parcel` and `address` included).
 
 ## Mapping (handler.js)
 
@@ -94,7 +101,7 @@ The split checks each file's sha256 against `receipt.json` and streams each file
 It then writes the zips bucket by bucket, so memory holds one bucket. Zip names are the PIN with every character
 outside `[A-Za-z0-9._-]` replaced by `_` (the same names as the published `parcels/` zips).
 
-Each zip holds `parcel.json` and `address.json` (the Seed) and `captures.json` (`{captures: [{name: "tax-digest",
+Each zip holds `parcel.json` and `address.json` (the Seed), `source_http_request.json` (the Seed's request) and `captures.json` (`{captures: [{name: "tax-digest",
 path, source}]}`). It also holds `captures/tax-digest.json`, which is `{parcel_identifier, source, records: [{table,
 file, line, row}]}`: the parcel's rows as they are in the files (every column, as text). Improvement rows are in
 `PropExt` order, the converter's building order. `source` is the provenance: request, capture and archive time, the

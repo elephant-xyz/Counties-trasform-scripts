@@ -20,8 +20,9 @@
 //           sha256 its requests.ndjson line recorded). Other capture folders under <dir> are ignored.
 //             registered-seeds  s3://elephant-oracle-prepare/prepare/nc/wake/registered-seeds/<county group cid>/
 //                          the Seed every property of the published Atlas County group was registered with
-//                          (_shared/registered-seeds). A published property's zip gets that Seed verbatim, so its
-//                          property CID does not change; only a property the group does not have gets a built Seed.
+//                          (_shared/registered-seeds). A published property's zip gets that Seed (verbatim but for
+//                          request_identifier and source_http_request, which lexicon #225 removed, so its property CID
+//                          is a new one); only a property the group does not have gets a built Seed.
 //                          Required: without it the split refuses to run (--new-seeds builds every Seed; tests only,
 //                          with --limit or --parcels). The receipt must be Wake's (county wake-nc), the line count the
 //                          receipt's, every parcel_identifier a 10-digit PIN (request_identifier a PIN or 7-digit REID), and at least 95% of the
@@ -34,7 +35,8 @@
 // --parcels      optional newline-delimited id allowlist; --shard i/n keeps every n-th id (sorted) from the i-th;
 //                --limit N keeps the first N ids after those
 //
-// Each zip: parcel.json, address.json (the Seed), captures.json ({captures, provenance, property}) and
+// Each zip: parcel.json, address.json (the Seed, without request fields since lexicon #225), source_http_request.json
+// (the Seed's request), captures.json ({captures, provenance, property}) and
 //   captures/gis-parcels.json  { parcel_identifier, hub: [CSV row], layer: [{page, request, attributes}], features: [{source_url, feature}] }
 //   captures/cama.json         { parcel_identifier, cards: [extract line], bills: [bill line], roll_2023: [row], roll_2019: [row], qualified_sales: [row] }
 //   captures/registered-seeds.json  { parcel_identifier, geometry: [published geometry object] } (published boundary, if any)
@@ -245,21 +247,25 @@ export function registeredKey(e, reidKey) {
 }
 
 /**
- * The Seed written to a zip: the registered one (verbatim) when the published group has the property, else the one
- * built from the raw rows. The handler reads the Seed's identifiers, request and kind (layer page: GIS row; extract:
- * cards) from desc, so desc is set from the Seed actually written.
+ * The Seed written to a zip: { parcel, address, request }. The registered one when the published group has the
+ * property (its fields verbatim but for request_identifier and source_http_request, which lexicon #225 removed, so
+ * the property CID is a new one; its request is `request`), else the one built from the raw rows. The split writes
+ * `request` as source_http_request.json. The handler reads the Seed's identifiers, request and kind (layer page: GIS
+ * row; extract: cards) from desc, so desc is set from the Seed actually written.
  */
+const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
 export function zipSeed(desc, entry, stats = {}) {
   const built = seedFiles(desc);
-  const { parcel, address, registered } = chooseSeed(entry, built);
+  const { parcel: p0, address: a0, registered } = chooseSeed(entry, built);
   const bump = (k) => { stats[k] = (stats[k] || 0) + 1; };
-  if (!registered) { bump('seed_new'); return { parcel, address }; }
+  if (!registered) { bump('seed_new'); return built; }
   bump('seed_registered');
-  if (canon(parcel) !== canon(built.parcel) || canon(address) !== canon(built.address)) bump('seed_registered_differs_from_raw');
-  const kind = /MapServer/.test(parcel.source_http_request?.url ?? '') ? 'gis' : 'account';
+  const parcel = bare(p0); const address = bare(a0); const request = p0.source_http_request;
+  if (canon(parcel) !== canon(built.parcel) || canon(address) !== canon(built.address) || canon(request) !== canon(built.request)) bump('seed_registered_differs_from_raw');
+  const kind = /MapServer/.test(request?.url ?? '') ? 'gis' : 'account';
   if (kind !== desc.kind) bump('seed_registered_kind_differs');
-  Object.assign(desc, { kind, parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, request: parcel.source_http_request });
-  return { parcel, address };
+  Object.assign(desc, { kind, parcel_identifier: parcel.parcel_identifier, request_identifier: p0.request_identifier, request });
+  return { parcel, address, request };
 }
 
 /** A lookup line's identifiers must be in the form the split keys on: parcel_identifier a 10-digit PIN,
@@ -557,7 +563,7 @@ export async function split(opts) {
           const c1 = info.reids.length ? g.card.find((c) => str(cardField(c, 'reid')) === info.reids[0]) : null;
           desc.site = attrs ? gisSite(attrs) : c1 ? cardSite(c1) : {};
         }
-        const { parcel, address } = zipSeed(desc, g.registered[0], stats);
+        const { parcel, address, request } = zipSeed(desc, g.registered[0], stats);
         const property = { key: k, reids: info.reids, seed: { ...desc, site: Object.fromEntries(Object.entries(address).filter(([x]) => !['source_http_request', 'request_identifier'].includes(x))) } };
         const gisCap = { parcel_identifier: k, hub: g.hub, layer: g.layer, features: g.feature_full };
         g.card.sort((a, b) => (cardField(a, 'reid') + cardField(a, 'card')).localeCompare(cardField(b, 'reid') + cardField(b, 'card')));
@@ -571,6 +577,7 @@ export async function split(opts) {
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
+          ['source_http_request.json', JSON.stringify(request)],
           ['captures.json', JSON.stringify(meta)],
           [`captures/${GIS}.json`, JSON.stringify(gisCap)],
           [`captures/${CAMA}.json`, JSON.stringify(camaCap)],

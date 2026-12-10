@@ -21,7 +21,8 @@
 //           --limit N keeps the first N after those. --buckets and --tmp are accepted (Transform passes them) and
 //           ignored: the DCPAO files are sorted by parcel, so the split is one streaming merge with no temp files.
 //
-// Each zip: parcel.json, address.json (the Seed), captures.json ({captures, provenance, property}) and
+// Each zip: parcel.json, address.json (the Seed, without request fields since lexicon #225), source_http_request.json
+// (the Seed's request), captures.json ({captures, provenance, property}) and
 //   captures/appraiser-roll.json   { parcel_identifier, roll_2026: [line], roll_2025: [line] }
 //   captures/appraiser-sales.json  { parcel_identifier, sales: [line] }
 // with every line exactly as in the archived file (latin1 decoded, line ends removed). No dependencies beyond Node 22.
@@ -167,6 +168,7 @@ class Cursor {
   async take(k) { if (this.key !== k) return []; const v = this.cur[1]; await this.next(); return v; }
 }
 
+const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
 /** Reads the published Seed (parcel.json, address.json) of one parcel from a seed-anchor folder, or null. */
 export function anchorSeed(dir, id) {
   const f = path.join(dir, `${id}.zip`);
@@ -275,25 +277,28 @@ export async function split(opts) {
     }
     stats.parcels_considered++;
 
-    const desc = { parcel_identifier: k, request_identifier: k, request: requestOf(roll.roll_2026.request_url), roll_2026: g.roll_2026 };
-    let { parcel, address } = seedFiles(desc);
+    const desc = { parcel_identifier: k, request: requestOf(roll.roll_2026.request_url), roll_2026: g.roll_2026 };
+    let { parcel, address, request } = seedFiles(desc);
     let seedFrom = 'raw';
     // A parcel the 2026 roll marks confidential never takes a published Seed (it could carry the address).
     if (anchorDir && isConfidential(g.roll_2026)) stats.seed_anchor_skipped_confidential++;
     else if (anchorDir) {
       const a = anchorSeed(anchorDir, k);
       if (!a) stats.seed_anchor_missing++;
-      else if (a.parcel.parcel_identifier !== k || a.parcel.request_identifier !== k) stats.seed_anchor_other_parcel++;
+      else if (a.parcel.parcel_identifier !== k || (a.parcel.request_identifier != null && a.parcel.request_identifier !== k)) stats.seed_anchor_other_parcel++;
       else {
-        if (canon(a.parcel) !== canon(parcel) || canon(a.address) !== canon(address)) stats.seed_anchor_differs_from_raw++;
-        ({ parcel, address } = a); seedFrom = 'anchor';
+        // lexicon #225: the published Seed's fields but request_identifier and source_http_request (so the property
+        // CID is a new one); its request is source_http_request.json
+        const anchored = { parcel: bare(a.parcel), address: bare(a.address), request: a.parcel.source_http_request ?? request };
+        if (canon(anchored.parcel) !== canon(parcel) || canon(anchored.address) !== canon(address) || canon(anchored.request) !== canon(request)) stats.seed_anchor_differs_from_raw++;
+        ({ parcel, address, request } = anchored); seedFrom = 'anchor';
       }
     }
     if (seedFrom === 'anchor') stats.seed_anchor_used++; else stats.seed_raw++;
     const hk = homeKey(g.roll_2026);
     const property = {
       key: k, seed_from: seedFrom, homes_at_street_address: hk ? homes.get(hk) ?? 1 : 1,
-      seed: { parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, request: parcel.source_http_request },
+      seed: { parcel_identifier: parcel.parcel_identifier, request },
     };
     const geometries = g.geometry.flatMap((l) => JSON.parse(l).geometries);
     if (geoFile) { if (geometries.length) stats.parcels_with_registered_geometry++; else stats.parcels_without_registered_geometry++; }
@@ -302,6 +307,7 @@ export async function split(opts) {
     const zip = zipFiles([
       ['parcel.json', JSON.stringify(parcel)],
       ['address.json', JSON.stringify(address)],
+      ['source_http_request.json', JSON.stringify(request)],
       ['captures.json', JSON.stringify({ captures, provenance, property })],
       [`captures/${ROLL}.json`, JSON.stringify({ parcel_identifier: k, roll_2026: g.roll_2026, roll_2025: g.roll_2025 })],
       [`captures/${SALES}.json`, JSON.stringify({ parcel_identifier: k, sales: g.sales })],

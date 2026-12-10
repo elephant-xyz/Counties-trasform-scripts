@@ -13,15 +13,24 @@ import { seedCid, openRegisteredSeeds } from '../registered-seeds.mjs';
 
 const EXTRACT = { method: 'GET', url: 'https://services.wake.gov/realdata_extracts/RealEstData11252026.zip' };
 const gisDesc = (pin, offset) => ({ kind: 'gis', parcel_identifier: pin, request_identifier: pin, request: layerPageRequest(offset), site: { unnormalized_address: '1 SAMPLE LN, CARY, NC 27511', city_name: 'CARY' } });
-const entryOf = (desc) => { const { parcel, address } = seedFiles(desc); return { parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, property_cid: seedCid(parcel, address), parcel, address }; };
+// A registered (published, pre-lexicon #225) Seed: request_identifier and source_http_request on parcel and address
+const entryOf = (desc) => {
+  const s = seedFiles(desc); const ids = { request_identifier: desc.request_identifier, source_http_request: s.request };
+  const parcel = { ...s.parcel, ...ids }; const address = { ...ids, ...s.address };
+  return { parcel_identifier: parcel.parcel_identifier, request_identifier: parcel.request_identifier, property_cid: seedCid(parcel, address), parcel, address };
+};
+const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
 
-test('registered Seed is written verbatim (published page offset kept), and the handler sees it', () => {
+test('registered Seed is written without the request fields (published page offset kept), and the handler sees it', () => {
   const entry = entryOf(gisDesc('0000000001', 2000));
   const desc = gisDesc('0000000001', 4000); // the raw read reconstructs another page offset
   const stats = {};
-  const { parcel, address } = zipSeed(desc, entry, stats);
-  assert.deepEqual({ parcel, address }, { parcel: entry.parcel, address: entry.address });
-  assert.equal(seedCid(parcel, address), entry.property_cid);
+  const { parcel, address, request } = zipSeed(desc, entry, stats);
+  // lexicon #225: the published Seed's fields but request_identifier and source_http_request, so a new property CID
+  assert.deepEqual({ parcel, address }, { parcel: bare(entry.parcel), address: bare(entry.address) });
+  assert.deepEqual(parcel, { parcel_identifier: '0000000001' });
+  assert.notEqual(seedCid(parcel, address), entry.property_cid);
+  assert.deepEqual(request, entry.parcel.source_http_request);
   assert.deepEqual(desc.request, entry.parcel.source_http_request);
   assert.deepEqual(stats, { seed_registered: 1, seed_registered_differs_from_raw: 1 });
 });
