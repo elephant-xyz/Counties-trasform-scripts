@@ -47,8 +47,10 @@ const types = (g) => g.relationships.map((r) => r.type);
 
 test('Seed: the published conversion\'s parcel and address', () => {
   const s = seedFiles(acct(), REQ);
-  assert.deepEqual(s.parcel, { source_http_request: REQ, request_identifier: '0999990000001', parcel_identifier: '0999990000001' });
-  assert.deepEqual(s.address, { source_http_request: REQ, request_identifier: '0999990000001', unnormalized_address: '100 SAMPLE ST, HOUSTON, TX 77002', city_name: 'HOUSTON', postal_code: '77002', state_code: 'TX', country_code: 'US' });
+  // lexicon #225: no request_identifier or source_http_request on the Seed; its request is source_http_request.json
+  assert.deepEqual(s.parcel, { parcel_identifier: '0999990000001' });
+  assert.deepEqual(s.request, REQ);
+  assert.deepEqual(s.address, { unnormalized_address: '100 SAMPLE ST, HOUSTON, TX 77002', city_name: 'HOUSTON', postal_code: '77002', state_code: 'TX', country_code: 'US' });
   // no situs number: the record stays, with no address text
   assert.equal(seedFiles(acct({ str_num: '0', site_addr_1: '0 SAMPLE ST' }), REQ).address.unnormalized_address, null);
   assert.equal(seedFiles(acct({ str_num: ' ', site_addr_1: ' ', site_addr_2: ' ', site_addr_3: ' ' }), REQ).address.unnormalized_address, null);
@@ -120,14 +122,27 @@ test('commercial with several permits: every permit written, field checks and no
   const g = buildGroup(cap(row, { permits }), '0999990000001', stats);
   const pis = g.entities.filter((x) => x.name.startsWith('property_improvement_')).map((x) => x.obj);
   assert.equal(byName(g).property.property_usage_type, 'Commercial');
-  assert.deepEqual(pis.map((p) => [p.request_identifier, p.permit_number, p.improvement_type, p.permit_issue_date ?? null]), [
-    ['0999990000001:3', null, 'GeneralBuilding', '2017-07-09'],
-    ['0999990000001:1234567', '1234567', 'CommercialConstruction', null],
-    ['0999990000001:2345678', '2345678', 'CommercialConstruction', '2023-01-02'],
+  assert.deepEqual(pis.map((p) => [p.permit_number, p.improvement_type, p.permit_issue_date ?? null]), [
+    [null, 'GeneralBuilding', '2017-07-09'],
+    ['1234567', 'CommercialConstruction', null],
+    ['2345678', 'CommercialConstruction', '2023-01-02'],
   ]);
   assert.equal(pis[0].is_disaster_recovery, true);
   assert.deepEqual([stats.permit_not_written_no_agency, stats.permit_not_written_category_disaster_review, stats.permit_not_written_agency_not_in_hcad_table], [1, 1, 1]);
   assert.equal(g.relationships.filter((r) => r.type === 'property_has_property_improvement').length, 3);
+});
+
+test('lexicon #225: no entity carries the request fields; one source_http_request entity, linked from each entity', () => {
+  const g = buildGroup(cap(acct(), { permits: [permit()] }), '0999990000001', {}, { names: ['parcel', 'address'], request: REQ });
+  for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
+  const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
+  assert.deepEqual(reqs, [{ name: 'source_http_request_1', obj: REQ }]);
+  const linked = g.relationships.filter((r) => r.type.endsWith('_has_source_http_request'));
+  const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
+  assert.deepEqual(linked.map((r) => r.from).sort(), ['parcel', 'address', ...others].sort());
+  assert.ok(linked.every((r) => r.to === 'source_http_request_1' && r.type === `${r.from.replace(/_\d+$/, '')}_has_source_http_request`), JSON.stringify(linked));
+  // without the Seed's request, the Seed is not linked
+  assert.ok(!buildGroup(cap(acct()), '0999990000001').relationships.some((r) => r.from === 'parcel' || r.from === 'address'));
 });
 
 test('helpers: dates, classes, jurisdiction types, permit filter', () => {
@@ -146,15 +161,17 @@ test('handler: reads the capture through ctx and writes entities then relationsh
   const row = acct();
   const written = []; const rels = [];
   const ctx = {
-    input: { request_identifier: '0999990000001', captures: { captures: [{ name: 'hcad-real-acct-owner', path: 'captures/hcad-real-acct-owner.json' }] } },
+    input: { parcel: { parcel_identifier: '0999990000001' }, address: { unnormalized_address: null }, source_http_request: REQ, captures: { captures: [{ name: 'hcad-real-acct-owner', path: 'captures/hcad-real-acct-owner.json' }] } },
     readCapture: async (n) => { assert.equal(n, 'hcad-real-acct-owner'); return JSON.stringify(cap(row, { permits: [permit()] })); },
     writeJson: async (n, o) => { assert.equal(rels.length, 0); written.push(n); },
     writeRelationship: async (r) => { rels.push(r); },
   };
   await handler(ctx);
-  assert.ok(written.includes('property') && written.includes('address_1') && written.includes('property_improvement_1'));
+  assert.ok(written.includes('property') && written.includes('address_1') && written.includes('property_improvement_1') && written.includes('source_http_request_1'));
+  assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && r.to === 'source_http_request_1'));
+  assert.ok(rels.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
   for (const r of rels) for (const end of [r.from, r.to]) assert.ok(written.includes(end) || end === 'parcel' || end === 'address', end);
-  await assert.rejects(handler({ ...ctx, input: { ...ctx.input, request_identifier: '0999990000009' } }));
+  await assert.rejects(handler({ ...ctx, input: { ...ctx.input, parcel: { parcel_identifier: '0999990000009' } } }));
 });
 
 test('the address-repair block is the synced master', () => {
@@ -190,6 +207,8 @@ test('split: verifies the receipt, groups each account\'s rows, writes the Seed,
   assert.equal(c1.records.permits.length, 2);
   assert.equal(c1.records.real_acct[0].acct, '0999990000001            '); // verbatim, untrimmed
   assert.deepEqual(unz('0999990000001.zip', 'address.json'), seedFiles(rows[0], REQ).address);
+  assert.deepEqual(unz('0999990000001.zip', 'parcel.json'), { parcel_identifier: '0999990000001' });
+  assert.deepEqual(unz('0999990000001.zip', 'source_http_request.json'), REQ);
   assert.equal(unz('0999990000002.zip', 'captures/hcad-real-acct-owner.json').records.parcel_tieback.length, 1);
   assert.equal(unz('0999990000004.zip', 'captures/hcad-real-acct-owner.json').records.parcel_tieback.length, 1);
   assert.equal(unz('0999990000001.zip', 'captures.json').captures[0].name, 'hcad-real-acct-owner');
