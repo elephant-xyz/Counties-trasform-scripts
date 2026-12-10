@@ -749,12 +749,12 @@ export function rowsOf(cap) {
   return { roll: roll[0], imps: pick('improvement'), land: land[0] ?? null };
 }
 
-// Seed: parcel.json and address.json (the converter's propertyCore). Site line "STREET, CITY, GA ZIP"; city only when
+// Seed: parcel.json and address.json (the converter's propertyCore), and the Seed's request (lexicon #225: not a field
+// of parcel/address; the split writes it as source_http_request.json). Site line "STREET, CITY, GA ZIP"; city only when
 // it is a plain name; municipality from the tax district when it is a city (district 2 and up, not a CID/TAD).
 export function seedOf(roll, request) {
   const pin = str(roll.PIN);
   if (!pin) throw new Error('roll row without PIN');
-  const base = { source_http_request: sourceRequest(request), request_identifier: pin };
   const situs = str(roll.PROPERTYSTREET);
   const city = str(roll.PROPERTYCity);
   const zip = str(roll.PROPERTYZip)?.match(/^(\d{5})/)?.[1] ?? null;
@@ -764,15 +764,15 @@ export function seedOf(roll, request) {
   const muniNum = num(roll.DISTNUM);
   const muni = Number.isInteger(muniNum) && muniNum >= 2 && dist && !/CID|TAD/.test(dist) ? titleCase(dist) : null;
   return {
-    parcel: { ...base, parcel_identifier: pin },
+    parcel: { parcel_identifier: pin },
     address: {
-      ...base,
       unnormalized_address: line,
       ...(line && cityOk ? { city_name: cityOk } : {}),
       ...(line ? { state_code: 'GA', country_code: 'US' } : {}),
       ...(line && zip ? { postal_code: zip } : {}),
       ...(line && muni ? { municipality_name: muni } : {}),
     },
+    request: sourceRequest(request),
   };
 }
 
@@ -782,7 +782,7 @@ export function seedOf(roll, request) {
 export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const seed = seedOf(r, request);
   const pin = seed.parcel.parcel_identifier;
-  const base = { source_http_request: seed.parcel.source_http_request, request_identifier: pin };
+  const base = { source_http_request: seed.request };
   const files = {}; const cty = {};
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
 
@@ -956,7 +956,7 @@ function classes(group) {
 // The Seed's unnormalized site address -> a new structured address linked from property_has_address (bulk/handler.js
 // repairSiteAddress, plus the structure_form check below). The Seed's address entity stays untouched so the property ID never changes.
 const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
-function repairSiteAddress(group, stats) {
+function repairSiteAddress(group, seedRequest, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
   const cur = pairsOf(group.relationships.property_has_address);
@@ -987,8 +987,7 @@ function repairSiteAddress(group, stats) {
   }
   const siteKey = '+site_address';
   group.entities[siteKey] = {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seedRequest,
     ...f,
     county_name: 'Gwinnett',
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
@@ -1005,8 +1004,9 @@ function repairSiteAddress(group, stats) {
 
 // ===================================== driver =====================================
 // The County group for one parcel's tax-digest capture: entities [{name, obj}] (not the Seed's address and parcel)
-// and relationships [{type, name, from, to}].
-export function buildGroup(cap, pid, stats = {}) {
+// and relationships [{type, name, from, to}]. seedRequest: the input's source_http_request.json (the Seed's request);
+// without one, the request the split writes there.
+export function buildGroup(cap, pid, stats = {}, seedRequest = null) {
   if (!cap) throw new Error(`no tax-digest capture for ${pid}`);
   if (cap.parcel_identifier !== pid) throw new Error(`capture tax-digest is for ${cap.parcel_identifier}, not ${pid}`);
   const rows = rowsOf(cap);
@@ -1014,7 +1014,8 @@ export function buildGroup(cap, pid, stats = {}) {
   const { files, cty } = transformParcel(rows, cap.source && cap.source.request, stats);
   const group = filesToGroup(files, cty);
   const cls0 = classes(group);
-  repairSiteAddress(group, stats);
+  const seedReq = seedRequest || sourceRequest(cap.source && cap.source.request);
+  repairSiteAddress(group, seedReq, stats);
   const cls = { ...cls0, ...classes(group) };
   const name = {}; const counters = {}; const entities = [];
   for (const [k, e] of Object.entries(group.entities)) {
@@ -1033,15 +1034,47 @@ export function buildGroup(cap, pid, stats = {}) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seedReq), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes('tax-digest')) throw new Error('captures.json lists no tax-digest capture');
   const cap = JSON.parse(await ctx.readCapture('tax-digest'));
-  const { entities, relationships, stats } = buildGroup(cap, pid);
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

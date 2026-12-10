@@ -110,7 +110,7 @@ test('split: one zip per 2026-roll parcel; parcels only in the 2025 roll or only
   assert.deepEqual(stats.not_in_roll_2026_examples, [X, Y]);
 
   const a = unzip(path.join(o.out, `${A}.zip`));
-  assert.deepEqual(Object.keys(a), ['parcel.json', 'address.json', 'captures.json', `captures/${ROLL}.json`, `captures/${SALES}.json`]);
+  assert.deepEqual(Object.keys(a), ['parcel.json', 'address.json', 'source_http_request.json', 'captures.json', `captures/${ROLL}.json`, `captures/${SALES}.json`]);
   const roll = json(a, `captures/${ROLL}.json`);
   assert.equal(roll.parcel_identifier, A);
   assert.deepEqual(roll.roll_2026, roll26().slice(0, 6)); // lines exactly as archived, CR removed
@@ -133,7 +133,7 @@ test('split: a continuation line (no record type) stays with its parcel, as arch
   assert.equal(saleField(recs[1], 'price').trim(), '200000');
 });
 
-test('split: anchor Seed used verbatim for the same parcel, raw Seed otherwise', async () => {
+test('split: anchor Seed used (without its request fields) for the same parcel, raw Seed otherwise', async () => {
   const o = inputs();
   const { stats } = await split(o);
   assert.equal(stats.seed_anchor_used, 1);
@@ -144,16 +144,20 @@ test('split: anchor Seed used verbatim for the same parcel, raw Seed otherwise',
 
   const a = unzip(path.join(o.out, `${A}.zip`));
   const anchored = unzip(path.join(o.sources[ANCHOR], `${A}.zip`));
-  assert.equal(a['parcel.json'], anchored['parcel.json']);
-  assert.equal(canon(json(a, 'address.json')), canon(json(anchored, 'address.json')));
+  // lexicon #225: the published Seed's fields but request_identifier and source_http_request; its request is
+  // source_http_request.json
+  const bare = ({ source_http_request, request_identifier, ...f }) => f;
+  assert.deepEqual(json(a, 'parcel.json'), { parcel_identifier: A });
+  assert.equal(canon(json(a, 'address.json')), canon(bare(json(anchored, 'address.json'))));
+  assert.deepEqual(json(a, 'source_http_request.json'), json(anchored, 'parcel.json').source_http_request);
   const ca = json(a, 'captures.json');
   assert.equal(ca.property.seed_from, 'anchor');
   assert.equal(ca.property.seed.request.url, 'https://gis.example.test/arcgis/rest/services/Sample/FeatureServer/0/query');
 
   const b = unzip(path.join(o.out, `${B}.zip`));
   const pb = json(b, 'parcel.json'), ab = json(b, 'address.json');
-  assert.equal(pb.parcel_identifier, B);
-  assert.deepEqual(pb.source_http_request, requestOf(URLS.roll_2026));
+  assert.deepEqual(pb, { parcel_identifier: B });
+  assert.deepEqual(json(b, 'source_http_request.json'), requestOf(URLS.roll_2026));
   assert.equal(ab.unnormalized_address, '500 SAMPLE HARBOR BLVD 204, JACKSONVILLE, FL 32211');
   assert.equal(ab.township, '03S');
   assert.equal(ab.section, '7');
@@ -172,7 +176,7 @@ test('split: captures.json lists the captures and the provenance of each raw fil
   await split(o);
   const c = json(unzip(path.join(o.out, `${C}.zip`)), 'captures.json');
   assert.deepEqual(c.captures, [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }]);
-  assert.deepEqual(c.property, { key: C, seed_from: 'raw', homes_at_street_address: 1, seed: { parcel_identifier: C, request_identifier: C, request: requestOf(URLS.roll_2026) } });
+  assert.deepEqual(c.property, { key: C, seed_from: 'raw', homes_at_street_address: 1, seed: { parcel_identifier: C, request: requestOf(URLS.roll_2026) } });
   for (const [src, key] of [[ROLL, 'roll_2026'], [ROLL, 'roll_2025'], [SALES, 'sales']]) {
     const p = c.provenance[src][key];
     const file = path.join(o.sources[src], CAPTURE_ID[key], NAMES[key]);
@@ -287,9 +291,14 @@ test('split: registered-geometry is merged by parcel and copied verbatim; parcel
   assert.ok(meta.captures.some((c) => c.name === GEOMETRY));
   assert.equal(meta.provenance[GEOMETRY].geometry.sha256, sha);
   assert.ok(!(`captures/${GEOMETRY}.json` in unzip(path.join(o.out, `${B}.zip`))));
-  // the handler writes each published boundary unchanged, linked from the Seed parcel
+  // the handler writes each published boundary unchanged but for the request fields (lexicon #225: request_identifier
+  // dropped, source_http_request a link), linked from the Seed parcel
   const g = buildGroup(meta.property, json(fa, `captures/${ROLL}.json`), json(fa, `captures/${SALES}.json`), { roll_2026: URLS.roll_2026 }, {}, json(fa, `captures/${GEOMETRY}.json`));
   const geoms = g.entities.filter((e) => e.name.startsWith('geometry_'));
-  assert.deepEqual(geoms.map((e) => e.obj), [geo(A, 1).entity, geo(A, 2).entity]);
+  const { polygon } = geo(A, 1).entity;
+  assert.deepEqual(geoms.map((e) => e.obj), [{ polygon }, { polygon }]);
+  const linked = g.relationships.filter((r) => r.type === 'geometry_has_source_http_request');
+  assert.deepEqual(linked.map((r) => r.from), ['geometry_1', 'geometry_2']);
+  for (const r of linked) assert.deepEqual(g.entities.find((e) => e.name === r.to).obj, req);
   assert.deepEqual(g.relationships.filter((r) => r.type === 'parcel_has_geometry').map((r) => [r.from, r.to]), [['parcel', 'geometry_1'], ['parcel', 'geometry_2']]);
 });

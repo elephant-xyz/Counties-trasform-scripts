@@ -147,7 +147,10 @@ node --test cobb/registered-seeds/test/*.test.mjs
 
 `build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
 the row's `property_cid`. `reseed.mjs` changes only `parcel.json`, `address.json` and `captures.json` (`seed`:
-registered, property CID, lookup source); a parcel not in the lookup keeps its prepared Seed. The run stops on a zip whose
+registered, property CID of the Seed written, lookup source) and adds `source_http_request.json`; a parcel not in the
+lookup keeps its prepared Seed. Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline
+`source_http_request` from every class, so the Seed is written without them (registered or prepared) and its request
+goes to `source_http_request.json`: every property ID changes (intended). The run stops on a zip whose
 `parcel.json` names another parcel or another request than the published Seed, on more new parcels than `--max-new`
 (2026-12-06: 8), and on a published parcel with no prepared zip unless `--allow-missing <file>` lists it (2026-12-06:
 none; all 266,246 published parcels have a zip). Cobb publishes no

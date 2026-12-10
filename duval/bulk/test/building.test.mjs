@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { structuresOf, utilitiesOf, layoutsOf, buildingGroup } from '../handler.js';
 
 const P = 'TEST000001R';
-const base = { source_http_request: { method: 'GET', url: 'https://example.test/roll.zip', multiValueQueryString: {} }, request_identifier: P };
+const REQ = { method: 'GET', url: 'https://example.test/roll.zip', multiValueQueryString: {} };
+const base = { source_http_request: REQ };
 const bldg = (n, code = '0101', desc = 'SFR 1 STORY', heated = 1500) => `00005|${P}|${n}|${code}|${desc}|01|4|03|1990|1990|1.00|100000|${heated}`;
 const el = (n, code, v, detail, share = '1.00') => `00006|${P}|${n}|${code}|${v}|${detail}|${share}`;
 const attr = (n, code, label, v) => `00007|${P}|${n}|${code}|${label}|${v}`;
@@ -22,7 +23,7 @@ const house = (n = 1, code = '0101', desc = 'SFR 1 STORY') => [
 
 test('structure: page rules on roll element rows, every field present', () => {
   const [s] = structuresOf(house(), base);
-  assert.equal(s.request_identifier, P);
+  assert.deepEqual(s.source_http_request, REQ); // the request of base (buildGroup links it, lexicon #225)
   assert.equal(s.exterior_wall_material_primary, 'Brick');
   assert.equal(s.exterior_wall_material_secondary, 'Wood Trim'); // Horizontal Lap -> Fiber Cement Siding -> Wood Trim
   assert.equal(s.roof_design_type, 'Combination');
@@ -40,7 +41,7 @@ test('structure: page rules on roll element rows, every field present', () => {
   assert.equal(s.attachment_type, null);
   assert.equal(s.roof_date, null);
   assert.ok('window_screen_material' in s && s.window_screen_material === null);
-  assert.equal(Object.keys(s).length, 64); // 62 page fields + provenance
+  assert.equal(Object.keys(s).length, 63); // 62 page fields + source_http_request (no request_identifier since lexicon #225)
 });
 
 test('structure: townhouse is Attached; Sheet Vinyl is dropped like the page; a building without elements gets no record', () => {
@@ -83,7 +84,7 @@ test('utility: heating, fuel, cooling, condensing unit; smart features of its ow
   assert.equal(u2.hvac_condensing_unit_present, 'No');
   assert.deepEqual(u2.smart_home_features, ['Fireplace']);
   assert.equal(u2.solar_panel_present, false);
-  assert.equal(Object.keys(u1).length, 43);
+  assert.equal(Object.keys(u1).length, 42); // no request_identifier since lexicon #225
 });
 
 test('layout: building, rooms, floors, extra features, indexes and links', () => {
@@ -106,7 +107,7 @@ test('layout: building, rooms, floors, extra features, indexes and links', () =>
   assert.equal(layouts[9].is_finished, false);
   assert.deepEqual(buildingIndexOf, { 1: 0 });
   assert.deepEqual(links, layouts.slice(1).map((_, i) => [0, i + 1]));
-  assert.equal(layouts[0].request_identifier, P);
+  assert.deepEqual(layouts[0].source_http_request, REQ);
 });
 
 test('layout: commercial baths are fixtures; office usage turns living areas into offices', () => {
@@ -142,9 +143,11 @@ test('buildingGroup: relationships and file-budget tiers (one property_has_struc
   assert.equal(one.relationships[0].from, 'property');
 
   const many = []; for (let n = 1; n <= 30; n += 1) many.push(...house(n));
-  const t2 = buildingGroup(many, base, 'Residential', { maxFiles: 200 });
+  // files count each entity twice: the entity and its source_http_request link (lexicon #225)
+  const t2 = buildingGroup(many, base, 'Residential', { maxFiles: 300 });
   assert.equal(t2.stats.tier, 2);
-  assert.equal(t2.stats.files, 180);
+  assert.equal(t2.stats.files, 270);
+  assert.equal(buildingGroup(many, base, 'Residential', { maxFiles: 269 }).stats.tier, 3);
   const t3 = buildingGroup(many, base, 'Residential', { maxFiles: 100 });
   assert.equal(t3.stats.tier, 3);
   assert.equal(t3.stats.layouts, 30);
@@ -152,6 +155,6 @@ test('buildingGroup: relationships and file-budget tiers (one property_has_struc
   assert.equal(t3.entities.find((e) => e.name === 'structure_1').obj.number_of_buildings, 30);
   const t4 = buildingGroup(many, base, 'Residential', { maxFiles: 10 });
   assert.equal(t4.stats.tier, 4);
-  assert.equal(t4.stats.files, 2);
+  assert.equal(t4.stats.files, 3);
   for (const g of [one, t2, t3, t4]) assert.ok(g.stats.files <= 400 && g.relationships.filter((r) => r.type === 'property_has_structure').length <= 1);
 });

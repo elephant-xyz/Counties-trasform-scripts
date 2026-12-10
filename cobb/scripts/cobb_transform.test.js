@@ -16,11 +16,6 @@ const { execFileSync } = require("child_process");
 
 const SCRIPTS = ["ownerMapping.js", "structureMapping.js", "layoutMapping.js", "utilityMapping.js", "data_extractor.js"];
 const PARID = "99000000010";
-const REQ = {
-  method: "GET",
-  url: "https://qpublic.schneidercorp.com/Application.aspx",
-  multiValueQueryString: { AppID: ["1051"], LayerID: ["23951"], PageTypeID: ["4"], PageID: ["9969"], KeyValue: [PARID] },
-};
 
 const section = (n, title, body) =>
   `<section id="ctlBodyPane_ctl${n}_mSection"><header><div class="title">${title}</div></header><div class="module-content">${body}</div></section>`;
@@ -48,8 +43,9 @@ ${sales.length ? section("18", "Sales Information", gridT("ctlBodyPane_ctl18_ctl
 function run(html) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cobb-test-"));
   fs.writeFileSync(path.join(dir, "input.html"), html);
-  fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, parcel_id: PARID }));
-  fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
+  // lexicon #225: the Seed has no request fields (its request is the input's source_http_request.json)
+  fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ parcel_id: PARID }));
+  fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
   for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe" });
   const data = path.join(dir, "data");
   const out = {};
@@ -99,7 +95,6 @@ test("single-family report maps classes, values, layouts and provenance", () => 
   assert.equal(out["property.json"].property_type, "SingleFamily");
   assert.equal(out["property.json"].property_usage_type, "Residential");
   assert.equal(out["property.json"].parcel_identifier, PARID);
-  assert.deepEqual(out["property.json"].source_http_request, REQ);
   assert.equal(out["address.json"].county_name, undefined, "Cobb is not in the lexicon county enum");
   assert.equal(out["tax_2026.json"].property_market_value_amount, 300000);
   assert.equal(out["tax_2026.json"].property_assessed_value_amount, 120000);
@@ -120,8 +115,8 @@ test("single-family report maps classes, values, layouts and provenance", () => 
   assert.equal(out["lot.json"].paving_type, "Asphalt");
   for (const [k, v] of Object.entries(out)) {
     if (!k.endsWith(".json") || k.startsWith("relationship_")) continue;
-    assert.deepEqual(v.source_http_request, REQ, `${k} carries the report request`);
-    assert.ok(!("headers" in v.source_http_request), `${k} has no headers`);
+    // lexicon #225: no entity carries its request (scripts mode files no <class>_has_source_http_request yet)
+    assert.ok(!("source_http_request" in v) && !("request_identifier" in v), `${k} has no request fields`);
   }
 });
 

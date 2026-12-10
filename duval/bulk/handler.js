@@ -580,17 +580,16 @@ export function siteLine(p) {
 }
 /**
  * The Seed written when the published Seed is not available: parcel = the RE number, request = the 2026 roll
- * download, address = the primary 00004 site address with the section / township / range of 00001.
- *   desc = { parcel_identifier, request_identifier, request, roll_2026: [line] }
+ * download, address = the primary 00004 site address with the section / township / range of 00001. Since lexicon
+ * #225 the request is not a field of parcel/address: the split writes it as the input's source_http_request.json.
+ *   desc = { parcel_identifier, request, roll_2026: [line] }
  */
 export function seedFiles(desc) {
-  const base = { source_http_request: desc.request, request_identifier: desc.request_identifier };
   const p1 = records(desc.roll_2026, '00001')[0] ?? [];
   const parts = siteParts(desc.roll_2026);
   const sec = str(p1[R1.section]), twp = str(p1[R1.township]), rng = str(p1[R1.range]);
   const twpM = twp?.match(/^(\d{1,2})([NS])$/);
   const address = {
-    ...base,
     unnormalized_address: str(p1[R1.confidential]) === 'Y' ? null : siteLine(parts), // confidential parcel: no address text
     county_name: 'Duval', state_code: 'FL', country_code: 'US',
     ...(parts?.city && /^[A-Z\s\-']+$/.test(parts.city) ? { city_name: parts.city } : {}),
@@ -599,7 +598,7 @@ export function seedFiles(desc) {
     ...(rng ? { range: rng } : {}),
     ...(sec && /^\d+$/.test(sec) && Number(sec) > 0 ? { section: String(Number(sec)) } : {}),
   };
-  return { parcel: { ...base, parcel_identifier: desc.parcel_identifier }, address };
+  return { parcel: { parcel_identifier: desc.parcel_identifier }, address, request: desc.request };
 }
 
 // ===================================== classification (statewide DOR use classes) =====================================
@@ -637,7 +636,8 @@ const USAGE = {
 const ESTATE = { '04': 'Condominium', '05': 'Cooperative', '93': 'SubsurfaceRights', '94': 'RightOfWay' };
 export const dorCode = (v) => { const s = str(v); return s && /^\d{1,3}$/.test(s) && Number(s) < 100 ? String(Number(s)).padStart(2, '0') : null; };
 
-// File budget for the building records (structure, utility, layout); every entity and relationship is one file.
+// File budget for the building records (structure, utility, layout); every entity and relationship is one file, and
+// since lexicon #225 every entity also has its <class>_has_source_http_request relationship (one more file each).
 // Transform runs elephant-cli build-7b80b9b, which has no 512-file cap; the limit that remains is the 1 MiB packed
 // County block (about 1,900 small files). Buildings give way first (Building layouts only, then one structure);
 // sales, deeds, tax and owners are never cut.
@@ -1992,7 +1992,7 @@ function buildingGroup(lines, base, propertyUsageType, { property = 'property', 
     hang(utilities, 'utility', 'layout_has_utility', 'property_has_utility');
     return { entities, relationships };
   };
-  const files = (g) => g.entities.length + g.relationships.length;
+  const files = (g) => 2 * g.entities.length + g.relationships.length; // each entity + its source_http_request link
   const full = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts });
   let g = assemble(full); let tier = full.capped ? 2 : 1;
   if (files(g) > maxFiles && !full.capped) { g = assemble(layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true })); tier = 2; }
@@ -2129,7 +2129,7 @@ export function homeKey(roll2026) {
 }
 // A designator word counts only when a space or '#' follows it ("PH-1" is a unit value, not PH + "-1").
 const UNIT_WORD = /^(?:(?:APT|APARTMENT|UNIT|STE|SUITE|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)(?:\s+#?|\s*#)\s*|#\s*)/i;
-export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtStreetAddress = 1) {
+export function siteAddress(parts, prop, req, stats, homesAtStreetAddress = 1) {
   // The unit is a field of its own in the roll: give it a designator so the parser cannot read a unit "N" as a
   // post-direction (the Seed's own text format is unchanged).
   const srcUnit = parts?.unit ? parts.unit.replace(UNIT_WORD, '').trim() || null : null;
@@ -2154,7 +2154,7 @@ export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtS
   if (schemaProblem(out)) { bump(stats, 'address_repair_reason_SCHEMA_PATTERN_FAIL'); return null; }
   bump(stats, 'address_repaired');
   return {
-    source_http_request: req, request_identifier: requestIdentifier, ...out,
+    source_http_request: req, ...out,
     county_name: 'Duval', country_code: 'US', block: null, lot: null, route_number: null, township: null, range: null, section: null,
   };
 }
@@ -2162,13 +2162,13 @@ export function siteAddress(parts, prop, req, requestIdentifier, stats, homesAtS
 // ===================================== County group =====================================
 /**
  * One parcel's County group from its raw records.
- *  prop   captures.json `property` ({ key, seed: { parcel_identifier, request_identifier, request } })
+ *  prop   captures.json `property` ({ key, seed: { parcel_identifier, request } })
  *  roll   captures/appraiser-roll.json; sales: captures/appraiser-sales.json
  *  urls   { roll_2026, roll_2025, sales }: each file's download URL (from its capture receipt)
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null) {
+export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null, seedRequest = null) {
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -2179,7 +2179,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
   const reqOf = (k) => (urls[k] ? requestOf(urls[k]) : null);
   const rollReq = reqOf('roll_2026');
   if (!rollReq) throw new Error(`${id}: no download request for the 2026 roll`);
-  const base = { source_http_request: rollReq, request_identifier: id };
+  const base = { source_http_request: rollReq };
   const f1 = (k) => str(p1[R1[k]]);
 
   // ---------- property ----------
@@ -2213,9 +2213,10 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
   rel('property_has_parcel', p, 'parcel');
 
   // ---------- parcel boundaries (registered-geometry: the published County group's geometry, verbatim) ----------
-  // The DCPAO files have no geometry. The boundaries published on Atlas are carried over unchanged (same objects,
-  // same CIDs); a parcel the published group did not have gets none.
-  (geometry?.geometries ?? []).forEach((x, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, x.entity)));
+  // The DCPAO files have no geometry. The boundaries published on Atlas are carried over unchanged but for
+  // request_identifier (gone in lexicon #225) and source_http_request (a link since #225), so their CIDs are new ones;
+  // a parcel the published group did not have gets none.
+  (geometry?.geometries ?? []).forEach(({ entity: { request_identifier, ...x } }, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, x)));
   bump(stats, geometry?.geometries?.length ? 'geometry_registered' : 'geometry_none');
 
   // ---------- address_1 (structured site address) ----------
@@ -2224,7 +2225,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
   // mailing address and no structured site address, as the statewide conversion did for withheld rows.
   const confidential = isConfidential(lines);
   if (confidential) bump(stats, 'confidential_parcel_owner_and_address_withheld');
-  const site = confidential ? null : siteAddress(parts, propObj, rollReq, id, stats, prop.homes_at_street_address ?? 1);
+  const site = confidential ? null : siteAddress(parts, propObj, rollReq, stats, prop.homes_at_street_address ?? 1);
   if (site) rel('property_has_address', p, ent('address_1', site));
 
   // ---------- lot ----------
@@ -2247,7 +2248,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
     const landLines = records(roll[key], '00012');
     const land = landLines.length ? landLines.reduce((s, f) => s + (num(f[R12.value]) ?? 0), 0) : null;
     rel('property_has_tax', p, ent(`tax_${++tn}`, {
-      source_http_request: reqOf(key), request_identifier: id, tax_year: year,
+      source_http_request: reqOf(key), tax_year: year,
       property_assessed_value_amount: vals.assessed, property_building_amount: vals.building, property_market_value_amount: vals.market,
       school_taxable_value_amount: vals.school, property_taxable_value_amount: vals.taxable, county_taxable_value_amount: vals.taxable,
       ...(land != null ? { property_land_amount: land } : {}), ...TAX_NULLS,
@@ -2290,9 +2291,9 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
   transfers.forEach((t, i) => { if (t.date && (ownerIdx < 0 || t.date > transfers[ownerIdx].date)) ownerIdx = i; });
   if (ownerIdx < 0 && parsed.length) { transfers.push({ date: null, price: null, deed: null }); ownerIdx = transfers.length - 1; bump(stats, 'owner_on_undated_transfer'); }
   const shNames = transfers.map((t, i) => {
-    const sh = ent(`sales_history_${i + 1}`, { source_http_request: salesReq, request_identifier: id, ownership_transfer_date: t.date, ...(t.price != null ? { purchase_price_amount: t.price } : {}) });
+    const sh = ent(`sales_history_${i + 1}`, { source_http_request: salesReq, ownership_transfer_date: t.date, ...(t.price != null ? { purchase_price_amount: t.price } : {}) });
     rel('property_has_sales_history', p, sh);
-    if (t.deed) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { source_http_request: salesReq, request_identifier: id, ...t.deed }));
+    if (t.deed) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { source_http_request: salesReq, ...t.deed }));
     return sh;
   });
   bump(stats, `transfers_${transfers.length > 20 ? '20+' : transfers.length}`);
@@ -2318,12 +2319,45 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null)
   // ---------- structure ----------
   // ---------- structure, utility, layout (building section of the page handler) ----------
   {
-    const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - entities.length - relationships.length) });
+    const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - 2 * entities.length - relationships.length) });
     for (const e of bg.entities) ent(e.name, e.obj);
     for (const r of bg.relationships) rel(r.type, r.from, r.to);
     bump(stats, 'building_tier_' + bg.stats.tier);
   }
-  return { entities, relationships, stats };
+  // the Seed's request: the input's source_http_request.json, else the one the split wrote in captures.json
+  return { ...linkRequests({ entities, relationships }, seedRequest || prop.seed.request), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
@@ -2331,7 +2365,8 @@ export async function handler(ctx) {
   const listed = (meta.captures || []).map((c) => c.name);
   const prop = meta.property;
   if (!prop || !prop.seed) throw new Error('captures.json has no property description: this zip was not written by duval/bulk/split.mjs (re-split the parcel before rerunning it)');
-  if (prop.seed.request_identifier !== ctx.input.request_identifier) throw new Error(`captures.json is for ${prop.seed.request_identifier}, not ${ctx.input.request_identifier}`);
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
+  if (prop.seed.parcel_identifier !== pid) throw new Error(`captures.json is for ${prop.seed.parcel_identifier}, not ${pid}`);
   const read = async (name) => {
     if (!listed.includes(name)) return null;
     const c = JSON.parse(await ctx.readCapture(name));
@@ -2343,7 +2378,7 @@ export async function handler(ctx) {
   const geometry = await read(GEOMETRY);
   const pv = meta.provenance || {};
   const urls = { roll_2026: pv[ROLL]?.roll_2026?.request_url ?? null, roll_2025: pv[ROLL]?.roll_2025?.request_url ?? null, sales: pv[SALES]?.sales?.request_url ?? null };
-  const { entities, relationships, stats } = buildGroup(prop, roll, sales, urls, {}, geometry);
+  const { entities, relationships, stats } = buildGroup(prop, roll, sales, urls, {}, geometry, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));

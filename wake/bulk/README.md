@@ -2,7 +2,8 @@
 
 One `elephant-cli package` run per property, from one input zip per property, built from the raw Wake County GIS
 and Tax Administration files archived in Oracle prepare. The only thing read from the published Atlas County group is
-its registered Seeds (`--source registered-seeds`), so that every published property keeps its property CID.
+its registered Seeds (`--source registered-seeds`), so that every published property kept its property CID (until
+lexicon #225, which changes every property ID; see "Seed and property CIDs").
 
 | File | What |
 |---|---|
@@ -72,12 +73,12 @@ Not used, and why:
 ## Seed and property CIDs
 
 A property's ID is the CID of its Seed (`parcel.json` + `address.json`). **Every property of the published County
-group gets its registered Seed verbatim**, from `--source registered-seeds=<dir>`: a local copy of
+group gets its registered Seed** (verbatim but for `request_identifier` and `source_http_request`, see below), from `--source registered-seeds=<dir>`: a local copy of
 `s3://elephant-oracle-prepare/prepare/nc/wake/registered-seeds/<county group cid>/` (`receipt.json` +
 `registered-seeds.ndjson.gz`, built by `_shared/registered-seeds/build.py --geometry` from the group's tables; every
 Seed checked against its property CID, every geometry object against its CID). A published property's boundary goes
-into the zip as `captures/registered-seeds.json` (`{parcel_identifier, geometry}`); the handler writes it verbatim, in
-place of a captured raw feature (a raw feature is written only for a property without a published boundary). The split refuses to run without it; `--new-seeds` builds every Seed and is for tests only
+into the zip as `captures/registered-seeds.json` (`{parcel_identifier, geometry}`); the handler writes it (verbatim
+but for the request fields), in place of a captured raw feature (a raw feature is written only for a property without a published boundary). The split refuses to run without it; `--new-seeds` builds every Seed and is for tests only
 (it needs `--limit` or `--parcels`). The receipt must be `wake-nc`'s, its line count the receipt's, every
 `parcel_identifier` a 10-digit PIN (`request_identifier` a PIN or 7-digit REID), and at least 95% of the published
 properties must have raw records (whole read, whatever the selection), with at most `--max-not-in-raw` (default 100;
@@ -112,16 +113,23 @@ the one the raw rows would give, almost always the page offset below), `seed_reg
 `registered_not_in_raw` (published properties with no raw records today; listed in `registered-not-in-raw.ndjson`,
 whole lookup whatever `--shard` / `--parcels` select).
 
+**Lexicon #225** (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so
+every property ID changes (intended). The split writes the Seed (registered or built) without them and the Seed's
+request as `source_http_request.json`; published geometry objects lose them too (new geometry CIDs). Every County
+entity is linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>`
+entity per distinct request, the Seed's `parcel` and `address` included). `request_identifier` above is the published
+Seed's (the lookup's key), not a field the split writes.
+
 **Built Seed** (a property the published group does not have):
 
-- **GIS parcel whose REID is in `published-polygon-reids.txt`**: `parcel_identifier` = `request_identifier` = PIN.
-  `source_http_request` = the GeoJSON page of MapServer layer 0 that held the row (`where=1=1, outFields=*,
+- **GIS parcel whose REID is in `published-polygon-reids.txt`**: `parcel_identifier` = PIN.
+  `source_http_request.json` = the GeoJSON page of MapServer layer 0 that held the row (`where=1=1, outFields=*,
   outSR=4326, orderByFields=OBJECTID, resultRecordCount=2000, resultOffset=<page start>, f=geojson`).
   `address.json` = `SITE_ADDRESS, CITY_DECODE, NC ZIPNUM`, plus `state_code`, `country_code`, `city_name`,
   `postal_code` and `municipality_name` as `transform.mjs` wrote them.
 - **Any other property** (an extract account, or a parcel added to the layer after the published layer was
-  captured): `request_identifier` = REID. `parcel_identifier` = the PIN of the account's Parcel Identification.
-  `source_http_request` = the `RealEstData11252026.zip` download. The address is composed from the card's situs
+  captured): `parcel_identifier` = the PIN of the account's Parcel Identification.
+  `source_http_request.json` = the `RealEstData11252026.zip` download. The address is composed from the card's situs
   parts, as `assessor.mjs` did.
 
 The GeoJSON pages themselves were never archived: `resultOffset` is reconstructed from the row's position in the hub
@@ -138,8 +146,8 @@ covers every published property, is checked by CID, and is one archived file.
 | property | Hub row (GIS parcel) or extract cards (account) | `transform.mjs classify` / `assessor.mjs`: land class + type-and-use + design style -> `property_type`, `property_usage_type`, `structure_form`, `number_of_units_type`. Also `build_status`, `property_structure_built_year` (1700-2100), `livable_floor_area` (≥ 10, summed over cards for accounts), `number_of_units`, life estate, historic, condo unit / leasehold estate |
 | address_1 | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts) |
 | lot | `DEED_ACRES`, `SHAPEAREA` / card acres | As published |
-| geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim, linked from `parcel` |
-| tax | Hub values (no year), 2023 and 2019 roll (card 01, building + land > 0), 2026 bills (`tax_year = year_for = 2026`; one per bill, `REID:account:billing type`) | As published. Bills carry taxable value, yearly tax and the tax-relief amount as `property_exemption_amount` |
+| geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim but for the request fields, linked from `parcel` |
+| tax | Hub values (no year), 2023 and 2019 roll (card 01, building + land > 0), 2026 bills (`tax_year = year_for = 2026`; one per bill) | As published. Bills carry taxable value, yearly tax and the tax-relief amount as `property_exemption_amount` |
 | sales_history + deed | Hub sale/deed (or card sale/deed), qualified sales, card 1 land sale, 2023/2019 roll package and land sales | Published order and de-duplication: same date skipped; roll sales within 31 days of an earlier transfer skipped; deed only when book/page are present and the deed date is the sale date. An owner with no dated transfer gets one undated transfer (GIS rows only, as published) |
 | person / company (+ mailing) | `OWNER`, `ADDR1-3` (account: Owner 1, mailing 1-3; added parcels: today's GIS row) | `transform.mjs owner()`: company by keywords or no comma, else the first `LAST, FIRST [MIDDLE]`. Linked to the base transfer that carries the deed, else the newest one. Mailing address unnormalized |
 | structure | Design style | Ranch / Contemporary / Colonial / attached (townhouse), as published |

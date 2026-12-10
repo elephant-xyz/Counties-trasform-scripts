@@ -549,11 +549,14 @@ export function siteCity(v) {
 // "BLK 9/5085   LT 18", "BLK 2618 LOT 28": block and lot only when LEGAL2 is exactly one block and one lot.
 const BLK_LOT = /^BLK ([0-9A-Z-]+)(?:\/\S+)? (?:LT|LOT) ([0-9A-Z-]+)$/;
 
-/** The Seed exactly as the published County group has it (ACCOUNT_INFO of the DCAD 2026 current roll). */
+/**
+ * The Seed (ACCOUNT_INFO of the DCAD 2026 current roll): parcel, address and the Seed's request. Since lexicon #225 the
+ * request is not a field of parcel/address (so the property CID is a new one): the split writes it as the input's
+ * source_http_request.json.
+ */
 export function seedFiles(info, req) {
   const id = info.ACCOUNT_NUM;
   if (!/^[0-9A-Z+]{17}$/.test(id || '')) throw new Error(`bad DCAD account ${id}`);
-  const base = { request_identifier: id, source_http_request: req };
   const no = str(info.STREET_NUM), half = str(info.STREET_HALF_NUM), street = str(info.FULL_STREET_NAME);
   const bldg = str(info.BLDG_ID), unit = str(info.UNIT_ID);
   const city = siteCity(info.PROPERTY_CITY);
@@ -571,12 +574,11 @@ export function seedFiles(info, req) {
     ...(city ? { municipality_name: city } : {}),
     ...(plus4 ? { plus_four_postal_code: plus4 } : {}),
     ...(zip5 ? { postal_code: zip5 } : {}),
-    ...base,
     state_code: 'TX',
     ...(unit ? { unit_identifier: unit } : {}),
     unnormalized_address: [line || null, city, ['TX', zip5].filter(Boolean).join(' ')].filter(Boolean).join(', '),
   };
-  return { parcel: { parcel_identifier: id, ...base }, address };
+  return { parcel: { parcel_identifier: id }, address, request: req };
 }
 
 // ===================================== property =====================================
@@ -813,7 +815,7 @@ export function trwLevy(trw, year) {
 export function taxRecord(ay, year, req, acct, assessedIsCapped = false) {
   const tot = num(ay.TOT_VAL), cap = num(ay.HMSTD_CAP_VAL), ag = num(ay.AG_USE_VAL);
   return {
-    request_identifier: acct, source_http_request: req, tax_year: year,
+    source_http_request: req, tax_year: year,
     property_assessed_value_amount: assessedIsCapped && cap != null ? cap : tot, property_market_value_amount: tot,
     property_building_amount: num(ay.IMPR_VAL), property_land_amount: num(ay.LAND_VAL),
     property_taxable_value_amount: num(ay.COUNTY_TAXABLE_VAL),
@@ -910,7 +912,7 @@ export function deedRef(legal4) {
 const SNAPSHOT = '2026-11-26'; // capture day of the DCAD rolls: a transfer date after it is a typo
 
 // ===================================== address repair =====================================
-export function repairSiteAddress(seedAddr, prop, stats) {
+export function repairSiteAddress(seedAddr, prop, stats, seedRequest = null) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
@@ -925,8 +927,7 @@ export function repairSiteAddress(seedAddr, prop, stats) {
   if (problem) { bump(stats, 'address_repair_reason_SCHEMA_PATTERN_FAIL'); return null; }
   bump(stats, 'address_repaired');
   return {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seedRequest,
     ...f,
     country_code: 'US', county_name: 'Dallas',
     block: seedAddr.block || null, ...(seedAddr.lot ? { lot: seedAddr.lot } : {}),
@@ -942,7 +943,7 @@ export function repairSiteAddress(seedAddr, prop, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are "parcel"
  * and "address" (written by the split, never rewritten).
  */
-export function buildGroup(cama, trwCap, pid, stats = {}) {
+export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   const rolls = cama.records || {};
   const cur = rolls[ANCHOR_ROLL] || {};
   const T = (t) => cur[t] || [];
@@ -956,7 +957,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     return p.request;
   };
   const req = rq(ANCHOR_ROLL);
-  const base = { request_identifier: pid, source_http_request: req };
+  const base = { source_http_request: req };
   const entities = []; const relationships = []; const rc = {}; const ec = {};
   const ent = (cls, obj) => { ec[cls] = (ec[cls] || 0) + 1; const name = `${cls}_${ec[cls]}`; entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -967,6 +968,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
   if (rdAll.length > 1) bump(stats, 'dwellings_more_than_one');
   const sc = str(ay.SPTD_CODE);
   const seed = seedFiles(info, req);
+  const seedReq = seedRequest || seed.request; // the input's source_http_request.json, else the one the split writes
 
   // property
   const cls = classify(ay, rd, cd, stats);
@@ -997,7 +999,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
   rel('property_has_parcel', prop, 'parcel');
   // the repaired site address; an address the shared rules cannot repair leaves no property_has_address link (the
   // County schema accepts only a structured address there) and keeps its reason in the stats. The Seed is unchanged.
-  const site = repairSiteAddress(seed.address, propObj, stats);
+  const site = repairSiteAddress(seed.address, propObj, stats, seedReq);
   if (site) rel('property_has_address', prop, ent('address', site));
 
   // lot (land sections summed; area only when DCAD gives a unit)
@@ -1074,7 +1076,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     const d = i2 && day(i2.DEED_TXFR_DATE);
     if (!okDate(d) || priorSeen.has(d) || str(i2.DIVISION_CD) === 'BPP') continue;
     priorSeen.add(d);
-    rel('property_has_sales_history', prop, ent('sales_history', { request_identifier: pid, source_http_request: rq(roll), ownership_transfer_date: d }));
+    rel('property_has_sales_history', prop, ent('sales_history', { source_http_request: rq(roll), ownership_transfer_date: d }));
     bump(stats, 'prior_transfer');
   }
 
@@ -1093,17 +1095,49 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     }
   } else bump(stats, 'owner_excluded');
 
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seedReq), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   for (const s of ['cama', 'tax-roll']) if (!listed.includes(s)) throw new Error(`captures.json lists no ${s}`);
   const cama = JSON.parse(await ctx.readCapture('cama'));
   const trw = JSON.parse(await ctx.readCapture('tax-roll'));
   for (const [n, c] of [['cama', cama], ['tax-roll', trw]]) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const { entities, relationships, stats } = buildGroup(cama, trw, pid);
+  const { entities, relationships, stats } = buildGroup(cama, trw, pid, {}, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

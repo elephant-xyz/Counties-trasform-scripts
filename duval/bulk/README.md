@@ -65,13 +65,20 @@ number, `source_http_request` = the ArcGIS page (`OBJECTID>=… AND OBJECTID<…
 text `PHY_ADDR1, CITY, FL ZIP`. The DCPAO files cannot rebuild that request, so:
 
 - **With `seed-anchor`** the split copies `parcel.json` and `address.json` from the published zip of the same RE number
-  (only when it names the same parcel). Measured: 403,644 of 405,725 roll parcels have one, and every packaged parcel
-  with an anchor (see findings) has the published property CID.
+  (only when it names the same parcel), without `request_identifier` and `source_http_request` since lexicon #225 (the
+  published request goes to `source_http_request.json`). Measured before #225: 403,644 of 405,725 roll parcels have
+  one, and every packaged parcel with an anchor (see findings) had the published property CID.
 - **Without one** (2,081 parcels new since the statewide capture) the Seed is built from the 2026 roll: the RE number,
   the roll download request, the first 00004 address in the statewide form and section/township/range of 00001.
   These are new properties.
 
 Whether a production run uses the anchor is a person's decision; without it every Duval property gets a new id.
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
+property ID changes (intended), anchor or not. Each zip holds the Seed's request as `source_http_request.json`; every
+County entity is linked to the request it came from by `<class>_has_source_http_request` (one
+`source_http_request_<n>` entity per distinct request, the Seed's `parcel` and `address` included). Each link is one
+more output file, so the building file budget counts two files per entity.
 
 ## County group (`handler.js`)
 
@@ -82,7 +89,7 @@ Whether a production run uses the anchor is a person's decision; without it ever
 | lot | 00001 land sq ft | As published (`lot_area_sqft`, `lot_size_acre`, `lot_type`) |
 | tax | 00001 of the 2025 and 2026 rolls | `rebuild_county.py`: assessed, building, market, school / county taxable; land = sum of 00012 (none for agricultural parcels) |
 | sales_history + deed | Sales file 00003 | `rebuild_county.py`: plat-book rows and exact duplicates skipped; dates after the file date or before 1900 are null; book/page `99999` (unknown) writes no deed; 7 instrument codes map to a lexicon deed type (CT, CE and blanks have none) |
-| geometry | registered-geometry | The published boundaries, verbatim (same objects, same CIDs), linked by `parcel_has_geometry` from the Seed parcel. Parcels the published group did not have (new on the 2026 roll) get none |
+| geometry | registered-geometry | The published boundaries, verbatim but for `request_identifier` (dropped) and `source_http_request` (a link) since lexicon #225, so new geometry CIDs; linked by `parcel_has_geometry` from the Seed parcel. Parcels the published group did not have (new on the 2026 roll) get none |
 | person / company + mailing_address | 00003, 00001 | Statewide `owner()` on each owner line, after removing tenancy designations (R/S, T/C, B/E, J/T); linked to the newest dated transfer (or to one undated transfer when there is none); mailing address unnormalized + city |
 | structure, utility, layout | 00005-00011 | Page handler rules per building (`buildingGroup`): one Building layout per building with floors, rooms and extra-feature spaces; its structure and utility linked by `layout_has_structure` / `layout_has_utility`. A parcel whose records would pass 1,500 files keeps Building layouts only, then one parcel structure |
 
@@ -130,7 +137,8 @@ The `seed-anchor` prefix is 403,777 small objects; Transform downloads them 16 a
 county root `baguqeerax3v…`, CountyTables `baguqeerafgk…`): it joins the `parcel`, `parcel_has_geometry` and
 `geometry` parquet parts and writes one line per parcel `{parcel_identifier, geometries: [{cid, entity}]}`, sorted, with
 an Oracle receipt (`captureId` = the file's sha256). The entity is the published object (polygon, request_identifier,
-the statewide `source_http_request`), so `package` gives back the published geometry CIDs.
+the statewide `source_http_request`); since lexicon #225 the handler drops `request_identifier` and links the request,
+so the geometry CIDs are new ones.
 
 ```bash
 for t in geometry:bafybeihp4ebemgy2emtzjy76bnusvqb3ae7ae3uksj6ho6vsl2gxgmid6m parcel_has_geometry:bafybeigwxtkbtfol6xs2cwx3epzoshwijpszscw4k764s2b76vx2za2ptu parcel:bafybeigt4vidpav5xgeyaciglimkxdzkdyzewfrwx6pqr3utvgwcybffx4; do

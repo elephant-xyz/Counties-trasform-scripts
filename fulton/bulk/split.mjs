@@ -12,6 +12,7 @@
 //
 // Each zip (named <ParcelID with unsafe characters as _>.zip):
 //   parcel.json, address.json    the Seed, from the parcel's Tax_Parcels row (handler.js seedFor)
+//   source_http_request.json     the Seed's request (lexicon #225: not a field of parcel/address)
 //   captures.json                {captures: [{name, path, source}]}: one capture per source with its provenance
 //   captures/<source>.json       {parcel_identifier, source, records}: the parcel's rows exactly as in the file
 // The anchor is gis-parcels (the Seed needs its address): a ParcelID found only in other sources gets no zip and is
@@ -243,7 +244,7 @@ export async function split({ sources, out, parcels = null, limit = Infinity, bu
       };
       const captures = SOURCES.map((n) => ({ name: n, path: `captures/${n}.json`, source: provenance[n] }));
       const zip = zipFiles([['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(seed.address)],
-        ['captures.json', JSON.stringify({ captures })], ...SOURCES.map((n) => [`captures/${n}.json`, JSON.stringify(body[n])])]);
+        ['source_http_request.json', JSON.stringify(seed.request)], ['captures.json', JSON.stringify({ captures })], ...SOURCES.map((n) => [`captures/${n}.json`, JSON.stringify(body[n])])]);
       writeFileSync(path.join(out, `${pid.replace(/[^A-Za-z0-9._-]/g, '_')}.zip`), zip);
       stats.parcels_written++; stats.bytes_written += zip.length;
     }

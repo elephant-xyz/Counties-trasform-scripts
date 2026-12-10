@@ -29,15 +29,17 @@ const resCard = (o) => ({ ObjectID: '1', ParcelID: 'X', Card: '1', YrBlt: '1998'
 const sale = (o) => ({ ObjectID: '1', FeatureID: '', ParcelID: 'X', Book: '01000', Page: '0001', SaleDate: '2010-05-04 00:00:00.0000000',
   Price: '250000', OldOwner: '', SaleType: 'Land & Building', InstrType: 'Warranty Deed', ...o });
 const byName = (out) => Object.fromEntries(out.entities.map((e) => [e.name, e.obj]));
-const relTypes = (out) => out.relationships.reduce((m, r) => ({ ...m, [r.type]: (m[r.type] || 0) + 1 }), {});
+// relationship counts by type, not counting the source_http_request links (lexicon #225)
+const relTypes = (out) => out.relationships.filter((r) => !r.type.endsWith('_has_source_http_request')).reduce((m, r) => ({ ...m, [r.type]: (m[r.type] || 0) + 1 }), {});
 
 test('Seed: Tax_Parcels page by OBJECTID rank, address text as the layer writes it', () => {
   const s = seedOf('17 0047  LL1149', '100 SAMPLE ST', 371999);
   assert.equal(s.parcel.parcel_identifier, '17 0047  LL1149'); // two spaces kept
-  assert.deepEqual(s.parcel.source_http_request, seedRequest(370000));
+  assert.deepEqual(s.request, seedRequest(370000));
+  assert.deepEqual(s.parcel, { parcel_identifier: '17 0047  LL1149' }); // lexicon #225: no request fields on the Seed
   assert.equal(s.address.unnormalized_address, '100 SAMPLE ST');
   assert.equal(seedOf('X1', '').address.unnormalized_address, 'X1');
-  assert.deepEqual(Object.keys(s.address).sort(), ['country_code', 'request_identifier', 'source_http_request', 'state_code', 'unnormalized_address']);
+  assert.deepEqual(Object.keys(s.address).sort(), ['country_code', 'state_code', 'unnormalized_address']);
 });
 
 test('residential: property, structure, utility, rooms, site address with city/ZIP/point', () => {
@@ -51,7 +53,15 @@ test('residential: property, structure, utility, rooms, site address with city/Z
   assert.equal(e.property.property_type, 'Building');
   assert.equal(e.property.livable_floor_area, '2400');
   assert.equal(e.property.property_structure_built_year, 1998);
-  assert.deepEqual(e.property.source_http_request, { method: 'GET', url: CAMA_URL });
+  // lexicon #225: no entity carries its request; each distinct request is one source_http_request_<n>, linked
+  assert.ok(out.entities.every((x) => !('source_http_request' in x.obj) && !('request_identifier' in x.obj)));
+  const reqOf = (from) => e[out.relationships.find((r) => r.from === from && r.type.endsWith('_has_source_http_request')).to];
+  assert.deepEqual(reqOf('property'), { method: 'GET', url: CAMA_URL });
+  assert.deepEqual(reqOf('parcel'), seedRequest(0));
+  assert.deepEqual(reqOf('address'), seedRequest(0));
+  assert.deepEqual(reqOf('address_1'), seedRequest(0));
+  assert.equal(out.relationships.filter((r) => r.type === 'structure_has_source_http_request').length, 1);
+  assert.equal(out.entities.filter((x) => x.name.startsWith('source_http_request_')).length, 2);
   assert.equal(e.structure_1.number_of_buildings, 1);
   assert.equal(e.structure_1.number_of_stories, 2);
   assert.equal(e.structure_1.exterior_wall_material_primary, 'Brick');
@@ -169,7 +179,7 @@ test('handler: reads the captures, writes entities and relationships, refuses a 
   const seed = seedOf(pid, '800 SAMPLE DR');
   const c = { ...caps(pid, { res: [resCard({ ParcelID: pid })] }), 'gis-parcels': { parcel_identifier: pid, records: [], seed } };
   const files = {}; const rels = [];
-  const ctx = (cs) => ({ input: { request_identifier: pid, captures: { captures: Object.keys(cs).map((name) => ({ name })) } },
+  const ctx = (cs) => ({ input: { parcel: seed.parcel, source_http_request: seed.request, captures: { captures: Object.keys(cs).map((name) => ({ name })) } },
     readCapture: async (n) => JSON.stringify(cs[n]), writeJson: async (n, o) => { files[n] = o; }, writeRelationship: async (r) => { rels.push(r); } });
   await handler(ctx(c));
   assert.ok(files.property && files.structure_1 && files.address_1);
@@ -231,7 +241,8 @@ test('split: one zip per Tax_Parcels row with the parcel rows of every source, c
   for (const f of readdirSync(path.join(root, 'a')).filter((x) => x.endsWith('.zip'))) assert.deepEqual(readFileSync(path.join(root, 'a', f)), readFileSync(path.join(root, 'b', f)));
   const z = readZip(path.join(root, 'a', 'A__1.zip'));
   assert.equal(JSON.parse(z['parcel.json']).parcel_identifier, 'A  1');
-  assert.equal(JSON.parse(z['parcel.json']).source_http_request.multiValueQueryString.resultOffset[0], '0');
+  assert.deepEqual(Object.keys(JSON.parse(z['parcel.json'])), ['parcel_identifier']);
+  assert.equal(JSON.parse(z['source_http_request.json']).multiValueQueryString.resultOffset[0], '0');
   const cama = JSON.parse(z['captures/cama.json']);
   assert.equal(cama.records.sales.length, 1);
   assert.equal(cama.records.residential[0].AreaSF, '1500');
