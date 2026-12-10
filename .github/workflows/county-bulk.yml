@@ -1,0 +1,35 @@
+name: County bulk handlers
+
+on:
+  pull_request:
+    paths:
+      - "bulk/**"
+      - "harris/bulk/**"
+      - "maricopa/bulk/**"
+      - "collin/bulk/**"
+      - "tarrant/bulk/**"
+      - ".github/workflows/county-bulk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generic bulk handler (Clark, Hillsborough)
+        run: node --test bulk/test/*.test.mjs
+      - name: Harris
+        run: node --test harris/bulk/test/*.test.mjs
+      - name: Maricopa
+        run: node --test maricopa/bulk/test/*.test.mjs
+      - name: Collin
+        run: node --test collin/bulk/test/*.test.mjs
+      - name: Tarrant
+        run: node --test tarrant/bulk/test/*.test.mjs
+      - name: Address-repair blocks are the synced master
+        run: node _shared/address-repair/sync.mjs --check
