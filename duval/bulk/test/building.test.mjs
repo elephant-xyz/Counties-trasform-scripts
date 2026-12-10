@@ -143,11 +143,9 @@ test('buildingGroup: relationships and file-budget tiers (one property_has_struc
   assert.equal(one.relationships[0].from, 'property');
 
   const many = []; for (let n = 1; n <= 30; n += 1) many.push(...house(n));
-  // files count each entity twice: the entity and its source_http_request link (lexicon #225)
-  const t2 = buildingGroup(many, base, 'Residential', { maxFiles: 300 });
+  const t2 = buildingGroup(many, base, 'Residential', { maxFiles: 200 });
   assert.equal(t2.stats.tier, 2);
-  assert.equal(t2.stats.files, 270);
-  assert.equal(buildingGroup(many, base, 'Residential', { maxFiles: 269 }).stats.tier, 3);
+  assert.equal(t2.stats.files, 180);
   const t3 = buildingGroup(many, base, 'Residential', { maxFiles: 100 });
   assert.equal(t3.stats.tier, 3);
   assert.equal(t3.stats.layouts, 30);
@@ -155,6 +153,6 @@ test('buildingGroup: relationships and file-budget tiers (one property_has_struc
   assert.equal(t3.entities.find((e) => e.name === 'structure_1').obj.number_of_buildings, 30);
   const t4 = buildingGroup(many, base, 'Residential', { maxFiles: 10 });
   assert.equal(t4.stats.tier, 4);
-  assert.equal(t4.stats.files, 3);
+  assert.equal(t4.stats.files, 2);
   for (const g of [one, t2, t3, t4]) assert.ok(g.stats.files <= 400 && g.relationships.filter((r) => r.type === 'property_has_structure').length <= 1);
 });

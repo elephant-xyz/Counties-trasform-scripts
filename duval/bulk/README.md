@@ -77,8 +77,9 @@ Whether a production run uses the anchor is a person's decision; without it ever
 Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
 property ID changes (intended), anchor or not. Each zip holds the Seed's request as `source_http_request.json`; every
 County entity is linked to the request it came from by `<class>_has_source_http_request` (one
-`source_http_request_<n>` entity per distinct request, the Seed's `parcel` and `address` included). Each link is one
-more output file, so the building file budget counts two files per entity.
+`source_http_request_<n>` entity per distinct request, the Seed's `parcel` and `address` included). The building file
+budget does not count those links, so the building tiers are unchanged; the largest sample parcels (about 177
+buildings) still pack into a 390-450 KB block.
 
 ## County group (`handler.js`)
 

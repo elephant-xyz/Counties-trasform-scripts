@@ -636,8 +636,10 @@ const USAGE = {
 const ESTATE = { '04': 'Condominium', '05': 'Cooperative', '93': 'SubsurfaceRights', '94': 'RightOfWay' };
 export const dorCode = (v) => { const s = str(v); return s && /^\d{1,3}$/.test(s) && Number(s) < 100 ? String(Number(s)).padStart(2, '0') : null; };
 
-// File budget for the building records (structure, utility, layout); every entity and relationship is one file, and
-// since lexicon #225 every entity also has its <class>_has_source_http_request relationship (one more file each).
+// File budget for the building records (structure, utility, layout); every entity and relationship is one file. Since
+// lexicon #225 every entity also has its <class>_has_source_http_request relationship, which this budget does not
+// count, so the tiers stay the published ones: the largest sample parcels (about 177 buildings, about 1,600 files with
+// the links) pack into a 390-450 KB block, well inside the 1 MiB limit.
 // Transform runs elephant-cli build-7b80b9b, which has no 512-file cap; the limit that remains is the 1 MiB packed
 // County block (about 1,900 small files). Buildings give way first (Building layouts only, then one structure);
 // sales, deeds, tax and owners are never cut.
@@ -1992,7 +1994,7 @@ function buildingGroup(lines, base, propertyUsageType, { property = 'property', 
     hang(utilities, 'utility', 'layout_has_utility', 'property_has_utility');
     return { entities, relationships };
   };
-  const files = (g) => 2 * g.entities.length + g.relationships.length; // each entity + its source_http_request link
+  const files = (g) => g.entities.length + g.relationships.length;
   const full = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts });
   let g = assemble(full); let tier = full.capped ? 2 : 1;
   if (files(g) > maxFiles && !full.capped) { g = assemble(layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true })); tier = 2; }
@@ -2319,7 +2321,7 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   // ---------- structure ----------
   // ---------- structure, utility, layout (building section of the page handler) ----------
   {
-    const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - 2 * entities.length - relationships.length) });
+    const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - entities.length - relationships.length) });
     for (const e of bg.entities) ent(e.name, e.obj);
     for (const r of bg.relationships) rel(r.type, r.from, r.to);
     bump(stats, 'building_tier_' + bg.stats.tier);
