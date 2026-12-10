@@ -87,3 +87,9 @@
 - 2026-12-08: the detail page is checked against the account (`parcel_identifier`), and `property.parcel_identifier`
   is the account. 11 published GIS Seeds carry `request_identifier` `BCAD<account>-OID<n>`; with the registered Seed
   they failed the check.
+
+- 2026-12-10, lexicon #225 (`request_identifier` and the inline `source_http_request` removed from every class):
+  `data_extractor.js` writes neither on any entity (`base(req)` now adds nothing; the registered geometry records and
+  `address_1` drop them too). Every other value is unchanged: on 196 BCAD sample parcels the old and new outputs are
+  equal field for field once those two fields are removed. The request is not linked instead
+  (`<class>_has_source_http_request`), because scripts mode files none of those relationships yet.

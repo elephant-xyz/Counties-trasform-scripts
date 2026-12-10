@@ -69,12 +69,20 @@ test('residential: Seed, property, lot, tax, structure, utility, rooms, owners, 
   const pid = '10000001';
   const c = caps(pid, { points: [addrPoint(pid)] });
   const seed = seedFiles(c, pid);
-  assert.deepEqual(Object.keys(seed.parcel).sort(), ['parcel_identifier', 'request_identifier', 'source_http_request']);
+  assert.deepEqual(seed.parcel, { parcel_identifier: pid }); // lexicon #225: the Seed's request is seed.request
+  assert.equal(seed.request.method, 'GET');
+  assert.ok(!('source_http_request' in seed.address) && !('request_identifier' in seed.address));
   assert.equal(seed.address.unnormalized_address, '100 EXAMPLE DR CHARLOTTE NC');
   assert.equal(seed.address.city_name, 'CHARLOTTE');
   assert.equal(seed.address.latitude, 35.2);
   const g = buildGroup(c, pid, {});
   const e = byName(g);
+  // lexicon #225: no entity carries the request; each is linked to a source_http_request entity
+  for (const [n, o] of Object.entries(e)) assert.ok(!('request_identifier' in o) && !('source_http_request' in o), n);
+  for (const n of ['parcel', 'address', 'property', 'lot', 'tax_1', 'address_1']) {
+    const r = g.relationships.find((x) => x.from === n && x.type.endsWith('_has_source_http_request'));
+    assert.ok(r && e[r.to].url && r.type === `${n.replace(/_\d+$/, '')}_has_source_http_request`, n);
+  }
   assert.equal(e.property.property_type, 'SingleFamily');
   assert.equal(e.property.property_usage_type, 'Residential');
   assert.equal(e.property.structure_form, 'SingleFamilyDetached');
@@ -277,9 +285,9 @@ test('handler: reads captures through ctx and writes entities and relationships'
   const c = caps(pid);
   const written = { json: [], rel: [] };
   const listed = { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) };
-  const { parcel, address } = seedFiles(c, pid);
+  const { parcel, address, request } = seedFiles(c, pid);
   const ctx = {
-    input: { request_identifier: pid, parcel, address, captures: listed },
+    input: { parcel, address, source_http_request: request, captures: listed },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (name, obj) => written.json.push(name),
     writeRelationship: async (r) => written.rel.push(r.type),
@@ -287,11 +295,11 @@ test('handler: reads captures through ctx and writes entities and relationships'
   await handler(ctx);
   assert.ok(written.json.includes('property'));
   assert.ok(written.rel.includes('property_has_parcel'));
-  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, captures: { captures: [] } } }), /neither gis-parcels nor cama/);
+  await assert.rejects(handler({ ...ctx, input: { parcel, captures: { captures: [] } } }), /neither gis-parcels nor cama/);
   // the Seed of the input zip is required and must be this parcel's: no Seed is rebuilt from the rows
-  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, parcel, captures: listed } }), /the input Seed is not the Seed of 10000011/);
-  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, address, captures: listed } }), /the input Seed is not the Seed of 10000011/);
-  await assert.rejects(handler({ ...ctx, input: { request_identifier: pid, parcel: { ...parcel, parcel_identifier: '10000099' }, address, captures: listed } }), /the input Seed is not the Seed of 10000011/);
+  await assert.rejects(handler({ ...ctx, input: { parcel, captures: listed } }), /the input Seed is not the Seed of 10000011/);
+  await assert.rejects(handler({ ...ctx, input: { address, captures: listed } }));
+  await assert.rejects(handler({ ...ctx, input: { parcel: { ...parcel, parcel_identifier: '10000099' }, address, captures: listed } }), /capture gis-parcels is for 10000011, not 10000099/);
 });
 
 // A registered Seed as the published group has it: "<street>, <unit> <city> NC", the city in city_name.
@@ -358,19 +366,22 @@ test('registered Seed and geometry: the Seed given is repaired, the published ge
   const seed = regSeed(pid, '102 OTHER DR UNINC NC');
   const g = buildGroup(c, pid, {}, seed);
   const e = byName(g);
-  assert.deepEqual(e.geometry_1, geometry[0]);
+  // the published geometry as it was, but for request_identifier and source_http_request (lexicon #225: linked)
+  assert.deepEqual(e.geometry_1, { polygon: geometry[0].polygon });
   assert.deepEqual(relsOf(g, 'parcel_has_geometry').map((r) => [r.from, r.to]), [['parcel', 'geometry_1']]);
+  const gr = relsOf(g, 'geometry_has_source_http_request');
+  assert.deepEqual([gr.length, gr[0].from, e[gr[0].to]], [1, 'geometry_1', geometry[0].source_http_request]);
   assert.deepEqual([e.address_1.street_number, e.address_1.street_name, e.address_1.city_name ?? null], ['102', 'OTHER', null]);
   // handler: the Seed comes from ctx.input
   const written = {};
   await handler({
-    input: { request_identifier: pid, parcel: seed.parcel, address: seed.address, captures: { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) } },
+    input: { parcel: seed.parcel, address: seed.address, captures: { captures: Object.keys(c).map((n) => ({ name: n, path: `captures/${n}.json` })) } },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (name, obj) => { written[name] = obj; },
     writeRelationship: async () => {},
   });
   assert.equal(written.address_1.street_name, 'OTHER');
-  assert.deepEqual(written.geometry_1, geometry[0]);
+  assert.deepEqual(written.geometry_1, { polygon: geometry[0].polygon });
 });
 
 test('repairSiteAddress: a LandParcel with a street but no house number links the street with no number', () => {

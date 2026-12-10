@@ -53,7 +53,7 @@ function fixture({ lines: given, receipt: extra = {} } = {}) {
 }
 const unzip = (z, name) => execFileSync('unzip', ['-p', z, name]).toString('utf8');
 
-test('split: the registered Seed is written verbatim with its geometry, a new parcel gets a built Seed', async () => {
+test('split: the registered Seed is written (without its request fields) with its geometry, a new parcel gets a built Seed', async () => {
   const { root, sources, dir, lines } = fixture();
   const out = path.join(root, 'out');
   const { stats, sources: provenance } = await split({ sources: { ...sources, 'registered-seeds': dir }, out, buckets: 2, minLookupInRaw: 0.5, expectGroupCid: 'bxyz' });
@@ -62,14 +62,19 @@ test('split: the registered Seed is written verbatim with its geometry, a new pa
   assert.equal(readFileSync(path.join(out, 'registered-not-in-raw.txt'), 'utf8'), '10000009\n');
   assert.equal(provenance['registered-seeds'].cid, 'bxyz');
   const z = path.join(out, '10000001.zip');
-  assert.equal(unzip(z, 'parcel.json'), JSON.stringify(lines[0].parcel));
-  assert.equal(unzip(z, 'address.json'), JSON.stringify(lines[0].address));
+  // lexicon #225: the registered Seed without request_identifier and source_http_request; its request is a file
+  const bare = ({ source_http_request, request_identifier, ...f }) => f;
+  assert.equal(unzip(z, 'parcel.json'), JSON.stringify(bare(lines[0].parcel)));
+  assert.equal(unzip(z, 'address.json'), JSON.stringify(bare(lines[0].address)));
+  assert.deepEqual(JSON.parse(unzip(z, 'source_http_request.json')), lines[0].parcel.source_http_request);
   const reg = JSON.parse(unzip(z, 'captures/registered-seeds.json'));
   assert.deepEqual([reg.property_cid, reg.geometry, reg.source.cid], [lines[0].property_cid, lines[0].geometry, 'bxyz']);
   assert.equal(JSON.parse(unzip(z, 'captures.json')).provenance['registered-seeds'].cid, 'bxyz');
   // not in the lookup: the Seed seedFiles() builds from the parcel's rows, no registered-seeds capture
   const n = path.join(out, '10000002.zip');
   assert.match(JSON.parse(unzip(n, 'address.json')).unnormalized_address, /^2 NEW ST/);
+  assert.deepEqual(JSON.parse(unzip(n, 'parcel.json')), { parcel_identifier: '10000002' });
+  assert.match(JSON.parse(unzip(n, 'source_http_request.json')).url, /^https:/);
   assert.ok(!JSON.parse(unzip(n, 'captures.json')).captures.some((c) => c.name === 'registered-seeds'));
   assert.deepEqual(readdirSync(out).filter((f) => f.endsWith('.zip')).sort(), ['10000001.zip', '10000002.zip']);
 });
