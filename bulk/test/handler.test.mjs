@@ -49,6 +49,9 @@ const caps = ({ rows = [stateRow()], sales = [], roll25 = [], roll26 = [] } = {}
   roll26: { parcel_identifier: PID, source: { request: { method: 'GET', url: 'https://example.test/roll26.zip?language=en' }, tax_year: 2026 }, records: roll26 },
 });
 const objs = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => e.obj);
+// lexicon #225: an entity's request is the source_http_request entity it links to
+const reqOf = (g, name) => { const r = g.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return r && g.entities.find((e) => e.name === r.to).obj; };
+const reqUrls = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => reqOf(g, e.name).url);
 
 test('owner: companies, LAST FIRST people, and masks', () => {
   assert.deepEqual(owner('ACME HOLDINGS LLC'), { kind: 'company', name: 'ACME HOLDINGS LLC' });
@@ -64,7 +67,7 @@ test('statewide row -> the County files of county-repair-job transforms/fl-state
   assert.equal(files['address.json'].unnormalized_address, '1 MAIN ST, JACKSONVILLE, FL 32202');
   assert.equal(files['address.json'].county_name, 'Duval');
   assert.deepEqual(files['sales_history_1.json'].ownership_transfer_date, '2019-03-01');
-  assert.deepEqual(files['deed_1.json'], { source_http_request: STATE_REQ, request_identifier: PID, book: '01234', page: '0056' });
+  assert.deepEqual(files['deed_1.json'], { source_http_request: STATE_REQ, book: '01234', page: '0056' });
   assert.equal(files['sales_history_2.json'].ownership_transfer_date, null); // the current owner's undated sale
   assert.equal(files['person_1.json'].last_name, 'Doe');
   assert.equal(files['geometry_1.json'].polygon.length, 5);
@@ -240,14 +243,33 @@ test('sales overlay: a base sale whose deed is not in the file is kept', () => {
 test('roll overlay: replaces the base row only when it reproduces every base value; one row per roll year', () => {
   let stats = {};
   let g = buildGroup(RECIPE, caps({ roll26: [rollLine(), landLine('40'), landLine('n/a'), landLine('20')], roll25: [rollLine({ assessed: 95 })] }), PID, stats);
-  assert.deepEqual(objs(g, 'tax_').map((t) => [t.tax_year, t.property_land_amount, t.source_http_request.url]),
+  assert.deepEqual(objs(g, 'tax_').map((t, i) => [t.tax_year, t.property_land_amount, reqUrls(g, 'tax_')[i]]),
     [[2025, undefined, 'https://example.test/roll25.zip'], [2026, 60, 'https://example.test/roll26.zip']]);
   assert.equal(stats.tax_2026_base_row_superseded_by_identical_richer_certified_row, 1);
   stats = {};
   g = buildGroup(RECIPE, caps({ roll26: [rollLine({ market: 151 })] }), PID, stats);
-  assert.deepEqual(objs(g, 'tax_').map((t) => t.source_http_request.url), [STATE_REQ.url]);
+  assert.deepEqual(reqUrls(g, 'tax_'), [STATE_REQ.url]);
   assert.equal(stats.tax_2026_base_row_kept_certified_differs_not_added, 1);
   assert.equal(stats.tax_2025_parcel_not_in_roll, 1);
+});
+
+test('lexicon #225: published entities lose the request fields; one entity per distinct request, every entity linked', () => {
+  const { recipe, caps: c } = atlasCaps({ deedType: 'Warranty Deed', unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
+  const req = { method: 'GET', url: 'https://example.test/FeatureServer/0/query' };
+  const g = buildGroup(recipe, c, PID, {}, { names: ['parcel', 'address'], request: req });
+  for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
+  assert.deepEqual(g.entities.filter((e) => e.name.startsWith('source_http_request_')), [{ name: 'source_http_request_1', obj: req }]);
+  // the published property and sale had no request: they are not linked; the deed and the repaired address are
+  assert.equal(reqOf(g, 'property_1'), undefined); assert.equal(reqOf(g, 'sales_history_1'), undefined);
+  assert.deepEqual(reqOf(g, 'deed_1'), req); assert.deepEqual(reqOf(g, 'address_1'), req);
+  assert.deepEqual(reqOf(g, 'parcel'), req); assert.deepEqual(reqOf(g, 'address'), req);
+  // a published Seed address citing another request (Clark's address points) keeps it; the parcel gets the input's
+  const other = { method: 'GET', url: 'https://example.test/AddressPoints/MapServer/0/query' };
+  const c2 = atlasCaps({ deedType: 'Warranty Deed', unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
+  c2.caps.atlas.records[0].entities.A = { ...c2.caps.atlas.records[0].entities.A, source_http_request: other };
+  const g2 = buildGroup(c2.recipe, c2.caps, PID, {}, { names: ['parcel', 'address'], request: req });
+  assert.deepEqual(reqOf(g2, 'address'), other); assert.deepEqual(reqOf(g2, 'parcel'), req); assert.deepEqual(reqOf(g2, 'address_1'), other);
+  assert.equal(g.relationships.find((r) => r.from === 'deed_1' && r.type.endsWith('_has_source_http_request')).type, 'deed_has_source_http_request');
 });
 
 test('parsers read the layouts of the source types', () => {
@@ -264,13 +286,15 @@ test('handler: reads the captures, writes entities then relationships, never the
     input, readCapture: async (n) => JSON.stringify(cc[n]),
     writeJson: async (n) => calls.push(['json', n]), writeRelationship: async (r) => calls.push(['rel', r.type]),
   });
-  await handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c));
+  await handler(ctx({ parcel: { parcel_identifier: PID }, address: {}, source_http_request: STATE_REQ, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c));
   const firstRel = calls.findIndex((x) => x[0] === 'rel');
   assert.ok(firstRel > 0 && calls.slice(firstRel).every((x) => x[0] === 'rel'));
   assert.ok(!calls.some((x) => x[1] === 'parcel' || x[1] === 'address'));
-  await assert.rejects(handler(ctx({ request_identifier: 'OTHER', captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
+  assert.ok(calls.some((x) => x[1] === 'source_http_request_1'));
+  assert.ok(calls.some((x) => x[1] === 'parcel_has_source_http_request') && calls.some((x) => x[1] === 'address_has_source_http_request'));
+  await assert.rejects(handler(ctx({ parcel: { parcel_identifier: 'OTHER' }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
-  await assert.rejects(handler(ctx({ request_identifier: PID, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
+  await assert.rejects(handler(ctx({ parcel: { parcel_identifier: PID }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
 
 // An atlas-county-group base: one published County group re-emitted (bulk/published_base.py)
@@ -320,10 +344,12 @@ test('atlas-county-group: a published mailing address with a null county_name is
     const rel = out.relationships.find((r) => r.type === `${kind}_has_mailing_address`);
     return out.entities.find((e) => e.name === rel.to).obj;
   };
+  // lexicon #225: the published request fields are not written (the request is linked)
+  const bare = ({ request_identifier, source_http_request, ...rest }) => rest;
   for (const kind of ['person', 'company']) {
-    const { county_name, ...rest } = mail(null);
+    const { county_name, ...rest } = bare(mail(null));
     assert.deepEqual(run(kind, null), rest);
   }
   // a set county_name is kept as published
-  assert.deepEqual(run('person', 'Hillsborough'), mail('Hillsborough'));
+  assert.deepEqual(run('person', 'Hillsborough'), bare(mail('Hillsborough')));
 });

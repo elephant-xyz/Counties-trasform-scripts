@@ -26,14 +26,17 @@
 // receipt, before it is used. Each source is streamed once (the 14 GB True Prodigy APPRAISAL_INFO member is inflated
 // as a stream) into gzip hash buckets on disk, then the zips are written bucket by bucket: memory holds one bucket.
 // Records are kept verbatim: PropertyData lines (with the header line), APPRAISAL_INFO lines, ArcGIS features. The
-// Seed (parcel.json, address.json) is the registered Seed, verbatim, for an account in the published group, else the
-// handler's own seedFor(). The account's published boundaries (geometry objects) go in captures/registered-geometry.json
+// Seed (parcel.json, address.json) is the registered Seed for an account in the published group, else the handler's
+// own seedFor(); either way without request_identifier and source_http_request (lexicon #225, so every property CID is
+// a new one), and the Seed's request (the parcel's) is written as source_http_request.json. The account's published boundaries (geometry objects) go in captures/registered-geometry.json
 // and the handler writes them in place of the OD_Parcels ones; an account without published geometry falls back to
 // OD_Parcels. Accounts of the lookup that PropertyData no longer has are listed in <out>/registered-not-in-raw.txt.
 // Same inputs, same bytes.
 //
-// Each zip: parcel.json, address.json, captures.json ({captures: [{name, path, ...provenance}], seed: {registered,
-//                              property_cid, source: the lookup's receipt source and sha256}}),
+// Each zip: parcel.json, address.json, source_http_request.json, captures.json ({captures: [{name, path,
+//                              ...provenance}], seed: {registered, property_cid (the published one this Seed
+//                              replaces), source: the lookup's receipt source and sha256, address_request: the
+//                              Seed address's own request when it is not the parcel's (the situs file)}}),
 //   captures/cama.json         {parcel_identifier, source: {property_data, appraisal_info}, records: {
 //                                property_data: {header, rows: [line]}, appraisal_info: {rows: [line]}}}
 //   captures/gis-parcels.json  {parcel_identifier, source, records: [{page, request, attributes, geometry}]}
@@ -46,7 +49,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGzip, createGunzip, createInflateRaw, gunzipSync } from 'node:zlib';
 import { zipFiles } from './zip.mjs';
-import { seedFor, pad } from './handler.js';
+import { seedFor, pad, bareSeed } from './handler.js';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed, cidOf } from './registered-seeds.mjs';
 
 // ---- zip member streaming (zip64 aware; from bulk/split.mjs) ----
@@ -308,7 +311,14 @@ export async function split(args) {
       };
       if (g.seed.length > 1) throw new Error(`${pid}: ${g.seed.length} registered Seeds in the lookup`);
       const built = seedFor(caps, pid);
-      const seed = chooseSeed(g.seed[0], built);
+      const chosen = chooseSeed(g.seed[0], built);
+      // lexicon #225: the Seed is written without request_identifier and source_http_request (a registered Seed too,
+      // so its property CID is a new one); its request (the parcel's) is the input's source_http_request.json
+      const seed = { ...chosen, parcel: bareSeed(chosen.parcel), address: bareSeed(chosen.address),
+        request: chosen.registered ? chosen.registered.parcel.source_http_request : built.request,
+        addressRequest: chosen.registered ? chosen.registered.address.source_http_request : built.addressRequest };
+      // the address's own request (the situs file), when it is not the parcel's: captures.json seed.address_request
+      const addressRequest = seed.addressRequest && JSON.stringify(seed.addressRequest) !== JSON.stringify(seed.request) ? seed.addressRequest : null;
       if (seed.registered) summary.seed_registered++; else summary.seed_new++;
       // the registered Seed's address is not the roll's (situs changed): the handler's address_1 follows the roll
       if (seed.registered && cidOf(seed.address) !== cidOf(built.address)) seedAddressChanged.push(pid);
@@ -327,7 +337,8 @@ export async function split(args) {
       else summary.geometry_none++;
       writeFileSync(path.join(args.out, `${pid}.zip`), zipFiles([
         ['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(seed.address)],
-        ['captures.json', JSON.stringify({ captures, seed: { registered: !!seed.registered, property_cid: seed.registered ? seed.registered.property_cid : null, source: seedSource } })],
+        ['source_http_request.json', JSON.stringify(seed.request)],
+        ['captures.json', JSON.stringify({ captures, seed: { registered: !!seed.registered, property_cid: seed.registered ? seed.registered.property_cid : null, source: seedSource, ...(addressRequest ? { address_request: addressRequest } : {}) } })],
         ['captures/cama.json', JSON.stringify(caps.cama)], ['captures/gis-parcels.json', JSON.stringify(caps['gis-parcels'])],
         ...extra,
       ]));

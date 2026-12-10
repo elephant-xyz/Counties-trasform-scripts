@@ -117,7 +117,7 @@ function lookupDir(root, { lines: given, receipt: extra = {} } = {}) {
   return { dir, lines };
 }
 
-test('split: the registered Seed is written verbatim, a new account gets a built Seed', async () => {
+test('split: the registered Seed is written without the request fields, a new account gets a built Seed', async () => {
   const root = fixtureSources();
   const { dir, lines } = lookupDir(root);
   const out = path.join(root, 'out');
@@ -129,9 +129,13 @@ test('split: the registered Seed is written verbatim, a new account gets a built
   assert.equal(readFileSync(path.join(out, 'seed-address-not-current-roll.txt'), 'utf8'), '00001111\n');
   assert.equal(readFileSync(path.join(out, 'registered-not-in-raw.txt'), 'utf8'), '00007777\n');
   const z = path.join(out, '00001111.zip');
-  assert.equal(execFileSync('unzip', ['-p', z, 'parcel.json']).toString('utf8'), JSON.stringify(lines[0].parcel));
-  assert.equal(execFileSync('unzip', ['-p', z, 'address.json']).toString('utf8'), JSON.stringify(lines[0].address));
-  assert.equal(seedCid(read(z, 'parcel.json'), read(z, 'address.json')), lines[0].property_cid);
+  // lexicon #225: the registered Seed loses request_identifier and source_http_request (a new property CID); its
+  // request is source_http_request.json
+  const bare = ({ request_identifier, source_http_request, ...rest }) => rest;
+  assert.equal(execFileSync('unzip', ['-p', z, 'parcel.json']).toString('utf8'), JSON.stringify(bare(lines[0].parcel)));
+  assert.equal(execFileSync('unzip', ['-p', z, 'address.json']).toString('utf8'), JSON.stringify(bare(lines[0].address)));
+  assert.deepEqual(read(z, 'source_http_request.json'), { method: 'GET', url: PD_URL });
+  assert.notEqual(seedCid(read(z, 'parcel.json'), read(z, 'address.json')), lines[0].property_cid);
   const seed = read(z, 'captures.json').seed;
   assert.deepEqual([seed.registered, seed.property_cid, seed.source.cid], [true, lines[0].property_cid, 'bxyz']);
   assert.deepEqual(read(z, 'captures.json').captures.map((c) => c.name), ['cama', 'gis-parcels', 'registered-geometry']);
@@ -140,6 +144,11 @@ test('split: the registered Seed is written verbatim, a new account gets a built
   // not in the lookup: the Seed seedFor() builds
   const n = path.join(out, '00002222.zip');
   assert.equal(read(n, 'address.json').unnormalized_address, '1 TEST ST, TX');
+  assert.deepEqual(read(n, 'parcel.json'), { parcel_identifier: '00002222' });
+  assert.deepEqual(read(n, 'source_http_request.json'), { method: 'GET', url: PD_URL });
+  // its address cites the situs file when the situs comes from it, else no address_request (the parcel's request)
+  const ar = read(n, 'captures.json').seed.address_request;
+  assert.ok(ar === undefined || ar.url !== PD_URL);
   assert.equal(read(n, 'captures.json').seed.registered, false);
 });
 

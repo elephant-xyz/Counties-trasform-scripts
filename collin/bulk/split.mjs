@@ -176,11 +176,12 @@ export async function split(opts) {
         const { page, row } = g.cama[0];
         const p = camaPage.get(page);
         const camaSource = { ...cama.provenance, page, file: p.file, file_sha256: cama.files.get(p.file), request: p.request, response_sha256: p.sha256, fetched_at: p.fetched_at };
-        const { parcel, address } = seedFiles(row, p.request);
+        const { parcel, address, request } = seedFiles(row, p.request);
         const captures = [{ name: CAMA, path: `captures/${CAMA}.json` }];
         const entries = [
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
+          ['source_http_request.json', JSON.stringify(request)],
           null,
           [`captures/${CAMA}.json`, JSON.stringify({ parcel_identifier: pid, source: camaSource, records: [row] })],
         ];
@@ -194,7 +195,7 @@ export async function split(opts) {
           provenance[GIS] = gisSource;
           if (recs.length) stats.parcels_with_geometry_features++;
         }
-        entries[2] = ['captures.json', JSON.stringify({ captures, provenance })];
+        entries[3] = ['captures.json', JSON.stringify({ captures, provenance })];
         const zip = zipFiles(entries);
         writeFileSync(path.join(opts.out, `${pid}.zip`), zip);
         stats.parcels_written++; stats.bytes_written += zip.length;
