@@ -29,8 +29,9 @@
 // --parcels optional newline-delimited parcel ID allowlist; --limit N keeps the first N parcels (gis-parcels page
 //           order, then parcels only in cama) after it
 //
-// Each zip: parcel.json and address.json (the Seed: the registered Seed verbatim for a parcel in the published group,
-// else built by handler.js seedFiles from the parcel's own rows), captures.json (each capture's name, path and
+// Each zip: parcel.json and address.json (the Seed: the registered Seed for a parcel in the published group, without
+// request_identifier and source_http_request since lexicon #225, else built by handler.js seedFiles from the parcel's
+// own rows), source_http_request.json (the Seed's request), captures.json (each capture's name, path and
 // provenance; registered-seeds: the lookup's receipt source) and captures/<source>.json:
 //   { parcel_identifier, source: { request, captured_at, archived_at, prepare_key, capture_id, pages: { <page>:
 //     { request, time, sha256 } } }, records: [{ page, attributes }] }
@@ -295,9 +296,13 @@ export async function split(opts) {
         const names = ORDER.filter((n) => caps[n]);
         const provenance = Object.fromEntries(names.map((n) => [n, n === 'taxbill' ? caps.taxbill.source : n === 'registered-seeds' ? seedProvenance : layers[n].provenance]));
         if (seedProvenance) provenance['registered-seeds'] = seedProvenance;
+        // lexicon #225: request_identifier and source_http_request are no longer Seed fields (a registered Seed's are
+        // dropped, so its property CID is a new one); the Seed's request is source_http_request.json
+        const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
         const zip = zipFiles([
-          ['parcel.json', JSON.stringify(parcel)],
-          ['address.json', JSON.stringify(address)],
+          ['parcel.json', JSON.stringify(bare(parcel))],
+          ['address.json', JSON.stringify(bare(address))],
+          ['source_http_request.json', JSON.stringify(registered ? parcel.source_http_request : built.request)],
           ['captures.json', JSON.stringify({ captures: names.map((n) => ({ name: n, path: `captures/${n}.json` })), provenance })],
           ...names.map((n) => [`captures/${n}.json`, JSON.stringify(caps[n])]),
         ]);

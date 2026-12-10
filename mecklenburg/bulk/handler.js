@@ -547,7 +547,8 @@ export function parcelRows(caps, stats = {}) {
 // The Assessor's one row per parcel (cama tb_allparceldata) is the Seed's anchor: location_address (as written, e.g.
 // "5812 FOXCREST DR MINT HILL NC"), locationcity (UNINC = no city), gis2/gis1 (latitude/longitude). Without a CAMA row
 // (or with no location address there) the first parcel-layer row with an address gives the same fields
-// (address, loccity, xcoord, ycoord). Each Seed file cites the query page that row came from.
+// (address, loccity, xcoord, ycoord). The Seed cites the query page that row came from: since lexicon #225 not as a
+// field of parcel/address but as `request`, which the split writes as the input's source_http_request.json.
 export function seedFiles(caps, pid) {
   const cama = recs(caps, 'cama')[0];
   let src = null;
@@ -561,16 +562,14 @@ export function seedFiles(caps, pid) {
     else { const g0 = parcelRows(caps)[0]; if (!g0) throw new Error(`${pid}: no cama or gis-parcels row`); const a = g0.attributes; src = { s: 'gis-parcels', page: g0.page, text: null, city: str(a.loccity), lat: num(a.xcoord), lon: num(a.ycoord) }; }
   }
   const req = requestOf(caps, src.s, src.page);
-  const base = { source_http_request: req, request_identifier: pid };
   const city = src.city && src.city !== 'UNINC' ? src.city : null;
   const address = {
-    ...base,
     unnormalized_address: src.text,
     ...(city ? { city_name: city, municipality_name: city } : {}),
     state_code: 'NC', country_code: 'US',
     ...(src.lat != null && src.lat >= -90 && src.lat <= 90 && src.lon != null && src.lon >= -180 && src.lon <= 180 ? { latitude: src.lat, longitude: src.lon } : {}),
   };
-  return { parcel: { ...base, parcel_identifier: pid }, address, cityInText: src.city };
+  return { parcel: { parcel_identifier: pid }, address, request: req, cityInText: src.city };
 }
 
 // ===================================== property =====================================
@@ -926,8 +925,7 @@ export function repairSiteAddress(seed, prop, points, stats) {
   bump(stats, 'address_repaired');
   if (streetOnly) bump(stats, 'address_repaired_land_street_only');
   return {
-    source_http_request: sa.source_http_request,
-    request_identifier: sa.request_identifier,
+    source_http_request: seed.request,
     ...f,
     country_code: 'US',
     route_number: null, township: null, range: null, section: null, block: null,
@@ -939,13 +937,29 @@ export function repairSiteAddress(seed, prop, points, stats) {
  * One parcel's County group from its raw rows. caps: { <source>: captures/<source>.json }.
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
+ * An entity's source_http_request is not one of its fields (lexicon #225): ent() writes it once per distinct request
+ * as source_http_request_<n> and links the entity to it with <class>_has_source_http_request; the Seed's entities are
+ * linked to the Seed's request (seed.request, the input's source_http_request.json).
  */
+// The lexicon class of an entity name: tax_1 -> tax, geometry_1 -> geometry, mailing_address_1 -> address, person_owner_1 -> person
+const classOf = (name) => (/address/.test(name) ? 'address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
 export function buildGroup(caps, pid, stats = {}, seed = null) {
   for (const s of SOURCES) if (caps[s] && caps[s].parcel_identifier !== pid) throw new Error(`capture ${s} is for ${caps[s].parcel_identifier}, not ${pid}`);
   const entities = []; const relationships = []; const rc = {};
-  const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
-  const baseOf = (s, page) => ({ source_http_request: requestOf(caps, s, page), request_identifier: pid });
+  const requests = new Map();
+  const linkRequest = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!requests.has(key)) { requests.set(key, `source_http_request_${requests.size + 1}`); entities.push({ name: requests.get(key), obj: req }); }
+    rel(`${classOf(name)}_has_source_http_request`, name, requests.get(key));
+  };
+  const ent = (name, obj) => {
+    const { source_http_request: req, request_identifier, ...fields } = obj;
+    entities.push({ name, obj: fields });
+    if (req) linkRequest(name, req);
+    return name;
+  };
+  const baseOf = (s, page) => ({ source_http_request: requestOf(caps, s, page) });
 
   const rows = parcelRows(caps, stats);
   const cama = recs(caps, 'cama')[0] || null;
@@ -1001,7 +1015,8 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
   };
   const propName = ent('property', prop);
   rel('property_has_parcel', propName, 'parcel');
-  // parcel geometry: the published group's geometry objects of this parcel (registered Seeds lookup), verbatim
+  // parcel geometry: the published group's geometry objects of this parcel (registered Seeds lookup), verbatim but
+  // for request_identifier and source_http_request (lexicon #225: ent() drops the one and links the other)
   const geometry = (caps['registered-seeds'] && caps['registered-seeds'].geometry) || [];
   geometry.forEach((obj, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, obj)));
   if (geometry.length) bump(stats, 'geometry_written', geometry.length);
@@ -1010,6 +1025,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
   // the Seed in the input zip (the handler passes ctx.input's); only a direct call without one builds it
   if (seed && (!seed.parcel || !seed.address || seed.parcel.parcel_identifier !== pid)) throw new Error(`the input Seed is not the Seed of ${pid}`);
   const theSeed = seed || seedFiles(caps, pid);
+  if (theSeed.request) for (const n of ['parcel', 'address']) linkRequest(n, theSeed.request);
   const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats);
   if (site) rel('property_has_address', propName, ent('address_1', site));
 
@@ -1151,12 +1167,12 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const s of SOURCES) if (listed.includes(s)) caps[s] = JSON.parse(await ctx.readCapture(s));
   if (!caps['gis-parcels'] && !caps.cama) throw new Error('captures.json lists neither gis-parcels nor cama');
-  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, request: ctx.input.source_http_request || null };
   const { entities, relationships, stats } = buildGroup(caps, pid, {}, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);

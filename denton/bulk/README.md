@@ -35,8 +35,7 @@ here (see Gaps).
 ## Join keys
 
 DCAD `pID` everywhere: the JSON record's `pID`, the roll lines' `prop_id` (columns 1–12, zero padded), the nightly
-row's `pid`, the GIS feature's `prop_id` (a double). The parcel's `parcel_identifier` and `request_identifier` are the
-`pID` as text.
+row's `pid`, the GIS feature's `prop_id` (a double). The parcel's `parcel_identifier` is the `pID` as text.
 
 ## Which parcels get a zip
 
@@ -49,9 +48,10 @@ The rules Atlas's Denton County group (v0.5.2/v0.5.3, `pipeline/county-v052.sh`)
    export does not have (NIGHTLY-NEW, built from the nightly row).
 3. An account without a situs street or city (DCAD has none) has no Seed address. Atlas published those with the
    lexicon's Seed without an address (`property_has_parcel`: the property and the parcel, lexicon #217), and permits
-   are joined on that property ID. With `--source registered-seeds`, the split writes that Seed verbatim: the
-   published `property.json` and `parcel.json` and no `address.json`, and `elephant-cli package --property-seed`
-   (elephant-cli#272) builds the same Seed, so the property keeps its published CID. The handler then does not write
+   are joined on that property ID. With `--source registered-seeds`, the split writes that Seed: the published
+   `property.json` and `parcel.json` without `request_identifier` and `source_http_request` (lexicon #225, so the
+   property CID is a new one) and no `address.json`, and `elephant-cli package --property-seed` (elephant-cli#272)
+   builds a `property_has_parcel` Seed from them. The handler then does not write
    `property` (the Seed's is the County group's property) and links the group from it. A registered Seed wins over a
    situs DCAD has added since (counted as `registered_seed_situs_now`). Without the lookup such accounts are skipped
    and listed in `split-summary.json`, or with `--no-situs null-address` written with a null address (a new property
@@ -67,11 +67,16 @@ confidential, 964 are builder plans. Of the 379,847, 5,693 have no situs (rule 3
 
 `handler.js` `seedFromRecord`, the rule of `denton/transform/denton-dcad-transform.py` v0.4.1:
 
-- `parcel.json`: `{source_http_request, request_identifier: pID, parcel_identifier: pID}`
-- `address.json`: `{source_http_request, request_identifier, unnormalized_address, latitude, longitude}` with
+- `parcel.json`: `{parcel_identifier: pID}`
+- `address.json`: `{unnormalized_address, latitude, longitude}` with
   `unnormalized_address` = primary situs `"<num> <prefix> <street> <suffix>[ <secondary>], <city>, <state|TX> <zip>"`
   (empty parts left out) and the record's `geometry` point when it lies inside the county box, else null.
-- `source_http_request` = the capture's request (`GET` of the certified JSON zip; the nightly roll for NIGHTLY-NEW).
+- `source_http_request.json` = the capture's request (`GET` of the certified JSON zip; the nightly roll for NIGHTLY-NEW).
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class. The
+Seed's request is the input's `source_http_request.json`; every County entity is linked to the request it came from
+by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per distinct request, the Seed's
+`parcel` / `address` / `property` included).
 
 The Seed is never rewritten; the handler parses its `unnormalized_address` with the synced `_shared/address-repair`
 rules into a structured `address_1` linked from `property_has_address` (the block between the `GENERATED` markers in
