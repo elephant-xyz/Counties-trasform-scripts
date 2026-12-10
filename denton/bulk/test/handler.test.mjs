@@ -284,6 +284,81 @@ test('handler(ctx): reads the captures, writes entities and relationships', asyn
   await assert.rejects(handler({ input: { parcel: { parcel_identifier: '999' }, captures: { captures: [{ name: 'cama', path: 'x' }] } }, readCapture: async () => files.cama, writeJson: async () => {}, writeRelationship: async () => {} }));
 });
 
+// ---------------------------------------------------------------- map: recording what each field was read from
+// A stand-in for elephant-cli's ctx.map: reads the value at the keys and remembers the call.
+function recorder(c) {
+  const calls = [];
+  const map = (capture, keys, target) => {
+    calls.push({ capture, keys, ...target });
+    return keys.reduce((node, k) => (node == null ? undefined : node[k]), c[capture]);
+  };
+  return { map, calls };
+}
+const recorded = (calls, entity, field) => calls.filter((x) => x.entity === entity && x.field === field).map((x) => [x.capture, ...x.keys].join('.'));
+
+test('map: recording changes no entity, value or relationship', () => {
+  for (const rec of [record(), record({ propertyProfile: [{ stateCd: 'C1', landTotalAcres: 1.5 }], valuations: [] })]) {
+    const roll = { 'cama-roll-2025': { parcel_identifier: '101', source: { request: ROLL }, records: [
+      { file: 'APPRAISAL_INFO', line: '000000000101R    02025' + '0'.repeat(1900) },
+    ] } };
+    const c = caps(rec, roll);
+    const plain = buildGroup(structuredClone(c), '101', seedOf(rec), {});
+    const { map, calls } = recorder(c);
+    const mapped = buildGroup(c, '101', seedOf(rec), {}, map);
+    assert.deepEqual(mapped, plain);
+    assert.ok(calls.length > 0);
+  }
+});
+
+test('map: each filled field is recorded from the keys of the capture it was read from', () => {
+  const rec = record();
+  const c = caps(rec);
+  const { map, calls } = recorder(c);
+  const { entities } = buildGroup(c, '101', seedOf(rec), {}, map);
+  const byName = Object.fromEntries(entities.map((e) => [e.name, e.obj]));
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['cama.records.0.pID']);
+  assert.deepEqual(recorded(calls, 'property', 'property_type'), ['cama.records.0.propertyProfile.0.stateCd', 'cama.records.0.propertyProfile.0.stateCodes']);
+  assert.deepEqual(recorded(calls, 'property', 'zoning'), []); // null: nothing mapped
+  assert.deepEqual(recorded(calls, 'tax_2026', 'property_market_value_amount'), ['cama.records.0.valuations.1.value']);
+  assert.deepEqual(recorded(calls, 'tax_2026', 'city_taxable_value_amount'), ['cama.records.0.owners.0.ownerTaxable.0.taxableValue']);
+  assert.deepEqual(recorded(calls, 'structure', 'foundation_type'), ['cama.records.0.valuations.0.details.cost-local.improvements.0.details.0.features.2.featureCode']);
+  assert.deepEqual(recorded(calls, 'sales_history_2', 'purchase_price_amount'), ['cama.records.0.sales.0.salePrice']);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['cama.records.0.situses.0.streetName']);
+  // every call names a written entity, a field it filled, its class, and keys that hold a value
+  for (const x of calls) {
+    assert.ok(byName[x.entity] && byName[x.entity][x.field] != null, `${x.entity}.${x.field}`);
+    assert.ok(x.keys.reduce((node, k) => node[k], c[x.capture]) != null, x.keys.join('.'));
+  }
+  const classes = Object.fromEntries(calls.map((x) => [x.entity, x.class]));
+  assert.equal(classes.tax_jurisdiction_2026_1, 'tax_jurisdiction'); assert.equal(classes.mailing_address_person_1, 'address');
+  assert.equal(classes.tax_exemption_2026_1_1, 'tax_exemption'); assert.equal(classes.geometry_point, 'geometry');
+});
+
+test('map: an account created after certification is recorded from its nightly roll columns', () => {
+  const row = { pid: '900003', propType: 'R', stateCodes: 'A1', legalDescription: 'SAMPLE ADDN BLK D LOT 2', legalAcreage: '0.15', geoID: 'Y',
+    cad_zoning: 'SF-7', imprvActualYearBuilt: '2026', imprvEffYearBuilt: '2026', imprvMainArea: '2100', imprvTotalArea: '2600', landTotalSqft: '6534',
+    situsStreetNumb: '9', situsStreetPrefix: '', situsStreetName: 'NEWBUILD', situsStreetSuff: 'WAY', situsCity: 'SAMPLETOWN', situsState: 'TX', situsZip: '75000',
+    name: 'SAMPLE HOMES LLC', addrDeliveryLine: '2 TEST RD', addrUnitDesignator: '', addrCity: 'NOWHERE', addrState: 'TX', addrZip: '75000',
+    deedID: '77', deedType: 'SW', deedDt: '46000', volume: '', page: '', instrumentNum: '2025-999' };
+  const c = { 'cama-nightly': { parcel_identifier: '900003', source: { request: NIGHTLY }, records: [row] } };
+  const { map, calls } = recorder(c);
+  buildGroup(c, '900003', seedOf(nightlyRecord(row), NIGHTLY), {}, map);
+  assert.deepEqual(recorded(calls, 'property', 'zoning'), ['cama-nightly.records.0.cad_zoning']);
+  assert.deepEqual(recorded(calls, 'property', 'property_legal_description_text'), ['cama-nightly.records.0.legalDescription']);
+  assert.deepEqual(recorded(calls, 'deed_1', 'instrument_number'), ['cama-nightly.records.0.instrumentNum']);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_number'), ['cama-nightly.records.0.situsStreetNumb']);
+});
+
+test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
+  const rec = record();
+  const seed = seedOf(rec);
+  const files = { cama: JSON.stringify(caps(rec).cama) };
+  const calls = [];
+  await handler({ input: { parcel: seed.parcel, address: seed.address, source_http_request: seed.request, captures: { captures: [{ name: 'cama', path: 'captures/cama.json' }] } },
+    readCapture: async (n) => files[n], writeJson: async () => {}, writeRelationship: async () => {}, map: (capture, keys, target) => calls.push({ capture, keys, target }), logger: { info() {} } });
+  assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'parcel_identifier'));
+});
+
 // ---------------------------------------------------------------- split.mjs
 test('JSON array streaming: records split across chunks, braces inside strings', async () => {
   const text = '[\n {"pID": 1, "s": "a } { ] [ \\" x"},\n {"pID": 2, "n": [1, {"k": "}"}]}\n]';
