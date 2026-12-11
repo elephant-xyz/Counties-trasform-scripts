@@ -15,7 +15,7 @@ and builds a new Seed only for a parcel that is not there. The repaired site add
 | `sync.mjs` | Writes the copy each split imports (`<county>/bulk/registered-seeds.mjs`); `--check` fails on a stale copy |
 | `test/` | `node --test _shared/registered-seeds/test/*.test.mjs` |
 
-Used by `tarrant/bulk`, `wake/bulk` and `mecklenburg/bulk` (`--source registered-seeds=<dir>`); `sync.mjs` writes a
+Used by `tarrant/bulk`, `wake/bulk`, `mecklenburg/bulk` and `hillsborough/bulk` (`--source registered-seeds=<dir>`); `sync.mjs` writes a
 copy for each of them. CI (`.github/workflows/registered-seeds.yml`) runs the
 tests, `sync.mjs --check` and the Wake and Mecklenburg split and handler tests.
 
@@ -27,12 +27,14 @@ From the county's file on `elephant-xyz/atlas` main (`counties/<ST>/<county>.jso
 folder, then
 
 ```bash
-python3 _shared/registered-seeds/build.py --tables <dir> --atlas <county>.json --out out/ [--geometry]
+python3 _shared/registered-seeds/build.py --tables <dir> --atlas <county>.json --out out/ [--geometry] [--requests]
 aws s3 cp --recursive out/ s3://elephant-oracle-prepare/prepare/<st>/<county>/registered-seeds/<county group cid>/
 ```
 
 Each line is one published property: `parcel_identifier`, `request_identifier`, `property_cid`, `parcel`, `address`
-(and with `--geometry`, the parcel's published `geometry` objects). Tables cannot tell a null field from an absent
+(and with `--geometry`, the parcel's published `geometry` objects). `--requests` (a lexicon #225 group, whose entities
+carry no request) adds `requests`: the published `source_http_request` of the Seed parcel, the Seed address and each
+geometry, from `source_http_request` and the `<class>_has_source_http_request` tables (fetch those parts too). Tables cannot tell a null field from an absent
 one, so every object is rebuilt and kept only when its CID equals the row's `cid` (trying the explicit-null sets
 that give it), and the Seed root rebuilt from the parcel and the address must give the row's `property_cid`.
 Anything that does not verify stops the build. `receipt.json` records the Atlas group (cid, tables, car), the counts

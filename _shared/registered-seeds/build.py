@@ -2,12 +2,16 @@
 """Registered Seeds: the Seed (parcel.json, address.json) of every property in a published Atlas County group, exactly
 as registered, so a raw-source split can write it again and keep the property CID (the Seed root's CID).
 
-Usage: build.py --tables <dir> --out <dir> --atlas <counties/ST/county.json> [--geometry]
+Usage: build.py --tables <dir> --out <dir> --atlas <counties/ST/county.json> [--geometry] [--requests]
 
 --tables    the group's tables (from its `tables` CID): parcel.*.parquet, address.*.parquet,
             address_has_parcel.*.parquet; with --geometry also geometry.*.parquet, parcel_has_geometry.*.parquet
 --atlas     the Atlas county file the tables belong to (its county cid / tables cid are recorded in the receipt)
 --geometry  also carry each parcel's published geometry (parcel_has_geometry), verbatim
+--requests  (lexicon #225 groups) also carry the published source_http_request of the Seed parcel, the Seed address
+            and each geometry (<class>_has_source_http_request; needs source_http_request.*.parquet and the
+            parcel_/address_[/geometry_]has_source_http_request tables): "requests": {"parcel": obj|null,
+            "address": obj|null[, "geometry": [obj|null, ...] in the order of "geometry"]}
 --out       writes registered-seeds.ndjson.gz (one line per property, sorted by parcel_identifier, request_identifier)
             and receipt.json (source, counts, sha256)
 
@@ -21,7 +25,7 @@ from datetime import datetime, timezone
 import pyarrow.parquet as pq
 
 META = {"cid", "property_cid", "data_group_cid"}
-JSON_COLUMNS = {"source_http_request", "polygon"}
+JSON_COLUMNS = {"source_http_request", "polygon", "multiValueQueryString", "headers"}
 
 
 def js_number(x):
@@ -111,7 +115,7 @@ def verified(row, what):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", required=True); ap.add_argument("--atlas", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--geometry", action="store_true")
+    ap.add_argument("--geometry", action="store_true"); ap.add_argument("--requests", action="store_true")
     a = ap.parse_args()
     atlas = json.load(open(a.atlas))
     rel = {r["property_cid"]: r for r in rows(a.tables, "address_has_parcel")}
@@ -126,7 +130,18 @@ def main():
             if r["cid"] not in g: g[r["cid"]] = verified(r, "geometry")
         for r in rows(a.tables, "parcel_has_geometry"):
             geo.setdefault(r["property_cid"], []).append(r["to_cid"])
-        geo = {p: [g[c] for c in sorted(set(cs))] for p, cs in geo.items()}
+        geo_cids = {p: sorted(set(cs)) for p, cs in geo.items()}
+        geo = {p: [g[c] for c in cs] for p, cs in geo_cids.items()}
+    req_of = {}  # (class, property_cid, entity cid) -> request object
+    if a.requests:
+        reqs = {}
+        for r in rows(a.tables, "source_http_request"):
+            if r["cid"] not in reqs: reqs[r["cid"]] = verified(r, "source_http_request")
+        for cls in ("parcel", "address") + (("geometry",) if a.geometry else ()):
+            for r in rows(a.tables, f"{cls}_has_source_http_request", ["property_cid", "from_cid", "to_cid"]):
+                key = (cls, r["property_cid"], r["from_cid"])
+                if key in req_of and req_of[key] is not reqs[r["to_cid"]]: raise SystemExit(f"{key}: more than one request")
+                req_of[key] = reqs[r["to_cid"]]
     lines = []
     for r in rows(a.tables, "parcel"):
         pc = r["property_cid"]; parcel = verified(r, "parcel")
@@ -136,6 +151,9 @@ def main():
         line = {"parcel_identifier": parcel.get("parcel_identifier"), "request_identifier": parcel.get("request_identifier"),
                 "property_cid": pc, "parcel": parcel, "address": addresses[link["from_cid"]]}
         if a.geometry and pc in geo: line["geometry"] = geo[pc]
+        if a.requests:
+            line["requests"] = {"parcel": req_of.get(("parcel", pc, r["cid"])), "address": req_of.get(("address", pc, link["from_cid"]))}
+            if a.geometry and pc in geo: line["requests"]["geometry"] = [req_of.get(("geometry", pc, c)) for c in geo_cids[pc]]
         lines.append(line)
     lines.sort(key=lambda l: (l["parcel_identifier"] or "", l["request_identifier"] or "", l["property_cid"]))
     os.makedirs(a.out, exist_ok=True)
@@ -149,6 +167,9 @@ def main():
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "properties": len(lines), "parcel_identifiers": len({l["parcel_identifier"] for l in lines}),
         "with_geometry": sum(1 for l in lines if "geometry" in l) if a.geometry else None,
+        **({"with_requests": {"parcel": sum(1 for l in lines if l["requests"]["parcel"]),
+                              "address": sum(1 for l in lines if l["requests"]["address"]),
+                              "geometry": sum(1 for l in lines for q in l["requests"].get("geometry", []) if q)}} if a.requests else {}),
         "files": [{"name": "registered-seeds.ndjson.gz", "sha256": sha, "bytes": os.path.getsize(path)}],
     }
     json.dump(receipt, open(os.path.join(a.out, "receipt.json"), "w"), indent=2); open(os.path.join(a.out, "receipt.json"), "a").write("\n")
