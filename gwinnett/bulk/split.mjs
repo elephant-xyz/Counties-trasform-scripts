@@ -10,7 +10,8 @@
 // is checked against the receipt's sha256 before it is read.
 //
 // Each zip (<PIN, non [A-Za-z0-9._-] -> _>.zip):
-//   parcel.json, address.json   the Seed, from the roll row by handler.js seedOf (the published property ID)
+//   parcel.json, address.json   the Seed, from the roll row by handler.js seedOf (no request fields since lexicon #225)
+//   source_http_request.json    the Seed's request (the tax digest download)
 //   captures.json               { captures: [{ name: 'tax-digest', path, source }] } (source = the provenance)
 //   captures/tax-digest.json    { parcel_identifier, source, records: [{ table, file, line, row }] }: the parcel's rows
 //                               as they are in the files (every column, as text), roll first, then the improvement
@@ -170,11 +171,12 @@ export async function split({ dir, out, parcels = null, limit = null, buckets = 
       for (const table of ['ownership', 'improvement', 'land']) {
         for (const r of p[table]) records.push({ table, file: TABLES[table], line: r.line, row: r.row });
       }
-      const { parcel, address } = seedOf(p.ownership[0].row, source.request);
+      const { parcel, address, request } = seedOf(p.ownership[0].row, source.request);
       const capPath = `captures/${SOURCE}.json`;
       const zip = zipFiles([
         ['parcel.json', JSON.stringify(parcel)],
         ['address.json', JSON.stringify(address)],
+        ['source_http_request.json', JSON.stringify(request)],
         ['captures.json', JSON.stringify({ captures: [{ name: SOURCE, path: capPath, source }] })],
         [capPath, JSON.stringify({ parcel_identifier: pid, source, records })],
       ]);

@@ -7,9 +7,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
-import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, mapUse, date10 } from '../handler.js';
+import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, nightlyAccount, mapUse, date10 } from '../handler.js';
 import { jsonArrayElements, xlsxRows, zipFiles, zipEntries, split } from '../split.mjs';
 import { buildEmbedded } from '../../../_shared/address-repair/sync.mjs';
+import { propertySeedCid, loadRegisteredSeeds, cidOf } from '../registered-seeds.mjs';
+import { gzipSync } from 'node:zlib';
 
 const HERE = import.meta.dirname;
 const CERT = { method: 'GET', url: 'https://dentoncad.net/data/_uploaded/files/datafiles/2026/CertifiedDataJSON/2026%20CERTIFIED%20DATA%20-%20JSON.zip' };
@@ -66,7 +68,9 @@ function run(rec, extra = {}, isNightly = false) {
   const { entities, relationships } = buildGroup(c, String(isNightly ? nightlyRecord(extra['cama-nightly'].records[0]).pID : rec.pID), seed, stats);
   const byName = Object.fromEntries(entities.map((e) => [e.name, e.obj]));
   const rels = (type) => relationships.filter((r) => r.type === type);
-  return { byName, rels, relationships, stats, seed };
+  // the request an entity is linked to by <class>_has_source_http_request (lexicon #225)
+  const req = (n) => { const r = relationships.find((x) => x.from === n && x.type.endsWith('_has_source_http_request')); return r && byName[r.to]; };
+  return { byName, rels, req, relationships, stats, seed };
 }
 const names = (byName, prefix) => Object.keys(byName).filter((n) => n.startsWith(prefix));
 
@@ -77,11 +81,21 @@ test('handler.js carries the exact generated _shared/address-repair block', () =
 });
 
 test('Seed: the published rule (pID, primary situs, in-county point)', () => {
-  const { parcel, address } = seedOf(record());
-  assert.deepEqual(parcel, { source_http_request: CERT, request_identifier: '101', parcel_identifier: '101' });
-  assert.deepEqual(address, { source_http_request: CERT, request_identifier: '101', unnormalized_address: '100 EXAMPLE LN, SAMPLETOWN, TX 75000', latitude: 33.1, longitude: -97.1 });
+  const { parcel, address, request } = seedOf(record());
+  assert.deepEqual(parcel, { parcel_identifier: '101' });
+  assert.deepEqual(address, { unnormalized_address: '100 EXAMPLE LN, SAMPLETOWN, TX 75000', latitude: 33.1, longitude: -97.1 });
+  assert.deepEqual(request, CERT);
   assert.equal(seedOf(record({ geometry: '[40.0, -97.1]' })).address.latitude, null); // outside the county: no point
   assert.equal(seedOf(record({ situses: [] })).address, null); // DCAD has no situs: no Seed address
+});
+
+test('lexicon #225: no entity carries request_identifier or source_http_request; each is linked to one request entity', () => {
+  const { byName, relationships, req } = run(record());
+  for (const [n, o] of Object.entries(byName)) assert.ok(!('request_identifier' in o) && !('source_http_request' in o), n);
+  assert.deepEqual(names(byName, 'source_http_request_'), ['source_http_request_1']);
+  for (const n of ['parcel', 'address', 'property', 'lot', 'tax_2026', 'address_1', 'person_1', 'mailing_address_person_1', 'geometry_point']) assert.deepEqual(req(n), CERT, n);
+  const types = new Set(relationships.filter((r) => r.to === 'source_http_request_1').map((r) => r.type));
+  for (const t of ['parcel', 'address', 'property', 'tax', 'tax_jurisdiction', 'person', 'geometry', 'layout']) assert.ok(types.has(`${t}_has_source_http_request`), t);
 });
 
 test('residential: property, lot, structure, utility, layouts, 2026 tax, sales, deeds, owner', () => {
@@ -175,9 +189,9 @@ test('certified roll: tax row, taxing units and exemption amounts of that year',
     { file: 'APPRAISAL_INFO', line: info },
     { file: 'APPRAISAL_ENTITY_INFO', line: ent('G01', 'DENTON COUNTY', 235000, 10000) },
     { file: 'APPRAISAL_ENTITY_INFO', line: ent('CAD', 'DENTON CENTRAL APPRAISAL DISTRICT', 245000, 0) }] };
-  const { byName } = run(record(), { 'cama-roll-2025': roll });
+  const { byName, req } = run(record(), { 'cama-roll-2025': roll });
   const t = byName.tax_2025;
-  assert.deepEqual(t.source_http_request, ROLL);
+  assert.deepEqual(req('tax_2025'), ROLL);
   assert.equal(t.property_market_value_amount, 250000); assert.equal(t.property_assessed_value_amount, 245000);
   assert.equal(t.property_land_amount, 50000); assert.equal(t.property_building_amount, 200000);
   assert.equal(t.homestead_cap_loss_amount, 5000); assert.equal(t.county_taxable_value_amount, 235000);
@@ -218,14 +232,35 @@ test('account created after certification: built from its nightly roll row', () 
     name: 'SAMPLE HOMES LLC', addrDeliveryLine: '2 TEST RD', addrUnitDesignator: '', addrCity: 'NOWHERE', addrState: 'TX', addrZip: '75000',
     deedID: '77', deedType: 'SW', deedDt: '46000', volume: '', page: '', instrumentNum: '2025-999' };
   const extra = { 'cama-nightly': { parcel_identifier: '900001', source: { request: NIGHTLY }, records: [row] } };
-  const { byName, stats, seed } = run(null, extra, true);
+  const { byName, stats, seed, req } = run(null, extra, true);
   assert.equal(seed.address.unnormalized_address, '9 NEWBUILD WAY, SAMPLETOWN, TX 75000'); assert.equal(seed.address.latitude, null);
-  assert.equal(byName.property.source_http_request.url, NIGHTLY.url);
+  assert.equal(req('property').url, NIGHTLY.url);
   assert.equal(byName.sales_history_1.ownership_transfer_date, '2025-12-09'); // day serial 46000
   assert.equal(byName.deed_1.deed_type, 'Special Warranty Deed');
   assert.equal(byName.company_1.name, 'SAMPLE HOMES LLC');
   assert.equal(byName.mailing_address_company_1.unnormalized_address, '2 TEST RD, NOWHERE, TX 75000');
   assert.equal(names(byName, 'tax_').length, 0); assert.equal(stats.nightly_new_account, 1);
+});
+
+test('account created after certification: every nightly roll row of the account (one per owner, per situs)', () => {
+  const row = { pid: '900002', propType: 'R', stateCodes: 'A1', legalDescription: 'SAMPLE ADDN BLK C LOT 1', legalAcreage: '0.2', geoID: 'Z',
+    cad_zoning: '', imprvActualYearBuilt: '2026', imprvEffYearBuilt: '2026', imprvMainArea: '1800', imprvTotalArea: '2200', landTotalSqft: '8000',
+    situsStreetNumb: '10', situsStreetPrefix: '', situsStreetName: 'NEWBUILD', situsStreetSuff: 'WAY', situsCity: 'SAMPLETOWN', situsState: 'TX', situsZip: '75000',
+    name: 'SAMPLE HOMES LLC', addrDeliveryLine: '2 TEST RD', addrUnitDesignator: '', addrCity: 'NOWHERE', addrState: 'TX', addrZip: '75000',
+    deedID: '78', deedType: 'WD', deedDt: '46000', volume: '', page: '', instrumentNum: '2025-998', OBJECTID: 1, ownerPct: '50' };
+  const rows = [row, { ...row, OBJECTID: 2 }, { ...row, OBJECTID: 3, name: 'OTHER LAND LLC', addrDeliveryLine: '3 TEST RD', ownerPct: '50' },
+    { ...row, OBJECTID: 4, situsStreetNumb: '12' }];
+  const extra = { 'cama-nightly': { parcel_identifier: '900002', source: { request: NIGHTLY }, records: rows } };
+  const { byName, seed } = run(null, extra, true);
+  assert.equal(seed.address.unnormalized_address, '10 NEWBUILD WAY, SAMPLETOWN, TX 75000'); // the first row, as split.mjs
+  assert.deepEqual(names(byName, 'company_').sort(), ['company_1', 'company_2']); // the duplicate row is one owner
+  assert.equal(byName.company_2.name, 'OTHER LAND LLC');
+  assert.equal(byName.mailing_address_company_2.unnormalized_address, '3 TEST RD, NOWHERE, TX 75000');
+  assert.equal(names(byName, 'deed_').length, 1);
+  const rec = nightlyAccount(rows);
+  assert.deepEqual(rec.situses.map((x) => [x.streetNum, x.primarySitus]), [['10', 1], ['12', 0]]);
+  assert.throws(() => nightlyAccount([row, { ...row, legalDescription: 'ELSEWHERE' }]), /differ in legalDescription/);
+  assert.throws(() => buildGroup({ 'cama-nightly': { parcel_identifier: '900002', source: { request: NIGHTLY }, records: [] } }, '900002', seed, {}), /nightly roll rows for 900002/);
 });
 
 test('state codes and dates', () => {
@@ -242,11 +277,11 @@ test('handler(ctx): reads the captures, writes entities and relationships', asyn
   const seed = seedOf(rec);
   const files = { cama: JSON.stringify(caps(rec).cama) };
   const written = []; const rels = [];
-  await handler({ input: { request_identifier: '101', parcel: seed.parcel, address: seed.address, captures: { captures: [{ name: 'cama', path: 'captures/cama.json' }] } },
+  await handler({ input: { parcel: seed.parcel, address: seed.address, source_http_request: seed.request, captures: { captures: [{ name: 'cama', path: 'captures/cama.json' }] } },
     readCapture: async (n) => files[n], writeJson: async (n, o) => written.push(n), writeRelationship: async (r) => rels.push(r), logger: { info() {} } });
   assert.ok(written.includes('property') && written.includes('tax_2026') && written.includes('address_1'));
   assert.ok(rels.every((r) => r.from && r.to && r.name.startsWith('relationship_')));
-  await assert.rejects(handler({ input: { request_identifier: '999', captures: { captures: [{ name: 'cama', path: 'x' }] } }, readCapture: async () => files.cama, writeJson: async () => {}, writeRelationship: async () => {} }));
+  await assert.rejects(handler({ input: { parcel: { parcel_identifier: '999' }, captures: { captures: [{ name: 'cama', path: 'x' }] } }, readCapture: async () => files.cama, writeJson: async () => {}, writeRelationship: async () => {} }));
 });
 
 // ---------------------------------------------------------------- split.mjs
@@ -293,10 +328,93 @@ test('split: one zip per current public account, CURRENT-ROLL and NIGHTLY-NEW, r
   for (const z of zips) assert.ok(readFileSync(path.join(out, z)).equals(readFileSync(path.join(out2, z))), `${z} is not deterministic`);
   const unzip = (f) => { const buf = readFileSync(f); return Object.fromEntries(zipEntries(f).map((e) => [e.name, inflateRawSync(buf.subarray(e.dataStart, e.dataStart + e.csize)).toString()])); };
   const z101 = unzip(path.join(out, '101.zip'));
-  assert.deepEqual(Object.keys(z101), ['parcel.json', 'address.json', 'captures.json', 'captures/cama.json', 'captures/cama-roll-2025.json']);
+  assert.deepEqual(Object.keys(z101), ['parcel.json', 'address.json', 'source_http_request.json', 'captures.json', 'captures/cama.json', 'captures/cama-roll-2025.json']);
+  assert.deepEqual(JSON.parse(z101['parcel.json']), { parcel_identifier: '101' });
+  assert.deepEqual(JSON.parse(z101['source_http_request.json']), CERT);
   assert.equal(JSON.parse(z101['captures/cama-roll-2025.json']).records.length, 2);
   assert.equal(JSON.parse(z101['captures/cama.json']).records[0].pID, 101);
   const z900 = unzip(path.join(out, '900.zip'));
-  assert.deepEqual(Object.keys(z900), ['parcel.json', 'address.json', 'captures.json', 'captures/cama-nightly.json', 'captures/cama-roll-2025.json']);
+  assert.deepEqual(Object.keys(z900), ['parcel.json', 'address.json', 'source_http_request.json', 'captures.json', 'captures/cama-nightly.json', 'captures/cama-roll-2025.json']);
+  assert.deepEqual(JSON.parse(z900['source_http_request.json']), NIGHTLY);
   assert.equal(JSON.parse(z900['address.json']).unnormalized_address, '1 FRESH, SAMPLETOWN, TX');
+});
+
+// ---------------------------------------------------------------- registered Seeds without an address
+// pID 1002229 as Atlas published it (counties/TX/denton.json, County group): the public DCAD request, no person data
+const PUBLISHED = {
+  property_cid: 'baguqeerafvw35bfp4knafx667da6vi6sjnxdza5ono3mrhwzhi5xb2lxpewa',
+  parcel: { parcel_identifier: '1002229', request_identifier: '1002229', source_http_request: CERT },
+  property: { build_status: 'VacantLand', livable_floor_area: null, number_of_units: null, ownership_estate_type: null,
+    parcel_identifier: '1002229', property_effective_built_year: null, property_legal_description_text: 'A1384A WHITE, TR 8(ROW), 0.1459 ACRES',
+    property_structure_built_year: null, property_type: 'VacantLand', property_usage_type: 'Unknown', request_identifier: '1002229',
+    source_http_request: CERT, structure_form: null, total_area: null, zoning: null },
+};
+test('registered Seed without an address: the published property CID (property_has_parcel)', () => {
+  assert.equal(cidOf(PUBLISHED.property), 'baguqeera5st7o7amebdo5joz2dsdss35ole7vigrom3yofjmrc7455cuzzma');
+  assert.equal(cidOf(PUBLISHED.parcel), 'baguqeeraxo2pft252stsiuwquvaqhyeiy3vogs7msihxm3mgnxkdrdzm7l6q');
+  assert.equal(propertySeedCid(PUBLISHED.property, PUBLISHED.parcel), PUBLISHED.property_cid);
+});
+
+function lookup(root, entries, { tamper = false } = {}) {
+  const dir = path.join(root, 'registered-seeds'); mkdirSync(dir, { recursive: true });
+  const gz = gzipSync(entries.map((e) => JSON.stringify(e)).join('\n') + '\n');
+  writeFileSync(path.join(dir, 'registered-seeds.ndjson.gz'), gz);
+  const sha256 = createHash('sha256').update(tamper ? Buffer.from('x') : gz).digest('hex');
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ kind: 'registered-seeds', county: 'denton-tx', seed: 'property_has_parcel',
+    source: { cid: 'test' }, files: [{ name: 'registered-seeds.ndjson.gz', sha256 }] }));
+  return dir;
+}
+const entryFor = (pid) => {
+  const parcel = { parcel_identifier: pid, request_identifier: pid, source_http_request: CERT };
+  const property = { parcel_identifier: pid, request_identifier: pid, source_http_request: CERT, property_type: 'VacantLand', zoning: null };
+  return { parcel_identifier: pid, request_identifier: pid, property_cid: propertySeedCid(property, parcel), seed: 'property_has_parcel', parcel, property };
+};
+test('registered Seeds lookup: sha256 and every property CID are checked', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'denton-reg-'));
+  const { byPid } = await loadRegisteredSeeds(lookup(root, [{ parcel_identifier: '1002229', request_identifier: '1002229', seed: 'property_has_parcel', ...PUBLISHED }]));
+  assert.equal(byPid.get('1002229').property_cid, PUBLISHED.property_cid);
+  await assert.rejects(loadRegisteredSeeds(lookup(mkdtempSync(path.join(tmpdir(), 'denton-reg-')), [entryFor('5')], { tamper: true })), /sha256/);
+  const wrong = { ...entryFor('5'), property_cid: PUBLISHED.property_cid };
+  await assert.rejects(loadRegisteredSeeds(lookup(mkdtempSync(path.join(tmpdir(), 'denton-reg-')), [wrong])), /does not give its property CID/);
+});
+
+test('handler with a registered property Seed: no property written, the County group links from the staged property', async () => {
+  const rec = record({ pID: 103, situses: [] });
+  const e = entryFor('103');
+  const files = { cama: JSON.stringify(caps(rec).cama) };
+  const written = []; const rels = [];
+  await handler({ input: { parcel: e.parcel, address: null, property: e.property, captures: { captures: [{ name: 'cama', path: 'captures/cama.json' }] } },
+    readCapture: async (n) => files[n], writeJson: async (n) => written.push(n), writeRelationship: async (r) => rels.push(r), logger: { info() {} } });
+  assert.ok(!written.includes('property') && !written.includes('address_1'));
+  assert.ok(written.includes('lot') && written.includes('tax_2026'));
+  for (const t of ['property_has_parcel', 'property_has_lot', 'property_has_tax']) assert.ok(rels.some((r) => r.type === t && r.from === 'property'), t);
+  // the same account without a registered Seed still writes its property
+  const plain = run(rec);
+  assert.ok(plain.byName.property);
+  await assert.rejects(handler({ input: { parcel: e.parcel, address: seedOf(record()).address, property: e.property, captures: { captures: [] } },
+    readCapture: async () => '', writeJson: async () => {}, writeRelationship: async () => {} }), /both an address and a registered property Seed/);
+});
+
+test('split with registered-seeds: an account with no situs that Atlas published gets its registered Seed, no address.json', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'denton-split-reg-'));
+  const recs = [record({ pID: 101 }), record({ pID: 103, situses: [] }), record({ pID: 107, situses: [] })];
+  const cama = capture(root, 'cama', 'cert.zip', zipFiles([['export.json', `[\n${recs.map((r) => JSON.stringify(r)).join(',\n')}\n]`]]), CERT);
+  const reg = lookup(root, [entryFor('103')]);
+  const out = path.join(root, 'out');
+  const s1 = await split({ sources: { cama, 'registered-seeds': reg }, out, buckets: 2 });
+  assert.deepEqual(readdirSync(out).filter((f) => f.endsWith('.zip')).sort(), ['101.zip', '103.zip']);
+  assert.deepEqual(s1.skipped_parcels.no_situs, ['107']);
+  assert.equal(s1.stats.registered_seed_written, 1);
+  assert.equal(s1.stats.registered_seeds.used, 1);
+  const unzip = (f) => { const buf = readFileSync(f); return Object.fromEntries(zipEntries(f).map((z) => [z.name, inflateRawSync(buf.subarray(z.dataStart, z.dataStart + z.csize)).toString()])); };
+  const z103 = unzip(path.join(out, '103.zip'));
+  assert.deepEqual(Object.keys(z103), ['parcel.json', 'property.json', 'source_http_request.json', 'captures.json', 'captures/cama.json']);
+  // lexicon #225: the registered Seed without request_identifier and source_http_request (a new property CID)
+  assert.deepEqual(JSON.parse(z103['parcel.json']), { parcel_identifier: '103' });
+  assert.deepEqual(JSON.parse(z103['property.json']), { parcel_identifier: '103', property_type: 'VacantLand', zoning: null });
+  assert.deepEqual(JSON.parse(z103['source_http_request.json']), CERT);
+  // an account with a situs keeps its address Seed, byte for byte as without the lookup
+  const plainOut = path.join(root, 'plain');
+  await split({ sources: { cama }, out: plainOut, buckets: 2 });
+  assert.ok(readFileSync(path.join(out, '101.zip')).equals(readFileSync(path.join(plainOut, '101.zip'))));
 });

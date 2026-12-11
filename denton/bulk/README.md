@@ -7,6 +7,8 @@ elephant engine), straight from DCAD's archived raw files. Nothing is read from 
 |---|---|
 | `split.mjs` | Raw captures → one package input zip per parcel (Node 22, built-ins only, bounded memory) |
 | `gdb.mjs` | A minimal Esri File Geodatabase table reader (attributes, polygons, curve segments), used by the split |
+| `registered-seeds.py` | Atlas's County group tables → the registered Seeds of the properties published without an address (`registered-seeds` source) |
+| `registered-seeds.mjs` | Reads and checks that lookup (receipt sha256, every Seed against its property CID), for the split |
 | `handler.js` | The per-parcel handler (`export const config`, `export async function handler(ctx)`); self-contained, < 1 MiB |
 | `test/handler.test.mjs` | `node --test denton/bulk/test/*.test.mjs`, synthetic fixtures only |
 
@@ -18,6 +20,7 @@ elephant engine), straight from DCAD's archived raw files. Nothing is read from 
 | `cama-nightly` | `cama/bulk/8f4fc5a1…b7a5/` | `nightly_appraisals.zip` (one `.xlsx`, inline strings) | Which certified accounts are still current and public; accounts created after certification |
 | `cama-roll-<yyyy>` | `cama/bulk/<captureId>/` per year, e.g. 2025 `8c8db56a…c68c`, 2015 `ee0152f1…2437` (`2015_111.zip` … `2025_35.zip`) | `<date>_<yyyy>_APPRAISAL_INFO.TXT`, `…_APPRAISAL_ENTITY_INFO.TXT` (TP Legacy 8.0.x fixed width) | One tax row per year 2015–2025, its taxing units and exemption amounts |
 | `gis-parcels` | `gis-parcels/bulk/dec8e8b7…99/` | `nightly_geodatabase.gdb.zip`, layer `Parcels_Certified_2026` (EPSG:2276) | The parcel polygon |
+| `registered-seeds` | `registered-seeds/<county group cid>/` | `registered-seeds.ndjson.gz` (built by `registered-seeds.py`) | The Seed Atlas registered for each of the 5,693 properties it published without an address |
 
 The roll layout is DCAD's `TP_Legacy8.0.32-AppraisalExportLayout(UPDATED-2-17-26).xlsx`
 (`cama/bulk/e446eaf8…6b68/`); the offsets are in `handler.js` (`INFO`, `ENTITY`). The 2015 and 2025 rolls were
@@ -32,8 +35,7 @@ here (see Gaps).
 ## Join keys
 
 DCAD `pID` everywhere: the JSON record's `pID`, the roll lines' `prop_id` (columns 1–12, zero padded), the nightly
-row's `pid`, the GIS feature's `prop_id` (a double). The parcel's `parcel_identifier` and `request_identifier` are the
-`pID` as text.
+row's `pid`, the GIS feature's `prop_id` (a double). The parcel's `parcel_identifier` is the `pID` as text.
 
 ## Which parcels get a zip
 
@@ -44,27 +46,37 @@ The rules Atlas's Denton County group (v0.5.2/v0.5.3, `pipeline/county-v052.sh`)
 2. With `cama-nightly`: only accounts still in DCAD's nightly roll and not confidential there (CURRENT-ROLL; Texas Tax
    Code §25.025 accounts are left out entirely), plus the nightly roll's public real-property accounts the certified
    export does not have (NIGHTLY-NEW, built from the nightly row).
-3. An account without a situs street or city (DCAD has none) has no Seed address. Atlas published those with a
-   parcel-only Seed, which `elephant-cli package` cannot build (it requires `address.json`), so the split skips them by
-   default and lists them in `split-summary.json`. `--no-situs null-address` writes them with an `address.json` whose
-   `unnormalized_address`, `latitude` and `longitude` are null: a new property CID, not Atlas's. Which way to go is a
-   person's call.
+3. An account without a situs street or city (DCAD has none) has no Seed address. Atlas published those with the
+   lexicon's Seed without an address (`property_has_parcel`: the property and the parcel, lexicon #217), and permits
+   are joined on that property ID. With `--source registered-seeds`, the split writes that Seed: the published
+   `property.json` and `parcel.json` without `request_identifier` and `source_http_request` (lexicon #225, so the
+   property CID is a new one) and no `address.json`, and `elephant-cli package --property-seed` (elephant-cli#272)
+   builds a `property_has_parcel` Seed from them. The handler then does not write
+   `property` (the Seed's is the County group's property) and links the group from it. A registered Seed wins over a
+   situs DCAD has added since (counted as `registered_seed_situs_now`). Without the lookup such accounts are skipped
+   and listed in `split-summary.json`, or with `--no-situs null-address` written with a null address (a new property
+   CID, not Atlas's).
 
 Checked over the whole county (the archived 2026-11-25 nightly `.xlsx`): rules 1–2 select 379,848 accounts — all
 379,847 of Atlas's County group plus one account created after certification (Atlas read a nightly roll five days
 newer). 7,910 certified accounts are retired in the nightly roll, 56 are confidential there, 1,736 new accounts are
-confidential, 964 are builder plans. Of the 379,847, 5,693 have no situs (rule 3), so a default run writes the other
-374,154 (Atlas's `address_has_parcel` count).
+confidential, 964 are builder plans. Of the 379,847, 5,693 have no situs (rule 3): a run with `registered-seeds` writes all
+379,847 (plus the new account), one without it the other 374,154 (Atlas's `address_has_parcel` count).
 
 ## Seed (property CID)
 
 `handler.js` `seedFromRecord`, the rule of `denton/transform/denton-dcad-transform.py` v0.4.1:
 
-- `parcel.json`: `{source_http_request, request_identifier: pID, parcel_identifier: pID}`
-- `address.json`: `{source_http_request, request_identifier, unnormalized_address, latitude, longitude}` with
+- `parcel.json`: `{parcel_identifier: pID}`
+- `address.json`: `{unnormalized_address, latitude, longitude}` with
   `unnormalized_address` = primary situs `"<num> <prefix> <street> <suffix>[ <secondary>], <city>, <state|TX> <zip>"`
   (empty parts left out) and the record's `geometry` point when it lies inside the county box, else null.
-- `source_http_request` = the capture's request (`GET` of the certified JSON zip; the nightly roll for NIGHTLY-NEW).
+- `source_http_request.json` = the capture's request (`GET` of the certified JSON zip; the nightly roll for NIGHTLY-NEW).
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class. The
+Seed's request is the input's `source_http_request.json`; every County entity is linked to the request it came from
+by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per distinct request, the Seed's
+`parcel` / `address` / `property` included).
 
 The Seed is never rewritten; the handler parses its `unnormalized_address` with the synced `_shared/address-repair`
 rules into a structured `address_1` linked from `property_has_address` (the block between the `GENERATED` markers in
@@ -109,10 +121,15 @@ Differences from Atlas, on purpose:
 node denton/bulk/split.mjs \
   --source cama=<dir> --source cama-nightly=<dir> \
   --source cama-roll-2015=<dir> ... --source cama-roll-2025=<dir> \
-  --source gis-parcels=<dir> \
+  --source gis-parcels=<dir> [--source registered-seeds=<dir>] \
   --out zips/ [--parcels list.txt] [--limit N] [--buckets 512] [--no-situs skip|null-address]
 elephant-cli package --input-zip zips/<pID>.zip --handler denton/bulk/handler.js --data-group County \
-  --timeout-ms 120000 --output-dir out/<pID> --json
+  --timeout-ms 120000 --output-dir out/<pID> --json --property-seed   # --property-seed: elephant-cli#272 or later
+
+# the registered-seeds lookup, from the County group's tables (parcel, property, property_has_parcel,
+# address_has_parcel; see the Atlas file's `tables` root)
+python3 denton/bulk/registered-seeds.py --tables tables/ --atlas denton.json --out registered-seeds/
+aws s3 cp --recursive registered-seeds/ s3://elephant-oracle-prepare/prepare/tx/denton/registered-seeds/<county group cid>/
 ```
 
 Memory: one record at a time while streaming, then one bucket (`--buckets`, default 512; ~200 MB each for a
@@ -127,7 +144,8 @@ inflating the certified JSON (21 GB) and the rolls (~10 GB each).
   point-in-polygon joins against `gis-fema-nfhl` and the county GIS; porting those joins into the split is follow-up work.
 - No owners where the account has no dated conveyance: the lexicon's direct owner links are deprecated, so owners hang
   off the latest sale, as in Atlas.
-- 5,693 no-situs accounts: see "Which parcels get a zip", rule 3.
+- 5,693 no-situs accounts: see "Which parcels get a zip", rule 3. Their County group keeps Atlas's property object
+  (the registered Seed's), so this handler's property fields are not applied to them.
 - The roll's `ex_amt` (total exemption amount granted, prorated accounts) is not written: it is not a typed exemption.
 - Polygon vertices are projected here (LCC inverse in `handler.js`), not by PROJ: about 1 in 10 polygons differs from
   Atlas's in the 7th decimal of one or more vertices (≤ 1e-7°, about 1 cm).

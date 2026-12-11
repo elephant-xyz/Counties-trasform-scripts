@@ -16,7 +16,8 @@
 // --parcels optional newline-delimited account allowlist; --limit N keeps the first N anchor accounts (file order)
 //
 // Every archived file is checked against its receipt's sha256 before it is read. Each zip holds the Seed (parcel.json,
-// address.json: handler.js seedFiles on the anchor's ACCOUNT_INFO row, so the property CID is the published one),
+// address.json: handler.js seedFiles on the anchor's ACCOUNT_INFO row; since lexicon #225 without request fields, so
+// the property CID is a new one), source_http_request.json (the Seed's request),
 // captures.json (provenance of every capture) and one captures/<source>.json per source:
 //   { parcel_identifier, source, records } with every row exactly as in the file (CSV header -> field text; TRW
 //   fixed-width layout field -> text; GIS feature attributes as returned).
@@ -339,11 +340,12 @@ export async function split(opts) {
         const info = g.cama[ANCHOR_ROLL] && g.cama[ANCHOR_ROLL].ACCOUNT_INFO;
         if (!info || info.length !== 1) throw new Error(`account ${pid}: ${info ? info.length : 0} anchor ACCOUNT_INFO rows`);
         found.add(pid);
-        const { parcel, address } = seedFiles(info[0], anchor.provenance.request);
+        const { parcel, address, request } = seedFiles(info[0], anchor.provenance.request);
         const captures = [{ name: 'cama', path: 'captures/cama.json' }, { name: 'tax-roll', path: 'captures/tax-roll.json' }];
         const files = [
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
+          ['source_http_request.json', JSON.stringify(request)],
           null,
           ['captures/cama.json', JSON.stringify({ parcel_identifier: pid, source: camaSource, records: g.cama })],
           ['captures/tax-roll.json', JSON.stringify({ parcel_identifier: pid, source: trwProv, records: g['tax-roll'] })],
@@ -352,7 +354,7 @@ export async function split(opts) {
           captures.push({ name: 'gis-address-points', path: 'captures/gis-address-points.json' });
           files.push(['captures/gis-address-points.json', JSON.stringify({ parcel_identifier: pid, source: gisProv, records: g['gis-address-points'] })]);
         }
-        files[2] = ['captures.json', JSON.stringify({ captures, provenance: { cama: camaSource, 'tax-roll': trwProv, ...(gisOpened.length ? { 'gis-address-points': gisProv } : {}) } })];
+        files[3] = ['captures.json', JSON.stringify({ captures, provenance: { cama: camaSource, 'tax-roll': trwProv, ...(gisOpened.length ? { 'gis-address-points': gisProv } : {}) } })];
         const zip = zipFiles(files);
         writeFileSync(path.join(opts.out, `${pid}.zip`), zip);
         stats.parcels_written++; stats.bytes_written += zip.length;

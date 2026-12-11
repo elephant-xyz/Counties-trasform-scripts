@@ -29,8 +29,10 @@ function run(mutate) {
 }
 
 const strip = ({ source_http_request, request_identifier, ...rest }) => rest;
+// lexicon #225: no entity carries its request
+const noRequest = (o) => assert.ok(!("source_http_request" in o) && !("request_identifier" in o), JSON.stringify(o).slice(0, 80));
 
-test("seed records pass through unchanged (property CID = published Atlas CID)", () => {
+test("seed records pass through unchanged", () => {
   const { read, dir } = run();
   assert.deepEqual(read("parcel"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8")));
   assert.deepEqual(read("address"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "address.json"), "utf8")));
@@ -40,12 +42,8 @@ test("seed records pass through unchanged (property CID = published Atlas CID)",
 test("property, lot and structure from the 2026 detail", () => {
   const { read, dir } = run();
   const p = read("property");
-  assert.deepEqual(p.source_http_request, {
-    method: "GET",
-    url: "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
-    multiValueQueryString: { PropertyId: ["348368"], Year: ["2026"] },
-  });
-  assert.deepEqual(strip(p), {
+  noRequest(p);
+  assert.deepEqual(p, {
     parcel_identifier: "348368",
     property_legal_description_text: "CB 5682E CHCB 100 OR BLK 1 LOT 17",
     property_type: "SingleFamily",
@@ -75,7 +73,7 @@ test("yearly tax = sum of per-entity taxable x rate / 100 capped at the freeze c
   assert.equal(t.property_taxable_value_amount, 280168); // BEXAR COUNTY entity
   assert.equal(t.school_taxable_value_amount, 199380);
   assert.equal(t.period_start_date, "2026-01-01");
-  assert.equal(t.source_http_request.multiValueQueryString.Year[0], "2026");
+  noRequest(t);
   const line = read("tax_exemption_2026_11");
   assert.deepEqual(strip(line), { tax_year: 2026, tax_rate: 0.285963, taxable_value_amount: 280168, exemption_value: 132542, exemption_type: null });
   fs.rmSync(dir, { recursive: true, force: true });
@@ -85,10 +83,10 @@ test("sales history from deed history without a price", () => {
   const { read, files, dir } = run();
   assert.equal(files.filter((f) => /^sales_history_\d+\.json$/.test(f)).length, 7);
   const latest = read("sales_history_7");
-  assert.deepEqual(strip(latest), { ownership_transfer_date: "2015-01-28" });
+  assert.deepEqual(latest, { ownership_transfer_date: "2015-01-28" });
   assert.ok(!files.some((f) => f.startsWith("sales_history") && "purchase_price_amount" in read(f.slice(0, -5))));
   assert.deepEqual(strip(read("deed_7")), { deed_type: "Warranty Deed", book: "17066", page: "235", instrument_number: "20150015498" });
-  assert.equal(latest.source_http_request.url, "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-deed-history");
+  for (const f of files.filter((f) => !f.startsWith("relationship"))) noRequest(read(f.slice(0, -5)));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -187,4 +185,57 @@ test("company words: JV and other entity abbreviations make a company; names wit
   // Not company words: initials "LC", given name "PA", surname "NA" stay people.
   assert.deepEqual(parties("GRAHAM LC MARCEL III").companies, []);
   assert.deepEqual(parties("FUENTES, JOSE JR & PA").companies, []);
+});
+
+// Registered-Seeds re-prepare: the published boundary rides in the page under registered_geometry and is written as
+// published (same CID as Atlas), linked from the Seed parcel. Without it no geometry is written.
+test("published geometry under registered_geometry is written verbatim and linked from the parcel", () => {
+  const { createHash } = require("node:crypto");
+  const canonical = (v) => (v === null || typeof v !== "object" ? JSON.stringify(v)
+    : Array.isArray(v) ? `[${v.map(canonical).join(",")}]`
+      : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`);
+  const cid = (v) => {
+    const bytes = Buffer.concat([Buffer.from([0x01, 0xa9, 0x02, 0x12, 0x20]), createHash("sha256").update(canonical(v)).digest()]);
+    let out = "b", bits = 0, value = 0;
+    for (const b of bytes) { value = (value << 8) | b; bits += 8; while (bits >= 5) { out += "abcdefghijklmnopqrstuvwxyz234567"[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+    return bits ? out + "abcdefghijklmnopqrstuvwxyz234567"[(value << (5 - bits)) & 31] : out;
+  };
+  const published = JSON.parse(fs.readFileSync(path.join(FIXTURE, "published-geometry.jsonl"), "utf8").split("\n")[0]);
+  const r = run((input) => { input.registered_geometry = { source: { atlas_file: "counties/TX/bexar.json" }, geometry: [published.geometry] }; });
+  // as published but for request_identifier and source_http_request (lexicon #225), so its CID is a new one
+  assert.equal(cid(published.geometry), published.geometry_cid);
+  assert.deepEqual(r.read("geometry_1"), strip(published.geometry));
+  assert.notDeepEqual(r.read("geometry_1"), published.geometry);
+  assert.deepEqual(r.read("relationship_parcel_has_geometry_1"), { from: { "/": "./parcel.json" }, to: { "/": "./geometry_1.json" } });
+  assert.ok(!r.files.includes("geometry_2.json"));
+  fs.rmSync(r.dir, { recursive: true, force: true });
+  const plain = run();
+  assert.ok(!plain.files.some((f) => f.startsWith("geometry") || f.includes("has_geometry")));
+  fs.rmSync(plain.dir, { recursive: true, force: true });
+});
+
+test("an undivided-interest account (a taxing unit once per owner) gets one exemption line per owner", () => {
+  const { read, files, dir } = run((input) => {
+    const rows = input.detail_2026.response.TaxingJurisdictions.Details;
+    const county = rows.find((t) => t.entity_cd.trim() === "11");
+    rows.push({ ...county, owner_id: 999, taxable_val: 1000 });
+  });
+  assert.ok(!files.includes("tax_exemption_2026_11.json"));
+  assert.equal(read("tax_exemption_2026_11_owner_381530").taxable_value_amount, 280168);
+  assert.equal(read("tax_exemption_2026_11_owner_999").taxable_value_amount, 1000);
+  assert.ok(files.includes("tax_exemption_2026_55.json")); // units listed once keep their name
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("a GIS-layer Seed (request_identifier BCAD<account>-OID<n>) checks the page against the account", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-bcad-"));
+  fs.copyFileSync(path.join(FIXTURE, "input.json"), path.join(dir, "input.json"));
+  fs.copyFileSync(path.join(FIXTURE, "address.json"), path.join(dir, "address.json"));
+  const parcel = JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8"));
+  fs.writeFileSync(path.join(dir, "parcel.json"), JSON.stringify({ ...parcel, request_identifier: `BCAD${parcel.parcel_identifier}-OID1` }));
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const property = JSON.parse(fs.readFileSync(path.join(dir, "data", "property.json"), "utf8"));
+  assert.equal(property.parcel_identifier, parcel.parcel_identifier);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

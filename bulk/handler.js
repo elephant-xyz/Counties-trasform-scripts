@@ -15,12 +15,16 @@
 //              hcpa-exemptions       Hillsborough HCPA exemptions ArcGIS rows: adds tax_jurisdiction & tax_exemption
 // Then (unless handler.repair_address is false) the Seed's unnormalized site address is split by the synced
 // _shared/address-repair rules into a new structured address_1 linked from property_has_address (Seed stays unchanged).
-// Then every entity and relationship is written (the Seed's address and parcel are linked, never rewritten).
+// Then every entity and relationship is written (the Seed's address and parcel are linked, never rewritten). Since
+// lexicon #225 no entity carries request_identifier or source_http_request: the steps build each entity with the
+// source_http_request it cites (and a published group's entities carry both fields), and linkRequests writes each distinct request once
+// as source_http_request_<n>, linked by <class>_has_source_http_request. The Seed (bare parcel.json/address.json) is
+// linked to the input's source_http_request.json.
 
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -275,6 +279,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -335,6 +348,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -362,7 +382,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -373,10 +393,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -676,7 +696,7 @@ function propertyCore({ files, seed, county, base, parcelId, property = {}, addr
 export function transformRows(rows, id, county, style) {
   const row = rows[0];
   const a = row.attributes;
-  const base = { source_http_request: rowRequest(row), request_identifier: id };
+  const base = { source_http_request: rowRequest(row) };
   const files = {}; const cty = {}; const seed = {};
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
   const year = num(a.ASMNT_YR);
@@ -796,7 +816,7 @@ export function transformRows(rows, id, county, style) {
 
   const geoms = []; const seenGeom = new Set();
   for (const r of rows) {
-    const rBase = { source_http_request: geometryRequest(r), request_identifier: id };
+    const rBase = { source_http_request: geometryRequest(r) };
     for (const polygon of outerRings(r.geometry)) {
       const key = JSON.stringify(polygon);
       if (seenGeom.has(key)) continue;
@@ -851,7 +871,19 @@ function atlasBase(records, pid) {
   const b = records[0];
   const relationships = {};
   for (const [t, v] of Object.entries(b.relationships)) if (v !== null) relationships[t] = isList(v) ? v.map((p) => [p[0], p[1]]) : [v[0], v[1]];
-  return { entities: { ...b.entities }, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
+  const entities = { ...b.entities };
+  // a published deed's null deed_type is not a valid value: re-emit the deed without it
+  for (const [, to] of pairsOf(relationships.sales_history_has_deed)) if (entities[to] && entities[to].deed_type === null) { const { deed_type, ...rest } = entities[to]; entities[to] = rest; }
+  // a published mailing address (unnormalized_address plus city, state, ZIP) with a null county_name is not valid
+  // (county_name must be a string when present): re-emit it without the null, every other field unchanged
+  for (const [t, v] of Object.entries(relationships)) {
+    if (!t.endsWith('_has_mailing_address')) continue;
+    for (const [, to] of pairsOf(v)) {
+      const e = entities[to];
+      if (to !== b.seed.address_cid && e && e.county_name === null && e.unnormalized_address) { const { county_name, ...rest } = e; entities[to] = rest; }
+    }
+  }
+  return { entities, relationships, seed: { address: b.seed.address_cid, parcel: b.seed.parcel_cid } };
 }
 function atlasSeed(records, pid) {
   if (records.length !== 1) throw new Error(`expected one published group for ${pid}, got ${records.length}`);
@@ -951,13 +983,13 @@ function salesOverlay(group, cap, f, pid, stats) {
     const price = /^[0-9]+$/.test(r.price) && Number(r.price) > 0 ? Number(r.price) : null;
     const hasDeed = Boolean(strip0(r.book) && strip0(r.page));
     if (d === null && price === null && !hasDeed) { bump(stats, 'sales_rows_with_nothing_to_write'); return; }
-    const s = { source_http_request: req, request_identifier: pid, ownership_transfer_date: d };
+    const s = { source_http_request: req, ownership_transfer_date: d };
     if (price !== null) s.purchase_price_amount = price;
     const sk = `+sale_${i + 1}`;
     ents[sk] = s; added.push(['property_has_sales_history', [prop, sk]]);
     bump(stats, 'sales_written');
     if (hasDeed) {
-      const dd = { source_http_request: req, request_identifier: pid, book: norm(r.book), page: norm(r.page) };
+      const dd = { source_http_request: req, book: norm(r.book), page: norm(r.page) };
       if (f.deed_type[r.ins]) dd.deed_type = f.deed_type[r.ins]; else bump(stats, `deed_type_unmapped_${r.ins || 'blank'}`);
       const dk = `+deed_${i + 1}`;
       ents[dk] = dd; added.push(['sales_history_has_deed', [sk, dk]]);
@@ -991,7 +1023,7 @@ function rollOverlay(group, caps, f, pid, stats) {
     if (!row) { bump(stats, `tax_${yr}_parcel_not_in_roll`); continue; }
     let rec;
     try {
-      rec = { source_http_request: req, request_identifier: pid, tax_year: yr };
+      rec = { source_http_request: req, tax_year: yr };
       for (const [k, i] of Object.entries(f.values)) { if (i >= row.length) throw new RangeError('list index out of range'); rec[k] = pyFloat(row[i]); }
       Object.assign(rec, { monthly_tax_amount: null, period_end_date: null, period_start_date: null });
     } catch { bump(stats, `tax_${yr}_row_unparseable`); continue; }
@@ -1049,16 +1081,14 @@ function hcpaSalesOverlay(group, cap, f, pid, stats) {
     const docNum = str(o.DOC_NUM);
     const book = str(o.OR_BK);
     const page = str(o.OR_PG);
-    const doc = docNum || (book ? `${book}-${page || ''}` : `${d}-${Math.trunc(price)}`);
-    const rid = `${pid}:${doc}`;
-    const sale = { request_identifier: rid, source_http_request: req, ownership_transfer_date: date, purchase_price_amount: price };
+    const sale = { source_http_request: req, ownership_transfer_date: date, purchase_price_amount: price };
     const st = hcpaSaleType(str(o.QU), str(o.REA_CD));
     if (st) sale.sale_type = st;
     const sk = `+hcpa_sale_${idx}`;
     ents[sk] = sale;
     append(group, 'property_has_sales_history', [prop, sk]);
     bump(stats, 'hcpa_sales_written');
-    const deed = { request_identifier: rid, source_http_request: req };
+    const deed = { source_http_request: req };
     if (book) deed.book = book;
     if (page) deed.page = page;
     if (docNum) deed.instrument_number = docNum;
@@ -1085,7 +1115,6 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
   const firstReq = rowRequest(rows[0]);
   const jurKey = '+hcpa_tax_jurisdiction';
   ents[jurKey] = {
-    request_identifier: pid,
     source_http_request: firstReq,
     jurisdiction_name: f.jurisdiction_name || 'Hillsborough County',
     jurisdiction_type: f.jurisdiction_type || 'County',
@@ -1095,7 +1124,7 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
     const a = r.attributes || r;
     const req = rowRequest(r);
     const code = str(a.EX_CODE);
-    const ex = { request_identifier: String(a.OBJECTID ?? `${pid}:${i + 1}`), source_http_request: req, tax_year: taxYear };
+    const ex = { source_http_request: req, tax_year: taxYear };
     const et = f.exemption_type && code ? f.exemption_type[code] : null;
     if (et) ex.exemption_type = et;
     else bump(stats, 'hcpa_exemption_type_null');
@@ -1112,10 +1141,15 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
-  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
+  if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  if (!seedAddr.unnormalized_address) { // no site address at all: do not link an address that cannot validate
+    delete group.relationships.property_has_address;
+    bump(stats, 'address_repair_reason_NO_SITE_ADDRESS');
+    return;
+  }
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
@@ -1146,7 +1180,6 @@ function repairSiteAddress(group, stats) {
   const siteKey = '+site_address';
   group.entities[siteKey] = {
     source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
     ...f,
     ...(seedAddr.county_name ? { county_name: seedAddr.county_name } : {}),
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
@@ -1159,6 +1192,47 @@ function repairSiteAddress(group, stats) {
   };
   group.relationships.property_has_address = [propKey, siteKey];
   bump(stats, 'address_repaired');
+}
+
+// ============================ lexicon #225: source_http_request entities ============================
+// source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
+// request is written once as source_http_request_<n> and linked from every entity that cited it with
+// <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
+// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// (`requests`: a Seed entity whose own request is known and is not the input's).
+const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+  'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
+  'tax_jurisdiction', 'utility', 'work'];
+export function requestClassOf(name) {
+  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  let best = null;
+  for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
+  if (!best) throw new Error(`no lexicon class for entity ${name}`);
+  return best;
+}
+const requestKey = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v)
+  : Array.isArray(v) ? `[${v.map(requestKey).join(',')}]`
+    : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${requestKey(v[k])}`).join(',')}}`);
+export function linkRequests(entities, relationships, seedLink = null) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const reqs = []; const rc = {};
+  const link = (from, req) => {
+    const key = requestKey(req);
+    let to = ids.get(key);
+    if (!to) { to = `source_http_request_${ids.size + 1}`; ids.set(key, to); reqs.push({ name: to, obj: req }); }
+    const type = `${requestClassOf(from)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from, to });
+  };
+  for (const n of (seedLink && seedLink.names) || []) {
+    const req = (seedLink.requests && seedLink.requests[n]) || seedLink.request;
+    if (req) link(n, req);
+  }
+  for (const { name, obj } of entities) {
+    const { source_http_request: req, request_identifier, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...reqs], relationships: rels };
 }
 
 // ===================================== driver =====================================
@@ -1183,8 +1257,9 @@ const OVERLAY_STEPS = {
 };
 
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
-// [{type, name, from, to}] in County root order.
-export function buildGroup(recipe, caps, pid, stats = {}) {
+// [{type, name, from, to}] in County root order, then the source_http_request entities and their links (seedLink:
+// {names, request}, the Seed's entities and the input's source_http_request.json).
+export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null) {
   const h = recipe.handler;
   const baseStep = BASE_STEPS[h.base.step];
   if (!baseStep) throw new Error(`unknown base step ${h.base.step}`);
@@ -1221,18 +1296,23 @@ export function buildGroup(recipe, caps, pid, stats = {}) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  return { entities, relationships, stats };
+  // the Seed address may cite another request than the parcel (a published group's Seed address, e.g. Clark's address
+  // points): its own request, as the base group has it, is kept rather than the input's (the parcel's)
+  const seedAddrReq = group.entities[group.seed.address] && group.entities[group.seed.address].source_http_request;
+  const link = seedLink && seedAddrReq ? { ...seedLink, requests: { address: seedAddrReq, ...(seedLink.requests || {}) } } : seedLink;
+  return { ...linkRequests(entities, relationships, link), stats };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   const recipe = caps.recipe;
   if (!recipe) throw new Error('captures.json lists no recipe');
   for (const [n, c] of Object.entries(caps)) if (n !== 'recipe' && c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const { entities, relationships, stats } = buildGroup(recipe, caps, pid);
+  const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
+  const { entities, relationships, stats } = buildGroup(recipe, caps, pid, {}, seedLink);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

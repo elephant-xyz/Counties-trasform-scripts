@@ -3,7 +3,7 @@
 // parcel, for denton/bulk/handler.js. Node 22, built-ins only.
 //
 //   node denton/bulk/split.mjs --source cama=<dir> [--source cama-nightly=<dir>] [--source cama-roll-<yyyy>=<dir> ...]
-//                              [--source gis-parcels=<dir>]
+//                              [--source gis-parcels=<dir>] [--source registered-seeds=<dir>]
 //                              --out <dir> [--parcels <file>] [--limit <N>] [--buckets <N>] [--no-situs skip|null-address]
 //
 // Each <dir> is a local copy of one Oracle prepare capture folder (receipt.json and the file it lists), as under
@@ -19,15 +19,21 @@
 //                     accounts created after certification are added from their nightly row (NIGHTLY-NEW)
 //   gis-parcels       DCAD's nightly_geodatabase.gdb.zip: the parcel's features of layer Parcels_Certified_2026
 //                     (--gis-layer to change), read with the built-in File Geodatabase reader (gdb.mjs)
+//   registered-seeds  registered-seeds.py's lookup (prepare/tx/denton/registered-seeds/<county group cid>/): the
+//                     Seed Atlas registered for each property it published without an address (no situs)
 //
 // --parcels  only these DCAD pIDs (first column of each line); --limit  stop after N parcels of the anchor (a quick
 // sample: the first N real-property accounts in file order). The anchor decides which parcels get a zip: real
 // property (propType R), not DCAD's builder plan reference accounts. An account without a situs street or city has
-// no Seed address: by default it is skipped and listed in split-summary.json (Atlas published such accounts with a
-// parcel-only Seed, which `elephant-cli package` cannot build); --no-situs null-address writes it with an address.json
-// whose unnormalized_address is null (a new property CID, not the published one).
+// no Seed address. With registered-seeds, an account Atlas published that way gets its registered Seed: the published
+// property.json and parcel.json without request_identifier and source_http_request (lexicon #225, so a new property
+// CID) and no address.json, which `elephant-cli package --property-seed` builds into a property_has_parcel Seed.
+// Otherwise it is skipped and listed in split-summary.json, or with --no-situs null-address written with an
+// address.json whose unnormalized_address is null.
 //
-// Each zip: parcel.json and address.json (the Seed, handler.js seedFromRecord: the rule Atlas published), captures.json,
+// Each zip: parcel.json and address.json (the Seed, handler.js seedFromRecord: the rule Atlas published), or for a
+// registered Seed without an address parcel.json and property.json, then source_http_request.json (the Seed's
+// request, lexicon #225), captures.json,
 // and captures/<source>.json = {parcel_identifier, source, records} with the parcel's records as they are in the file
 // (a JSON record re-serialized without whitespace; a roll line verbatim with its file name; a GIS feature's attributes
 // and stored shape). `source` is the capture's provenance: request, capture time, prepare key, file, sha256, member.
@@ -44,6 +50,7 @@ import { createInflateRaw, createGzip, createGunzip, deflateRawSync } from 'node
 import { pathToFileURL } from 'node:url';
 import { readTable, catalog, tableFile } from './gdb.mjs';
 import { seedFromRecord, nightlyRecord, REFERENCE_PLAN_RE } from './handler.js';
+import { loadRegisteredSeeds } from './registered-seeds.mjs';
 
 // ---------------------------------------------------------------- zip (read)
 export function zipEntries(file) {
@@ -265,7 +272,7 @@ async function readBucket(dir, name, i) {
 // ---------------------------------------------------------------- split
 export async function split({ sources, out, parcels = null, limit = null, buckets = 512, noSitus = 'skip', gisLayer = 'Parcels_Certified_2026', verify = true, log = () => {} }) {
   if (!sources.cama) throw new Error('--source cama=<dir> is required (the anchor)');
-  for (const n of Object.keys(sources)) if (!/^(cama|cama-nightly|cama-roll-\d{4}|gis-parcels)$/.test(n)) throw new Error(`unknown source ${n} (cama, cama-nightly, cama-roll-<yyyy>, gis-parcels)`);
+  for (const n of Object.keys(sources)) if (!/^(cama|cama-nightly|cama-roll-\d{4}|gis-parcels|registered-seeds)$/.test(n)) throw new Error(`unknown source ${n} (cama, cama-nightly, cama-roll-<yyyy>, gis-parcels, registered-seeds)`);
   if (!['skip', 'null-address'].includes(noSitus)) throw new Error('--no-situs is skip or null-address');
   mkdirSync(out, { recursive: true });
   const tmp = path.join(out, '.buckets'); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
@@ -274,14 +281,19 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
   const provenance = {};
   const keep = new Set(); // anchor parcels that get a zip
   const rank = (n) => (n === 'cama-nightly' ? 0 : n === 'cama' ? 1 : 2);
-  const names = Object.keys(sources).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const names = Object.keys(sources).filter((n) => n !== 'registered-seeds').sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const skippedIds = { no_situs: [], reference_plan: [], retired_since_certification: [], confidential_in_current_roll: [] };
+  // pid -> the Seed Atlas registered without an address (property_has_parcel)
+  const registered = sources['registered-seeds'] ? await loadRegisteredSeeds(sources['registered-seeds']) : null;
+  const registeredUsed = new Set();
   const nightly = sources['cama-nightly'] ? new Map() : null; // pid -> confidential in DCAD's current (nightly) roll
   const certified = new Set(); // every real-property pID of the certified export
   const keepSeed = (rec, request) => { // the anchor's rules for a parcel that would get a zip
     const pid = String(rec.pID);
     const prof = (rec.propertyProfile || [])[0] || {};
     if (REFERENCE_PLAN_RE.test(String(prof.stateCd || '').trim().toUpperCase())) { skippedIds.reference_plan.push(pid); return false; }
+    // the published property's Seed wins: its property ID is what permits and the other groups are joined on
+    if (registered && registered.byPid.has(pid)) { registeredUsed.add(pid); return true; }
     const seed = seedFromRecord(rec, request);
     if (!seed.address && noSitus === 'skip') { skippedIds.no_situs.push(pid); return false; }
     return true;
@@ -402,7 +414,15 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
       const isNew = nightlyNewIds.has(pid);
       const seed = isNew ? seedFromRecord(nightlyRecord(JSON.parse(per['cama-nightly'].get(pid)[0])), provenance['cama-nightly'].request)
         : seedFromRecord(JSON.parse(per.cama.get(pid)[0]), provenance.cama.request);
-      const address = seed.address || { source_http_request: seed.parcel.source_http_request, request_identifier: pid, unnormalized_address: null, latitude: null, longitude: null };
+      const reg = registeredUsed.has(pid) ? registered.byPid.get(pid) : null;
+      const address = seed.address || { unnormalized_address: null, latitude: null, longitude: null };
+      if (reg) { stats.registered_seed_written = (stats.registered_seed_written || 0) + 1; if (seed.address) stats.registered_seed_situs_now = (stats.registered_seed_situs_now || 0) + 1; }
+      // lexicon #225: the registered Seed's request_identifier and source_http_request are no longer fields; its
+      // request goes to source_http_request.json like a built Seed's (so the property CID is a new one)
+      const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
+      const seedFiles = reg ? [['parcel.json', JSON.stringify(bare(reg.parcel))], ['property.json', JSON.stringify(bare(reg.property))]]
+        : [['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(address)]];
+      seedFiles.push(['source_http_request.json', JSON.stringify(reg ? reg.parcel.source_http_request : seed.request)]);
       const captures = []; const body = [];
       for (const n of names) {
         if (n === 'cama-nightly' && !isNew) continue; // the nightly row is the base of new accounts only
@@ -410,8 +430,7 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
         captures.push({ name: n, path: `captures/${n}.json` });
         body.push([`captures/${n}.json`, `{"parcel_identifier":${JSON.stringify(pid)},"source":${JSON.stringify(provenance[n])},"records":[${(per[n].get(pid) || []).join(',')}]}`]);
       }
-      const zip = zipFiles([['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(address)],
-        ['captures.json', JSON.stringify({ captures })], ...body]);
+      const zip = zipFiles([...seedFiles, ['captures.json', JSON.stringify({ captures })], ...body]);
       writeFileSync(path.join(out, `${pid}.zip`), zip);
       stats.parcels_written++; stats.bytes_written += zip.length;
     }
@@ -420,6 +439,7 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
   for (const [k, v] of Object.entries(skippedIds)) stats.skipped[k] = v.length;
   if (parcels) stats.parcels_requested_not_written = [...parcels].filter((p) => !found.has(p)).sort((a, b) => a - b);
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
+  if (registered) stats.registered_seeds = { listed: registered.byPid.size, used: registeredUsed.size, receipt: registered.receipt.source };
   const summary = { county: 'denton-tx', sources: provenance, no_situs: noSitus, stats, skipped_parcels: skippedIds };
   writeFileSync(path.join(out, 'split-summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   return summary;
@@ -438,7 +458,7 @@ function args(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const a = args(process.argv.slice(2));
   if (!a.source.cama || !a.out) {
-    console.error('usage: node denton/bulk/split.mjs --source cama=<dir> [--source cama-roll-<yyyy>=<dir> ...] [--source gis-parcels=<dir>] --out <dir> [--parcels <file>] [--limit N] [--buckets N] [--no-situs skip|null-address] [--gis-layer <name>]');
+    console.error('usage: node denton/bulk/split.mjs --source cama=<dir> [--source cama-roll-<yyyy>=<dir> ...] [--source gis-parcels=<dir>] [--source registered-seeds=<dir>] --out <dir> [--parcels <file>] [--limit N] [--buckets N] [--no-situs skip|null-address] [--gis-layer <name>]');
     process.exit(2);
   }
   const parcels = a.parcels ? new Set(readFileSync(a.parcels, 'utf8').split('\n').map((l) => l.split(/[\t,\s]/)[0].trim()).filter(Boolean)) : null;

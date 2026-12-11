@@ -37,7 +37,10 @@ test('residential: Seed is structured, County group carries every roll fact', ()
   const r = row();
   const s = seedFiles(r, PAGE_REQ);
   assert.equal(s.structured, true);
-  assert.deepEqual(s.parcel, { source_http_request: PAGE_REQ, request_identifier: '9001', parcel_identifier: '9001' });
+  // lexicon #225: the Seed carries neither field; its request is source_http_request.json
+  assert.deepEqual(s.parcel, { parcel_identifier: '9001' });
+  assert.deepEqual(s.request, PAGE_REQ);
+  assert.equal('source_http_request' in s.address || 'request_identifier' in s.address, false);
   assert.equal(s.address.street_suffix_type, 'Dr');
   assert.equal(s.address.county_name, 'Collin');
   const st = {};
@@ -143,15 +146,35 @@ test('personal and mineral accounts are not parcels; classify table', () => {
   assert.equal(classify(row({ propcategorycode: 'J4' })).property_usage_type, 'Utility');
 });
 
+test('lexicon #225: no entity carries the request fields; one entity per distinct request, every entity linked', () => {
+  const g = buildGroup(cap(row()), gisCap('9001', [[square(-96.7, 33.0)]]), '9001', {}, { names: ['parcel', 'address'], request: PAGE_REQ });
+  for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
+  const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
+  assert.equal(new Set(reqs.map((e) => JSON.stringify(e.obj))).size, reqs.length);
+  const by = byName(g);
+  const reqOf = (n) => by[g.relationships.find((r) => r.from === n && r.type.endsWith('_has_source_http_request')).to];
+  const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
+  for (const n of ['parcel', 'address', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
+  assert.deepEqual(reqOf('parcel'), PAGE_REQ); assert.deepEqual(reqOf('property'), PAGE_REQ); assert.deepEqual(reqOf('geometry_1'), GIS_REQ);
+  const j = others.find((n) => n.startsWith('tax_jurisdiction_'));
+  assert.equal(g.relationships.find((r) => r.from === j && r.type.endsWith('_has_source_http_request')).type, 'tax_jurisdiction_has_source_http_request');
+  assert.equal(reqOf(j).multiValueQueryString.year[0], '2026');
+  const x = others.find((n) => n.startsWith('tax_exemption_'));
+  if (x) assert.equal(g.relationships.find((r) => r.from === x && r.type.endsWith('_has_source_http_request')).type, 'tax_exemption_has_source_http_request');
+  assert.equal(g.relationships.find((r) => r.from === 'mailing_address_1' && r.type.endsWith('_has_source_http_request')).type, 'address_has_source_http_request');
+});
+
 test('handler writes entities and relationships through ctx', async () => {
   const r = row();
   const written = []; const rels = [];
   const caps = { cama: JSON.stringify(cap(r)), 'gis-parcels': JSON.stringify(gisCap('9001', [[square(-96.7, 33.0)]])) };
   await handler({
-    input: { request_identifier: '9001', captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    input: { parcel: { parcel_identifier: '9001' }, address: {}, source_http_request: PAGE_REQ, captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
     readCapture: async (n) => caps[n], writeJson: async (n, o) => written.push(n), writeRelationship: async (x) => rels.push(x),
   });
-  assert.ok(written.includes('property') && written.includes('geometry_1'));
+  assert.ok(written.includes('property') && written.includes('geometry_1') && written.includes('source_http_request_1'));
+  assert.ok(rels.some((x) => x.type === 'parcel_has_source_http_request' && x.from === 'parcel'));
+  assert.ok(rels.some((x) => x.type === 'address_has_source_http_request' && x.from === 'address'));
   for (const x of rels) assert.match(x.name, /^[a-z0-9_]+$/);
   for (const n of written) assert.match(n, /^[a-z0-9_]+$/);
 });
@@ -198,6 +221,7 @@ test('split: one zip per real parcel with Seed, provenance and verbatim rows; pe
   const z = readFileSync(path.join(out, '9001.zip'));
   assert.deepEqual(JSON.parse(unzipEntry(z, 'parcel.json')), seedFiles(rows[0], PAGE_REQ).parcel);
   assert.deepEqual(JSON.parse(unzipEntry(z, 'address.json')), seedFiles(rows[0], PAGE_REQ).address);
+  assert.deepEqual(JSON.parse(unzipEntry(z, 'source_http_request.json')), PAGE_REQ);
   const c = JSON.parse(unzipEntry(z, 'captures/cama.json'));
   assert.deepEqual(c.records, [rows[0]]);
   assert.equal(c.source.prepare_key, 'prepare/tx/collin/cama/bulk/cap1/');

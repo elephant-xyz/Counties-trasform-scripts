@@ -14,11 +14,12 @@
 
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom } = require("./sharedDom");
 
 // Working directory constants
 const WORKING_DIR = process.cwd();
 const SCRIPT_DIR = __dirname;
+const { parseAddress, unitRequired } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 function readJSON(p) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
@@ -2343,6 +2344,22 @@ function createLayoutGeometries(csvContent) {
 // End of CSV and Polygon Geometry Helpers
 // ============================================================================
 
+/**
+ * The structured site address for property_has_address, or null when the text gives a reason code or the
+ * property needs a unit the text does not have (lexicon property_to_address: Unit, condo-like estates,
+ * ApartmentUnit and Loft).
+ */
+function siteAddressFields(text, { propertyType, ownershipEstateType, structureForm }) {
+  const parsed = parseAddress(text);
+  if (parsed.status !== "parsed") return null;
+  const needsUnit =
+    unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress: 1 }) ||
+    structureForm === "ApartmentUnit" ||
+    structureForm === "Loft";
+  if (needsUnit && !parsed.fields.unit_identifier) return null;
+  return parsed.fields;
+}
+
 function main() {
   const inputHtmlPath = "input.html";
   const unnormalizedAddressPath = "unnormalized_address.json";
@@ -2359,7 +2376,7 @@ function main() {
     if (fs.existsSync(altPath)) html = fs.readFileSync(altPath, "utf8");
     else throw err;
   }
-  const $ = cheerio.load(html);
+  const $ = loadDom(html);
   const unnormalizedAddress = fs.existsSync(unnormalizedAddressPath)
     ? readJSON(unnormalizedAddressPath)
     : null;
@@ -2560,20 +2577,41 @@ function main() {
     ? unnormalizedAddress.full_address
     : null;
 
-  writeJSON("address.json", {
-    unnormalized_address: fullAddress,
-    county_name: "Duval",
-    lot: lotStr || null,
-    range: trs.range,
-    section: trs.section,
-    township: trs.township,
+  // The lexicon's property_has_address needs a structured site address (street number and name; a unit for
+  // condo-like properties). The Seed's address stays unnormalized and unchanged (it fixes the property CID); the
+  // structured address is a new entity, address_1, that only the County group links. When the site address gives
+  // a reason code (no house number, unparseable, condo without a unit), omit data/address.json so the County group
+  // does not link the unnormalized Seed address as property_has_address (same as cobb, bexar and bulk/handler.js).
+  const siteAddress = siteAddressFields(fullAddress, {
+    propertyType: propertyTypeCategory,
+    ownershipEstateType,
+    structureForm,
   });
-
-  // Create property_has_address relationship
-  writeJSON("relationship_property_has_address.json", {
-    from: { "/": "./property.json" },
-    to: { "/": "./address.json" },
-  });
+  if (siteAddress) {
+    writeJSON("address.json", {
+      unnormalized_address: fullAddress,
+      county_name: "Duval",
+      lot: lotStr || null,
+      range: trs.range,
+      section: trs.section,
+      township: trs.township,
+    });
+    writeJSON("address_1.json", {
+      ...siteAddress,
+      county_name: "Duval",
+      country_code: "US",
+      route_number: null,
+      lot: lotStr ? lotStr.replace(/[,;.]+$/, "") || null : null, // "LOT 143, ..." -> "143"
+      block: null,
+      range: trs.range,
+      section: trs.section,
+      township: trs.township,
+    });
+    writeJSON("relationship_property_address_1.json", {
+      from: { "/": "./property.json" },
+      to: { "/": "./address_1.json" },
+    });
+  }
 
   // 1. ALWAYS create point-based geometry for address (latitude/longitude)
   const geometry = {
@@ -2824,7 +2862,10 @@ function main() {
           personPaths.push(`./${fileName}`);
         } else if (owner.type === "company") {
           const fileName = `company_${companyPaths.length + 1}.json`;
-          writeJSON(fileName, { name: owner.name || null });
+          writeJSON(fileName, {
+            name: owner.name || null,
+            sunbiz_document_number: null,
+          });
           companyPaths.push(`./${fileName}`);
         }
       });

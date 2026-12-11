@@ -5,6 +5,10 @@ import { caps, feature, square } from './fixtures.mjs';
 
 const ent = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => e.obj);
 const rels = (g, type) => g.relationships.filter((r) => r.type === type).map((r) => [r.from, r.to]);
+// lexicon #225: an entity's request is the source_http_request entity it links to
+const reqOf = (g, name) => { const r = g.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return r && g.entities.find((e) => e.name === r.to).obj; };
+const PD = 'https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP';
+const SITUS = 'https://www.tad.org/content/data-download/000_Tarrant_All_Taxing_Units.zip';
 
 const RES = {
   RP: 'R', Account_Num: '1234567', Owner_Name: 'SAMPLE ALEX J', Owner_Address: '100 TEST WAY', Situs_Address: '42 EXAMPLE DR',
@@ -22,11 +26,14 @@ test('config and export shape', () => {
 test('residential: Seed from the True Prodigy situs, County entities from PropertyData', () => {
   const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
   const seed = seedFor(c, '01234567');
-  assert.deepEqual(seed.parcel, { source_http_request: { method: 'GET', url: 'https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP' }, request_identifier: '01234567', parcel_identifier: '01234567' });
+  // lexicon #225: the Seed carries neither field; its request (the parcel's) is source_http_request.json
+  assert.deepEqual(seed.parcel, { parcel_identifier: '01234567' });
+  assert.deepEqual(seed.request, { method: 'GET', url: PD });
   assert.equal(seed.address.unnormalized_address, '42 EXAMPLE DR, FORT WORTH, TX 76100');
   assert.equal(seed.address.municipality_name, 'Fort Worth');
-  assert.equal(seed.address.source_http_request.url, 'https://www.tad.org/content/data-download/000_Tarrant_All_Taxing_Units.zip');
+  assert.equal('source_http_request' in seed.address || 'request_identifier' in seed.address, false);
   const g = buildGroup(c, '01234567');
+  assert.equal(reqOf(g, 'address_1').url, SITUS); // the structured site address cites the situs file
   const [p] = ent(g, 'property_');
   assert.equal(p.property_type, 'SingleFamily');
   assert.equal(p.build_status, 'Improved');
@@ -70,7 +77,6 @@ test('vacant land: no improvement, no situs file row -> PropertyData situs line'
   const c = caps('03000001', [pd]);
   const seed = seedFor(c, '03000001');
   assert.equal(seed.address.unnormalized_address, '0 EXAMPLE RD, TX');
-  assert.equal(seed.address.source_http_request.url, 'https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP');
   const g = buildGroup(c, '03000001');
   const [p] = ent(g, 'property_');
   assert.equal(p.property_type, 'VacantLand');
@@ -142,16 +148,78 @@ test('owner names, deed instruments, mailing address', () => {
   assert.equal(classify({ Property_Class: 'X' }).ownership_estate_type, 'RightOfWay');
 });
 
+test('lexicon #225: no entity carries the request fields; one entity per distinct request, every entity linked', () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const g = buildGroup(c, '01234567', {}, seedFor(c, '01234567'));
+  for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
+  const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
+  assert.equal(new Set(reqs.map((e) => JSON.stringify(e.obj))).size, reqs.length);
+  const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
+  for (const n of ['parcel', 'address', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
+  // the Seed address cites its own request (the situs file), the parcel the PropertyData file
+  assert.equal(reqOf(g, 'parcel').url, PD); assert.equal(reqOf(g, 'address').url, SITUS); assert.equal(reqOf(g, 'property_1').url, PD);
+  assert.equal(reqOf(buildGroup(c, '01234567', {}, { ...seedFor(c, '01234567'), addressRequest: null }), 'address').url, PD);
+  assert.equal(g.relationships.find((r) => r.from === 'mailing_address_1' && r.type.endsWith('_has_source_http_request')).type, 'address_has_source_http_request');
+});
+
 test('handler writes every entity and relationship through ctx', async () => {
   const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
   const written = {}; const rs = [];
   const ctx = {
-    input: { request_identifier: '01234567', captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    input: { ...seedFor(c, '01234567'), source_http_request: { method: 'GET', url: PD }, captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }], seed: { address_request: { method: 'GET', url: SITUS } } } },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (n, o) => { written[n] = o; },
     writeRelationship: async (r) => { rs.push(r); },
   };
   await handler(ctx);
   for (const r of rs) for (const e of [r.from, r.to]) assert.ok(e === 'parcel' || e === 'address' || written[e], `${r.type} -> ${e}`);
-  assert.ok(written.property_1 && written.tax_1 && written.lot_1 && written.address_1);
+  assert.ok(written.property_1 && written.tax_1 && written.lot_1 && written.address_1 && written.source_http_request_1);
+  assert.ok(rs.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel'));
+  assert.ok(rs.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address' && written[r.to].url === SITUS));
+});
+
+test('a registered Seed stays the Seed; address_1 is repaired from the current roll, not from the Seed', async () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const built = seedFor(c, '01234567');
+  // unchanged Seed (and no Seed request to link): the same County group as without one
+  assert.deepEqual(buildGroup(c, '01234567', {}, { ...built, request: null, addressRequest: null }), buildGroup(c, '01234567'));
+  // a registered Seed with an older address text: address_1 still follows the roll (42 EXAMPLE DR, 76100)
+  const address = { ...built.address, unnormalized_address: '40 EXAMPLE DR, FORT WORTH, TX' };
+  delete address.postal_code;
+  const written = {}; const rs = [];
+  await handler({
+    input: { parcel: built.parcel, address, captures: { captures: [{ name: 'cama' }, { name: 'gis-parcels' }] } },
+    readCapture: async (n) => JSON.stringify(c[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async (r) => { rs.push(r); },
+  });
+  assert.equal(written.address_1.street_number, '42');
+  assert.equal(written.address_1.postal_code, '76100');
+  assert.equal(written.address, undefined); // the Seed's address is never rewritten
+  assert.deepEqual(rs.filter((r) => r.type === 'property_has_address').map((r) => r.to), ['address_1']);
+  assert.equal(buildGroup(c, '01234567', {}, { parcel: built.parcel, address }).stats.seed_address_not_current_roll, 1);
+  // a registered Seed with no site address while the roll has one: the property gets the roll's address_1
+  const g = buildGroup(c, '01234567', {}, { parcel: built.parcel, address: { ...built.address, unnormalized_address: null } });
+  assert.equal(ent(g, 'address_1')[0].street_number, '42');
+  // no site address in the roll: the property is not linked to an address, whatever the registered Seed says
+  const none = caps('01234567', [{ ...RES, Situs_Address: '' }], [], []);
+  const g2 = buildGroup(none, '01234567', {}, { parcel: built.parcel, address });
+  assert.deepEqual(g2.relationships.filter((r) => r.type === 'property_has_address'), []);
+  assert.throws(() => buildGroup(c, '01234567', {}, { parcel: { ...built.parcel, parcel_identifier: '07654321' }, address }), /not the Seed of 01234567/);
+});
+
+test('published boundaries (registered-geometry capture) replace the OD_Parcels polygons; none -> OD_Parcels', () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const fromGis = buildGroup(c, '01234567');
+  assert.equal(ent(fromGis, 'geometry_').length, 1);
+  const published = [
+    { latitude: null, longitude: null, request_identifier: '01234567', source_http_request: { method: 'GET', url: 'https://example.test/older-page' }, polygon: [{ latitude: 1, longitude: 2 }] },
+    { request_identifier: '01234567', source_http_request: { method: 'GET', url: 'https://example.test/older-page' }, polygon: [{ latitude: 3, longitude: 4 }] },
+  ];
+  const g = buildGroup({ ...c, 'registered-geometry': { parcel_identifier: '01234567', geometry: published } }, '01234567');
+  // every value as published but the two request fields; both cite the one published page request
+  assert.deepEqual(ent(g, 'geometry_'), published.map(({ request_identifier, source_http_request, ...rest }) => rest));
+  assert.deepEqual(rels(g, 'parcel_has_geometry'), [['parcel', 'geometry_1'], ['parcel', 'geometry_2']]);
+  assert.deepEqual(rels(g, 'geometry_has_source_http_request').map(([f, t]) => [f, g.entities.find((e) => e.name === t).obj.url]),
+    [['geometry_1', 'https://example.test/older-page'], ['geometry_2', 'https://example.test/older-page']]);
+  assert.equal(g.stats.geometry_registered, 1);
+  assert.throws(() => buildGroup({ ...c, 'registered-geometry': { parcel_identifier: '07654321', geometry: published } }, '01234567'), /not 01234567's/);
 });

@@ -28,12 +28,22 @@ against `receipt.json`, each gunzipped page against its `receipts.jsonl` line.
 Join key: the roll's `propid` = the GIS feature's `propID` (string, never digit-normalized). An account may have
 several GIS features; each outer ring becomes one geometry.
 
+## Lexicon #225: requests are entities
+
+Since lexicon #225 (elephant-cli v2 #273) no entity carries `request_identifier` or `source_http_request`, and the CLI
+no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID from `ctx.input.parcel`. Each
+distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
+`<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field; the split writes the Seed's request (the roll page
+GET) as `source_http_request.json` (the CLI passes it as `ctx.input.source_http_request`) and the handler links the
+Seed's `parcel` and `address` to it.
+Every property CID is new (the Seed changed), as intended.
+
 ## Seed and property CIDs
 
-`handler.js` `seedFiles` (used by the split) writes the Seed exactly as the published conversion did:
+`handler.js` `seedFiles` (used by the split) writes the Seed as the published conversion did:
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = `propid`; `source_http_request` = the roll page GET whose
-  stored response holds the row (from `receipts.jsonl`, e.g. `$order=propid&$limit=5000&$where=propid > '534595'`).
+- `parcel.json`: `parcel_identifier` = `propid`. `source_http_request.json`: the roll page GET whose stored response
+  holds the row (from `receipts.jsonl`, e.g. `$order=propid&$limit=5000&$where=propid > '534595'`).
 - `address.json`: structured (`street_number`, `street_name`, `street_pre_directional_text`, `street_suffix_type`,
   `unit_identifier`, `city_name`, `postal_code`, `plus_four_postal_code`, `state_code` TX, `county_name` Collin,
   `country_code` US, `block`/`lot` from the legal) when every situs part maps to the lexicon (house number present, no
@@ -43,7 +53,7 @@ several GIS features; each outer ring becomes one geometry.
 Personal (BPP) and Mineral accounts are not parcels and get no zip (the published group has 463,809 = 461,216 Real +
 2,593 Mobile Home).
 
-**Checked:** 72 sample accounts (every state category present, condo/UDI units, vacant land, commercial/industrial,
+**Checked (before lexicon #225; since #225 every property CID is new):** 72 sample accounts (every state category present, condo/UDI units, vacant land, commercial/industrial,
 mobile homes, utilities, accounts without a deed, without GIS, with several GIS features, foreign mailing addresses,
 unmapped suffixes, directions inside street names) packaged with `elephant-cli package`: 72/72 pass with 0 findings and
 72/72 property CIDs equal the published ones (`prepare/tx/collin/parcels/2026-12-06/<propid>.zip`, which carries the
@@ -51,8 +61,8 @@ published `property_cid`).
 
 ## County group (`handler.js`)
 
-Every record's `source_http_request` is the roll page GET (geometry: the GIS page GET; jurisdictions: the entity-list
-GET filtered to the code and year, as published).
+Every record links to its `source_http_request` entity: the roll page GET (geometry: the GIS page GET; jurisdictions:
+the entity-list GET filtered to the code and year, as published).
 
 | Class | From | Rule |
 |---|---|---|

@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -40,8 +40,11 @@ function gisProp(pin, reid, hub, offset = 2000) {
   const desc = { kind: 'gis', parcel_identifier: pin, request_identifier: pin, request: layerPageRequest(offset), site: gisSite(hub) };
   return { key: pin, reids: [reid], seed: desc };
 }
+const LAYER = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 const types = (r) => r.relationships.reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
 const byName = (r) => Object.fromEntries(r.entities.map((e) => [e.name, e.obj]));
+// lexicon #225: an entity's request is the source_http_request_<n> its <class>_has_source_http_request link points to
+const reqOf = (r, name) => { const l = r.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return l && byName(r)[l.to]; };
 
 test('layouts: card and bill fields, PIN, dates', () => {
   const c = card({ reid: '0001234', card: '1', pin: '0123.45 67 8901 000' });
@@ -65,8 +68,9 @@ test('owner names: company, person, unparsed', () => {
 test('Seed: GIS parcel uses its layer page; account uses the extract download', () => {
   const hub = hubRow({ SITE_ADDRESS: '100 TESTING LN', CITY_DECODE: 'CARY', ZIPNUM: '27511' });
   const s = seedFiles({ kind: 'gis', parcel_identifier: '0000000001', request_identifier: '0000000001', request: layerPageRequest(4000), site: gisSite(hub) });
-  assert.equal(s.parcel.parcel_identifier, '0000000001');
-  assert.deepEqual(s.parcel.source_http_request.multiValueQueryString.resultOffset, ['4000']);
+  assert.deepEqual(s.parcel, { parcel_identifier: '0000000001' }); // lexicon #225: no request fields on the Seed
+  assert.deepEqual(s.request.multiValueQueryString.resultOffset, ['4000']);
+  assert.equal('source_http_request' in s.address || 'request_identifier' in s.address, false);
   assert.equal(s.address.unnormalized_address, '100 TESTING LN, CARY, NC 27511');
   assert.equal(s.address.city_name, 'CARY');
   const c = card({ reid: '0007777', card: '1', stnum: '12', stname: 'SAMPLE', stype: 'CT', stmisc: '204', city: 'RAL', zip: '27601', pin: '0123.45 67 8901 004' });
@@ -101,9 +105,15 @@ test('residential GIS parcel: property, lot, tax years, sales with deeds, person
   assert.equal(e.structure.architectural_style_type, 'Ranch');
   // tax: current (no year), 2023, 2019, 2026 bill (the 2025 bill is not a 2026 bill)
   assert.equal(t.property_has_tax, 4);
-  const bill26 = r.entities.find((x) => x.obj.tax_year === 2026).obj;
-  assert.equal(bill26.yearly_tax_amount, 3650.25);
-  assert.equal(bill26.request_identifier, '0000002:0000000002:000000');
+  const bill26 = r.entities.find((x) => x.obj.tax_year === 2026);
+  assert.equal(bill26.obj.yearly_tax_amount, 3650.25);
+  assert.deepEqual(reqOf(r, bill26.name), { method: 'GET', url: URLS.bills });
+  // every entity linked to its request; the Seed's and the GIS records to the layer page; one entity per request
+  assert.ok(r.entities.every((x) => !('source_http_request' in x.obj) && !('request_identifier' in x.obj)));
+  for (const x of r.entities) if (!/^source_http_request_/.test(x.name)) assert.ok(reqOf(r, x.name), `${x.name} not linked`);
+  for (const n of ['parcel', 'address', 'property', 'address_1']) assert.deepEqual(reqOf(r, n), prop.seed.request);
+  const reqs = r.entities.filter((x) => /^source_http_request_/.test(x.name)).map((x) => JSON.stringify(x.obj));
+  assert.equal(new Set(reqs).size, reqs.length);
   // sales: 2021 (GIS, deed), 2015 land sale (L), 2012 roll 2019 package sale (deed); Q and 2023 roll repeat 2021
   assert.equal(t.property_has_sales_history, 3);
   assert.equal(t.sales_history_has_deed, 2);
@@ -174,7 +184,7 @@ test('handler: reads the captures through ctx and writes entities and relationsh
   const files = { [GIS]: { parcel_identifier: '0000000005', hub: [hub], layer: [], features: [] }, [CAMA]: { parcel_identifier: '0000000005', cards: [], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] } };
   const out = {}; const rels = [];
   const ctx = {
-    input: { request_identifier: '0000000005', captures: { captures: [{ name: GIS }, { name: CAMA }], provenance: { [CAMA]: { files: Object.fromEntries(Object.entries(URLS).map(([k, v]) => [k, { request_url: v }])) } }, property: prop } },
+    input: { parcel: { parcel_identifier: '0000000005' }, source_http_request: prop.seed.request, captures: { captures: [{ name: GIS }, { name: CAMA }], provenance: { [CAMA]: { files: Object.fromEntries(Object.entries(URLS).map(([k, v]) => [k, { request_url: v }])) } }, property: prop } },
     readCapture: async (n) => JSON.stringify(files[n]),
     writeJson: async (n, o) => { out[n] = o; },
     writeRelationship: async (r) => { rels.push(r); },
@@ -182,6 +192,38 @@ test('handler: reads the captures through ctx and writes entities and relationsh
   await handler(ctx);
   assert.ok(out.property && out.address_1);
   assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
-  ctx.input.request_identifier = 'other';
+  assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && out[r.to]));
+  ctx.input.parcel = { parcel_identifier: 'other' };
   await assert.rejects(handler(ctx), /not other/);
+});
+
+test('geometry: the published boundary is written verbatim (but for the request fields); a raw feature only without one', async () => {
+  const hub = hubRow({ PIN_NUM: '0000000006', REID: '0000006', LAND_CLASS_DECODE: 'Vacant', SITE_ADDRESS: '6 SAMPLE WAY', CITY_DECODE: 'APEX', ZIPNUM: '27502' });
+  const geometry = [{ source_http_request: layerPageRequest(0), request_identifier: '0000000006', polygon: [{ latitude: 35.1, longitude: -78.1 }, { latitude: 35.2, longitude: -78.1 }, { latitude: 35.2, longitude: -78.2 }, { latitude: 35.1, longitude: -78.1 }], latitude: null, longitude: null }];
+  const files = { [GIS]: { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [] }, [CAMA]: null, [REG]: { parcel_identifier: '0000000006', geometry } };
+  const out = {}; const rels = [];
+  const ctx = {
+    input: { parcel: { parcel_identifier: '0000000006' }, captures: { captures: [{ name: GIS }, { name: REG }], provenance: {}, property: gisProp('0000000006', '0000006', hub) } },
+    readCapture: async (n) => JSON.stringify(files[n]),
+    writeJson: async (n, o) => { out[n] = o; },
+    writeRelationship: async (r) => { rels.push(r); },
+  };
+  await handler(ctx);
+  // lexicon #225: request_identifier dropped, source_http_request a link
+  const { source_http_request: geoReq, request_identifier, ...geoFields } = geometry[0];
+  assert.deepEqual(out.geometry_1, geoFields);
+  assert.ok(rels.some((r) => r.type === 'geometry_has_source_http_request' && r.from === 'geometry_1' && JSON.stringify(out[r.to]) === JSON.stringify(geoReq)));
+  assert.ok(rels.some((r) => r.type === 'parcel_has_geometry' && r.from === 'parcel' && r.to === 'geometry_1'));
+  // The published boundary wins over a captured feature, which is not added next to it.
+  const feature = { source_url: `${LAYER}?where=PIN_NUM%3D'0000000006'&f=geojson`, feature: { type: 'Feature', properties: hub, geometry: { type: 'Polygon', coordinates: [[[-78.3, 35.3], [-78.3, 35.4], [-78.4, 35.4], [-78.3, 35.3]]] } } };
+  const stats = {};
+  const r = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [feature] }, null, URLS, stats, files[REG]);
+  const geos = r.entities.filter((e) => e.name.startsWith('geometry_'));
+  assert.deepEqual(geos.map((e) => e.obj), [geoFields]);
+  assert.equal(stats.geometry_raw_feature_skipped, 1);
+  // no published boundary: the captured feature
+  const r2 = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [feature] }, null, URLS, {}, { parcel_identifier: '0000000006', geometry: [] });
+  const g2 = r2.entities.filter((e) => e.name.startsWith('geometry_'));
+  assert.equal(g2.length, 1);
+  assert.notDeepEqual(g2[0].obj, geoFields);
 });
