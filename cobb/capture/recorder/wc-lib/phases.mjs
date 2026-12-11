@@ -13,10 +13,18 @@
  * `imageEvery` (4) index requests one image document is captured, newest
  * month first with deeds of trust / security deeds ahead of the other types
  * of that month. Everything is checkpointed in st.h.
+ *
+ * Opt-in (Wake since 2026-12-02; Cobb keeps the behaviour above):
+ *   api.imageOnly(typeName)       -> true for the types to image (others are indexed only);
+ *                                    the queue is then newest recording first across ALL indexed months
+ *   api.imageConfig()             -> { concurrency, indexPerImage } re-read every image turn
+ *   api.fetchImagesBatch(ctx, rows) -> [{ row, got } | { row, fail: { kind, stage, detail } }]
+ *                                    one image turn = `concurrency` documents fetched side by side
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { IndexStore, addDays, bisectOldest, freeGB, isoDay, nowIso, sha256, sizeWindow, writeJsonAtomic } from "./core.mjs";
+import { NeedsDev, SessionExpired, SiteFailure } from "./runner.mjs";
 
 export const FREE_FLOOR_GB = 100;
 export const IMAGE_SAMPLE = 20;
@@ -42,8 +50,10 @@ export function monthOf(iso) {
 }
 
 export class Phases {
-  constructor({ api, dir, typeDir = (t) => t }) {
+  /** `now` is the clock (injected by tests; defaults to the wall clock). */
+  constructor({ api, dir, typeDir = (t) => t, now = () => new Date() }) {
     this.api = api;
+    this.now = now;
     this.dir = dir;
     this.index = new IndexStore(path.join(dir, "index"));
     this.typeDir = typeDir;
@@ -74,7 +84,7 @@ export class Phases {
   }
 
   async cap(ctx, h) {
-    const today = isoDay(new Date());
+    const today = isoDay(this.now());
     h.capProbe ??= {};
     if (h.capProbe.narrow == null) {
       // exact count needs the first results page on some sites (Tyler), so not countOnly
@@ -123,7 +133,7 @@ export class Phases {
    */
   async oldest(ctx, h) {
     const maxRange = this.api.maxRangeDays ?? 36500;
-    const today = isoDay(new Date());
+    const today = isoDay(this.now());
     const toN = (s) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
     const toS = (n) => isoDay(new Date(n * 86_400_000));
     const min = /^\d{4}-/.test(this.api.minDate ?? "") ? this.api.minDate : "1700-01-01";
@@ -272,9 +282,57 @@ export class Phases {
     return added;
   }
 
+  imageEvery() {
+    const v = Number(this.api.imageConfig?.()?.indexPerImage ?? this.api.imageEvery ?? 4);
+    return Number.isFinite(v) && v >= 1 ? v : 4;
+  }
+
   imageDue(h) {
     if (h.images.stopped) return false;
-    return (h.images.idxReq ?? 0) >= (this.api.imageEvery ?? 4);
+    return (h.images.idxReq ?? 0) >= this.imageEvery();
+  }
+
+  /**
+   * imageOnly queue: the next `n` documents of the imaged types, newest
+   * recording first across every indexed month (no other types in between).
+   * Months newer than the index cursor cannot gain rows any more; once such a
+   * month has nothing left to image it is not read again (in-memory cache).
+   */
+  nextImageRowsOnly(h, n) {
+    const s = h.images;
+    const root = path.join(this.dir, "index");
+    if (!existsSync(root)) return [];
+    const byMonth = new Map();
+    for (const t of readdirSync(root)) {
+      if (!this.api.imageOnly(t)) continue;
+      for (const f of readdirSync(path.join(root, t))) {
+        if (!/^\d{4}-\d{2}\.jsonl$/.test(f)) continue;
+        const m = f.slice(0, 7);
+        if (!byMonth.has(m)) byMonth.set(m, []);
+        byMonth.get(m).push(path.join(root, t, f));
+      }
+    }
+    const c = h.cursor ?? {};
+    const liveMonth = h.phase === "done" ? "0000-00" : String((c.pending ? c.pending.to : c.end) ?? "9999-99").slice(0, 7);
+    this.imgDoneMonths ??= new Set();
+    const done = new Set(s.doneKeys ?? []);
+    const out = [];
+    for (const m of [...byMonth.keys()].sort().reverse()) {
+      if (this.imgDoneMonths.has(m)) continue;
+      const rows = [];
+      for (const file of byMonth.get(m)) for (const l of readFileSync(file, "utf8").split("\n")) if (l) rows.push(JSON.parse(l));
+      rows.sort((a, b) => String(b.recorded ?? "").localeCompare(String(a.recorded ?? "")) || String(b.docNumber ?? b.key).localeCompare(String(a.docNumber ?? a.key), "en", { numeric: true }));
+      let left = 0;
+      for (const r of rows) {
+        if (!this.api.imageOnly(r.type)) continue;
+        if (done.has(r.key) || (s.tries?.[r.key] ?? 0) >= 2 || existsSync(this.receiptPath(r))) continue;
+        left += 1;
+        if (out.length < n) out.push(r);
+      }
+      if (!left && m > liveMonth) this.imgDoneMonths.add(m);
+      if (out.length >= n) break;
+    }
+    return out;
   }
 
   /**
@@ -319,22 +377,26 @@ export class Phases {
     return path.join(this.dir, "images", t, r.month, safe, "receipt.json");
   }
 
-  async imageStep(ctx, h) {
+  checkDisk(ctx, h) {
     const s = h.images;
     const gb = freeGB(this.dir);
     if (gb < FREE_FLOOR_GB) {
       s.stopped = `free ${gb.toFixed(1)} GB < floor ${FREE_FLOOR_GB} GB at ${nowIso()}`;
       ctx.log("images_stopped_disk_floor", { freeGB: +gb.toFixed(1) });
       ctx.save();
-      return false;
+      return null;
     }
-    const row = this.nextImageRow(h);
-    if (!row) return false;
+    return gb;
+  }
+
+  markTry(s, row) {
     s.tries ??= {};
     s.tries[row.key] = (s.tries[row.key] ?? 0) + 1;
     if (s.tries[row.key] >= 2) (s.skipped ??= []).push(row.key);
-    ctx.save();
-    const got = await this.api.fetchImages(ctx, row);
+  }
+
+  saveImage(ctx, h, row, got, gb) {
+    const s = h.images;
     delete s.tries[row.key];
     if (s.skipped?.includes(row.key)) s.skipped = s.skipped.filter((k) => k !== row.key);
     const rp = this.receiptPath(row);
@@ -354,9 +416,102 @@ export class Phases {
     if (!s.first) s.first = [];
     if (s.first.length < 5) s.first.push({ key: row.key, type: row.type, recorded: row.recorded });
     if (s.docs <= IMAGE_SAMPLE) (s.sample ??= []).push({ key: row.key, pages: got.pages, bytes });
-    ctx.log("image_doc", { key: row.key, pages: got.pages, bytes, freeGB: +gb.toFixed(1) });
+    ctx.log("image_doc", { key: row.key, type: row.type, recorded: row.recorded, pages: got.pages, bytes, freeGB: +gb.toFixed(1), ...(got.ms ? { ms: got.ms } : {}) });
+  }
+
+  async imageStep(ctx, h) {
+    if (this.api.fetchImagesBatch) return this.imageBatchStep(ctx, h);
+    const s = h.images;
+    const gb = this.checkDisk(ctx, h);
+    if (gb == null) return false;
+    const row = this.nextImageRow(h);
+    if (!row) return false;
+    this.markTry(s, row);
+    ctx.save();
+    const got = await this.api.fetchImages(ctx, row);
+    this.saveImage(ctx, h, row, got, gb);
     ctx.save();
     return true;
+  }
+
+  /**
+   * One image turn of `concurrency` documents fetched side by side by the
+   * site api. Successful documents are stored first; then the first failure
+   * is raised the usual way (disclaimer -> SessionExpired, site failure ->
+   * backoff, unknown shape -> NeedsDev).
+   */
+  async imageBatchStep(ctx, h) {
+    const s = h.images;
+    const gb = this.checkDisk(ctx, h);
+    if (gb == null) return false;
+    const cfg = this.api.imageConfig?.() ?? {};
+    // concurrency = what runs side by side (Wake: documents; Cobb: page images of one document);
+    // docsPerTurn (Cobb: 1) overrides the number of documents per turn, else it is the concurrency
+    const conc = Math.max(1, Math.min(8, Math.floor(Number(cfg.concurrency) || 1)));
+    const n = cfg.docsPerTurn != null ? Math.max(1, Math.min(8, Math.floor(Number(cfg.docsPerTurn) || 1))) : conc;
+    const rows = this.api.imageOnly ? this.nextImageRowsOnly(h, n) : [this.nextImageRow(h)].filter(Boolean);
+    if (!rows.length) return false;
+    for (const row of rows) this.markTry(s, row);
+    ctx.save();
+    const t0 = Date.now();
+    const results = await this.api.fetchImagesBatch(ctx, rows);
+    const fails = [];
+    for (const r of results) {
+      if (r.got) this.saveImage(ctx, h, r.row, r.got, gb);
+      else fails.push(r);
+    }
+    s.batches = (s.batches ?? 0) + 1;
+    ctx.log("image_batch", {
+      conc,
+      n: rows.length,
+      ok: results.length - fails.length,
+      failed: fails.length,
+      ms: Date.now() - t0,
+      head: rows[0].recorded,
+      ...(fails.length ? { fails: fails.map((f) => ({ key: f.row.key, stage: f.fail.stage, kind: f.fail.kind, detail: String(f.fail.detail ?? "").slice(0, 160) })) } : {}),
+    });
+    ctx.save();
+    if (!fails.length) return true;
+    await this.api.onImageTrouble?.(ctx, { conc, fails });
+    const bounce = fails.find((f) => f.fail.kind === "disclaimer" || f.fail.kind === "challenge");
+    if (bounce) throw new SessionExpired(`image ${bounce.fail.stage} -> ${bounce.fail.kind}`);
+    const site = fails.find((f) => f.fail.kind !== "needs_dev");
+    if (site) throw new SiteFailure(site.fail.kind, `${site.fail.stage} ${site.fail.detail ?? ""}`.trim());
+    throw new NeedsDev(String(fails[0].fail.detail ?? "image needs_dev"));
+  }
+
+  /**
+   * imageOnly backlog: indexed rows of the imaged types (line count of their
+   * month files), documents with a receipt, skipped ones. Cached 15 min.
+   */
+  imageBacklog(h) {
+    if (!this.api.imageOnly) return null;
+    if (this.backlogCache && Date.now() - this.backlogCache.at < 15 * 60_000) return this.backlogCache.v;
+    const byType = {};
+    let indexed = 0;
+    let imaged = 0;
+    const root = path.join(this.dir, "index");
+    for (const t of existsSync(root) ? readdirSync(root) : []) {
+      if (!this.api.imageOnly(t)) continue;
+      let n = 0;
+      for (const f of readdirSync(path.join(root, t))) {
+        if (!f.endsWith(".jsonl")) continue;
+        const b = readFileSync(path.join(root, t, f));
+        for (let i = 0; i < b.length; i++) if (b[i] === 10) n += 1;
+      }
+      let got = 0;
+      const idir = path.join(this.dir, "images", t);
+      for (const m of existsSync(idir) ? readdirSync(idir) : []) {
+        for (const d of readdirSync(path.join(idir, m))) if (existsSync(path.join(idir, m, d, "receipt.json"))) got += 1;
+      }
+      byType[t] = { indexed: n, imaged: got };
+      indexed += n;
+      imaged += got;
+    }
+    const skipped = (h.images.skipped ?? []).length;
+    const v = { indexed, imaged, skipped, backlog: Math.max(0, indexed - imaged - skipped), byType, at: nowIso() };
+    this.backlogCache = { at: Date.now(), v };
+    return v;
   }
 
   /** Index complete: keep imaging (oldest-indexed periods last) until the disk floor or nothing left. */
@@ -373,7 +528,7 @@ export class Phases {
     const pagesPerDoc = samp.length ? samp.reduce((a, x) => a + x.pages, 0) / samp.length : null;
     const bytesPerPage = s.pages ? s.bytes / s.pages : null;
     const daysLeft = h.cursor && h.oldest ? (Date.parse(h.cursor.end) - Date.parse(h.oldest)) / 86_400_000 : null;
-    const daysDone = h.cursor ? (Date.now() - Date.parse(h.cursor.end)) / 86_400_000 : null;
+    const daysDone = h.cursor ? (this.now().getTime() - Date.parse(h.cursor.end)) / 86_400_000 : null;
     const etaHours = rate && daysDone > 0 && daysLeft != null ? ((h.added / daysDone) * daysLeft) / rate : null;
     const primaryRows = h.primaryRows ?? 0;
     return {
@@ -405,7 +560,9 @@ export class Phases {
         stopped: s.stopped ?? null,
         skipped: s.skipped ?? [],
         first: s.first ?? null,
-        every: this.api.imageEvery ?? 4,
+        every: this.imageEvery(),
+        ...(this.api.imageConfig ? { concurrency: this.api.imageConfig()?.concurrency ?? 1, config: this.api.imageConfig() } : {}),
+        ...(this.api.imageOnly ? { only: this.imageBacklog(h) } : {}),
       },
     };
   }
