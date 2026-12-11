@@ -69,6 +69,12 @@ Not used, and why:
   `split-summary.json` (`pins_without_records_not_written`) and get no zip, which leaves 458,125 property zips:
   458,123 published properties with their registered Seed (every property CID equal) and 2 new parcels. 36 published
   PINs have no raw records at all (removed from the layer): `registered-not-in-raw.ndjson`.
+- A **retired PIN** still in the hub export whose REID the layer carries on a new PIN (6 such PINs, the re-mapped
+  Nov 2026 parcels, for example hub `0687930213` / layer `0687930460`, REID `0253386`) gets no zip: every record of its
+  REID goes to the new PIN, and its account Seed would duplicate the new PIN's. They are listed in `split-summary.json`
+  (`pins_duplicating_account_seed_not_written`); if one was published, it is listed in `registered-not-in-raw.ndjson`
+  with reason `retired PIN duplicating an account Seed`. This drops the 6 retired PINs that the 11 Dec #225 run still
+  wrote (decision on Asana subtask 1221268070130160, 8 Dec), so the zip count above becomes 458,119.
 
 ## Seed and property CIDs
 

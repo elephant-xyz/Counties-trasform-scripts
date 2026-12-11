@@ -368,7 +368,7 @@ export async function split(opts) {
   };
   for (const [k, v] of Object.entries(URL_OF)) if (!v) throw new Error(`no download receipt for the ${k} file`);
   const reg = opts.sources[REG] ? openLookup(opts.sources[REG], opts.expectGroupCid) : null;
-  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_registered: 0, seed_new: 0, seed_registered_differs_from_raw: 0, seed_registered_kind_differs: 0, registered_seeds: 0, registered_not_in_raw: 0, lookup_entries: 0, lookup_in_raw: 0, registered_reid_own_key: [], registered_geometry_properties: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], parcels_written: 0, bytes_written: 0 };
+  const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_registered: 0, seed_new: 0, seed_registered_differs_from_raw: 0, seed_registered_kind_differs: 0, registered_seeds: 0, registered_not_in_raw: 0, lookup_entries: 0, lookup_in_raw: 0, registered_reid_own_key: [], registered_geometry_properties: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], pins_duplicating_account_seed_not_written: [], parcels_written: 0, bytes_written: 0 };
 
   // ---------- pass 1: index ----------
   // layer pages (MapServer layer 0, OBJECTID order, 2,000 per page): PIN -> { oid, reid, page, request }
@@ -475,6 +475,15 @@ export async function split(opts) {
     return { kind: 'gis', parcel_identifier: k, request_identifier: k, request: layerPageRequest(offset), site: null };
   };
 
+  // A PIN whose REID's records went to another PIN (a retired PIN still in the hub export while the layer carries
+  // the REID's new PIN) would get an account Seed identical to that PIN's (same card PIN, same REID) and no records
+  // of its own: a duplicate of that property, not a property. Counted and listed, not written. A published property
+  // on such a PIN is listed in registered_not_in_raw (reason "retired PIN duplicating an account Seed"), so leaving
+  // it out is visible, not silent.
+  const dupSeed = new Set();
+  for (const [p, r] of pinReid) if (r && !ppr.has(r) && card1.has(r) && reidKey.get(r) !== p) dupSeed.add(p);
+  stats.pins_duplicating_account_seed_not_written = [...dupSeed].sort();
+
   // selection
   let ids = [...keys.keys()].sort();
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
@@ -552,6 +561,10 @@ export async function split(opts) {
           stats.pins_without_records_not_written.push(k);
           if (g.registered.length && !noRecordKeys.has(k)) throw new Error(`${k}: a published property with no records that the county-wide count missed`);
           for (const e of g.registered) notInRaw.push({ key: k, parcel_identifier: e.parcel_identifier, request_identifier: e.request_identifier, property_cid: e.property_cid, reason: 'layer PIN with no records' });
+          continue;
+        }
+        if (dupSeed.has(k)) {
+          for (const e of g.registered) notInRaw.push({ key: k, parcel_identifier: e.parcel_identifier, request_identifier: e.request_identifier, property_cid: e.property_cid, reason: 'retired PIN duplicating an account Seed' });
           continue;
         }
         // One zip per key: two published properties on one key cannot both be written (none left in the Dec 2026
