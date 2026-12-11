@@ -43,13 +43,17 @@ const cap = (acct, cur, other = {}) => ({ parcel_identifier: acct, source, recor
 const trw = (acct, rows) => ({ parcel_identifier: acct, records: { trw: rows.map(([y, cents]) => ({ ACCOUNT: acct.padEnd(34), YEAR: String(y), LEVY: String(cents).padStart(11, '0') })) } });
 const byClass = (g) => { const o = {}; for (const e of g.entities) (o[e.name.replace(/_\d+$/, '')] ||= []).push(e.obj); return o; };
 const rels = (g, t) => g.relationships.filter((r) => r.type === t);
+// lexicon #225: an entity's request is the source_http_request_<n> its <class>_has_source_http_request link points to
+const reqOf = (g, name) => { const r = g.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return r && g.entities.find((e) => e.name === r.to).obj; };
 
 test('Seed: site line, city without "(DALLAS CO)", ZIP+4, block/lot only for a plain BLK/LT legal line', () => {
   const req = dcadRequest(URL_CUR);
   assert.deepEqual(req.multiValueQueryString, { id: ['\\\\DCAD.ORG\\WEB\\WEBDATA\\WEBFORMS\\DATA PRODUCTS\\DCAD2026_CURRENT.ZIP'], type: ['3'] });
   assert.equal(req.url, 'https://www.dallascad.org/ViewPDFs.aspx');
-  const { parcel, address } = seedFiles(info('0000010000000000A', { PROPERTY_CITY: 'GARLAND (DALLAS CO)', BLDG_ID: 'B', UNIT_ID: '204' }), req);
-  assert.equal(parcel.parcel_identifier, '0000010000000000A');
+  const { parcel, address, request } = seedFiles(info('0000010000000000A', { PROPERTY_CITY: 'GARLAND (DALLAS CO)', BLDG_ID: 'B', UNIT_ID: '204' }), req);
+  assert.deepEqual(parcel, { parcel_identifier: '0000010000000000A' }); // lexicon #225: no request fields on the Seed
+  assert.equal('source_http_request' in address || 'request_identifier' in address, false);
+  assert.deepEqual(request, req);
   assert.equal(address.unnormalized_address, '100 EXAMPLE ST BLDG B UNIT 204, GARLAND, TX 75201');
   assert.equal(address.city_name, 'GARLAND'); assert.equal(address.municipality_name, 'GARLAND');
   assert.equal(address.plus_four_postal_code, '0001'); assert.equal(address.unit_identifier, '204');
@@ -84,7 +88,14 @@ test('residential: property, lot, structure, utility, layouts, taxes, sales, dee
   // taxes: certified 2022 (assessed = market), current 2026 (assessed = capped) with the Tax Office levy
   const [t22, t26] = c.tax;
   assert.equal(t22.tax_year, 2022); assert.equal(t22.property_assessed_value_amount, 200000); assert.equal(t22.homestead_cap_loss_amount, 20000);
-  assert.equal(t22.source_http_request.multiValueQueryString.id[0].endsWith('DCAD2022_CERTIFIED_07252022.ZIP'), true);
+  assert.equal(reqOf(g, 'tax_1').multiValueQueryString.id[0].endsWith('DCAD2022_CERTIFIED_07252022.ZIP'), true);
+  assert.deepEqual(reqOf(g, 'tax_2'), ROLLS['2026_CURRENT']);
+  for (const n of ['parcel', 'address', 'address_1', 'property_1']) assert.deepEqual(reqOf(g, n), ROLLS['2026_CURRENT']);
+  assert.ok(g.entities.every((e) => !('source_http_request' in e.obj) && !('request_identifier' in e.obj)));
+  // one source_http_request entity per distinct request
+  const reqs = g.entities.filter((e) => /^source_http_request_\d+$/.test(e.name)).map((e) => JSON.stringify(e.obj));
+  assert.equal(new Set(reqs).size, reqs.length);
+  for (const e of g.entities) if (!/^source_http_request_/.test(e.name)) assert.ok(reqOf(g, e.name), `${e.name} not linked to its request`);
   assert.equal(t26.tax_year, 2026); assert.equal(t26.property_assessed_value_amount, 240000); assert.equal(t26.yearly_tax_amount, 6123.45);
   // sales: the current transfer with deed and owner, then the earlier certified-roll transfer
   assert.deepEqual(c.sales_history.map((s) => s.ownership_transfer_date), ['2023-01-05', '1994-03-31']);
@@ -142,7 +153,8 @@ test('commercial, several buildings: usage from the building class, primary buil
   assert.equal(c.structure[0].number_of_buildings, 2); assert.equal(c.structure[0].number_of_stories, 2);
   assert.equal(c.structure[0].primary_framing_material, 'Masonry'); assert.equal(c.structure[0].foundation_material, 'Poured Concrete');
   assert.equal(c.utility[0].heating_system_type, 'Central');
-  assert.deepEqual(c.deed[0], { request_identifier: a, source_http_request: ROLLS['2026_CURRENT'], volume: '2001001', page: '0001' });
+  assert.deepEqual(c.deed[0], { volume: '2001001', page: '0001' });
+  assert.deepEqual(reqOf(g, 'deed_1'), ROLLS['2026_CURRENT']);
   // the 2027 preliminary roll's later transfer is kept as its own dated sale
   assert.deepEqual(c.sales_history.map((s) => s.ownership_transfer_date), ['2001-02-01', '1999-06-01', '2026-09-01']);
   assert.equal(c.tax.find((t) => t.tax_year === 2026).yearly_tax_amount, null); // PLANO ISD is not collected by the Tax Office
@@ -173,10 +185,11 @@ test('handler writes through ctx; split helpers parse CSV, TRW and zip members',
   const a = '00000100000000050';
   const written = []; const relsOut = [];
   const caps = { cama: cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a)], RES_DETAIL: [resDetail(a)], LAND: [land(a)] }), 'tax-roll': trw(a, []) };
-  await handler({ input: { request_identifier: a, captures: { captures: [{ name: 'cama' }, { name: 'tax-roll' }] } }, readCapture: async (n) => JSON.stringify(caps[n]),
+  await handler({ input: { parcel: { parcel_identifier: a }, source_http_request: ROLLS['2026_CURRENT'], captures: { captures: [{ name: 'cama' }, { name: 'tax-roll' }] } }, readCapture: async (n) => JSON.stringify(caps[n]),
     writeJson: async (n, o) => written.push([n, o]), writeRelationship: async (r) => relsOut.push(r) });
   assert.ok(written.some(([n]) => n === 'property_1'));
   assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
+  assert.ok(relsOut.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && written.some(([n]) => n === r.to)));
   assert.deepEqual(parseCsvLine('"A","B ""Q"", C","",""'), ['A', 'B "Q", C', '', '']);
   assert.equal(parseCsvLine('"open'), null);
   const line = `${a.padEnd(34)}2026${'1002'}${a.padEnd(34)}00000012345`;

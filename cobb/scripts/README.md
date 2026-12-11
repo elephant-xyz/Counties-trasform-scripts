@@ -9,8 +9,10 @@ CLI adds) of the Elephant lexicon.
 - Report: `GET https://qpublic.schneidercorp.com/Application.aspx` with
   `AppID=1051&LayerID=23951&PageTypeID=4&PageID=9969&KeyValue=<PARID>`.
 - Key: the 11-digit tax account PARID as text (leading zeros matter).
-- Every entity carries that request as `source_http_request` (method, url,
-  `multiValueQueryString`; no headers) and the PARID as `request_identifier`.
+- Since lexicon #225 (9 Dec 2026) no entity carries `request_identifier` or `source_http_request`: the request is
+  its own class, linked by `<class>_has_source_http_request`, and scripts mode (elephant-cli `transform` and
+  Transform's glued handler) files none of those relationships yet, so Cobb's entities are not linked to the report
+  request until it does.
 - qPublic sits behind a Cloudflare challenge that `elephant-cli prepare` (1.x and 2) does
   not pass. Reports are captured by a separate headless-browser runner that saves
   `<PARID>.html`; `transform/appraiser/build_prepared_inputs.py` packs each capture with the seed files

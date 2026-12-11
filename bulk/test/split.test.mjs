@@ -88,11 +88,14 @@ test('split: one zip per anchor parcel with that parcel\'s records of every sour
   assert.equal(s.stats.records.state.not_a_parcel_record, 1);
   assert.equal(s.stats.parcels_of_other_sources_not_in_anchor, 1); // A0 in the sales file
   const z = unzip(readFileSync(path.join(out, 'B1.zip')));
-  assert.deepEqual(Object.keys(z), ['parcel.json', 'address.json', 'captures.json', 'captures/recipe.json', 'captures/state.json', 'captures/sales.json', 'captures/roll26.json']);
+  assert.deepEqual(Object.keys(z), ['parcel.json', 'address.json', 'source_http_request.json', 'captures.json', 'captures/recipe.json', 'captures/state.json', 'captures/sales.json', 'captures/roll26.json']);
   const state = JSON.parse(z['captures/state.json']);
   assert.deepEqual(state.records.map((r) => [r.attributes.OBJECTID, r.request.multiValueQueryString.where[0]]), [[1, 'page 0'], [12, 'page 1']]);
   assert.equal(JSON.parse(z['parcel.json']).parcel_identifier, 'B1');
-  assert.deepEqual(JSON.parse(z['parcel.json']).source_http_request.multiValueQueryString.where, ['page 0']);
+  // lexicon #225: the Seed carries neither request field; its request is source_http_request.json
+  assert.equal('source_http_request' in JSON.parse(z['parcel.json']) || 'request_identifier' in JSON.parse(z['parcel.json']), false);
+  assert.equal('source_http_request' in JSON.parse(z['address.json']) || 'request_identifier' in JSON.parse(z['address.json']), false);
+  assert.deepEqual(JSON.parse(z['source_http_request.json']).multiValueQueryString.where, ['page 0']);
   assert.equal(JSON.parse(z['address.json']).unnormalized_address, '1 MAIN ST, FL');
   const sales = JSON.parse(z['captures/sales.json']);
   assert.deepEqual(sales.records, [sale('B1', 1), `00002${pad('B1', 12)}legal`, sale('B1', 2)]);

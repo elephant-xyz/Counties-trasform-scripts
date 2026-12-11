@@ -29,12 +29,12 @@ IDs not in the layer get no zip; `split-summary.json` counts them.
 
 ## Seed (property ID)
 
-The Seed is the published County group's convention, so property CIDs stay what Atlas has:
+The Seed is the published County group's convention (property CIDs stayed what Atlas has until lexicon #225, below):
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = `ParcelID`
+- `parcel.json`: `parcel_identifier` = `ParcelID`
 - `address.json`: `unnormalized_address` = the layer's `Address` (the one parcel with an empty `Address` carries
   its parcel ID, as published), `state_code` `GA`, `country_code` `US`
-- both: `source_http_request` = the Tax_Parcels `MapServer/0/query` page holding the parcel when the layer is read
+- `source_http_request.json` (the Seed's request) = the Tax_Parcels `MapServer/0/query` page holding the parcel when the layer is read
   in `OBJECTID` order, 2000 rows a page (`resultOffset` = ⌊rank / 2000⌋ × 2000, rank = position by `OBJECTID` in
   `taxparcels.jsonl`), `outFields=*`, `outSR=4326`, `returnGeometry=true`, `where=1=1`.
 
@@ -44,9 +44,14 @@ whose page moved because 85 parcels (OBJECTID 374,998–375,083) were added to t
 and this capture, and 6 whose site address changed in the layer. Those get a new property ID; 85 parcels new in the
 layer get one as well.
 
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
+property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
+linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
+distinct request, the Seed's `parcel` and `address` included).
+
 ## Mapping (rules of the published group, read back from its tables)
 
-Every CAMA-derived entity has `source_http_request` = the CAMA zip's request (`GET …/Tax_CAMAInfo.zip`).
+Every CAMA-derived entity is linked (`<class>_has_source_http_request`) to the CAMA zip's request (`GET …/Tax_CAMAInfo.zip`).
 "Card 1" is the parcel's lowest `Card` (numeric).
 
 | Entity | From | Rules |

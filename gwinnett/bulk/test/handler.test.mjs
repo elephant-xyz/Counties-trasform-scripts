@@ -45,8 +45,9 @@ test('excel serial dates', () => {
 test('Seed: raw PIN with its space, site line, city, zip5, municipality only for a city district', () => {
   const s = seedOf(roll({ PIN: 'R9999 001', PROPERTYSTREET: '100 SAMPLE ST', DISTNUM: '7', DISTNUM_DESC: 'TESTVILLE' }), REQUEST);
   assert.equal(s.parcel.parcel_identifier, 'R9999 001');
-  assert.equal(s.parcel.request_identifier, 'R9999 001');
-  assert.deepEqual(s.parcel.source_http_request, { method: 'GET', url: REQUEST.url, multiValueQueryString: {} });
+  assert.deepEqual(s.parcel, { parcel_identifier: 'R9999 001' }); // lexicon #225: the Seed's request is not a field
+  assert.equal('source_http_request' in s.address, false);
+  assert.deepEqual(s.request, { method: 'GET', url: REQUEST.url, multiValueQueryString: {} });
   assert.equal(s.address.unnormalized_address, '100 SAMPLE ST, TESTVILLE, GA 30000');
   assert.equal(s.address.city_name, 'TESTVILLE');
   assert.equal(s.address.postal_code, '30000');
@@ -81,8 +82,16 @@ test('residential: property, lot, tax, sales with deeds, owners, structure, util
   const sales = ents(g, 'sales_history');
   assert.deepEqual(sales.map((s) => [s.ownership_transfer_date, s.purchase_price_amount]), [['2020-06-18', 300000], ['2009-07-06', 200000]]);
   assert.deepEqual(ents(g, 'deed'), [
-    { source_http_request: sales[0].source_http_request, request_identifier: pid, book: '50000', page: '100', instrument_number: '067-2020-000001' },
-    { source_http_request: sales[0].source_http_request, request_identifier: pid, book: '40000', page: '50' }]);
+    { book: '50000', page: '100', instrument_number: '067-2020-000001' },
+    { book: '40000', page: '50' }]);
+  // lexicon #225: one source_http_request (the tax digest download), linked from every entity and the Seed's
+  const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
+  assert.deepEqual(reqs.map((e) => [e.name, e.obj]), [['source_http_request_1', { method: 'GET', url: REQUEST.url, multiValueQueryString: {} }]]);
+  assert.ok(g.entities.every((e) => !('source_http_request' in e.obj) && !('request_identifier' in e.obj)));
+  const linked = new Set(g.relationships.filter((x) => x.type.endsWith('_has_source_http_request')).map((x) => x.from));
+  for (const e of g.entities) if (!reqs.includes(e)) assert.ok(linked.has(e.name), `${e.name} not linked to its request`);
+  assert.ok(linked.has('parcel') && linked.has('address'));
+  assert.deepEqual(rels(g, 'deed_has_source_http_request').map((x) => [x.from, x.to]), [['deed_1', 'source_http_request_1'], ['deed_2', 'source_http_request_1']]);
   assert.equal(ents(g, 'person').length, 2);
   assert.equal(rels(g, 'sales_history_has_person').every((x) => x.from === 'sales_history_1'), true);
   assert.equal(rels(g, 'person_has_mailing_address').length, 2);
@@ -172,7 +181,7 @@ test('handler writes through ctx and refuses a capture for another parcel', asyn
   const c = cap(pid, roll({ PIN: pid, PROPERTYSTREET: '3 EXAMPLE LN', PROPCLAS: '101' }), [imp({ PIN: pid })], land({ PIN: pid }));
   const written = []; const relsOut = [];
   const ctx = (capture) => ({
-    input: { request_identifier: pid, captures: { captures: [{ name: 'tax-digest', path: 'captures/tax-digest.json' }] } },
+    input: { parcel: { parcel_identifier: pid }, source_http_request: { method: 'GET', url: REQUEST.url, multiValueQueryString: {} }, captures: { captures: [{ name: 'tax-digest', path: 'captures/tax-digest.json' }] } },
     readCapture: async (n) => { assert.equal(n, 'tax-digest'); return JSON.stringify(capture); },
     writeJson: async (n, o) => written.push([n, o]),
     writeRelationship: async (r) => relsOut.push(r),
@@ -220,8 +229,9 @@ test('split: one zip per roll parcel, Seed from the roll, raw rows kept, improve
   assert.equal(stats.improvement_pins_not_on_roll, 1);
   assert.deepEqual(readdirSync(out).filter((f) => f.endsWith('.zip')).sort(), ['R9999A002.zip', 'R9999_001.zip']);
   const z = readZip(path.join(out, 'R9999_001.zip'));
-  assert.deepEqual(Object.keys(z), ['parcel.json', 'address.json', 'captures.json', 'captures/tax-digest.json']);
-  assert.equal(JSON.parse(z['parcel.json']).parcel_identifier, 'R9999 001');
+  assert.deepEqual(Object.keys(z), ['parcel.json', 'address.json', 'source_http_request.json', 'captures.json', 'captures/tax-digest.json']);
+  assert.deepEqual(JSON.parse(z['parcel.json']), { parcel_identifier: 'R9999 001' });
+  assert.deepEqual(JSON.parse(z['source_http_request.json']), { method: 'GET', url: REQUEST.url, multiValueQueryString: {} });
   assert.equal(JSON.parse(z['address.json']).unnormalized_address, '1 EXAMPLE ST, TESTVILLE, GA 30000');
   const c = JSON.parse(z['captures/tax-digest.json']);
   assert.equal(c.source.archive, 'prepare/ga/gwinnett/tax-digest/bulk/abc/');

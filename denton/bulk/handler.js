@@ -555,16 +555,18 @@ export function situsOf(rec) {
   const stateZip = [s(situs.state) || 'TX', s(situs.zip)].filter(Boolean).join(' ');
   return [street + (unit ? ` ${unit}` : ''), s(situs.city), stateZip].filter(Boolean).join(', ');
 }
-// {parcel, address} for the Seed; address is null for an account with no situs street or city (DCAD has none)
+// {parcel, address, request} for the Seed; address is null for an account with no situs street or city (DCAD has
+// none). Since lexicon #225 the Seed's request is not a field of parcel/address: the split writes it as the input's
+// source_http_request.json.
 export function seedFromRecord(rec, request) {
   const pid = s(rec.pID);
   if (!/^\d+$/.test(pid)) throw new Error(`invalid pID ${pid}`);
   const req = requestOf(request);
-  const parcel = { source_http_request: req, request_identifier: pid, parcel_identifier: pid };
+  const parcel = { parcel_identifier: pid };
   const unnorm = situsOf(rec);
-  if (unnorm == null) return { parcel, address: null };
+  if (unnorm == null) return { parcel, address: null, request: req };
   const { lat, lon } = pointOf(rec);
-  return { parcel, address: { source_http_request: req, request_identifier: pid, unnormalized_address: unnorm, latitude: lat, longitude: lon } };
+  return { parcel, address: { unnormalized_address: unnorm, latitude: lat, longitude: lon }, request: req };
 }
 
 // ===================================== NIGHTLY-NEW (denton-dcad-nightly-new.py) =====================================
@@ -974,11 +976,27 @@ const DEED_TYPES = { WD: 'Warranty Deed', WDVL: 'Warranty Deed', SW: 'Special Wa
   QD: 'Quitclaim Deed', QCD: 'Quitclaim Deed', TD: "Trustee's Deed", SD: "Sheriff's Deed", CD: 'Correction Deed' };
 const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
 
+// The lexicon class of an entity name: tax_2025 -> tax, geometry_polygon_1 -> geometry, mailing_address_person_1 -> address
+const classOf = (name) => (/address/.test(name) ? 'address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
+
+// An entity's source_http_request is not one of its fields (lexicon #225): add() writes it once per distinct request
+// as source_http_request_<n> and links the entity to it with <class>_has_source_http_request.
 class Group {
-  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; }
+  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; this.requests = new Map(); }
   add(name, obj) {
     if (this.names.has(name)) throw new Error(`duplicate entity ${name}`);
-    this.names.add(name); this.entities.push({ name, obj }); return name;
+    const { source_http_request: req, ...fields } = obj;
+    this.names.add(name); this.entities.push({ name, obj: fields });
+    if (req) this.linkRequest(name, req);
+    return name;
+  }
+  linkRequest(name, req) {
+    const key = JSON.stringify(req);
+    if (!this.requests.has(key)) {
+      const n = `source_http_request_${this.requests.size + 1}`;
+      this.requests.set(key, n); this.names.add(n); this.entities.push({ name: n, obj: req });
+    }
+    this.link(`${classOf(name)}_has_source_http_request`, name, this.requests.get(key));
   }
   link(type, from, to) {
     this.relCount[type] = (this.relCount[type] || 0) + 1;
@@ -986,7 +1004,8 @@ class Group {
   }
 }
 
-// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null, property?}.
+// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null, property?,
+// request?} (request: the input's source_http_request.json, linked from the Seed's entities).
 // seed.property is the registered Seed of a property published without an address (`package --property-seed` stages
 // it as property.json): it is the County group's property, so it is linked from, never rewritten.
 export function buildGroup(caps, pid, seed, stats = {}) {
@@ -1001,8 +1020,9 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   if (!caps.cama) bump(stats, 'nightly_new_account');
   if (s(rec.pID) !== pid) throw new Error(`DCAD record is for ${rec.pID}, not ${pid}`);
   const req = requestOf(cama.source.request);
-  const base = { source_http_request: req, request_identifier: pid };
+  const base = { source_http_request: req };
   const g = new Group();
+  if (seed && seed.request) for (const n of ['parcel', seed.address && 'address', seed.property && 'property'].filter(Boolean)) g.linkRequest(n, seed.request);
   const legal = first(rec.propertyLegalDescription);
   const chars = first(rec.propertyCharacteristics);
   const prof = first(rec.propertyProfile);
@@ -1043,7 +1063,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     gis.records.forEach((f, i) => {
       const ring = polygonOf(f.geometry, stats);
       if (!ring) { warn('gis_feature_without_polygon'); return; }
-      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, request_identifier: pid, polygon: ring });
+      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, polygon: ring });
       g.link('parcel_has_geometry', 'parcel', n);
     });
   }
@@ -1193,7 +1213,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const year = Number(name.slice(-4));
     if (year === taxYear) continue;
     const rreq = requestOf(roll.source.request);
-    const rbase = { source_http_request: rreq, request_identifier: pid };
+    const rbase = { source_http_request: rreq };
     const info = roll.records.filter((r) => r.file === 'APPRAISAL_INFO').map((r) => fixed(r.line, INFO))
       .filter((r) => r.prop_type_cd === 'R' && r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
     if (!info.length) continue;
@@ -1324,8 +1344,7 @@ function repairSiteAddress(g, seed, use, stats) {
   }
   const f = { ...parsed.fields };
   g.add('address_1', {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seed.request,
     ...f,
     country_code: 'US',
     route_number: null, township: null, range: null, section: null, block: null,
@@ -1335,12 +1354,13 @@ function repairSiteAddress(g, seed, use, stats) {
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, property: ctx.input.property || null };
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, property: ctx.input.property || null,
+    request: ctx.input.source_http_request || null };
   if (seed.property && seed.address) throw new Error(`${pid}: the input has both an address and a registered property Seed`);
   const { entities, relationships, stats } = buildGroup(caps, pid, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);

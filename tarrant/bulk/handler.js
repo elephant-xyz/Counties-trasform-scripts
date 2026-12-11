@@ -14,8 +14,9 @@
 // in the input zip instead of a packed rows.ndjson.gz. The split writes the registered Seed of a published account
 // (verbatim) or, for a new one, the Seed built by seedFor() below.
 //
-// The Seed in the input zip (ctx.input.parcel, ctx.input.address) is never changed: a registered Seed keeps the
-// published property ID. The site address of the current roll (the address seedFor() builds, which equals the Seed's
+// The Seed in the input zip (ctx.input.parcel, ctx.input.address) is never changed. Since lexicon #225 it carries no
+// request_identifier or source_http_request (so a registered Seed gets a new property ID); its request is the input's
+// source_http_request.json (ctx.input.source_http_request), linked from the Seed's parcel and address. The site address of the current roll (the address seedFor() builds, which equals the Seed's
 // for every account whose situs did not change) is split by the synced _shared/address-repair rules into a
 // structured address_1 linked from property_has_address (same step as bulk/handler.js). address_1 is its own entity,
 // not the Seed's address object, so it follows the roll.
@@ -719,7 +720,7 @@ const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 
 export function transformRecord(rec, id, stats = {}) {
   const rows = rec.appraisal.rows;
   const a = rows[0];
-  const base = { source_http_request: sourceRequest(rec.appraisal.request_url, rec.appraisal.request_method), request_identifier: id };
+  const base = { source_http_request: sourceRequest(rec.appraisal.request_url, rec.appraisal.request_method) };
   const files = {}; const county = {}; const seed = {};
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
 
@@ -734,7 +735,7 @@ export function transformRecord(rec, id, stats = {}) {
   let addrBase = base; let address;
   const streetLine = s ? str([s.situs_num, s.situs_street_prefx, s.situs_street, s.situs_street_suffix].filter((x) => str(x)).join(' ')) : null;
   if (s && streetLine && str(s.situs_street)) {
-    addrBase = { source_http_request: sourceRequest(rec.situs.request_url, rec.situs.request_method), request_identifier: id };
+    addrBase = { source_http_request: sourceRequest(rec.situs.request_url, rec.situs.request_method) };
     const city = str(s.situs_city)?.toUpperCase() ?? null; const zip = str(s.situs_zip)?.match(/^\d{5}/)?.[0] ?? null;
     // A unit that is only '#' is no unit.
     const unitRaw = str(s.situs_unit);
@@ -843,7 +844,7 @@ export function transformRecord(rec, id, stats = {}) {
   // geometry: each TAD parcel polygon whose TAXPIN = GIS_Link, citing its own page request.
   const geoms = []; const seen = new Set();
   for (const g of rec.geometries || []) {
-    const gBase = { source_http_request: sourceRequest(g.request_url), request_identifier: id };
+    const gBase = { source_http_request: sourceRequest(g.request_url) };
     for (const polygon of outerRings(g.rings)) {
       const k = JSON.stringify(polygon); if (seen.has(k)) continue; seen.add(k);
       geoms.push({ ...gBase, polygon });
@@ -861,10 +862,14 @@ export function transformRecord(rec, id, stats = {}) {
   return { files, county, seed };
 }
 
-// The Seed the split writes (parcel.json, address.json): the same code the County group is built with.
+// The Seed the split writes (parcel.json, address.json): the same code the County group is built with, without
+// source_http_request (lexicon #225). `request` (the parcel's, the PropertyData file) is the input's
+// source_http_request.json; `addressRequest` is the address's own (the situs file when the situs comes from it).
+export const bareSeed = ({ source_http_request, request_identifier, ...fields }) => fields;
 export function seedFor(caps, pid) {
   const { files } = transformRecord(buildRecord(caps, pid), pid);
-  return { parcel: files['parcel.json'], address: files['address.json'] };
+  return { parcel: bareSeed(files['parcel.json']), address: bareSeed(files['address.json']),
+    request: files['parcel.json'].source_http_request, addressRequest: files['address.json'].source_http_request };
 }
 
 // ======================= group form, address repair, naming (as bulk/handler.js) =======================
@@ -923,7 +928,6 @@ function repairSiteAddress(group, stats, seedAddr) {
   }
   group.entities['+site_address'] = {
     source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
     ...f,
     ...(seedAddr.county_name ? { county_name: seedAddr.county_name } : {}),
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
@@ -938,20 +942,62 @@ function repairSiteAddress(group, stats, seedAddr) {
   bump(stats, 'address_repaired');
 }
 
+// ============================ lexicon #225: source_http_request entities ============================
+// source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
+// request is written once as source_http_request_<n> and linked from every entity that cited it with
+// <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
+// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// (`requests`: a Seed entity whose own request is known and is not the input's).
+const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+  'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
+  'tax_jurisdiction', 'utility', 'work'];
+export function requestClassOf(name) {
+  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  let best = null;
+  for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
+  if (!best) throw new Error(`no lexicon class for entity ${name}`);
+  return best;
+}
+const requestKey = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v)
+  : Array.isArray(v) ? `[${v.map(requestKey).join(',')}]`
+    : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${requestKey(v[k])}`).join(',')}}`);
+export function linkRequests(entities, relationships, seedLink = null) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const reqs = []; const rc = {};
+  const link = (from, req) => {
+    const key = requestKey(req);
+    let to = ids.get(key);
+    if (!to) { to = `source_http_request_${ids.size + 1}`; ids.set(key, to); reqs.push({ name: to, obj: req }); }
+    const type = `${requestClassOf(from)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from, to });
+  };
+  for (const n of (seedLink && seedLink.names) || []) {
+    const req = (seedLink.requests && seedLink.requests[n]) || seedLink.request;
+    if (req) link(n, req);
+  }
+  for (const { name, obj } of entities) {
+    const { source_http_request: req, request_identifier, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...reqs], relationships: rels };
+}
+
 const canonicalJson = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v)
   : Array.isArray(v) ? `[${v.map(canonicalJson).join(',')}]`
     : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`);
 
 // The County group for one parcel: entities [{name, obj}] (not the Seed's address and parcel) and relationships
-// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address}): it is the group's Seed (the
-// relationships point to it). Without it, the Seed seedFor() builds. The site address is always the current roll's.
+// [{type, name, from, to}]. `seed` is the Seed in the input zip ({parcel, address, request, addressRequest}): it is
+// the group's Seed (the relationships point to it; parcel is linked to `request`, address to `addressRequest` when
+// the split recorded one, else to `request`). Without it, the Seed seedFor() builds. The site address is always the current roll's.
 export function buildGroup(caps, pid, stats = {}, seed = null) {
   const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats);
   const site = files['address.json']; // seedFor(caps, pid).address
   if (seed) {
     if (!seed.parcel || seed.parcel.parcel_identifier !== pid || !seed.address) throw new Error(`the input Seed is not the Seed of ${pid}`);
     files['parcel.json'] = seed.parcel; files['address.json'] = seed.address;
-    if (canonicalJson(seed.address) !== canonicalJson(site)) bump(stats, 'seed_address_not_current_roll');
+    if (canonicalJson(bareSeed(seed.address)) !== canonicalJson(bareSeed(site))) bump(stats, 'seed_address_not_current_roll');
   }
   const reg = caps['registered-geometry'];
   if (reg) {
@@ -987,15 +1033,17 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  return { entities, relationships, stats };
+  const seedLink = seed ? { names: ['parcel', 'address'], request: seed.request || null, requests: { address: seed.addressRequest || null } } : null;
+  return { ...linkRequests(entities, relationships, seedLink), stats };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
-  const { entities, relationships, stats } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address });
+  const { entities, relationships, stats } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address, request: ctx.input.source_http_request || null,
+    addressRequest: (ctx.input.captures && ctx.input.captures.seed && ctx.input.captures.seed.address_request) || null });
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

@@ -29,8 +29,10 @@ function run(mutate) {
 }
 
 const strip = ({ source_http_request, request_identifier, ...rest }) => rest;
+// lexicon #225: no entity carries its request
+const noRequest = (o) => assert.ok(!("source_http_request" in o) && !("request_identifier" in o), JSON.stringify(o).slice(0, 80));
 
-test("seed records pass through unchanged (property CID = published Atlas CID)", () => {
+test("seed records pass through unchanged", () => {
   const { read, dir } = run();
   assert.deepEqual(read("parcel"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8")));
   assert.deepEqual(read("address"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "address.json"), "utf8")));
@@ -40,12 +42,8 @@ test("seed records pass through unchanged (property CID = published Atlas CID)",
 test("property, lot and structure from the 2026 detail", () => {
   const { read, dir } = run();
   const p = read("property");
-  assert.deepEqual(p.source_http_request, {
-    method: "GET",
-    url: "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-detail-data",
-    multiValueQueryString: { PropertyId: ["348368"], Year: ["2026"] },
-  });
-  assert.deepEqual(strip(p), {
+  noRequest(p);
+  assert.deepEqual(p, {
     parcel_identifier: "348368",
     property_legal_description_text: "CB 5682E CHCB 100 OR BLK 1 LOT 17",
     property_type: "SingleFamily",
@@ -75,7 +73,7 @@ test("yearly tax = sum of per-entity taxable x rate / 100 capped at the freeze c
   assert.equal(t.property_taxable_value_amount, 280168); // BEXAR COUNTY entity
   assert.equal(t.school_taxable_value_amount, 199380);
   assert.equal(t.period_start_date, "2026-01-01");
-  assert.equal(t.source_http_request.multiValueQueryString.Year[0], "2026");
+  noRequest(t);
   const line = read("tax_exemption_2026_11");
   assert.deepEqual(strip(line), { tax_year: 2026, tax_rate: 0.285963, taxable_value_amount: 280168, exemption_value: 132542, exemption_type: null });
   fs.rmSync(dir, { recursive: true, force: true });
@@ -85,10 +83,10 @@ test("sales history from deed history without a price", () => {
   const { read, files, dir } = run();
   assert.equal(files.filter((f) => /^sales_history_\d+\.json$/.test(f)).length, 7);
   const latest = read("sales_history_7");
-  assert.deepEqual(strip(latest), { ownership_transfer_date: "2015-01-28" });
+  assert.deepEqual(latest, { ownership_transfer_date: "2015-01-28" });
   assert.ok(!files.some((f) => f.startsWith("sales_history") && "purchase_price_amount" in read(f.slice(0, -5))));
   assert.deepEqual(strip(read("deed_7")), { deed_type: "Warranty Deed", book: "17066", page: "235", instrument_number: "20150015498" });
-  assert.equal(latest.source_http_request.url, "https://hgo.harrisgovern.com/bexar/api/property/property-details/property-deed-history");
+  for (const f of files.filter((f) => !f.startsWith("relationship"))) noRequest(read(f.slice(0, -5)));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -204,10 +202,11 @@ test("published geometry under registered_geometry is written verbatim and linke
   };
   const published = JSON.parse(fs.readFileSync(path.join(FIXTURE, "published-geometry.jsonl"), "utf8").split("\n")[0]);
   const r = run((input) => { input.registered_geometry = { source: { atlas_file: "counties/TX/bexar.json" }, geometry: [published.geometry] }; });
-  assert.deepEqual(r.read("geometry_1"), published.geometry);
-  assert.equal(cid(r.read("geometry_1")), published.geometry_cid);
+  // as published but for request_identifier and source_http_request (lexicon #225), so its CID is a new one
+  assert.equal(cid(published.geometry), published.geometry_cid);
+  assert.deepEqual(r.read("geometry_1"), strip(published.geometry));
+  assert.notDeepEqual(r.read("geometry_1"), published.geometry);
   assert.deepEqual(r.read("relationship_parcel_has_geometry_1"), { from: { "/": "./parcel.json" }, to: { "/": "./geometry_1.json" } });
-  assert.equal(cid({ from: { "/": cid(r.read("parcel")) }, to: { "/": published.geometry_cid } }), published.parcel_has_geometry_cid);
   assert.ok(!r.files.includes("geometry_2.json"));
   fs.rmSync(r.dir, { recursive: true, force: true });
   const plain = run();

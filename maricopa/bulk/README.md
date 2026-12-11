@@ -45,20 +45,31 @@ Source quirks the split handles (and counts in `split-summary.json`):
 - `Secured_Master` and `Residential_Master` each list one parcel number twice: both rows go into the capture, the
   handler uses the first (as the published conversion did) and counts it.
 
+## Lexicon #225: requests are entities
+
+Since lexicon #225 (elephant-cli v2 #273) no entity carries `request_identifier` or `source_http_request`, and the CLI
+no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID from `ctx.input.parcel`. Each
+distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
+`<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field; the split writes the Seed's request (GET of
+`Secured_Master.zip`) as `source_http_request.json` (the CLI passes it as `ctx.input.source_http_request`) and the
+handler links the Seed's `parcel` and `address` to it. `address_1` cites the same request.
+Every property CID is new (the Seed changed), as intended.
+
 ## Seed and property CIDs
 
-The Seed is built by `handler.js` `seedFiles` from the parcel's Secured Master row, exactly as the published conversion
+The Seed is built by `handler.js` `seedFiles` from the parcel's Secured Master row, as the published conversion
 (`maricopa/transform/maricopa-az/transform.mjs` + `engine.mjs` `propertyCore`, branch `maricopa-oracle-code`; Atlas
 County PRs 171 and 209) wrote it:
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = `FolioKey`; `source_http_request` = GET of `Secured_Master.zip`.
+- `parcel.json`: `parcel_identifier` = `FolioKey`. `source_http_request.json`: GET of `Secured_Master.zip`.
 - `address.json`: with a `SitusAddress`, `unnormalized_address` = `"<SitusAddress>[ #<unit>], <CITY>, AZ[ <zip5>]"` plus
   `state_code`, `country_code`, `city_name` (letters only), `postal_code`, `unit_identifier`; without one,
   `unnormalized_address: null`. `lot` (`Lot`) and `block` (`Parcel_Block`) whenever present.
 
-Checked against the published per-parcel archive (`prepare/az/maricopa-az/parcels/2026-12-0{5,6}/<APN>.zip`, which
+Before lexicon #225, checked against the published per-parcel archive (`prepare/az/maricopa-az/parcels/2026-12-0{5,6}/<APN>.zip`, which
 carries each published `property_cid` and the published entities): 280 of 280 sample parcels give the published
-property CID, and the Seed `parcel.json` / `address.json` are equal on all 253 compared.
+property CID, and the Seed `parcel.json` / `address.json` are equal on all 253 compared. Since #225 every property CID
+is new.
 
 ## County group (`handler.js`)
 
@@ -74,7 +85,7 @@ property CID, and the Seed `parcel.json` / `address.json` are equal on all 253 c
 | structure (no residential row) | Commercial Master | New: `number_of_buildings`; `number_of_stories` and `primary_framing_material` (Marshall & Swift class A/S steel, B concrete, C masonry, D wood) only when every building has the same |
 | utility | Residential Master `BathroomFixtures` | New: `plumbing_fixture_count` |
 | layout | Residential Master `ParkCode`, `Patios`, `PoolSqFt` | New: `Carport`, `Patio` (covered and uncovered), `Pool Area`, each with its square footage |
-| layout (Building) | Commercial Master, one per improvement with floor area | New: `building_number`, `built_year`, `total_area_sq_ft`, `size_square_feet` (ground floor), `is_finished` (completion 100%); `request_identifier` `<APN>:<improvement id>` |
+| layout (Building) | Commercial Master, one per improvement with floor area | New: `building_number`, `built_year`, `total_area_sq_ft`, `size_square_feet` (ground floor), `is_finished` (completion 100%) |
 | sales_history, deed, company | Sales affidavit + Secured Master last deed | As published: the affidavit; the roll deed too when it is a later, different transfer (plats `PL` skipped; the roll sale price only when its month is the deed's); deed type for WD/SD/QD/QC/TD only; buyer company only for an organisation name |
 
 Measured on the 253-parcel sample against the published groups: every published property, geometry, tax, lot,

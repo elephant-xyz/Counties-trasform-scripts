@@ -10,14 +10,18 @@ import {
   URLS, r00001, r00002, r00003, r00004, r00005, r00006, r00007, r00008, r00012, r00015, r00017, s00001, s00003, s00004,
 } from './fixtures.mjs';
 
-const types = (r) => r.relationships.reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
 const byName = (r) => Object.fromEntries(r.entities.map((e) => [e.name, e.obj]));
 const rel = (r, type) => r.relationships.filter((x) => x.type === type);
-const propOf = (re) => ({ key: re, seed_from: 'raw', seed: { parcel_identifier: re, request_identifier: re, request: requestOf(URLS.roll_2026) } });
+const propOf = (re) => ({ key: re, seed_from: 'raw', seed: { parcel_identifier: re, request: requestOf(URLS.roll_2026) } });
+// lexicon #225: an entity's request is the source_http_request_<n> its <class>_has_source_http_request link points to
+const reqOf = (r, name) => { const l = r.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return l && byName(r)[l.to]; };
+// relationship counts by type, not counting the source_http_request links
+const types = (r) => r.relationships.filter((x) => !x.type.endsWith('_has_source_http_request')).reduce((m, x) => ((m[x.type] = (m[x.type] || 0) + 1), m), {});
 const run = (re, roll_2026, roll_2025 = [], sales = []) => {
   const stats = {};
   const r = buildGroup(propOf(re), { parcel_identifier: re, roll_2026, roll_2025 }, sales == null ? null : { parcel_identifier: re, sales }, URLS, stats);
-  return { r, e: byName(r), t: types(r), stats };
+  const e = Object.fromEntries(Object.entries(byName(r)).filter(([n]) => !/^source_http_request_\d+$/.test(n)));
+  return { r, e, t: types(r), stats };
 };
 
 // ---------------------------------------------------------------- layouts
@@ -87,16 +91,17 @@ test('seedFiles: raw Seed from the 2026 roll (address line, TRS, zip5, request f
     r00004(re, { number: '1234', dir: 'N', name: 'TESTWOOD', type: 'DR', city: 'JACKSONVILLE', zip: '32210-5678', bldg: '1' }),
     r00004(re, { number: '9000', name: 'SECOND', type: 'AVE', bldg: '2', zip: '32211-    ' }),
   ];
-  const s = seedFiles({ parcel_identifier: re, request_identifier: re, request, roll_2026: roll });
-  assert.deepEqual(s.parcel, { source_http_request: request, request_identifier: re, parcel_identifier: re });
+  const s = seedFiles({ parcel_identifier: re, request, roll_2026: roll });
+  // lexicon #225: the Seed's request is not a field of parcel/address
+  assert.deepEqual(s.parcel, { parcel_identifier: re });
+  assert.deepEqual(s.request, request);
   assert.deepEqual(s.address, {
-    source_http_request: request, request_identifier: re,
     unnormalized_address: '1234 N TESTWOOD DR, JACKSONVILLE, FL 32210',
     county_name: 'Duval', state_code: 'FL', country_code: 'US', city_name: 'JACKSONVILLE', postal_code: '32210',
     township: '02S', range: '23E', section: '1',
   });
   // no site address, section 00, odd township: those keys are left out
-  const s2 = seedFiles({ parcel_identifier: re, request_identifier: re, request, roll_2026: [r00001(re, { section: '00', township: 'XX', range: '' })] });
+  const s2 = seedFiles({ parcel_identifier: re, request, roll_2026: [r00001(re, { section: '00', township: 'XX', range: '' })] });
   assert.equal(s2.address.unnormalized_address, null);
   for (const k of ['township', 'range', 'section', 'city_name', 'postal_code']) assert.ok(!(k in s2.address), k);
   assert.equal(siteLine(siteParts([r00004(re, { number: '5', name: 'SAMPLE', type: 'CT', unit: '204', zip: '00000-    ' })])), '5 SAMPLE CT 204, JACKSONVILLE, FL');
@@ -146,8 +151,13 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
 
   const p = e.property;
   assert.equal(p.parcel_identifier, RES);
-  assert.equal(p.request_identifier, RES);
-  assert.deepEqual(p.source_http_request, requestOf(URLS.roll_2026));
+  assert.deepEqual(reqOf(r, 'property'), requestOf(URLS.roll_2026));
+  // no entity carries its request; every entity (and the Seed's parcel and address) is linked to one, once per request
+  assert.ok(r.entities.every((x) => !('source_http_request' in x.obj) && !('request_identifier' in x.obj)));
+  for (const n of Object.keys(e)) assert.ok(reqOf(r, n), `${n} not linked to its request`);
+  for (const n of ['parcel', 'address']) assert.deepEqual(reqOf(r, n), requestOf(URLS.roll_2026));
+  const reqs = r.entities.filter((x) => /^source_http_request_/.test(x.name)).map((x) => JSON.stringify(x.obj));
+  assert.equal(new Set(reqs).size, reqs.length);
   assert.equal(p.property_type, 'SingleFamily');
   assert.equal(p.property_usage_type, 'Residential');
   assert.equal(p.build_status, 'Improved');
@@ -169,11 +179,11 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   // tax: 2025 then 2026, land = sum of the year's 00012 values
   assert.equal(t.property_has_tax, 2);
   assert.equal(e.tax_1.tax_year, 2025);
-  assert.deepEqual(e.tax_1.source_http_request, requestOf(URLS.roll_2025));
+  assert.deepEqual(reqOf(r, 'tax_1'), requestOf(URLS.roll_2025));
   assert.equal(e.tax_1.property_land_amount, 45000);
   assert.equal(e.tax_1.property_assessed_value_amount, 190000);
   assert.equal(e.tax_2.tax_year, 2026);
-  assert.deepEqual(e.tax_2.source_http_request, requestOf(URLS.roll_2026));
+  assert.deepEqual(reqOf(r, 'tax_2'), requestOf(URLS.roll_2026));
   assert.equal(e.tax_2.property_land_amount, 50000);
   assert.equal(e.tax_2.property_assessed_value_amount, 200000);
   assert.equal(e.tax_2.property_building_amount, 150000);
@@ -189,7 +199,7 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.equal(stats.sale_skip_duplicate, 1);
   assert.equal(e.sales_history_1.ownership_transfer_date, '2010-03-15');
   assert.equal(e.sales_history_1.purchase_price_amount, 180000);
-  assert.deepEqual(e.sales_history_1.source_http_request, requestOf(URLS.sales));
+  assert.deepEqual(reqOf(r, 'sales_history_1'), requestOf(URLS.sales));
   assert.equal(e.sales_history_2.ownership_transfer_date, '2020-06-01');
   assert.equal(e.sales_history_2.purchase_price_amount, 100);
   assert.equal(t.sales_history_has_deed, 2);
@@ -222,7 +232,7 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.equal(a.state_code, 'FL');
   assert.equal(a.postal_code, '32210');
   assert.equal(a.county_name, 'Duval');
-  assert.equal(a.request_identifier, RES);
+  assert.deepEqual(reqOf(r, 'address_1'), requestOf(URLS.roll_2026));
   assert.equal(a.township, null);
 
   // structure (loose: the structure mapping is still changing)
@@ -230,7 +240,7 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.equal(e.structure_1.number_of_buildings, 1);
 
   // every relationship names entities that exist (or the Seed's)
-  const names = new Set([...Object.keys(e), 'parcel', 'address']);
+  const names = new Set([...r.entities.map((x) => x.name), 'parcel', 'address']);
   for (const x of r.relationships) assert.ok(names.has(x.from) && names.has(x.to), JSON.stringify(x));
 });
 
@@ -292,7 +302,7 @@ test('vacant land with house number 0: VacantLand, no structure, no address_1, S
   assert.equal(t.property_has_sales_history, undefined);
   assert.equal(stats.transfers_0, 1);
   // the Seed keeps the roll's own line
-  const s = seedFiles({ parcel_identifier: re, request_identifier: re, request: requestOf(URLS.roll_2026), roll_2026: roll });
+  const s = seedFiles({ parcel_identifier: re, request: requestOf(URLS.roll_2026), roll_2026: roll });
   assert.equal(s.address.unnormalized_address, '0 TESTWOOD RD, JACKSONVILLE, FL 32210');
 });
 
@@ -345,7 +355,8 @@ test('no sales at all but an owner: one undated transfer carrying the owner', ()
   const roll = [r00001(re, { use: '0100', mail1: '1 SAMPLE MAIL ST', mailCity: 'JACKSONVILLE', mailState: 'FL', mailZip: '32210' }), r00003(re, 1, 'TESTER MORGAN')];
   const { r, e, t, stats } = run(re, roll, [], []);
   assert.equal(t.property_has_sales_history, 1);
-  assert.deepEqual(Object.keys(e.sales_history_1).sort(), ['ownership_transfer_date', 'request_identifier', 'source_http_request']);
+  assert.deepEqual(Object.keys(e.sales_history_1).sort(), ['ownership_transfer_date']);
+  assert.deepEqual(reqOf(r, 'sales_history_1'), requestOf(URLS.sales));
   assert.equal(e.sales_history_1.ownership_transfer_date, null);
   assert.equal(t.sales_history_has_deed, undefined);
   assert.equal(stats.owner_on_undated_transfer, 1);
@@ -384,7 +395,8 @@ function fakeCtx(re, files, over = {}) {
   const prop = propOf(re);
   const ctx = {
     input: {
-      request_identifier: re,
+      parcel: { parcel_identifier: re },
+      source_http_request: prop.seed.request,
       captures: {
         captures: [{ name: ROLL, path: `captures/${ROLL}.json` }, { name: SALES, path: `captures/${SALES}.json` }],
         provenance: {
@@ -413,6 +425,7 @@ test('handler: reads the captures through ctx and writes entities, relationships
   assert.ok(!('parcel' in out) && !('address' in out));
   assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   assert.ok(rels.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
+  assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && out[r.to]));
   assert.equal(logs.length, 1);
   assert.equal(JSON.parse(logs[0]).parcel, RES);
   assert.equal(JSON.parse(logs[0]).stats.sale_skip_plat_book, 1);
@@ -422,7 +435,7 @@ test('handler: id mismatches and a missing property description are errors', asy
   const { roll_2026, roll_2025, sales } = residential();
   const good = { [ROLL]: { parcel_identifier: RES, roll_2026, roll_2025 }, [SALES]: { parcel_identifier: RES, sales } };
   const a = fakeCtx(RES, good);
-  a.ctx.input.request_identifier = '9990000099R';
+  a.ctx.input.parcel = { parcel_identifier: '9990000099R' };
   await assert.rejects(handler(a.ctx), /captures.json is for 9990000010R, not 9990000099R/);
   const b = fakeCtx(RES, { ...good, [SALES]: { parcel_identifier: '9990000099R', sales } });
   await assert.rejects(handler(b.ctx), /capture appraiser-sales is for 9990000099R, not 9990000010R/);
@@ -450,7 +463,7 @@ test('confidential parcel (00001 field 6 = Y): no owner, no mailing address, no 
   const f = Array(31).fill('');
   Object.assign(f, { 0: '00001', 1: re, [R1.confidential]: 'Y', [R1.mail1]: '1 SAMPLE WAY', [R1.mailCity]: 'JACKSONVILLE', [R1.mailState]: 'FL', [R1.mailZip]: '32210', [R1.use]: '0100', 22: '1', 23: '1', 24: '1', 25: '1', 26: '1', [R1.landSqft]: '5000' });
   const roll = { parcel_identifier: re, roll_2026: [f.join('|'), `00003|${re}|1|SAMPLE ALEX`, `00004|${re}|12|| SAMPLE|ST||JACKSONVILLE|32210-    |1`], roll_2025: [] };
-  const prop = { key: re, seed: { parcel_identifier: re, request_identifier: re, request: { method: 'GET', url: 'https://files.example.test/roll.zip' } } };
+  const prop = { key: re, seed: { parcel_identifier: re, request: { method: 'GET', url: 'https://files.example.test/roll.zip' } } };
   const stats = {};
   const g = buildGroup(prop, roll, { parcel_identifier: re, sales: [] }, { roll_2026: 'https://files.example.test/roll.zip?language=en' }, stats);
   const names = g.entities.map((e) => e.name);
@@ -464,15 +477,15 @@ test('review fixes: unit "N" is a unit, two homes at one street address need a u
   const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
   const parts = siteParts([`00004|${re}|123||SAMPLE|ST|N|JACKSONVILLE|32210-    |1`]);
   const st = {};
-  const a = siteAddress(parts, { property_type: 'SingleFamily' }, req, re, st);
+  const a = siteAddress(parts, { property_type: 'SingleFamily' }, req, st);
   assert.equal(a.unit_identifier, 'N');
   assert.equal(a.street_post_directional_text ?? null, null);
   // the same street address shared by two homes, no unit: no structured address
   const noUnit = siteParts([`00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]);
   const st2 = {};
-  assert.equal(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, re, st2, 2), null);
+  assert.equal(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, st2, 2), null);
   assert.equal(st2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  assert.ok(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, re, {}, 1));
+  assert.ok(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, {}, 1));
   // homeKey: a home with a house number has a key; vacant land has none
   const p1 = (use) => `00001|${re}|01|2S|23E|1|N|||||32210|${use}|||||||||||||||||`;
   assert.ok(homeKey([p1('0100'), `00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]));
@@ -491,7 +504,7 @@ test('review fix: hyphenated unit values keep their structured address', async (
   const re = '9990000078R'; const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
   for (const [unit, want] of [['PH-1', 'PH-1'], ['APT 5', '5'], ['#12', '12'], ['N', 'N'], ['105-108', '105-108']]) {
     const parts = siteParts([`00004|${re}|500||SAMPLE HARBOR|BLVD|${unit}|JACKSONVILLE|32211-    |1`]);
-    const a = siteAddress(parts, { property_type: 'Condominium', ownership_estate_type: 'Condominium' }, req, re, {});
+    const a = siteAddress(parts, { property_type: 'Condominium', ownership_estate_type: 'Condominium' }, req, {});
     assert.ok(a, unit);
     assert.equal(a.unit_identifier, want, unit);
   }

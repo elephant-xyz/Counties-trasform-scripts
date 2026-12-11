@@ -38,7 +38,14 @@ price): those rows are one transfer. The parcel layer has some rows repeated wit
 
 ## Seed and property CIDs
 
-**Every published parcel keeps its property ID.** `registered-seeds` (required) is the lookup of the Seeds the published
+**Lexicon #225 (9 Dec 2026) changes every property ID.** It removed `request_identifier` and the inline
+`source_http_request` from every class, so the split writes each Seed without them (the Seed's request goes to the
+input's `source_http_request.json`) and the handler links every County entity, the Seed's `parcel` and `address`
+included, to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
+distinct request). The registered Seeds below are still used: they keep each published parcel's Seed text, point and
+boundaries, but their property CIDs are new ones. The counts below are from before #225.
+
+**Every published parcel keeps its property ID (before lexicon #225).** `registered-seeds` (required) is the lookup of the Seeds the published
 Atlas County group registered (`prepare/nc/mecklenburg/registered-seeds/<county group cid>/`: `receipt.json` +
 `registered-seeds.ndjson.gz`, built by `_shared/registered-seeds/build.py --geometry`; every object checked against its
 CID). For a parcel in it the split writes that Seed's `parcel.json` / `address.json` verbatim (`chooseSeed`), so the
@@ -56,12 +63,12 @@ without `--geometry` is refused. The handler requires the Seed of the input zip 
 
 A parcel not in the published group gets a Seed built by `handler.js` `seedFiles` from its own rows:
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = `parcelid`.
+- `parcel.json`: `parcel_identifier` = `parcelid`.
 - `address.json`: `unnormalized_address` = the Assessor's `location_address` (as written: `"5812 FOXCREST DR MINT HILL
   NC"`), `city_name` = `municipality_name` = `locationcity` (none when `UNINC`), `state_code` `NC`, `country_code`
   `US`, `latitude`/`longitude` = `gis2`/`gis1`. Without a CAMA location address, the first parcel-layer row with an
   `address` gives the same fields (`address`, `loccity`, `xcoord`, `ycoord`).
-- Both cite the ArcGIS query page that row came from (`source_http_request` = GET, URL without query,
+- `source_http_request.json` cites the ArcGIS query page that row came from (GET, URL without query,
   `multiValueQueryString` with the page's `where` window), the form the published group uses.
 
 (Why the lookup: the published Seeds cite the query pages of an earlier, unarchived read of `TaxParcel_camadata`; the
@@ -93,9 +100,9 @@ every parcel with published geometry; street-only LandParcel and two-letter-suff
 | person / company (owners), mailing_address | CAMA owner lines 1-3 and billing address | Company when the line has no first name or names an organisation; person otherwise (first token first name, rest middle name, `JR`/`SR`/`II`/... suffix). Care-of lines (`C/O ...`, `ATTN ...`) are mailing attention lines, not owners. One mailing address, linked from every owner |
 | sales_history, deed, buyers | `gis-sales` (+ the Assessor's latest sale) | One sale per transfer: date (local day), price above 0, sale type (`Qualified`/blank -> `TypicallyMotivated`, `PROBATE` -> `ProbateSale`), deed from the book-page legal reference (deed type where the description names one), grantee as buyer. The Assessor's latest sale is the transfer with its date and book-page (or date and price): the current owners are its buyers; when no transfer matches, it is written from the ownership block. Owners with no dated sale hang on an undated sale |
 
-| geometry_N | the registered Seeds lookup | The published group's geometry objects of the parcel, verbatim (`parcel_has_geometry` from the Seed `parcel`); none for a new parcel |
+| geometry_N | the registered Seeds lookup | The published group's geometry objects of the parcel, verbatim but for `request_identifier` and `source_http_request` (`parcel_has_geometry` from the Seed `parcel`); none for a new parcel |
 
-Every entity's `source_http_request` is the query page its row came from (geometry: as published).
+Every entity is linked by `<class>_has_source_http_request` to the query page its row came from (geometry: the request it was published with).
 
 ## Differences from the published group (measured on 1,126 published parcels)
 

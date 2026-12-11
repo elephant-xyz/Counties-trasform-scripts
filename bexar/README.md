@@ -67,9 +67,16 @@ cannot change it. The published Seeds come from the County GIS parcel layer (`ma
 come from BCAD's advanced search instead, so a re-run on those zips gives 709,958 of 748,606 parcels a new property ID
 (the 397,303 permits and the HOA records stay on the old ones). The published boundaries (709,970 parcels, 710,319
 `geometry` records, from the same GIS layer) are not on the BCAD pages, so such a run also drops them. Before a re-run,
-rewrite each prepared zip with `registered-seeds/`: the registered Seed verbatim, and the parcel's published geometry
+rewrite each prepared zip with `registered-seeds/`: the registered Seed, and the parcel's published geometry
 added to the page (`captures/page.json`) under `registered_geometry`. `scripts/data_extractor.js` writes each geometry
-record as published (`geometry_<n>`, linked by `parcel_has_geometry` from the Seed parcel), so it keeps its Atlas CID.
+record as published (`geometry_<n>`, linked by `parcel_has_geometry` from the Seed parcel).
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
+property ID changes. `registered-seeds/reseed.mjs` writes the Seed without them and the Seed's request as
+`source_http_request.json`; `scripts/data_extractor.js` writes no request on any entity (geometry records included,
+so their CIDs change too). The lexicon now links an entity to its request by `<class>_has_source_http_request`, but
+scripts mode (elephant-cli `transform` and Transform's glued handler) files none of those relationships yet, so the
+Bexar County group carries no per-entity request until it does.
 
 ```bash
 # lookup from the County group in counties/TX/bexar.json: the parcel, address, address_has_parcel, geometry and

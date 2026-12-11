@@ -524,9 +524,11 @@ export function seedFor(row, rank) {
   const req = seedRequest(Math.floor(rank / SEED_PAGE) * SEED_PAGE);
   // An empty site address: the published Seed carries the parcel ID as its address text (one parcel in the layer).
   const text = row.Address != null && String(row.Address) !== '' ? String(row.Address) : pid;
+  // lexicon #225: the Seed's request is not a field of parcel/address; the split writes it as source_http_request.json
   return {
-    parcel: { parcel_identifier: pid, request_identifier: pid, source_http_request: req },
-    address: { country_code: 'US', request_identifier: pid, source_http_request: req, state_code: 'GA', unnormalized_address: text },
+    parcel: { parcel_identifier: pid },
+    address: { country_code: 'US', state_code: 'GA', unnormalized_address: text },
+    request: req,
   };
 }
 
@@ -631,7 +633,6 @@ export function buildCounty(caps, seed, stats = {}) {
   const units = apt.reduce((s, r) => (int(r.Units) != null ? (s ?? 0) + int(r.Units) : s), null);
   const property = {
     parcel_identifier: pid,
-    request_identifier: pid,
     source_http_request: camaReq,
     property_type: res.length || com.length || apt.length ? 'Building' : 'LandParcel',
     property_legal_description_text: null,
@@ -645,7 +646,7 @@ export function buildCounty(caps, seed, stats = {}) {
 
   // structure: one per parcel with structure cards (residential first, as published)
   if (res.length || com.length) {
-    const s = { request_identifier: pid, source_http_request: camaReq, ...nulls(STRUCTURE_NULLS) };
+    const s = { source_http_request: camaReq, ...nulls(STRUCTURE_NULLS) };
     s.number_of_buildings = res.length + com.length;
     if (res.length) {
       const r = res[0];
@@ -663,7 +664,7 @@ export function buildCounty(caps, seed, stats = {}) {
     const r = res[0];
     const { water, sewer } = waterSewer(supp);
     const heat = str(r.Heat);
-    const u = { request_identifier: pid, source_http_request: camaReq, ...nulls(UTILITY_NULLS) };
+    const u = { source_http_request: camaReq, ...nulls(UTILITY_NULLS) };
     u.heating_system_type = heatingSystem(heat, str(r.HeatSys));
     u.cooling_system_type = heat === 'Central with A/C' ? 'CentralAir' : null;
     u.heating_fuel_type = FUEL[str(r.Fuel)] ?? null;
@@ -682,7 +683,7 @@ export function buildCounty(caps, seed, stats = {}) {
     for (const [type, n] of rooms) {
       for (let k = 0; k < (n > 0 ? n : 0); k++) {
         li++;
-        const l = { request_identifier: pid, source_http_request: camaReq, space_type: type, space_type_index: String(li),
+        const l = { source_http_request: camaReq, space_type: type, space_type_index: String(li),
           is_exterior: false, is_finished: true, ...nulls(LAYOUT_NULLS) };
         if (res.length > 1 && card != null) l.building_number = card;
         rel('property_has_layout', 'property', ent(`layout_${li}`, l));
@@ -706,13 +707,13 @@ export function buildCounty(caps, seed, stats = {}) {
   let si = 0; let di = 0;
   for (const s of ordered) {
     si++;
-    const sh = { request_identifier: pid, source_http_request: camaReq, ownership_transfer_date: s.date };
+    const sh = { source_http_request: camaReq, ownership_transfer_date: s.date };
     if (s.price != null) sh.purchase_price_amount = s.price;
     const sk = ent(`sales_history_${si}`, sh);
     rel('property_has_sales_history', 'property', sk);
     const written = new Set();
     for (const d of s.deeds.values()) {
-      const deed = { request_identifier: pid, source_http_request: camaReq };
+      const deed = { source_http_request: camaReq };
       if (d.book) deed.book = d.book;
       if (d.page) deed.page = d.page;
       const dt = d.instr ? DEED_TYPE[d.instr] : null;
@@ -730,12 +731,12 @@ export function buildCounty(caps, seed, stats = {}) {
 
   // site address: the Seed's text split by the shared address rules, with the city, ZIP and point of the parcel's
   // address points when they agree (points outside the county boundary are not used)
-  const site = siteAddress(seed.address, caps, stats);
+  const site = siteAddress(seed.address, seed.request, caps, stats);
   if (site) rel('property_has_address', 'property', ent('address_1', site));
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seed.request), stats };
 }
 
-function siteAddress(seedAddr, caps, stats) {
+function siteAddress(seedAddr, seedRequest, caps, stats) {
   const pts = (caps['gis-address-points'] && caps['gis-address-points'].records) || [];
   const boundary = caps['gis-county-boundary'] || {};
   const inside = boundary.point_in_county || {};
@@ -754,8 +755,7 @@ function siteAddress(seedAddr, caps, stats) {
   tryAdd('state_code', seedAddr.state_code);
   tryAdd('postal_code', zip);
   const a = {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seedRequest,
     ...f,
     country_code: seedAddr.country_code || 'US',
     route_number: null, township: null, range: null, section: null, block: null,
@@ -769,16 +769,50 @@ function siteAddress(seedAddr, caps, stats) {
   return a;
 }
 
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
+}
+
 // ===================================== driver =====================================
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
   const seedCap = caps['gis-parcels'];
   if (!seedCap || !seedCap.seed) throw new Error('gis-parcels capture has no seed');
-  const { entities, relationships, stats } = buildCounty(caps, seedCap.seed);
+  // the Seed's request: the input's source_http_request.json (the split writes the capture seed's request there)
+  const seed = { ...seedCap.seed, request: ctx.input.source_http_request || seedCap.seed.request };
+  const { entities, relationships, stats } = buildCounty(caps, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

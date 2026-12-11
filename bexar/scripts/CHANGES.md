@@ -91,3 +91,9 @@
   least 1 foot. Account 1036105 has `EffectiveFront` 0.11 on a 0.2195-acre (about 9,560 sq ft) lot: a sub-foot
   frontage is not a lot width (the lexicon requires >= 1), so like a 0 frontage it is left null. Lot area and acreage
   are unchanged.
+
+- 2026-12-10, lexicon #225 (`request_identifier` and the inline `source_http_request` removed from every class):
+  `data_extractor.js` writes neither on any entity (`base(req)` now adds nothing; the registered geometry records and
+  `address_1` drop them too). Every other value is unchanged: on 196 BCAD sample parcels the old and new outputs are
+  equal field for field once those two fields are removed. The request is not linked instead
+  (`<class>_has_source_http_request`), because scripts mode files none of those relationships yet.

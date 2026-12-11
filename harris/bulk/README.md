@@ -27,20 +27,31 @@ Central Appraisal District (HCAD) files archived in Oracle prepare. Nothing here
 One `real_acct.txt` row has a tab inside `mailto` (72 fields); the split rejoins those two fields, as the published
 conversion did.
 
+## Lexicon #225: requests are entities
+
+Since lexicon #225 (elephant-cli v2 #273) no entity carries `request_identifier` or `source_http_request`, and the CLI
+no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID from `ctx.input.parcel`. Each
+distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
+`<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field; the split writes the Seed's request as
+`source_http_request.json` (the CLI passes it as `ctx.input.source_http_request`) and the handler links the Seed's
+`parcel` and `address` to it.
+Every property CID is new (the Seed changed), as intended.
+
 ## Seed and property CIDs
 
-The Seed is built by `handler.js` `seedFiles` from the account's `real_acct` row, exactly as the published
+The Seed is built by `handler.js` `seedFiles` from the account's `real_acct` row, as the published
 conversion (`harris/transform/harris-tx/transform.mjs` + `engine.mjs` `propertyCore`, branch `harris-oracle-code`;
 Atlas County PRs 161/189) wrote it:
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = trimmed `acct`; `source_http_request` = the receipt's GET.
+- `parcel.json`: `parcel_identifier` = trimmed `acct`. `source_http_request.json`: the receipt's GET.
 - `address.json`: when HCAD gives a street number (`str_num` not blank/`0`, `site_addr_1` not `0 ...`):
   `unnormalized_address` = `"<site_addr_1>, <site_addr_2>, TX <site_addr_3>"` (ZIP only when 5 digits), plus
   `city_name` (letters only), `postal_code`, `state_code` `TX`, `country_code` `US`, and `unit_identifier` = `str_unit`
   when present. Otherwise `unnormalized_address: null`.
 
-Checked on 109 sample accounts against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>.zip`,
-which carries the published `property_cid`): 109/109 property CIDs equal.
+Before lexicon #225 (with `request_identifier` and `source_http_request` in the Seed), checked on 109 sample accounts
+against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>.zip`, which carries the published
+`property_cid`): 109/109 property CIDs equal. Since #225 every property CID is new.
 
 ## County group (`handler.js`)
 
@@ -52,9 +63,10 @@ which carries the published `property_cid`): 109/109 property CIDs equal.
 | tax_1 | `yr`, `land_val`, `bld_val`, `tot_mkt_val`, `assessed_val`, `ag_val`, `tot_rcn_val` | As published |
 | tax_2 | `prior_land_val`, `prior_bld_val`, `prior_tot_mkt_val`, `prior_ag_val` | Year `yr - 1`; written only when a prior land, building or market value is above 0 (an account new on the roll carries zeros). No prior assessed value exists in the file, so none is written |
 | tax_jurisdiction | `jurs` codes named in `desc_r_12` | Linked from tax_1 (`tax_has_tax_jurisdiction`); `jurisdiction_type` only where the HCAD name states it (ISD, city/village, county, hospital district, port authority, college, MUD/UD, WCID/FWSD, improvement/management district), otherwise null |
-| property_improvement | `permits.txt` | Permits v1 rules (`harris/transform/harris-tx-permits/transform.mjs`, Atlas 165): only rows with an issuing agency in `desc_r_12`; HCAD field checks (`000`/blank agency) and categories 09, 39, 16, 35, 50, 60 are not permits. `request_identifier` `<acct>:<id>`, `permit_number` when `id` has 6+ digits, `improvement_type`/`action` from the category, `permit_issue_date` (12/30/1899 = none) |
+| property_improvement | `permits.txt` | Permits v1 rules (`harris/transform/harris-tx-permits/transform.mjs`, Atlas 165): only rows with an issuing agency in `desc_r_12`; HCAD field checks (`000`/blank agency) and categories 09, 39, 16, 35, 50, 60 are not permits. `permit_number` when `id` has 6+ digits, `improvement_type`/`action` from the category, `permit_issue_date` (12/30/1899 = none) |
 
-Every entity's `source_http_request` is the receipt's GET of `Real_acct_owner.zip`.
+Every entity links (`<class>_has_source_http_request`) to one `source_http_request` entity: the receipt's GET of
+`Real_acct_owner.zip`.
 
 ## Known gaps (need a person)
 

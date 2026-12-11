@@ -23,10 +23,12 @@
 // --out                            <out>/<parcel>.zip and <out>/split-summary.json, <out>/registered-not-in-prepared.txt
 //
 // Works as a Transform split (county-pipeline `split.splitter`: dir bexar/registered-seeds, entry reseed.mjs).
-// Each zip keeps every member byte for byte except parcel.json and address.json (the registered Seed, verbatim, for a
-// parcel in the lookup; the prepared Seed otherwise), captures.json (gains `seed`: {registered, property_cid,
-// source}) and, with --geometry, the page capture. The zips are read in parcel order alongside the lookup (it is
-// sorted by parcel_identifier), so memory holds one lookup line at a time. Same inputs, same bytes.
+// Each zip keeps every member byte for byte except parcel.json and address.json (the registered Seed for a parcel in
+// the lookup; the prepared Seed otherwise; either without request_identifier and source_http_request since lexicon
+// #225, so the property CID is a new one), source_http_request.json (the Seed's request), captures.json (gains
+// `seed`: {registered, property_cid of the Seed written, source}) and, with --geometry, the page capture. The zips
+// are read in parcel order alongside the lookup (it is sorted by parcel_identifier), so memory holds one lookup line
+// at a time. Same inputs, same bytes.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
@@ -103,6 +105,8 @@ export function addKey(text, key, value) {
   return `${body}${Object.keys(page).length ? ',' : ''}\n  ${JSON.stringify(key)}: ${JSON.stringify(value)}\n}${text.slice(close + 1)}`;
 }
 
+const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
+
 /** One prepared zip with its Seed (and geometry) replaced. Returns { files, chosen, preparedCid }. */
 export function reseedZip(files, entry, { source, geometryKey } = {}) {
   const get = (name) => files.find(([n]) => n === name)?.[1];
@@ -111,10 +115,14 @@ export function reseedZip(files, entry, { source, geometryKey } = {}) {
   const preparedCid = seedCid(prepared.parcel, prepared.address);
   const chosen = chooseSeed(entry, prepared);
   const captures = JSON.parse(get('captures.json'));
+  // lexicon #225: the Seed's request is source_http_request.json (a prepared zip may already have one)
+  const request = chosen.parcel.source_http_request || (get('source_http_request.json') && JSON.parse(get('source_http_request.json')));
+  if (!request) throw new Error('no source_http_request for the Seed');
+  const parcel = bare(chosen.parcel); const address = bare(chosen.address);
   const replace = {
-    'parcel.json': chosen.registered ? JSON.stringify(chosen.parcel) : get('parcel.json'),
-    'address.json': chosen.registered ? JSON.stringify(chosen.address) : get('address.json'),
-    'captures.json': JSON.stringify({ ...captures, seed: { registered: !!chosen.registered, property_cid: seedCid(chosen.parcel, chosen.address), ...(source ? { source } : {}) } }),
+    'parcel.json': JSON.stringify(parcel),
+    'address.json': JSON.stringify(address),
+    'captures.json': JSON.stringify({ ...captures, seed: { registered: !!chosen.registered, property_cid: seedCid(parcel, address), ...(source ? { source } : {}) } }),
   };
   const geometry = (geometryKey && entry && entry.geometry) || [];
   if (geometry.length) {
@@ -122,13 +130,15 @@ export function reseedZip(files, entry, { source, geometryKey } = {}) {
     if (!page || !/\.json$/i.test(page.path || '')) throw new Error('--geometry needs a JSON page capture');
     replace[page.path] = addKey(get(page.path).toString('utf8'), geometryKey, { source, geometry });
   }
-  return { files: files.map(([n, b]) => [n, n in replace ? replace[n] : b]), chosen, preparedCid, geometry: geometry.length };
+  const out = files.filter(([n]) => n !== 'source_http_request.json').map(([n, b]) => [n, n in replace ? replace[n] : b]);
+  out.splice(out.findIndex(([n]) => n === 'captures.json'), 0, ['source_http_request.json', JSON.stringify(request)]);
+  return { files: out, chosen, preparedCid, geometry: geometry.length };
 }
 
 /**
  * Known, harmless request_identifier differences: the only one is Bexar's GIS-layer Seed for a parcel whose GIS row
  * had no situs address, registered as "BCAD<account>-OID<GIS OBJECTID>" (11 parcels, e.g. BCAD1383590-OID699523), where
- * the prepared zip says "<account>". The registered parcel.json is written verbatim, so the output is as published.
+ * the prepared zip says "<account>". Checked only when the prepared parcel.json still has a request_identifier.
  */
 export function sameRequest(stem, prepared, entry) {
   return String(prepared.request_identifier) === stem && new RegExp(`^BCAD${stem}-OID\\d+$`).test(String(entry.request_identifier));
@@ -199,7 +209,7 @@ export async function main(argv) {
     // The zip must be the parcel its name says, and name the same request as the published Seed.
     const prepared = JSON.parse(files.find(([n]) => n === 'parcel.json')?.[1] ?? 'null');
     if (!prepared || String(prepared.parcel_identifier) !== stem) throw new Error(`${stem}.zip: parcel.json is parcel ${prepared && prepared.parcel_identifier}`);
-    if (entry && String(prepared.request_identifier) !== String(entry.request_identifier) && !sameRequest(stem, prepared, entry)) {
+    if (entry && prepared.request_identifier != null && String(prepared.request_identifier) !== String(entry.request_identifier) && !sameRequest(stem, prepared, entry)) {
       throw new Error(`${stem}.zip: request_identifier ${prepared.request_identifier} is not the published ${entry.request_identifier}`);
     }
     const r = reseedZip(files, entry, { source, geometryKey: a.geometry });

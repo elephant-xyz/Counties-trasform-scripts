@@ -40,18 +40,25 @@ function fixture({ geometry = false } = {}) {
 }
 const member = (zip, name) => readZip(readFileSync(zip)).find(([n]) => n === name)[1].toString('utf8');
 
-test('a published parcel gets its registered Seed verbatim; a new parcel keeps the prepared one', async () => {
+test('a published parcel gets its registered Seed; a new parcel keeps the prepared one; both without the request fields', async () => {
   const f = fixture();
   const args = ['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--allow-missing', f.allow, '--max-new', '1'];
   const s = await main([...args, '--out', f.out]);
   assert.equal(seedCid(REGISTERED.parcel, REGISTERED.address), REGISTERED.property_cid);
   const z = path.join(f.out, '01000100010.zip');
-  assert.equal(seedCid(JSON.parse(member(z, 'parcel.json')), JSON.parse(member(z, 'address.json'))), REGISTERED.property_cid);
+  // lexicon #225: the Seed without request_identifier and source_http_request (a new property CID); its request is a file
+  const bare = ({ source_http_request, request_identifier, ...x }) => x;
+  assert.deepEqual(JSON.parse(member(z, 'parcel.json')), bare(REGISTERED.parcel));
+  assert.deepEqual(JSON.parse(member(z, 'address.json')), bare(REGISTERED.address));
+  assert.deepEqual(JSON.parse(member(z, 'source_http_request.json')), REGISTERED.parcel.source_http_request);
+  const cid = seedCid(bare(REGISTERED.parcel), bare(REGISTERED.address));
+  assert.notEqual(cid, REGISTERED.property_cid);
   const captures = JSON.parse(member(z, 'captures.json'));
-  assert.deepEqual(captures.seed, { registered: true, property_cid: REGISTERED.property_cid, source: { atlas_file: 'counties/GA/cobb.json', cid: 'bagu-test', sha256: captures.seed.source.sha256 } });
+  assert.deepEqual(captures.seed, { registered: true, property_cid: cid, source: { atlas_file: 'counties/GA/cobb.json', cid: 'bagu-test', sha256: captures.seed.source.sha256 } });
   assert.equal(member(z, 'captures/page.json'), prepared('01000100010')[3][1]); // the page is untouched
   const n = path.join(f.out, '09999999999.zip');
-  for (const name of ['parcel.json', 'address.json']) assert.equal(member(n, name), Object.fromEntries(prepared('09999999999'))[name]);
+  for (const name of ['parcel.json', 'address.json']) assert.deepEqual(JSON.parse(member(n, name)), bare(JSON.parse(Object.fromEntries(prepared('09999999999'))[name])));
+  assert.deepEqual(JSON.parse(member(n, 'source_http_request.json')), QP('09999999999'));
   assert.equal(JSON.parse(member(n, 'captures.json')).seed.registered, false);
   assert.deepEqual({ zips: s.zips, seed_registered: s.seed_registered, seed_new: s.seed_new, registered_not_in_prepared: s.registered_not_in_prepared },
     { zips: 2, seed_registered: 1, seed_new: 1, registered_not_in_prepared: 1 });

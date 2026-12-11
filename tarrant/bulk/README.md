@@ -37,8 +37,8 @@ against its page receipt's sha256, before anything is read.
 - **Parcel list:** the real-property accounts of PropertyData (`RP` = `R` or `C`), as in the County publish.
   Business personal property (`P`), minerals (`M`) and blank-`RP` rows are not parcels. 2026-12-02 file: 725,987
   accounts.
-- **Parcel ID:** `Account_Num`, zero-padded to TAD's 8 digits (`03408744`). It is the `parcel_identifier`,
-  `request_identifier` and zip name.
+- **Parcel ID:** `Account_Num`, zero-padded to TAD's 8 digits (`03408744`). It is the `parcel_identifier` and the
+  zip name.
 - **True Prodigy:** `prop_id` (cols 1-12) as a number equals `Account_Num`. Every row of the account is kept. The
   handler takes the first row's situs. A later row with a different situs and a higher `sup_num` replaces it
   (fetch.mjs `pack`).
@@ -49,15 +49,29 @@ against its page receipt's sha256, before anything is read.
 
 | Entry | Holds |
 |---|---|
-| `parcel.json`, `address.json` | the Seed: the registered Seed verbatim for a published account, else the handler's own `seedFor()` |
-| `captures.json` | `{captures: [{name, path, provenance}], seed: {registered, property_cid, source}}`: per source, the request, capture id and time, Oracle prepare key, sha256, zip member, Last-Modified; `seed.source` is the lookup's `receipt.source` and sha256 |
+| `parcel.json`, `address.json` | the Seed: the registered Seed for a published account, else the handler's own `seedFor()`; without `request_identifier` and `source_http_request` (lexicon #225) |
+| `source_http_request.json` | the Seed's request (its parcel's: the PropertyData GET) |
+| `captures.json` | `{captures: [{name, path, provenance}], seed: {registered, property_cid, source, address_request?}}` (`address_request`: the Seed address's own request when it is not the parcel's, e.g. the True Prodigy GET): per source, the request, capture id and time, Oracle prepare key, sha256, zip member, Last-Modified; `seed.source` is the lookup's `receipt.source` and sha256 |
 | `captures/cama.json` | `{parcel_identifier, source, records: {property_data: {header, rows}, appraisal_info: {rows}}}`: the account's verbatim lines |
 | `captures/gis-parcels.json` | `{parcel_identifier, source, records: [{page, request, response_sha256, attributes, geometry}]}`: the verbatim features |
 | `captures/registered-geometry.json` | `{parcel_identifier, property_cid, source, geometry: [object]}`: the property's published geometry objects (registered Seed with published geometry only) |
 
+## Lexicon #225: requests are entities
+
+Since lexicon #225 (elephant-cli v2 #273) no entity carries `request_identifier` or `source_http_request`, and the CLI
+no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID from `ctx.input.parcel`. Each
+distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
+`<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field (a registered Seed too, so every property CID is new;
+its address text, point and boundaries are still the registered ones); the split writes the parcel's request as
+`source_http_request.json` (`ctx.input.source_http_request`) and, when the Seed address cites another one (the True
+Prodigy GET), that one as `captures.json` `seed.address_request`. The handler links the Seed's `parcel` and `address`
+to them; a registered geometry object loses the two fields and is linked to its published request.
+Every property CID is new (the Seed changed), as intended.
+
 ## Seed and property CIDs
 
-A property's ID is the CID of its Seed. Every account already in the published County group keeps it: the split
+Before lexicon #225 a property's ID was the CID of its Seed, as published (below); since #225 every Seed changed, so
+every property CID is new. A property's ID is the CID of its Seed. Every account already in the published County group keeps it: the split
 writes the **registered** Seed (`--source registered-seeds`, required) byte for byte, and builds a Seed only for an
 account the group does not have. The split refuses a lookup that is not Tarrant's (`receipt.county` must be
 `tarrant-tx`), was built without `--geometry`, is not of the group given with `--expect-group-cid` (checked against
@@ -97,7 +111,8 @@ property CID (2 new).
 
 A new Seed is built exactly as the publish built it:
 
-- `parcel.json`: `{parcel_identifier, request_identifier, source_http_request}`, citing the PropertyData GET.
+- `parcel.json`: `{parcel_identifier}` (before #225 also `request_identifier` and `source_http_request`), citing the
+  PropertyData GET.
 - `address.json`: when a True Prodigy situs exists, `"<num> <prefix> <street> <suffix>[ #unit], <CITY>, TX <zip5>"`
   with `city_name`, `postal_code`, `unit_identifier`, `state_code`, `country_code` and `municipality_name` (from the
   TAD city code in `entities`), citing the True Prodigy GET.

@@ -26,12 +26,14 @@
 // sample: the first N real-property accounts in file order). The anchor decides which parcels get a zip: real
 // property (propType R), not DCAD's builder plan reference accounts. An account without a situs street or city has
 // no Seed address. With registered-seeds, an account Atlas published that way gets its registered Seed: the published
-// property.json and parcel.json and no address.json, which `elephant-cli package --property-seed` builds into the same
-// property_has_parcel Seed (the published property CID). Otherwise it is skipped and listed in split-summary.json, or
-// with --no-situs null-address written with an address.json whose unnormalized_address is null (a new property CID).
+// property.json and parcel.json without request_identifier and source_http_request (lexicon #225, so a new property
+// CID) and no address.json, which `elephant-cli package --property-seed` builds into a property_has_parcel Seed.
+// Otherwise it is skipped and listed in split-summary.json, or with --no-situs null-address written with an
+// address.json whose unnormalized_address is null.
 //
 // Each zip: parcel.json and address.json (the Seed, handler.js seedFromRecord: the rule Atlas published), or for a
-// registered Seed without an address parcel.json and property.json, then captures.json,
+// registered Seed without an address parcel.json and property.json, then source_http_request.json (the Seed's
+// request, lexicon #225), captures.json,
 // and captures/<source>.json = {parcel_identifier, source, records} with the parcel's records as they are in the file
 // (a JSON record re-serialized without whitespace; a roll line verbatim with its file name; a GIS feature's attributes
 // and stored shape). `source` is the capture's provenance: request, capture time, prepare key, file, sha256, member.
@@ -413,10 +415,14 @@ export async function split({ sources, out, parcels = null, limit = null, bucket
       const seed = isNew ? seedFromRecord(nightlyRecord(JSON.parse(per['cama-nightly'].get(pid)[0])), provenance['cama-nightly'].request)
         : seedFromRecord(JSON.parse(per.cama.get(pid)[0]), provenance.cama.request);
       const reg = registeredUsed.has(pid) ? registered.byPid.get(pid) : null;
-      const address = seed.address || { source_http_request: seed.parcel.source_http_request, request_identifier: pid, unnormalized_address: null, latitude: null, longitude: null };
+      const address = seed.address || { unnormalized_address: null, latitude: null, longitude: null };
       if (reg) { stats.registered_seed_written = (stats.registered_seed_written || 0) + 1; if (seed.address) stats.registered_seed_situs_now = (stats.registered_seed_situs_now || 0) + 1; }
-      const seedFiles = reg ? [['parcel.json', JSON.stringify(reg.parcel)], ['property.json', JSON.stringify(reg.property)]]
+      // lexicon #225: the registered Seed's request_identifier and source_http_request are no longer fields; its
+      // request goes to source_http_request.json like a built Seed's (so the property CID is a new one)
+      const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
+      const seedFiles = reg ? [['parcel.json', JSON.stringify(bare(reg.parcel))], ['property.json', JSON.stringify(bare(reg.property))]]
         : [['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(address)]];
+      seedFiles.push(['source_http_request.json', JSON.stringify(reg ? reg.parcel.source_http_request : seed.request)]);
       const captures = []; const body = [];
       for (const n of names) {
         if (n === 'cama-nightly' && !isNew) continue; // the nightly row is the base of new accounts only
