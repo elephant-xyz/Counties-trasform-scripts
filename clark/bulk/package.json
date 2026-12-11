@@ -1,0 +1,8 @@
+{
+  "name": "clark-bulk",
+  "private": true,
+  "type": "module",
+  "description": "Clark County, NV: raw Assessor sources to per-parcel package inputs (split.mjs) and the per-parcel County handler (handler.js)",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}
