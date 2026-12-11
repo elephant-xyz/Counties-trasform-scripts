@@ -508,7 +508,9 @@ const money = (v) => (num(v) === null ? null : Math.round(num(v) * 100) / 100);
 const isoDate = (v) => (v ? String(v).slice(0, 10) : null);
 const year = (v) => { const y = int(v); return y && y >= 1700 && y <= 2100 ? y : null; };
 const bump = (stats, key, n = 1) => { stats[key] = (stats[key] || 0) + n; };
-const splitCodes = (v) => (v ? String(v).split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean) : []);
+// Unique codes in first-seen order: the roll repeats a code in a few rows (19 accounts list exemptcodes 'HS,HS');
+// a repeat is the same exemption, not a second one, and would write the same output name twice.
+const splitCodes = (v) => (v ? [...new Set(String(v).split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean))] : []);
 
 /** A request object with the same members as the archived receipt's request (method, url, multiValueQueryString). */
 export function requestOf(r) {
