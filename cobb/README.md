@@ -128,6 +128,49 @@ Every Node script needs Node 22.18 or later and `playwright-core` (`npm install`
 5. Back up the raw captures: run `pipeline/backup/plan.py`, `build.sh`, `upload.sh`, `verify.sh`,
    then `readme.py`, with the stage folder, bucket and prefix as arguments.
 
+**Seed and property CIDs (county-pipeline re-runs).** A property's ID is the CID of its Seed (`parcel.json` +
+`address.json`). `elephant-cli package` takes the Seed from the input zip as it is; the scripts cannot change it. The
+published Seeds are the ones run `full-20261126` registered: the address is the one `scripts/` wrote in scripts mode
+(`unnormalized_address`, `state_code` GA, `country_code` US, `municipality_name` null). The Seeds Oracle prepared on
+2026-12-06 carry another address (`county_name` Cobb, `latitude` / `longitude` null), so a re-run on those zips gives
+every parcel a new property ID (all 266,236; the 40,590 permits and the HOA records stay on the old ones). Before a
+re-run, put the registered Seed back into each prepared zip with `registered-seeds/`:
+
+```bash
+# lookup from the County group in counties/GA/cobb.json: the parcel, address and address_has_parcel table parts
+python3 cobb/registered-seeds/build.py --tables <tables dir> --atlas cobb.json --out <lookup dir>
+aws s3 cp --recursive <lookup dir>/ \
+  s3://elephant-oracle-prepare/prepare/ga/cobb/registered-seeds/baguqeeragaqgpeix2i3l4z7x3iockpich72gkgio5h6vc5pi435i5hws4ifa/
+node cobb/registered-seeds/reseed.mjs --source parcels=<prepared zips> --source registered-seeds=<lookup dir> --out <dir>
+node --test cobb/registered-seeds/test/*.test.mjs
+```
+
+`build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
+the row's `property_cid`. `reseed.mjs` changes only `parcel.json`, `address.json` and `captures.json` (`seed`:
+registered, property CID of the Seed written, lookup source) and adds `source_http_request.json`; a parcel not in the
+lookup keeps its prepared Seed. Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline
+`source_http_request` from every class, so the Seed is written without them (registered or prepared) and its request
+goes to `source_http_request.json`: every property ID changes (intended). The run stops on a zip whose
+`parcel.json` names another parcel or another request than the published Seed, on more new parcels than `--max-new`
+(2026-12-06: 8), and on a published parcel with no prepared zip unless `--allow-missing <file>` lists it (2026-12-06:
+none; all 266,246 published parcels have a zip). Cobb publishes no
+parcel geometry. As a county-pipeline split (the zips land under `runs/elephant-splits/` and use the
+`county-archive-cobb-ga` mapping, as there is no `-bulk` one):
+
+```json
+"split": {
+  "county": "cobb-ga",
+  "sources": {
+    "parcels": "s3://elephant-oracle-prepare/prepare/ga/cobb/parcels/2026-12-06/",
+    "registered-seeds": "s3://elephant-oracle-prepare/prepare/ga/cobb/registered-seeds/baguqeeragaqgpeix2i3l4z7x3iockpich72gkgio5h6vc5pi435i5hws4ifa/"
+  },
+  "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "cobb/registered-seeds", "entry": "reseed.mjs" },
+  "extra_args": ["--max-new", "8"],
+  "upload_concurrency": 64,
+  "timeout_minutes": 360
+}
+```
+
 **Permits, first pass (Atlas #191).**
 
 1. Bulk sources with no browser: run `bin/permit-bulk-snapshot.mjs --county cobb --jurisdiction <mableton|powder-springs>`

@@ -4,7 +4,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const cheerio = require("cheerio");
+const { loadDom, buildingSections: uniqueBuildingSections } = require("./sharedDom");
 const fallbackHtml = `<!DOCTYPE html><html><body>
 <div id="details_value">
   <div id="propDetail"><table>
@@ -636,13 +636,24 @@ pushExactCodeMapping(
   },
 );
 
+// Classified once per (code, description): every building of a parcel gets the same extra-feature list, and the
+// answer depends on nothing else. Callers only read the classification.
+const FEATURE_CLASSIFICATIONS = new Map();
+
 function classifyExtraFeature(feature) {
   if (!feature) return null;
   const code = feature.code ? String(feature.code).trim().toUpperCase() : "";
   const description = feature.description
     ? String(feature.description).trim().toUpperCase()
     : "";
+  const key = `${code}\n${description}`;
+  if (!FEATURE_CLASSIFICATIONS.has(key)) {
+    FEATURE_CLASSIFICATIONS.set(key, classifyFeatureText(code, description));
+  }
+  return FEATURE_CLASSIFICATIONS.get(key);
+}
 
+function classifyFeatureText(code, description) {
   const layoutMatches = [];
   const accessoryMatches = [];
   const smartFeatureSet = new Set();
@@ -1037,13 +1048,13 @@ function extractUtilityFallback($, extraFeatures) {
 
 function main() {
   const html = loadHtml();
-  const $ = cheerio.load(html);
+  const $ = loadDom(html);
 
   const reId = textTrim($, "#ctl00_cphBody_lblRealEstateNumber") || "unknown";
   const propKey = `property_${reId}`;
   const extraFeatures = extractExtraFeatures($);
 
-  const buildingSections = $("#details_buildings .actualBuildingData");
+  const buildingSections = uniqueBuildingSections($);
   const totalBuildings =
     parseNumber(textTrim($, "#ctl00_cphBody_lblNumberOfBuildings")) ||
     (buildingSections.length > 0 ? buildingSections.length : null);

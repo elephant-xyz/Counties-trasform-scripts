@@ -6,7 +6,7 @@
 //   input.html                 the captured parcel report (Application.aspx ... PageID=9969&KeyValue=<PARID>):
 //                              the full page, or the trimmed capture (<title> + main#maincontent); both
 //                              give the same output
-//   property_seed.json         seed: parcel_id, request_identifier, source_http_request
+//   property_seed.json         seed: parcel_id (or parcel.json: parcel_identifier)
 //   unnormalized_address.json  seed: full_address
 // Writes data/*.json (lexicon entities and relationship files) and
 // data/source_payload.ndjson (every parsed page fact, including lexicon gaps and
@@ -20,8 +20,9 @@
 // nothing else. Every report module is a `section[id$="_mSection"]` inside
 // `main#maincontent`; lookups are scoped to that element when it is present.
 //
-// Every entity carries the seed's source_http_request (GET of the report URL,
-// no headers) and the PARID as request_identifier. Unmapped source codes are
+// Since lexicon #225 no entity carries request_identifier or source_http_request: the request is its own class,
+// linked by <class>_has_source_http_request, and scripts mode (elephant-cli and Transform's glued handler) files
+// none of those relationships yet, so prov() writes nothing. Unmapped source codes are
 // kept raw with a warning and never abort the parcel. The parcel aborts only
 // when the capture is not a report for the seed's parcel.
 
@@ -422,9 +423,11 @@ function main() {
   const seedAddr = readJSON("unnormalized_address.json") || readJSON("address.json") || {};
   if (!seed) throw new Error("property_seed.json (or parcel.json) is missing from the input");
   const seedParcel = String(seed.parcel_id || seed.parcel_identifier || seed.request_identifier || "");
-  const req = seed.source_http_request;
+  // source_payload's request_identifier: the PARID (the Seed has no request_identifier since lexicon #225)
   const requestId = String(seed.request_identifier || seedParcel);
-  const prov = () => ({ source_http_request: req, request_identifier: requestId });
+  // Every entity's request is the Seed's (the report page). It is kept at every call so the link can be written here
+  // once scripts mode files <class>_has_source_http_request (lexicon #225); until then nothing is stamped.
+  const prov = () => ({});
 
   const page = readPage(fs.readFileSync(path.join(process.cwd(), "input.html"), "utf8"));
   const { $ } = page;

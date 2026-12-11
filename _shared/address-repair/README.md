@@ -21,6 +21,9 @@ no model, no network.
 - **Site addresses only** (the property's own address), not owner mailing addresses.
 - **Unit required** when the property is condo-like, or when two or more **homes** share one street address
   (a home and its empty lot sharing an address is not a unit).
+- **Two-letter county suffixes** `CR` (Cir), `BV` (Blvd), `PY` (Pkwy), `TL` (Trl), as Mecklenburg NC writes them, are
+  tried only for a text that is `UNPARSEABLE` without them, and only as the street's last word not right after a number
+  (`CR 23`, `OAK ST 140 CR` are county roads). An address that parses today never changes.
 - **Reason codes:** `NO_ADDRESS_TEXT`, `NO_HOUSE_NUMBER`, `UNPARSEABLE`, `SCHEMA_PATTERN_FAIL`, `NO_PARCEL_MATCH`,
   `MULTIPLE_PARCEL_MATCH`, `UNIT_REQUIRED_NOT_FOUND`.
 - **Property IDs must not change:** the Seed's address stays exactly as published; the repaired address is a new

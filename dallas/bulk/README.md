@@ -39,8 +39,9 @@ The split keeps, per account, every row of the 14 anchor tables (`ACCOUNT_INFO`,
 
 `handler.js` `seedFiles`, from the anchor's `ACCOUNT_INFO` row (the rules of the published County group, Atlas #182):
 
-- `parcel.json`: `parcel_identifier` = `request_identifier` = `ACCOUNT_NUM`; `source_http_request` = the receipt's GET
-  of `DCAD2026_CURRENT.ZIP` split into `url` + `multiValueQueryString` (`id`, `type`), as published.
+- `parcel.json`: `parcel_identifier` = `ACCOUNT_NUM`.
+- `source_http_request.json` (the Seed's request) = the receipt's GET of `DCAD2026_CURRENT.ZIP` split into `url` +
+  `multiValueQueryString` (`id`, `type`), as published.
 - `address.json`: `unnormalized_address` = `"<STREET_NUM> <STREET_HALF_NUM> <FULL_STREET_NAME>[ BLDG <BLDG_ID>][ UNIT <UNIT_ID>], <city>, TX <zip5>"`
   (number `0` and empty parts dropped); city = `PROPERTY_CITY` without ` (DALLAS CO)`, none for `NO TOWN`; also
   `city_name` = `municipality_name`, `postal_code`, `plus_four_postal_code` (9-digit ZIP, not `0000`), `unit_identifier`,
@@ -49,7 +50,12 @@ The split keeps, per account, every row of the 14 anchor tables (`ACCOUNT_INFO`,
 
 Checked against the published per-account County groups (`prepare/tx/dallas/parcels/2026-12-06/<acct>.zip`): the
 Seed objects equal the published ones for 3,555 of 3,555 sample accounts, and the property CIDs `elephant-cli
-package` computes equal the published `property_cid` for 3,555 of 3,555.
+package` computes equal the published `property_cid` for 3,555 of 3,555 (before lexicon #225).
+
+Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
+property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
+linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
+distinct request, the Seed's `parcel` and `address` included).
 
 ## County group (`handler.js`)
 
@@ -62,9 +68,9 @@ package` computes equal the published `property_cid` for 3,555 of 3,555.
 | layout | dwelling room counts, `RES_ADDL` improvements, pool/spa/deck flags | One layout per bedroom/bath/kitchen; garages, carports, sheds, pools, patios, decks, basements … with size and year |
 | tax | `ACCOUNT_APPRL_YEAR` of the certified 2022–2025 rolls and of the anchor | Market, assessed (2026: the homestead-capped value), land, building, taxable per unit, ag value, homestead cap loss; 2026 `yearly_tax_amount` = sum of the account's TRW 2026 levies, only when the Tax Office collects every taxing unit of the account (never a partial bill) |
 | sales_history, deed | `DEED_TXFR_DATE`, `LEGAL4` | The anchor's transfer (date null when DCAD leaves it blank; written only with a deed reference or an owner) with its deed (`INT<n>` instrument or `VOL<v>/<p>`); every other roll's distinct earlier/later transfer date as its own sale (no deed) |
-| person / company, mailing_address | `OWNER_NAME1`, `OWNER_ADDRESS_LINE2-4`, city, state, ZIP, country | Company when the name carries an entity word (LLC, INC, TRUST, ISD, CITY OF …); else a person only when it is `LAST FIRST [MIDDLE] [JR/SR/II/III/IV]` (first owner, before `&`); a name that fits neither is not written; `EXCLUDE_OWNER` = `Y` writes none |
+| person / company, mailing_address | `OWNER_NAME1`, `OWNER_ADDRESS_LINE2-4`, city, state, ZIP, country | Company when the name carries an entity or business word (LLC, INC, TRUST, ISD, CITY OF, STORAGE, APARTMENTS, IGLESIA …), or is not 2-3 words before `&` and carries a business word that can also be a name part (PLAZA, CHAPEL, MISSION …); else a person only when it is `LAST FIRST [MIDDLE] [JR/SR/II/III/IV]` (first owner, before `&`); a name that fits neither is not written; `EXCLUDE_OWNER` = `Y` writes none |
 
-Every record's `source_http_request` is the GET of the roll it came from.
+Every record is linked (`<class>_has_source_http_request`) to the GET of the roll it came from.
 
 ## Checked against Atlas
 

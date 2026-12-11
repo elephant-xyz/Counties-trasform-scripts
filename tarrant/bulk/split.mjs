@@ -1,14 +1,22 @@
 #!/usr/bin/env node
 // Tarrant County, TX: split the raw archived TAD files into one `elephant-cli package` input zip per account.
 //
-//   node tarrant/bulk/split.mjs --source cama=<dir> --source gis-parcels=<dir> --out <dir>
-//                               [--parcels <file>] [--limit N] [--buckets 256] [--tmp <dir>]
+//   node tarrant/bulk/split.mjs --source cama=<dir> --source gis-parcels=<dir> --source registered-seeds=<dir>
+//                               --out <dir> [--parcels <file>] [--limit N] [--buckets 256] [--tmp <dir>]
+//                               [--expect-group-cid <cid>] [--new-seeds]
 //
 // --source cama=<dir>         local copy of s3://elephant-oracle-prepare/prepare/tx/tarrant/cama/ (or its bulk/
 //                             folder): the capture folders holding PropertyData.zip and TP_All_Taxing_Units.zip,
 //                             each with its receipt.json
 // --source gis-parcels=<dir>  local copy of .../gis-parcels/ (one capture: ids.json.gz, pages/page-NNNN.json.gz and
 //                             their .receipt.json)
+// --source registered-seeds=<dir>  the Seeds of the published Atlas County group (receipt.json +
+//                             registered-seeds.ndjson.gz, _shared/registered-seeds/build.py; archived at
+//                             prepare/tx/tarrant/registered-seeds/<county group cid>/), built with --geometry.
+//                             Required: without it every parcel would get a new property ID. The receipt must be
+//                             Tarrant's (county tarrant-tx); at least 95% of its accounts must be in PropertyData.
+// --expect-group-cid          the Atlas County group CID the lookup must have been built from (receipt.source.cid)
+// --new-seeds                 run without the lookup (tests only: every Seed is built anew); needs --limit or --parcels
 // --parcels                   only these accounts (first column of each line; padded to TAD's 8 digits)
 // --limit                     at most N accounts (the first N real-property accounts of PropertyData, in file order)
 // --out                       <out>/<account>.zip per account and <out>/split-summary.json
@@ -18,12 +26,22 @@
 // receipt, before it is used. Each source is streamed once (the 14 GB True Prodigy APPRAISAL_INFO member is inflated
 // as a stream) into gzip hash buckets on disk, then the zips are written bucket by bucket: memory holds one bucket.
 // Records are kept verbatim: PropertyData lines (with the header line), APPRAISAL_INFO lines, ArcGIS features. The
-// Seed (parcel.json, address.json) is written by the handler's own seedFor(). Same inputs, same bytes.
+// Seed (parcel.json, address.json) is the registered Seed for an account in the published group, else the handler's
+// own seedFor(); either way without request_identifier and source_http_request (lexicon #225, so every property CID is
+// a new one), and the Seed's request (the parcel's) is written as source_http_request.json. The account's published boundaries (geometry objects) go in captures/registered-geometry.json
+// and the handler writes them in place of the OD_Parcels ones; an account without published geometry falls back to
+// OD_Parcels. Accounts of the lookup that PropertyData no longer has are listed in <out>/registered-not-in-raw.txt.
+// Same inputs, same bytes.
 //
-// Each zip: parcel.json, address.json, captures.json ({captures: [{name, path, ...provenance}]}),
+// Each zip: parcel.json, address.json, source_http_request.json, captures.json ({captures: [{name, path,
+//                              ...provenance}], seed: {registered, property_cid (the published one this Seed
+//                              replaces), source: the lookup's receipt source and sha256, address_request: the
+//                              Seed address's own request when it is not the parcel's (the situs file)}}),
 //   captures/cama.json         {parcel_identifier, source: {property_data, appraisal_info}, records: {
 //                                property_data: {header, rows: [line]}, appraisal_info: {rows: [line]}}}
 //   captures/gis-parcels.json  {parcel_identifier, source, records: [{page, request, attributes, geometry}]}
+//   captures/registered-geometry.json  {parcel_identifier, property_cid, source, geometry: [object]} (published
+//                              boundaries; only for a registered Seed whose property has geometry in the group)
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream, mkdirSync, readFileSync, writeFileSync, rmSync, openSync, readSync, closeSync, fstatSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { once } from 'node:events';
@@ -31,7 +49,8 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGzip, createGunzip, createInflateRaw, gunzipSync } from 'node:zlib';
 import { zipFiles } from './zip.mjs';
-import { seedFor, pad } from './handler.js';
+import { seedFor, pad, bareSeed } from './handler.js';
+import { openRegisteredSeeds, registeredSeeds, chooseSeed, cidOf } from './registered-seeds.mjs';
 
 // ---- zip member streaming (zip64 aware; from bulk/split.mjs) ----
 function zipEntries(file) {
@@ -148,14 +167,19 @@ function parseArgs(argv) {
     else if (k === '--limit') { a.limit = Number(v); i++; }
     else if (k === '--buckets') { a.buckets = Number(v); i++; }
     else if (k === '--tmp') { a.tmp = v; i++; }
+    else if (k === '--expect-group-cid') { a.expectGroupCid = v; i++; }
+    else if (k === '--new-seeds') a.newSeeds = true;
     else throw new Error(`unknown argument ${k}`);
   }
-  if (!a.out || !a.sources.cama || !a.sources['gis-parcels']) throw new Error('usage: split.mjs --source cama=<dir> --source gis-parcels=<dir> --out <dir> [--parcels f] [--limit N]');
+  if (!a.out || !a.sources.cama || !a.sources['gis-parcels']) throw new Error('usage: split.mjs --source cama=<dir> --source gis-parcels=<dir> --source registered-seeds=<dir> --out <dir> [--parcels f] [--limit N] [--expect-group-cid cid] [--new-seeds]');
   if (a.limit != null && !(Number.isInteger(a.limit) && a.limit > 0)) throw new Error('--limit must be a positive integer');
   return a;
 }
 
 export async function split(args) {
+  if (!args.sources['registered-seeds'] && !args.newSeeds) throw new Error('--source registered-seeds=<dir> is required (it keeps the published property IDs; --new-seeds builds every Seed anew, for tests only)');
+  if (args.sources['registered-seeds'] && args.newSeeds) throw new Error('--new-seeds and --source registered-seeds exclude each other');
+  if (args.newSeeds && !args.limit && !args.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
   const t0 = Date.now();
   const log = (m) => process.stderr.write(`[split ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}\n`);
   const cama = findReceipts(args.sources.cama).filter((c) => c.receipt.source === 'cama');
@@ -165,19 +189,22 @@ export async function split(args) {
   if (gis.length !== 1) throw new Error(`gis-parcels: expected one capture, found ${gis.length}`);
   const gisCap = gis[0];
   for (const c of [pdCap, tpCap, gisCap]) { log(`verify ${c.dir}`); await verifyCapture(c); }
+  const lookup = args.sources['registered-seeds'] ? openRegisteredSeeds(args.sources['registered-seeds'], { county: 'tarrant-tx', groupCid: args.expectGroupCid }) : null;
+  if (lookup && lookup.receipt.with_geometry == null) throw new Error('the registered Seeds lookup was built without --geometry (Tarrant carries the published boundaries)');
+  const seedSource = lookup ? { ...lookup.receipt.source, sha256: lookup.receipt.files.find((f) => f.name === 'registered-seeds.ndjson.gz').sha256 } : null;
 
   const allow = args.parcels ? new Set(readFileSync(args.parcels, 'utf8').split('\n').map((l) => l.split(/[\t,\s]/)[0].trim()).filter(Boolean).map(pad)) : null;
   const tmp = args.tmp || path.join(args.out, '.buckets');
   mkdirSync(args.out, { recursive: true });
   const buckets = new Buckets(tmp, args.buckets);
-  const summary = { captures: {}, property_data_rows_by_rp: {}, accounts: 0, accounts_with_several_rows: 0, appraisal_info_rows_read: 0, appraisal_info_rows_kept: 0, accounts_with_appraisal_info: 0, gis_pages: 0, gis_features: 0, gis_features_kept: 0, accounts_with_geometry: 0, zips: 0, missing_from_allowlist: [] };
+  const summary = { captures: {}, property_data_rows_by_rp: {}, accounts: 0, accounts_with_several_rows: 0, appraisal_info_rows_read: 0, appraisal_info_rows_kept: 0, accounts_with_appraisal_info: 0, gis_pages: 0, gis_features: 0, gis_features_kept: 0, accounts_with_geometry: 0, zips: 0, missing_from_allowlist: [], registered_seeds: seedSource, lookup_entries: 0, lookup_in_raw: 0, seed_registered: 0, seed_new: 0, registered_not_in_raw: 0, geometry_registered: 0, geometry_from_gis: 0, geometry_none: 0 };
 
   // 1. PropertyData: the parcel list (RP R or C) and its rows.
   const pdZip = path.join(pdCap.dir, 'PropertyData.zip');
   const pdMember = zipEntries(pdZip).find((e) => /^PropertyData.*\.txt$/i.test(e.name));
   if (!pdMember) throw new Error(`${pdZip}: no PropertyData member`);
   const provenance = { property_data: fileProvenance(pdCap, 'PropertyData.zip', pdMember.name) };
-  let header = null; const accounts = new Map(); const byGisLink = new Map();
+  let header = null; const accounts = new Map(); const byGisLink = new Map(); const rawAll = new Set();
   for await (const line of createInterface({ input: memberStream(pdZip, pdMember), crlfDelay: Infinity })) {
     if (!line) continue;
     if (header == null) { header = line; continue; }
@@ -185,6 +212,7 @@ export async function split(args) {
     summary.property_data_rows_by_rp[f[0]] = (summary.property_data_rows_by_rp[f[0]] || 0) + 1;
     if (f[0] !== 'R' && f[0] !== 'C') continue;
     const pid = pad(f[2]);
+    rawAll.add(pid);
     let n = accounts.get(pid);
     if (n == null) {
       if (allow && !allow.has(pid)) continue;
@@ -245,16 +273,34 @@ export async function split(args) {
   const gr = gisCap.receipt;
   const gisSource = { request: gr.request, capture_id: gr.captureId, captured_at: gr.capturedAt, prepare_prefix: prepareKey(gr, ''), pages: pages.length };
   summary.captures = { property_data: provenance.property_data, appraisal_info: provenance.appraisal_info, gis_parcels: gisSource };
-  await buckets.close();
   log(`OD_Parcels: ${summary.gis_features_kept} features for ${withGeo.size} accounts`);
 
-  // 4. Zips, bucket by bucket.
+  // 4. Registered Seeds: one line per published account; one the selected PropertyData accounts no longer have is
+  // listed (not with --limit, which cannot tell).
+  const notInRaw = []; const seedAddressChanged = [];
+  if (lookup) {
+    for await (const entry of registeredSeeds(lookup.file, lookup.receipt.properties)) {
+      const pid = entry.parcel_identifier;
+      if (pid == null || pad(pid) !== pid) throw new Error(`registered Seeds lookup: parcel_identifier ${JSON.stringify(pid)} is not an 8-digit TAD account`);
+      summary.lookup_entries++;
+      if (rawAll.has(pid)) summary.lookup_in_raw++;
+      if (!accounts.has(pid)) { if (!args.limit && (!allow || allow.has(pid))) notInRaw.push(pid); continue; }
+      await buckets.put(pid, 'seed', entry);
+    }
+    // Every published account is checked against the whole roll (also with --parcels / --limit): a lookup of another
+    // county or a roll of another layout matches almost nothing.
+    if (summary.lookup_in_raw < (args.minLookupInRaw ?? 0.95) * summary.lookup_entries) throw new Error(`registered Seeds lookup: only ${summary.lookup_in_raw} of ${summary.lookup_entries} accounts are in PropertyData (under 95%)`);
+    log(`registered Seeds: ${summary.lookup_in_raw} of ${summary.lookup_entries} in PropertyData; ${notInRaw.length} selected published accounts not in it`);
+  }
+  await buckets.close();
+
+  // 5. Zips, bucket by bucket.
   for (let i = 0; i < buckets.n; i++) {
     const per = new Map();
     for await (const line of createInterface({ input: createReadStream(buckets.file(i)).pipe(createGunzip()), crlfDelay: Infinity })) {
       if (!line) continue;
       const [pid, kind, v] = JSON.parse(line);
-      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], gis: [] }));
+      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], gis: [], seed: [] }));
       g[kind].push(v);
     }
     for (const pid of [...per.keys()].sort()) {
@@ -263,20 +309,47 @@ export async function split(args) {
         cama: { parcel_identifier: pid, source: provenance, records: { property_data: { header, rows: g.pd }, appraisal_info: { rows: g.tp } } },
         'gis-parcels': { parcel_identifier: pid, source: gisSource, records: g.gis },
       };
-      const seed = seedFor(caps, pid);
+      if (g.seed.length > 1) throw new Error(`${pid}: ${g.seed.length} registered Seeds in the lookup`);
+      const built = seedFor(caps, pid);
+      const chosen = chooseSeed(g.seed[0], built);
+      // lexicon #225: the Seed is written without request_identifier and source_http_request (a registered Seed too,
+      // so its property CID is a new one); its request (the parcel's) is the input's source_http_request.json
+      const seed = { ...chosen, parcel: bareSeed(chosen.parcel), address: bareSeed(chosen.address),
+        request: chosen.registered ? chosen.registered.parcel.source_http_request : built.request,
+        addressRequest: chosen.registered ? chosen.registered.address.source_http_request : built.addressRequest };
+      // the address's own request (the situs file), when it is not the parcel's: captures.json seed.address_request
+      const addressRequest = seed.addressRequest && JSON.stringify(seed.addressRequest) !== JSON.stringify(seed.request) ? seed.addressRequest : null;
+      if (seed.registered) summary.seed_registered++; else summary.seed_new++;
+      // the registered Seed's address is not the roll's (situs changed): the handler's address_1 follows the roll
+      if (seed.registered && cidOf(seed.address) !== cidOf(built.address)) seedAddressChanged.push(pid);
       const captures = [
         { name: 'cama', path: 'captures/cama.json', provenance: [provenance.property_data, provenance.appraisal_info] },
         { name: 'gis-parcels', path: 'captures/gis-parcels.json', provenance: [{ ...gisSource, pages: [...new Set(g.gis.map((x) => x.page))] }] },
       ];
+      // Published boundaries win; OD_Parcels only for an account the group has none for.
+      const regGeo = seed.registered && seed.registered.geometry && seed.registered.geometry.length ? seed.registered.geometry : null;
+      const extra = [];
+      if (regGeo) {
+        captures.push({ name: 'registered-geometry', path: 'captures/registered-geometry.json', provenance: [seedSource] });
+        extra.push(['captures/registered-geometry.json', JSON.stringify({ parcel_identifier: pid, property_cid: seed.registered.property_cid, source: seedSource, geometry: regGeo })]);
+        summary.geometry_registered++;
+      } else if (g.gis.length) summary.geometry_from_gis++;
+      else summary.geometry_none++;
       writeFileSync(path.join(args.out, `${pid}.zip`), zipFiles([
         ['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(seed.address)],
-        ['captures.json', JSON.stringify({ captures })],
+        ['source_http_request.json', JSON.stringify(seed.request)],
+        ['captures.json', JSON.stringify({ captures, seed: { registered: !!seed.registered, property_cid: seed.registered ? seed.registered.property_cid : null, source: seedSource, ...(addressRequest ? { address_request: addressRequest } : {}) } })],
         ['captures/cama.json', JSON.stringify(caps.cama)], ['captures/gis-parcels.json', JSON.stringify(caps['gis-parcels'])],
+        ...extra,
       ]));
       summary.zips++;
     }
   }
   rmSync(tmp, { recursive: true, force: true });
+  summary.registered_not_in_raw = notInRaw.length;
+  summary.seed_address_not_current_roll = seedAddressChanged.length;
+  if (lookup) writeFileSync(path.join(args.out, 'seed-address-not-current-roll.txt'), seedAddressChanged.map((p) => `${p}\n`).join(''));
+  if (lookup) writeFileSync(path.join(args.out, 'registered-not-in-raw.txt'), notInRaw.sort().map((p) => `${p}\n`).join(''));
   summary.seconds = Math.round((Date.now() - t0) / 1000);
   writeFileSync(path.join(args.out, 'split-summary.json'), JSON.stringify(summary, null, 1) + '\n');
   log(`wrote ${summary.zips} zips`);

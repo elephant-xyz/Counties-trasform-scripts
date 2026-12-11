@@ -400,7 +400,7 @@ export async function split(opts) {
         const g = per.get(pid);
         if (!g.secured.length) throw new Error(`${pid}: rows without a Secured Master row`);
         found.add(pid);
-        const { parcel, address } = seedFiles(g.secured[0], securedReq);
+        const { parcel, address, request } = seedFiles(g.secured[0], securedReq);
         const caps = {
           cama: { parcel_identifier: pid, source: prov.cama, records: { secured: g.secured, residential: g.residential, commercial: g.commercial, apartment: g.apartment } },
           'sales-affidavits': { parcel_identifier: pid, source: prov['sales-affidavits'], records: g.sales },
@@ -411,6 +411,7 @@ export async function split(opts) {
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
+          ['source_http_request.json', JSON.stringify(request)],
           ['captures.json', JSON.stringify({ captures: capList, provenance: Object.fromEntries(capList.map((c) => [c.name, prov[c.name]])) })],
           ...capList.map((c) => [c.path, JSON.stringify(caps[c.name])]),
         ]);

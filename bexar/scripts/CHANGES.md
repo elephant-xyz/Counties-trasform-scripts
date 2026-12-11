@@ -72,3 +72,24 @@
     chose (`LEE Q SMITH & JANE A` gives Jane A Smith, was Jane A Lee).
   - tax: a frozen row caps the levy only when `freeze_ceiling` is a number; a blank or non-numeric
     ceiling leaves the levy uncapped (it was capped to 0).
+
+- 2026-12-08: published parcel boundaries. A zip re-prepared with `bexar/registered-seeds/reseed.mjs --geometry
+  registered_geometry` carries the parcel's published geometry records (Atlas County group, `geometry` via
+  `parcel_has_geometry`) in the page under `registered_geometry`; `data_extractor.js` writes each one as published
+  (`geometry_<n>`) and links it from the Seed parcel (`relationship_parcel_has_geometry_<n>`), so the records keep
+  their Atlas CIDs. Without that key nothing changes. Reason: the BCAD pages hold no boundaries, so a re-run on
+  prepared zips dropped all 710,319 published geometry records.
+- 2026-12-08: tax exemption output names are lower case (`tax_exemption_2026_ccsid`). `elephant-cli package` refuses
+  an output name that is not snake_case, so a parcel with an upper-case taxing-unit code (`CCSID`, `WPPID`, ...)
+  failed (50 of 2,324 sampled parcels). A taxing unit listed once per owner (undivided-interest accounts) gets one
+  line per owner (`tax_exemption_2023_06_owner_3431202`); they used to overwrite each other. Two lines that still
+  share a name stop the parcel.
+- 2026-12-08: the detail page is checked against the account (`parcel_identifier`), and `property.parcel_identifier`
+  is the account. 11 published GIS Seeds carry `request_identifier` `BCAD<account>-OID<n>`; with the registered Seed
+  they failed the check.
+
+- 2026-12-10, lexicon #225 (`request_identifier` and the inline `source_http_request` removed from every class):
+  `data_extractor.js` writes neither on any entity (`base(req)` now adds nothing; the registered geometry records and
+  `address_1` drop them too). Every other value is unchanged: on 196 BCAD sample parcels the old and new outputs are
+  equal field for field once those two fields are removed. The request is not linked instead
+  (`<class>_has_source_http_request`), because scripts mode files none of those relationships yet.

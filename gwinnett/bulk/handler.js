@@ -15,7 +15,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -270,6 +270,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -330,6 +339,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -357,7 +373,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -368,10 +384,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -606,6 +622,14 @@ const BLDG = {
   Townhouse: { attach: 'Attached', form: 'TownhouseRowhouse' }, Duplex: { attach: 'Attached', form: 'Duplex' },
   'Mobile Home': { form: 'MobileHome' }, Condominium: { form: 'ApartmentUnit' },
 };
+// CAMA BldgType "Condominium" is also used on non-condo classes (351 class 107 Townhome parcels, a few 101/197/677).
+// ApartmentUnit only when the property class is a condo class; otherwise use the class's own form (107 -> townhouse).
+const CLASS_SHAPE = { 107: BLDG.Townhouse };
+function shapeOf(bldgType, propclas) {
+  const shape = BLDG[str(bldgType)] ?? null;
+  if (shape?.form !== 'ApartmentUnit' || CONDO.has(num(propclas))) return shape;
+  return CLASS_SHAPE[num(propclas)] ?? null;
+}
 const mapped = (table, raw) => { const v = str(raw); return v ? table[v] ?? null : null; };
 const stories = (v) => { const s = str(v); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n > 0 && n <= 60 ? n : null; };
 
@@ -637,8 +661,8 @@ const LAYOUT_REQUIRED = [
 const LOT_REQUIRED = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
   'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 
-function structureOf(b, base) {
-  const shape = BLDG[str(b.BldgType)] ?? null;
+function structureOf(b, base, propclas) {
+  const shape = shapeOf(b.BldgType, propclas);
   const fin = posInt(b.BsmtFin), area = posInt(b.BsmtArea);
   const s = {
     architectural_style_type: STYLE[str(b.BldgType)] ?? null,
@@ -725,12 +749,12 @@ export function rowsOf(cap) {
   return { roll: roll[0], imps: pick('improvement'), land: land[0] ?? null };
 }
 
-// Seed: parcel.json and address.json (the converter's propertyCore). Site line "STREET, CITY, GA ZIP"; city only when
+// Seed: parcel.json and address.json (the converter's propertyCore), and the Seed's request (lexicon #225: not a field
+// of parcel/address; the split writes it as source_http_request.json). Site line "STREET, CITY, GA ZIP"; city only when
 // it is a plain name; municipality from the tax district when it is a city (district 2 and up, not a CID/TAD).
 export function seedOf(roll, request) {
   const pin = str(roll.PIN);
   if (!pin) throw new Error('roll row without PIN');
-  const base = { source_http_request: sourceRequest(request), request_identifier: pin };
   const situs = str(roll.PROPERTYSTREET);
   const city = str(roll.PROPERTYCity);
   const zip = str(roll.PROPERTYZip)?.match(/^(\d{5})/)?.[1] ?? null;
@@ -740,15 +764,15 @@ export function seedOf(roll, request) {
   const muniNum = num(roll.DISTNUM);
   const muni = Number.isInteger(muniNum) && muniNum >= 2 && dist && !/CID|TAD/.test(dist) ? titleCase(dist) : null;
   return {
-    parcel: { ...base, parcel_identifier: pin },
+    parcel: { parcel_identifier: pin },
     address: {
-      ...base,
       unnormalized_address: line,
       ...(line && cityOk ? { city_name: cityOk } : {}),
       ...(line ? { state_code: 'GA', country_code: 'US' } : {}),
       ...(line && zip ? { postal_code: zip } : {}),
       ...(line && muni ? { municipality_name: muni } : {}),
     },
+    request: sourceRequest(request),
   };
 }
 
@@ -758,14 +782,14 @@ export function seedOf(roll, request) {
 export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const seed = seedOf(r, request);
   const pin = seed.parcel.parcel_identifier;
-  const base = { source_http_request: seed.parcel.source_http_request, request_identifier: pin };
+  const base = { source_http_request: seed.request };
   const files = {}; const cty = {};
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
 
   const cls = classOf(r.PROPCLAS, r.PCDESC, stats);
   const dwellings = imps.filter((b) => str(b.ImprType) === 'DWELLING');
   const first = dwellings[0] ?? imps[0] ?? null;
-  const bt = first ? BLDG[str(first.BldgType)] : null;
+  const bt = first ? shapeOf(first.BldgType, r.PROPCLAS) : null;
   const heated = imps.length === 1 ? posInt(imps[0].FinSize) : (dwellings.length === 1 ? posInt(dwellings[0].FinSize) : null);
   const built = year(first?.YrBuilt);
   const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
@@ -883,7 +907,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     }
   };
   if (imps.length === 1) {
-    const s = structureOf(imps[0], base);
+    const s = structureOf(imps[0], base, r.PROPCLAS);
     if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
     addRooms(imps[0], 'property.json', 'property_has_layout');
   } else if (imps.length > 1) {
@@ -895,7 +919,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
         ...(posInt(b.FinSize) ? { livable_area_sq_ft: posInt(b.FinSize) } : {}),
       });
       (cty.property_has_layout ??= []).push(rel(`relationship_property_layout_${li}.json`, 'property.json', f));
-      const s = structureOf(b, base);
+      const s = structureOf(b, base, r.PROPCLAS);
       if (s) {
         files[`structure_${n}.json`] = s;
         (cty.layout_has_structure ??= []).push(rel(`relationship_layout_${li}_structure_${n}.json`, f, `structure_${n}.json`));
@@ -930,8 +954,9 @@ function classes(group) {
 }
 
 // The Seed's unnormalized site address -> a new structured address linked from property_has_address (bulk/handler.js
-// repairSiteAddress, unchanged). The Seed's address entity stays untouched so the property ID never changes.
-function repairSiteAddress(group, stats) {
+// repairSiteAddress, plus the structure_form check below). The Seed's address entity stays untouched so the property ID never changes.
+const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
+function repairSiteAddress(group, seedRequest, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
   const cur = pairsOf(group.relationships.property_has_address);
@@ -945,8 +970,10 @@ function repairSiteAddress(group, stats) {
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
-  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) {
+  // The lexicon's property_to_address also needs a unit for structure_form ApartmentUnit/Loft (a CAMA "Condominium"
+  // building on a non-condo class); unitRequired does not check structure_form.
+  if ((unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+    || UNIT_FORMS.has(prop?.structure_form)) && !parsed.fields.unit_identifier) {
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     return;
@@ -960,8 +987,7 @@ function repairSiteAddress(group, stats) {
   }
   const siteKey = '+site_address';
   group.entities[siteKey] = {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seedRequest,
     ...f,
     county_name: 'Gwinnett',
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
@@ -978,8 +1004,9 @@ function repairSiteAddress(group, stats) {
 
 // ===================================== driver =====================================
 // The County group for one parcel's tax-digest capture: entities [{name, obj}] (not the Seed's address and parcel)
-// and relationships [{type, name, from, to}].
-export function buildGroup(cap, pid, stats = {}) {
+// and relationships [{type, name, from, to}]. seedRequest: the input's source_http_request.json (the Seed's request);
+// without one, the request the split writes there.
+export function buildGroup(cap, pid, stats = {}, seedRequest = null) {
   if (!cap) throw new Error(`no tax-digest capture for ${pid}`);
   if (cap.parcel_identifier !== pid) throw new Error(`capture tax-digest is for ${cap.parcel_identifier}, not ${pid}`);
   const rows = rowsOf(cap);
@@ -987,7 +1014,8 @@ export function buildGroup(cap, pid, stats = {}) {
   const { files, cty } = transformParcel(rows, cap.source && cap.source.request, stats);
   const group = filesToGroup(files, cty);
   const cls0 = classes(group);
-  repairSiteAddress(group, stats);
+  const seedReq = seedRequest || sourceRequest(cap.source && cap.source.request);
+  repairSiteAddress(group, seedReq, stats);
   const cls = { ...cls0, ...classes(group) };
   const name = {}; const counters = {}; const entities = [];
   for (const [k, e] of Object.entries(group.entities)) {
@@ -1006,15 +1034,47 @@ export function buildGroup(cap, pid, stats = {}) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seedReq), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes('tax-digest')) throw new Error('captures.json lists no tax-digest capture');
   const cap = JSON.parse(await ctx.readCapture('tax-digest'));
-  const { entities, relationships, stats } = buildGroup(cap, pid);
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

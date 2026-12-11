@@ -24,7 +24,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -279,6 +279,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -339,6 +348,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -366,7 +382,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -377,10 +393,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -539,16 +555,18 @@ export function situsOf(rec) {
   const stateZip = [s(situs.state) || 'TX', s(situs.zip)].filter(Boolean).join(' ');
   return [street + (unit ? ` ${unit}` : ''), s(situs.city), stateZip].filter(Boolean).join(', ');
 }
-// {parcel, address} for the Seed; address is null for an account with no situs street or city (DCAD has none)
+// {parcel, address, request} for the Seed; address is null for an account with no situs street or city (DCAD has
+// none). Since lexicon #225 the Seed's request is not a field of parcel/address: the split writes it as the input's
+// source_http_request.json.
 export function seedFromRecord(rec, request) {
   const pid = s(rec.pID);
   if (!/^\d+$/.test(pid)) throw new Error(`invalid pID ${pid}`);
   const req = requestOf(request);
-  const parcel = { source_http_request: req, request_identifier: pid, parcel_identifier: pid };
+  const parcel = { parcel_identifier: pid };
   const unnorm = situsOf(rec);
-  if (unnorm == null) return { parcel, address: null };
+  if (unnorm == null) return { parcel, address: null, request: req };
   const { lat, lon } = pointOf(rec);
-  return { parcel, address: { source_http_request: req, request_identifier: pid, unnormalized_address: unnorm, latitude: lat, longitude: lon } };
+  return { parcel, address: { unnormalized_address: unnorm, latitude: lat, longitude: lon }, request: req };
 }
 
 // ===================================== NIGHTLY-NEW (denton-dcad-nightly-new.py) =====================================
@@ -563,6 +581,39 @@ function sheetDate(v) {
   if (t == null || !/^\d+(\.\d+)?$/.test(t)) return t;
   const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000);
   return d.toISOString().slice(0, 10);
+}
+// The nightly roll lists an account once per owner and once per situs (and per polygon part): the property columns
+// repeat on every row; the owner, situs, owner value split and shape columns differ. The account is all of its rows:
+// the first row is the base (the row split.mjs builds the Seed from), each further distinct owner is an owner and each
+// further distinct situs a secondary situs. Rows whose property columns differ are not one account: throw.
+const NIGHTLY_PROPERTY_COLUMNS = ['pid', 'propType', 'stateCodes', 'legalDescription', 'legalAcreage', 'geoID', 'cad_zoning',
+  'imprvActualYearBuilt', 'imprvEffYearBuilt', 'imprvMainArea', 'imprvTotalArea', 'landTotalSqft',
+  'deedID', 'deedType', 'deedDt', 'volume', 'page', 'instrumentNum'];
+export function nightlyAccount(rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error('no nightly roll row');
+  const [first, ...more] = rows;
+  for (const r of more) {
+    for (const k of NIGHTLY_PROPERTY_COLUMNS) {
+      if (nv(r[k]) !== nv(first[k])) throw new Error(`nightly roll rows of ${nv(first.pid)} differ in ${k}`);
+    }
+  }
+  const rec = nightlyRecord(first);
+  const situsKey = ({ primarySitus, ...x }) => JSON.stringify(x);
+  const situsKeys = new Set(rec.situses.map(situsKey));
+  const ownerKeys = new Set(rec.owners.map((x) => JSON.stringify(x)));
+  for (const r of more) {
+    const o = nightlyRecord(r);
+    for (const x of o.situses) {
+      const k = situsKey(x);
+      if (situsKeys.has(k)) continue;
+      situsKeys.add(k); rec.situses.push({ ...x, primarySitus: 0 });
+    }
+    for (const x of o.owners) {
+      const k = JSON.stringify(x);
+      if (!ownerKeys.has(k)) { ownerKeys.add(k); rec.owners.push(x); }
+    }
+  }
+  return rec;
 }
 export function nightlyRecord(r) {
   const codes = (r.stateCodes || '').split(',').filter((c) => c.trim());
@@ -925,11 +976,27 @@ const DEED_TYPES = { WD: 'Warranty Deed', WDVL: 'Warranty Deed', SW: 'Special Wa
   QD: 'Quitclaim Deed', QCD: 'Quitclaim Deed', TD: "Trustee's Deed", SD: "Sheriff's Deed", CD: 'Correction Deed' };
 const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
 
+// The lexicon class of an entity name: tax_2025 -> tax, geometry_polygon_1 -> geometry, mailing_address_person_1 -> address
+const classOf = (name) => (/address/.test(name) ? 'address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
+
+// An entity's source_http_request is not one of its fields (lexicon #225): add() writes it once per distinct request
+// as source_http_request_<n> and links the entity to it with <class>_has_source_http_request.
 class Group {
-  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; }
+  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; this.requests = new Map(); }
   add(name, obj) {
     if (this.names.has(name)) throw new Error(`duplicate entity ${name}`);
-    this.names.add(name); this.entities.push({ name, obj }); return name;
+    const { source_http_request: req, ...fields } = obj;
+    this.names.add(name); this.entities.push({ name, obj: fields });
+    if (req) this.linkRequest(name, req);
+    return name;
+  }
+  linkRequest(name, req) {
+    const key = JSON.stringify(req);
+    if (!this.requests.has(key)) {
+      const n = `source_http_request_${this.requests.size + 1}`;
+      this.requests.set(key, n); this.names.add(n); this.entities.push({ name: n, obj: req });
+    }
+    this.link(`${classOf(name)}_has_source_http_request`, name, this.requests.get(key));
   }
   link(type, from, to) {
     this.relCount[type] = (this.relCount[type] || 0) + 1;
@@ -937,20 +1004,25 @@ class Group {
   }
 }
 
-// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null}
+// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null, property?,
+// request?} (request: the input's source_http_request.json, linked from the Seed's entities).
+// seed.property is the registered Seed of a property published without an address (`package --property-seed` stages
+// it as property.json): it is the County group's property, so it is linked from, never rewritten.
 export function buildGroup(caps, pid, seed, stats = {}) {
   const warn = (k) => bump(stats, `warn_${k}`);
   // the base: the certified record, or for an account created since certification its nightly roll row
   const cama = caps.cama || caps['cama-nightly'];
-  if (!cama || !Array.isArray(cama.records) || cama.records.length !== 1 || (caps.cama && caps['cama-nightly'])) {
-    throw new Error(`expected one DCAD certified record or one nightly roll row for ${pid}`);
+  if (!cama || !Array.isArray(cama.records) || (caps.cama && caps['cama-nightly'])
+    || (caps.cama ? cama.records.length !== 1 : cama.records.length < 1)) {
+    throw new Error(`expected one DCAD certified record or the nightly roll rows for ${pid}`);
   }
-  const rec = caps.cama ? cama.records[0] : nightlyRecord(cama.records[0]);
+  const rec = caps.cama ? cama.records[0] : nightlyAccount(cama.records);
   if (!caps.cama) bump(stats, 'nightly_new_account');
   if (s(rec.pID) !== pid) throw new Error(`DCAD record is for ${rec.pID}, not ${pid}`);
   const req = requestOf(cama.source.request);
-  const base = { source_http_request: req, request_identifier: pid };
+  const base = { source_http_request: req };
   const g = new Group();
+  if (seed && seed.request) for (const n of ['parcel', seed.address && 'address', seed.property && 'property'].filter(Boolean)) g.linkRequest(n, seed.request);
   const legal = first(rec.propertyLegalDescription);
   const chars = first(rec.propertyCharacteristics);
   const prof = first(rec.propertyProfile);
@@ -959,7 +1031,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   // ---- property
   const area = num(prof.imprvMainArea); const totalArea = num(prof.imprvTotalArea); const units = intval(prof.imprvUnits);
   const nUnits = units && units > 0 ? units : null;
-  g.add('property', {
+  if (seed && seed.property) { g.names.add('property'); bump(stats, 'registered_property_seed'); } else g.add('property', {
     ...base,
     parcel_identifier: pid,
     property_legal_description_text: s(legal.legalDescription) || null,
@@ -991,7 +1063,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     gis.records.forEach((f, i) => {
       const ring = polygonOf(f.geometry, stats);
       if (!ring) { warn('gis_feature_without_polygon'); return; }
-      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, request_identifier: pid, polygon: ring });
+      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, polygon: ring });
       g.link('parcel_has_geometry', 'parcel', n);
     });
   }
@@ -1141,7 +1213,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const year = Number(name.slice(-4));
     if (year === taxYear) continue;
     const rreq = requestOf(roll.source.request);
-    const rbase = { source_http_request: rreq, request_identifier: pid };
+    const rbase = { source_http_request: rreq };
     const info = roll.records.filter((r) => r.file === 'APPRAISAL_INFO').map((r) => fixed(r.line, INFO))
       .filter((r) => r.prop_type_cd === 'R' && r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
     if (!info.length) continue;
@@ -1272,8 +1344,7 @@ function repairSiteAddress(g, seed, use, stats) {
   }
   const f = { ...parsed.fields };
   g.add('address_1', {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seed.request,
     ...f,
     country_code: 'US',
     route_number: null, township: null, range: null, section: null, block: null,
@@ -1283,12 +1354,14 @@ function repairSiteAddress(g, seed, use, stats) {
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, property: ctx.input.property || null,
+    request: ctx.input.source_http_request || null };
+  if (seed.property && seed.address) throw new Error(`${pid}: the input has both an address and a registered property Seed`);
   const { entities, relationships, stats } = buildGroup(caps, pid, seed);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);

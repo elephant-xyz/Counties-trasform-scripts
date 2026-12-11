@@ -5,11 +5,13 @@
 //                 detail = /property-details/property-detail-data?PropertyId=&Year=
 //                 rate   = /property-details/property-taxing-jurisdiction-and-rate?PropertyId=&Year=
 //                 deeds  = /property-details/property-deed-history?propertyId=
-//   parcel.json, address.json   the published Seed records, copied unchanged (property CID)
+//   parcel.json, address.json   the Seed records, copied unchanged (property CID)
 // Output: data/*.json — County-group entities and relationship_<key>_<n>.json files.
 //
-// Every entity carries the exact request of the response it came from. No lexicon class
-// accepts source_payload, so unmapped source fields are listed in the findings doc only.
+// Since lexicon #225 no entity carries request_identifier or source_http_request: the request is its own class,
+// linked by <class>_has_source_http_request, and scripts mode (elephant-cli and Transform's glued handler) files
+// none of those relationships yet, so base(req) writes nothing. No lexicon class accepts source_payload, so
+// unmapped source fields are listed in the findings doc only.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -39,6 +41,7 @@ function titleWord(w) {
 // ---------- output ----------
 fs.mkdirSync(OUT, { recursive: true });
 const relCount = {};
+const exemptionNames = new Set(); // tax_exemption_<year>_<unit>: a second one would overwrite the first
 function write(name, obj) {
   fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify(obj, null, 2));
 }
@@ -51,22 +54,34 @@ function rel(key, from, to) {
 const input = JSON.parse(fs.readFileSync("input.json", "utf8"));
 const parcel = JSON.parse(fs.readFileSync("parcel.json", "utf8"));
 const seedAddress = JSON.parse(fs.readFileSync("address.json", "utf8"));
-const rid = String(parcel.request_identifier);
 
 const detailYears = Object.keys(input)
   .filter((k) => /^detail_\d{4}$/.test(k))
   .map((k) => Number(k.slice(7)))
   .sort();
-if (!detailYears.length) throw new Error(`no detail capture for ${rid}`);
+if (!detailYears.length) throw new Error(`no detail capture for ${parcel.parcel_identifier}`);
 // Property facts come from the certified 2026 roll, or 2027 for accounts created after it.
 const currentYear = detailYears.includes(2026) ? 2026 : Math.max(...detailYears);
 const cur = input[`detail_${currentYear}`];
 const D = cur.response;
-if (String(D.PropertyId) !== rid) throw new Error(`detail PropertyId ${D.PropertyId} != ${rid}`);
-const base = (req) => ({ source_http_request: req, request_identifier: rid });
+// The account is parcel_identifier.
+const account = String(parcel.parcel_identifier);
+if (String(D.PropertyId) !== account) throw new Error(`detail PropertyId ${D.PropertyId} != account ${account}`);
+// The request each entity came from (req) is kept at every call so the link can be written here once scripts mode
+// files <class>_has_source_http_request (lexicon #225); until then nothing is stamped.
+const base = () => ({});
 
-// Seed parcel unchanged: it fixes the property CID to the published one.
+// Seed parcel unchanged: it fixes the property CID.
 write("parcel", parcel);
+
+// Published parcel boundaries, carried over byte for byte (BCAD pages have none): the re-prepared zip
+// (bexar/registered-seeds/reseed.mjs --geometry registered_geometry) adds the published geometry records to the page
+// under registered_geometry. Each is written as published, without request_identifier and source_http_request
+// (lexicon #225), and linked from the Seed parcel.
+((input.registered_geometry || {}).geometry || []).forEach(({ source_http_request, request_identifier, ...g }, i) => {
+  write(`geometry_${i + 1}`, g);
+  rel("parcel_has_geometry", "parcel", `geometry_${i + 1}`);
+});
 
 // ---------- structured site address ----------
 // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
@@ -84,8 +99,6 @@ write("parcel", parcel);
   if (parsed.status === "parsed") {
     write("address", seedAddress);
     write("address_1", {
-      source_http_request: seedAddress.source_http_request,
-      request_identifier: seedAddress.request_identifier,
       ...parsed.fields,
       country_code: "US",
       route_number: null,
@@ -161,7 +174,7 @@ function builtYear() {
 const legal = clean([D.Values.LegalDescription, D.Values.LegalDescription2].filter(Boolean).join(" "));
 write("property", {
   ...base(cur.source_http_request),
-  parcel_identifier: rid,
+  parcel_identifier: account,
   property_legal_description_text: legal,
   property_type: propertyType(stateCode),
   property_usage_type: usageType(stateCode),
@@ -690,6 +703,10 @@ TAX_YEARS.forEach((y) => {
   const codes = view.codes;
   codes.filter((c) => !exemptionType(c)).forEach((c) => unmappedExempt.add(c));
   const mapped = [...new Set(codes.map(exemptionType).filter(Boolean))];
+  // A taxing unit repeats once per owner on undivided-interest accounts (same unit, other owner_id): one exemption
+  // line per owner then, named by the owner, so none overwrites another.
+  const perUnit = {};
+  lines.forEach(({ t }) => { const k = clean(t.entity_cd); perUnit[k] = (perUnit[k] || 0) + 1; });
   lines.forEach(({ t, type }) => {
     const cd = clean(t.entity_cd);
     if (!juris[cd]) {
@@ -698,7 +715,10 @@ TAX_YEARS.forEach((y) => {
     }
     rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
-    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}`;
+    const owner = perUnit[cd] > 1 ? `_owner_${clean(t.owner_id)}` : "";
+    const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}${owner}`.toLowerCase(); // output names must be snake_case
+    if (exemptionNames.has(line)) throw new Error(`two tax exemption lines named ${line} (taxing unit ${cd}, ${y})`);
+    exemptionNames.add(line);
     write(line, {
       ...base(cap.source_http_request),
       tax_year: y,
@@ -713,4 +733,4 @@ TAX_YEARS.forEach((y) => {
 if (lightYearsWithoutCodes) warn(`light tax years without exemption codes (no Tax Office levy row): ${lightYearsWithoutCodes}`);
 if (unmappedExempt.size) warn(`exemption codes without a lexicon exemption_type: ${[...unmappedExempt].join(", ")}`);
 
-if (warnings.length) console.error(`[bexar-bcad ${rid}] ${warnings.join(" | ")}`);
+if (warnings.length) console.error(`[bexar-bcad ${account}] ${warnings.join(" | ")}`);
