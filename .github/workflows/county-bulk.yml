@@ -9,6 +9,8 @@ on:
       - "collin/bulk/**"
       - "tarrant/bulk/**"
       - "denton/bulk/**"
+      - "clark/bulk/**"
+      - "_shared/address-repair/**"
       - ".github/workflows/county-bulk.yml"
 
 permissions:
@@ -34,5 +36,9 @@ jobs:
         run: node --test tarrant/bulk/test/*.test.mjs
       - name: Denton
         run: node --test denton/bulk/test/*.test.mjs
+      - name: Clark
+        run: node --test clark/bulk/test/*.test.mjs
+      - name: Clark address-repair block is the synced master
+        run: node clark/bulk/sync-address.mjs --check
       - name: Address-repair blocks are the synced master
         run: node _shared/address-repair/sync.mjs --check
