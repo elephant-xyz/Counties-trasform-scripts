@@ -6,7 +6,7 @@
 //   input.html                 the captured parcel report (Application.aspx ... PageID=9969&KeyValue=<PARID>):
 //                              the full page, or the trimmed capture (<title> + main#maincontent); both
 //                              give the same output
-//   property_seed.json         seed: parcel_id, request_identifier, source_http_request
+//   property_seed.json         seed: parcel_id (or parcel.json: parcel_identifier)
 //   unnormalized_address.json  seed: full_address
 // Writes data/*.json (lexicon entities and relationship files) and
 // data/source_payload.ndjson (every parsed page fact, including lexicon gaps and
@@ -20,8 +20,9 @@
 // nothing else. Every report module is a `section[id$="_mSection"]` inside
 // `main#maincontent`; lookups are scoped to that element when it is present.
 //
-// Every entity carries the seed's source_http_request (GET of the report URL,
-// no headers) and the PARID as request_identifier. Unmapped source codes are
+// Since lexicon #225 no entity carries request_identifier or source_http_request: the request is its own class,
+// linked by <class>_has_source_http_request, and scripts mode (elephant-cli and Transform's glued handler) files
+// none of those relationships yet, so prov() writes nothing. Unmapped source codes are
 // kept raw with a warning and never abort the parcel. The parcel aborts only
 // when the capture is not a report for the seed's parcel.
 
@@ -32,7 +33,7 @@ const { mapOwners } = require("./ownerMapping.js");
 const { mapStructures } = require("./structureMapping.js");
 const { mapLayouts } = require("./layoutMapping.js");
 const { mapUtilities } = require("./utilityMapping.js");
-const { parseAddress } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
+const { parseAddress, unitRequired } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 const PARSER_VERSION = "cobb-qpublic-v1.0.0";
 const MAPPING_VERSION = "cobb-luc-class-2026-11-26";
@@ -308,6 +309,13 @@ const CLASS_LETTER = {
   V: "Agricultural",
   U: "Utility",
 };
+// The lexicon's property_has_address rule (relationship schema, allOf "if"): the address must carry a
+// unit_identifier when the property is a Unit, has a condominium-like estate, or is an apartment unit or loft.
+const LEXICON_NEEDS_UNIT = (p) =>
+  p.property_type === "Unit" ||
+  ["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(p.ownership_estate_type) ||
+  ["ApartmentUnit", "Loft"].includes(p.structure_form);
+
 // Residential style overrides the LUC's property type for attached product.
 const STYLE_PROPERTY = {
   TOWNHOME: { property_type: "Townhouse", structure_form: "TownhouseRowhouse" },
@@ -415,9 +423,11 @@ function main() {
   const seedAddr = readJSON("unnormalized_address.json") || readJSON("address.json") || {};
   if (!seed) throw new Error("property_seed.json (or parcel.json) is missing from the input");
   const seedParcel = String(seed.parcel_id || seed.parcel_identifier || seed.request_identifier || "");
-  const req = seed.source_http_request;
+  // source_payload's request_identifier: the PARID (the Seed has no request_identifier since lexicon #225)
   const requestId = String(seed.request_identifier || seedParcel);
-  const prov = () => ({ source_http_request: req, request_identifier: requestId });
+  // Every entity's request is the Seed's (the report page). It is kept at every call so the link can be written here
+  // once scripts mode files <class>_has_source_http_request (lexicon #225); until then nothing is stamped.
+  const prov = () => ({});
 
   const page = readPage(fs.readFileSync(path.join(process.cwd(), "input.html"), "utf8"));
   const { $ } = page;
@@ -535,7 +545,19 @@ function main() {
   // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only
   // the County group links. When the situs gives a reason code (no house number, unparseable), omit
   // data/address.json so the County group does not link the unnormalized Seed address as property_has_address.
-  const parsedSitus = parseAddress(situs);
+  // A condo-like property (shared rules' unitRequired, the parcel-local part) whose situs has no unit gets
+  // UNIT_REQUIRED_NOT_FOUND, where the lexicon also refuses property_has_address without unit_identifier
+  // (LEXICON_NEEDS_UNIT). A whole apartment complex (property_type Apartment, MultiFamily5Plus) keeps its valid
+  // link. The county-wide part (several homes at one street address) needs the whole county; not applied here.
+  let parsedSitus = parseAddress(situs);
+  if (
+    parsedSitus.status === "parsed" &&
+    !parsedSitus.fields.unit_identifier &&
+    unitRequired({ propertyType: property.property_type, ownershipEstateType: property.ownership_estate_type }) &&
+    LEXICON_NEEDS_UNIT(property)
+  ) {
+    parsedSitus = { status: "reason", reason: "UNIT_REQUIRED_NOT_FOUND" };
+  }
   if (parsedSitus.status === "parsed") {
     writeJSON("address.json", {
       ...prov(),
@@ -707,7 +729,9 @@ function main() {
           file_format: null,
           ipfs_url: null,
           name: `Cobb County deed book ${book} page ${page}`,
-          original_url: link,
+          // The page's own href, with any character a URI path does not allow (a stray "\" or "]" in the book)
+          // percent-encoded; the host is fixed, so "[" and "]" can only be path characters here.
+          original_url: link.replace(/[^A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]/g, (c) => encodeURIComponent(c)),
         });
         writeRel(`relationship_deed_${n}_has_file_${n}.json`, `deed_${n}.json`, `file_${n}.json`);
       }

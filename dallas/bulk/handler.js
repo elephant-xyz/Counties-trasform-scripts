@@ -16,7 +16,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -271,6 +271,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -331,6 +340,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -358,7 +374,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -369,10 +385,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -533,11 +549,14 @@ export function siteCity(v) {
 // "BLK 9/5085   LT 18", "BLK 2618 LOT 28": block and lot only when LEGAL2 is exactly one block and one lot.
 const BLK_LOT = /^BLK ([0-9A-Z-]+)(?:\/\S+)? (?:LT|LOT) ([0-9A-Z-]+)$/;
 
-/** The Seed exactly as the published County group has it (ACCOUNT_INFO of the DCAD 2026 current roll). */
+/**
+ * The Seed (ACCOUNT_INFO of the DCAD 2026 current roll): parcel, address and the Seed's request. Since lexicon #225 the
+ * request is not a field of parcel/address (so the property CID is a new one): the split writes it as the input's
+ * source_http_request.json.
+ */
 export function seedFiles(info, req) {
   const id = info.ACCOUNT_NUM;
   if (!/^[0-9A-Z+]{17}$/.test(id || '')) throw new Error(`bad DCAD account ${id}`);
-  const base = { request_identifier: id, source_http_request: req };
   const no = str(info.STREET_NUM), half = str(info.STREET_HALF_NUM), street = str(info.FULL_STREET_NAME);
   const bldg = str(info.BLDG_ID), unit = str(info.UNIT_ID);
   const city = siteCity(info.PROPERTY_CITY);
@@ -555,12 +574,11 @@ export function seedFiles(info, req) {
     ...(city ? { municipality_name: city } : {}),
     ...(plus4 ? { plus_four_postal_code: plus4 } : {}),
     ...(zip5 ? { postal_code: zip5 } : {}),
-    ...base,
     state_code: 'TX',
     ...(unit ? { unit_identifier: unit } : {}),
     unnormalized_address: [line || null, city, ['TX', zip5].filter(Boolean).join(' ')].filter(Boolean).join(', '),
   };
-  return { parcel: { parcel_identifier: id, ...base }, address };
+  return { parcel: { parcel_identifier: id }, address, request: req };
 }
 
 // ===================================== property =====================================
@@ -797,7 +815,7 @@ export function trwLevy(trw, year) {
 export function taxRecord(ay, year, req, acct, assessedIsCapped = false) {
   const tot = num(ay.TOT_VAL), cap = num(ay.HMSTD_CAP_VAL), ag = num(ay.AG_USE_VAL);
   return {
-    request_identifier: acct, source_http_request: req, tax_year: year,
+    source_http_request: req, tax_year: year,
     property_assessed_value_amount: assessedIsCapped && cap != null ? cap : tot, property_market_value_amount: tot,
     property_building_amount: num(ay.IMPR_VAL), property_land_amount: num(ay.LAND_VAL),
     property_taxable_value_amount: num(ay.COUNTY_TAXABLE_VAL),
@@ -813,7 +831,37 @@ export function taxRecord(ay, year, req, acct, assessedIsCapped = false) {
 // ===================================== owners =====================================
 const SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
 // Words that make an owner name a company (business, trust, estate, government, church ...).
-const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+const COMPANY = /\d|\b(ISD|I S D|CLUB|VILLAGE|HEALTH|SYSTEM|RECYCLING|OWNER|OWNERS|HOMEOWNERS|CENTER|ASSOCIATES|PROPERTY|ACQUISITIONS|ASN|ASSN|CITIES|STORES|THE|OF|DALLAS|TEXAS|TX|LIVING|LIFE EST|LIMITED|LIABILITY|POSTAL|SERVICE|COUNTY|LEVEE|INVESTORS|EST|RAILWAY|HOLDING|LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LP|LTD|LLP|LLLP|PLLC|PC|TRUST|TR|TRUSTEE|TRS|ESTATE|EST OF|ESTATES?|PARTNERS|PARTNERSHIP|PTNRS|PROPERTIES|PPTIES|PPTY|HOLDINGS|INVESTMENTS|INVESTMENT|GROUP|ASSOC|ASSOCIATION|ASSO|BANK|CITY OF|COUNTY OF|STATE OF|CHURCH|CH|BAPTIST|METHODIST|MINISTRY|MINISTRIES|CONGREGATION|FOUNDATION|ENTERPRISES|DEVELOPMENT|DEV|CAPITAL|FUND|VENTURES|REALTY|REAL ESTATE|RESIDENTIAL|HOMES|MANAGEMENT|SERVICES|SYSTEMS|UNIVERSITY|SCHOOL|DISTRICT|AUTHORITY|SPV|SERIES|LIFE ESTATE|REVOCABLE|IRREVOCABLE|FAMILY|INTERNATIONAL|RE|HOUSING|COMMUNITY)\b/;
+
+// More business words, found in the DCAD 2026 roll's owner names: never a person's name part, so a name holding one is a
+// company whatever its shape (reviewed against every 2026 roll owner name) ("LONE STAR SELF STORAGE", "IGLESIA BAUTISTA ...", "MESQUITE CREDIT UNION").
+export const BUSINESS_WORDS = [
+  'STORAGE', 'APARTMENTS', 'APARTMENT', 'APTS', 'HOTEL', 'HOTELS', 'MOTEL', 'MOTELS', 'SUITES', 'TOWNHOMES', 'TOWNHOUSES',
+  'CONDOMINIUM', 'CONDOMINIUMS', 'CONDOS', 'RESIDENCES', 'MULTIFAMILY', 'SFR', 'BORROWER', 'HOMEBUYER', 'HOMBUYER', 'PROPCO',
+  'JOINT VENTURE', 'CREDIT UNION', 'SAVINGS', 'MORTGAGE', 'MORTAGE', 'LENDING', 'FINANCIAL', 'EQUITIES', 'INSURERS',
+  'LEASING', 'RENTAL', 'RENTALS', 'INDUSTRIES', 'INDUSTRIAL', 'LOGISTICS', 'WAREHOUSE', 'SHOPPING', 'GROCERY', 'FOODS',
+  'RESTAURANT', 'BBQ', 'MOTORS', 'RAILROAD', 'AIRLINES', 'THEATRES', 'THEATERS', 'CONDITIONING', 'UTILITY', 'UTILITIES',
+  'ORGANIZATION', 'GOVERNMENT', 'AIR FORCE', 'FLOOD CONTROL', 'TRANSP', 'AUTH', 'DIST', 'HUD', 'DISD', 'TXDOT',
+  'SCHOOLS', 'CEMETERY', 'CEMETARY', 'OWNRS', 'HOMEOWNRS', 'HMOWNR', 'HOMEOW', 'TTEE', 'TRST', 'TRSTEE', 'TRUSTE',
+  'MINISTERIES', 'MINSTRIES', 'MINISTERIO', 'MINISTERIOS', 'IGLESIA', 'TEMPLO', 'TABERNACULO', 'TABERNACLE', 'GOSPEL',
+  'FELLOWSHIP', 'FELLOWSHP', 'PENTECOSTAL', 'PENTECOSTES', 'APOSTOLIC', 'APOSTOLICA', 'EVANGELICAL', 'EVANGELICA',
+  'CONGREGACION', 'ASAMBLEA', 'MISSIONARY', 'OUTREACH', 'DIOCESE',
+];
+// Business words that are also someone's name part (PLAZA, CHAPEL, MISSION ...): they make a company only of a name
+// the person rule cannot split by its shape (the first owner, before "&", is not 2 or 3 words).
+export const BUSINESS_WORDS_LONG_NAME = [
+  'PLAZA', 'CHAPEL', 'HOLY', 'MISSION', 'MEMORIAL', 'CRISTIANA', 'CRISTIANO', 'VILLAS', 'LOFTS',
+  'ENCLAVE', 'MARKET', 'AUTO', 'SALES', 'REPAIR', 'STORE', 'SHOP', 'MALL', 'TOWER', 'TOWERS', 'OFFICE', 'BUILDING',
+  'PARKING', 'STATION', 'FARM', 'FARMS', 'RANCH', 'CATTLE', 'SOCIETY', 'ACADEMY', 'HOSPITAL', 'MEDICAL', 'CLINIC',
+  'FEDERAL', 'NATIONAL', 'COUNCIL', 'MASONIC', 'FUNERAL', 'CHARTER', 'INVEST', 'INTL', 'VENTURE', 'DART', 'CATHOLIC',
+];
+const wordsRe = (ws) => new RegExp(`\\b(${ws.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`);
+const BUSINESS = wordsRe(BUSINESS_WORDS);
+const BUSINESS_LONG_NAME = wordsRe(BUSINESS_WORDS_LONG_NAME);
+
+// The lexicon's person name patterns: first and last name, and the looser middle name.
+const NAME_PART = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
+const MIDDLE_NAME = /^[A-Z][a-zA-Z\s\-',.]*$/;
 
 /** OWNER_NAME1 -> { kind: 'company', name } | { kind: 'person', ... } | null (a name the rules cannot split). */
 export function parseOwner(raw) {
@@ -821,16 +869,24 @@ export function parseOwner(raw) {
   if (!n) return null;
   n = n.replace(/\s*&$/, '').trim();
   if (!n) return null;
-  if (COMPANY.test(n)) return { kind: 'company', name: n };
+  if (COMPANY.test(n) || BUSINESS.test(n)) return { kind: 'company', name: n };
+  const full = n;
   n = n.replace(/\s+(ET AL|ETAL)$/, '').trim();
+  // DCAD writes a hyphenated surname with a space after the hyphen ("SURNAME- SURNAME2 FIRST"): one name part
+  n = n.replace(/([A-Z])-\s+(?=[A-Z])/g, '$1-');
   // a person: the first owner named, before "&" (the second owner's name is not split: it may not carry a last name)
   const toks = n.replace(/\s*&.*$/, '').trim().split(' ');
   let suffix = null;
   const rest = [];
   for (const t of toks) { if (SUFFIX[t] && rest.length >= 2 && !suffix) suffix = SUFFIX[t]; else rest.push(t); }
+  // not person-shaped (the first owner is not 2 or 3 words) and holding a business word: a company
+  if ((rest.length < 2 || rest.length > 3) && BUSINESS_LONG_NAME.test(full)) return { kind: 'company', name: full };
   if (rest.length < 2 || rest.length > 3 || !rest.every((t) => /^[A-Z][A-Z'.-]*$/.test(t))) return null;
   const tc = (t) => { const u = t.replace(/\./g, ''); return u.charAt(0) + u.slice(1).toLowerCase(); }; // "A." initial -> "A"
-  return { kind: 'person', last_name: tc(rest[0]), first_name: tc(rest[1]), middle_name: rest[2] ? tc(rest[2]) : null, suffix_name: suffix };
+  const parts = rest.map(tc);
+  // a part that is still not a name means the name cannot be split: none is written
+  if (!NAME_PART.test(parts[0]) || !NAME_PART.test(parts[1]) || (parts[2] && !MIDDLE_NAME.test(parts[2]))) return null;
+  return { kind: 'person', last_name: parts[0], first_name: parts[1], middle_name: parts[2] || null, suffix_name: suffix };
 }
 /** Owner mailing address as one line: "LINE2[, LINE3][, LINE4], CITY, STATE ZIP5-ZIP4". LINE1 is a care-of / second name. */
 export function mailingLine(i) {
@@ -856,7 +912,7 @@ export function deedRef(legal4) {
 const SNAPSHOT = '2026-11-26'; // capture day of the DCAD rolls: a transfer date after it is a typo
 
 // ===================================== address repair =====================================
-export function repairSiteAddress(seedAddr, prop, stats) {
+export function repairSiteAddress(seedAddr, prop, stats, seedRequest = null) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
@@ -871,8 +927,7 @@ export function repairSiteAddress(seedAddr, prop, stats) {
   if (problem) { bump(stats, 'address_repair_reason_SCHEMA_PATTERN_FAIL'); return null; }
   bump(stats, 'address_repaired');
   return {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seedRequest,
     ...f,
     country_code: 'US', county_name: 'Dallas',
     block: seedAddr.block || null, ...(seedAddr.lot ? { lot: seedAddr.lot } : {}),
@@ -888,7 +943,7 @@ export function repairSiteAddress(seedAddr, prop, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are "parcel"
  * and "address" (written by the split, never rewritten).
  */
-export function buildGroup(cama, trwCap, pid, stats = {}) {
+export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   const rolls = cama.records || {};
   const cur = rolls[ANCHOR_ROLL] || {};
   const T = (t) => cur[t] || [];
@@ -902,7 +957,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     return p.request;
   };
   const req = rq(ANCHOR_ROLL);
-  const base = { request_identifier: pid, source_http_request: req };
+  const base = { source_http_request: req };
   const entities = []; const relationships = []; const rc = {}; const ec = {};
   const ent = (cls, obj) => { ec[cls] = (ec[cls] || 0) + 1; const name = `${cls}_${ec[cls]}`; entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
@@ -913,6 +968,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
   if (rdAll.length > 1) bump(stats, 'dwellings_more_than_one');
   const sc = str(ay.SPTD_CODE);
   const seed = seedFiles(info, req);
+  const seedReq = seedRequest || seed.request; // the input's source_http_request.json, else the one the split writes
 
   // property
   const cls = classify(ay, rd, cd, stats);
@@ -928,7 +984,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     const yrs = cd.map((r) => num(r.YEAR_BUILT)).filter((y) => y >= 1700 && y <= 2100);
     built = yrs.length ? Math.min(...yrs) : null;
     const ga = cd.reduce((s, r) => s + (num(r.GROSS_BLDG_AREA) || 0), 0);
-    totalArea = ga > 0 ? String(Math.round(ga)) : null;
+    totalArea = ga >= 10 ? String(Math.round(ga)) : null; // DCAD writes 1 sq ft on special-use and fraternal buildings
   }
   const propObj = {
     ...base, parcel_identifier: pid, ...cls,
@@ -943,7 +999,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
   rel('property_has_parcel', prop, 'parcel');
   // the repaired site address; an address the shared rules cannot repair leaves no property_has_address link (the
   // County schema accepts only a structured address there) and keeps its reason in the stats. The Seed is unchanged.
-  const site = repairSiteAddress(seed.address, propObj, stats);
+  const site = repairSiteAddress(seed.address, propObj, stats, seedReq);
   if (site) rel('property_has_address', prop, ent('address', site));
 
   // lot (land sections summed; area only when DCAD gives a unit)
@@ -955,8 +1011,10 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     if (land.length === 1 && num(l.FRONT_DIM) > 0) front = num(l.FRONT_DIM);
     if (land.length === 1 && num(l.DEPTH_DIM) > 0) depth = num(l.DEPTH_DIM);
   }
-  const areaAcre = acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : sqft > 0 ? Math.round((sqft / 43560) * 1e6) / 1e6 : null;
-  const areaSqft = acres > 0 ? Math.round(acres * 43560 + sqft) : sqft > 0 ? Math.round(sqft) : null;
+  // DCAD writes some lots as a fraction of one "SQUARE FEET" (.230): under 1 sq ft is no usable area, in either unit
+  const usable = acres > 0 || sqft >= 0.5;
+  const areaAcre = !usable ? null : acres > 0 ? Math.round((acres + sqft / 43560) * 1e6) / 1e6 : Math.round((sqft / 43560) * 1e6) / 1e6;
+  const areaSqft = !usable ? null : acres > 0 ? Math.round(acres * 43560 + sqft) : Math.round(sqft);
   const fence = rd.length ? FENCE[str(rd[0].FENCE_TYP_DESC)] || null : null;
   const lot = pick({ lot_area_sqft: areaSqft, lot_size_acre: areaAcre, lot_type: areaAcre == null ? null : areaAcre > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     lot_width_feet: front, lot_length_feet: depth, fencing_type: fence });
@@ -1018,7 +1076,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     const d = i2 && day(i2.DEED_TXFR_DATE);
     if (!okDate(d) || priorSeen.has(d) || str(i2.DIVISION_CD) === 'BPP') continue;
     priorSeen.add(d);
-    rel('property_has_sales_history', prop, ent('sales_history', { request_identifier: pid, source_http_request: rq(roll), ownership_transfer_date: d }));
+    rel('property_has_sales_history', prop, ent('sales_history', { source_http_request: rq(roll), ownership_transfer_date: d }));
     bump(stats, 'prior_transfer');
   }
 
@@ -1037,17 +1095,49 @@ export function buildGroup(cama, trwCap, pid, stats = {}) {
     }
   } else bump(stats, 'owner_excluded');
 
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seedReq), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   for (const s of ['cama', 'tax-roll']) if (!listed.includes(s)) throw new Error(`captures.json lists no ${s}`);
   const cama = JSON.parse(await ctx.readCapture('cama'));
   const trw = JSON.parse(await ctx.readCapture('tax-roll'));
   for (const [n, c] of [['cama', cama], ['tax-roll', trw]]) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const { entities, relationships, stats } = buildGroup(cama, trw, pid);
+  const { entities, relationships, stats } = buildGroup(cama, trw, pid, {}, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

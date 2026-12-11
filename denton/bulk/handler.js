@@ -24,7 +24,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -279,6 +279,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -339,6 +348,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -366,7 +382,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -377,10 +393,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -539,16 +555,18 @@ export function situsOf(rec) {
   const stateZip = [s(situs.state) || 'TX', s(situs.zip)].filter(Boolean).join(' ');
   return [street + (unit ? ` ${unit}` : ''), s(situs.city), stateZip].filter(Boolean).join(', ');
 }
-// {parcel, address} for the Seed; address is null for an account with no situs street or city (DCAD has none)
+// {parcel, address, request} for the Seed; address is null for an account with no situs street or city (DCAD has
+// none). Since lexicon #225 the Seed's request is not a field of parcel/address: the split writes it as the input's
+// source_http_request.json.
 export function seedFromRecord(rec, request) {
   const pid = s(rec.pID);
   if (!/^\d+$/.test(pid)) throw new Error(`invalid pID ${pid}`);
   const req = requestOf(request);
-  const parcel = { source_http_request: req, request_identifier: pid, parcel_identifier: pid };
+  const parcel = { parcel_identifier: pid };
   const unnorm = situsOf(rec);
-  if (unnorm == null) return { parcel, address: null };
+  if (unnorm == null) return { parcel, address: null, request: req };
   const { lat, lon } = pointOf(rec);
-  return { parcel, address: { source_http_request: req, request_identifier: pid, unnormalized_address: unnorm, latitude: lat, longitude: lon } };
+  return { parcel, address: { unnormalized_address: unnorm, latitude: lat, longitude: lon }, request: req };
 }
 
 // ===================================== NIGHTLY-NEW (denton-dcad-nightly-new.py) =====================================
@@ -564,11 +582,49 @@ function sheetDate(v) {
   const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000);
   return d.toISOString().slice(0, 10);
 }
+// The nightly roll lists an account once per owner and once per situs (and per polygon part): the property columns
+// repeat on every row; the owner, situs, owner value split and shape columns differ. The account is all of its rows:
+// the first row is the base (the row split.mjs builds the Seed from), each further distinct owner is an owner and each
+// further distinct situs a secondary situs. Rows whose property columns differ are not one account: throw.
+const NIGHTLY_PROPERTY_COLUMNS = ['pid', 'propType', 'stateCodes', 'legalDescription', 'legalAcreage', 'geoID', 'cad_zoning',
+  'imprvActualYearBuilt', 'imprvEffYearBuilt', 'imprvMainArea', 'imprvTotalArea', 'landTotalSqft',
+  'deedID', 'deedType', 'deedDt', 'volume', 'page', 'instrumentNum'];
+export function nightlyAccount(rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error('no nightly roll row');
+  const [first, ...more] = rows;
+  for (const r of more) {
+    for (const k of NIGHTLY_PROPERTY_COLUMNS) {
+      if (nv(r[k]) !== nv(first[k])) throw new Error(`nightly roll rows of ${nv(first.pid)} differ in ${k}`);
+    }
+  }
+  const rec = nightlyRecord(first);
+  const situsKey = ({ primarySitus, ...x }) => JSON.stringify(x);
+  const situsKeys = new Set(rec.situses.map(situsKey));
+  const ownerKeys = new Set(rec.owners.map((x) => JSON.stringify(x)));
+  for (const r of more) {
+    const o = nightlyRecord(r);
+    for (const x of o.situses) {
+      const k = situsKey(x);
+      if (situsKeys.has(k)) continue;
+      situsKeys.add(k); rec.situses.push(fromRow(NIGHTLY_COLUMNS.get(x).row, { ...x, primarySitus: 0 }, NIGHTLY_COLUMNS.get(x).columns));
+    }
+    for (const x of o.owners) {
+      const k = JSON.stringify(x);
+      if (!ownerKeys.has(k)) { ownerKeys.add(k); rec.owners.push(x); }
+    }
+  }
+  return rec;
+}
+// A synthesized record's objects -> the nightly row and the row column each of their keys was read from, so the
+// fields built from them are recorded as mapped from that column (see Group.add)
+const NIGHTLY_COLUMNS = new WeakMap();
+const fromRow = (row, obj, columns) => { NIGHTLY_COLUMNS.set(obj, { row, columns }); return obj; };
+const sameColumns = (...keys) => Object.fromEntries(keys.map((k) => [k, k]));
 export function nightlyRecord(r) {
   const codes = (r.stateCodes || '').split(',').filter((c) => c.trim());
   const acres = nv(r.legalAcreage);
   const hasSitus = nv(r.situsStreetName) || nv(r.situsCity);
-  return {
+  return nightlyColumns(r, {
     pID: Number(r.pid), pYear: null, propType: 'R',
     propertyLegalDescription: [{ legalDescription: nv(r.legalDescription), legalAcreage: acres }],
     propertyIdentification: [{ geoID: nv(r.geoID) }],
@@ -585,7 +641,20 @@ export function nightlyRecord(r) {
     deeds: nv(r.deedDt) ? [{ deedID: nv(r.deedID), deedType: nv(r.deedType), deedDt: sheetDate(r.deedDt), volume: nv(r.volume),
       page: nv(r.page), instrumentNum: nv(r.instrumentNum) }] : [],
     sales: [], valuations: [], taxingunits: [], geometry: null,
-  };
+  });
+}
+function nightlyColumns(r, rec) {
+  fromRow(r, rec, { pID: 'pid' });
+  fromRow(r, rec.propertyLegalDescription[0], sameColumns('legalDescription', 'legalAcreage'));
+  fromRow(r, rec.propertyIdentification[0], sameColumns('geoID'));
+  fromRow(r, rec.propertyCharacteristics[0], { zoning: 'cad_zoning' });
+  fromRow(r, rec.propertyProfile[0], { stateCd: 'stateCodes', stateCodes: 'stateCodes', landTotalAcres: 'legalAcreage',
+    ...sameColumns('imprvActualYearBuilt', 'imprvEffYearBuilt', 'imprvMainArea', 'imprvTotalArea', 'landTotalSqft') });
+  for (const x of rec.situses) fromRow(r, x, { streetNum: 'situsStreetNumb', streetPrefix: 'situsStreetPrefix', streetName: 'situsStreetName',
+    streetSuffix: 'situsStreetSuff', city: 'situsCity', state: 'situsState', zip: 'situsZip' });
+  for (const x of rec.owners) fromRow(r, x, sameColumns('name', 'addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip'));
+  for (const x of rec.deeds) fromRow(r, x, sameColumns('deedID', 'deedType', 'deedDt', 'volume', 'page', 'instrumentNum'));
+  return rec;
 }
 
 // ===================================== owners (v0.4.1 rules) =====================================
@@ -925,11 +994,43 @@ const DEED_TYPES = { WD: 'Warranty Deed', WDVL: 'Warranty Deed', SW: 'Special Wa
   QD: 'Quitclaim Deed', QCD: 'Quitclaim Deed', TD: "Trustee's Deed", SD: "Sheriff's Deed", CD: 'Correction Deed' };
 const UNITS_TYPE = { 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four' };
 
+// The lexicon class of an entity name: tax_2025 -> tax, geometry_polygon_1 -> geometry, mailing_address_person_1 -> address
+const classOf = (name) => (/address/.test(name) ? 'address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
+
+// An entity's source_http_request is not one of its fields (lexicon #225): add() writes it once per distinct request
+// as source_http_request_<n> and links the entity to it with <class>_has_source_http_request.
+//
+// map (ctx.map of elephant-cli, when the run records work): add() calls it once per source value a filled field was
+// read from. `from` names them, per field, as [object, key] pairs of the parsed captures; `where` turns a pair into the
+// capture and its keys from the capture's root. The field's value is computed as before: map only records.
 class Group {
-  constructor() { this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; }
-  add(name, obj) {
+  constructor(map = null, where = () => null) {
+    this.entities = []; this.rels = []; this.names = new Set(['parcel', 'address']); this.relCount = {}; this.requests = new Map();
+    this.map = map; this.where = where;
+  }
+  add(name, obj, from = {}) {
     if (this.names.has(name)) throw new Error(`duplicate entity ${name}`);
-    this.names.add(name); this.entities.push({ name, obj }); return name;
+    const { source_http_request: req, ...fields } = obj;
+    this.names.add(name); this.entities.push({ name, obj: fields });
+    if (req) this.linkRequest(name, req);
+    if (this.map) {
+      for (const [field, pairs] of Object.entries(from)) {
+        if (fields[field] == null) continue;
+        for (const [node, key] of pairs) {
+          const at = this.where(node, key);
+          if (at) this.map(at.capture, at.keys, { entity: name, field, class: classOf(name) });
+        }
+      }
+    }
+    return name;
+  }
+  linkRequest(name, req) {
+    const key = JSON.stringify(req);
+    if (!this.requests.has(key)) {
+      const n = `source_http_request_${this.requests.size + 1}`;
+      this.requests.set(key, n); this.names.add(n); this.entities.push({ name: n, obj: req });
+    }
+    this.link(`${classOf(name)}_has_source_http_request`, name, this.requests.get(key));
   }
   link(type, from, to) {
     this.relCount[type] = (this.relCount[type] || 0) + 1;
@@ -937,20 +1038,41 @@ class Group {
   }
 }
 
-// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null}
-export function buildGroup(caps, pid, seed, stats = {}) {
+// caps: {cama, 'cama-roll-<yyyy>'..., 'gis-parcels'} as the split wrote them; seed: {parcel, address|null, property?,
+// request?} (request: the input's source_http_request.json, linked from the Seed's entities).
+// seed.property is the registered Seed of a property published without an address (`package --property-seed` stages
+// it as property.json): it is the County group's property, so it is linked from, never rewritten.
+// map: ctx.map, to record each filled field's source values as mapped work (elephant-cli `package --record-work`).
+export function buildGroup(caps, pid, seed, stats = {}, map = null) {
   const warn = (k) => bump(stats, `warn_${k}`);
+  // where each object of the parsed captures sits: capture name and keys from its root
+  const origin = new WeakMap();
+  const index = (capture, node, keys) => {
+    if (node === null || typeof node !== 'object') return;
+    origin.set(node, { capture, keys });
+    for (const k of Object.keys(node)) index(capture, node[k], keys.concat(Array.isArray(node) ? Number(k) : k));
+  };
+  if (map) for (const [n, c] of Object.entries(caps)) index(n, c, []);
+  const where = (node, key) => {
+    const found = origin.get(node);
+    if (found) return { capture: found.capture, keys: found.keys.concat(key) };
+    const nightly = NIGHTLY_COLUMNS.get(node);
+    const row = nightly && nightly.columns[key] && origin.get(nightly.row);
+    return row ? { capture: row.capture, keys: row.keys.concat(nightly.columns[key]) } : null;
+  };
   // the base: the certified record, or for an account created since certification its nightly roll row
   const cama = caps.cama || caps['cama-nightly'];
-  if (!cama || !Array.isArray(cama.records) || cama.records.length !== 1 || (caps.cama && caps['cama-nightly'])) {
-    throw new Error(`expected one DCAD certified record or one nightly roll row for ${pid}`);
+  if (!cama || !Array.isArray(cama.records) || (caps.cama && caps['cama-nightly'])
+    || (caps.cama ? cama.records.length !== 1 : cama.records.length < 1)) {
+    throw new Error(`expected one DCAD certified record or the nightly roll rows for ${pid}`);
   }
-  const rec = caps.cama ? cama.records[0] : nightlyRecord(cama.records[0]);
+  const rec = caps.cama ? cama.records[0] : nightlyAccount(cama.records);
   if (!caps.cama) bump(stats, 'nightly_new_account');
   if (s(rec.pID) !== pid) throw new Error(`DCAD record is for ${rec.pID}, not ${pid}`);
   const req = requestOf(cama.source.request);
-  const base = { source_http_request: req, request_identifier: pid };
-  const g = new Group();
+  const base = { source_http_request: req };
+  const g = new Group(map, where);
+  if (seed && seed.request) for (const n of ['parcel', seed.address && 'address', seed.property && 'property'].filter(Boolean)) g.linkRequest(n, seed.request);
   const legal = first(rec.propertyLegalDescription);
   const chars = first(rec.propertyCharacteristics);
   const prof = first(rec.propertyProfile);
@@ -959,7 +1081,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   // ---- property
   const area = num(prof.imprvMainArea); const totalArea = num(prof.imprvTotalArea); const units = intval(prof.imprvUnits);
   const nUnits = units && units > 0 ? units : null;
-  g.add('property', {
+  if (seed && seed.property) { g.names.add('property'); bump(stats, 'registered_property_seed'); } else g.add('property', {
     ...base,
     parcel_identifier: pid,
     property_legal_description_text: s(legal.legalDescription) || null,
@@ -975,14 +1097,21 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     livable_floor_area: area && area >= 10 ? String(Math.trunc(area)) : null,
     total_area: totalArea && totalArea >= 10 ? String(Math.trunc(totalArea)) : null,
     zoning: s(chars.zoning) || null,
-  });
+  }, (() => {
+    const code = [[prof, 'stateCd'], [prof, 'stateCodes']];
+    return { parcel_identifier: [[rec, 'pID']], property_legal_description_text: [[legal, 'legalDescription']],
+      property_type: code, property_usage_type: code, build_status: [...code, [prof, 'imprvMainArea']], structure_form: code,
+      ownership_estate_type: code, number_of_units: [[prof, 'imprvUnits']], number_of_units_type: [[prof, 'imprvUnits']],
+      property_structure_built_year: [[prof, 'imprvActualYearBuilt']], property_effective_built_year: [[prof, 'imprvEffYearBuilt']],
+      livable_floor_area: [[prof, 'imprvMainArea']], total_area: [[prof, 'imprvTotalArea']], zoning: [[chars, 'zoning']] };
+  })());
   g.link('property_has_parcel', 'property', 'parcel');
 
   // ---- geometry: the record's point, then the GIS parcel polygon(s)
   const pt = pointOf(rec);
   if (pt.why === 'out_of_county') warn('geometry_point_outside_county');
   if (pt.lat != null) {
-    g.add('geometry_point', { ...base, latitude: pt.lat, longitude: pt.lon });
+    g.add('geometry_point', { ...base, latitude: pt.lat, longitude: pt.lon }, { latitude: [[rec, 'geometry']], longitude: [[rec, 'geometry']] });
     g.link('parcel_has_geometry', 'parcel', 'geometry_point');
   }
   const gis = caps['gis-parcels'];
@@ -991,7 +1120,8 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     gis.records.forEach((f, i) => {
       const ring = polygonOf(f.geometry, stats);
       if (!ring) { warn('gis_feature_without_polygon'); return; }
-      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, request_identifier: pid, polygon: ring });
+      const n = g.add(`geometry_polygon_${i + 1}`, { source_http_request: greq, polygon: ring },
+        { polygon: [[f.geometry, 'parts'], [f.geometry, 'curve_segments']] });
       g.link('parcel_has_geometry', 'parcel', n);
     });
   }
@@ -1007,18 +1137,22 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     lot_area_sqft: sqft && sqft > 0 ? sqft : null,
     lot_size_acre: acres && acres > 0 ? acres : null,
     ...nulls(['landscaping_features', 'view', 'fencing_type', 'fence_height', 'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues']),
-  });
+  }, { lot_type: [[prof, 'landTotalAcres']], lot_length_feet: [[prof, 'landSizeEffectiveDepth']], lot_width_feet: [[prof, 'landSizeEffectiveFront']],
+    lot_area_sqft: [[prof, 'landTotalSqft']], lot_size_acre: [[prof, 'landTotalAcres']] });
   g.link('property_has_lot', 'property', 'lot');
 
   // ---- structure, utility, layouts (primary valuation's improvements)
   let imps = improvementsOf(rec);
   if (!imps.length) imps = improvementsAll(rec);
   const feats = new Map();
+  const featureCodes = new Map(); // feature name -> [feature, 'featureCode'] of every present feature
   for (const im of imps) for (const d of im.details || []) for (const f of d.features || []) {
     if (!f || !f.featurePresent) continue;
-    if (!feats.has(f.featureName)) feats.set(f.featureName, new Set());
+    if (!feats.has(f.featureName)) { feats.set(f.featureName, new Set()); featureCodes.set(f.featureName, []); }
     feats.get(f.featureName).add(s(f.featureCode));
+    featureCodes.get(f.featureName).push([f, 'featureCode']);
   }
+  const codesOf = (name) => featureCodes.get(name) || [];
   const one = (set, map) => { const v = new Set([...(set || [])].map((x) => map[x] ?? null)); v.delete(null); return v.size === 1 && (set || new Set()).size >= 1 ? [...v][0] : null; };
   if (use.build === 'Improved') {
     const stories = num(prof.imprvStories);
@@ -1030,39 +1164,45 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const roofCodes = feats.get('Roof Covering') || new Set();
     if (roofCodes.size === 1 && ROOF[[...roofCodes][0]]) st.roof_covering_material = ROOF[[...roofCodes][0]];
     if (roofCodes.size === 1 && ROOF_MATERIAL[[...roofCodes][0]]) st.roof_material_type = ROOF_MATERIAL[[...roofCodes][0]];
-    g.add('structure', st);
+    g.add('structure', st, { number_of_stories: [[prof, 'imprvStories']], exterior_wall_material_primary: imps.map((im) => [im, 'exteriorWall']),
+      foundation_type: codesOf('Foundation'), roof_covering_material: codesOf('Roof Covering'), roof_material_type: codesOf('Roof Covering') });
     g.link('property_has_structure', 'property', 'structure');
     const hc = feats.get('Heating/Cooling');
     if (hc && hc.size === 1 && hc.has('CHCA')) {
-      g.add('utility', { ...base, heating_system_type: 'Central', cooling_system_type: 'CentralAir', ...nulls(UTIL_NULLS) });
+      g.add('utility', { ...base, heating_system_type: 'Central', cooling_system_type: 'CentralAir', ...nulls(UTIL_NULLS) },
+        { heating_system_type: codesOf('Heating/Cooling'), cooling_system_type: codesOf('Heating/Cooling') });
       g.link('property_has_utility', 'property', 'utility');
     }
   }
   let li = 0;
-  const addLayout = (space, idx, size = null) => {
+  // kind: where the space type was read ([object, key] pairs); size: where the area was
+  const addLayout = (space, idx, size = null, kind = [], area = []) => {
     li++;
     const n = g.add(`layout_${li}`, { ...base, space_type: space, space_type_index: String(idx), size_square_feet: size,
-      is_finished: LAYOUT_FINISHED.has(space), is_exterior: LAYOUT_EXTERIOR.has(space), ...nulls(LAYOUT_NULLS) });
+      is_finished: LAYOUT_FINISHED.has(space), is_exterior: LAYOUT_EXTERIOR.has(space), ...nulls(LAYOUT_NULLS) },
+    { space_type: kind, space_type_index: kind, is_finished: kind, is_exterior: kind, size_square_feet: area });
     g.link('property_has_layout', 'property', n);
   };
   // bedrooms and baths: DCAD's residential (imprvType R) feature counts, one value per parcel only
   const resFeats = new Map();
+  const resCodes = new Map();
   for (const im of imps) {
     if (s(im.imprvType) !== 'R') continue;
     for (const d of im.details || []) for (const f of d.features || []) {
       if (!f || !f.featurePresent) continue;
-      if (!resFeats.has(f.featureName)) resFeats.set(f.featureName, new Set());
+      if (!resFeats.has(f.featureName)) { resFeats.set(f.featureName, new Set()); resCodes.set(f.featureName, []); }
       resFeats.get(f.featureName).add(s(f.featureCode));
+      resCodes.get(f.featureName).push([f, 'featureCode']);
     }
   }
   const beds = [...(resFeats.get('Bedrooms') || [])].filter((x) => /^\d+$/.test(x)).map(Number);
   const baths = [...(resFeats.get('Plumbing') || [])].filter((x) => /^\d+(\.5)?$/.test(x)).map(Number);
   if ((resFeats.get('Bedrooms') || new Set()).size > 1) warn('several_bedroom_counts_not_written');
-  if (beds.length === 1 && beds[0] > 0 && beds[0] <= 12) for (let k = 1; k <= beds[0]; k++) addLayout('Bedroom', k);
+  if (beds.length === 1 && beds[0] > 0 && beds[0] <= 12) for (let k = 1; k <= beds[0]; k++) addLayout('Bedroom', k, null, resCodes.get('Bedrooms'));
   if (baths.length === 1 && baths[0] > 0 && baths[0] <= 12) {
     const full = Math.trunc(baths[0]); const half = baths[0] % 1 ? 1 : 0;
-    for (let k = 1; k <= full; k++) addLayout('Full Bathroom', k);
-    for (let k = 1; k <= half; k++) addLayout('Half Bathroom / Powder Room', k);
+    for (let k = 1; k <= full; k++) addLayout('Full Bathroom', k, null, resCodes.get('Plumbing'));
+    for (let k = 1; k <= half; k++) addLayout('Half Bathroom / Powder Room', k, null, resCodes.get('Plumbing'));
   }
   const cnt = {};
   for (const im of imps) for (const d of im.details || []) {
@@ -1070,7 +1210,7 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     if (!sp) continue;
     cnt[sp] = (cnt[sp] || 0) + 1;
     const a = intval(d.area);
-    addLayout(sp, cnt[sp], a && a > 0 ? a : null);
+    addLayout(sp, cnt[sp], a && a > 0 ? a : null, [[d, 'imprvDetailType']], [[d, 'area']]);
   }
 
   // ---- 2026 tax: primary value row, owner values, taxing units and their exemptions
@@ -1082,21 +1222,26 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const owners = rec.owners || [];
     const ov = owners.flatMap((o) => o.ownerValue || []);
     const sumOv = (k) => (ov.length ? ov.reduce((t, x) => t + (num(x[k]) || 0), 0) : null);
-    const perUnit = new Map(); // taxingUnitID -> {taxable, ex: Map(code -> amount)}
+    // taxingUnitID -> {taxable, ex: Map(code -> amount)}; refs and exRefs: where they were read
+    const perUnit = new Map();
     for (const o of owners) for (const t of o.ownerTaxable || []) {
-      const u = perUnit.get(t.taxingUnitID) || { taxable: null, ex: new Map() };
+      const u = perUnit.get(t.taxingUnitID) || { taxable: null, ex: new Map(), refs: [], exRefs: new Map() };
       if (num(t.taxableValue) != null) u.taxable = (u.taxable || 0) + num(t.taxableValue);
+      u.refs.push([t, 'taxableValue']);
       for (const e of t.exemptions || []) {
         const c = s(e.exemptionCode); const a = num(e.totalExemptionAmount) || 0;
         u.ex.set(c, (u.ex.get(c) || 0) + a);
+        if (!u.exRefs.has(c)) u.exRefs.set(c, []);
+        u.exRefs.get(c).push([e, 'exemptionCode'], [e, 'totalExemptionAmount']);
       }
       perUnit.set(t.taxingUnitID, u);
     }
-    const byClass = {};
+    const byClass = {}; const classRefs = {};
     for (const [id, u] of perUnit) {
       const tu = unitById.get(id); if (!tu || u.taxable == null) continue;
       const c = unitClass(s(tu.taxingUnitCode), s(tu.taxingUnitType));
       (byClass[c] = byClass[c] || []).push(u.taxable);
+      (classRefs[c] = classRefs[c] || []).push(...u.refs);
     }
     const tsum = (c) => (byClass[c] ? byClass[c].reduce((a, b) => a + b, 0) : null);
     const tax = { ...base, tax_year: taxYear,
@@ -1110,7 +1255,13 @@ export function buildGroup(caps, pid, seed, stats = {}) {
       special_district_taxable_value_amount: byClass.special && byClass.special.length === 1 ? byClass.special[0] : null,
       homestead_cap_loss_amount: sumOv('ownerTaxLimitationValue') || null, agricultural_valuation_amount: sumOv('ownerSUValue') || null };
     for (const [k, v] of Object.entries(extra)) if (v != null) tax[k] = v;
-    const tn = g.add(`tax_${taxYear}`, tax);
+    const owned = (k) => ov.map((x) => [x, k]);
+    const tn = g.add(`tax_${taxYear}`, tax, { tax_year: [[rec, 'pYear']], property_land_amount: [[val, 'landValue']],
+      property_building_amount: [[val, 'structureValue']], property_market_value_amount: [[val, 'value']],
+      property_assessed_value_amount: owned('ownerNetAppraisedValue'), county_taxable_value_amount: classRefs.county || [],
+      city_taxable_value_amount: classRefs.city || [], school_taxable_value_amount: classRefs.school || [],
+      special_district_taxable_value_amount: classRefs.special || [], homestead_cap_loss_amount: owned('ownerTaxLimitationValue'),
+      agricultural_valuation_amount: owned('ownerSUValue') });
     g.link('property_has_tax', 'property', tn);
     let ji = 0;
     for (const tu of rec.taxingunits || []) {
@@ -1118,7 +1269,8 @@ export function buildGroup(caps, pid, seed, stats = {}) {
       ji++;
       const jt = JURISDICTION_TYPES[s(tu.taxingUnitType)] ?? null;
       if (jt == null) warn('taxing_unit_type_not_mapped');
-      const jn = g.add(`tax_jurisdiction_${taxYear}_${ji}`, { ...base, jurisdiction_name: s(tu.taxingUnitName) || null, jurisdiction_type: jt });
+      const jn = g.add(`tax_jurisdiction_${taxYear}_${ji}`, { ...base, jurisdiction_name: s(tu.taxingUnitName) || null, jurisdiction_type: jt },
+        { jurisdiction_name: [[tu, 'taxingUnitName']], jurisdiction_type: [[tu, 'taxingUnitType']] });
       g.link('tax_has_tax_jurisdiction', tn, jn);
       const u = perUnit.get(tu.taxingUnitID);
       if (!u) continue;
@@ -1128,8 +1280,11 @@ export function buildGroup(caps, pid, seed, stats = {}) {
         const et = EX_TYPE[code] ?? null;
         if (et == null) { warn(`exemption_code_without_lexicon_type_${code}`); }
         ei++;
+        const exRefs = u.exRefs.get(code);
         const en = g.add(`tax_exemption_${taxYear}_${ji}_${ei}`, { ...base, exemption_type: et, exemption_value: a, tax_year: taxYear,
-          ...(u.taxable != null ? { taxable_value_amount: u.taxable } : {}) });
+          ...(u.taxable != null ? { taxable_value_amount: u.taxable } : {}) },
+        { exemption_type: exRefs.filter(([, k]) => k === 'exemptionCode'), exemption_value: exRefs.filter(([, k]) => k === 'totalExemptionAmount'),
+          tax_year: [[rec, 'pYear']], taxable_value_amount: u.refs });
         g.link('tax_jurisdiction_has_tax_exemption', jn, en);
       }
     }
@@ -1141,21 +1296,25 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const year = Number(name.slice(-4));
     if (year === taxYear) continue;
     const rreq = requestOf(roll.source.request);
-    const rbase = { source_http_request: rreq, request_identifier: pid };
-    const info = roll.records.filter((r) => r.file === 'APPRAISAL_INFO').map((r) => fixed(r.line, INFO))
+    const rbase = { source_http_request: rreq };
+    // each parsed row -> its roll record: a fixed-width line is one source value (records[n].line)
+    const lineOf = new Map();
+    const parse = (r, layout) => { const row = fixed(r.line, layout); lineOf.set(row, r); return row; };
+    const lines = (rows) => rows.map((row) => [lineOf.get(row), 'line']);
+    const info = roll.records.filter((r) => r.file === 'APPRAISAL_INFO').map((r) => parse(r, INFO))
       .filter((r) => r.prop_type_cd === 'R' && r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
     if (!info.length) continue;
-    const ent = roll.records.filter((r) => r.file === 'APPRAISAL_ENTITY_INFO').map((r) => fixed(r.line, ENTITY))
+    const ent = roll.records.filter((r) => r.file === 'APPRAISAL_ENTITY_INFO').map((r) => parse(r, ENTITY))
       .filter((r) => r.prop_id.replace(/^0+/, '') === pid && Number(r.prop_val_yr) === year);
     const building = sumOf(info, 'imprv_hstd_val', 'imprv_non_hstd_val');
     if (building == null) { warn('roll_row_without_improvement_values'); continue; }
     const units = new Map(); // entity_cd -> rows (one per owner)
     for (const e of ent) { if (!units.has(e.entity_cd)) units.set(e.entity_cd, []); units.get(e.entity_cd).push(e); }
-    const byClass = {};
+    const byClass = {}; const classLines = {};
     for (const [code, rows] of units) {
       const c = unitClass(code, typeByCode.get(code) || '');
       const t = sumOf(rows, 'taxable_val');
-      if (t != null) (byClass[c] = byClass[c] || []).push(t);
+      if (t != null) { (byClass[c] = byClass[c] || []).push(t); (classLines[c] = classLines[c] || []).push(...lines(rows)); }
     }
     const tsum = (c) => (byClass[c] ? byClass[c].reduce((a, b) => a + b, 0) : null);
     const tax = { ...rbase, tax_year: year,
@@ -1169,7 +1328,11 @@ export function buildGroup(caps, pid, seed, stats = {}) {
       homestead_cap_loss_amount: sumOf(info, 'ten_percent_cap', 'nhs_cap_loss') || null,
       agricultural_valuation_amount: sumOf(info, 'ag_use_val', 'timber_use') || null };
     for (const [k, v] of Object.entries(extra)) if (v != null) tax[k] = v;
-    const tn = g.add(`tax_${year}`, tax);
+    const infoLines = lines(info);
+    const tn = g.add(`tax_${year}`, tax, { tax_year: infoLines, property_land_amount: infoLines, property_building_amount: infoLines,
+      property_market_value_amount: infoLines, property_assessed_value_amount: infoLines, county_taxable_value_amount: classLines.county || [],
+      city_taxable_value_amount: classLines.city || [], school_taxable_value_amount: classLines.school || [],
+      special_district_taxable_value_amount: classLines.special || [], homestead_cap_loss_amount: infoLines, agricultural_valuation_amount: infoLines });
     g.link('property_has_tax', 'property', tn);
     let ji = 0;
     for (const [code, rows] of [...units.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -1177,7 +1340,9 @@ export function buildGroup(caps, pid, seed, stats = {}) {
       const utype = typeByCode.get(code) || '';
       if (unitClass(code, utype) === 'cad' || !uname) continue;
       ji++;
-      const jn = g.add(`tax_jurisdiction_${year}_${ji}`, { ...rbase, jurisdiction_name: uname, jurisdiction_type: JURISDICTION_TYPES[utype] ?? null });
+      const unit = (rec.taxingunits || []).find((x) => s(x.taxingUnitCode) === code);
+      const jn = g.add(`tax_jurisdiction_${year}_${ji}`, { ...rbase, jurisdiction_name: uname, jurisdiction_type: JURISDICTION_TYPES[utype] ?? null },
+        { jurisdiction_name: lines(rows), jurisdiction_type: unit ? [[unit, 'taxingUnitType']] : [] });
       g.link('tax_has_tax_jurisdiction', tn, jn);
       const taxable = sumOf(rows, 'taxable_val');
       let ei = 0;
@@ -1185,8 +1350,10 @@ export function buildGroup(caps, pid, seed, stats = {}) {
         const a = sumOf(rows, col);
         if (!(a > 0)) continue;
         ei++;
+        const rowLines = lines(rows);
         const en = g.add(`tax_exemption_${year}_${ji}_${ei}`, { ...rbase, exemption_type: et, exemption_value: a, tax_year: year,
-          ...(taxable != null ? { taxable_value_amount: taxable } : {}) });
+          ...(taxable != null ? { taxable_value_amount: taxable } : {}) },
+        { exemption_type: rowLines, exemption_value: rowLines, tax_year: rowLines, taxable_value_amount: rowLines });
         g.link('tax_jurisdiction_has_tax_exemption', jn, en);
       }
     }
@@ -1213,14 +1380,16 @@ export function buildGroup(caps, pid, seed, stats = {}) {
     const sh = { ...base, ownership_transfer_date: ev.dt };
     const price = ev.sale ? num(ev.sale.salePrice) : null;
     if (ev.sale && !ev.sale.confidentialSale && price && price > 0) sh.purchase_price_amount = price;
-    const shn = g.add(`sales_history_${i}`, sh);
+    const shn = g.add(`sales_history_${i}`, sh, { ownership_transfer_date: ev.deed ? [[ev.deed, 'deedDt']] : [[ev.sale, 'saleDt']],
+      purchase_price_amount: ev.sale ? [[ev.sale, 'salePrice']] : [] });
     g.link('property_has_sales_history', 'property', shn);
     if (ev.deed) {
       const dd = { ...base };
       const dt = DEED_TYPES[s(ev.deed.deedType).toUpperCase()];
       if (dt) dd.deed_type = dt;
       for (const [src, dst] of [['book', 'book'], ['page', 'page'], ['volume', 'volume'], ['instrumentNum', 'instrument_number']]) if (s(ev.deed[src])) dd[dst] = s(ev.deed[src]);
-      const dn = g.add(`deed_${i}`, dd);
+      const dn = g.add(`deed_${i}`, dd, { deed_type: [[ev.deed, 'deedType']], book: [[ev.deed, 'book']], page: [[ev.deed, 'page']],
+        volume: [[ev.deed, 'volume']], instrument_number: [[ev.deed, 'instrumentNum']] });
       g.link('sales_history_has_deed', shn, dn);
     }
     latest = shn;
@@ -1235,19 +1404,22 @@ export function buildGroup(caps, pid, seed, stats = {}) {
       const mail = mailingOf(o);
       const addMail = (cls, owner, k) => {
         if (!mail) return;
-        const an = g.add(`mailing_address_${cls}_${k}`, { ...base, unnormalized_address: mail });
+        const an = g.add(`mailing_address_${cls}_${k}`, { ...base, unnormalized_address: mail },
+          { unnormalized_address: ['addrFreeForm1', 'addrFreeForm2', 'addrFreeForm3', 'addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip']
+            .filter((key) => s(o[key])).map((key) => [o, key]) });
         g.link(`${cls}_has_mailing_address`, owner, an);
       };
       if (kind === 'company') {
         ci++;
-        const cn = g.add(`company_${ci}`, { ...base, name: v, sunbiz_document_number: null });
+        const cn = g.add(`company_${ci}`, { ...base, name: v, sunbiz_document_number: null }, { name: [[o, 'name']] });
         g.link('sales_history_has_company', latest, cn);
         addMail('company', cn, ci);
       } else if (kind === 'persons') {
         for (const p of v) {
           pi++;
           const pn = g.add(`person_${pi}`, { ...base, birth_date: null, first_name: p.first_name, last_name: p.last_name,
-            middle_name: p.middle_name, prefix_name: null, suffix_name: p.suffix_name, us_citizenship_status: null, veteran_status: null });
+            middle_name: p.middle_name, prefix_name: null, suffix_name: p.suffix_name, us_citizenship_status: null, veteran_status: null },
+          { first_name: [[o, 'name']], last_name: [[o, 'name']], middle_name: [[o, 'name']], suffix_name: [[o, 'name']] });
           g.link('sales_history_has_person', latest, pn);
           addMail('person', pn, pi);
         }
@@ -1256,13 +1428,18 @@ export function buildGroup(caps, pid, seed, stats = {}) {
   } else if ((rec.owners || []).length) bump(stats, 'owners_without_dated_conveyance_not_linked');
 
   // ---- site address: the Seed's unnormalized address split by the shared rules into address_1
-  if (seed && seed.address) repairSiteAddress(g, seed, use, stats);
+  if (seed && seed.address) repairSiteAddress(g, seed, use, stats, (rec.situses || []).find((x) => x && x.primarySitus) || first(rec.situses));
   return { entities: g.entities, relationships: g.rels, stats };
 }
 
 // The shared address rules (as bulk/handler.js applies them): a parsed, schema-valid site address becomes
 // address_1, linked from property_has_address; otherwise property_has_address is not written.
-function repairSiteAddress(g, seed, use, stats) {
+// situs: the record's primary situs the Seed's address was built from (split.mjs, seedFromRecord), whose values the
+// parsed fields come from
+const SITUS_KEYS = { street_number: ['streetNum'], street_pre_directional_text: ['streetPrefix'], street_name: ['streetName'],
+  street_suffix_type: ['streetSuffix'], street_post_directional_text: ['streetName'], unit_identifier: ['streetSecondary'],
+  city_name: ['city'], state_code: ['state'], postal_code: ['zip'], plus_four_postal_code: ['zip'] };
+function repairSiteAddress(g, seed, use, stats, situs = null) {
   const seedAddr = seed.address;
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return; }
@@ -1272,24 +1449,26 @@ function repairSiteAddress(g, seed, use, stats) {
   }
   const f = { ...parsed.fields };
   g.add('address_1', {
-    source_http_request: seedAddr.source_http_request,
-    request_identifier: seedAddr.request_identifier,
+    source_http_request: seed.request,
     ...f,
     country_code: 'US',
     route_number: null, township: null, range: null, section: null, block: null,
-  });
+  }, situs ? Object.fromEntries(Object.entries(SITUS_KEYS).map(([field, keys]) => [field, keys.map((key) => [situs, key])])) : {});
   g.link('property_has_address', 'property', 'address_1');
   bump(stats, 'address_repaired');
 }
 
 export async function handler(ctx) {
-  const pid = ctx.input.request_identifier;
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   for (const [n, c] of Object.entries(caps)) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null };
-  const { entities, relationships, stats } = buildGroup(caps, pid, seed);
+  const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, property: ctx.input.property || null,
+    request: ctx.input.source_http_request || null };
+  if (seed.property && seed.address) throw new Error(`${pid}: the input has both an address and a registered property Seed`);
+  // ctx.map (elephant-cli with `map`) records what each field was read from when the run records work
+  const { entities, relationships, stats } = buildGroup(caps, pid, seed, {}, typeof ctx.map === 'function' ? ctx.map : null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

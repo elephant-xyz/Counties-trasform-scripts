@@ -200,11 +200,12 @@ export async function split(opts) {
         const a = g.real_acct[0];
         const codes = new Set([...(str(a.jurs) || '').split(' '), ...g.permits.map((p) => str(p.agency_id))].filter(Boolean));
         const records = { ...g, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
-        const { parcel, address } = seedFiles(a, provenance.request);
+        const { parcel, address, request } = seedFiles(a, provenance.request);
         const captures = [{ name: SOURCE, path: `captures/${SOURCE}.json` }];
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
+          ['source_http_request.json', JSON.stringify(request)],
           ['captures.json', JSON.stringify({ captures, provenance: { [SOURCE]: provenance } })],
           [`captures/${SOURCE}.json`, JSON.stringify({ parcel_identifier: pid, source: provenance, records })],
         ]);

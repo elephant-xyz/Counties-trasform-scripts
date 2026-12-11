@@ -1,6 +1,6 @@
 // Wake County, NC (wake-nc): per-parcel County handler for `elephant-cli package`, from the raw Wake County files
 // archived in Oracle prepare (see README.md). Self-contained ES module: no network, no filesystem, no imports.
-// Never reads a published Atlas group.
+// Reads nothing of the published Atlas group but what the split put in the zip from the registered Seeds lookup.
 //
 // Input (one zip per property, written by split.mjs):
 //   parcel.json, address.json   the Seed (seedFiles below; the rules of the published conversion)
@@ -8,13 +8,15 @@
 //   captures/gis-parcels.json   { parcel_identifier, hub: [CSV row], layer: [{page, request, attributes}], features: [{source_url, feature}] }
 //   captures/cama.json          { parcel_identifier, cards: [711-char extract line], bills: [853-char bill line],
 //                                 roll_2023: [CSV row], roll_2019: [CSV row], qualified_sales: [xlsx row] }
+//   captures/registered-seeds.json  { parcel_identifier, geometry: [published geometry object] } (only when the
+//                                 published group has a boundary for this property)
 //
 // Rules ported from the published conversion (wake/transform/county/transform.mjs, assessor.mjs, add_sales.py,
 // add_owners.py, add_rolls_tax.py; Atlas NC/wake). Nothing the sources do not state is inferred.
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 2c7b282b1d65401187f6bb5a0a22c86880f90f378f3195276cf004fa0168a789
+// master sha256 8c3227868600680f828222556345beff7f063a6d61d056121771c8a0a886dd1f
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -269,6 +271,15 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
   if (!ALLOWED_SUFFIX.has(abbr)) continue; // only values the lexicon accepts
   for (const f of forms) SUFFIX.set(f, abbr);
 }
+// Two-letter county forms (Mecklenburg NC writes "TORRENCE CHAPEL ESTATES CR", "RIVER CROSSING BV", "WYNFIELD CREEK PY").
+// They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
+// stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
+// "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+  || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
+    && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
+const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
@@ -329,6 +340,13 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
+  const r = parseOne(text, hint, false);
+  if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
+  const again = parseOne(text, hint, true);
+  return again.status === 'parsed' ? again : r;
+}
+
+function parseOne(text, hint, twoLetter) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -356,7 +374,7 @@ function parseAddress(text, hint) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && SUFFIX.has(toks[1]) && !toks.slice(2).some((t) => SUFFIX.has(t));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -367,10 +385,10 @@ function parseAddress(text, hint) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (SUFFIX.has(toks[i])) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
-    suffix = SUFFIX.get(toks[sIdx]);
+    suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -475,6 +493,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 
 export const CAMA = 'cama';
 export const GIS = 'gis-parcels';
+export const REG = 'registered-seeds';
 export const LAYER_URL = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 export const PAGE_SIZE = 2000;
 export const TEST_REID = '0888800'; // REIDs from here on are TEST / "VARIOUS <town>" placeholder accounts
@@ -572,16 +591,17 @@ export function cardSite(line, stats = {}) {
 }
 
 /**
- * The Seed (parcel.json, address.json) of one property, as the published conversion wrote it.
+ * The Seed (parcel.json, address.json) of one property, as the published conversion wrote it but for the request
+ * fields (lexicon #225: the Seed's request is `request`, which the split writes as source_http_request.json).
  *  kind 'gis'     a parcel of the Nov 2026 GIS layer: parcel and request identifier = PIN, request = its layer page
  *  kind 'account' an extract account with no published polygon: request identifier = REID, parcel identifier =
  *                 the PIN of the account's Parcel Identification, request = the extract download
  */
 export function seedFiles(desc) {
-  const base = { source_http_request: desc.request, request_identifier: desc.request_identifier };
   return {
-    parcel: { parcel_identifier: desc.parcel_identifier, ...base },
-    address: { ...base, unnormalized_address: null, ...desc.site },
+    parcel: { parcel_identifier: desc.parcel_identifier },
+    address: { unnormalized_address: null, ...desc.site },
+    request: desc.request,
   };
 }
 
@@ -747,7 +767,7 @@ export function requestOf(sourceUrl) {
  * The Seed's one-line site address, split by the shared address-repair rules into a structured address_1. Written
  * only when the split agrees with the source's own house number and street name (and unit when the source has one).
  */
-export function siteAddress(seedAddress, prop, parts, stats) {
+export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null) {
   const a = seedAddress;
   if (!a.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(a.unnormalized_address, { city: a.city_name, state: a.state_code });
@@ -762,7 +782,7 @@ export function siteAddress(seedAddress, prop, parts, stats) {
   for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
   bump(stats, 'address_repaired');
   return {
-    source_http_request: a.source_http_request, request_identifier: a.request_identifier, ...f,
+    source_http_request: seedRequest, ...f,
     county_name: 'Wake', country_code: a.country_code || 'US', block: null, lot: null,
     route_number: null, township: null, range: null, section: null,
   };
@@ -777,12 +797,12 @@ export function siteAddress(seedAddress, prop, parts, stats) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(prop, gis, cama, urls, stats = {}) {
+export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedReq = null) {
   const entities = []; const relationships = []; const rc = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
   const seed = seedFiles(prop.seed);
-  const seedBase = { source_http_request: prop.seed.request, request_identifier: prop.seed.request_identifier };
+  const seedBase = { source_http_request: prop.seed.request };
   const hub = gis?.hub?.[0] ?? null;
   const feature = gis?.features?.[0] ?? null;
   // A parcel published from the GIS layer takes its attributes from its GIS row: the hub CSV row, else the GeoJSON
@@ -796,7 +816,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
   // Records from the GIS row carry the Seed's request (as published); records from an account's cards carry the
   // extract download.
   const gisBase = seedBase;
-  const cardBase = prop.seed.kind === 'account' ? seedBase : extractReq ? { source_http_request: extractReq, request_identifier: prop.reids[0] ?? prop.key } : null;
+  const cardBase = prop.seed.kind === 'account' ? seedBase : extractReq ? { source_http_request: extractReq } : null;
   if (!g && !cards.length) throw new Error(`${prop.key}: neither a GIS row nor an extract card`);
 
   // ---------- property ----------
@@ -855,7 +875,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     if (saleDate) transfers.push({ base, date: saleDate, price: price > 0 ? price : null, deed: hasDeed && deedDate === saleDate ? { book, page } : null });
     if (hasDeed && deedDate && deedDate !== saleDate) transfers.push({ base, date: deedDate, price: null, deed: { book, page } });
     ownerRaw = gisRow ? gisRow.OWNER : cardField(cards[0], 'owner1');
-    if (feature) ownerBase = { source_http_request: requestOf(feature.source_url), request_identifier: prop.key };
+    if (feature) ownerBase = { source_http_request: requestOf(feature.source_url) };
     const m = (gisRow ? [str(gisRow.ADDR1), str(gisRow.ADDR2), str(gisRow.ADDR3)] : [f('mail1'), f('mail2'), f('mail3')]).filter(Boolean).join(', ');
     mail = m || null;
     const n = f('stnum');
@@ -864,16 +884,22 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
   transfers.sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''));
   const p = ent('property', propObj);
   rel('property_has_parcel', p, 'parcel');
-  const site = siteAddress(seed.address, propObj, parts, stats);
+  const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
+  const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
   if (site) rel('property_has_address', p, ent('address_1', site));
   if (lotObj) rel('property_has_lot', p, ent('lot', lotObj));
   if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }));
 
-  // ---------- geometry (GeoJSON features captured for parcels added after the hub export) ----------
+  // ---------- geometry ----------
+  // The published group's boundary of this parcel (registered Seeds lookup), verbatim but for request_identifier
+  // (gone in lexicon #225) and source_http_request (a link since #225), so its CID is a new one; else the GeoJSON
+  // features captured for parcels added after the hub export.
   let gi = 0;
-  for (const fe of gis?.features ?? []) {
+  for (const { request_identifier, ...obj } of reg?.geometry ?? []) { rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, obj)); bump(stats, 'geometry_registered'); }
+  if (gi && gis?.features?.length) bump(stats, 'geometry_raw_feature_skipped');
+  if (!gi) for (const fe of gis?.features ?? []) {
     const req = requestOf(fe.source_url);
-    for (const polygon of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, request_identifier: prop.key, polygon }));
+    for (const polygon of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, polygon }));
   }
   if (!gi) bump(stats, 'geometry_not_archived');
 
@@ -887,7 +913,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     const pr = num(r.SALE_PRICE);
     const book = str(r.SALE_DEED_BOOK), page = str(r.SALE_DEED_PAGE);
     have.set(d, 'Q');
-    transfers.push({ base: { source_http_request: qReq, request_identifier: reid }, date: d, price: pr > 0 ? pr : null, deed: book && page && !/^0*$/.test(book) ? { book, page } : null, added: 'Q' });
+    transfers.push({ base: { source_http_request: qReq }, date: d, price: pr > 0 ? pr : null, deed: book && page && !/^0*$/.test(book) ? { book, page } : null, added: 'Q' });
   }
   const byReid = new Map();
   for (const c of cards) { const r = str(cardField(c, 'reid')); if (!byReid.has(r)) byReid.set(r, c); } // lowest card first (sorted)
@@ -897,7 +923,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     if (have.has(d)) { bump(stats, 'land_sale_skip_same_date'); continue; }
     const pr = num(cardField(c1, 'landSalePrice'));
     have.set(d, 'L');
-    transfers.push({ base: { source_http_request: extractReq, request_identifier: reid }, date: d, price: pr > 0 ? pr : null, deed: null, added: 'L' });
+    transfers.push({ base: { source_http_request: extractReq }, date: d, price: pr > 0 ? pr : null, deed: null, added: 'L' });
   }
   const existing = [...have.keys()].map((d) => Date.parse(d));
   const taxes = [];
@@ -915,7 +941,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
         const book = str(r.deed_book), page = str(r.deed_page);
         const deedOk = book && page && serialDate(r.deed_date) === d && /^\d+$/.test(book) && /^\d+$/.test(page) && Number(book) > 0;
         have.set(d, `roll${yr}`);
-        transfers.push({ base: { source_http_request: req, request_identifier: str(r.reid) }, date: d, price: pr > 0 ? pr : null, deed: deedOk ? { book, page } : null, added: `roll${yr}` });
+        transfers.push({ base: { source_http_request: req }, date: d, price: pr > 0 ? pr : null, deed: deedOk ? { book, page } : null, added: `roll${yr}` });
       }
     }
     const seen = new Set();
@@ -925,7 +951,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
       seen.add(reid);
       const b = num(r.bldg_value) ?? 0, l = num(r.land_value) ?? 0;
       if (b + l <= 0) continue;
-      taxes.push({ source_http_request: req, request_identifier: reid, tax_year: yr, property_building_amount: b, property_land_amount: l, property_assessed_value_amount: b + l, ...TAX_NULLS });
+      taxes.push({ source_http_request: req, tax_year: yr, property_building_amount: b, property_land_amount: l, property_assessed_value_amount: b + l, ...TAX_NULLS });
     }
   }
   const billReq = urls.bills ? { method: 'GET', url: urls.bills } : null;
@@ -933,7 +959,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     const b = (k) => str(billField(line, k));
     if (b('tax_year') !== '2026' || b('year_for') !== '2026') { bump(stats, 'bill_skip_not_2026'); continue; }
     const rec = {
-      source_http_request: billReq, request_identifier: `${b('reid')}:${b('account')}:${b('billing_type')}`, tax_year: 2026,
+      source_http_request: billReq, tax_year: 2026,
       property_building_amount: num(b('building_value')), property_land_amount: num(b('land_value')),
       property_assessed_value_amount: num(b('total_real_value')), property_taxable_value_amount: num(b('net_billable_value')),
       yearly_tax_amount: money(b('total_billed')), ...TAX_NULLS,
@@ -971,7 +997,39 @@ export function buildGroup(prop, gis, cama, urls, stats = {}) {
     rel(`sales_history_has_${o.kind}`, shNames[i], name);
     if (mail) rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, unnormalized_address: mail }));
   } else if (o) bump(stats, 'owner_not_written_no_transfer');
-  return { entities, relationships, stats };
+  return { ...linkRequests({ entities, relationships }, seedRequest), stats };
+}
+
+// ===================================== source requests (lexicon #225) =====================================
+// An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
+// as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
+// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
+// request, the input's source_http_request.json.
+const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+  'sales_history', 'structure', 'tax', 'utility']);
+export function requestClassOf(name) {
+  const base = name.replace(/(_\d+)+$/, '');
+  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
+  return cls;
+}
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+  const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
+  const link = (name, req) => {
+    const key = JSON.stringify(req);
+    if (!ids.has(key)) { ids.set(key, `source_http_request_${ids.size + 1}`); requests.push({ name: ids.get(key), obj: req }); }
+    const type = `${requestClassOf(name)}_has_source_http_request`;
+    rc[type] = (rc[type] || 0) + 1;
+    rels.push({ type, name: `relationship_${type}_${rc[type]}`, from: name, to: ids.get(key) });
+  };
+  if (seedRequest) for (const n of seedNames) link(n, seedRequest);
+  for (const { name, obj } of entities) {
+    if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
+    const { source_http_request: req, ...fields } = obj;
+    out.push({ name, obj: fields });
+    if (req) link(name, req);
+  }
+  return { entities: [...out, ...requests], relationships: rels };
 }
 
 export async function handler(ctx) {
@@ -979,7 +1037,8 @@ export async function handler(ctx) {
   const meta = ctx.input.captures || {};
   const prop = meta.property;
   if (!prop || !prop.seed) throw new Error('captures.json has no property description');
-  if (prop.seed.request_identifier !== ctx.input.request_identifier) throw new Error(`captures.json is for ${prop.seed.request_identifier}, not ${ctx.input.request_identifier}`);
+  const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
+  if (prop.seed.parcel_identifier !== pid) throw new Error(`captures.json is for ${prop.seed.parcel_identifier}, not ${pid}`);
   const read = async (name) => {
     if (!listed.includes(name)) return null;
     const c = JSON.parse(await ctx.readCapture(name));
@@ -989,7 +1048,8 @@ export async function handler(ctx) {
   const gis = await read(GIS);
   const cama = await read(CAMA);
   const urls = Object.fromEntries(Object.entries(meta.provenance?.[CAMA]?.files ?? {}).map(([k, v]) => [k, v.request_url ?? null]));
-  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls);
+  const reg = await read(REG);
+  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));

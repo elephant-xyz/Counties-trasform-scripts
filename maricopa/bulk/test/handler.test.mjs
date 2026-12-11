@@ -52,18 +52,22 @@ function caps(o = {}) {
 }
 const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
 const rels = (g, type) => g.relationships.filter((r) => r.type === type);
+// lexicon #225: an entity's request is the source_http_request entity it links to
+const reqOf = (g, name) => { const r = g.relationships.find((x) => x.from === name && x.type.endsWith('_has_source_http_request')); return r ? byName(g)[r.to] : undefined; };
 
 test('Seed: published address rule, unit, lot; no situs -> null address', () => {
   const req = { method: 'GET', url: URL_SECURED };
   const a = seedFiles(SECURED, req);
-  assert.deepEqual(a.parcel, { source_http_request: req, request_identifier: '99900001', parcel_identifier: '99900001' });
+  assert.deepEqual(a.parcel, { parcel_identifier: '99900001' });
+  assert.deepEqual(a.request, req);
+  assert.equal('source_http_request' in a.address || 'request_identifier' in a.address, false);
   assert.equal(a.address.unnormalized_address, '1234 E EXAMPLE RD, PHOENIX, AZ 85001');
   assert.equal(a.address.city_name, 'PHOENIX'); assert.equal(a.address.postal_code, '85001'); assert.equal(a.address.lot, '12');
   assert.equal('block' in a.address, false);
   const u = seedFiles({ ...SECURED, SitusUnitNumber: '# 104' }, req);
   assert.equal(u.address.unnormalized_address, '1234 E EXAMPLE RD #104, PHOENIX, AZ 85001'); assert.equal(u.address.unit_identifier, '104');
   const v = seedFiles({ ...SECURED, SitusAddress: '', Lot: '', Parcel_Block: 'B' }, req);
-  assert.deepEqual(v.address, { source_http_request: req, request_identifier: '99900001', unnormalized_address: null, block: 'B' });
+  assert.deepEqual(v.address, { unnormalized_address: null, block: 'B' });
   assert.equal(situsKey(SECURED), '1234 E EXAMPLE RD|PHOENIX|85001');
   assert.equal(pointKey({ PropertyFullStreetAddress: '1234 E EXAMPLE RD', PropertyCity: 'PHOENIX', PropertyZipCode: '85001' }), situsKey(SECURED));
 });
@@ -80,16 +84,16 @@ test('residential: property, structure, utility, outdoor layouts, taxes, lot, ge
   assert.equal(e.structure.exterior_wall_material_primary, 'Stucco'); assert.equal(e.structure.primary_framing_material, 'Wood Frame');
   assert.equal(e.structure.roof_covering_material, 'Concrete Tile'); assert.equal(e.structure.number_of_stories, 2);
   assert.equal(e.structure.finished_base_area, 1000); assert.equal(e.structure.finished_upper_story_area, 800);
-  assert.equal(e.structure.source_http_request.url, URL_RES);
+  assert.equal(reqOf(g, 'structure').url, URL_RES);
   assert.equal(e.utility.plumbing_fixture_count, 9);
   const lays = g.entities.filter((x) => x.name.startsWith('layout_')).map((x) => [x.obj.space_type, x.obj.space_type_index, x.obj.size_square_feet]);
   assert.deepEqual(lays, [['Carport', '1', 200], ['Patio', '1', 300], ['Patio', '2', 120], ['Pool Area', '1', 400]]); // garage: attachment not stated
   assert.deepEqual([e.tax_1.tax_year, e.tax_1.property_market_value_amount, e.tax_1.property_assessed_value_amount], [2027, 250000, 18000]);
   assert.deepEqual([e.tax_2.tax_year, e.tax_2.property_market_value_amount, e.tax_2.property_land_amount], [2026, 240000, 48000]);
-  assert.deepEqual(e.tax_2.source_http_request, sourceRequest(PAGE));
-  assert.equal(e.tax_2.source_http_request.url.includes('?'), false);
+  assert.deepEqual(reqOf(g, 'tax_2'), sourceRequest(PAGE));
+  assert.equal(reqOf(g, 'tax_2').url.includes('?'), false);
   assert.equal(e.lot.lot_area_sqft, 7200); assert.equal(e.lot.lot_type, 'LessThanOrEqualToOneQuarterAcre');
-  assert.equal(e.geometry_1.polygon.length, 5); assert.equal(e.geometry_1.source_http_request.url, URL_GIS);
+  assert.equal(e.geometry_1.polygon.length, 5); assert.equal(reqOf(g, 'geometry_1').url, URL_GIS);
   assert.ok(e.geometry_1.polygon[0].latitude > 33 && e.geometry_1.polygon[0].latitude < 34);
   assert.equal(e.address_1.street_number, '1234'); assert.equal(e.address_1.street_pre_directional_text, 'E');
   assert.equal(e.address_1.street_name, 'EXAMPLE'); assert.equal(e.address_1.street_suffix_type, 'Rd');
@@ -131,9 +135,10 @@ test('commercial: one Building layout per improvement with floor area; one struc
   const g = buildGroup(caps({ secured: { PUC: '1500', PropertyType: 'COMMERCIAL' }, commercial: [comRow('000201', '5000', '2', 'C'), comRow('000101', '12000', '2', 'C', '1985'), comRow('000301', '0', '0', 'S')] }), '99900001', stats);
   const e = byName(g);
   assert.equal(e.property.property_usage_type, 'OfficeBuilding');
-  const b = g.entities.filter((x) => x.obj.space_type === 'Building').map((x) => x.obj);
-  assert.deepEqual(b.map((x) => [x.building_number, x.total_area_sq_ft, x.built_year, x.request_identifier]), [[1, 12000, 1985, '99900001:000101'], [2, 5000, 2001, '99900001:000201']]);
-  assert.equal(b[0].is_finished, true); assert.equal(b[0].source_http_request.url, URL_COM);
+  const bn = g.entities.filter((x) => x.obj.space_type === 'Building');
+  const b = bn.map((x) => x.obj);
+  assert.deepEqual(b.map((x) => [x.building_number, x.total_area_sq_ft, x.built_year]), [[1, 12000, 1985], [2, 5000, 2001]]);
+  assert.equal(b[0].is_finished, true); assert.equal(reqOf(g, bn[0].name).url, URL_COM);
   assert.equal(e.structure.number_of_buildings, 2); assert.equal(e.structure.number_of_stories, 2); assert.equal(e.structure.primary_framing_material, 'Masonry');
   assert.equal(stats.commercial_improvement_without_floor_area, 1);
   const mixed = byName(buildGroup(caps({ commercial: [comRow('000101', '100', '1', 'D'), comRow('000102', '100', '2', 'S')] }), '99900001'));
@@ -145,8 +150,9 @@ test('multi-sale: affidavit plus a later roll deed; companies only for organisat
   const g = buildGroup(caps({ secured: { OwnerName: 'EXAMPLE HOLDINGS LLC' }, sales: [sale] }), '99900001');
   const e = byName(g);
   assert.deepEqual([e.sales_history_1.ownership_transfer_date, e.sales_history_1.purchase_price_amount], ['2015-06-01', 210000]);
-  assert.equal(e.sales_history_1.source_http_request.url, URL_SALES); assert.equal(e.deed_1.deed_type, 'Special Warranty Deed');
-  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.sales_history_2.purchase_price_amount, e.sales_history_2.request_identifier], ['2020-03-15', 300000, '99900001:20200000001']);
+  assert.equal(reqOf(g, 'sales_history_1').url, URL_SALES); assert.equal(e.deed_1.deed_type, 'Special Warranty Deed');
+  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.sales_history_2.purchase_price_amount], ['2020-03-15', 300000]);
+  assert.equal(reqOf(g, 'sales_history_2').url, URL_SECURED); assert.equal(reqOf(g, 'company_2').url, URL_SECURED);
   assert.equal(e.deed_2.deed_type, 'Warranty Deed'); assert.equal(e.deed_2.instrument_number, '20200000001');
   assert.equal(e.company_1, undefined); assert.equal(e.company_2.name, 'EXAMPLE HOLDINGS LLC');
   assert.equal(rels(g, 'sales_history_has_deed').length, 2);
@@ -158,18 +164,32 @@ test('multi-sale: affidavit plus a later roll deed; companies only for organisat
   assert.equal(other.sales_history_1.purchase_price_amount, undefined);
 });
 
+test('lexicon #225: no entity carries the request fields; one entity per distinct request, every entity linked', () => {
+  const seedReq = { method: 'GET', url: URL_SECURED };
+  const g = buildGroup(caps({ residential: [RESIDENTIAL], sales: [{ PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', GRANTEEOWNERNAME: 'EXAMPLE PERSON' }] }), '99900001', {}, { names: ['parcel', 'address'], request: seedReq });
+  for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
+  const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
+  assert.equal(new Set(reqs.map((e) => JSON.stringify(e.obj))).size, reqs.length);
+  const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
+  for (const n of ['parcel', 'address', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
+  assert.deepEqual(reqOf(g, 'parcel'), seedReq); assert.deepEqual(reqOf(g, 'address_1'), seedReq);
+  assert.equal(rels(g, 'layout_has_source_http_request').length, g.entities.filter((e) => e.name.startsWith('layout_')).length);
+});
+
 test('handler(): reads captures from ctx and writes entities and relationships', async () => {
   const c = caps({ residential: [RESIDENTIAL] });
   const written = {}; const relsOut = [];
   await handler({
-    input: { request_identifier: '99900001', captures: { captures: Object.keys(c).map((name) => ({ name, path: `captures/${name}.json` })) } },
+    input: { parcel: { parcel_identifier: '99900001' }, address: { unnormalized_address: null }, source_http_request: { method: 'GET', url: URL_SECURED }, captures: { captures: Object.keys(c).map((name) => ({ name, path: `captures/${name}.json` })) } },
     readCapture: async (n) => JSON.stringify(c[n]),
     writeJson: async (n, o) => { written[n] = o; },
     writeRelationship: async (r) => { relsOut.push(r); },
   });
   assert.ok(written.property && written.structure && written.geometry_1);
   assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
-  await assert.rejects(handler({ input: { request_identifier: 'X', captures: { captures: [] } } }), /lists no cama/);
+  assert.ok(relsOut.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && written[r.to]));
+  assert.ok(relsOut.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
+  await assert.rejects(handler({ input: { parcel: { parcel_identifier: 'X' }, captures: { captures: [] } } }), /lists no cama/);
 });
 
 test('code tables and parsers', () => {
