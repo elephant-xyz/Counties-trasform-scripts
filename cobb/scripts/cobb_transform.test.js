@@ -278,24 +278,6 @@ test("trailing & / AND owner continuation joins into full_name for sale matching
   assert.equal(sepMail.length, 2);
 });
 
-test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County property_has_address", () => {
-  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit.
-  const condo = run(page({ style: "CONDOMINIUM" }));
-  assert.equal(condo["property.json"].ownership_estate_type, "Condominium");
-  assert.ok(!condo["address_1.json"], "no structured site address without its unit");
-  assert.ok(!condo["relationship_property_address_1.json"], "no County property_has_address");
-  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked either");
-  // A whole apartment complex has no unit and keeps its structured site address.
-  const apt = run(page({ luc: "211", cls: "R5", desc: "Apartments" }));
-  assert.equal(apt["property.json"].property_type, "Apartment");
-  assert.equal(apt["address_1.json"].street_name, "TEST");
-  assert.ok(apt["relationship_property_address_1.json"]);
-  // A single-family home keeps its structured site address.
-  const sf = run(page());
-  assert.equal(sf["address_1.json"].street_number, "100");
-  assert.ok(sf["relationship_property_address_1.json"]);
-});
-
 test("a deed link with a stray backslash in the book is kept as a valid URI", () => {
   const out = run(page({ sales: [["2/2/2021", "$100,000", "WD", "\\2054", "362", "VALID SALE", "X Y", "DOE JANE Q"]] }));
   assert.equal(out["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5C2054/362");

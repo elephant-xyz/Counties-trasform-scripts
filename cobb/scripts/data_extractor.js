@@ -33,7 +33,7 @@ const { mapOwners } = require("./ownerMapping.js");
 const { mapStructures } = require("./structureMapping.js");
 const { mapLayouts } = require("./layoutMapping.js");
 const { mapUtilities } = require("./utilityMapping.js");
-const { parseAddress, unitRequired } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
+const { parseAddress } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 const PARSER_VERSION = "cobb-qpublic-v1.0.0";
 const MAPPING_VERSION = "cobb-luc-class-2026-11-26";
@@ -309,13 +309,6 @@ const CLASS_LETTER = {
   V: "Agricultural",
   U: "Utility",
 };
-// The lexicon's property_has_address rule (relationship schema, allOf "if"): the address must carry a
-// unit_identifier when the property is a Unit, has a condominium-like estate, or is an apartment unit or loft.
-const LEXICON_NEEDS_UNIT = (p) =>
-  p.property_type === "Unit" ||
-  ["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(p.ownership_estate_type) ||
-  ["ApartmentUnit", "Loft"].includes(p.structure_form);
-
 // Residential style overrides the LUC's property type for attached product.
 const STYLE_PROPERTY = {
   TOWNHOME: { property_type: "Townhouse", structure_form: "TownhouseRowhouse" },
@@ -545,19 +538,7 @@ function main() {
   // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only
   // the County group links. When the situs gives a reason code (no house number, unparseable), omit
   // data/address.json so the County group does not link the unnormalized Seed address as property_has_address.
-  // A condo-like property (shared rules' unitRequired, the parcel-local part) whose situs has no unit gets
-  // UNIT_REQUIRED_NOT_FOUND, where the lexicon also refuses property_has_address without unit_identifier
-  // (LEXICON_NEEDS_UNIT). A whole apartment complex (property_type Apartment, MultiFamily5Plus) keeps its valid
-  // link. The county-wide part (several homes at one street address) needs the whole county; not applied here.
-  let parsedSitus = parseAddress(situs);
-  if (
-    parsedSitus.status === "parsed" &&
-    !parsedSitus.fields.unit_identifier &&
-    unitRequired({ propertyType: property.property_type, ownershipEstateType: property.ownership_estate_type }) &&
-    LEXICON_NEEDS_UNIT(property)
-  ) {
-    parsedSitus = { status: "reason", reason: "UNIT_REQUIRED_NOT_FOUND" };
-  }
+  const parsedSitus = parseAddress(situs);
   if (parsedSitus.status === "parsed") {
     writeJSON("address.json", {
       ...prov(),
