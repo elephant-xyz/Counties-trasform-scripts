@@ -87,6 +87,10 @@
 - 2026-12-08: the detail page is checked against the account (`parcel_identifier`), and `property.parcel_identifier`
   is the account. 11 published GIS Seeds carry `request_identifier` `BCAD<account>-OID<n>`; with the registered Seed
   they failed the check.
+- 2026-12-09: `lot_width_feet` / `lot_length_feet` are written only when the rounded BCAD effective frontage/depth is at
+  least 1 foot. Account 1036105 has `EffectiveFront` 0.11 on a 0.2195-acre (about 9,560 sq ft) lot: a sub-foot
+  frontage is not a lot width (the lexicon requires >= 1), so like a 0 frontage it is left null. Lot area and acreage
+  are unchanged.
 
 - 2026-12-10, lexicon #225 (`request_identifier` and the inline `source_http_request` removed from every class):
   `data_extractor.js` writes neither on any entity (`base(req)` now adds nothing; the registered geometry records and

@@ -198,8 +198,9 @@ if (land.length) {
     ...base(cur.source_http_request),
     lot_type: acres > 0 ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
     // BCAD effective frontage/depth; only for a single land segment, where it describes the lot
-    lot_length_feet: land.length === 1 && num(land[0].EffectiveDepth) > 0 ? Math.round(num(land[0].EffectiveDepth)) : null,
-    lot_width_feet: land.length === 1 && num(land[0].EffectiveFront) > 0 ? Math.round(num(land[0].EffectiveFront)) : null,
+    lot_length_feet: land.length === 1 && Math.round(num(land[0].EffectiveDepth)) >= 1 ? Math.round(num(land[0].EffectiveDepth)) : null,
+    // a frontage under half a foot (e.g. 0.11 on a 0.22-acre lot) is not a lot width in feet; like 0, it is left null
+    lot_width_feet: land.length === 1 && Math.round(num(land[0].EffectiveFront)) >= 1 ? Math.round(num(land[0].EffectiveFront)) : null,
     lot_area_sqft: sqft > 0 ? Math.round(sqft) : null,
     lot_size_acre: acres > 0 ? Math.round(acres * 10000) / 10000 : null,
     landscaping_features: null,
