@@ -8,6 +8,7 @@ What was mined for Duval, from which sources, and the scripts that did it.
 | Sales | Property Appraiser bulk files | 2,397,557 sales, 2,041,664 deeds |
 | Tax | Property Appraiser certified roll | 800,519 rows (2026 and 2025) |
 | Permits | City of Jacksonville Building Inspection Division "All Permits" map layer | 3,374,380 permits on 337,144 properties |
+| Mortgage | Duval Clerk Official Records (Acclaim, or.duvalclerk.com) | Pilot only: 100 mortgages, 97 linked and validated; not published (lexicon gap) |
 
 Atlas PRs: 175 (permits), 177 (county rebuild with sales and tax), 205 (permits linked without a parcel number).
 
@@ -19,8 +20,9 @@ Atlas PRs: 175 (permits), 177 (county rebuild with sales and tax), 205 (permits 
 | `capture/` | Source fetchers. Raw responses are stored byte for byte with a receipt per request |
 | `transform/` | Raw files to lexicon records, plus the linking of permits to parcels |
 | `pipeline/` | The order of steps for each run, and the Filebase upload |
-| `docs/` | Sources catalog and findings |
-| `tests/`, `fixtures/` | A smoke test for the permit converter and its small sample |
+| `mortgage/` | Mortgage data group: clerk index harvest, detail enrichment, S3 store, transform to the Mortgage group (see `mortgage/README.md`) |
+| `docs/` | Sources catalog and findings (`duval-mortgage-findings.md` for mortgages) |
+| `tests/`, `fixtures/` | A smoke test for the permit converter and its small sample; mortgage parser and offline replay tests (`tests/mortgage/`, `fixtures/mortgage/`) |
 
 The County rebuild (`transform/rebuild_county.py`) also runs per parcel through the county pipeline: `../bulk/` (shared by every bulk-file county), with Duval's sources and steps in `../bulk/counties/duval-fl.json`.
 
