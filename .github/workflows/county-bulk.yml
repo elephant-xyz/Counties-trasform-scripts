@@ -8,6 +8,7 @@ on:
       - "maricopa/bulk/**"
       - "collin/bulk/**"
       - "tarrant/bulk/**"
+      - "denton/bulk/**"
       - ".github/workflows/county-bulk.yml"
 
 permissions:
@@ -31,5 +32,7 @@ jobs:
         run: node --test collin/bulk/test/*.test.mjs
       - name: Tarrant
         run: node --test tarrant/bulk/test/*.test.mjs
+      - name: Denton
+        run: node --test denton/bulk/test/*.test.mjs
       - name: Address-repair blocks are the synced master
         run: node _shared/address-repair/sync.mjs --check

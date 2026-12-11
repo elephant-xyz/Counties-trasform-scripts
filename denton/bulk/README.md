@@ -114,6 +114,17 @@ Differences from Atlas, on purpose:
   `Tile`, `Spanish Tile`, `Wood Shingle`).
 - NIGHTLY-NEW owners carry the nightly roll's mailing address.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --record-work`, Transform's per-county `recordMappedWork`), every filled field is
+recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value it was read from in its capture, `to`
+the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every value exactly
+as before; each `g.add` names, per field, the `[object, key]` pairs it read, and `add` calls `ctx.map` for the fields
+that are filled. A field computed from several values (a sum, a code lookup) is recorded from each of them. A roll
+line is one source value: its fields are recorded from `records[n].line`. A NIGHTLY-NEW account is recorded from the
+nightly roll columns its synthesized record was built from. Without `ctx.map` (older elephant-cli, or the tests)
+nothing is recorded.
+
 ## Run
 
 ```bash
