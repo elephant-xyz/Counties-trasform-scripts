@@ -158,7 +158,7 @@ def main():
     lines.sort(key=lambda l: (l["parcel_identifier"] or "", l["request_identifier"] or "", l["property_cid"]))
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, "registered-seeds.ndjson.gz")
-    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as f:
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=9) as f:
         for l in lines: f.write((json.dumps(l, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
     sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
     receipt = {
