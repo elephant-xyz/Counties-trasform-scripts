@@ -1,0 +1,159 @@
+// node --test hillsborough/bulk/test/*.test.mjs — the County handler on synthetic captures.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGroup, linkRequests, requestKey, handler, seedFiles, trs, siteStreet, dorCode, dbfDate, epochDate, requestClassOf, documentStem, owner, homeKey,
+  SALES_REQUEST, PARCELS, OWNERS, EXEMPTIONS, SALES } from '../handler.js';
+import { parcelRow, saleRecord, pageRequest } from './fixtures.mjs';
+
+const P0 = pageRequest(0, 1, 2001);
+const meta = (over = {}) => ({ settings: { tax_year: 2026, owner_name_style: { comma: false, order: 'LAST FIRST' } }, property: { key: '153323ZZZ000000000200A', homes_at_street_address: 1 }, registered: null, ...over });
+const caps = ({ row = parcelRow(), owners = [], exemptions = [], sales = [] } = {}) => ({
+  [PARCELS]: [{ request: P0, rows: [row] }],
+  ...(owners.length ? { [OWNERS]: [{ request: pageRequest(5, 1, 2001), rows: owners }] } : {}),
+  ...(exemptions.length ? { [EXEMPTIONS]: [{ request: pageRequest(3, 1, 2001, 'OBJECTID,FOLIO,STRAP,EX_CODE,EX_DSC,EX_YEAR,EX_VALUE'), rows: exemptions }] } : {}),
+  ...(sales.length ? { [SALES]: [{ request: SALES_REQUEST, rows: sales }] } : {}),
+});
+const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
+const relsOf = (g, t) => g.relationships.filter((r) => r.type === t).map((r) => [r.from, r.to]);
+
+test('small helpers', () => {
+  assert.deepEqual(trs('153323ZZZ000000000200A'), { range: '15E', township: '33S', section: '23' });
+  assert.deepEqual(trs(' '), {});
+  assert.equal(siteStreet({ SITE_ADDR: '0 EGMONT KEY' }), 'EGMONT KEY');
+  assert.equal(siteStreet({ SITE_ADDR: '0' }), null);
+  assert.equal(siteStreet({ SITE_ADDR: '10 OAK ST' }), '10 OAK ST');
+  assert.equal(dorCode('0100'), '01'); assert.equal(dorCode('8600'), '86'); assert.equal(dorCode('01'), null); assert.equal(dorCode(null), null);
+  assert.equal(dbfDate('20250207'), '2025-02-07'); assert.equal(dbfDate('20250231'), null); assert.equal(dbfDate('18990101'), null); assert.equal(dbfDate(''), null);
+  assert.equal(epochDate(Date.UTC(2025, 1, 7)), '2025-02-07'); assert.equal(epochDate(null), null); assert.equal(epochDate(-2208988800001), null);
+  assert.equal(requestClassOf('tax_exemption_2'), 'tax_exemption'); assert.equal(requestClassOf('mailing_address_1'), 'address');
+  assert.equal(requestClassOf('tax_jurisdiction_1'), 'tax_jurisdiction'); assert.equal(requestClassOf('property'), 'property');
+  assert.throws(() => requestClassOf('layout_1'));
+  assert.equal(documentStem('hcpa-parcels-0000001'), 'source_document_hcpa_parcels_0000001');
+  assert.deepEqual(owner('SMITH JOHN A'), { kind: 'person', last_name: 'Smith', first_name: 'John', middle_name: 'A', suffix_name: null });
+  assert.equal(owner('** CONFIDENTIAL **'), null);
+});
+
+test('seedFiles: the statewide Seed form from a layer 0 row', () => {
+  const s = seedFiles(parcelRow({ SITE_ADDR: '0 EGMONT KEY', SITE_CITY: 'ST PETERSBURG', SITE_ZIP: '33715' }));
+  assert.deepEqual(s.parcel, { parcel_identifier: '153323ZZZ000000000200A' });
+  assert.deepEqual(s.address, { unnormalized_address: 'EGMONT KEY, ST PETERSBURG, FL 33715', county_name: 'Hillsborough', city_name: 'ST PETERSBURG', state_code: 'FL', postal_code: '33715', country_code: 'US', range: '15E', township: '33S', section: '23' });
+  assert.equal(seedFiles(parcelRow({ SITE_ADDR: '0' })).address.unnormalized_address, null);
+});
+
+test('homeKey: homes only, with a house number', () => {
+  assert.equal(homeKey(parcelRow()), '123||OAK|Ave||33602');
+  assert.equal(homeKey(parcelRow({ DOR_C: '0000' })), null);
+  assert.equal(homeKey(parcelRow({ SITE_ADDR: 'OAK AVE' })), null);
+});
+
+test('property, address_1, lot, tax and structure from the layer 0 row', () => {
+  const g = buildGroup(caps(), meta());
+  const e = byName(g);
+  assert.deepEqual(e.property, {
+    source_http_request: P0, parcel_identifier: '153323ZZZ000000000200A', property_type: 'SingleFamily', property_usage_type: 'Residential',
+    property_legal_description_text: 'LOT 1 BLOCK 2', build_status: 'Improved', property_structure_built_year: 1990, property_effective_built_year: 2000,
+    livable_floor_area: '1800', number_of_units: 1, subdivision: 'OAK PARK', zoning: 'RS-60',
+  });
+  assert.equal(e.address_1.street_number, '123'); assert.equal(e.address_1.street_name, 'OAK'); assert.equal(e.address_1.street_suffix_type, 'Ave');
+  assert.equal(e.address_1.postal_code, '33602'); assert.equal(e.address_1.city_name, 'TAMPA'); assert.equal(e.address_1.section, '23');
+  assert.deepEqual([e.lot.lot_area_sqft, e.lot.lot_size_acre, e.lot.lot_type], [8712, 0.2, 'LessThanOrEqualToOneQuarterAcre']);
+  assert.deepEqual(e.tax_1, { source_http_request: P0, tax_year: 2026, property_market_value_amount: 300000, property_assessed_value_amount: 250000, property_taxable_value_amount: 200000, property_exemption_amount: 50000, property_land_amount: 100000, property_building_amount: 200000, monthly_tax_amount: null, period_start_date: null, period_end_date: null });
+  assert.equal(e.structure.number_of_buildings, 1); assert.equal(e.structure.number_of_stories, 1);
+  assert.deepEqual(relsOf(g, 'property_has_parcel'), [['property', 'parcel']]);
+  assert.deepEqual(relsOf(g, 'property_has_address'), [['property', 'address_1']]);
+});
+
+test('vacant, condo without a unit, unknown use, no values', () => {
+  const v = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0000', ACT: null, tBLDGS: 0 }) }), meta())).property;
+  assert.equal(v.property_type, 'VacantLand'); assert.equal(v.build_status, 'VacantLand');
+  const stats = {};
+  const c = buildGroup(caps({ row: parcelRow({ DOR_C: '0400' }) }), meta(), stats);
+  assert.equal(byName(c).property.ownership_estate_type, 'Condominium');
+  assert.equal(byName(c).address_1, undefined); assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const shared = {}; buildGroup(caps(), meta({ property: { key: 'x', homes_at_street_address: 2 } }), shared);
+  assert.equal(shared.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const u = buildGroup(caps({ row: parcelRow({ DOR_C: 'XX00', JUST: null }) }), meta(), {});
+  assert.equal(byName(u).property.property_type, 'LandParcel'); assert.equal(byName(u).tax_1, undefined);
+  assert.throws(() => buildGroup(caps(), meta({ settings: {} })), /tax_year/);
+});
+
+test('exemptions hang off the tax row through one county jurisdiction', () => {
+  const g = buildGroup(caps({ exemptions: [{ STRAP: 'x', EX_CODE: 'HX', EX_VALUE: 25000 }, { STRAP: 'x', EX_CODE: 'ZZ', EX_VALUE: 25000 }] }), meta());
+  const e = byName(g);
+  assert.equal(e.tax_jurisdiction_1.jurisdiction_name, 'Hillsborough County');
+  assert.equal(e.tax_exemption_1.exemption_type, 'Homestead'); assert.equal(e.tax_exemption_1.exemption_value, 25000); assert.equal(e.tax_exemption_2.exemption_type, undefined);
+  assert.deepEqual(relsOf(g, 'tax_has_tax_jurisdiction'), [['tax_1', 'tax_jurisdiction_1']]);
+  assert.equal(relsOf(g, 'tax_jurisdiction_has_tax_exemption').length, 2);
+});
+
+test('sales: every allsales record, plus layer 0 sales the file does not have; owners on the newest sale', () => {
+  const g = buildGroup(caps({
+    sales: [saleRecord(), saleRecord({ S_DATE: '20100301', S_AMT: '100.00', QU: 'U', REA_CD: '2B', S_TYPE: 'QC', OR_BK: '00000', DOC_NUM: '' }), saleRecord({ S_DATE: 'bad' })],
+    owners: [{ FOLIO: '0000010000', OWNER_NUM: 2, OWNER_NAME: 'DOE JANE' }, { FOLIO: '0000010000', OWNER_NUM: 1, OWNER_NAME: 'DOE JOHN Q' }, { FOLIO: '0000010000', OWNER_NUM: 3, OWNER_NAME: 'ACME HOLDINGS LLC' }],
+  }), meta());
+  const e = byName(g);
+  // newest first: the layer 0 sale of 2026-11-02 (not in the September file), then 2015 (in both: written once), then 2010
+  assert.deepEqual([e.sales_history_1, e.sales_history_2, e.sales_history_3].map((s) => [s.ownership_transfer_date, s.purchase_price_amount, s.sale_type, s.source_http_request.method]),
+    [['2026-11-02', 410000, 'TypicallyMotivated', 'GET'], ['2015-06-01', 200000, 'TypicallyMotivated', 'POST'], ['2010-03-01', 100, 'ShortSale', 'POST']]);
+  assert.equal(e.sales_history_4, undefined);
+  assert.deepEqual(e.deed_1, { source_http_request: P0, instrument_number: '2026500001', deed_type: 'Warranty Deed' });
+  assert.deepEqual(e.deed_2, { source_http_request: SALES_REQUEST, book: '23000', page: '0100', instrument_number: '2015100001', deed_type: 'Warranty Deed' });
+  assert.deepEqual(e.deed_3, { source_http_request: SALES_REQUEST, deed_type: 'Quitclaim Deed' });
+  assert.deepEqual([e.person_1.first_name, e.person_2.first_name, e.company_1.name], ['John', 'Jane', 'ACME HOLDINGS LLC']);
+  assert.deepEqual(relsOf(g, 'sales_history_has_person'), [['sales_history_1', 'person_1'], ['sales_history_1', 'person_2']]);
+  assert.deepEqual(relsOf(g, 'company_has_mailing_address'), [['company_1', 'mailing_address_1']]);
+  assert.deepEqual(e.mailing_address_1, { source_http_request: P0, unnormalized_address: '100 MAIN ST, TAMPA, FL 33602-1234', city_name: 'TAMPA', state_code: 'FL', postal_code: '33602' });
+});
+
+test('owners: layer 0 OWNER when layer 5 has none; none when masked; undated holding without sales', () => {
+  const g = buildGroup(caps({ row: parcelRow({ SALE1_DATE: null, SALE2_DATE: null }) }), meta());
+  const e = byName(g);
+  assert.deepEqual(e.sales_history_1, { source_http_request: P0, ownership_transfer_date: null });
+  assert.deepEqual(relsOf(g, 'sales_history_has_person'), [['sales_history_1', 'person_1']]);
+  const m = {}; const masked = byName(buildGroup(caps({ row: parcelRow({ OWNER: '** CONFIDENTIAL **' }) }), meta(), m));
+  assert.equal(masked.person_1, undefined); assert.equal(masked.mailing_address_1, undefined); assert.equal(m.owner_masked, 1);
+  const f = byName(buildGroup(caps({ row: parcelRow({ COUNTRY: 'CANADA', STATE: 'ON', ZIP: 'M5V 2T6', CITY: 'TORONTO' }) }), meta())).mailing_address_1;
+  assert.deepEqual(f, { source_http_request: P0, unnormalized_address: '100 MAIN ST, TORONTO, ON M5V 2T6, CANADA', city_name: 'TORONTO' });
+});
+
+test('registered boundaries are written verbatim and cite their published request', () => {
+  const poly = { polygon: [{ latitude: 27.1, longitude: -82.1 }, { latitude: 27.2, longitude: -82.1 }, { latitude: 27.2, longitude: -82.2 }, { latitude: 27.1, longitude: -82.1 }] };
+  const req = { method: 'GET', url: 'https://example.test/statewide', multiValueQueryString: { where: ['1=1'] } };
+  const g = buildGroup(caps(), meta({ registered: { property_cid: 'x', geometry: [poly], requests: { geometry: [req] } } }));
+  assert.deepEqual(byName(g).geometry_1, { ...poly, source_http_request: req });
+  assert.deepEqual(relsOf(g, 'parcel_has_geometry'), [['parcel', 'geometry_1']]);
+});
+
+test('linkRequests: one entity per request, each linked to its own pages only', () => {
+  const g = buildGroup(caps({ sales: [saleRecord()] }), meta());
+  const linked = linkRequests(g, P0, new Map([[requestKey(P0), ['source_document_hcpa_parcels_0000001']], [requestKey(SALES_REQUEST), ['source_document_hcpa_sales']]]));
+  const reqs = linked.entities.filter((e) => /^source_http_request_\d+$/.test(e.name));
+  assert.equal(reqs.length, 2);
+  assert.ok(linked.entities.every((e) => !('source_http_request' in e.obj)));
+  const docLinks = linked.relationships.filter((r) => r.type === 'source_http_request_has_source_document').map((r) => [linked.entities.find((e) => e.name === r.from).obj.method, r.to]);
+  assert.deepEqual(docLinks, [['GET', 'source_document_hcpa_parcels_0000001'], ['POST', 'source_document_hcpa_sales']]);
+  assert.ok(linked.relationships.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel'));
+  assert.ok(linked.relationships.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
+  assert.throws(() => linkRequests({ entities: [{ name: 'lot', obj: { request_identifier: 'x' } }], relationships: [] }, null), /request_identifier/);
+});
+
+test('handler: reads every listed capture, writes the group, refuses another parcel\'s capture', async () => {
+  const pid = '153323ZZZ000000000200A';
+  const files = {
+    'hcpa-parcels-0000001': { parcel_identifier: pid, source: PARCELS, request: P0, rows: [parcelRow()] },
+    'hcpa-sales': { parcel_identifier: pid, source: SALES, request: SALES_REQUEST, rows: [saleRecord()] },
+  };
+  const written = {}; const rels = [];
+  const ctx = (over = {}) => ({
+    input: { parcel: { parcel_identifier: pid }, address: {}, source_http_request: P0, captures: { ...meta(), captures: Object.keys(files).map((name) => ({ name, path: `captures/${name}.json` })), property: { key: pid } }, ...over },
+    readCapture: async (n) => JSON.stringify(files[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async (r) => { rels.push(r); },
+  });
+  await handler(ctx());
+  assert.equal(written.property.parcel_identifier, pid);
+  assert.deepEqual(rels.filter((r) => r.type === 'source_http_request_has_source_document').map((r) => r.to).sort(), ['source_document_hcpa_parcels_0000001', 'source_document_hcpa_sales']);
+  await assert.rejects(handler(ctx({ parcel: { parcel_identifier: 'other' } })), /captures.json is for/);
+  files['hcpa-sales'].parcel_identifier = 'other';
+  await assert.rejects(handler(ctx()), /is for other/);
+  files['hcpa-sales'].parcel_identifier = pid; files['hcpa-sales'].source = 'nope';
+  await assert.rejects(handler(ctx()), /unknown source/);
+});

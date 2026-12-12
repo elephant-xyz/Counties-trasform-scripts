@@ -18,6 +18,7 @@ Atlas PRs: 173 and 178 (county and permits), 203 (issuer permits), 251 (County o
 | `capture/accela-pages-job/` | A self-contained job for a second machine: Accela record pages for 90,479 permits, with its README and the prompt given to Claude there |
 | `transform/` | Raw pages to lexicon records, address matching, and the County group additions |
 | `pipeline/` | Build and publish runs: validate, hash, export, Filebase upload with read-back checks |
+| `bulk/` | The County group from the raw HCPA sources (layer 0, owners, exemptions, allsales) with source pages: split and per-parcel handler for the county pipeline (see `bulk/README.md`) |
 | `docs/` | Sources catalog and findings |
 | `tests/`, `fixtures/` | A smoke test for the old-site page parser and four sample pages |
 
