@@ -710,6 +710,10 @@ const r7 = (x) => Math.round(x * 1e7) / 1e7;
  * as published. Rings of fewer than 4 points are not polygons.
  */
 export function outerRings(shape) {
+  return outerRingParts(shape).map((x) => x.polygon);
+}
+/** outerRings, each with `part`: the index in shape.parts of the ring (where its points start). */
+export function outerRingParts(shape) {
   if (!shape || !Array.isArray(shape.parts) || !Array.isArray(shape.points)) return [];
   const rings = [];
   for (let i = 0; i < shape.parts.length; i++) {
@@ -718,7 +722,7 @@ export function outerRings(shape) {
     let area2 = 0;
     for (let k = 0; k + 1 < ring.length; k++) area2 += ring[k][0] * ring[k + 1][1] - ring[k + 1][0] * ring[k][1];
     if (area2 >= 0) continue;
-    rings.push(ring.map(([x, y]) => { const [lat, lon] = TM(x, y); return { latitude: r7(lat), longitude: r7(lon) }; }));
+    rings.push({ part: i, polygon: ring.map(([x, y]) => { const [lat, lon] = TM(x, y); return { latitude: r7(lat), longitude: r7(lon) }; }) });
   }
   return rings;
 }
@@ -916,11 +920,11 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
     const seen = new Set(); let gi = 0;
     for (const r of feats) {
       if (str(r.attributes && r.attributes.APN) !== apn) throw new Error(`${pid}: parcel feature for ${r.attributes && r.attributes.APN}`);
-      for (const polygon of outerRings(r.shape)) {
+      for (const { part, polygon } of outerRingParts(r.shape)) {
         const k = JSON.stringify(polygon);
         if (seen.has(k)) { bump(stats, 'geometry_identical_ring_not_repeated'); continue; }
         seen.add(k);
-        rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: greq, polygon }, { polygon: [[r.shape, 'parts'], [r.shape, 'points']] }));
+        rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: greq, polygon }, { polygon: [[r.shape.parts, part]] }));
       }
     }
     if (gi) bump(stats, 'geometries', gi);

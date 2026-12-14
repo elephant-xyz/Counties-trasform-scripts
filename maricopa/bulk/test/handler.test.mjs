@@ -241,7 +241,7 @@ test('mapped work: the output is the same with map; every filled field read from
   const at = (e, f) => calls.filter((k) => k.entity === e && k.field === f).map((k) => `${k.capture}:${k.keys.join('.')}`);
   assert.deepEqual(at('structure', 'finished_upper_story_area'), ['cama:records.residential.0.2ndFloor']);
   assert.deepEqual(at('address_1', 'latitude'), ['gis-address-points:records.0.geometry.y']);
-  assert.deepEqual(at('geometry_1', 'polygon'), ['gis-parcels:records.0.shape.parts', 'gis-parcels:records.0.shape.points']);
+  assert.deepEqual(at('geometry_1', 'polygon'), ['gis-parcels:records.0.shape.parts.0']);
   assert.deepEqual(at('tax_2', 'tax_year'), ['gis-parcel-values:records.0.attributes.ParcelValuationYear']);
   assert.deepEqual(at('company_1', 'name'), ['sales-affidavits:records.0.GRANTEEOWNERNAME']);
   assert.deepEqual(at('address_1', 'street_name'), []);

@@ -101,8 +101,10 @@ from a capture is recorded as a `work` record (`stage: mapped`, `from` the JSONP
 the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every value exactly as
 before; each entity names, per field, the `[object, key]` pairs it read, and `mappedRecorder` calls `ctx.map` for the
 fields that are filled. A field computed from several values (property type from `PUC` and `PropertyType`, the upper
-story area from the 2nd and 3rd floors, a building count) is recorded from each of them; a polygon from its shape's
-`parts` and `points`. Not recorded: constants (`tax_1.tax_year`, `is_exterior`, null fields) and address_1's street,
+story area from the 2nd and 3rd floors, a building count) is recorded from each of them. A polygon is recorded from its
+ring's entry in the shape's `parts` (where the ring's points start), not from every vertex: elephant-cli build-b69fc85
+spends about 20-40 ms of CPU per recorded value of a 0.3-0.6 MB parcel layer capture, so the 5,000-15,000 vertices of
+the largest parcels would take minutes (one-leaf-per-ring: under 2.1 s). Not recorded: constants (`tax_1.tax_year`, `is_exterior`, null fields) and address_1's street,
 city, ZIP, unit, lot and block (the Seed's address); its `section`/`township`/`range` (parcel layer `STR`) and
 `latitude`/`longitude` (address point) are. Without `ctx.map` (older elephant-cli, or the tests) nothing is indexed or
 recorded.
