@@ -81,6 +81,16 @@ buildings. address_1 is built for 299,602 parcels (95.0%). No address_1 for 7,97
 (UNIT_REQUIRED_NOT_FOUND) and 754 (UNPARSEABLE). The largest parcel (`R7237 102`, 69 buildings) needs 296 output
 files, below Transform's 512.
 
+Recording what was mapped: with elephant-cli's `map` (`package --embed-captures --record-work`, Transform's
+per-county `recordMappedWork`), every filled field is recorded as a `work` record (`stage: mapped`, `from` the JSONPath
+of the value in `tax-digest`, e.g. `$.records[0].row.PROPCLAS`, `to` the field), linked from its entity and to the
+capture's `source_document`. `transformParcel` computes every value exactly as before and also returns, per entity file
+and field, the `[row, column]` pairs it read; `recordMapped` calls `ctx.map` for the fields that are filled. A field
+computed from several values (building = `DWLGVAL1` + `OTHVAL1`, the mailing line) is recorded from each of them; a
+room layout from the count it was made from. Not recorded: the Seed's values (`parcel_identifier`, `address_1`, which is
+split from the Seed's address), fixed values and nulls. Without `ctx.map` (older elephant-cli, or the tests) nothing is
+recorded, and the output is the same with or without it.
+
 Not mapped (no lexicon home, or the code is ambiguous; the raw rows stay in each zip's capture): grantor names,
 deed/document type codes, CAMA garage/porch/deck areas, fireplaces, outbuilding items, wall/floor cover codes, condition
 codes, topography, street/site features, permits in the land file, and other improvements' heating.

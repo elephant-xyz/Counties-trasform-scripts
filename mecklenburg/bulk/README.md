@@ -104,6 +104,20 @@ every parcel with published geometry; street-only LandParcel and two-letter-suff
 
 Every entity is linked by `<class>_has_source_http_request` to the query page its row came from (geometry: the request it was published with).
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --embed-captures --record-work`, Transform's per-county `recordMappedWork`),
+every filled field is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value it was read from in
+its capture, `to` the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every
+value exactly as before; each `ent()` names, per field, the `[object, key]` pairs of the parsed captures it read, and
+`recordMapped` calls `ctx.map` for the fields that are filled. A field computed from several values (property type
+from the land use and the primary building, lot size from `totalac` and `landunit`) is recorded from each of them; a
+room layout from the count it was made from (`bedrooms`, `fullbath`, ...); `address_1`'s postal code, postal city or
+unit from the master address points they were taken from. A published boundary is recorded from its `polygon` in
+`registered-seeds` (one unit per vertex coordinate). Not recorded: the Seed's values (`parcel_identifier`, the street
+parts of `address_1`), fixed values and nulls. Without `ctx.map` (older elephant-cli, or the tests) nothing is
+recorded, and the output is the same with or without it.
+
 ## Differences from the published group (measured on 1,126 published parcels)
 
 The published County group (Atlas PRs 122, 172, 181, 185) was converted by `prismteam-ai/county-repair-job`

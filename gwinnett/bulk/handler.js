@@ -699,13 +699,23 @@ function utilityOf(b, land, base) {
 }
 // Rooms: bedrooms; 2-fixture baths = half baths; 3-, 4- and 5-fixture baths = full baths. A count of 100 or more is
 // not a room count (the CAMA field holds a code there) and gives no rooms.
+// [{ type, key }]: each room and the improvement column (key) its count was read from
 function roomsOf(b) {
   const out = [];
-  const add = (n, type) => { const k = posInt(n); for (let i = 0; i < (k && k < 100 ? k : 0); i++) out.push(type); };
-  add(b.NumBdRms, 'Bedroom'); add(b.Num3Baths, 'Full Bathroom'); add(b.Num4Baths, 'Full Bathroom'); add(b.Num5Baths, 'Full Bathroom');
-  add(b.Num2Baths, 'Half Bathroom / Powder Room');
+  const add = (key, type) => { const k = posInt(b[key]); for (let i = 0; i < (k && k < 100 ? k : 0); i++) out.push({ type, key }); };
+  add('NumBdRms', 'Bedroom'); add('Num3Baths', 'Full Bathroom'); add('Num4Baths', 'Full Bathroom'); add('Num5Baths', 'Full Bathroom');
+  add('Num2Baths', 'Half Bathroom / Powder Room');
   return out;
 }
+// where each filled field of structureOf / utilityOf was read: [row, column] pairs
+const structureFrom = (b, r) => ({
+  architectural_style_type: [[b, 'BldgType']], attachment_type: [[b, 'BldgType'], [r, 'PROPCLAS']], exterior_wall_material_primary: [[b, 'ExtDesc1']],
+  roof_design_type: [[b, 'RoofDesc']], foundation_type: [[b, 'Foundat']], primary_framing_material: [[b, 'ConstFr']],
+  roof_covering_material: [[b, 'RoofMatD']], roof_material_type: [[b, 'RoofMatD']], number_of_stories: [[b, 'Stories']],
+  finished_basement_area: [[b, 'BsmtFin']], unfinished_basement_area: [[b, 'BsmtArea'], [b, 'BsmtFin']],
+});
+const utilityFrom = (b, land) => ({ heating_system_type: b ? [[b, 'HeatDesc']] : [], cooling_system_type: b ? [[b, 'CentrlAC']] : [],
+  water_source_type: land ? [[land, 'Water']] : [], sewer_type: land ? [[land, 'Sewer']] : [] });
 
 // ---- owners -------------------------------------------------------------------------------
 // The roll prints each owner as one string, "LAST FIRST [MIDDLE]" for people. A name that is neither an organization
@@ -777,20 +787,23 @@ export function seedOf(roll, request) {
 }
 
 // ===================================== County group =====================================
-// One property from its roll row, improvement rows and land row -> { files, cty } (file names -> entities /
+// One property from its roll row, improvement rows and land row -> { files, cty, from } (file names -> entities /
 // relationship files, County root). The Seed's parcel.json and address.json are included so the group can link them.
+// from: per entity file and field, the [row, column] pairs its value was read from (see recordMapped).
 export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const seed = seedOf(r, request);
   const pin = seed.parcel.parcel_identifier;
   const base = { source_http_request: seed.request };
-  const files = {}; const cty = {};
+  const files = {}; const cty = {}; const from = {};
+  const R = (...keys) => keys.map((k) => [r, k]);
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
 
   const cls = classOf(r.PROPCLAS, r.PCDESC, stats);
   const dwellings = imps.filter((b) => str(b.ImprType) === 'DWELLING');
   const first = dwellings[0] ?? imps[0] ?? null;
   const bt = first ? shapeOf(first.BldgType, r.PROPCLAS) : null;
-  const heated = imps.length === 1 ? posInt(imps[0].FinSize) : (dwellings.length === 1 ? posInt(dwellings[0].FinSize) : null);
+  const heatedRow = imps.length === 1 ? imps[0] : (dwellings.length === 1 ? dwellings[0] : null);
+  const heated = heatedRow ? posInt(heatedRow.FinSize) : null;
   const built = year(first?.YrBuilt);
   const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
 
@@ -809,6 +822,14 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     ...(CONDO.has(num(r.PROPCLAS)) ? { ownership_estate_type: 'Condominium' } : {}),
     ...(str(r.ZONEDESC) ? { zoning: str(r.ZONEDESC) } : {}),
   };
+  const firstAt = (k) => (first ? [[first, k]] : []);
+  from['property.json'] = {
+    parcel_identifier: R('PIN'),
+    property_type: R('PROPCLAS', 'PCDESC'), property_usage_type: R('PROPCLAS'), property_legal_description_text: R('LEGAL1'),
+    build_status: R('PROPCLAS', 'PCDESC'), livable_floor_area: heatedRow ? [[heatedRow, 'FinSize']] : [],
+    property_structure_built_year: firstAt('YrBuilt'), structure_form: [...firstAt('BldgType'), ...R('PROPCLAS')],
+    ownership_estate_type: R('PROPCLAS'), zoning: R('ZONEDESC'),
+  };
   cty.property_has_parcel = [rel('relationship_property_parcel.json', 'property.json', 'parcel.json')];
   cty.property_has_address = rel('relationship_property_address.json', 'property.json', 'address.json');
 
@@ -819,6 +840,9 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     const sf = sqft ?? (acres ? Math.round(acres * 43560) : null);
     files['lot.json'] = { ...base, ...nulls(LOT_REQUIRED), lot_area_sqft: sf > 0 ? sf : null, lot_size_acre: ac > 0 ? ac : null,
       lot_type: ac > 0 ? (ac > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre') : null };
+    const acAt = pos(land?.Acres) != null ? [[land, 'Acres']] : acres ? R('LEGALAC') : [[land, 'SqFt']];
+    const sfAt = sqft ? [[land, 'SqFt']] : acAt;
+    from['lot.json'] = { lot_area_sqft: sfAt, lot_size_acre: acAt, lot_type: acAt };
     cty.property_has_lot = rel('relationship_property_lot.json', 'property.json', 'lot.json');
   }
 
@@ -833,6 +857,8 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
       ...(total$ != null ? { property_market_value_amount: total$ } : {}),
       ...(assessed$ != null ? { property_assessed_value_amount: assessed$ } : {}),
     };
+    from['tax_1.json'] = { tax_year: excelDate(r.ASSMNT1D) ? R('ASSMNT1D') : [], property_building_amount: R('DWLGVAL1', 'OTHVAL1'),
+      property_land_amount: R('LANDVAL1'), property_market_value_amount: R('TOTVAL1'), property_assessed_value_amount: R('TAXTOT1') };
     cty.property_has_tax = [rel('relationship_property_tax_1.json', 'property.json', 'tax_1.json')];
   }
 
@@ -849,14 +875,16 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     if (!date && !amt && !deed && !inst) continue;
     const key = JSON.stringify([date, amt, deed?.ref, inst]);
     if (sales.some((s) => s.key === key)) continue;
-    sales.push({ key, date, amt, deed, inst });
+    sales.push({ key, date, amt, deed, inst, i });
   }
   sales.forEach((s, k) => {
     const n = k + 1;
     files[`sales_history_${n}.json`] = { ...base, ownership_transfer_date: s.date, ...(s.amt ? { purchase_price_amount: s.amt } : {}) };
+    from[`sales_history_${n}.json`] = { ownership_transfer_date: R(`SALE${s.i}D`), purchase_price_amount: R(`SALE${s.i}AMT`) };
     (cty.property_has_sales_history ??= []).push(rel(`relationship_property_sales_history_${n}.json`, 'property.json', `sales_history_${n}.json`));
     if (s.deed?.book || s.deed?.page || s.inst) {
       files[`deed_${n}.json`] = { ...base, ...(s.deed?.book ? { book: s.deed.book } : {}), ...(s.deed?.page ? { page: s.deed.page } : {}), ...(s.inst ? { instrument_number: s.inst } : {}) };
+      from[`deed_${n}.json`] = { book: R(`DOC${s.i}REF`), page: R(`DOC${s.i}REF`), instrument_number: land ? [[land, `Doc${s.i}Num`]] : [] };
       (cty.sales_history_has_deed ??= []).push(rel(`relationship_sales_history_${n}_deed_${n}.json`, `sales_history_${n}.json`, `deed_${n}.json`));
     }
   });
@@ -874,17 +902,19 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
     const mailStreet = str(r.OWNERADDRESS1), mailCity = str(r.OWNERCITY);
     const mail = [mailStreet, mailCity, [str(r.OWNERSTATE), str(r.OWNERZIP)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     const n = { person: 0, company: 0 }; const seen = new Set(); let mailWritten = false;
-    for (const o of owners) {
+    for (const [j, o] of owners.entries()) {
       if (!o) continue;
       const k = JSON.stringify(o); if (seen.has(k)) continue; seen.add(k);
       const i = ++n[o.kind]; const f = `${o.kind}_${i}.json`;
+      const by = R(`OWNERNAME${j + 1}`);
+      from[f] = { name: by, first_name: by, last_name: by, middle_name: by, suffix_name: by };
       files[f] = o.kind === 'company'
         ? { ...base, name: o.name, sunbiz_document_number: null }
         : { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null,
             suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
       (cty[`sales_history_has_${o.kind}`] ??= []).push(rel(`relationship_sales_history_${o.kind}_${i}.json`, 'sales_history_1.json', f));
       if (mailStreet || mailCity) {
-        if (!mailWritten) { files['address_2.json'] = { ...base, unnormalized_address: mail }; mailWritten = true; }
+        if (!mailWritten) { files['address_2.json'] = { ...base, unnormalized_address: mail }; mailWritten = true; from['address_2.json'] = { unnormalized_address: R('OWNERADDRESS1', 'OWNERCITY', 'OWNERSTATE', 'OWNERZIP') }; }
         (cty[`${o.kind}_has_mailing_address`] ??= []).push(rel(`relationship_${o.kind}_mailing_address_${i}.json`, f, 'address_2.json'));
       }
     }
@@ -894,21 +924,22 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   // structure i and room layouts. Utility from the first dwelling (or first improvement) and the land record.
   bump(stats, 'buildings', imps.length);
   const u = utilityOf(first, land, base);
-  if (u) { files['utility.json'] = u; cty.property_has_utility = rel('relationship_property_utility.json', 'property.json', 'utility.json'); }
+  if (u) { files['utility.json'] = u; from['utility.json'] = utilityFrom(first, land); cty.property_has_utility = rel('relationship_property_utility.json', 'property.json', 'utility.json'); }
   const layoutBase = (extra) => ({ ...base, ...nulls(LAYOUT_REQUIRED), is_finished: true, is_exterior: false, ...extra });
   let li = 0;
   const addRooms = (b, parentFile, relKey, building) => {
     const counter = {};
-    for (const t of roomsOf(b)) {
+    for (const { type: t, key } of roomsOf(b)) {
       counter[t] = (counter[t] ?? 0) + 1;
       const f = `layout_${++li}.json`;
       files[f] = layoutBase({ space_type: t, space_type_index: building ? `${building}.${counter[t]}` : String(counter[t]) });
+      from[f] = { space_type: [[b, key]], space_type_index: [[b, key]] };
       (cty[relKey] ??= []).push(rel(`relationship_${parentFile.replace('.json', '')}_layout_${li}.json`, parentFile, f));
     }
   };
   if (imps.length === 1) {
     const s = structureOf(imps[0], base, r.PROPCLAS);
-    if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
+    if (s) { files['structure.json'] = { ...s, number_of_buildings: 1 }; from['structure.json'] = structureFrom(imps[0], r); cty.property_has_structure = rel('relationship_property_structure.json', 'property.json', 'structure.json'); }
     addRooms(imps[0], 'property.json', 'property_has_layout');
   } else if (imps.length > 1) {
     imps.forEach((b, i) => {
@@ -918,16 +949,17 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
         ...(year(b.YrBuilt) ? { built_year: year(b.YrBuilt) } : {}),
         ...(posInt(b.FinSize) ? { livable_area_sq_ft: posInt(b.FinSize) } : {}),
       });
+      from[f] = { built_year: [[b, 'YrBuilt']], livable_area_sq_ft: [[b, 'FinSize']] };
       (cty.property_has_layout ??= []).push(rel(`relationship_property_layout_${li}.json`, 'property.json', f));
       const s = structureOf(b, base, r.PROPCLAS);
       if (s) {
-        files[`structure_${n}.json`] = s;
+        files[`structure_${n}.json`] = s; from[`structure_${n}.json`] = structureFrom(b, r);
         (cty.layout_has_structure ??= []).push(rel(`relationship_layout_${li}_structure_${n}.json`, f, `structure_${n}.json`));
       }
       addRooms(b, f, 'layout_has_layout', n);
     });
   }
-  return { files, cty };
+  return { files, cty, from };
 }
 
 // files + County root -> the group form (keys are the file names without .json)
@@ -1005,13 +1037,14 @@ function repairSiteAddress(group, seedRequest, stats) {
 // ===================================== driver =====================================
 // The County group for one parcel's tax-digest capture: entities [{name, obj}] (not the Seed's address and parcel)
 // and relationships [{type, name, from, to}]. seedRequest: the input's source_http_request.json (the Seed's request);
-// without one, the request the split writes there.
-export function buildGroup(cap, pid, stats = {}, seedRequest = null) {
+// without one, the request the split writes there. map: ctx.map of elephant-cli (or null), to record what each filled
+// field was read from (recordMapped).
+export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null) {
   if (!cap) throw new Error(`no tax-digest capture for ${pid}`);
   if (cap.parcel_identifier !== pid) throw new Error(`capture tax-digest is for ${cap.parcel_identifier}, not ${pid}`);
   const rows = rowsOf(cap);
   if (str(rows.roll.PIN) !== pid) throw new Error(`roll row ${rows.roll.PIN} is not ${pid}`);
-  const { files, cty } = transformParcel(rows, cap.source && cap.source.request, stats);
+  const { files, cty, from } = transformParcel(rows, cap.source && cap.source.request, stats);
   const group = filesToGroup(files, cty);
   const cls0 = classes(group);
   const seedReq = seedRequest || sourceRequest(cap.source && cap.source.request);
@@ -1034,7 +1067,52 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  return { ...linkRequests({ entities, relationships }, seedReq), stats };
+  const out = linkRequests({ entities, relationships }, seedReq);
+  if (map) {
+    const byName = new Map(Object.entries(from).map(([f, src]) => [name[f.replace(/\.json$/, '')], src]));
+    // address_1 is split from the Seed's site line, which seedOf makes of the roll's PROPERTYSTREET, PROPERTYCity,
+    // PROPERTYZip and (municipality) DISTNUM / DISTNUM_DESC
+    const at = (...keys) => keys.map((k) => [rows.roll, k]);
+    byName.set('address_1', { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
+      'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])),
+    // the Seed line is "<street>, <city>, GA <zip>" (seedOf): the parser takes the city and ZIP from the segments of
+    // their own columns, and from the street column's text only when seedOf left them out
+    ...(() => { const s = seedOf(rows.roll, cap.source && cap.source.request).address;
+      const zip = s.postal_code ? at('PROPERTYZip') : at('PROPERTYSTREET');
+      return { city_name: s.city_name ? at('PROPERTYCity') : at('PROPERTYSTREET'), postal_code: zip, plus_four_postal_code: zip }; })(),
+    municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
+    recordMapped(map, out.entities, byName, { 'tax-digest': cap });
+  }
+  return { ...out, stats };
+}
+
+// ===================================== mapped work (elephant-cli map) =====================================
+/**
+ * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
+ * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
+ * [row, column] pairs of the parsed capture; recordMapped finds each row's keys from its capture's root. A field left
+ * null records nothing, and neither does a column that the row does not have (it is skipped). map only records here: its return value is not used,
+ * so every value written is the one buildGroup computed.
+ */
+export function recordMapped(map, entities, from, captures) {
+  const origin = new WeakMap();
+  const index = (capture, node, keys) => {
+    if (node === null || typeof node !== 'object') return;
+    origin.set(node, { capture, keys });
+    for (const k of Object.keys(node)) index(capture, node[k], keys.concat(Array.isArray(node) ? Number(k) : k));
+  };
+  for (const [name, c] of Object.entries(captures)) if (c) index(name, c, []);
+  for (const { name, obj } of entities) {
+    const src = from.get(name);
+    if (!src) continue;
+    for (const [field, pairs] of Object.entries(src)) {
+      if (obj[field] == null) continue;
+      for (const [node, key] of pairs) {
+        const at = origin.get(node);
+        if (at && Object.prototype.hasOwnProperty.call(node, key)) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
+      }
+    }
+  }
 }
 
 // ===================================== source requests (lexicon #225) =====================================
@@ -1074,7 +1152,8 @@ export async function handler(ctx) {
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes('tax-digest')) throw new Error('captures.json lists no tax-digest capture');
   const cap = JSON.parse(await ctx.readCapture('tax-digest'));
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, ctx.input.source_http_request || null);
+  const map = typeof ctx.map === 'function' ? ctx.map : null;
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, ctx.input.source_http_request || null, map);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

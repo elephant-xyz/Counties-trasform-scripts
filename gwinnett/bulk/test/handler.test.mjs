@@ -242,3 +242,69 @@ test('split: one zip per roll parcel, Seed from the roll, raw rows kept, improve
   writeFileSync(path.join(dir, 'CamaFull_Land.tsv'), 'tampered\n');
   await assert.rejects(split({ dir, out: mkdtempSync(path.join(tmpdir(), 'gw-bad-')) }), /sha256/);
 });
+
+// ---------------------------------------------------------------- map: recording what each field was read from
+// A stand-in for elephant-cli's ctx.map: reads the value at the keys and, as elephant-cli does, records it only when
+// it holds a value (not null, not "").
+function recorder(c) {
+  const calls = [];
+  const map = (capture, keys, target) => {
+    const v = keys.reduce((node, k) => (node == null ? undefined : node[k]), c[capture]);
+    if (v != null && v !== '') calls.push({ capture, keys, ...target });
+    return v;
+  };
+  return { map, calls };
+}
+const recorded = (calls, entity, field) => calls.filter((x) => x.entity === entity && x.field === field).map((x) => [x.capture, ...x.keys].join('.'));
+const mapCap = () => cap('R9999 050', roll({ PIN: 'R9999 050', PROPERTYSTREET: '50 SAMPLE ST', PROPCLAS: '101', OWNERNAME1: 'SAMPLE ALEX Q',
+  OWNERNAME2: 'EXAMPLE HOLDINGS LLC', OWNERADDRESS1: '1 TEST WAY', OWNERCITY: 'TESTVILLE', OWNERSTATE: 'GA', OWNERZIP: '30000', SALE1D: '44000',
+  SALE1AMT: '300000', DOC1REF: '56311 18', SALE2D: '40000', SALE2AMT: '150000', DOC2REF: '40000 5' }),
+[imp({}), imp({ YrBuilt: '2001', FinSize: '600', NumBdRms: '1', Num3Baths: '1' })], land({ Doc1Ref: '56311 18', Sale1D: '44000', Doc1Num: '2020-1234' }));
+
+test('map: recording changes no entity, value or relationship', () => {
+  const c = mapCap();
+  const plain = buildGroup(structuredClone(c), 'R9999 050', {});
+  const { map, calls } = recorder({ 'tax-digest': c });
+  assert.deepEqual(buildGroup(c, 'R9999 050', {}, null, map), plain);
+  assert.ok(calls.length > 0);
+});
+
+test('map: each filled field is recorded from the keys of the capture it was read from', () => {
+  const c = mapCap();
+  const caps = { 'tax-digest': c };
+  const { map, calls } = recorder(caps);
+  const g = buildGroup(c, 'R9999 050', {}, null, map);
+  const e = Object.fromEntries(g.entities.map((x) => [x.name, x.obj]));
+  const at = (n, col) => `tax-digest.records.${n}.row.${col}`;
+  assert.deepEqual(recorded(calls, 'property_1', 'parcel_identifier'), [at(0, 'PIN')]);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), [at(0, 'PROPERTYSTREET')]); // the Seed's site line is made of these
+  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), [at(0, 'PROPERTYZip')]); // the street text holds no ZIP
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
+  assert.deepEqual(recorded(calls, 'property_1', 'property_usage_type'), [at(0, 'PROPCLAS')]);
+  assert.deepEqual(recorded(calls, 'property_1', 'property_structure_built_year'), [at(1, 'YrBuilt')]);
+  assert.deepEqual(recorded(calls, 'lot_1', 'lot_area_sqft'), [at(3, 'SqFt')]);
+  assert.deepEqual(recorded(calls, 'tax_1', 'property_building_amount'), [at(0, 'DWLGVAL1'), at(0, 'OTHVAL1')]);
+  assert.deepEqual(recorded(calls, 'sales_history_2', 'purchase_price_amount'), [at(0, 'SALE2AMT')]);
+  assert.deepEqual(recorded(calls, 'deed_1', 'instrument_number'), [at(3, 'Doc1Num')]);
+  assert.deepEqual(recorded(calls, 'company_1', 'name'), [at(0, 'OWNERNAME2')]);
+  assert.deepEqual(recorded(calls, 'person_1', 'first_name'), [at(0, 'OWNERNAME1')]);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'unnormalized_address'), ['OWNERADDRESS1', 'OWNERCITY', 'OWNERSTATE', 'OWNERZIP'].map((k) => at(0, k)));
+  assert.deepEqual(recorded(calls, 'utility_1', 'sewer_type'), [at(3, 'Sewer')]);
+  const bldg2 = Object.entries(e).find(([n, o]) => n.startsWith('layout_') && o.space_type === 'Building' && o.building_number === 2)[0];
+  assert.deepEqual(recorded(calls, bldg2, 'built_year'), [at(2, 'YrBuilt')]);
+  assert.deepEqual(recorded(calls, 'structure_2', 'foundation_type'), [at(2, 'Foundat')]);
+  for (const x of calls) {
+    assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
+    assert.ok(x.keys.reduce((node, k) => node[k], caps[x.capture]) != null, x.keys.join('.'));
+  }
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+});
+
+test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
+  const c = mapCap();
+  const calls = [];
+  await handler({ input: { parcel: { parcel_identifier: 'R9999 050' }, captures: { captures: [{ name: 'tax-digest' }] } },
+    readCapture: async () => JSON.stringify(c), writeJson: async () => {}, writeRelationship: async () => {},
+    map: (capture, keys, target) => calls.push({ capture, keys, target }) });
+  assert.ok(calls.some((x) => x.target.entity === 'property_1' && x.target.field === 'property_usage_type'));
+});

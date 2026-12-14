@@ -413,3 +413,91 @@ test('repairSiteAddress: a street-only LandParcel link is skipped when the stree
   assert.equal(repairSiteAddress(seed('PARK RD UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'PARK');
   assert.equal(repairSiteAddress(seed('W CATAWBA AV UNINC NC'), { property_type: 'LandParcel' }, [], {}).street_name, 'CATAWBA');
 });
+
+// ---------------------------------------------------------------- map: recording what each field was read from
+// A stand-in for elephant-cli's ctx.map: reads the value at the keys and remembers the call.
+function recorder(c) {
+  const calls = [];
+  const map = (capture, keys, target) => {
+    calls.push({ capture, keys, ...target });
+    return keys.reduce((node, k) => (node == null ? undefined : node[k]), c[capture]);
+  };
+  return { map, calls };
+}
+const recorded = (calls, entity, field) => calls.filter((x) => x.entity === entity && x.field === field).map((x) => [x.capture, ...x.keys].join('.'));
+const mapFixture = () => {
+  const pid = '10000031';
+  const sales = [saleRow(pid, { transferid: 1, saleprice: 120000, grantee: 'EXAMPLE CASEY J' })];
+  const c = caps(pid, { sales, points: [addrPoint(pid)] });
+  c['registered-seeds'] = { parcel_identifier: pid, geometry: [{ request_identifier: pid, polygon: [{ latitude: 35.1, longitude: -80.1 }, { latitude: 35.2, longitude: -80.1 }, { latitude: 35.1, longitude: -80.1 }] }] };
+  return { pid, c, seed: regSeed(pid, '100 EXAMPLE DR UNINC NC', null) };
+};
+
+test('map: recording changes no entity, value or relationship', () => {
+  const { pid, c, seed } = mapFixture();
+  const plain = buildGroup(structuredClone(c), pid, {}, seed);
+  const { map, calls } = recorder(c);
+  assert.deepEqual(buildGroup(c, pid, {}, seed, map), plain);
+  assert.ok(calls.length > 0);
+});
+
+test('map: each filled field is recorded from the keys of the capture it was read from', () => {
+  const { pid, c, seed } = mapFixture();
+  const { map, calls } = recorder(c);
+  const e = byName(buildGroup(c, pid, {}, seed, map));
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['gis-parcels.records.0.attributes.parcelid']);
+  assert.deepEqual(recorded(calls, 'property', 'property_usage_type'), ['gis-parcels.records.0.attributes.landuse_description']);
+  assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['gis-parcels.records.0.attributes.heatedarea']);
+  assert.deepEqual(recorded(calls, 'lot', 'lot_size_acre'), ['gis-parcels.records.0.attributes.totalac', 'gis-parcels.records.0.attributes.landunit']);
+  assert.deepEqual(recorded(calls, 'tax_1', 'property_market_value_amount'), ['gis-parcels.records.0.attributes.totmarkval']);
+  assert.deepEqual(recorded(calls, 'tax_jurisdiction_1', 'jurisdiction_name'), ['gis-parcels.records.0.attributes.taxmundist']);
+  assert.deepEqual(recorded(calls, 'structure', 'roof_covering_material'), ['gis-parcels.records.0.attributes.roofcover']);
+  assert.deepEqual(recorded(calls, 'utility', 'heating_system_type'), ['gis-parcels.records.0.attributes.heat', 'gis-parcels.records.0.attributes.heatfuel']);
+  assert.deepEqual(recorded(calls, 'layout_1', 'space_type'), ['gis-parcels.records.0.attributes.bedrooms']);
+  assert.deepEqual(recorded(calls, 'person_owner_1', 'last_name'), ['cama.records.0.attributes.owner1lastname']);
+  assert.deepEqual(recorded(calls, 'geometry_1', 'polygon'), ['registered-seeds.geometry.0.polygon']);
+  // UNINC: the postal city and ZIP of address_1 come from the master address point
+  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), ['gis-master-address.records.0.attributes.cde_zip1']);
+  assert.deepEqual(recorded(calls, 'address_1', 'city_name'), ['gis-master-address.records.0.attributes.nme_po_city']);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), []); // a registered Seed text that is not today's cama text
+  const older = Object.entries(e).find(([n, o]) => n.startsWith('sales_history_') && o.ownership_transfer_date === '1993-03-30')[0];
+  assert.deepEqual(recorded(calls, older, 'ownership_transfer_date'), ['gis-sales.records.0.attributes.saledate']);
+  for (const x of calls) {
+    assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
+    assert.ok(x.keys.reduce((node, k) => node[k], c[x.capture]) != null, x.keys.join('.'));
+  }
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'tax_jurisdiction_1').class, 'tax_jurisdiction');
+  assert.equal(calls.find((x) => x.entity === 'person_owner_1').class, 'person');
+});
+
+test('map: a Seed that is what the rows give is recorded from the column its text was read from', () => {
+  const { pid, c } = mapFixture();
+  const seed = seedFiles(c, pid);
+  const { map, calls } = recorder(c);
+  buildGroup(c, pid, {}, seed, map);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['cama.records.0.attributes.location_address']);
+  assert.deepEqual(recorded(calls, 'address_1', 'city_name'), ['cama.records.0.attributes.location_address', 'cama.records.0.attributes.locationcity']);
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), ['cama.records.0.attributes.location_address']); // "... CHARLOTTE NC"
+});
+
+test('map: a ZIP+4 at the end of the Seed text is recorded from that text', () => {
+  const { pid, c } = mapFixture();
+  c.cama.records[0].attributes.location_address = '100 EXAMPLE DR, CHARLOTTE NC 28205-1234';
+  const seed = seedFiles(c, pid);
+  const { map, calls } = recorder(c);
+  const e = byName(buildGroup(c, pid, {}, seed, map));
+  assert.equal(e.address_1.plus_four_postal_code, '1234');
+  assert.deepEqual(recorded(calls, 'address_1', 'plus_four_postal_code'), ['cama.records.0.attributes.location_address']);
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), ['cama.records.0.attributes.location_address']);
+  for (const x of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[x.field] != null, x.field);
+});
+
+test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
+  const { pid, c, seed } = mapFixture();
+  const calls = [];
+  await handler({ input: { parcel: seed.parcel, address: seed.address, source_http_request: seed.request, captures: { captures: Object.keys(c).map((name) => ({ name })) } },
+    readCapture: async (n) => JSON.stringify(c[n]), writeJson: async () => {}, writeRelationship: async () => {},
+    map: (capture, keys, target) => calls.push({ capture, keys, target }) });
+  assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'property_usage_type'));
+});
