@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "bulk/**"
+      - "bexar/scripts/**"
+      - "bexar/fixtures/bcad/**"
       - "harris/bulk/**"
       - "maricopa/bulk/**"
       - "collin/bulk/**"
@@ -29,6 +31,8 @@ jobs:
           node-version: 22
       - name: Generic bulk handler (Clark, Hillsborough)
         run: node --test bulk/test/*.test.mjs
+      - name: Bexar (glued page scripts, replayed on the BCAD fixture)
+        run: BEXAR_BCAD_FIXTURE="$PWD/bexar/fixtures/bcad" node --test bexar/scripts/data_extractor.test.js
       - name: Harris
         run: node --test harris/bulk/test/*.test.mjs
       - name: Maricopa

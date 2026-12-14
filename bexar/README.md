@@ -168,6 +168,18 @@ Raw captures to lexicon records, and the linking of permits to BCAD properties.
 Scripts outside the converter reach it through `BEXAR_CONVERT_DIR`, which must point at `transform/converter`
 (or at a newer copy of it).
 
+### Mapped work (`package --record-work`)
+
+`scripts/data_extractor.js` hands every field it reads from the page to elephant-cli's `map` when the glued
+handler (prismteam-ai/county-pipeline-configuration) offers it as `require("elephant-map")`, bound to the page
+capture: `map(keys, {entity, field, class?})`, keys from the page's root (`["detail_2026", "response", "Values",
+"Market"]`). `package --embed-captures --record-work` then writes one `work` record (stage `mapped`) per source unit
+and field. Without the map (scripts mode, node, or no `--record-work`) nothing is recorded and every file is
+byte-identical. Not mapped: fixed values, the Seed (parcel, address, `parcel_identifier`), the published boundaries
+(`registered_geometry`), computed counters (layout indexes, building numbers, tax periods and years) and address_1
+when its text is the Seed's rather than the page's situs lines. Test: `BEXAR_BCAD_FIXTURE=bexar/fixtures/bcad node
+--test bexar/scripts/data_extractor.test.js`.
+
 ## Combined modules
 
 Each source keeps one capture file and one transform file (two when it has a Python and a JavaScript part).

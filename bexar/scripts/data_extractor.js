@@ -38,6 +38,37 @@ function titleWord(w) {
     .replace(/(^|[-'])([a-z])/g, (_, p, c) => p + c.toUpperCase());
 }
 
+// ---------- mapped work (elephant-cli package --record-work) ----------
+// The glued county handler (prismteam-ai/county-pipeline-configuration) offers elephant-cli's map, bound to the page
+// capture (input.json), as require("elephant-map"): map(keys, { entity, field, class }), keys from the page's root.
+// Elsewhere (elephant-cli scripts mode, node) there is none and nothing is recorded. map only records; every value is
+// computed as before. recordMapped(name, obj, src) maps each field of obj that has a value from the page paths in
+// src[field]. Fixed values, the Seed (parcel, address), the published boundaries (registered_geometry) and computed
+// counters (indexes, periods, tax years) are not mapped.
+let elephantMap = null;
+try {
+  const offered = require("elephant-map");
+  if (typeof offered === "function") elephantMap = offered;
+} catch (e) {
+  elephantMap = null; // not offered: nothing is recorded
+}
+const classOfOutput = (name) => (name === "mailing_address" ? "address" : /^tax_exemption_/.test(name) ? "tax_exemption" : null);
+function recordMapped(name, obj, src) {
+  if (!elephantMap || name === "address" || name === "parcel") return;
+  const cls = classOfOutput(name);
+  Object.keys(src).forEach((field) => {
+    const v = obj[field];
+    if (v == null || v === "") return;
+    const seen = new Set();
+    (src[field] || []).forEach((keys) => {
+      const k = JSON.stringify(keys);
+      if (!keys || seen.has(k)) return;
+      seen.add(k);
+      elephantMap(keys, cls ? { entity: name, field, class: cls } : { entity: name, field });
+    });
+  });
+}
+
 // ---------- output ----------
 fs.mkdirSync(OUT, { recursive: true });
 const relCount = {};
@@ -64,6 +95,7 @@ if (!detailYears.length) throw new Error(`no detail capture for ${parcel.parcel_
 const currentYear = detailYears.includes(2026) ? 2026 : Math.max(...detailYears);
 const cur = input[`detail_${currentYear}`];
 const D = cur.response;
+const P = (...keys) => [`detail_${currentYear}`, "response", ...keys]; // a path in the current detail
 // The account is parcel_identifier.
 const account = String(parcel.parcel_identifier);
 if (String(D.PropertyId) !== account) throw new Error(`detail PropertyId ${D.PropertyId} != account ${account}`);
@@ -94,11 +126,12 @@ write("parcel", parcel);
 {
   const seedText = clean(seedAddress.unnormalized_address);
   const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
-  const situsText = lines.length >= 2 && lines.join(" ") === seedText ? lines.join(", ") : seedText;
+  const fromPage = lines.length >= 2 && lines.join(" ") === seedText;
+  const situsText = fromPage ? lines.join(", ") : seedText;
   const parsed = parseAddress(situsText);
   if (parsed.status === "parsed") {
     write("address", seedAddress);
-    write("address_1", {
+    const a1 = {
       ...parsed.fields,
       country_code: "US",
       route_number: null,
@@ -106,7 +139,10 @@ write("parcel", parcel);
       range: null,
       section: null,
       block: null,
-    });
+    };
+    write("address_1", a1);
+    // read from the page's situs lines only when they gave the text (otherwise it is the Seed's text)
+    if (fromPage) recordMapped("address_1", a1, Object.fromEntries(Object.keys(parsed.fields).map((k) => [k, [P("Location", "FullAddress")]])));
     write("relationship_property_address_1", { from: { "/": "./property.json" }, to: { "/": "./address_1.json" } });
   }
 }
@@ -120,6 +156,11 @@ const stateCode = clean(
     (land[0] && land[0].StateCode) ||
     (D.Values && D.Values.StateCode)
 );
+const mainAt = improvements.indexOf(mainImp);
+// where the state code was read (the same order as above)
+const stateCodePath = mainImp && mainImp.ImprvStateCode && mainImp.ImprvStateCode.Code ? P("Improvements", mainAt, "ImprvStateCode", "Code")
+  : land[0] && land[0].StateCode ? P("Land", 0, "StateCode") : P("Values", "StateCode");
+const mainDetailPaths = (pred, ...keys) => (mainImp ? (mainImp.Details || []).map((d, j) => (pred(d) ? P("Improvements", mainAt, "Details", j, ...keys) : null)).filter(Boolean) : []);
 const useCode = clean(D.Values && D.Values.PropertyUseCode && D.Values.PropertyUseCode.Code);
 const improved = improvements.length > 0;
 
@@ -172,7 +213,7 @@ function builtYear() {
 
 // ---------- property ----------
 const legal = clean([D.Values.LegalDescription, D.Values.LegalDescription2].filter(Boolean).join(" "));
-write("property", {
+const propertyObj = {
   ...base(cur.source_http_request),
   parcel_identifier: account,
   property_legal_description_text: legal,
@@ -185,6 +226,18 @@ write("property", {
   zoning: clean(D.ZoningCode),
   // BCAD subset "HIST|Historic" marks properties in a designated historic district
   ...(/^HIST\|/.test(D.Values.SubsetCode || "") ? { historic_designation: true } : {}),
+};
+write("property", propertyObj);
+recordMapped("property", propertyObj, {
+  property_legal_description_text: [P("Values", "LegalDescription"), P("Values", "LegalDescription2")],
+  property_type: [stateCodePath, ...(/^E/.test(stateCode || "") ? mainDetailPaths((d) => d.IsMainArea, "ImprvDetTypeCode", "Code") : [])],
+  property_usage_type: [stateCodePath, P("Values", "PropertyUseCode", "Code"), ...(stateCode === "C1" ? [P("Values", "RollCode")] : [])],
+  build_status: improvements.map((imp, i) => P("Improvements", i, "ImprvId")), // improved: the page lists improvements
+  structure_form: [stateCodePath],
+  property_structure_built_year: mainDetailPaths((d) => d.IsMainArea && d.YearBuilt > 0, "YearBuilt"),
+  subdivision: [P("Values", "AbsSubdvCode", "Description")],
+  zoning: [P("ZoningCode")],
+  historic_designation: [P("Values", "SubsetCode")],
 });
 // property_has_address/lot/layout/sales_history/tax are written by the CLI's scripts-mode
 // root builder (relationship_property_<entity>.json); property_has_parcel and
@@ -194,7 +247,7 @@ write("property", {
 if (land.length) {
   const sqft = land.reduce((s, l) => s + (num(l.SizeSquareFeet) || 0), 0);
   const acres = land.reduce((s, l) => s + (num(l.SizeAcres) || 0), 0);
-  write("lot", {
+  const lotObj = {
     ...base(cur.source_http_request),
     lot_type: acres > 0 ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
     // BCAD effective frontage/depth; only for a single land segment, where it describes the lot
@@ -212,6 +265,20 @@ if (land.length) {
     driveway_condition: null,
     lot_condition_issues: null,
     ...paving(),
+  };
+  write("lot", lotObj);
+  const pavingRows = [];
+  improvements.forEach((imp, i) => (imp.Details || []).forEach((d, j) => {
+    if (d.ImprvDetTypeCode.Code === "ASP" || d.ImprvDetTypeCode.Code === "CON") pavingRows.push(P("Improvements", i, "Details", j));
+  }));
+  recordMapped("lot", lotObj, {
+    lot_type: land.map((l, i) => P("Land", i, "SizeAcres")),
+    lot_length_feet: [P("Land", 0, "EffectiveDepth")],
+    lot_width_feet: [P("Land", 0, "EffectiveFront")],
+    lot_area_sqft: land.map((l, i) => P("Land", i, "SizeSquareFeet")),
+    lot_size_acre: land.map((l, i) => P("Land", i, "SizeAcres")),
+    paving_area_sqft: pavingRows.map((r) => [...r, "ImprvDetArea"]),
+    paving_type: pavingRows.map((r) => [...r, "ImprvDetTypeCode", "Code"]),
   });
 }
 function paving() {
@@ -254,10 +321,11 @@ const LAYOUT_NULLS = [
   "safety_features", "view_type", "lighting_features", "condition_issues", "pool_condition",
   "pool_surface_type", "pool_water_quality",
 ];
-function layout(name, fields) {
+function layout(name, fields, src = {}) {
   const o = { ...base(cur.source_http_request) };
   LAYOUT_NULLS.forEach((k) => (o[k] = null));
   write(name, Object.assign(o, fields));
+  recordMapped(name, o, src);
 }
 
 const isResidentialMethod = (d) => /^(R|M|MF|A|ADD|DET)/.test((d.ImprvDetMethCode && d.ImprvDetMethCode.Code) || "");
@@ -266,6 +334,8 @@ let topIndex = 0;
 const unmappedDetail = new Set();
 improvements.forEach((imp, i) => {
   const details = imp.Details || [];
+  const DP = (j, ...keys) => P("Improvements", i, "Details", j, ...keys);
+  const detailPaths = (pred, ...keys) => details.map((d, j) => (pred(d) ? DP(j, ...keys) : null)).filter(Boolean);
   const hasMain = details.some((d) => d.IsMainArea);
   let parent = null;
   let child = 0;
@@ -287,9 +357,20 @@ improvements.forEach((imp, i) => {
       built_year: years.length ? Math.min(...years) : null,
       livable_area_sq_ft: livable > 0 ? Math.round(livable) : null,
       total_area_sq_ft: Math.round(details.reduce((s, d) => s + (num(d.ImprvDetArea) || 0), 0)) || null,
-    });
+    }, (() => {
+      const isLiving = (d) => LIVING[d.ImprvDetTypeCode.Code] && isResidentialMethod(d);
+      const livingSrc = [...detailPaths(isLiving, "ImprvDetArea"), ...detailPaths(isLiving, "ImprvDetTypeCode", "Code"),
+        ...detailPaths(isLiving, "ImprvDetMethCode", "Code")];
+      return {
+        size_square_feet: detailPaths((d) => d.IsMainArea, "ImprvDetArea"),
+        is_finished: livingSrc,
+        built_year: detailPaths((d) => d.IsMainArea && d.YearBuilt > 0, "YearBuilt"),
+        livable_area_sq_ft: livingSrc,
+        total_area_sq_ft: detailPaths(() => true, "ImprvDetArea"),
+      };
+    })());
   }
-  details.forEach((d) => {
+  details.forEach((d, j) => {
     const code = d.ImprvDetTypeCode.Code;
     const m = SPACE[code];
     if (!m) {
@@ -317,6 +398,14 @@ improvements.forEach((imp, i) => {
       floor_level: LIVING[code] || null,
       built_year: d.YearBuilt > 0 ? d.YearBuilt : null,
       livable_area_sq_ft: m[0] === "Living Area" && area > 1 ? Math.round(area) : null,
+    }, {
+      space_type: [DP(j, "ImprvDetTypeCode", "Code")],
+      is_finished: [DP(j, "ImprvDetTypeCode", "Code")],
+      is_exterior: [DP(j, "ImprvDetTypeCode", "Code")],
+      floor_level: [DP(j, "ImprvDetTypeCode", "Code")],
+      size_square_feet: [DP(j, "ImprvDetArea")],
+      built_year: [DP(j, "YearBuilt")],
+      livable_area_sq_ft: [DP(j, "ImprvDetArea"), DP(j, "ImprvDetTypeCode", "Code")],
     });
     if (parent) rel("layout_has_layout", parent, name);
   });
@@ -352,6 +441,14 @@ if (improved) {
   s.finished_base_area = base1 > 0 ? Math.round(base1) : null;
   s.finished_upper_story_area = upper > 0 ? Math.round(upper) : null;
   write("structure", s);
+  const areaPaths = (codes) => mainDetailPaths((d) => codes.includes(d.ImprvDetTypeCode.Code) && isResidentialMethod(d), "ImprvDetArea");
+  recordMapped("structure", s, {
+    // a building is an improvement with a main area
+    number_of_buildings: improvements.flatMap((imp, i) => (imp.Details || []).map((d, j) => (d.IsMainArea ? P("Improvements", i, "Details", j, "IsMainArea") : null)).filter(Boolean)),
+    number_of_stories: mainImp ? [P("Improvements", mainAt, "Stories")] : [],
+    finished_base_area: areaPaths(["LA"]),
+    finished_upper_story_area: areaPaths(["LA2", "LA3"]),
+  });
   rel("property_has_structure", "property", "structure"); // not auto-linked by the CLI
 }
 
@@ -456,7 +553,15 @@ function parseParties(raw) {
 const partyFiles = {};
 let personN = 0;
 let companyN = 0;
-function partyFile(party, req) {
+// from: the page paths the party's name was read from (mapped work); a party read twice is mapped from both
+function partyFile(party, req, from = []) {
+  const f = partyFileOnce(party, req);
+  const nameFields = party.kind === "person" ? ["first_name", "last_name", "middle_name", "suffix_name"] : ["name"];
+  recordMapped(f.name, partyObjects[f.name], Object.fromEntries(nameFields.map((k) => [k, from])));
+  return f;
+}
+const partyObjects = {};
+function partyFileOnce(party, req) {
   const key = party.kind === "person"
     ? `p|${party.first_name}|${party.middle_name || ""}|${party.last_name}|${party.suffix_name || ""}`
     : `c|${party.name}`;
@@ -464,7 +569,7 @@ function partyFile(party, req) {
   let name;
   if (party.kind === "person") {
     name = `person_${++personN}`;
-    write(name, {
+    write(name, partyObjects[name] = {
       ...base(req),
       birth_date: null,
       first_name: party.first_name,
@@ -477,7 +582,7 @@ function partyFile(party, req) {
     });
   } else {
     name = `company_${++companyN}`;
-    write(name, { ...base(req), name: party.name, sunbiz_document_number: null });
+    write(name, partyObjects[name] = { ...base(req), name: party.name, sunbiz_document_number: null });
   }
   partyFiles[key] = { name, kind: party.kind };
   return partyFiles[key];
@@ -488,15 +593,18 @@ const O = D.Owner || {};
 const confidential = O.ConfidentialFlag === "T" || O.WebSuppression === "Y";
 if (!confidential && clean(O.FullName)) {
   let names = clean(O.FullName);
+  let namesFrom = [P("Owner", "FullName")];
   const lines = [O.AddressLine1, O.AddressLine2, O.AddressLine3].map(clean);
   // BCAD continues a joint owner name on AddressLine1 when FullName ends with "&".
   if (/&$/.test(names) && lines[0] && !/\d/.test(lines[0])) {
     names = `${names} ${lines[0]}`;
     lines[0] = null;
+    namesFrom = [P("Owner", "FullName"), P("Owner", "AddressLine1")];
   }
+  const ownerFrom = [];
   const owners = Array.isArray(D.UdiOwners) && D.UdiOwners.length
-    ? D.UdiOwners.flatMap((u) => parseParties(u.FullName || u.OwnerName))
-    : parseParties(names);
+    ? D.UdiOwners.flatMap((u, i) => parseParties(u.FullName || u.OwnerName).map((p) => { ownerFrom.push([P("UdiOwners", i, u.FullName ? "FullName" : "OwnerName")]); return p; }))
+    : parseParties(names).map((p) => { ownerFrom.push(namesFrom); return p; });
   const zip = /^(\d{5})(?:-?(\d{4}))?$/.exec(clean(O.AddressZip) || "");
   const city = clean(O.AddressCity);
   const st = clean(O.AddressState);
@@ -505,10 +613,10 @@ if (!confidential && clean(O.FullName)) {
   // The owner's only County-group edge here is its mailing address (person|company_has_property
   // is not expressible in scripts mode), so an owner without one is not written: a file no
   // relationship reaches fails validation. Owners that are also deed grantees are written there.
-  const ownerFiles = street || city ? owners.map((p) => partyFile(p, cur.source_http_request)) : [];
+  const ownerFiles = street || city ? owners.map((p, i) => partyFile(p, cur.source_http_request, ownerFrom[i])) : [];
   if (ownerFiles.length) {
     const tail = [city, [st, zip ? zip[0] : clean(O.AddressZip)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-    write("mailing_address", {
+    const mailing = {
       ...base(cur.source_http_request),
       unnormalized_address: [street, tail, country && country !== "US" ? country : null].filter(Boolean).join(", "),
       city_name: city && /^[A-Z\s\-']+$/.test(city) ? city : null,
@@ -516,6 +624,17 @@ if (!confidential && clean(O.FullName)) {
       postal_code: zip ? zip[1] : null,
       plus_four_postal_code: zip && zip[2] ? zip[2] : null,
       country_code: country || null,
+    };
+    write("mailing_address", mailing);
+    const streetFrom = ["AddressLine1", "AddressLine2", "AddressLine3"].filter((k, i) => lines[i]).map((k) => P("Owner", k));
+    recordMapped("mailing_address", mailing, {
+      unnormalized_address: [...streetFrom, ...["AddressCity", "AddressState", "AddressZip"].filter((k) => clean(O[k])).map((k) => P("Owner", k)),
+        ...(country && country !== "US" ? [P("Owner", "CountryCode")] : [])],
+      city_name: [P("Owner", "AddressCity")],
+      state_code: [P("Owner", "AddressState")],
+      postal_code: [P("Owner", "AddressZip")],
+      plus_four_postal_code: [P("Owner", "AddressZip")],
+      country_code: [P("Owner", "CountryCode")],
     });
     ownerFiles.forEach((f) => rel(`${f.kind}_has_mailing_address`, f.name, "mailing_address"));
   }
@@ -539,6 +658,7 @@ const deeds = (deedsCap && Array.isArray(deedsCap.response) ? deedsCap.response 
 const unmappedDeed = new Set();
 deeds.forEach((d, i) => {
   const n = i + 1;
+  const DD = (k) => ["deeds", "response", deedsCap.response.indexOf(d), k]; // the row's place on the page
   const code = clean(d.deed_type_cd) || "";
   const req = deedsCap.source_http_request;
   const sh = { ...base(req), ownership_transfer_date: isoDate(d.deed_dt) };
@@ -554,9 +674,11 @@ deeds.forEach((d, i) => {
   if (page) deed.page = page;
   if (inst && inst !== "0") deed.instrument_number = inst;
   write(`deed_${n}`, deed);
+  recordMapped(`sales_history_${n}`, sh, { ownership_transfer_date: [DD("deed_dt")], sale_type: [DD("deed_type_cd")] });
+  recordMapped(`deed_${n}`, deed, { deed_type: [DD("deed_type_cd")], book: [DD("deed_book_id")], page: [DD("deed_book_page")], instrument_number: [DD("deed_num")] });
   rel("sales_history_has_deed", `sales_history_${n}`, `deed_${n}`);
   parseParties(d.grantee).forEach((p) => {
-    const f = partyFile(p, req);
+    const f = partyFile(p, req, [DD("grantee")]);
     rel(`sales_history_has_${f.kind}`, `sales_history_${n}`, f.name);
   });
 });
@@ -639,6 +761,16 @@ function yearView(y) {
       capLoss: num(v.HsCapLoss), ag: num(v.AgMarket) > 0 ? num(v.AgUseValue) : undefined,
       rows: (r.TaxingJurisdictions || {}).Details || [],
       codes: [...new Set((r.Exemptions || []).map((e) => clean(e.ExemptionTypeCode)).filter(Boolean))],
+      // where each value sits on the page (mapped work)
+      src: (() => {
+        const V = (k) => [`detail_${y}`, "response", "Values", k];
+        return {
+          market: [V("Market")], assessed: [V("AssessedValue")], land: [V("LandHstdValue"), V("LandNonHstdValue")],
+          building: [V("ImprvHstdValue"), V("ImprvNonHstdValue")], capLoss: [V("HsCapLoss")], ag: [V("AgMarket"), V("AgUseValue")],
+          rows: [`detail_${y}`, "response", "TaxingJurisdictions", "Details"],
+          codes: (r.Exemptions || []).map((e, i) => (clean(e.ExemptionTypeCode) ? [`detail_${y}`, "response", "Exemptions", i, "ExemptionTypeCode"] : null)).filter(Boolean),
+        };
+      })(),
     };
   }
   const l = input[`rate_${y}`];
@@ -652,6 +784,15 @@ function yearView(y) {
     land: num(h.LandValue) || 0, building: num(h.ImprovementValue) || 0,
     capLoss: num(h.HomesteadCap), ag: num(h.AgUseValue) > 0 ? num(h.AgUseValue) : undefined,
     rows: l.response, codes: codes || [],
+    src: (() => {
+      const H = (k) => P("RollHistory", (D.RollHistory || []).indexOf(h), k);
+      const lv = input.taxoffice_levy;
+      return {
+        market: [H("MarketValue")], assessed: [H("AssessedValue")], land: [H("LandValue")], building: [H("ImprovementValue")],
+        capLoss: [H("HomesteadCap")], ag: [H("AgUseValue")], rows: [`rate_${y}`, "response"],
+        codes: codes && codes.length ? [["taxoffice_levy", lv && typeof lv.levy_text === "string" ? "levy_text" : "response"]] : [],
+      };
+    })(),
   };
 }
 
@@ -700,6 +841,22 @@ TAX_YEARS.forEach((y) => {
   add("college_taxable_value_amount", one((l) => l.type === "Community College District"));
   add("hospital_taxable_value_amount", one((l) => l.type === "Hospital District"));
   write(`tax_${y}`, tax);
+  const R = (t, k) => [...view.src.rows, view.rows.indexOf(t), k]; // a taxing-unit row's value
+  const oneRow = (type) => { const m = lines.filter((l) => l.type === type); return m.length === 1 ? [R(m[0].t, "taxable_val"), R(m[0].t, "entity_file_as_name")] : []; };
+  recordMapped(`tax_${y}`, tax, {
+    property_market_value_amount: view.src.market, property_assessed_value_amount: view.src.assessed,
+    property_land_amount: view.src.land, property_building_amount: view.src.building,
+    homestead_cap_loss_amount: view.src.capLoss, agricultural_valuation_amount: view.src.ag,
+    yearly_tax_amount: rows.flatMap((t) => [R(t, "taxable_val"), R(t, "tax_rate"), ...(t.use_freeze === "T" ? [R(t, "use_freeze"), R(t, "freeze_ceiling")] : [])]),
+    millage_rate: rows.map((t) => R(t, "tax_rate")),
+    property_taxable_value_amount: county ? [R(county.t, "taxable_val")] : [],
+    county_taxable_value_amount: county ? [R(county.t, "taxable_val")] : [],
+    property_exemption_amount: county ? [R(county.t, "assessed_val"), R(county.t, "taxable_val")] : [],
+    city_taxable_value_amount: oneRow("Municipal"),
+    school_taxable_value_amount: oneRow("Independent School District"),
+    college_taxable_value_amount: oneRow("Community College District"),
+    hospital_taxable_value_amount: oneRow("Hospital District"),
+  });
 
   const codes = view.codes;
   codes.filter((c) => !exemptionType(c)).forEach((c) => unmappedExempt.add(c));
@@ -712,7 +869,9 @@ TAX_YEARS.forEach((y) => {
     const cd = clean(t.entity_cd);
     if (!juris[cd]) {
       juris[cd] = `tax_jurisdiction_${++jurisN}`;
-      write(juris[cd], { ...base(cap.source_http_request), jurisdiction_name: clean(t.entity_file_as_name), jurisdiction_type: type });
+      const j = { ...base(cap.source_http_request), jurisdiction_name: clean(t.entity_file_as_name), jurisdiction_type: type };
+      write(juris[cd], j);
+      recordMapped(juris[cd], j, { jurisdiction_name: [R(t, "entity_file_as_name")], jurisdiction_type: [R(t, "entity_file_as_name")] });
     }
     rel("tax_has_tax_jurisdiction", `tax_${y}`, juris[cd]);
     const exempt = Math.max(0, (num(t.assessed_val) || 0) - (num(t.taxable_val) || 0));
@@ -720,13 +879,19 @@ TAX_YEARS.forEach((y) => {
     const line = `tax_exemption_${y}_${cd.replace(/[^A-Za-z0-9]/g, "_")}${owner}`.toLowerCase(); // output names must be snake_case
     if (exemptionNames.has(line)) throw new Error(`two tax exemption lines named ${line} (taxing unit ${cd}, ${y})`);
     exemptionNames.add(line);
-    write(line, {
+    const ex = {
       ...base(cap.source_http_request),
       tax_year: y,
       tax_rate: num(t.tax_rate),
       taxable_value_amount: num(t.taxable_val),
       exemption_value: exempt,
       exemption_type: exempt > 0 && mapped.length === 1 ? mapped[0] : null,
+    };
+    write(line, ex);
+    recordMapped(line, ex, {
+      tax_rate: [R(t, "tax_rate")], taxable_value_amount: [R(t, "taxable_val")],
+      exemption_value: [R(t, "assessed_val"), R(t, "taxable_val")],
+      exemption_type: [...view.src.codes, R(t, "assessed_val"), R(t, "taxable_val")],
     });
     rel("tax_jurisdiction_has_tax_exemption", juris[cd], line);
   });

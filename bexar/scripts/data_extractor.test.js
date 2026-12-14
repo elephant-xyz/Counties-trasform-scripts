@@ -239,3 +239,39 @@ test("a GIS-layer Seed (request_identifier BCAD<account>-OID<n>) checks the page
   assert.equal(property.parcel_identifier, parcel.parcel_identifier);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+// Mapped work: the glued handler offers elephant-cli's map as require("elephant-map") (package --record-work). Here a
+// stand-in module (found through NODE_PATH) records each call; without it the script writes the same files.
+test("mapped work: each written field maps to the page paths it was read from; output unchanged", () => {
+  const mods = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-map-"));
+  const log = path.join(mods, "calls.jsonl");
+  fs.mkdirSync(path.join(mods, "elephant-map"));
+  fs.writeFileSync(path.join(mods, "elephant-map", "index.js"),
+    `const fs = require("fs"); module.exports = (keys, target) => { fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ keys, ...target }) + "\\n"); };`);
+  const plain = run();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-bcad-"));
+  for (const f of ["input.json", "parcel.json", "address.json"]) fs.copyFileSync(path.join(FIXTURE, f), path.join(dir, f));
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8", env: { ...process.env, NODE_PATH: mods } });
+  assert.equal(r.status, 0, r.stderr);
+  const files = fs.readdirSync(path.join(dir, "data")).sort();
+  assert.deepEqual(files, plain.files.slice().sort());
+  for (const f of files) assert.equal(fs.readFileSync(path.join(dir, "data", f), "utf8"), fs.readFileSync(path.join(plain.dir, "data", f), "utf8"), f);
+  const input = JSON.parse(fs.readFileSync(path.join(FIXTURE, "input.json"), "utf8"));
+  const at = (keys) => keys.reduce((v, k) => (v == null ? undefined : v[k]), input);
+  const calls = fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.ok(calls.length > 50);
+  for (const c of calls) {
+    const out = JSON.parse(fs.readFileSync(path.join(dir, "data", `${c.entity}.json`), "utf8"));
+    assert.ok(out[c.field] != null, `${c.entity}.${c.field} has a value`);
+    assert.notEqual(at(c.keys), undefined, `${c.keys.join(".")} is on the page`);
+    assert.ok(!["parcel", "address"].includes(c.entity) && !c.entity.startsWith("geometry"), c.entity);
+  }
+  const from = (e, f) => calls.filter((c) => c.entity === e && c.field === f).map((c) => c.keys.slice(2).join("."));
+  assert.deepEqual(from("property", "zoning"), ["ZoningCode"]);
+  assert.deepEqual(from("property", "parcel_identifier"), []); // the Seed's
+  assert.deepEqual(from("tax_2026", "property_market_value_amount"), ["Values.Market"]);
+  assert.deepEqual(from("tax_2026", "tax_year"), []);
+  assert.ok(calls.filter((c) => c.entity.startsWith("tax_exemption_")).every((c) => c.class === "tax_exemption"));
+  assert.ok(calls.filter((c) => c.entity === "mailing_address").every((c) => c.class === "address"));
+  for (const d of [dir, plain.dir, mods]) fs.rmSync(d, { recursive: true, force: true });
+});
