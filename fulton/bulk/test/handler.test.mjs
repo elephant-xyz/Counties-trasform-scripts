@@ -273,7 +273,7 @@ test('mapped work: map changes nothing written; every filled field read from a c
     supp: { ParcelID: pid, Water: 'All public', Sewer: 'Septic/Approved' },
     sales: [sale({ ObjectID: '1', Book: '01000', Page: '0001' }), sale({ ObjectID: '2', Book: '01000', Page: '0001', InstrType: 'Quit Claim Deed' }),
       sale({ ObjectID: '3', SaleDate: '2015-01-02 00:00:00.0000000', Price: '0', InstrType: '' })],
-    points: [point(7), point(8, { Status: 'Retired', City: 'Other' })],
+    points: [point(7), point(8, { Status: 'Retired', City: 'Other' }), point(9, { _x: -84.5 })],
   });
   const seed = seedOf(pid, '100 SAMPLE ST NW');
   const plain = buildCounty(c, seed, {});
@@ -296,8 +296,9 @@ test('mapped work: map changes nothing written; every filled field read from a c
   // one sale (same date and price) from two rows, and their two deeds
   assert.deepEqual(at(calls, 'sales_history_1', 'ownership_transfer_date'), ['cama:records.sales.0.SaleDate', 'cama:records.sales.1.SaleDate']);
   assert.deepEqual(at(calls, 'deed_2', 'deed_type'), ['cama:records.sales.1.InstrType']);
-  assert.deepEqual(at(calls, 'address_1', 'postal_code'), ['gis-address-points:records.0.Zip']);
-  assert.deepEqual(at(calls, 'address_1', 'latitude'), ['gis-address-points:records.0._y']);
+  // every active point that holds the agreed value; a retired point is not read; two points give no lat/long
+  assert.deepEqual(at(calls, 'address_1', 'postal_code'), ['gis-address-points:records.0.Zip', 'gis-address-points:records.2.Zip']);
+  assert.deepEqual(at(calls, 'address_1', 'latitude'), []);
   assert.deepEqual(at(calls, 'address_1', 'county_name'), ['gis-county-boundary:records.0.NAME']);
   // the Seed's values (parcel ID, the street split from its address text) and fixed values are not mapped
   assert.equal(calls.some((x) => ['parcel_identifier', 'street_name', 'street_number', 'state_code', 'is_finished', 'space_type_index'].includes(x.field)), false);

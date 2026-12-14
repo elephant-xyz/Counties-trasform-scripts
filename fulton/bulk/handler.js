@@ -796,9 +796,9 @@ function siteAddress(seedAddr, seedRequest, caps, stats) {
   const city = one(cityOf);
   const zip = one(zipOf);
   const muni = one((p) => str(p.City));
-  // mapped work: the address point a value was read from. Every active point holding a value holds the same one (one()),
-  // so the first is recorded: a parcel can have hundreds of points, and elephant-cli writes one work record per unit.
-  const pointsOf = (f, key) => active.filter((p) => f(p)).slice(0, 1).map((p) => ['gis-address-points', ['records', pts.indexOf(p), key]]);
+  // mapped work: the address points a value was read from (every active point holding it: one() takes it only when they
+  // all agree)
+  const pointsOf = (f, key) => active.filter((p) => f(p)).map((p) => ['gis-address-points', ['records', pts.indexOf(p), key]]);
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: null, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
   const f = { ...parsed.fields };

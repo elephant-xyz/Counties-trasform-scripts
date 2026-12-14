@@ -106,8 +106,8 @@ source value, as `elephant-cli units` lists it, `to` the field), linked from its
   `number_of_units` from each apartment row's `Units`, `property_type` from the first card of each table, water and
   sewer from the supplement's `Water` and `Sewer`, a sale's date and price from every Sales row it groups, a deed from
   its rows' `Book`, `Page`, `InstrType`.
-- The site address's city, ZIP and municipality are recorded from the first active address point holding them (they
-  agree on every point), its point from `_y`/`_x`, its county from the boundary's `NAME`.
+- The site address's city, ZIP and municipality are recorded from every active address point holding them (the
+  handler takes a value only when they all agree), its point from `_y`/`_x`, its county from the boundary's `NAME`.
 - Not mapped: the Seed (parcel ID, the street parts split from its address text, `state_code`, `country_code`), fixed
   values (`is_finished`, `is_exterior`) and counters (`space_type_index`).
 - At most `MAP_LIMIT` (1,000) source values a parcel: elephant-cli writes one `work` record per value, about 30 ms
