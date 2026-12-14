@@ -120,6 +120,29 @@ Every Node script needs Node 22.18 or later and `playwright-core` (`npm install`
 3. Recapture incomplete reports on a US desktop:
    `node capture/appraiser/qpublic-recapture.mjs <parcels.txt> --out <dir>`.
    `count_sales.py` and `summarize.py` check the result.
+
+**Slow pages filed as dead (run `full-20261126`).** 298 parcels got `dead.json` with
+`qpublic-not-a-report: qPublic - Cobb County, GA - Report`. Each one loaded 403 then 200 and was still
+the generic page when the 15 s ready wait ended, on both attempts. The plug-in now waits 45 s, makes
+3 attempts with a 5 s then 15 s backoff, keeps the last page as `page.not-ready.html.gz`, and throws.
+The runtime retries the error and pauses the invocation at its retry limit. Only an invalid PARID or a
+blank report (`qpublic-blank-report`) is dead. To redrive those parcels on the mining host:
+
+1. Copy the fixed `src/counties/cobb/capture.mjs` into the runtime and restart `cobb-services`.
+2. Move each parcel's `dead.json` aside (`dead.superseded-<date>.json`) in
+   `data/artifacts/appraisal/cobb/full-20261126/<PARID>/`, because the enqueuer skips a parcel that has one.
+3. Write a seed with only those rows, then run
+   `bin/enqueue-parcels.ts --county cobb --job full-20261126 --seed seeds/<subset>.csv`.
+   Use the same job, so the parcels join the job's group. Their enqueue keys are past Restate's retention,
+   so the summary must count them as accepted, not `PreviouslyAccepted`.
+4. Archive with `npm run archive -- backfill --county cobb --job full-20261126 --areas appraisal`
+   (team kit `use-oracle/reference/prepare-archive.md`).
+   - The new captures land beside the old ones under
+     `prepare/ga/cobb/appraisal/properties/<PARID>/<captureId>/`.
+   - The new markers land under `appraisal/derived/properties/<PARID>/<captureId>/`.
+   - The archive is append-only, so the old `dead.json` stays. The newest `capturedAt` wins.
+5. Any parcel still paused goes through step 3 of the run on the US desktop, then
+   `transform/appraiser/build_prepared_inputs.py`.
 4. Publish: `pipeline/publish-when-ready.sh`, run every 15 minutes by `cobb-publish-when-ready.timer`.
    - It runs a strict reconcile, then PublishGroup.
    - It uploads to Filebase, with a fallback to S3 `import=car`, then reads back from the
