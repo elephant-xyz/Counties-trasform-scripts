@@ -90,10 +90,30 @@ digest class letter, then `Unknown`). The parcel aborts only when the capture is
 parcel's report (challenge page, retired parcel with no summary, other PARID). See
 `../docs/cobb-county-findings.md` for the mapping tables and the unmapped-code inventory.
 
+## Recording what was mapped
+
+Under `elephant-cli package --record-work` (Transform county option `recordMappedWork`), every page value a written
+field was read from becomes a `work` record: `stage` mapped, `from` the value's source-unit path (the same XPath
+`elephant-cli units` lists), `to` the field, linked from the entity. The scripts reach elephant-cli's `map` as
+`require("elephant-map")`, which the glued handler offers bound to the page capture; anywhere else (elephant-cli
+`transform`, node) there is none and nothing is recorded.
+
+- The parse notes the element each value came from (`note` / `at` in `data_extractor.js`, `page.note` in the
+  mappings); `writeJSON(name, obj, from)` calls `map` once per element for each field of `obj` that has a value.
+- `map` selects with a CSS selector built from the nearest ancestor with a unique id and `name:nth-of-type(n)` steps,
+  including the `<tbody>` HTML5 adds to a table written without one, so it finds the same element in the HTML5 parse
+  `map` reads as in the htmlparser2 parse the scripts read.
+- A computed value is mapped from every cell it was computed from (classification: LUC and class, plus the
+  improvement cells or style when they decide it; a sum from each addend). Fixed values (`country_code` "US",
+  `improvement_status` "Permitted") are not read from the page and are not mapped, and neither is the script's own
+  `address.json` / `parcel.json` (the Seed's are written instead).
+- Values are computed exactly as before: with or without `map`, the output is the same. `map`'s own read of each
+  element is compared with the script's; a difference is only logged.
+
 ## Proof
 
 ```bash
-NODE_PATH=<dir with cheerio> node --test cobb/scripts/cobb_transform.test.js     # synthetic, no county data
+NODE_PATH=<dir with cheerio> node --test cobb/scripts/cobb_transform.test.js     # synthetic, no county data (CI: cobb-scripts.yml)
 NODE_PATH=<dir with cheerio> node cobb/transform/appraiser/coverage.js <captures-dir> <transformed-dir>  # field-inventory diff
 ```
 

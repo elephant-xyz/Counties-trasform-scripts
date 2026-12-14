@@ -50,8 +50,84 @@ function readJSON(name) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
-function writeJSON(name, obj) {
+// `from`: per field, the page elements its value was read from (see "What each value was read from" below).
+function writeJSON(name, obj, from) {
   fs.writeFileSync(path.join(DATA_DIR, name), JSON.stringify(obj, null, 2), "utf8");
+  if (from) recordMapped(name, obj, from);
+}
+
+// ---------------------------------------------------------------------------
+// What each value was read from (elephant-cli `map`, story "Record and count what each county script mapped").
+// Under `elephant-cli package --record-work` every page value a written field was read from becomes a `work`
+// record (stage mapped, from the value's source-unit path, to the field), linked from the entity. The glued
+// handler offers elephant-cli's `map`, bound to the page capture, as require("elephant-map"):
+// map(cssSelector, { entity, field, class }). Elsewhere (elephant-cli transform, node) there is none and nothing
+// is recorded. Every value is computed exactly as before; map only records, and its own read of the element is
+// compared with the script's (a difference is logged, never used).
+//
+// The parse keeps, for each parsed value, the element it came from (note / at); writeJSON(name, obj, from) then
+// maps, for each field of obj that has a value, the elements in from[field]. Fields with a fixed value (country
+// "US", improvement_status "Permitted") were not read from the page and are not mapped.
+// ---------------------------------------------------------------------------
+let elephantMap = null;
+try {
+  const offered = require("elephant-map");
+  if (typeof offered === "function") elephantMap = offered;
+} catch (e) {
+  elephantMap = null; // not offered: nothing is recorded
+}
+// The glued handler writes the Seed's address and parcel, never the script's own address.json / parcel.json.
+const NOT_WRITTEN = new Set(["address", "parcel"]);
+// Lexicon class of an output name when it is not the name without its _<n> suffix.
+const CLASS_OF = { mailing_address: "address" };
+let mappedPage = null; // { $, selectorOf } of the parsed page
+
+const SOURCES = new WeakMap();
+const isNode = (x) => x != null && typeof x === "object" && typeof x.type === "string" && "parent" in x;
+// The elements obj[key] was read from.
+const at = (obj, key) => {
+  const s = obj && typeof obj === "object" ? SOURCES.get(obj) : null;
+  return (s && s[key]) || [];
+};
+// The elements a source stands for: an element, an [object, key] pair noted earlier, or a list of sources.
+const isPair = (src) =>
+  src.length === 2 && src[0] !== null && typeof src[0] === "object" && !isNode(src[0]) && (typeof src[1] === "string" || typeof src[1] === "number");
+const elementsOf = (...sources) =>
+  [...new Set(sources.flatMap((src) => (isNode(src) ? [src] : !Array.isArray(src) ? [] : isPair(src) ? at(src[0], src[1]) : elementsOf(...src))))];
+// Records that obj[key] was read from `sources` (replacing what was noted for it before).
+function note(obj, key, ...sources) {
+  if (!obj || typeof obj !== "object") return obj;
+  let s = SOURCES.get(obj);
+  if (!s) SOURCES.set(obj, (s = {}));
+  s[key] = elementsOf(...sources);
+  return obj;
+}
+// All noted sources of obj, field by field (a mapping's lexicon fragment written as it is).
+const sourcesOf = (obj) => ({ ...((obj && SOURCES.get(obj)) || {}) });
+// The JSON round trip the mappings' results go through, keeping what each copied value was read from.
+function keepSources(original, copy) {
+  if (!original || !copy || typeof original !== "object" || typeof copy !== "object") return copy;
+  const s = SOURCES.get(original);
+  if (s) SOURCES.set(copy, s);
+  Object.keys(copy).forEach((k) => keepSources(original[k], copy[k]));
+  return copy;
+}
+
+function recordMapped(name, obj, from) {
+  const entity = name.replace(/\.json$/, "");
+  if (!elephantMap || !mappedPage || name.startsWith("relationship") || NOT_WRITTEN.has(entity)) return;
+  const kind = CLASS_OF[entity.replace(/(_\d+)+$/, "")];
+  Object.keys(from).forEach((field) => {
+    if (obj[field] == null) return;
+    [...new Set(from[field])].forEach((el) => {
+      const selector = mappedPage.selectorOf(el);
+      const read = elephantMap(selector, kind ? { entity, field, class: kind } : { entity, field });
+      const own = txt(mappedPage.$(el).text());
+      if (read != null && txt(read) !== own) {
+        console.warn(`[cobb] map: ${selector} read ${JSON.stringify(txt(read))}, the script read ${JSON.stringify(own)} (${entity}.${field})`);
+      }
+    });
+  });
 }
 
 function writeRel(name, fromFile, toFile) {
@@ -96,13 +172,13 @@ function grid($, table, withLinks) {
     const row = {};
     cells.each((j, c) => {
       row[headers[j] || `col${j}`] = txt($(c).text());
+      note(row, headers[j] || `col${j}`, c);
     });
     if (Object.values(row).every((v) => v === "")) return;
     if (withLinks) {
-      row.__links = $(tr)
-        .find("a[href]")
-        .map((k, a) => $(a).attr("href"))
-        .get();
+      const anchors = $(tr).find("a[href]").get();
+      row.__links = anchors.map((a) => $(a).attr("href"));
+      anchors.forEach((a, k) => note(row.__links, k, a));
     }
     rows.push(row);
   });
@@ -116,6 +192,7 @@ function twoColumn($, sec) {
     const cells = $(tr).children("th,td");
     if (cells.length < 2) return;
     out[txt($(cells[0]).text())] = txt($(cells[cells.length - 1]).text());
+    note(out, txt($(cells[0]).text()), cells[cells.length - 1]);
   });
   return out;
 }
@@ -134,7 +211,7 @@ function cards($, sec) {
         const label = txt($(cells[0]).text());
         const value = txt($(cells[cells.length - 1]).text());
         if (label === "Card") {
-          cur = { Card: value };
+          cur = note({ Card: value }, "Card", cells[cells.length - 1]);
           out.push(cur);
           return;
         }
@@ -143,6 +220,7 @@ function cards($, sec) {
           out.push(cur);
         }
         cur[label] = value;
+        note(cur, label, cells[cells.length - 1]);
       });
   });
   return out;
@@ -181,10 +259,15 @@ function readPage(html) {
     const hit = modules.find((m) => m.title.startsWith(p));
     return hit ? $(hit.el) : null;
   };
+  mappedPage = elephantMap ? { $, selectorOf: selectorFor($) } : null;
   return {
     $,
     scope,
     section,
+    note,
+    at,
+    elementsOf,
+    sourcesOf,
     grid: (table, withLinks = false) => grid($, table, withLinks),
     cards: (sec) => cards($, sec),
     cardGrids: (sec, idSuffix) => cardGrids($, sec, idSuffix),
@@ -193,8 +276,34 @@ function readPage(html) {
 }
 
 // The mappings hand their results over in memory; the JSON round trip keeps
-// exactly what the five-script bundle passed through owners/*.json files.
-const viaJson = (value) => JSON.parse(JSON.stringify(value));
+// exactly what the five-script bundle passed through owners/*.json files (and
+// what each value was read from).
+const viaJson = (value) => keepSources(value, JSON.parse(JSON.stringify(value)));
+
+// A CSS selector for one element of this parse that selects the same element in
+// the parse `map` reads (cheerio's default HTML5 parser, which `elephant-cli units`
+// also uses): from the nearest ancestor with a unique id, `name:nth-of-type(n)`
+// steps, with the <tbody> HTML5 implies for a <tr> written directly in a <table>.
+function selectorFor($) {
+  const ids = new Map();
+  $("[id]").each((i, el) => ids.set(el.attribs.id, (ids.get(el.attribs.id) || 0) + 1));
+  const isTag = (n) => n && (n.type === "tag" || n.type === "script" || n.type === "style");
+  return (el) => {
+    const steps = [];
+    for (let n = el; isTag(n); n = n.parent) {
+      const id = n.attribs.id;
+      if (id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(id) && ids.get(id) === 1) {
+        steps.unshift(`#${id}`);
+        break;
+      }
+      let k = 1;
+      for (let sib = n.prev; sib; sib = sib.prev) if (isTag(sib) && sib.name === n.name) k += 1;
+      steps.unshift(`${n.name}:nth-of-type(${k})`);
+      if (n.name === "tr" && isTag(n.parent) && n.parent.name === "table") steps.unshift("tbody");
+    }
+    return steps.join(" > ");
+  };
+}
 
 const money = (v) => {
   const s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
@@ -508,9 +617,26 @@ function main() {
     };
   }
   const style = resCards.length ? txt(resCards[0]["Style"]).toUpperCase() : "";
-  if (STYLE_PROPERTY[style] && cls.property_usage_type === "Residential" && cls.build_status === "Improved") {
+  const styled = STYLE_PROPERTY[style] && cls.property_usage_type === "Residential" && cls.build_status === "Improved";
+  if (styled) {
     Object.assign(cls, STYLE_PROPERTY[style]);
   }
+  // Where the classification was read from: the LUC and the class (the year's Property Class, else the summary's
+  // Class), the improvement data when a type or status depends on it, and the residential style it overrides with.
+  const classFrom = [[current, "LUC"], txt(current["Property Class"]) ? [current, "Property Class"] : [summary, "Class"]];
+  const improvementFrom = [
+    [current, "Appraised Building Value"],
+    ...resCards.map((c) => [c, "Card"]),
+    ...comCards.map((c) => [c, "Card"]),
+  ];
+  const byImprovement = luc === "614" || !(luc && LUC[luc]) || LUC[luc].property_type == null || LUC[luc].build_status == null;
+  const accessoryFrom = (layouts.accessories || []).flatMap((a) => (a.rows || []).map((r) => [r, "Description"]));
+  const clsFrom = (field) => [
+    ...classFrom,
+    ...(byImprovement && ["property_type", "build_status"].includes(field) ? improvementFrom : []),
+    ...(luc === "614" ? [...improvementFrom, ...accessoryFrom] : []),
+    ...(styled && field in STYLE_PROPERTY[style] ? [[resCards[0], "Style"]] : []),
+  ];
 
   const builtYears = [...resCards, ...comCards].map((c) => toInt(c["Year Built"])).filter((y) => y && y > 1000);
   const livable = resCards.map((c) => toInt(c["Res Sq Ft"]) || 0).reduce((a, b) => a + b, 0);
@@ -532,7 +658,15 @@ function main() {
     livable_floor_area: livable >= 10 ? String(livable) : null,
     total_area: commercialArea >= 10 ? String(commercialArea) : null,
   };
-  writeJSON("property.json", property);
+  const classFields = ["property_type", "property_usage_type", "build_status", "structure_form", "ownership_estate_type", "number_of_units_type", "number_of_units"];
+  writeJSON("property.json", property, {
+    parcel_identifier: at(summary, "ParcelNumber"),
+    ...Object.fromEntries(classFields.map((f) => [f, elementsOf(clsFrom(f))])),
+    subdivision: at(summary, "SubdivisionName"),
+    property_structure_built_year: elementsOf([...resCards, ...comCards].map((c) => [c, "Year Built"])),
+    livable_floor_area: elementsOf(resCards.map((c) => [c, "Res Sq Ft"])),
+    total_area: elementsOf(comCards.map((c) => [c, "Sqft"])),
+  });
   writeJSON("parcel.json", { ...prov(), parcel_identifier: pageParcel });
 
   // ---- situs address (county_name only once the lexicon enum has it; see COUNTY_NAME) ----
@@ -568,6 +702,8 @@ function main() {
       municipality_name: districtCity(districtCode),
     });
     const f = parsedSitus.fields;
+    // The structured fields are parsed from the summary's PropertyAddress (when the situs came from the page).
+    const situsFrom = txt(summary["PropertyAddress"]) ? at(summary, "PropertyAddress") : [];
     writeJSON("address_1.json", {
       ...prov(),
       ...f,
@@ -580,6 +716,10 @@ function main() {
       range: null,
       section: null,
       block: null,
+    }, {
+      ...Object.fromEntries(Object.keys(f).map((k) => [k, situsFrom])),
+      state_code: f.state_code ? situsFrom : [],
+      municipality_name: at(summary, "TaxDistrict"),
     });
     writeRel("relationship_property_address_1.json", "property.json", "address_1.json");
   }
@@ -611,7 +751,14 @@ function main() {
   // An all-null lot says nothing; Cobb prints Acres 0 / LandSquareFootage 0
   // on most residential parcels.
   const lotFacts = Object.entries(lot).filter(([k, v]) => !["source_http_request", "request_identifier"].includes(k) && v != null);
-  if (lotFacts.length) writeJSON("lot.json", lot);
+  if (lotFacts.length) {
+    writeJSON("lot.json", lot, {
+      lot_type: at(summary, "Acres"),
+      lot_size_acre: at(summary, "Acres"),
+      lot_area_sqft: at(summary, "LandSquareFootage"),
+      ...sourcesOf(lotFx),
+    });
+  }
 
   // ---- tax (one per year on the page) ----
   sortedYears.forEach((y) => {
@@ -629,14 +776,23 @@ function main() {
     if (mv != null) tax.property_market_value_amount = mv;
     const av = money(asmt["Total Assessed Value"]);
     if (av != null) tax.property_assessed_value_amount = av;
-    writeJSON(`tax_${y}.json`, tax);
+    writeJSON(`tax_${y}.json`, tax, {
+      tax_year: elementsOf([appr, "Year"], [asmt, "Year"]),
+      property_building_amount: at(appr, "Appraised Building Value"),
+      property_land_amount: at(appr, "Appraised Land"),
+      property_market_value_amount: at(appr, "Total Appraised Value"),
+      property_assessed_value_amount: at(asmt, "Total Assessed Value"),
+    });
   });
 
   // ---- taxing district of the current year ----
   if (districtName && sortedYears.length) {
     const jtype = districtType(districtCode, districtName);
     if (!jtype) warn("TaxDistrict", district, "unmapped tax district type; jurisdiction_type null");
-    writeJSON("tax_jurisdiction.json", { ...prov(), jurisdiction_name: districtName, jurisdiction_type: jtype });
+    writeJSON("tax_jurisdiction.json", { ...prov(), jurisdiction_name: districtName, jurisdiction_type: jtype }, {
+      jurisdiction_name: at(summary, "TaxDistrict"),
+      jurisdiction_type: at(summary, "TaxDistrict"),
+    });
     writeRel(`relationship_tax_${sortedYears[0]}_has_tax_jurisdiction.json`, `tax_${sortedYears[0]}.json`, "tax_jurisdiction.json");
   }
 
@@ -653,7 +809,7 @@ function main() {
       if (!companyKeys.has(key)) {
         companyN += 1;
         companyKeys.set(key, `company_${companyN}.json`);
-        writeJSON(`company_${companyN}.json`, { ...prov(), name: p.name, sunbiz_document_number: null });
+        writeJSON(`company_${companyN}.json`, { ...prov(), name: p.name, sunbiz_document_number: null }, { name: at(p, "name") });
       }
       return companyKeys.get(key);
     }
@@ -671,7 +827,7 @@ function main() {
         suffix_name: p.suffix_name || null,
         us_citizenship_status: null,
         veteran_status: null,
-      });
+      }, Object.fromEntries(["first_name", "last_name", "middle_name", "suffix_name"].map((k) => [k, at(p, "name")])));
     }
     return personKeys.get(key);
   };
@@ -708,7 +864,11 @@ function main() {
     const validity = txt(r["Sales Validity"]).toUpperCase();
     if (validity === "VALID SALE") sh.sale_type = "TypicallyMotivated";
     else if (validity) warn("Sales Validity", validity, "unmapped sales validity; kept raw");
-    writeJSON(`sales_history_${n}.json`, sh);
+    writeJSON(`sales_history_${n}.json`, sh, {
+      ownership_transfer_date: at(r, "Sale Date"),
+      purchase_price_amount: at(r, "Sale Price"),
+      sale_type: at(r, "Sales Validity"),
+    });
 
     const instr = txt(r["Instrument"]).toUpperCase();
     const book = txt(r["Deed Book"]);
@@ -719,9 +879,10 @@ function main() {
       if (DEED_TYPE[instr]) deed.deed_type = DEED_TYPE[instr];
       if (book) deed.book = book;
       if (page) deed.page = page;
-      writeJSON(`deed_${n}.json`, deed);
+      writeJSON(`deed_${n}.json`, deed, { deed_type: at(r, "Instrument"), book: at(r, "Deed Book"), page: at(r, "Deed Page") });
       writeRel(`relationship_sales_history_${n}_has_deed_${n}.json`, `sales_history_${n}.json`, `deed_${n}.json`);
-      const link = (r.__links || []).find((h) => /cobbsuperiorcourtclerk\.com\/Document\//i.test(h));
+      const linkAt = (r.__links || []).findIndex((h) => /cobbsuperiorcourtclerk\.com\/Document\//i.test(h));
+      const link = linkAt >= 0 ? r.__links[linkAt] : undefined;
       if (link) {
         writeJSON(`file_${n}.json`, {
           ...prov(),
@@ -732,6 +893,10 @@ function main() {
           // The page's own href, with any character a URI path does not allow (a stray "\" or "]" in the book)
           // percent-encoded; the host is fixed, so "[" and "]" can only be path characters here.
           original_url: link.replace(/[^A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]/g, (c) => encodeURIComponent(c)),
+        }, {
+          document_type: at(r, "Instrument"),
+          name: elementsOf([r, "Deed Book"], [r, "Deed Page"]),
+          original_url: at(r.__links, linkAt),
         });
         writeRel(`relationship_deed_${n}_has_file_${n}.json`, `deed_${n}.json`, `file_${n}.json`);
       }
@@ -774,7 +939,15 @@ function main() {
     if (ma.zip) mailing.postal_code = ma.zip;
     if (ma.zip4) mailing.plus_four_postal_code = ma.zip4;
     if (ma.state) mailing.country_code = "US";
-    writeJSON("mailing_address_1.json", mailing);
+    const cityLine = at(ma, "city_state_zip");
+    writeJSON("mailing_address_1.json", mailing, {
+      unnormalized_address: elementsOf([ma, "line_1"], [ma, "line_2"], [ma, "city_state_zip"]),
+      city_name: cityLine,
+      state_code: cityLine,
+      postal_code: cityLine,
+      plus_four_postal_code: cityLine,
+      country_code: cityLine,
+    });
     [...new Set(linkedOwnerFiles)].forEach((f) => {
       const kind = f.startsWith("person_") ? "person" : "company";
       const num = f.match(/\d+/)[0];
@@ -787,7 +960,7 @@ function main() {
   const writeLayout = (l) => {
     layoutN += 1;
     const name = `layout_${layoutN}.json`;
-    writeJSON(name, { ...prov(), ...l });
+    writeJSON(name, { ...prov(), ...l }, sourcesOf(l));
     return { name, n: layoutN };
   };
   const structByCard = new Map((structures.structures || []).map((s) => [s.card, s.structure]));
@@ -800,7 +973,7 @@ function main() {
     });
     if (b.kind === "residential" && structByCard.has(b.card)) {
       structN += 1;
-      writeJSON(`structure_${structN}.json`, { ...prov(), ...structByCard.get(b.card) });
+      writeJSON(`structure_${structN}.json`, { ...prov(), ...structByCard.get(b.card) }, sourcesOf(structByCard.get(b.card)));
       writeRel(`relationship_layout_${bl.n}_has_structure_${structN}.json`, bl.name, `structure_${structN}.json`);
     }
   });
@@ -828,6 +1001,11 @@ function main() {
       completion_date: null,
       contractor_type: "Unknown",
       permit_required: true,
+    }, {
+      permit_number: at(r, "Number"),
+      permit_issue_date: at(r, "Date"),
+      improvement_type: elementsOf([r, "Purpose"], purpose === "NEW BLDG" ? classFrom : []),
+      improvement_action: at(r, "Purpose"),
     });
   });
 

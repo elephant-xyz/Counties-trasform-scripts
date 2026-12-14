@@ -40,16 +40,23 @@ ${sales.length ? section("18", "Sales Information", gridT("ctlBodyPane_ctl18_ctl
 </body></html>`;
 }
 
-function run(html) {
+// withMap: run with the elephant-map test double (test/elephant-map) on NODE_PATH, as the glued handler offers
+// elephant-cli's map; its calls come back as out.mapCalls.
+function run(html, { withMap = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cobb-test-"));
+  const env = withMap
+    ? { ...process.env, NODE_PATH: [path.join(__dirname, "test"), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) }
+    : process.env;
   fs.writeFileSync(path.join(dir, "input.html"), html);
   // lexicon #225: the Seed has no request fields (its request is the input's source_http_request.json)
   fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ parcel_id: PARID }));
   fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
-  for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe" });
+  for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe", env });
   const data = path.join(dir, "data");
   const out = {};
   for (const f of fs.readdirSync(data)) out[f] = f.endsWith(".json") ? JSON.parse(fs.readFileSync(path.join(data, f), "utf8")) : fs.readFileSync(path.join(data, f), "utf8");
+  const calls = path.join(dir, "map-calls.ndjson");
+  if (withMap) out.mapCalls = fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   return out;
 }
 
@@ -326,4 +333,64 @@ test("a deed link with a stray backslash in the book is kept as a valid URI", ()
   assert.equal(br["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5D1242/155");
   const ok = run(page({ sales: [["2/2/2021", "$100,000", "WD", "14899", "2037", "VALID SALE", "X Y", "DOE JANE Q"]] }));
   assert.equal(ok["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/14899/2037");
+});
+
+test("with elephant-cli map, every written value read from the page is mapped from its cell; output unchanged", () => {
+  const opts = {
+    owner1: "DOE JANE Q &",
+    owner2: "DOE JOHN",
+    sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q & DOE JOHN"]],
+    permits: [["01/02/2020", "P-1", "$0", "NEW BLDG"]],
+    acc: [["WOOD DECK", "2015", "200"], ["PAVING ASP", "1990", "5,000"], ["FENCE CHLK", "1990", "100"]],
+  };
+  const plain = run(page(opts));
+  const { mapCalls, ...mapped } = run(page(opts), { withMap: true });
+  sameData(mapped, plain);
+  const from = (entity, field) => mapCalls.filter((c) => c.target.entity === entity && c.target.field === field).map((c) => c.text);
+  assert.deepEqual(from("property", "parcel_identifier"), [PARID]);
+  assert.deepEqual(from("property", "property_type"), ["101", "R3"], "the LUC and the year's class");
+  assert.deepEqual(from("property", "livable_floor_area"), ["2000"]);
+  assert.deepEqual(from("address_1", "street_name"), ["100 TEST ST"]);
+  assert.deepEqual(from("address_1", "municipality_name"), ["(4) MARIETTA"]);
+  assert.deepEqual(from("lot", "lot_size_acre"), ["0.5"]);
+  assert.deepEqual(from("lot", "paving_type"), ["PAVING ASP"]);
+  assert.deepEqual(from("lot", "paving_area_sqft"), ["5,000"]);
+  assert.deepEqual(from("lot", "fencing_type"), ["FENCE CHLK"]);
+  assert.deepEqual(from("tax_2026", "tax_year"), ["2026", "2026"], "the Appraised and the Assessed row");
+  assert.deepEqual(from("tax_2026", "property_market_value_amount"), ["$300,000"]);
+  assert.deepEqual(from("tax_2025", "property_assessed_value_amount"), ["$112,000"]);
+  assert.deepEqual(from("tax_jurisdiction", "jurisdiction_name"), ["(4) MARIETTA"]);
+  assert.deepEqual(from("sales_history_1", "purchase_price_amount"), ["$500,000"]);
+  assert.deepEqual(from("deed_1", "book"), ["16000"]);
+  assert.deepEqual(from("file_1", "original_url"), ["Click Here"], "the deed link (its href is a unit under it)");
+  assert.deepEqual(from("person_1", "first_name"), ["DOE JANE Q &", "DOE JOHN"], "the owner name lines the buyer was parsed from");
+  assert.deepEqual(from("mailing_address_1", "postal_code"), ["MARIETTA GA 30060 1234"]);
+  assert.ok(mapCalls.filter((c) => c.target.entity === "mailing_address_1").every((c) => c.target.class === "address"));
+  assert.deepEqual(from("structure_1", "foundation_type"), ["FULL"]);
+  assert.deepEqual(from("structure_1", "number_of_stories"), ["2"]);
+  const layoutsFrom = (field) => mapCalls.filter((c) => /^layout_\d+$/.test(c.target.entity) && c.target.field === field).map((c) => c.text);
+  assert.deepEqual(layoutsFrom("space_type").filter((t) => t === "3").length, 3, "each of the 3 bedrooms from the Bedrooms count");
+  assert.ok(layoutsFrom("space_type").includes("31 - WDDCK WOOD DECKS"));
+  assert.ok(layoutsFrom("space_type").includes("WOOD DECK"));
+  assert.ok(layoutsFrom("size_square_feet").includes("400"), "the attached garage from Att Garage Sq Ft");
+  assert.deepEqual(from("property_improvement_1", "improvement_type"), ["NEW BLDG", "101", "R3"], "NEW BLDG reads the class too");
+  assert.deepEqual(from("property_improvement_1", "permit_number"), ["P-1"]);
+  // fixed values are not read from the page; the Seed's address and parcel are not the script's to map
+  assert.deepEqual(from("property_improvement_1", "improvement_status"), []);
+  assert.deepEqual(from("address_1", "country_code"), []);
+  assert.ok(!mapCalls.some((c) => ["address", "parcel"].includes(c.target.entity)));
+  // every mapped entity is written, and every field mapped has a value
+  for (const c of mapCalls) {
+    const written = mapped[`${c.target.entity}.json`];
+    assert.ok(written, `${c.target.entity} is written`);
+    assert.ok(written[c.target.field] != null, `${c.target.entity}.${c.target.field} has a value`);
+  }
+});
+
+test("with elephant-cli map, rows written without <tbody> are selected in the tbody HTML5 implies", () => {
+  const opts = { permits: [["01/02/2020", "P-1", "$0", "REMODEL"], ["02/02/2021", "P-2", "$9", "DECK"]] };
+  const { mapCalls } = run(page(opts).replace(/<\/?tbody>/g, ""), { withMap: true });
+  const permit2 = mapCalls.find((c) => c.target.entity === "property_improvement_2" && c.target.field === "permit_number");
+  assert.equal(permit2.text, "P-2");
+  assert.match(permit2.selector, /> tbody > tr:nth-of-type\(2\) >/);
 });

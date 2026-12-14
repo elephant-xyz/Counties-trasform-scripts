@@ -1,0 +1,23 @@
+name: Cobb scripts
+
+on:
+  pull_request:
+    paths:
+      - "cobb/scripts/**"
+      - ".github/workflows/cobb-scripts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: cheerio for the tests (the scripts get it from elephant-cli)
+        run: npm install --no-save --prefix "$RUNNER_TEMP/deps" cheerio@1.0.0
+      - name: Cobb transform tests
+        run: NODE_PATH="$RUNNER_TEMP/deps/node_modules" node --test cobb/scripts/cobb_transform.test.js
