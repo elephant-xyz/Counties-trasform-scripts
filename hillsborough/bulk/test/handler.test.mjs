@@ -157,3 +157,42 @@ test('handler: reads every listed capture, writes the group, refuses another par
   files['hcpa-sales'].parcel_identifier = pid; files['hcpa-sales'].source = 'nope';
   await assert.rejects(handler(ctx()), /unknown source/);
 });
+
+// elephant-cli package --record-work: ctx.map(capture, keys, {entity, field, class?}) records where a field was read.
+test('mapped work: each field maps to the columns it was read from; output unchanged', async () => {
+  const pid = '153323ZZZ000000000200A';
+  const files = {
+    'hcpa-parcels-0000001': { parcel_identifier: pid, source: PARCELS, request: P0, rows: [parcelRow({ OWNER: 'SMITH JOHN A' })] },
+    'hcpa-exemptions-0000001': { parcel_identifier: pid, source: EXEMPTIONS, request: pageRequest(3, 1, 2001), rows: [{ STRAP: pid, EX_CODE: 'HX', EX_VALUE: 25000 }] },
+    'hcpa-sales': { parcel_identifier: pid, source: SALES, request: SALES_REQUEST, rows: [saleRecord()] },
+  };
+  const at = (doc, keys) => keys.reduce((v, k) => (v == null ? undefined : v[k]), doc);
+  const run = async (withMap) => {
+    const written = {}; const calls = [];
+    const ctx = {
+      input: { parcel: { parcel_identifier: pid }, address: {}, source_http_request: P0, captures: { ...meta(), captures: Object.keys(files).map((name) => ({ name, path: `captures/${name}.json` })), property: { key: pid } } },
+      readCapture: async (n) => JSON.stringify(files[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async () => {},
+      ...(withMap ? { map: (capture, keys, target) => { calls.push({ capture, keys, ...target }); return at(files[capture], keys); } } : {}),
+    };
+    await handler(ctx);
+    return { written, calls };
+  };
+  const { written, calls } = await run(true);
+  assert.deepEqual(written, (await run(false)).written);
+  for (const m of calls) {
+    assert.ok(written[m.entity] && written[m.entity][m.field] != null, `${m.entity}.${m.field} written`);
+    assert.notEqual(at(files[m.capture], m.keys), undefined, `${m.capture} ${m.keys.join('.')}`);
+  }
+  const from = (e, f) => calls.filter((m) => m.entity === e && m.field === f).map((m) => `${m.capture}:${m.keys.at(-1)}`);
+  assert.deepEqual(from('property', 'property_type'), ['hcpa-parcels-0000001:DOR_C']);
+  assert.deepEqual(from('tax_1', 'property_market_value_amount'), ['hcpa-parcels-0000001:JUST']);
+  assert.deepEqual(from('tax_1', 'tax_year'), []); // captures.json settings
+  assert.deepEqual(from('tax_exemption_1', 'exemption_value'), ['hcpa-exemptions-0000001:EX_VALUE']);
+  assert.deepEqual(from('sales_history_1', 'purchase_price_amount'), ['hcpa-parcels-0000001:SALE1_PRC']); // newest: layer 0 only
+  assert.ok(calls.some((m) => m.capture === 'hcpa-sales' && m.keys.at(-1) === 'S_AMT' && m.field === 'purchase_price_amount'));
+  assert.deepEqual(from('person_1', 'last_name'), ['hcpa-parcels-0000001:OWNER']);
+  assert.deepEqual(from('address_1', 'street_number'), ['hcpa-parcels-0000001:SITE_ADDR']);
+  assert.deepEqual(from('address_1', 'county_name'), []); // fixed value
+  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['address']);
+  assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request') && !m.entity.startsWith('tax_jurisdiction')));
+});
