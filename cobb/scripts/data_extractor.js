@@ -567,6 +567,22 @@ function main() {
   };
   const appraised = pickTable(apprSec, "gvValuationHistoricalAppr", "gvValuationAppr");
   const assessed = pickTable(asmtSec, "gvValuationHistoricalAsmt", "gvValuationAsmt");
+  // With the history on the page, the current-year table repeats its newest row. Each of its cells that reads the
+  // same as that year's history cell is the same value shown twice, and is noted as a second source of it.
+  const confirmCurrent = (sec, rows, histSuffix, curSuffix) => {
+    if (!sec || !sec.find(`table[id$="${histSuffix}"]`).length) return;
+    const t = sec.find(`table[id$="${curSuffix}"]`).first();
+    if (!t.length) return;
+    page.grid(t, false).rows.forEach((cur) => {
+      const hist = rows.find((r) => txt(r["Year"]) !== "" && txt(r["Year"]) === txt(cur["Year"]));
+      if (!hist) return;
+      Object.keys(cur).forEach((k) => {
+        if (k in hist && txt(cur[k]) === txt(hist[k])) note(hist, k, [hist, k], [cur, k]);
+      });
+    });
+  };
+  confirmCurrent(apprSec, appraised, "gvValuationHistoricalAppr", "gvValuationAppr");
+  confirmCurrent(asmtSec, assessed, "gvValuationHistoricalAsmt", "gvValuationAsmt");
   const years = new Map();
   appraised.forEach((r) => {
     const y = toInt(r["Year"]);
@@ -909,6 +925,8 @@ function main() {
     const sp = saleParties.find((s) => s.index === n) || { grantee_parties: [] };
     const ownerNameParties = owner && (owner.full_name_parties || owner.parties);
     const parties = ownerLinkedVia === i && ownerNameParties && ownerNameParties.length ? ownerNameParties : sp.grantee_parties || [];
+    // Those owner parties are this sale's grantee, completed: the Grantee cell names them too.
+    if (parties === ownerNameParties) parties.forEach((p) => note(p, "name", [p, "name"], [r, "Grantee"]));
     parties.forEach((p) => {
       const f = partyFile(p);
       if (f.startsWith("person_")) writeRel(`relationship_sales_history_${n}_has_person_${f.match(/\d+/)[0]}.json`, `sales_history_${n}.json`, f);

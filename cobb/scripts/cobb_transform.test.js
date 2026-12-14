@@ -363,7 +363,7 @@ test("with elephant-cli map, every written value read from the page is mapped fr
   assert.deepEqual(from("sales_history_1", "purchase_price_amount"), ["$500,000"]);
   assert.deepEqual(from("deed_1", "book"), ["16000"]);
   assert.deepEqual(from("file_1", "original_url"), ["Click Here"], "the deed link (its href is a unit under it)");
-  assert.deepEqual(from("person_1", "first_name"), ["DOE JANE Q &", "DOE JOHN"], "the owner name lines the buyer was parsed from");
+  assert.deepEqual(from("person_1", "first_name"), ["DOE JANE Q &", "DOE JOHN", "DOE JANE Q & DOE JOHN"], "the owner name lines the buyer was parsed from, and the grantee they complete");
   assert.deepEqual(from("mailing_address_1", "postal_code"), ["MARIETTA GA 30060 1234"]);
   assert.ok(mapCalls.filter((c) => c.target.entity === "mailing_address_1").every((c) => c.target.class === "address"));
   assert.deepEqual(from("structure_1", "foundation_type"), ["FULL"]);
@@ -373,6 +373,7 @@ test("with elephant-cli map, every written value read from the page is mapped fr
   assert.ok(layoutsFrom("space_type").includes("31 - WDDCK WOOD DECKS"));
   assert.ok(layoutsFrom("space_type").includes("WOOD DECK"));
   assert.ok(layoutsFrom("size_square_feet").includes("400"), "the attached garage from Att Garage Sq Ft");
+  assert.ok(["150", "250"].every((a) => layoutsFrom("size_square_feet").includes(a)), "and from the garage sections that add up to it");
   assert.deepEqual(from("property_improvement_1", "improvement_type"), ["NEW BLDG", "101", "R3"], "NEW BLDG reads the class too");
   assert.deepEqual(from("property_improvement_1", "permit_number"), ["P-1"]);
   // fixed values are not read from the page; the Seed's address and parcel are not the script's to map
@@ -393,4 +394,29 @@ test("with elephant-cli map, rows written without <tbody> are selected in the tb
   const permit2 = mapCalls.find((c) => c.target.entity === "property_improvement_2" && c.target.field === "permit_number");
   assert.equal(permit2.text, "P-2");
   assert.match(permit2.selector, /> tbody > tr:nth-of-type\(2\) >/);
+});
+
+test("with elephant-cli map, a value the page shows twice is mapped from both places only when they agree", () => {
+  // The current-year tables repeat the newest history row; one cell here disagrees (Appraised Land).
+  const current = (id, headers, row) => gridT(id, headers, [row]);
+  const html = page({ sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "ROE RICHARD"]] })
+    .replace('<table class="tabular-data" id="ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr"', `${current("ctlBodyPane_ctl08_ctl01_gvValuationAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], ["2026", "R3", "101", "$99,999", "$200,000", "$300,000"])}<table class="tabular-data" id="ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr"`)
+    .replace('<table class="tabular-data" id="ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt"', `${current("ctlBodyPane_ctl10_ctl01_gvValuationAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], ["2026", "$40,000", "$80,000", "$120,000"])}<table class="tabular-data" id="ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt"`)
+    .replace('["Att Garage Sq Ft", "400"]', '["Att Garage Sq Ft", "500"]')
+    .replace("<td><span>400</span></td>", "<td><span>500</span></td>");
+  const plain = run(html);
+  const { mapCalls, ...mapped } = run(html, { withMap: true });
+  sameData(mapped, plain);
+  const sel = (entity, field) => mapCalls.filter((c) => c.target.entity === entity && c.target.field === field).map((c) => c.selector);
+  const inCurrent = (s) => s.startsWith("#ctlBodyPane_ctl08_ctl01_gvValuationAppr ") || s.startsWith("#ctlBodyPane_ctl10_ctl01_gvValuationAsmt ");
+  assert.equal(sel("tax_2026", "property_market_value_amount").filter(inCurrent).length, 1, "the same total in both tables");
+  assert.equal(sel("tax_2026", "property_assessed_value_amount").filter(inCurrent).length, 1);
+  assert.equal(sel("tax_2026", "property_land_amount").filter(inCurrent).length, 0, "a disagreeing cell is not a source");
+  assert.equal(sel("tax_2025", "property_market_value_amount").filter(inCurrent).length, 0, "no current row for 2025");
+  assert.equal(sel("property", "property_type").filter(inCurrent).length, 2, "the year's LUC and class, shown twice");
+  // the card's garage (500) is not the sum of its sections (150 + 250): only the card is a source
+  const garage = mapCalls.filter((c) => /^layout_\d+$/.test(c.target.entity) && c.target.field === "size_square_feet").map((c) => c.text);
+  assert.ok(garage.includes("500") && !garage.includes("150") && !garage.includes("250"));
+  // a buyer who is not the owner is read from the grantee alone
+  assert.deepEqual(mapCalls.filter((c) => c.target.entity === "person_1" && c.target.field === "last_name").map((c) => c.text), ["ROE RICHARD"]);
 });
