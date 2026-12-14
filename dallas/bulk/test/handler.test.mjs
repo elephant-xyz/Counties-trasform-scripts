@@ -254,3 +254,89 @@ test('business owner names that are not person-shaped become a company, not a dr
   assert.equal(parseOwner('SAMPLE CHRISTIAN JOHN EXAMPLE'), null);
   assert.equal(parseOwner('SAMPLE JOHN Q TEMPLE'), null);
 });
+
+// ---- mapped work (elephant-cli `package --record-work`): a fake map collects what the handler records
+const at = (root, keys) => keys.reduce((o, k) => (o == null ? undefined : o[k]), root);
+function recorded(caps, a) {
+  const calls = [];
+  const map = (capture, keys, opts) => { calls.push({ capture, keys, ...opts }); return at(caps[capture], keys); };
+  const g = buildGroup(caps.cama, caps['tax-roll'], a, {}, null, map);
+  return { g, calls };
+}
+const residential = (a) => ({
+  cama: cap(a, { ACCOUNT_INFO: [info(a)], ACCOUNT_APPRL_YEAR: [apprl(a)], RES_DETAIL: [resDetail(a, { POOL_IND: 'Y' })], LAND: [land(a)],
+    RES_ADDL: [{ ACCOUNT_NUM: a, IMPR_TYP_DESC: 'ATTACHED GARAGE', AREA_SIZE: '400', YR_BUILT: '1990' }] },
+  { '2022_CERTIFIED': { ACCOUNT_INFO: [info(a, { DEED_TXFR_DATE: '03/31/1994' })], ACCOUNT_APPRL_YEAR: [apprl(a, { APPRAISAL_YR: '2022' })] } }),
+  'tax-roll': trw(a, [[2026, 512345], [2025, 99]]),
+});
+
+test('map: the same entities with and without it; every recorded path is a scalar of its capture', () => {
+  const a = '00000100000000060';
+  const plain = buildGroup(residential(a).cama, residential(a)['tax-roll'], a, {});
+  const caps = residential(a);
+  const { g, calls } = recorded(caps, a);
+  assert.deepEqual(g, plain);
+  assert.ok(calls.length > 50);
+  for (const c of calls) {
+    const v = at(caps[c.capture], c.keys);
+    assert.ok(v != null && v !== '' && typeof v !== 'object', `${c.capture} ${c.keys.join('.')} is not a source value`);
+    const e = g.entities.find((x) => x.name === c.entity);
+    assert.ok(e && e.obj[c.field] != null, `${c.entity}.${c.field} is not a written field`);
+  }
+  // classes: the entity name without its _<n>; the owner's mailing address is an address
+  assert.ok(calls.filter((c) => c.entity.startsWith('mailing_address')).every((c) => c.class === 'address'));
+  assert.ok(calls.filter((c) => c.entity === 'tax_2').every((c) => c.class === 'tax'));
+});
+
+test('map: every field read from a capture is recorded from its columns; the Seed-built address is not', () => {
+  const a = '00000100000000070';
+  const { g, calls } = recorded(residential(a), a);
+  const from = (entity, field) => calls.filter((c) => c.entity === entity && c.field === field).map((c) => c.keys.join('.')).sort();
+  const cur = 'records.2026_CURRENT';
+  assert.deepEqual(from('property_1', 'parcel_identifier'), [`${cur}.ACCOUNT_INFO.0.ACCOUNT_NUM`]);
+  assert.deepEqual(from('property_1', 'property_legal_description_text'), [`${cur}.ACCOUNT_INFO.0.LEGAL1`, `${cur}.ACCOUNT_INFO.0.LEGAL2`]); // LEGAL3 is blank
+  assert.deepEqual(from('tax_2', 'yearly_tax_amount'), ['records.trw.0.LEVY']); // the 2026 levy rows only
+  assert.deepEqual(from('tax_1', 'tax_year'), ['records.2022_CERTIFIED.ACCOUNT_APPRL_YEAR.0.APPRAISAL_YR']);
+  assert.deepEqual(from('sales_history_2', 'ownership_transfer_date'), ['records.2022_CERTIFIED.ACCOUNT_INFO.0.DEED_TXFR_DATE']);
+  assert.deepEqual(from('layout_8', 'size_square_feet'), [`${cur}.RES_ADDL.0.AREA_SIZE`]);
+  assert.deepEqual(from('layout_9', 'space_type'), [`${cur}.RES_DETAIL.0.POOL_IND`]);
+  assert.ok(from('lot_1', 'lot_area_sqft').includes(`${cur}.LAND.0.AREA_SIZE`));
+  assert.ok(from('mailing_address_1', 'unnormalized_address').includes(`${cur}.ACCOUNT_INFO.0.OWNER_ADDRESS_LINE2`));
+  // every filled field of an entity built from the captures is recorded; the repaired site address (from the Seed) is not
+  const SKIP = /^(address|source_http_request)(_\d+)?$/;
+  for (const e of g.entities) {
+    if (SKIP.test(e.name)) { assert.equal(calls.some((c) => c.entity === e.name), false); continue; }
+    for (const [f, v] of Object.entries(e.obj)) if (v != null) assert.ok(from(e.name, f).length, `${e.name}.${f} not recorded`);
+  }
+});
+
+test('map: commercial buildings are recorded from every building row they are computed from', () => {
+  const a = '00000100000000080';
+  const b = (id, area, yr) => ({ ACCOUNT_NUM: a, TAX_OBJ_ID: id, YEAR_BUILT: yr, GROSS_BLDG_AREA: area, NUM_STORIES: '2', CONSTR_TYP_DESC: 'C-MASONRY',
+    FOUNDATION_TYP_DESC: 'CONCRETE SLAB', BASEMENT_DESC: '', HEATING_TYP_DESC: 'CENTRAL HEAT', AC_TYP_DESC: 'CENTRAL A/C', NUM_UNITS: '0', PCT_COMPLETE: '1.00' });
+  const caps = { cama: cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'EXAMPLE PARTNERS LP' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'F10', DIVISION_CD: 'COM', BLDG_CLASS_CD: 'OFFICE BUILDING' })],
+    COM_DETAIL: [b(`${a.slice(0, 16)}1`, '1000', '1975'), b(a, '9000', '1980')], LAND: [land(a)] }), 'tax-roll': trw(a, []) };
+  const { calls } = recorded(caps, a);
+  const from = (entity, field) => calls.filter((c) => c.entity === entity && c.field === field).map((c) => c.keys.slice(-3).join('.')).sort();
+  assert.deepEqual(from('property_1', 'total_area'), ['COM_DETAIL.0.GROSS_BLDG_AREA', 'COM_DETAIL.1.GROSS_BLDG_AREA']);
+  assert.deepEqual(from('property_1', 'property_usage_type'), ['ACCOUNT_APPRL_YEAR.0.BLDG_CLASS_CD', 'ACCOUNT_APPRL_YEAR.0.DIVISION_CD', 'ACCOUNT_APPRL_YEAR.0.SPTD_CODE']);
+  assert.deepEqual(from('structure_1', 'number_of_buildings'), ['COM_DETAIL.0.TAX_OBJ_ID', 'COM_DETAIL.1.TAX_OBJ_ID']);
+  assert.deepEqual(from('structure_1', 'primary_framing_material'), ['COM_DETAIL.1.CONSTR_TYP_DESC']); // the primary (largest) building
+  assert.deepEqual(from('company_1', 'name'), ['ACCOUNT_INFO.0.OWNER_NAME1']);
+});
+
+test('handler passes ctx.map to buildGroup; writes the same files with or without it', async () => {
+  const a = '00000100000000090';
+  const caps = residential(a);
+  const run = async (map) => {
+    const out = [];
+    await handler({ input: { parcel: { parcel_identifier: a }, source_http_request: ROLLS['2026_CURRENT'], captures: { captures: [{ name: 'cama' }, { name: 'tax-roll' }] } },
+      readCapture: async (n) => JSON.stringify(caps[n]), writeJson: async (n, o) => out.push([n, o]), writeRelationship: async (r) => out.push(r), map });
+    return out;
+  };
+  let n = 0;
+  const withMap = await run((capture, keys) => { n++; return at(caps[capture], keys); });
+  assert.deepEqual(withMap, await run(undefined));
+  assert.ok(n > 0);
+});

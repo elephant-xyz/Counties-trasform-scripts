@@ -72,6 +72,19 @@ distinct request, the Seed's `parcel` and `address` included).
 
 Every record is linked (`<class>_has_source_http_request`) to the GET of the roll it came from.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --record-work`, Transform's per-county `recordMappedWork`), every filled field is
+recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value it was read from in its capture, `to`
+the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every value exactly
+as before; each `ent(...)` names, per field, the `[row, column]` pairs of `cama` / `tax-roll` it was read from
+(`classifyFrom`, `taxFrom` and the layouts' own table for the helpers), and `recorder` calls `ctx.map` for the fields that
+are filled. A field computed from several values (lot area from every land section, total area from every commercial
+building, the 2026 levy from every TRW row of the year, the mailing line from its columns) is recorded from each of
+them; a blank column is not a source value and is skipped. Not recorded: constants, null fields, and the Seed's
+entities: `parcel`, the Seed `address` and the repaired site `address_1` (parsed from the Seed's address line).
+Without `ctx.map` (older elephant-cli, or the tests) nothing is recorded.
+
 ## Checked against Atlas
 
 On 3,555 accounts (557 used to work out the rules: 300 random plus one or more per SPTD code and commercial building

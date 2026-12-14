@@ -762,10 +762,16 @@ const LAYOUT_NULLS = ['cabinet_style', 'clutter_level', 'condition_issues', 'cou
 /** Layout records of one account: rooms counted in RES_DETAIL, then RES_ADDL improvements, then pool/spa/deck flags. */
 export function layouts(rd, addl) {
   const out = []; const idx = {};
-  const add = (space, extra) => { idx[space] = (idx[space] || 0) + 1; out.push({ space_type: space, space_type_index: String(idx[space]), ...extra }); };
+  // kind: where the space was read ([row, column] pairs); extra: { field: [[row, column]] } of its other fields
+  const add = (space, extra, kind = [], from = {}) => {
+    idx[space] = (idx[space] || 0) + 1;
+    const l = { space_type: space, space_type_index: String(idx[space]), ...extra };
+    LAYOUT_FROM.set(l, { space_type: kind, space_type_index: kind, is_exterior: kind, is_finished: kind, ...from });
+    out.push(l);
+  };
   for (const d of rd) {
-    const rooms = [['Bedroom', d.NUM_BEDROOMS], ['Full Bathroom', d.NUM_FULL_BATHS], ['Half Bathroom / Powder Room', d.NUM_HALF_BATHS], ['Kitchen', d.NUM_KITCHENS]];
-    for (const [space, n] of rooms) for (let i = 0; i < (num(n) || 0); i++) add(space, { is_exterior: false, is_finished: true });
+    const rooms = [['Bedroom', 'NUM_BEDROOMS'], ['Full Bathroom', 'NUM_FULL_BATHS'], ['Half Bathroom / Powder Room', 'NUM_HALF_BATHS'], ['Kitchen', 'NUM_KITCHENS']];
+    for (const [space, col] of rooms) for (let i = 0; i < (num(d[col]) || 0); i++) add(space, { is_exterior: false, is_finished: true }, [[d, col]]);
   }
   const seen = new Set();
   for (const a of addl) {
@@ -774,15 +780,18 @@ export function layouts(rd, addl) {
     seen.add(space);
     const size = num(a.AREA_SIZE), yr = num(a.YR_BUILT);
     const inside = INTERIOR_SPACE.has(space);
-    add(space, { is_exterior: !inside, is_finished: inside, ...(size > 0 ? { size_square_feet: size } : {}), ...(yr >= 1800 && yr <= 2100 ? { built_year: yr } : {}) });
+    add(space, { is_exterior: !inside, is_finished: inside, ...(size > 0 ? { size_square_feet: size } : {}), ...(yr >= 1800 && yr <= 2100 ? { built_year: yr } : {}) },
+      [[a, 'IMPR_TYP_DESC']], { size_square_feet: [[a, 'AREA_SIZE']], built_year: [[a, 'YR_BUILT']] });
   }
   for (const d of rd) {
-    if (str(d.POOL_IND) === 'Y' && !seen.has('Outdoor Pool')) add('Outdoor Pool', { is_exterior: true, is_finished: false });
-    if (str(d.SPA_IND) === 'Y' && !seen.has('Hot Tub / Spa Area')) add('Hot Tub / Spa Area', { is_exterior: true, is_finished: false });
-    if (str(d.DECK_IND) === 'Y' && !seen.has('Deck')) add('Deck', { is_exterior: true, is_finished: false });
+    if (str(d.POOL_IND) === 'Y' && !seen.has('Outdoor Pool')) add('Outdoor Pool', { is_exterior: true, is_finished: false }, [[d, 'POOL_IND']]);
+    if (str(d.SPA_IND) === 'Y' && !seen.has('Hot Tub / Spa Area')) add('Hot Tub / Spa Area', { is_exterior: true, is_finished: false }, [[d, 'SPA_IND']]);
+    if (str(d.DECK_IND) === 'Y' && !seen.has('Deck')) add('Deck', { is_exterior: true, is_finished: false }, [[d, 'DECK_IND']]);
   }
   return out;
 }
+// a layout layouts() returned -> where each of its fields was read (see buildGroup's `from`)
+const LAYOUT_FROM = new WeakMap();
 
 // ===================================== tax =====================================
 // Taxing units the Dallas County Tax Office collects (TRW "Entities Collected", v12). A 2026 levy is written only when
@@ -935,6 +944,47 @@ export function repairSiteAddress(seedAddr, prop, stats, seedRequest = null) {
   };
 }
 
+// ===================================== mapped work =====================================
+// Where each field of an entity was read, for elephant-cli's map (`package --record-work`): { field: [[row, column], ...] },
+// every source value a field is computed from. Only fields read from a capture are named here: constants, the Seed's
+// address and null fields are never recorded. The values themselves are computed as before; this only records.
+
+/** classify(): the SPTD code, division and building class, the dwelling's class and units, completion and improvement value. */
+export function classifyFrom(ay, rd, cd) {
+  const sc = [[ay, 'SPTD_CODE']];
+  const com = str(ay.DIVISION_CD) === 'COM' ? [[ay, 'DIVISION_CD'], [ay, 'BLDG_CLASS_CD']] : [];
+  const modular = rd.length ? [[rd[0], 'BLDG_CLASS_DESC']] : [];
+  const units = (rd.length ? rd : cd).map((r) => [r, 'NUM_UNITS']);
+  const duplex = str(ay.SPTD_CODE) === 'B12' && rd.length ? units : [];
+  const pct = rd.length ? [[rd[0], 'PCT_COMPLETE']] : cd.length ? [[primaryBuilding(cd, ay.ACCOUNT_NUM), 'PCT_COMPLETE']] : [];
+  return {
+    property_type: [...sc, ...modular, ...duplex],
+    property_usage_type: [...sc, ...com],
+    structure_form: [...sc, [ay, 'DIVISION_CD'], ...com, ...modular, ...duplex],
+    ownership_estate_type: sc,
+    build_status: [...sc, ...pct, [ay, 'IMPR_VAL']],
+    number_of_units: units,
+    number_of_units_type: [...sc, ...units],
+  };
+}
+/** taxRecord(): one ACCOUNT_APPRL_YEAR row (and the TRW levy rows of the anchor year). */
+export function taxFrom(ay, assessedIsCapped = false, levyRows = []) {
+  const v = (c) => [[ay, c]];
+  return {
+    tax_year: v('APPRAISAL_YR'),
+    property_assessed_value_amount: assessedIsCapped && num(ay.HMSTD_CAP_VAL) != null ? v('HMSTD_CAP_VAL') : v('TOT_VAL'),
+    property_market_value_amount: v('TOT_VAL'), property_building_amount: v('IMPR_VAL'), property_land_amount: v('LAND_VAL'),
+    property_taxable_value_amount: v('COUNTY_TAXABLE_VAL'), city_taxable_value_amount: v('CITY_TAXABLE_VAL'),
+    county_taxable_value_amount: v('COUNTY_TAXABLE_VAL'), school_taxable_value_amount: v('ISD_TAXABLE_VAL'),
+    hospital_taxable_value_amount: v('HOSPITAL_TAXABLE_VAL'), college_taxable_value_amount: v('COLLEGE_TAXABLE_VAL'),
+    special_district_taxable_value_amount: v('SPECIAL_DIST_TAXABLE_VAL'), agricultural_valuation_amount: v('AG_USE_VAL'),
+    homestead_cap_loss_amount: [...v('TOT_VAL'), ...v('HMSTD_CAP_VAL')],
+    yearly_tax_amount: levyRows.map((r) => [r, 'LEVY']),
+  };
+}
+/** The TRW rows trwLevy() sums for one year. */
+const levyRowsOf = (trw, year) => trw.filter((r) => str(r.YEAR) === String(year) && /^\d+$/.test(str(r.LEVY) || ''));
+
 // ===================================== County group =====================================
 /**
  * One account's County group from its raw rows.
@@ -942,8 +992,10 @@ export function repairSiteAddress(seedAddr, prop, stats, seedRequest = null) {
  * trw:  captures/tax-roll.json { records: { trw: [rows] } }
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are "parcel"
  * and "address" (written by the split, never rewritten).
+ * map: ctx.map of elephant-cli (`package --record-work`): each filled field is recorded as mapped from the capture
+ * values it was read from. Without it nothing is recorded; the entities are the same either way.
  */
-export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
+export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null, map = null) {
   const rolls = cama.records || {};
   const cur = rolls[ANCHOR_ROLL] || {};
   const T = (t) => cur[t] || [];
@@ -959,7 +1011,13 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   const req = rq(ANCHOR_ROLL);
   const base = { source_http_request: req };
   const entities = []; const relationships = []; const rc = {}; const ec = {};
-  const ent = (cls, obj) => { ec[cls] = (ec[cls] || 0) + 1; const name = `${cls}_${ec[cls]}`; entities.push({ name, obj }); return name; };
+  const record = recorder(map, { cama, 'tax-roll': trwCap });
+  // from: { field: [[row, column], ...] }, where each field was read (recorded only when the run records work)
+  const ent = (cls, obj, from = null) => {
+    ec[cls] = (ec[cls] || 0) + 1; const name = `${cls}_${ec[cls]}`; entities.push({ name, obj });
+    if (record && from) record(name, obj, from);
+    return name;
+  };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
 
   const rdAll = T('RES_DETAIL'), cd = T('COM_DETAIL'), land = T('LAND');
@@ -973,6 +1031,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   // property
   const cls = classify(ay, rd, cd, stats);
   const legal = [info.LEGAL1, info.LEGAL2, info.LEGAL3].map(str).filter(Boolean).join('; ') || null;
+  const zoningRow = land.find((l) => { const z = str(l.ZONING); return z && z !== 'UNASSIGNED'; });
   const zoning = land.map((l) => str(l.ZONING)).find((z) => z && z !== 'UNASSIGNED') || null;
   let built = null, eff = null, living = null, totalArea = null;
   if (rd.length) {
@@ -995,7 +1054,16 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
     ...(living ? { livable_floor_area: living } : {}),
     ...(totalArea ? { total_area: totalArea } : {}),
   };
-  const prop = ent('property', propObj);
+  const builtRows = rd.length ? [] : cd.filter((r) => { const y = num(r.YEAR_BUILT); return y >= 1700 && y <= 2100; });
+  const prop = ent('property', propObj, {
+    parcel_identifier: [[info, 'ACCOUNT_NUM']], ...classifyFrom(ay, rd, cd),
+    property_legal_description_text: [[info, 'LEGAL1'], [info, 'LEGAL2'], [info, 'LEGAL3']],
+    zoning: zoningRow ? [[zoningRow, 'ZONING']] : [],
+    property_structure_built_year: rd.length ? [[rd[0], 'YR_BUILT']] : builtRows.map((r) => [r, 'YEAR_BUILT']),
+    property_effective_built_year: rd.length ? [[rd[0], 'EFF_YR_BUILT']] : [],
+    livable_floor_area: rd.length ? [[rd[0], 'TOT_LIVING_AREA_SF']] : [],
+    total_area: rd.length ? [] : cd.map((r) => [r, 'GROSS_BLDG_AREA']),
+  });
   rel('property_has_parcel', prop, 'parcel');
   // the repaired site address; an address the shared rules cannot repair leaves no property_has_address link (the
   // County schema accepts only a structured address there) and keeps its reason in the stats. The Seed is unchanged.
@@ -1018,42 +1086,60 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   const fence = rd.length ? FENCE[str(rd[0].FENCE_TYP_DESC)] || null : null;
   const lot = pick({ lot_area_sqft: areaSqft, lot_size_acre: areaAcre, lot_type: areaAcre == null ? null : areaAcre > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     lot_width_feet: front, lot_length_feet: depth, fencing_type: fence });
-  if (areaAcre != null || front != null || depth != null) rel('property_has_lot', prop, ent('lot', { ...base, ...nulls(LOT_NULLS), ...lot }));
+  const areas = land.flatMap((l) => [[l, 'AREA_SIZE'], [l, 'AREA_UOM_DESC']]);
+  if (areaAcre != null || front != null || depth != null) {
+    rel('property_has_lot', prop, ent('lot', { ...base, ...nulls(LOT_NULLS), ...lot }, {
+      lot_area_sqft: areas, lot_size_acre: areas, lot_type: areas,
+      lot_width_feet: land.length === 1 ? [[land[0], 'FRONT_DIM']] : [], lot_length_feet: land.length === 1 ? [[land[0], 'DEPTH_DIM']] : [],
+      fencing_type: rd.length ? [[rd[0], 'FENCE_TYP_DESC']] : [],
+    }));
+  }
 
   // structure and utility
-  let structure = null, utility = null;
+  let structure = null, utility = null, structureFrom = null, utilityFrom = null;
   if (rd.length) {
+    const d = rd[0]; const c = (k) => [[d, k]];
+    structureFrom = { attachment_type: [[ay, 'SPTD_CODE']], exterior_wall_material_primary: c('EXT_WALL_DESC'),
+      foundation_type: [...c('BASEMENT_DESC'), ...c('FOUNDATION_TYP_DESC')], foundation_material: c('FOUNDATION_TYP_DESC'),
+      number_of_stories: c('NUM_STORIES_DESC'), primary_framing_material: c('CONSTR_FRAM_TYP_DESC'), roof_design_type: c('ROOF_TYP_DESC'),
+      roof_material_type: c('ROOF_MAT_DESC'), roof_covering_material: c('ROOF_MAT_DESC'), roof_structure_material: c('ROOF_TYP_DESC'),
+      number_of_buildings: rdAll.map((r) => [r, 'TAX_OBJ_ID']) };
+    utilityFrom = { heating_system_type: c('HEATING_TYP_DESC'), cooling_system_type: c('AC_TYP_DESC') };
     structure = resStructure(rd[0], sc);
     if (rdAll.length > 1) structure.number_of_buildings = rdAll.length;
     utility = pick({ heating_system_type: RES_HEAT[str(rd[0].HEATING_TYP_DESC)] || null, cooling_system_type: RES_AC[str(rd[0].AC_TYP_DESC)] || null });
   } else if (cd.length && cd.some((r) => (num(r.GROSS_BLDG_AREA) || 0) > 0)) {
     structure = comStructure(cd, pid);
-    const p = primaryBuilding(cd, pid);
+    const p = primaryBuilding(cd, pid); const c = (k) => [[p, k]];
+    structureFrom = { foundation_type: [...c('BASEMENT_DESC'), ...c('FOUNDATION_TYP_DESC')], foundation_material: c('FOUNDATION_TYP_DESC'),
+      number_of_buildings: cd.map((r) => [r, 'TAX_OBJ_ID']), number_of_stories: c('NUM_STORIES'), primary_framing_material: c('CONSTR_TYP_DESC') };
+    utilityFrom = { heating_system_type: c('HEATING_TYP_DESC'), cooling_system_type: c('AC_TYP_DESC') };
     utility = pick({ heating_system_type: COM_HEAT[str(p.HEATING_TYP_DESC)] || null, cooling_system_type: COM_AC[str(p.AC_TYP_DESC)] || null });
   }
-  if (structure && Object.keys(structure).length) rel('property_has_structure', prop, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }));
-  if (utility && Object.keys(utility).length) rel('property_has_utility', prop, ent('utility', { ...base, ...nulls(UTILITY_NULLS), ...utility }));
+  if (structure && Object.keys(structure).length) rel('property_has_structure', prop, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }, structureFrom));
+  if (utility && Object.keys(utility).length) rel('property_has_utility', prop, ent('utility', { ...base, ...nulls(UTILITY_NULLS), ...utility }, utilityFrom));
 
   // layouts
-  for (const l of layouts(rd, T('RES_ADDL'))) rel('property_has_layout', prop, ent('layout', { ...base, ...nulls(LAYOUT_NULLS), ...l }));
+  for (const l of layouts(rd, T('RES_ADDL'))) rel('property_has_layout', prop, ent('layout', { ...base, ...nulls(LAYOUT_NULLS), ...l }, LAYOUT_FROM.get(l)));
 
   // tax: certified rolls before the anchor year, then the anchor (current) roll with the Tax Office levy
   const anchorYear = num(ay.APPRAISAL_YR);
-  const taxRows = [];
+  const taxRows = []; const taxFroms = [];
   for (const roll of Object.keys(rolls).sort()) {
     const m = roll.match(/^(\d{4})_CERTIFIED$/);
     if (!m || Number(m[1]) >= anchorYear) continue;
     const r = (rolls[roll].ACCOUNT_APPRL_YEAR || [])[0];
-    if (r && str(r.DIVISION_CD) !== 'BPP') taxRows.push(taxRecord(r, Number(m[1]), rq(roll), pid));
+    if (r && str(r.DIVISION_CD) !== 'BPP') { taxRows.push(taxRecord(r, Number(m[1]), rq(roll), pid)); taxFroms.push(taxFrom(r)); }
   }
   if (anchorYear) {
     const t = taxRecord(ay, anchorYear, req, pid, true);
-    const levy = trwLevy((trwCap && trwCap.records && trwCap.records.trw) || [], anchorYear);
+    const trwRows = (trwCap && trwCap.records && trwCap.records.trw) || [];
+    const levy = trwLevy(trwRows, anchorYear);
     if (levy != null && levyComplete(ay)) { t.yearly_tax_amount = levy; bump(stats, 'levy_written'); }
     else if (levy != null) bump(stats, 'levy_partial_not_written');
-    taxRows.push(t);
+    taxRows.push(t); taxFroms.push(taxFrom(ay, true, record ? levyRowsOf(trwRows, anchorYear) : []));
   }
-  for (const t of taxRows) rel('property_has_tax', prop, ent('tax', t));
+  taxRows.forEach((t, i) => rel('property_has_tax', prop, ent('tax', t, taxFroms[i])));
 
   // sales: the anchor roll's transfer (with its deed and buyer), then earlier distinct transfer dates of the other rolls
   const curDate = day(info.DEED_TXFR_DATE);
@@ -1065,9 +1151,10 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
   let curSale = null;
   if (okDate(curDate) || dref || owner) {
     // DCAD leaves the transfer date blank on some accounts: the sale is written with a null date, never a guessed one
-    curSale = ent('sales_history', { ...base, ownership_transfer_date: okDate(curDate) ? curDate : null });
+    curSale = ent('sales_history', { ...base, ownership_transfer_date: okDate(curDate) ? curDate : null }, { ownership_transfer_date: [[info, 'DEED_TXFR_DATE']] });
     rel('property_has_sales_history', prop, curSale);
-    if (dref) rel('sales_history_has_deed', curSale, ent('deed', { ...base, ...dref }));
+    const legal4 = [[info, 'LEGAL4']];
+    if (dref) rel('sales_history_has_deed', curSale, ent('deed', { ...base, ...dref }, { instrument_number: legal4, volume: legal4, page: legal4 }));
   }
   const priorSeen = new Set([okDate(curDate) ? curDate : null]);
   for (const roll of Object.keys(rolls).sort()) {
@@ -1076,7 +1163,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
     const d = i2 && day(i2.DEED_TXFR_DATE);
     if (!okDate(d) || priorSeen.has(d) || str(i2.DIVISION_CD) === 'BPP') continue;
     priorSeen.add(d);
-    rel('property_has_sales_history', prop, ent('sales_history', { source_http_request: rq(roll), ownership_transfer_date: d }));
+    rel('property_has_sales_history', prop, ent('sales_history', { source_http_request: rq(roll), ownership_transfer_date: d }, { ownership_transfer_date: [[i2, 'DEED_TXFR_DATE']] }));
     bump(stats, 'prior_transfer');
   }
 
@@ -1085,17 +1172,50 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null) {
     const o = owner;
     if (!o) bump(stats, str(info.OWNER_NAME1) ? 'owner_name_not_split' : 'owner_name_blank');
     else {
+      const name1 = [[info, 'OWNER_NAME1']];
       const who = o.kind === 'company'
-        ? ent('company', { ...base, name: o.name, sunbiz_document_number: null })
+        ? ent('company', { ...base, name: o.name, sunbiz_document_number: null }, { name: name1 })
         : ent('person', { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, suffix_name: o.suffix_name,
-          prefix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null });
+          prefix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null },
+        { first_name: name1, last_name: name1, middle_name: name1, suffix_name: name1 });
       rel(`sales_history_has_${o.kind}`, curSale, who);
       const line = mailingLine(info);
-      if (line) rel(`${o.kind}_has_mailing_address`, who, ent('mailing_address', { ...base, unnormalized_address: line }));
+      const mailing = ['OWNER_ADDRESS_LINE2', 'OWNER_ADDRESS_LINE3', 'OWNER_ADDRESS_LINE4', 'OWNER_CITY', 'OWNER_STATE', 'OWNER_ZIPCODE', 'OWNER_COUNTRY'];
+      if (line) rel(`${o.kind}_has_mailing_address`, who, ent('mailing_address', { ...base, unnormalized_address: line }, { unnormalized_address: mailing.map((k) => [info, k]) }));
     }
   } else bump(stats, 'owner_excluded');
 
   return { ...linkRequests({ entities, relationships }, seedReq), stats };
+}
+
+/**
+ * map -> record(name, obj, from): calls map(capture, keys, { entity, field, class }) once per source value of each filled
+ * field. The rows are found in the parsed captures by identity (a WeakMap built once per account); a blank source
+ * value (not a source unit) is skipped. Null without map.
+ */
+export function recorder(map, caps) {
+  if (typeof map !== 'function') return null;
+  const origin = new WeakMap();
+  const index = (capture, node, keys) => {
+    origin.set(node, { capture, keys });
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (v !== null && typeof v === 'object') index(capture, v, keys.concat(Array.isArray(node) ? Number(k) : k));
+    }
+  };
+  for (const [capture, c] of Object.entries(caps)) if (c && typeof c === 'object') index(capture, c, []);
+  return (name, obj, from) => {
+    const cls = requestClassOf(name);
+    for (const [field, pairs] of Object.entries(from)) {
+      if (obj[field] == null) continue;
+      for (const [row, key] of pairs) {
+        const at = row && origin.get(row);
+        const v = at && row[key];
+        if (v == null || v === '' || typeof v === 'object') continue;
+        map(at.capture, at.keys.concat(key), { entity: name, field, class: cls });
+      }
+    }
+  };
 }
 
 // ===================================== source requests (lexicon #225) =====================================
@@ -1137,7 +1257,8 @@ export async function handler(ctx) {
   const cama = JSON.parse(await ctx.readCapture('cama'));
   const trw = JSON.parse(await ctx.readCapture('tax-roll'));
   for (const [n, c] of [['cama', cama], ['tax-roll', trw]]) if (c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const { entities, relationships, stats } = buildGroup(cama, trw, pid, {}, ctx.input.source_http_request || null);
+  const map = typeof ctx.map === 'function' ? ctx.map : null;
+  const { entities, relationships, stats } = buildGroup(cama, trw, pid, {}, ctx.input.source_http_request || null, map);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
