@@ -278,7 +278,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   const at = (n, col) => `tax-digest.records.${n}.row.${col}`;
   assert.deepEqual(recorded(calls, 'property_1', 'parcel_identifier'), [at(0, 'PIN')]);
   assert.deepEqual(recorded(calls, 'address_1', 'street_name'), [at(0, 'PROPERTYSTREET')]); // the Seed's site line is made of these
-  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), [at(0, 'PROPERTYZip'), at(0, 'PROPERTYSTREET')]);
+  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), [at(0, 'PROPERTYZip')]); // the street text holds no ZIP
   assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
   assert.deepEqual(recorded(calls, 'property_1', 'property_usage_type'), [at(0, 'PROPCLAS')]);
   assert.deepEqual(recorded(calls, 'property_1', 'property_structure_built_year'), [at(1, 'YrBuilt')]);

@@ -478,7 +478,7 @@ test('map: a Seed that is what the rows give is recorded from the column its tex
   buildGroup(c, pid, {}, seed, map);
   assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['cama.records.0.attributes.location_address']);
   assert.deepEqual(recorded(calls, 'address_1', 'city_name'), ['cama.records.0.attributes.location_address', 'cama.records.0.attributes.locationcity']);
-  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), ['cama.records.0.attributes.location_address']); // "... CHARLOTTE NC"
 });
 
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {

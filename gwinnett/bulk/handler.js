@@ -1075,15 +1075,23 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
     const at = (...keys) => keys.map((k) => [rows.roll, k]);
     byName.set('address_1', { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
       'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])),
-    // the parsed city and ZIP can come from the street column's text too
-    city_name: at('PROPERTYCity', 'PROPERTYSTREET'), postal_code: at('PROPERTYZip', 'PROPERTYSTREET'),
-    plus_four_postal_code: at('PROPERTYZip', 'PROPERTYSTREET'), municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
+    // a parsed city or ZIP is recorded from each column whose text holds it
+    ...(() => { const site = out.entities.find((e) => e.name === 'address_1')?.obj ?? {};
+      return { city_name: holding(at('PROPERTYCity', 'PROPERTYSTREET'), site.city_name), postal_code: holding(at('PROPERTYZip', 'PROPERTYSTREET'), site.postal_code),
+        plus_four_postal_code: holding(at('PROPERTYZip', 'PROPERTYSTREET'), site.plus_four_postal_code) }; })(),
+    municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
     recordMapped(map, out.entities, byName, { 'tax-digest': cap });
   }
   return { ...out, stats };
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
+// The [row, key] pairs whose text holds value (as the address parser reads it: upper case, no dots): a column is
+// recorded for a parsed field only when its text supplies the field's value.
+const holding = (pairs, value) => (value == null ? [] : pairs.filter(([row, key]) => {
+  const norm = (v) => String(v).toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ');
+  return row && row[key] != null && norm(row[key]).includes(norm(value));
+}));
 /**
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the

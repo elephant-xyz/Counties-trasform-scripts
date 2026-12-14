@@ -925,8 +925,10 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
   const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
   const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
   if (site) rel('property_has_address', p, ent('address_1', site, {
-    ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])), // the parsed city and ZIP can come from the street column's text too
-    city_name: [...seedAt.city, ...seedAt.street], postal_code: [...seedAt.zip, ...seedAt.street], plus_four_postal_code: [...seedAt.zip, ...seedAt.street],
+    ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])),
+    // a parsed city or ZIP is recorded from each column whose text holds it
+    city_name: holding([...seedAt.city, ...seedAt.street], site.city_name), postal_code: holding([...seedAt.zip, ...seedAt.street], site.postal_code),
+    plus_four_postal_code: holding([...seedAt.zip, ...seedAt.street], site.plus_four_postal_code),
     // address_1 is written only when its number, name (and unit) equal the source's own parts: recorded from them too
     street_number: [...seedAt.street, ...partsAt.number], street_name: [...seedAt.street, ...partsAt.name],
     unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],
@@ -1059,6 +1061,12 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
+// The [row, key] pairs whose text holds value (as the address parser reads it: upper case, no dots): a column is
+// recorded for a parsed field only when its text supplies the field's value.
+const holding = (pairs, value) => (value == null ? [] : pairs.filter(([row, key]) => {
+  const norm = (v) => String(v).toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ');
+  return row && row[key] != null && norm(row[key]).includes(norm(value));
+}));
 const SITE_STREET_FIELDS = ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'];
 const sameObject = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
 /**
