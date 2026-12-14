@@ -1074,8 +1074,10 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
     // PROPERTYZip and (municipality) DISTNUM / DISTNUM_DESC
     const at = (...keys) => keys.map((k) => [rows.roll, k]);
     byName.set('address_1', { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
-      'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])), city_name: at('PROPERTYCity'),
-    postal_code: at('PROPERTYZip'), municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
+      'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])),
+    // the parsed city and ZIP can come from the street column's text too
+    city_name: at('PROPERTYCity', 'PROPERTYSTREET'), postal_code: at('PROPERTYZip', 'PROPERTYSTREET'),
+    plus_four_postal_code: at('PROPERTYZip', 'PROPERTYSTREET'), municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
     recordMapped(map, out.entities, byName, { 'tax-digest': cap });
   }
   return { ...out, stats };

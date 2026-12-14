@@ -1067,8 +1067,8 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const seedSame = built && built.from.text && built.address.unnormalized_address === (theSeed.address.unnormalized_address ?? null)
     && (built.address.city_name ?? null) === (theSeed.address.city_name ?? null);
   const textAt = seedSame ? [[built.from.row, built.from.text]] : [];
-  const siteFrom = { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier', 'postal_code'].map((k) => [k, textAt])),
-    city_name: seedSame ? [[built.from.row, built.from.city]] : [] };
+  const siteFrom = { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier', 'postal_code', 'plus_four_postal_code'].map((k) => [k, textAt])),
+    city_name: seedSame ? [...textAt, [built.from.row, built.from.city]] : [] }; // the parsed city is in the text; the city column is its hint
   const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats, siteFrom);
   if (site) rel('property_has_address', propName, ent('address_1', site, siteFrom));
 

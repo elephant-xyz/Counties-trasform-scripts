@@ -925,7 +925,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
   const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
   const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
   if (site) rel('property_has_address', p, ent('address_1', site, {
-    ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])), city_name: seedAt.city, postal_code: seedAt.zip, plus_four_postal_code: seedAt.zip,
+    ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])), // the parsed city and ZIP can come from the street column's text too
+    city_name: [...seedAt.city, ...seedAt.street], postal_code: [...seedAt.zip, ...seedAt.street], plus_four_postal_code: [...seedAt.zip, ...seedAt.street],
     // address_1 is written only when its number, name (and unit) equal the source's own parts: recorded from them too
     street_number: [...seedAt.street, ...partsAt.number], street_name: [...seedAt.street, ...partsAt.name],
     unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],

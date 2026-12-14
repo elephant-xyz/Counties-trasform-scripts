@@ -279,7 +279,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   // the Seed's identifier and site address, from the columns the Seed is made of (it is exactly what they give here)
   assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['gis-parcels.hub.0.PIN_NUM']);
   assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['gis-parcels.hub.0.SITE_ADDRESS', 'gis-parcels.hub.0.STNAME']);
-  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), ['gis-parcels.hub.0.ZIPNUM']);
+  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), ['gis-parcels.hub.0.ZIPNUM', 'gis-parcels.hub.0.SITE_ADDRESS']);
   assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
   assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['gis-parcels.hub.0.HEATEDAREA']);
   assert.deepEqual(recorded(calls, 'property', 'property_usage_type'), ['gis-parcels.hub.0.TYPE_USE_DECODE', 'gis-parcels.hub.0.LAND_CLASS_DECODE']);
