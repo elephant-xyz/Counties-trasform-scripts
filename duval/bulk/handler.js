@@ -536,6 +536,8 @@ export const R12 = { useCode: 2, useDesc: 3, zoning: 4, value: 10 }; // 00012 la
 export const rollKey = (line) => { const i = line.indexOf('|'); const j = line.indexOf('|', i + 1); return i < 0 || j < 0 ? null : line.slice(i + 1, j).trim() || null; };
 export const rollFields = (line) => line.split('|');
 const records = (lines, type) => (lines || []).filter((l) => l.startsWith(`${type}|`)).map(rollFields);
+// records() with each record's line index (`line`), for the mapped work
+const recsAtRoll = (lines, type) => (lines || []).flatMap((l, line) => (l.startsWith(`${type}|`) ? [{ f: rollFields(l), line }] : []));
 
 // Sales file (fixed width): 00003 = one recorded instrument; columns (0-based, end exclusive) as rebuild_county.py.
 export const SALE = { parcel: [5, 17], seq: [17, 22], grantor: [22, 72], book: [72, 80], page: [80, 88], qualCode: [88, 90], vacant: [90, 91], instrument: [91, 93], reason: [93, 95], date: [95, 120], recorded: [120, 145], price: [145, null] };
@@ -551,6 +553,12 @@ export function saleRecords(lines) {
     if (/^\d{5}/.test(l) || !out.length) out.push(l);
     else out[out.length - 1] += l;
   }
+  return out;
+}
+/** The line indexes each saleRecords() record was joined from (one, or two for a grantor with a line break). */
+export function saleLineIndexes(lines) {
+  const out = [];
+  (lines ?? []).forEach((l, i) => { if (/^\d{5}/.test(l) || !out.length) out.push([i]); else out[out.length - 1].push(i); });
   return out;
 }
 export const SALES_FILE_DATE = '2026-11-02'; // the sales file's own date: later sale dates are not real
@@ -1279,6 +1287,8 @@ pushExactCodeMapping(
 
 // ---------- roll records ----------
 const recs = (lines, type) => (lines || []).filter((l) => typeof l === 'string' && l.startsWith(`${type}|`)).map((l) => l.split('|'));
+// recs() with each record's line index in the roll (`line`), for the mapped work
+const recsAt = (lines, type) => (lines || []).flatMap((l, line) => (typeof l === 'string' && l.startsWith(`${type}|`) ? [{ f: l.split('|'), line }] : []));
 const txt = (v) => (v == null ? '' : String(v).trim());
 // The page's parseNumber: keep digits, dot and minus.
 function parseNumber(v) {
@@ -1301,45 +1311,47 @@ const BUILDING_ELEMENT_LABEL = {
 /** The parcel's buildings in building-number order, each with its page tables. */
 function parseBuildings(lines) {
   const byNo = new Map();
-  for (const f of recs(lines, '00005')) {
+  // `line`: the record's line index in the roll (mapped work only)
+  for (const { f, line } of recsAt(lines, '00005')) {
     const no = Number(txt(f[2]));
     if (!Number.isFinite(no)) continue;
-    byNo.set(no, { number: no, typeCode: txt(f[3]), typeDesc: txt(f[4]), yearBuilt: txt(f[8]), elements: [], attributes: [], areas: [] });
+    byNo.set(no, { number: no, typeCode: txt(f[3]), typeDesc: txt(f[4]), yearBuilt: txt(f[8]), elements: [], attributes: [], areas: [], line });
   }
   const at = (f) => byNo.get(Number(txt(f[2])));
-  for (const f of recs(lines, '00006')) {
+  for (const { f, line } of recsAt(lines, '00006')) {
     const b = at(f); if (!b) continue;
-    b.elements.push({ element: BUILDING_ELEMENT_LABEL[txt(f[3])] ?? txt(f[3]), code: txt(f[4]), detail: txt(f[5]) });
+    b.elements.push({ element: BUILDING_ELEMENT_LABEL[txt(f[3])] ?? txt(f[3]), code: txt(f[4]), detail: txt(f[5]), line });
   }
-  for (const f of recs(lines, '00007')) {
+  for (const { f, line } of recsAt(lines, '00007')) {
     const b = at(f); if (!b) continue;
-    b.attributes.push({ code: txt(f[3]), label: txt(f[4]), value: parseNumber(f[5]) });
+    b.attributes.push({ code: txt(f[3]), label: txt(f[4]), value: parseNumber(f[5]), line });
   }
-  for (const f of recs(lines, '00008')) {
+  for (const { f, line } of recsAt(lines, '00008')) {
     const b = at(f); if (!b) continue;
-    b.areas.push({ code: txt(f[3]), type: txt(f[4]), gross: parseNumber(f[5]), effective: parseNumber(f[6]), heated: parseNumber(f[7]) });
+    b.areas.push({ code: txt(f[3]), type: txt(f[4]), gross: parseNumber(f[5]), effective: parseNumber(f[6]), heated: parseNumber(f[7]), line });
   }
   return [...byNo.values()].sort((a, b) => a.number - b.number);
 }
 
 /** The Extra Features table (00011), in roll order. */
 function parseExtraFeatures(lines) {
-  return recs(lines, '00011').map((f) => {
+  return recsAt(lines, '00011').map(({ f, line }) => {
     const bn = parseNumber(f[2]);
     return {
       code: txt(f[3]), description: txt(f[4]),
       buildingNumber: Number.isFinite(bn) && bn > 0 ? bn : null,
       length: parseNumber(f[6]), width: parseNumber(f[7]), totalUnits: parseNumber(f[8]),
-      value: txt(f[12]) || null,
+      value: txt(f[12]) || null, line,
     };
   });
 }
 
 /** The condo unit block (00009): the page's "Beds" / "Baths" rows outside the building attributes. */
 function parseCondo(lines) {
-  const f = recs(lines, '00009')[0];
-  if (!f) return { beds: null, baths: null };
-  return { beds: txt(f[8]) === '' ? null : parseNumber(f[8]), baths: txt(f[9]) === '' ? null : parseNumber(f[9]) };
+  const r = recsAt(lines, '00009')[0];
+  if (!r) return { beds: null, baths: null };
+  const { f, line } = r;
+  return { beds: txt(f[8]) === '' ? null : parseNumber(f[8]), baths: txt(f[9]) === '' ? null : parseNumber(f[9]), line };
 }
 
 // data_extractor.filterExtraFeaturesByBuilding: features of that building, plus those with no building.
@@ -1656,6 +1668,39 @@ function structureOfBuilding(b, features, totalBuildings) {
   return s;
 }
 
+// ---------- mapped work: the roll lines each building record's fields were read from ----------
+const linesOf = (items) => items.map((x) => x.line);
+const elementLines = (b, ...labels) => linesOf(b.elements.filter((e) => labels.some((l) => e.element.toLowerCase() === l.toLowerCase())));
+const STRUCTURE_ELEMENT = {
+  exterior_wall_material_primary: ['Exterior Wall'], exterior_wall_material_secondary: ['Exterior Wall'],
+  flooring_material_primary: ['Int Flooring'], flooring_material_secondary: ['Int Flooring'],
+  interior_wall_surface_material_primary: ['Interior Wall'], interior_wall_surface_material_secondary: ['Interior Wall'],
+  primary_framing_material: ['Comm Frame'], roof_covering_material: ['Roofing Cover'],
+  roof_design_type: ['Roof Struct'], roof_structure_material: ['Roof Struct'], roof_material_type: ['Roof Struct', 'Roofing Cover'],
+};
+/**
+ * { field: [line] } of one building's structure record s (structureOfBuilding, or fallbackStructure when `fallback`).
+ * number_of_buildings counts the parcel's 00005 records: it is mapped from all of them on the first building's
+ * structure only (`allBuildings` given), so that a parcel with n buildings records n links, not n x n.
+ */
+function structureSources(b, features, total, s, allBuildings, fallback = false) {
+  const src = allBuildings ? { number_of_buildings: linesOf(allBuildings) } : {};
+  src.number_of_stories = linesOf(b.attributes.filter((a) => (fallback ? /stories/i : /^Stories$/).test(a.label)));
+  src.finished_base_area = linesOf(b.areas.filter((a) => /base area/i.test(a.type)));
+  src.finished_upper_story_area = linesOf(b.areas.filter((a) => /finished upper story/i.test(a.type)));
+  if (fallback) return src;
+  src.attachment_type = [b.line];
+  src.ceiling_height_average = linesOf(b.attributes.filter((a) => /avg\s*story\s*height/i.test(a.label)));
+  // a field the building's elements leave empty and an extra feature fills (structureAdjustments) is the feature's
+  const own = structureOfBuilding(b, [], total);
+  for (const k of Object.keys(s)) {
+    if (s[k] == null || own[k] != null || src[k]) continue;
+    src[k] = linesOf(features.filter((ft) => { const c = classifyExtraFeature(ft); return c && c.structureAdjustments[k] != null; }));
+  }
+  for (const [k, labels] of Object.entries(STRUCTURE_ELEMENT)) if (!src[k]) src[k] = elementLines(b, ...labels);
+  return src;
+}
+
 /** data_extractor.extractStructure (used only when no building has element rows): building 1, gross areas. */
 function fallbackStructure(b, totalBuildings) {
   const s = emptyOf(STRUCTURE_FIELDS);
@@ -1679,16 +1724,20 @@ function structureRecords(lines, base, parsed = parseParcel(lines)) {
   const total = buildings.length;
   const out = [];
   for (const b of buildings) {
-    const s = structureOfBuilding(b, featuresOfBuilding(features, b.number), total);
-    if (s) out.push({ buildingNumber: b.number, s });
+    const own = featuresOfBuilding(features, b.number);
+    const s = structureOfBuilding(b, own, total);
+    if (s) out.push({ buildingNumber: b.number, s, src: structureSources(b, own, total, s, out.length ? null : buildings) });
   }
-  if (!out.length) out.push({ buildingNumber: buildings[0].number, s: fallbackStructure(buildings[0], total) });
-  return out.map(({ buildingNumber, s }) => {
+  if (!out.length) {
+    const s = fallbackStructure(buildings[0], total);
+    out.push({ buildingNumber: buildings[0].number, s, src: structureSources(buildings[0], [], total, s, buildings, true) });
+  }
+  return out.map(({ buildingNumber, s, src }) => {
     if (APPLY_FUZZY_EXTRA_FEATURES) fuzzyStructure(featuresOfBuilding(features, buildingNumber), s);
     for (const [k, set] of [['exterior_wall_material_primary', STRUCTURE_ENUMS.exteriorWallMaterial], ['exterior_wall_material_secondary', STRUCTURE_ENUMS.exteriorWallMaterialSecondary], ['roof_design_type', STRUCTURE_ENUMS.roofDesignType], ['roof_material_type', STRUCTURE_ENUMS.roofMaterialType], ['flooring_material_primary', STRUCTURE_ENUMS.flooringMaterial], ['attachment_type', STRUCTURE_ENUMS.attachmentType]]) {
       s[k] = s[k] == null ? null : ensureEnum(s[k], set);
     }
-    return { buildingNumber, obj: { ...base, ...s } };
+    return { buildingNumber, obj: { ...base, ...s }, src };
   });
 }
 
@@ -1774,7 +1823,16 @@ function utilityRecords(lines, base, parsed = parseParcel(lines)) {
     u.heating_fuel_type = u.heating_fuel_type == null ? null : ensureEnum(u.heating_fuel_type, UTILITY_ENUMS.heatingFuelType);
     u.water_source_type = u.water_source_type == null ? null : ensureEnum(u.water_source_type, UTILITY_ENUMS.waterSourceType);
     u.sewer_type = u.sewer_type == null ? null : ensureEnum(u.sewer_type, UTILITY_ENUMS.sewerType);
-    out.push({ buildingNumber: b.number, obj: { ...base, ...u } });
+    const first = (label) => elementLines(b, label).slice(0, 1);
+    const featureLines = (pred) => linesOf(own.filter((ft) => { const c = classifyExtraFeature(ft); return c && pred(c); }));
+    const src = {
+      heating_system_type: first('Heating Type'), heating_fuel_type: first('Heating Fuel'),
+      cooling_system_type: first('Air Cond'), hvac_condensing_unit_present: first('Air Cond'),
+      smart_home_features: featureLines((c) => c.utilitySmartFeatures.length > 0),
+      // solar_panel_present false and solar_inverter_visible are not read from the roll
+      ...(u.solar_panel_present === true ? { solar_panel_present: featureLines((c) => !!c.utilityAdjustments.solarPanelPresent) } : {}),
+    };
+    out.push({ buildingNumber: b.number, obj: { ...base, ...u }, src });
   }
   return out;
 }
@@ -1851,12 +1909,12 @@ function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(line
   const usage = typeof propertyUsageType === 'string' ? propertyUsageType.trim().toLowerCase() : '';
   const run = (buildingsOnly) => {
     const entries = []; let counter = 0; const buildingLocal = new Map();
-    const add = (localId, spaceType, overrides, parentLocalId = null) => {
+    const add = (localId, spaceType, overrides, parentLocalId = null, src = {}) => {
       const t = adjustSpaceType(spaceType, usage);
       if (!LAYOUT_SPACE_TYPES.has(t)) return null;
       counter += 1;
       const record = { ...emptyOf(LAYOUT_FIELDS), space_type: t, space_index: counter, is_finished: true, is_exterior: false, ...overrides };
-      const e = { localId, parentLocalId, record };
+      const e = { localId, parentLocalId, record, src };
       entries.push(e);
       return e;
     };
@@ -1876,7 +1934,7 @@ function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(line
         if (/base/i.test(a.type)) floor = 1;
         const m = a.type.match(/upper\s*story\s*(\d+)/i);
         if (m) floor = 1 + Number(m[1]);
-        if (floor != null) floorAreas.push({ floor, gross: a.gross, heated: a.heated, effective: a.effective });
+        if (floor != null) floorAreas.push({ floor, gross: a.gross, heated: a.heated, effective: a.effective, line: a.line });
       }
       let beds = 0; let baths = 0; let stories = null; let hasBed = false; let hasBath = false;
       for (const a of b.attributes) {
@@ -1895,33 +1953,40 @@ function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(line
         const eff = floorAreas.map((fa) => fa.effective).filter((v) => v != null);
         if (eff.length) totalEffective = eff.reduce((s, v) => s + v, 0);
       }
+      // mapped work: the areas come from the area rows, or (none) from the Stories attribute
+      const areaLines = b.areas.length ? linesOf(b.areas) : linesOf(b.attributes.filter((a) => /stories/i.test(a.label)));
       const be = add(localId, 'Building', {
         building_number: bn,
         total_area_sq_ft: int(totalGross), size_square_feet: int(totalGross),
         livable_area_sq_ft: int(totalHeated), area_under_air_sq_ft: int(totalHeated), heated_area_sq_ft: int(totalHeated),
         adjustable_area_sq_ft: int(totalEffective),
-      });
+      }, null, { building_number: [b.line], ...Object.fromEntries(['total_area_sq_ft', 'size_square_feet', 'livable_area_sq_ft', 'area_under_air_sq_ft', 'heated_area_sq_ft', 'adjustable_area_sq_ft'].map((k) => [k, areaLines])) });
       buildingLocal.set(bn, be.localId);
       if (buildingsOnly) return;
       const pending = []; let seq = 0;
-      const queue = (id, t, o) => pending.push({ id, t, o: { building_number: bn, ...o }, seq: (seq += 1) });
+      const queue = (id, t, o, src = {}) => pending.push({ id, t, o: { building_number: bn, ...o }, seq: (seq += 1), src: { building_number: [b.line], ...src } });
+      const sizeSrc = (ls) => Object.fromEntries(['size_square_feet', 'heated_area_sq_ft', 'livable_area_sq_ft', 'area_under_air_sq_ft', 'adjustable_area_sq_ft'].map((k) => [k, ls]));
       const sorted = floorAreas.slice().sort((a, c) => a.floor - c.floor);
       let living = false;
       sorted.forEach((fa, i) => {
         if (fa.heated == null || fa.heated <= 0) return;
         living = true;
         const h = Math.round(fa.heated);
-        queue(sorted.length > 1 ? `${localId}_living_${i + 1}` : `${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(fa.effective) });
+        queue(sorted.length > 1 ? `${localId}_living_${i + 1}` : `${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(fa.effective) }, sizeSrc(fa.line != null ? [fa.line] : []));
       });
       if (!living && totalHeated != null && totalHeated > 0) {
         const h = Math.round(totalHeated);
-        queue(`${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(totalEffective) });
+        queue(`${localId}_living`, 'Living Area', { size_square_feet: h, heated_area_sq_ft: h, livable_area_sq_ft: h, area_under_air_sq_ft: h, adjustable_area_sq_ft: int(totalEffective) }, sizeSrc(areaLines));
       }
-      for (let i = 0; i < beds; i += 1) queue(i === 0 ? `${localId}_primary_bedroom` : `${localId}_bedroom_${i + 1}`, i === 0 ? 'Primary Bedroom' : 'Bedroom', {});
+      // a bedroom or bathroom exists because of the Bedrooms / Baths attribute (or the condo block): its space type
+      const countLines = (re, condoUsed) => (b.attributes.some((a) => re.test(a.label)) ? linesOf(b.attributes.filter((a) => re.test(a.label))) : condoUsed && condo.line != null ? [condo.line] : []);
+      const bedSrc = { space_type: countLines(/bedroom/i, buildings.length === 1) };
+      const bathSrc = { space_type: countLines(/bath/i, buildings.length === 1) };
+      for (let i = 0; i < beds; i += 1) queue(i === 0 ? `${localId}_primary_bedroom` : `${localId}_bedroom_${i + 1}`, i === 0 ? 'Primary Bedroom' : 'Bedroom', {}, bedSrc);
       const full = Math.floor(baths);
-      for (let i = 0; i < full; i += 1) queue(`${localId}_bathroom_${i + 1}`, i === 0 ? 'Primary Bathroom' : 'Full Bathroom', {});
-      if (baths - full >= 0.5) queue(`${localId}_half_bath`, 'Half Bathroom / Powder Room', {});
-      pending.sort((a, c) => (prio(a.t) - prio(c.t)) || (a.seq - c.seq)).forEach((c) => add(c.id, c.t, c.o, localId));
+      for (let i = 0; i < full; i += 1) queue(`${localId}_bathroom_${i + 1}`, i === 0 ? 'Primary Bathroom' : 'Full Bathroom', {}, bathSrc);
+      if (baths - full >= 0.5) queue(`${localId}_half_bath`, 'Half Bathroom / Powder Room', {}, bathSrc);
+      pending.sort((a, c) => (prio(a.t) - prio(c.t)) || (a.seq - c.seq)).forEach((c) => add(c.id, c.t, c.o, localId, c.src));
     });
     if (!buildingsOnly) {
       const only = buildingLocal.size === 1 ? [...buildingLocal.entries()][0] : null;
@@ -1935,7 +2000,7 @@ function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(line
         else if (ft.length > 0 && ft.width > 0) area = ft.length * ft.width;
         c.layout.forEach((li, j) => add(c.layout.length === 1 ? `extra_feature_layout_${index + 1}` : `extra_feature_layout_${index + 1}_${j + 1}`, li.spaceType, {
           building_number: bn, size_square_feet: int(area), total_area_sq_ft: int(area), is_finished: li.isFinished, is_exterior: li.isExterior,
-        }, parent));
+        }, parent, Object.fromEntries(['space_type', 'size_square_feet', 'total_area_sq_ft', 'is_finished', 'is_exterior', ...(ft.buildingNumber != null ? ['building_number'] : [])].map((k) => [k, [ft.line]]))));
       });
     }
     return { entries, buildingLocal };
@@ -1950,7 +2015,7 @@ function layoutRecords(lines, base, propertyUsageType, parsed = parseParcel(line
   res.entries.forEach((e, i) => { if (e.parentLocalId && idx.has(e.parentLocalId)) links.push([idx.get(e.parentLocalId), i]); });
   const buildingIndexOf = {};
   for (const [bn, lid] of res.buildingLocal) if (idx.has(lid)) buildingIndexOf[bn] = idx.get(lid);
-  return { layouts: res.entries.map((e) => ({ ...base, ...e.record })), links, buildingIndexOf, capped };
+  return { layouts: res.entries.map((e) => ({ ...base, ...e.record })), srcs: res.entries.map((e) => e.src), links, buildingIndexOf, capped };
 }
 
 function parseParcel(lines) {
@@ -1973,8 +2038,8 @@ function buildingGroup(lines, base, propertyUsageType, { property = 'property', 
   const structures = structureRecords(lines, base, parsed);
   const utilities = utilityRecords(lines, base, parsed);
   const assemble = (lay) => {
-    const entities = []; const relationships = [];
-    const lname = lay.layouts.map((obj, i) => { const n = `layout_${i + 1}`; entities.push({ name: n, obj }); return n; });
+    const entities = []; const relationships = []; const mapped = [];
+    const lname = lay.layouts.map((obj, i) => { const n = `layout_${i + 1}`; entities.push({ name: n, obj }); mapped.push({ entity: n, src: lay.srcs[i] }); return n; });
     const child = new Set(lay.links.map(([, c]) => c));
     lay.layouts.forEach((_, i) => { if (!child.has(i)) relationships.push({ type: 'property_has_layout', from: property, to: lname[i] }); });
     lay.links.forEach(([p, c]) => relationships.push({ type: 'layout_has_layout', from: lname[p], to: lname[c] }));
@@ -1985,30 +2050,32 @@ function buildingGroup(lines, base, propertyUsageType, { property = 'property', 
       for (const r of list) {
         const li = lay.buildingIndexOf[r.buildingNumber];
         if (li == null && onProperty) continue;
-        const name = `${prefix}_${++n}`; entities.push({ name, obj: r.obj });
+        const name = `${prefix}_${++n}`; entities.push({ name, obj: r.obj }); mapped.push({ entity: name, src: r.src });
         if (li != null) relationships.push({ type, from: lname[li], to: name });
         else { relationships.push({ type: fallbackType, from: property, to: name }); onProperty = true; }
       }
     };
     hang(structures, 'structure', 'layout_has_structure', 'property_has_structure');
     hang(utilities, 'utility', 'layout_has_utility', 'property_has_utility');
-    return { entities, relationships };
+    return { entities, relationships, mapped };
   };
   const files = (g) => g.entities.length + g.relationships.length;
   const full = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts });
   let g = assemble(full); let tier = full.capped ? 2 : 1;
   if (files(g) > maxFiles && !full.capped) { g = assemble(layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true })); tier = 2; }
   const parcelStructure = () => ({ ...base, ...emptyOf(STRUCTURE_FIELDS), number_of_buildings: parsed.buildings.length });
+  const parcelStructureSrc = { entity: 'structure_1', src: { number_of_buildings: linesOf(parsed.buildings) } };
   if (files(g) > maxFiles) {
     const lay = layoutRecords(lines, base, propertyUsageType, parsed, { maxLayouts, buildingsOnly: true });
     g = assemble({ ...lay, links: [], buildingIndexOf: {} });
-    g = { entities: g.entities.filter((e) => e.name.startsWith('layout_')), relationships: g.relationships.filter((r) => r.type === 'property_has_layout') };
+    g = { entities: g.entities.filter((e) => e.name.startsWith('layout_')), relationships: g.relationships.filter((r) => r.type === 'property_has_layout'),
+      mapped: g.mapped.filter((m) => m.entity.startsWith('layout_')).concat([parcelStructureSrc]) };
     g.entities.push({ name: 'structure_1', obj: parcelStructure() });
     g.relationships.push({ type: 'property_has_structure', from: property, to: 'structure_1' });
     tier = 3;
   }
   if (files(g) > maxFiles) {
-    g = { entities: [{ name: 'structure_1', obj: parcelStructure() }], relationships: [{ type: 'property_has_structure', from: property, to: 'structure_1' }] };
+    g = { entities: [{ name: 'structure_1', obj: parcelStructure() }], relationships: [{ type: 'property_has_structure', from: property, to: 'structure_1' }], mapped: [parcelStructureSrc] };
     tier = 4;
   }
   const count = (p) => g.entities.filter((e) => e.name.startsWith(p)).length;
@@ -2177,6 +2244,14 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   const id = prop.key;
   const lines = roll?.roll_2026 ?? [];
   const p1 = records(lines, '00001')[0];
+  // mapped work: note(entity, fields, key, lineIndexes) = the fields were read from those lines of the capture's `key`
+  // (roll_2026, roll_2025: appraiser-roll; sales: appraiser-sales). A line is one source unit.
+  const mapped = [];
+  const note = (entity, fields, key, idx) => {
+    for (const r of idx) { const i = typeof r === 'number' ? r : r?.line; if (i != null) mapped.push({ entity, capture: key === 'sales' ? SALES : ROLL, path: [key, i], fields }); }
+  };
+  const at = (key, type) => recsAtRoll(roll?.[key], type);
+  const r26 = (type) => at('roll_2026', type);
   if (!p1) throw new Error(`${id}: no 2026 roll record 00001`);
   const reqOf = (k) => (urls[k] ? requestOf(urls[k]) : null);
   const rollReq = reqOf('roll_2026');
@@ -2213,6 +2288,17 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   };
   const p = ent('property', propObj);
   rel('property_has_parcel', p, 'parcel');
+  {
+    const p1At = r26('00001').slice(0, 1);
+    const b5 = r26('00005').sort((a, b) => Number(a.f[R5.bldg]) - Number(b.f[R5.bldg]));
+    note(p, ['property_type', 'property_usage_type', 'ownership_estate_type', 'build_status', 'subdivision'], 'roll_2026', p1At);
+    if (!(code && VACANT.has(code))) note(p, ['build_status'], 'roll_2026', b5);
+    note(p, ['property_structure_built_year', 'property_effective_built_year'], 'roll_2026', b5.slice(0, 1));
+    note(p, ['livable_floor_area'], 'roll_2026', b5);
+    note(p, ['number_of_units'], 'roll_2026', r26('00007').filter((r) => str(r.f[3]) === 'RM'));
+    note(p, ['property_legal_description_text'], 'roll_2026', r26('00002'));
+    note(p, ['zoning'], 'roll_2026', r26('00012').filter((r) => str(r.f[R12.zoning])).slice(0, 1));
+  }
 
   // ---------- parcel boundaries (registered-geometry: the published County group's geometry, verbatim) ----------
   // The DCPAO files have no geometry. The boundaries published on Atlas are carried over unchanged but for
@@ -2228,13 +2314,18 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   const confidential = isConfidential(lines);
   if (confidential) bump(stats, 'confidential_parcel_owner_and_address_withheld');
   const site = confidential ? null : siteAddress(parts, propObj, rollReq, stats, prop.homes_at_street_address ?? 1);
-  if (site) rel('property_has_address', p, ent('address_1', site));
+  if (site) {
+    rel('property_has_address', p, ent('address_1', site));
+    // every part comes from the primary site-address record; county_name, state_code and country_code are fixed
+    note('address_1', Object.keys(site).filter((k) => !['county_name', 'state_code', 'country_code', 'source_http_request'].includes(k)), 'roll_2026', r26('00004').slice(0, 1));
+  }
 
   // ---------- lot ----------
   const sqft = num(f1('landSqft'));
   if (sqft != null && Math.round(sqft) >= 1) {
     const acres = Math.round((sqft / 43560) * 1e4) / 1e4;
     rel('property_has_lot', p, ent('lot', { ...base, ...nulls(LOT_NULLS), lot_area_sqft: Math.round(sqft), lot_size_acre: acres, lot_type: acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre' }));
+    note('lot', ['lot_area_sqft', 'lot_size_acre', 'lot_type'], 'roll_2026', r26('00001').slice(0, 1));
   }
 
   // ---------- tax: one row per certified roll (2025, 2026) ----------
@@ -2249,6 +2340,9 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
     // and has no land line: no land amount is written for it rather than a 0.
     const landLines = records(roll[key], '00012');
     const land = landLines.length ? landLines.reduce((s, f) => s + (num(f[R12.value]) ?? 0), 0) : null;
+    note(`tax_${tn + 1}`, ['property_assessed_value_amount', 'property_building_amount', 'property_market_value_amount', 'school_taxable_value_amount',
+      'property_taxable_value_amount', 'county_taxable_value_amount'], key, at(key, '00001').slice(0, 1));
+    note(`tax_${tn + 1}`, ['property_land_amount'], key, at(key, '00012')); // tax_year: the roll's year, not a value in it
     rel('property_has_tax', p, ent(`tax_${++tn}`, {
       source_http_request: reqOf(key), tax_year: year,
       property_assessed_value_amount: vals.assessed, property_building_amount: vals.building, property_market_value_amount: vals.market,
@@ -2260,7 +2354,8 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   // ---------- sales history and deeds (sales file, record 00003) ----------
   const salesReq = reqOf('sales');
   const seen = new Set(); const transfers = [];
-  for (const line of saleRecords(sales?.sales)) {
+  const saleLines = saleLineIndexes(sales?.sales);
+  for (const [ri, line] of saleRecords(sales?.sales).entries()) {
     if (!line.startsWith('00003')) continue;
     const s = (k) => str(saleField(line, k));
     const ins = s('instrument');
@@ -2278,14 +2373,16 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
     const deed = book && page ? { book, page, ...(ins && DEED_TYPE[ins] ? { deed_type: DEED_TYPE[ins] } : {}) } : null;
     if (deed && !deed.deed_type) bump(stats, `deed_type_unmapped_${ins || 'blank'}`);
     if (!date && price == null && !deed) { bump(stats, 'sale_skip_empty'); continue; }
-    transfers.push({ date, price, deed });
+    transfers.push({ date, price, deed, lines: saleLines[ri] });
   }
-  const owners = confidential ? [] : records(lines, '00003').sort((a, b) => Number(a[2]) - Number(b[2])).map((f) => f.slice(3).join('|'));
-  const parsed = [];
-  for (const raw of owners) {
+  const ownerRecs = confidential ? [] : r26('00003').sort((a, b) => Number(a.f[2]) - Number(b.f[2]));
+  const owners = ownerRecs.map(({ f }) => f.slice(3).join('|'));
+  const parsed = []; const parsedLines = [];
+  for (const [k, raw] of owners.entries()) {
     const o = owner(ownerLine(raw));
     bump(stats, `owner_${o?.kind ?? (str(raw) ? 'unparsed' : 'none')}`);
-    if (o && !parsed.some((x) => JSON.stringify(x) === JSON.stringify(o))) parsed.push(o);
+    const same = o ? parsed.findIndex((x) => JSON.stringify(x) === JSON.stringify(o)) : -1;
+    if (o && same < 0) { parsed.push(o); parsedLines.push([ownerRecs[k].line]); } else if (o) parsedLines[same].push(ownerRecs[k].line);
   }
   // The current owners go on the newest dated transfer; with no dated transfer, on one undated transfer (as the
   // statewide conversion did), so that the owners are kept.
@@ -2295,7 +2392,8 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
   const shNames = transfers.map((t, i) => {
     const sh = ent(`sales_history_${i + 1}`, { source_http_request: salesReq, ownership_transfer_date: t.date, ...(t.price != null ? { purchase_price_amount: t.price } : {}) });
     rel('property_has_sales_history', p, sh);
-    if (t.deed) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { source_http_request: salesReq, ...t.deed }));
+    if (t.lines) note(sh, null, 'sales', t.lines);
+    if (t.deed) { rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { source_http_request: salesReq, ...t.deed })); note(`deed_${i + 1}`, null, 'sales', t.lines); }
     return sh;
   });
   bump(stats, `transfers_${transfers.length > 20 ? '20+' : transfers.length}`);
@@ -2309,13 +2407,17 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
     ...(mailCity && /^[A-Z\s\-']+$/.test(mailCity) ? { city_name: mailCity } : {}),
   } : null;
   let mailName = null; let pn = 0, cn = 0;
-  for (const o of parsed) {
+  for (const [k, o] of parsed.entries()) {
     const name = o.kind === 'company' ? `company_${++cn}` : `person_${++pn}`;
+    note(name, null, 'roll_2026', parsedLines[k]);
     ent(name, o.kind === 'company'
       ? { ...base, name: o.name, sunbiz_document_number: null }
       : { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null });
     rel(`sales_history_has_${o.kind}`, shNames[ownerIdx], name);
-    if (mail) { mailName ??= ent('mailing_address_1', mail); rel(`${o.kind}_has_mailing_address`, name, mailName); }
+    if (mail) {
+      if (!mailName) note('mailing_address_1', ['unnormalized_address', 'city_name'], 'roll_2026', r26('00001').slice(0, 1));
+      mailName ??= ent('mailing_address_1', mail); rel(`${o.kind}_has_mailing_address`, name, mailName);
+    }
   }
 
   // ---------- structure ----------
@@ -2324,10 +2426,11 @@ export function buildGroup(prop, roll, sales, urls, stats = {}, geometry = null,
     const bg = buildingGroup(lines, base, propObj.property_usage_type, { property: p, maxFiles: Math.max(0, OUTPUT_FILE_LIMIT - 10 - entities.length - relationships.length) });
     for (const e of bg.entities) ent(e.name, e.obj);
     for (const r of bg.relationships) rel(r.type, r.from, r.to);
+    for (const m of bg.mapped) for (const [field, idx] of Object.entries(m.src || {})) note(m.entity, [field], 'roll_2026', idx);
     bump(stats, 'building_tier_' + bg.stats.tier);
   }
   // the Seed's request: the input's source_http_request.json, else the one the split wrote in captures.json
-  return { ...linkRequests({ entities, relationships }, seedRequest || prop.seed.request), stats };
+  return { ...linkRequests({ entities, relationships }, seedRequest || prop.seed.request), stats, mapped };
 }
 
 // ===================================== source requests (lexicon #225) =====================================
@@ -2362,6 +2465,34 @@ export function linkRequests({ entities, relationships }, seedRequest, seedNames
   return { entities: [...out, ...requests], relationships: rels };
 }
 
+// ===================================== mapped work (elephant-cli package --record-work) =====================================
+// buildGroup's `mapped` notes where each written field was read: {entity, capture, path (keys from the capture's root:
+// a roll or sales line), fields (null: every field)}. The handler hands each noted field that has a value to ctx.map,
+// which records the source units under the path as that field's mapped work (only with --record-work; otherwise it
+// records nothing). The written values never come from map. Fixed values, the tax year, the Seed, the published
+// boundaries (registered-geometry: the registered Seeds lookup, not the appraiser's files) and the
+// source_http_request entities (the lexicon has no source_http_request_has_work) are not noted.
+export const classOfName = (name) => { const b = name.replace(/(_\d+)+$/, ''); return /(^|_)address$/.test(b) ? 'address' : b; };
+export function mapNoted(map, entities, notes) {
+  if (typeof map !== 'function' || !notes || !notes.length) return 0;
+  const byName = new Map(entities.map((e) => [e.name, e.obj]));
+  const done = new Set(); let n = 0;
+  for (const { entity, capture, path, fields, except = [] } of notes) {
+    const obj = byName.get(entity);
+    if (!obj) continue;
+    const cls = classOfName(entity);
+    for (const field of fields || Object.keys(obj).filter((k) => !except.includes(k))) {
+      const v = obj[field];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+      const key = JSON.stringify([capture, path, entity, field]);
+      if (done.has(key)) continue;
+      done.add(key); n++;
+      map(capture, path, cls === entity.replace(/(_\d+)+$/, '') ? { entity, field } : { entity, field, class: cls });
+    }
+  }
+  return n;
+}
+
 export async function handler(ctx) {
   const meta = ctx.input.captures || {};
   const listed = (meta.captures || []).map((c) => c.name);
@@ -2380,8 +2511,9 @@ export async function handler(ctx) {
   const geometry = await read(GEOMETRY);
   const pv = meta.provenance || {};
   const urls = { roll_2026: pv[ROLL]?.roll_2026?.request_url ?? null, roll_2025: pv[ROLL]?.roll_2025?.request_url ?? null, sales: pv[SALES]?.sales?.request_url ?? null };
-  const { entities, relationships, stats } = buildGroup(prop, roll, sales, urls, {}, geometry, ctx.input.source_http_request || null);
+  const { entities, relationships, stats, mapped } = buildGroup(prop, roll, sales, urls, {}, geometry, ctx.input.source_http_request || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
+  mapNoted(ctx.map, entities, mapped);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));
 }

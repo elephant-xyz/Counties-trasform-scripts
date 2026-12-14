@@ -509,3 +509,58 @@ test('review fix: hyphenated unit values keep their structured address', async (
     assert.equal(a.unit_identifier, want, unit);
   }
 });
+
+// elephant-cli package --record-work: ctx.map(capture, keys, {entity, field, class?}) records where a field was read.
+test('mapped work: every noted field maps to the roll or sales line it was read from; output unchanged', async () => {
+  const { roll_2026, roll_2025, sales } = residential();
+  const files = { [ROLL]: { parcel_identifier: RES, roll_2026, roll_2025 }, [SALES]: { parcel_identifier: RES, sales } };
+  const plain = fakeCtx(RES, files);
+  await handler(plain.ctx);
+  const calls = [];
+  const at = (doc, keys) => keys.reduce((v, k) => (v == null ? undefined : v[k]), doc);
+  const mapped = fakeCtx(RES, files);
+  mapped.ctx.map = (capture, keys, target) => { calls.push({ capture, keys, ...target }); return at(files[capture], keys); };
+  await handler(mapped.ctx);
+  assert.deepEqual(mapped.out, plain.out); // map never changes what is written
+  assert.ok(calls.length > 20);
+  for (const m of calls) {
+    assert.ok(mapped.out[m.entity] && mapped.out[m.entity][m.field] != null && mapped.out[m.entity][m.field] !== false, `${m.entity}.${m.field}`);
+    assert.equal(typeof at(files[m.capture], m.keys), 'string', `${m.capture} ${m.keys.join('.')}`);
+  }
+  const lineOf = (e, f) => calls.filter((m) => m.entity === e && m.field === f).map((m) => at(files[m.capture], m.keys).slice(0, 5));
+  assert.deepEqual(lineOf('property', 'property_type'), ['00001']);
+  assert.deepEqual(lineOf('property', 'parcel_identifier'), []); // the Seed's
+  assert.deepEqual(lineOf('tax_1', 'property_market_value_amount'), ['00001']);
+  assert.deepEqual(lineOf('tax_1', 'tax_year'), []); // the roll's year
+  assert.ok(calls.some((m) => m.capture === ROLL && m.keys[0] === 'roll_2025' && m.entity === 'tax_1'));
+  assert.ok(calls.filter((m) => m.entity.startsWith('deed_') || m.entity.startsWith('sales_history_')).every((m) => m.capture === SALES));
+  assert.deepEqual(lineOf('address_1', 'street_number'), ['00004']);
+  assert.deepEqual(lineOf('address_1', 'county_name'), []); // fixed value
+  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['address']);
+  assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request') && !m.entity.startsWith('geometry')));
+});
+
+test('mapped work: building records map to their element, attribute and area lines; the building count once', async () => {
+  const re = '9990000060R';
+  const roll = [
+    r00001(re, { use: '0100' }),
+    r00005(re, { bldg: '1', yearBuilt: '1980', heated: '1500' }),
+    r00005(re, { bldg: '2', yearBuilt: '2001', heated: '1000' }),
+    r00006(re, 1, 'EW', 15, 'Concrete Block'), r00006(re, 2, 'EW', 15, 'Concrete Block'),
+    r00007(re, 1, 'ST', 'Stories', 1),
+    r00008(re, 1, 'BAS', 'Base Area', 1500, 1500, 1500),
+  ];
+  const files = { [ROLL]: { parcel_identifier: re, roll_2026: roll, roll_2025: [] }, [SALES]: { parcel_identifier: re, sales: [] } };
+  const { ctx, out } = fakeCtx(re, files);
+  const calls = [];
+  ctx.map = (capture, keys, target) => { calls.push({ capture, keys, ...target }); };
+  await handler(ctx);
+  const lines = (e, f) => calls.filter((m) => m.entity === e && m.field === f).map((m) => roll[m.keys[1]].slice(0, 5)).sort();
+  assert.equal(out.structure_1.number_of_buildings, 2);
+  assert.deepEqual(lines('structure_1', 'number_of_buildings'), ['00005', '00005']);
+  assert.deepEqual(lines('structure_2', 'number_of_buildings'), []);
+  assert.deepEqual(lines('structure_1', 'number_of_stories'), ['00007']);
+  assert.deepEqual(lines('structure_1', 'finished_base_area'), ['00008']);
+  if (out.structure_1.exterior_wall_material_primary) assert.deepEqual(lines('structure_1', 'exterior_wall_material_primary'), ['00006']);
+  assert.deepEqual(lines('layout_1', 'building_number'), ['00005']);
+});
