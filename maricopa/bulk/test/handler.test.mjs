@@ -192,6 +192,77 @@ test('handler(): reads captures from ctx and writes entities and relationships',
   await assert.rejects(handler({ input: { parcel: { parcel_identifier: 'X' }, captures: { captures: [] } } }), /lists no cama/);
 });
 
+// a fake elephant-cli map: records each call; resolves the keys in the capture as map does
+function fakeMap(c) {
+  const calls = [];
+  const map = (capture, keys, opts) => {
+    let v = c[capture];
+    for (const k of keys) { assert.ok(v != null && typeof v === 'object' && k in v, `${capture} ${JSON.stringify(keys)}`); v = v[k]; }
+    calls.push({ capture, keys, ...opts });
+    return v;
+  };
+  return { map, calls };
+}
+const SALE = { PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', GRANTEEOWNERNAME: 'EXAMPLE HOLDINGS LLC' };
+const mappedFixtures = () => [
+  caps({ residential: [RESIDENTIAL], sales: [SALE], secured: { OwnerName: 'EXAMPLE TRUST LLC' },
+    values: [{ page: 'pages/p-00001.json.gz', request: { method: 'GET', url: PAGE }, attributes: { OBJECTID: 7, APN: '99900001', ParcelValuationYear: 2026, FullCashValue: 240000, LandFullCashValue: 48000, ImprovementFullCashValue: 192000, AssessedLimitedPropertyValue: 17000 } }],
+    points: [{ page: 'pages/0000.json', request: { method: 'GET', url: PTS }, attributes: { PropertyFullStreetAddress: '1234 E EXAMPLE RD' }, geometry: { x: -112.01234567, y: 33.45678912 } }] }),
+  caps({ secured: { PUC: '1500', PropertyType: 'COMMERCIAL' }, commercial: [comRow('000201', '5000', '2', 'C'), comRow('000101', '12000', '2', 'C', '1985')] }),
+];
+
+test('mapped work: the output is the same with map; every filled field read from a capture is recorded from it', () => {
+  for (const c of mappedFixtures()) {
+    const seedLink = { names: ['parcel', 'address'], request: { method: 'GET', url: URL_SECURED } };
+    const plain = buildGroup(c, '99900001', {}, seedLink);
+    const { map, calls } = fakeMap(c);
+    const mapped = buildGroup(c, '99900001', {}, seedLink, map);
+    assert.deepEqual(mapped, plain);
+    const objs = byName(mapped);
+    for (const k of calls) {
+      assert.ok(objs[k.entity], k.entity);
+      assert.notEqual(objs[k.entity][k.field], null, `${k.entity}.${k.field}`);
+      assert.equal(k.class, k.entity.replace(/_\d+$/, '').replace(/^.*address$/, 'address'));
+    }
+    const recorded = new Set(calls.map((k) => `${k.entity}.${k.field}`));
+    // fields that are constants, the Seed's, or nulls are not recorded; every other filled field is
+    const notRead = /^(address_1\.(?!section|township|range|latitude|longitude).*|.*\.(is_exterior|monthly_tax_amount|period_start_date|period_end_date|sunbiz_document_number)|tax_1\.tax_year)$/;
+    for (const { name, obj } of mapped.entities) {
+      if (name.startsWith('source_http_request_')) continue;
+      for (const [f, v] of Object.entries(obj)) {
+        if (v == null || notRead.test(`${name}.${f}`) || (f === 'is_finished' && obj.space_type !== 'Building')) continue; // outdoor spaces: never finished
+        assert.ok(recorded.has(`${name}.${f}`), `${name}.${f} not recorded`);
+      }
+    }
+  }
+  const [res] = mappedFixtures();
+  const { map, calls } = fakeMap(res);
+  buildGroup(res, '99900001', {}, null, map);
+  const at = (e, f) => calls.filter((k) => k.entity === e && k.field === f).map((k) => `${k.capture}:${k.keys.join('.')}`);
+  assert.deepEqual(at('structure', 'finished_upper_story_area'), ['cama:records.residential.0.2ndFloor']);
+  assert.deepEqual(at('address_1', 'latitude'), ['gis-address-points:records.0.geometry.y']);
+  assert.deepEqual(at('geometry_1', 'polygon'), ['gis-parcels:records.0.shape.parts.0']);
+  assert.deepEqual(at('tax_2', 'tax_year'), ['gis-parcel-values:records.0.attributes.ParcelValuationYear']);
+  assert.deepEqual(at('company_1', 'name'), ['sales-affidavits:records.0.GRANTEEOWNERNAME']);
+  assert.deepEqual(at('address_1', 'street_name'), []);
+});
+
+test('mapped work: handler() passes ctx.map and writes the same files', async () => {
+  const c = mappedFixtures()[0];
+  const run = async (map) => {
+    const written = {}; const relsOut = [];
+    await handler({
+      input: { parcel: { parcel_identifier: '99900001' }, address: { unnormalized_address: null }, source_http_request: { method: 'GET', url: URL_SECURED }, captures: { captures: Object.keys(c).map((name) => ({ name, path: `captures/${name}.json` })) } },
+      readCapture: async (n) => JSON.stringify(c[n]), writeJson: async (n, o) => { written[n] = o; }, writeRelationship: async (r) => { relsOut.push(r); }, ...(map ? { map } : {}),
+    });
+    return { written, relsOut };
+  };
+  const calls = [];
+  const withMap = await run((capture, keys, opts) => { calls.push({ capture, keys, ...opts }); });
+  assert.deepEqual(withMap, await run(null));
+  assert.ok(calls.some((k) => k.entity === 'property' && k.field === 'parcel_identifier' && k.capture === 'cama'));
+});
+
 test('code tables and parsers', () => {
   assert.equal(classify('0300').property_type, 'MultipleFamily');
   assert.equal(classify('0342').number_of_units_type, 'Four');
