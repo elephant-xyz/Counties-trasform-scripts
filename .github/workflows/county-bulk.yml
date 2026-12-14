@@ -12,6 +12,7 @@ on:
       - "fulton/bulk/**"
       - "hillsborough/bulk/**"
       - "gwinnett/bulk/**"
+      - "duval/bulk/**"
       - ".github/workflows/county-bulk.yml"
 
 permissions:
@@ -43,6 +44,8 @@ jobs:
         run: node --test hillsborough/bulk/test/*.test.mjs
       - name: Gwinnett
         run: node --test gwinnett/bulk/test/*.test.mjs
+      - name: Duval
+        run: node --test duval/bulk/test/*.test.mjs
       - name: Hillsborough address-repair block is the synced master
         run: node hillsborough/bulk/sync-address.mjs --check
       - name: Address-repair blocks are the synced master
