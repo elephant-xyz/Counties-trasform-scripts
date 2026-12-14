@@ -107,6 +107,9 @@ field was read from becomes a `work` record: `stage` mapped, `from` the value's 
   improvement cells or style when they decide it; a sum from each addend). Fixed values (`country_code` "US",
   `improvement_status` "Permitted") are not read from the page and are not mapped, and neither is the script's own
   `address.json` / `parcel.json` (the Seed's are written instead).
+- A value the page shows twice is mapped from both places when they read the same: the current-year Appraised /
+  Assessed table and the newest history row; a card's Att Garage Sq Ft and the Additions garage sections that add
+  up to it; the owner name and the Grantee of the sale it completes. A cell that disagrees is not a source.
 - Values are computed exactly as before: with or without `map`, the output is the same. `map`'s own read of each
   element is compared with the script's; a difference is only logged.
 

@@ -236,7 +236,9 @@ function mapLayouts(page) {
     if ((size != null || garageFromAdditions.has(cardNo)) && byCard.get(cardNo) && (size > 0 || garageFromAdditions.has(cardNo))) {
       const l = blankLayout("Attached Garage", false, false);
       if (size > 0) l.size_square_feet = size;
-      noteAll(l, ["space_type", "size_square_feet"], g != null && g > 0 ? [c, "Att Garage Sq Ft"] : garageCells.get(cardNo) || []);
+      // From the card's size; from the sketch sections when the card has none, or as well when they add up to it.
+      const fromCard = g != null && g > 0;
+      noteAll(l, ["space_type", "size_square_feet"], fromCard ? [c, "Att Garage Sq Ft"] : [], !fromCard || sketch === g ? garageCells.get(cardNo) || [] : []);
       byCard.get(cardNo).children.push({ layout: l, from: g > 0 ? "Att Garage Sq Ft" : "Additions garage sections" });
     }
   });
