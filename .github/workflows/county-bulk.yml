@@ -10,6 +10,7 @@ on:
       - "tarrant/bulk/**"
       - "denton/bulk/**"
       - "fulton/bulk/**"
+      - "dallas/bulk/**"
       - "hillsborough/bulk/**"
       - "gwinnett/bulk/**"
       - ".github/workflows/county-bulk.yml"
@@ -39,6 +40,8 @@ jobs:
         run: node --test denton/bulk/test/*.test.mjs
       - name: Fulton
         run: node --test fulton/bulk/test/*.test.mjs
+      - name: Dallas
+        run: node --test dallas/bulk/test/*.test.mjs
       - name: Hillsborough
         run: node --test hillsborough/bulk/test/*.test.mjs
       - name: Gwinnett
