@@ -227,3 +227,102 @@ test('geometry: the published boundary is written verbatim (but for the request 
   assert.equal(g2.length, 1);
   assert.notDeepEqual(g2[0].obj, geoFields);
 });
+
+// ---------------------------------------------------------------- map: recording what each field was read from
+// A stand-in for elephant-cli's ctx.map: reads the value at the keys and remembers the call.
+function recorder(caps) {
+  const calls = [];
+  const map = (capture, keys, target) => {
+    calls.push({ capture, keys, ...target });
+    return keys.reduce((node, k) => (node == null ? undefined : node[k]), caps[capture]);
+  };
+  return { map, calls };
+}
+const recorded = (calls, entity, field) => calls.filter((x) => x.entity === entity && x.field === field).map((x) => [x.capture, ...x.keys].join('.'));
+function residential() {
+  const hub = hubRow({
+    PIN_NUM: '0000000002', REID: '0000002', OWNER: 'SAMPLE, ALEX QUINN', ADDR1: '1 MAIL ST', ADDR2: 'CARY NC 27511', DEED_BOOK: '012345', DEED_PAGE: '00678',
+    DEED_DATE: '2021/05/04 00:00:00+00', SALE_DATE: '2021/05/04 00:00:00+00', TOTSALPRICE: '450000', DEED_ACRES: '0.3', SHAPEAREA: '13000.4',
+    BLDG_VAL: '300000', LAND_VAL: '100000', TOTAL_VALUE_ASSD: '400000', HEATEDAREA: '2100', YEAR_BUILT: '1999', TOTUNITS: '1', TYPE_USE_DECODE: 'SINGLFAM',
+    LAND_CLASS_DECODE: 'Residential Less Than 10 Acres', DESIGN_STYLE_DECODE: 'Ranch', PROPDESC: 'LO1 SAMPLE SUB', SITE_ADDRESS: '200 TESTING LN',
+    STNUM: '200', STNAME: 'TESTING', STYPE: 'LN', CITY_DECODE: 'CARY', ZIPNUM: '27511',
+  });
+  const gis = { parcel_identifier: '0000000002', hub: [hub], layer: [], features: [] };
+  const cama = {
+    parcel_identifier: '0000000002',
+    cards: [card({ reid: '0000002', card: '1', landSaleDate: '2015-02-01', landSalePrice: '90000' })],
+    bills: [bill({ account: '0000000002', tax_year: '2025', year_for: '2025', reid: '0000002' }),
+      bill({ account: '0000000002', tax_year: '2026', year_for: '2026', billing_type: '000000', reid: '0000002', building_value: '300000', land_value: '100000', total_real_value: '400000', net_billable_value: '400000', total_billed: '000003650.25' })],
+    roll_2023: [{ reid: '0000002', card: '01', bldg_value: '250000', land_value: '80000', total_sale_price: '450000', total_sale_date: '44320', land_sale_price: '0', land_sale_date: '', deed_book: '12345', deed_page: '678', deed_date: '44320' }],
+    roll_2019: [{ reid: '0000002', card: '01', bldg_value: '200000', land_value: '60000', total_sale_price: '310000', total_sale_date: '41000', land_sale_price: '', land_sale_date: '', deed_book: '9000', deed_page: '12', deed_date: '41000' }],
+    qualified_sales: [{ REID: '0000002', SALE_DATE: '44000', SALE_PRICE: '440000', SALE_DEED_BOOK: '012000', SALE_DEED_PAGE: '00600' }],
+  };
+  const reg = { parcel_identifier: '0000000002', geometry: [{ request_identifier: '0000000002', polygon: [{ latitude: 35.1, longitude: -78.1 }, { latitude: 35.2, longitude: -78.1 }, { latitude: 35.1, longitude: -78.1 }] }] };
+  return { prop: gisProp('0000000002', '0000002', hub), gis, cama, reg };
+}
+
+test('map: recording changes no entity, value or relationship', () => {
+  const { prop, gis, cama, reg } = residential();
+  const plain = buildGroup(prop, structuredClone(gis), structuredClone(cama), URLS, {}, structuredClone(reg));
+  const { map, calls } = recorder({ [GIS]: gis, [CAMA]: cama, [REG]: reg });
+  const mapped = buildGroup(prop, gis, cama, URLS, {}, reg, null, map);
+  assert.deepEqual(mapped, plain);
+  assert.ok(calls.length > 0);
+});
+
+test('map: each filled field is recorded from the keys of the capture it was read from', () => {
+  const { prop, gis, cama, reg } = residential();
+  const caps = { [GIS]: gis, [CAMA]: cama, [REG]: reg };
+  const { map, calls } = recorder(caps);
+  const r = buildGroup(prop, gis, cama, URLS, {}, reg, null, map);
+  const e = byName(r);
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), []); // the Seed's
+  assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['gis-parcels.hub.0.HEATEDAREA']);
+  assert.deepEqual(recorded(calls, 'property', 'property_usage_type'), ['gis-parcels.hub.0.TYPE_USE_DECODE', 'gis-parcels.hub.0.LAND_CLASS_DECODE']);
+  assert.deepEqual(recorded(calls, 'lot', 'lot_area_sqft'), ['gis-parcels.hub.0.SHAPEAREA']); // SHAPE.AREA: not in the row
+  assert.deepEqual(recorded(calls, 'structure', 'architectural_style_type'), ['gis-parcels.hub.0.DESIGN_STYLE_DECODE']);
+  assert.deepEqual(recorded(calls, 'structure', 'attachment_type'), []); // null
+  assert.deepEqual(recorded(calls, 'geometry_1', 'polygon'), ['registered-seeds.geometry.0.polygon']);
+  assert.deepEqual(recorded(calls, 'person_1', 'last_name'), ['gis-parcels.hub.0.OWNER']);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'unnormalized_address'), ['gis-parcels.hub.0.ADDR1', 'gis-parcels.hub.0.ADDR2', 'gis-parcels.hub.0.ADDR3']);
+  // the 2026 bill: one fixed-width line, so every field is recorded from the line
+  const bill26 = Object.entries(e).find(([n, o]) => n.startsWith('tax_') && o.tax_year === 2026)[0];
+  assert.deepEqual(recorded(calls, bill26, 'yearly_tax_amount'), ['cama.bills.1']);
+  const roll23 = Object.entries(e).find(([n, o]) => n.startsWith('tax_') && o.tax_year === 2023)[0];
+  assert.deepEqual(recorded(calls, roll23, 'property_assessed_value_amount'), ['cama.roll_2023.0.bldg_value', 'cama.roll_2023.0.land_value']);
+  const sale = (d) => Object.entries(e).find(([n, o]) => n.startsWith('sales_history_') && o.ownership_transfer_date === d)[0];
+  assert.deepEqual(recorded(calls, sale('2021-05-04'), 'ownership_transfer_date'), ['gis-parcels.hub.0.SALE_DATE']);
+  assert.deepEqual(recorded(calls, sale('2020-06-18'), 'purchase_price_amount'), ['cama.qualified_sales.0.SALE_PRICE']);
+  assert.deepEqual(recorded(calls, sale('2015-02-01'), 'ownership_transfer_date'), ['cama.cards.0']);
+  // every call names a written entity, a field it filled, its class, and keys that hold a value
+  for (const x of calls) {
+    assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
+    assert.ok(x.keys.reduce((node, k) => node[k], caps[x.capture]) != null, x.keys.join('.'));
+  }
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'geometry_1').class, 'geometry');
+});
+
+test('map: an account with no GIS row is recorded from its card lines (summed fields from every card)', () => {
+  const base = { reid: '0008888', cards: '2', stnum: '5', stname: 'SAMPLE', stype: 'AVE', city: 'CAR', zip: '27513', pin: '0123.45 67 0000 000', landClass: 'C', typeUse: '48', bldg: '800000', land: '200000', acres: '1.5' };
+  const cards = [card({ ...base, card: '2', heated: '3000', units: '2' }), card({ ...base, card: '1', heated: '5000', units: '3', yearBuilt: '1988' })];
+  const desc = { kind: 'account', parcel_identifier: '0123670000', request_identifier: '0008888', request: { method: 'GET', url: URLS.extract }, site: cardSite(cards[1]) };
+  const cama = { parcel_identifier: '0008888', cards, bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] };
+  const { map, calls } = recorder({ [CAMA]: cama });
+  buildGroup({ key: '0008888', reids: ['0008888'], seed: desc }, null, cama, URLS, {}, null, null, map);
+  assert.deepEqual(recorded(calls, 'property', 'property_structure_built_year'), ['cama.cards.1']); // card 1 is the second line
+  assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['cama.cards.1', 'cama.cards.0']);
+  assert.deepEqual(recorded(calls, 'lot', 'lot_size_acre'), ['cama.cards.1']);
+});
+
+test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
+  const { prop, gis, cama } = residential();
+  const files = { [GIS]: gis, [CAMA]: cama };
+  const calls = [];
+  await handler({
+    input: { parcel: { parcel_identifier: '0000000002' }, source_http_request: prop.seed.request, captures: { captures: [{ name: GIS }, { name: CAMA }], provenance: {}, property: prop } },
+    readCapture: async (n) => JSON.stringify(files[n]), writeJson: async () => {}, writeRelationship: async () => {},
+    map: (capture, keys, target) => calls.push({ capture, keys, target }),
+  });
+  assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'livable_floor_area'));
+});

@@ -178,6 +178,19 @@ round. The published groups linked the one-line Seed address from `property_has_
 `address_1` when the split is safe (421 of 459 in the sample). Otherwise it is left unlinked, and the Seed keeps the
 address.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --embed-captures --record-work`, Transform's per-county `recordMappedWork`),
+every filled field is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value it was read from in
+its capture, `to` the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every
+value exactly as before; each entity names, per field, the `[object, key]` pairs of the parsed captures it read, and
+`recordMapped` calls `ctx.map` for the fields that are filled. A field computed from several values (a classification,
+a sum over the cards, assessed = building + land) is recorded from each of them. An extract card or a bill is one
+fixed-width line, so one source value: its fields are recorded from the line (`$.cards[n]`, `$.bills[n]`). A published
+boundary is recorded from its `polygon` in `registered-seeds` (one unit per vertex coordinate). Not recorded: the Seed's
+values (`parcel_identifier`, `address_1`, which is split from the Seed's address), fixed values and nulls. Without
+`ctx.map` (older elephant-cli, or the tests) nothing is recorded, and the output is the same with or without it.
+
 ### Whole county (dry run of `buildGroup` over every zip, 4 shards)
 
 458,118 properties built, **0 errors**, at most 40 entities + relationships per property (Transform's limit is 512).

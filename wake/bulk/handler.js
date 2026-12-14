@@ -748,10 +748,11 @@ const STRUCTURE_NULLS = [
 const TAX_NULLS = { monthly_tax_amount: null, period_start_date: null, period_end_date: null };
 const lotType = (acres) => (acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre');
 
+// Each outer ring of a GeoJSON geometry as a polygon, with where it was read ([part, 0]: the ring of its part).
 function polygons(g) {
   if (!g?.coordinates) return [];
   const parts = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-  return parts.map((part) => part[0].map(([lon, lat]) => ({ latitude: lat, longitude: lon }))).filter((r) => r.length >= 3);
+  return parts.map((part) => ({ polygon: part[0].map(([lon, lat]) => ({ latitude: lat, longitude: lon })), at: [part, 0] })).filter((r) => r.polygon.length >= 3);
 }
 
 /** A request URL with its query string -> lexicon request form. */
@@ -794,12 +795,18 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null)
  *  prop     captures.json `property` ({ key, seed: {kind, parcel_identifier, request_identifier, request, site}, reids })
  *  gis      captures/gis-parcels.json (or null); cama: captures/cama.json (or null)
  *  urls     { extract, bills, roll_2023, roll_2019, qualified_sales }: each source file's download request
+ *  map      ctx.map of elephant-cli (or null): records, per filled field, the capture values it was read from
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. The Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten).
+ *
+ * Every value is computed as before; ent() also takes, per field, the [object, key] pairs of the parsed captures the
+ * value was read from (see recordMapped). An extract card or bill is one fixed-width line, so one source value: its
+ * fields are recorded from the line ([cama.cards, n] / [cama.bills, n]).
  */
-export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedReq = null) {
-  const entities = []; const relationships = []; const rc = {};
-  const ent = (name, obj) => { entities.push({ name, obj }); return name; };
+export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedReq = null, map = null) {
+  const entities = []; const relationships = []; const rc = {}; const from = new Map();
+  const ent = (name, obj, src = null) => { entities.push({ name, obj }); if (src) from.set(name, src); return name; };
+  const lineAt = (lines, line) => [lines, lines.indexOf(line)]; // a card line -> where it is in cama.cards
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
   const seed = seedFiles(prop.seed);
   const seedBase = { source_http_request: prop.seed.request };
@@ -821,8 +828,10 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
 
   // ---------- property ----------
   let ownerBase = null, propObj, structure = null, transfers = [], ownerRaw = null, mail = null, lotObj = null, taxNull = null, parts = null, base;
+  let propSrc, structureSrc = null, lotSrc = null, taxNullSrc = null, ownerSrc = [], mailSrc = [];
   if (g) {
     base = gisBase;
+    const G = (...keys) => keys.map((k) => [g, k]);
     const cls = classifyGis(g);
     const yb = num(g.YEAR_BUILT), heated = num(g.HEATEDAREA), units = num(g.TOTUNITS);
     propObj = {
@@ -838,23 +847,34 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
       ...(str(g.BILLING_CLASS_DECODE) === 'Life Estate' ? { ownership_estate_type: 'LifeEstate' } : {}),
       ...(str(g.LAND_CLASS_DECODE) === 'Historic' ? { historic_designation: true } : {}),
     };
+    const kinds = G('LAND_CLASS_DECODE', 'TYPE_USE_DECODE', 'DESIGN_STYLE_DECODE', 'BLDG_VAL');
+    propSrc = { property_type: kinds, property_legal_description_text: G('PROPDESC'), property_usage_type: G('TYPE_USE_DECODE', 'LAND_CLASS_DECODE'),
+      build_status: G('LAND_CLASS_DECODE', 'BLDG_VAL', 'TYPE_USE_DECODE'), structure_form: G('TYPE_USE_DECODE', 'DESIGN_STYLE_DECODE'),
+      number_of_units_type: G('TYPE_USE_DECODE'), number_of_units: G('TOTUNITS'), property_structure_built_year: G('YEAR_BUILT'),
+      livable_floor_area: G('HEATEDAREA'), ownership_estate_type: G('BILLING_CLASS_DECODE'), historic_designation: G('LAND_CLASS_DECODE') };
     if (Object.keys(cls.structure).length) structure = cls.structure;
+    structureSrc = { architectural_style_type: G('DESIGN_STYLE_DECODE'), attachment_type: G('DESIGN_STYLE_DECODE') };
     const acres = num(g.DEED_ACRES) > 0 ? Math.round(num(g.DEED_ACRES) * 10000) / 10000 : null;
     const areaRaw = num(g.SHAPEAREA ?? g['SHAPE.AREA']);
     const sqft = areaRaw > 0 ? Math.round(areaRaw) : null;
     if (acres != null || sqft != null) lotObj = { ...base, ...nulls(LOT_NULLS), ...(acres != null ? { lot_size_acre: acres } : {}), lot_area_sqft: sqft && sqft >= 1 ? sqft : null, lot_type: lotType(acres ?? sqft / 43560) };
+    const area = G(g.SHAPEAREA != null ? 'SHAPEAREA' : 'SHAPE.AREA'); // the column areaRaw was read from
+    lotSrc = { lot_size_acre: G('DEED_ACRES'), lot_area_sqft: area, lot_type: acres != null ? G('DEED_ACRES') : area };
+    taxNullSrc = { property_assessed_value_amount: G('TOTAL_VALUE_ASSD'), property_land_amount: G('LAND_VAL'), property_building_amount: G('BLDG_VAL') };
     const total = money(g.TOTAL_VALUE_ASSD), land = money(g.LAND_VAL), bldg = money(g.BLDG_VAL);
     if (total != null || land != null || bldg != null) taxNull = { ...base, tax_year: null, ...(total != null ? { property_assessed_value_amount: total } : {}), property_land_amount: land, property_building_amount: bldg, ...TAX_NULLS };
     const saleDate = isoOk(hubDate(g.SALE_DATE)), deedDate = isoOk(hubDate(g.DEED_DATE));
     const price = money(g.TOTSALPRICE);
     const book = str(g.DEED_BOOK), page = str(g.DEED_PAGE);
     const hasDeed = !!(book && page && !/^0+$/.test(book));
-    if (saleDate) transfers.push({ base, date: saleDate, price: price > 0 ? price : null, deed: hasDeed && deedDate === saleDate ? { book, page } : null });
-    if (hasDeed && deedDate && deedDate !== saleDate) transfers.push({ base, date: deedDate, price: null, deed: { book, page } });
-    ownerRaw = g.OWNER;
+    const deedSrc = { book: G('DEED_BOOK'), page: G('DEED_PAGE') };
+    if (saleDate) transfers.push({ base, date: saleDate, price: price > 0 ? price : null, deed: hasDeed && deedDate === saleDate ? { book, page } : null,
+      src: { date: G('SALE_DATE'), price: G('TOTSALPRICE'), ...deedSrc } });
+    if (hasDeed && deedDate && deedDate !== saleDate) transfers.push({ base, date: deedDate, price: null, deed: { book, page }, src: { date: G('DEED_DATE'), ...deedSrc } });
+    ownerRaw = g.OWNER; ownerSrc = G('OWNER'); mailSrc = G('ADDR1', 'ADDR2', 'ADDR3');
     const o = owner(ownerRaw);
     // transform.mjs: an owner (or a deed) with no dated transfer gets one undated transfer to hang on.
-    if (!transfers.length && (o || hasDeed)) transfers.push({ base, date: null, price: null, deed: hasDeed ? { book, page } : null, undated: true });
+    if (!transfers.length && (o || hasDeed)) transfers.push({ base, date: null, price: null, deed: hasDeed ? { book, page } : null, undated: true, src: deedSrc });
     const m = [str(g.ADDR1), str(g.ADDR2), str(g.ADDR3)].filter(Boolean).join(', ');
     mail = m || null;
     parts = { number: str(g.STNUM), name: str(g.STNAME), unit: str(g.STMISC) };
@@ -863,6 +883,14 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     const { prop: p, style } = classifyCards(cards, stats);
     propObj = { ...base, parcel_identifier: seed.parcel.parcel_identifier, ...p, property_legal_description_text: str(cardField(cards[0], 'desc')) };
     if (style) structure = style;
+    // card 1's line, or every card's for the fields summed over the cards
+    const C = [lineAt(cama.cards, cards[0])];
+    const every = (keys) => Object.fromEntries(keys.map((k) => [k, C]));
+    propSrc = { ...every(Object.keys(p)), property_legal_description_text: C,
+      livable_floor_area: cards.map((c) => lineAt(cama.cards, c)), number_of_units: cards.map((c) => lineAt(cama.cards, c)) };
+    structureSrc = every(Object.keys(style ?? {}));
+    lotSrc = every(['lot_size_acre', 'lot_type']);
+    taxNullSrc = every(['property_assessed_value_amount', 'property_land_amount', 'property_building_amount']);
     const f = (k) => str(cardField(cards[0], k));
     const acres = num(f('acres'));
     if (acres != null && acres > 0) lotObj = { ...base, ...nulls(LOT_NULLS), lot_size_acre: Math.round(acres * 10000) / 10000, lot_area_sqft: null, lot_type: lotType(acres) };
@@ -872,9 +900,12 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     const price = num(f('saleTotal'));
     const book = f('deedBook'), page = f('deedPage');
     const hasDeed = !!(book && page && !/^0+$/.test(book));
-    if (saleDate) transfers.push({ base, date: saleDate, price: price > 0 ? price : null, deed: hasDeed && deedDate === saleDate ? { book, page } : null });
-    if (hasDeed && deedDate && deedDate !== saleDate) transfers.push({ base, date: deedDate, price: null, deed: { book, page } });
+    const cardSrc = { date: C, price: C, book: C, page: C };
+    if (saleDate) transfers.push({ base, date: saleDate, price: price > 0 ? price : null, deed: hasDeed && deedDate === saleDate ? { book, page } : null, src: cardSrc });
+    if (hasDeed && deedDate && deedDate !== saleDate) transfers.push({ base, date: deedDate, price: null, deed: { book, page }, src: cardSrc });
     ownerRaw = gisRow ? gisRow.OWNER : cardField(cards[0], 'owner1');
+    ownerSrc = gisRow ? [[gisRow, 'OWNER']] : C;
+    mailSrc = gisRow ? ['ADDR1', 'ADDR2', 'ADDR3'].map((k) => [gisRow, k]) : C;
     if (feature) ownerBase = { source_http_request: requestOf(feature.source_url) };
     const m = (gisRow ? [str(gisRow.ADDR1), str(gisRow.ADDR2), str(gisRow.ADDR3)] : [f('mail1'), f('mail2'), f('mail3')]).filter(Boolean).join(', ');
     mail = m || null;
@@ -882,24 +913,28 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), unit: f('stmisc') };
   }
   transfers.sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''));
-  const p = ent('property', propObj);
+  const p = ent('property', propObj, propSrc);
   rel('property_has_parcel', p, 'parcel');
   const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
   const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
   if (site) rel('property_has_address', p, ent('address_1', site));
-  if (lotObj) rel('property_has_lot', p, ent('lot', lotObj));
-  if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }));
+  if (lotObj) rel('property_has_lot', p, ent('lot', lotObj, lotSrc));
+  if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }, structureSrc));
 
   // ---------- geometry ----------
   // The published group's boundary of this parcel (registered Seeds lookup), verbatim but for request_identifier
   // (gone in lexicon #225) and source_http_request (a link since #225), so its CID is a new one; else the GeoJSON
   // features captured for parcels added after the hub export.
   let gi = 0;
-  for (const { request_identifier, ...obj } of reg?.geometry ?? []) { rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, obj)); bump(stats, 'geometry_registered'); }
+  for (const published of reg?.geometry ?? []) {
+    const { request_identifier, ...obj } = published;
+    rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, obj, Object.fromEntries(Object.keys(obj).map((k) => [k, [[published, k]]]))));
+    bump(stats, 'geometry_registered');
+  }
   if (gi && gis?.features?.length) bump(stats, 'geometry_raw_feature_skipped');
   if (!gi) for (const fe of gis?.features ?? []) {
     const req = requestOf(fe.source_url);
-    for (const polygon of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, polygon }));
+    for (const { polygon, at } of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, polygon }, { polygon: [at] }));
   }
   if (!gi) bump(stats, 'geometry_not_archived');
 
@@ -913,7 +948,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     const pr = num(r.SALE_PRICE);
     const book = str(r.SALE_DEED_BOOK), page = str(r.SALE_DEED_PAGE);
     have.set(d, 'Q');
-    transfers.push({ base: { source_http_request: qReq }, date: d, price: pr > 0 ? pr : null, deed: book && page && !/^0*$/.test(book) ? { book, page } : null, added: 'Q' });
+    transfers.push({ base: { source_http_request: qReq }, date: d, price: pr > 0 ? pr : null, deed: book && page && !/^0*$/.test(book) ? { book, page } : null, added: 'Q',
+      src: { date: [[r, 'SALE_DATE']], price: [[r, 'SALE_PRICE']], book: [[r, 'SALE_DEED_BOOK']], page: [[r, 'SALE_DEED_PAGE']] } });
   }
   const byReid = new Map();
   for (const c of cards) { const r = str(cardField(c, 'reid')); if (!byReid.has(r)) byReid.set(r, c); } // lowest card first (sorted)
@@ -923,7 +959,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     if (have.has(d)) { bump(stats, 'land_sale_skip_same_date'); continue; }
     const pr = num(cardField(c1, 'landSalePrice'));
     have.set(d, 'L');
-    transfers.push({ base: { source_http_request: extractReq }, date: d, price: pr > 0 ? pr : null, deed: null, added: 'L' });
+    const C1 = [lineAt(cama.cards, c1)];
+    transfers.push({ base: { source_http_request: extractReq }, date: d, price: pr > 0 ? pr : null, deed: null, added: 'L', src: { date: C1, price: C1 } });
   }
   const existing = [...have.keys()].map((d) => Date.parse(d));
   const taxes = [];
@@ -941,7 +978,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
         const book = str(r.deed_book), page = str(r.deed_page);
         const deedOk = book && page && serialDate(r.deed_date) === d && /^\d+$/.test(book) && /^\d+$/.test(page) && Number(book) > 0;
         have.set(d, `roll${yr}`);
-        transfers.push({ base: { source_http_request: req }, date: d, price: pr > 0 ? pr : null, deed: deedOk ? { book, page } : null, added: `roll${yr}` });
+        transfers.push({ base: { source_http_request: req }, date: d, price: pr > 0 ? pr : null, deed: deedOk ? { book, page } : null, added: `roll${yr}`,
+          src: { date: [[r, dk]], price: [[r, pk]], book: [[r, 'deed_book']], page: [[r, 'deed_page']] } });
       }
     }
     const seen = new Set();
@@ -951,13 +989,14 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
       seen.add(reid);
       const b = num(r.bldg_value) ?? 0, l = num(r.land_value) ?? 0;
       if (b + l <= 0) continue;
-      taxes.push({ source_http_request: req, tax_year: yr, property_building_amount: b, property_land_amount: l, property_assessed_value_amount: b + l, ...TAX_NULLS });
+      taxes.push({ obj: { source_http_request: req, tax_year: yr, property_building_amount: b, property_land_amount: l, property_assessed_value_amount: b + l, ...TAX_NULLS },
+        src: { property_building_amount: [[r, 'bldg_value']], property_land_amount: [[r, 'land_value']], property_assessed_value_amount: [[r, 'bldg_value'], [r, 'land_value']] } });
     }
   }
   const billReq = urls.bills ? { method: 'GET', url: urls.bills } : null;
-  for (const line of cama?.bills ?? []) {
+  (cama?.bills ?? []).forEach((line, n) => {
     const b = (k) => str(billField(line, k));
-    if (b('tax_year') !== '2026' || b('year_for') !== '2026') { bump(stats, 'bill_skip_not_2026'); continue; }
+    if (b('tax_year') !== '2026' || b('year_for') !== '2026') { bump(stats, 'bill_skip_not_2026'); return; }
     const rec = {
       source_http_request: billReq, tax_year: 2026,
       property_building_amount: num(b('building_value')), property_land_amount: num(b('land_value')),
@@ -966,21 +1005,24 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     };
     const relief = num(b('tax_relief_value'));
     if (relief && relief > 0) rec.property_exemption_amount = relief;
-    taxes.push(rec);
-  }
+    const B = [[cama.bills, n]];
+    taxes.push({ obj: rec, src: Object.fromEntries(Object.keys(rec).map((k) => [k, B])) });
+  });
 
   // ---------- tax ----------
   let tn = 0;
-  if (taxNull) rel('property_has_tax', p, ent(`tax_${++tn}`, taxNull));
-  for (const t of taxes) rel('property_has_tax', p, ent(`tax_${++tn}`, t));
+  if (taxNull) rel('property_has_tax', p, ent(`tax_${++tn}`, taxNull, taxNullSrc));
+  for (const t of taxes) rel('property_has_tax', p, ent(`tax_${++tn}`, t.obj, t.src));
 
   // ---------- sales history, deeds, owner ----------
   const shNames = [];
   transfers.forEach((t, i) => {
-    const sh = ent(`sales_history_${i + 1}`, { ...t.base, ownership_transfer_date: t.date, ...(t.price != null ? { purchase_price_amount: t.price } : {}) });
+    const src = t.src ?? {};
+    const sh = ent(`sales_history_${i + 1}`, { ...t.base, ownership_transfer_date: t.date, ...(t.price != null ? { purchase_price_amount: t.price } : {}) },
+      { ownership_transfer_date: src.date ?? [], purchase_price_amount: src.price ?? [] });
     rel('property_has_sales_history', p, sh);
     shNames.push(sh);
-    if (t.deed) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { ...t.base, book: t.deed.book, page: t.deed.page }));
+    if (t.deed) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { ...t.base, book: t.deed.book, page: t.deed.page }, { book: src.book ?? [], page: src.page ?? [] }));
   });
   bump(stats, `transfers_${transfers.length}`);
   // The current owner goes on the base transfer that carries the deed, else on the newest base transfer.
@@ -993,11 +1035,43 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     const name = o.kind === 'company' ? 'company_1' : 'person_1';
     ent(name, o.kind === 'company'
       ? { ...ob, name: o.name, sunbiz_document_number: null }
-      : { ...ob, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null });
+      : { ...ob, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null },
+    Object.fromEntries(['name', 'first_name', 'last_name', 'middle_name', 'suffix_name'].map((k) => [k, ownerSrc])));
     rel(`sales_history_has_${o.kind}`, shNames[i], name);
-    if (mail) rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, unnormalized_address: mail }));
+    if (mail) rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, unnormalized_address: mail }, { unnormalized_address: mailSrc }));
   } else if (o) bump(stats, 'owner_not_written_no_transfer');
-  return { ...linkRequests({ entities, relationships }, seedRequest), stats };
+  const out = linkRequests({ entities, relationships }, seedRequest);
+  if (map) recordMapped(map, out.entities, from, { [GIS]: gis, [CAMA]: cama, [REG]: reg });
+  return { ...out, stats };
+}
+
+// ===================================== mapped work (elephant-cli map) =====================================
+/**
+ * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
+ * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
+ * [object, key] pairs of the parsed captures; recordMapped finds each object's keys from its capture's root. A field
+ * left null records nothing, nor does a key the capture does not have. map only records here: its return value is
+ * not used, so every value written is the one buildGroup computed.
+ */
+export function recordMapped(map, entities, from, captures) {
+  const origin = new WeakMap();
+  const index = (capture, node, keys) => {
+    if (node === null || typeof node !== 'object') return;
+    origin.set(node, { capture, keys });
+    for (const k of Object.keys(node)) index(capture, node[k], keys.concat(Array.isArray(node) ? Number(k) : k));
+  };
+  for (const [name, c] of Object.entries(captures)) if (c) index(name, c, []);
+  for (const { name, obj } of entities) {
+    const src = from.get(name);
+    if (!src) continue;
+    for (const [field, pairs] of Object.entries(src)) {
+      if (obj[field] == null) continue;
+      for (const [node, key] of pairs) {
+        const at = origin.get(node);
+        if (at && !(typeof key === 'number' && key < 0)) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
+      }
+    }
+  }
 }
 
 // ===================================== source requests (lexicon #225) =====================================
@@ -1049,7 +1123,8 @@ export async function handler(ctx) {
   const cama = await read(CAMA);
   const urls = Object.fromEntries(Object.entries(meta.provenance?.[CAMA]?.files ?? {}).map(([k, v]) => [k, v.request_url ?? null]));
   const reg = await read(REG);
-  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null);
+  const map = typeof ctx.map === 'function' ? ctx.map : null;
+  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null, map);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));
