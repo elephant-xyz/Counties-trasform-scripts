@@ -677,7 +677,8 @@ export function outerRings(records, propid, stats = {}) {
     for (const ring of (f.geometry && f.geometry.rings) || []) {
       if (ring.length < 4) { bump(stats, 'geometry_ring_under_4_points'); continue; }
       if (signedArea(ring) > 0) { bump(stats, 'geometry_hole_not_written'); continue; }
-      out.push({ request: requestOf(r.request), polygon: ring.map(([x, y]) => ({ latitude: y, longitude: x })) });
+      out.push({ request: requestOf(r.request), polygon: ring.map(([x, y]) => ({ latitude: y, longitude: x })),
+        at: ['records', records.indexOf(r), 'feature', 'geometry', 'rings', f.geometry.rings.indexOf(ring)] });
     }
   }
   return out;
@@ -710,9 +711,15 @@ export function siteAddress(seed, prop, stats, row = null) {
   if (row && (up(parsed.fields.street_number) !== up(row.situsbldgnum) || up(parsed.fields.street_name) !== up(row.situsstreetname)
     || (present(row.situsunit) && up(parsed.fields.unit_identifier) !== up(row.situsunit)))) { bump(stats, 'address_repair_disagrees_with_roll_parts'); return null; }
   const f = { ...parsed.fields };
-  for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
+  // mapped work: the split's fields come from the roll's situsconcat; city and ZIP the split lacks from situscity and
+  // situszip (the Seed's own fields); block and lot from the legal columns
+  const at = (...cols) => (row ? cols.filter((c) => present(row[c]) !== null).map((c) => [CAMA, ['records', 0, c]]) : []);
+  const from = Object.fromEntries(Object.keys(f).map((k) => [k, at('situsconcat')]));
+  const extra = { city_name: 'situscity', postal_code: 'situszip' };
+  for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) { f[k] = a[k]; from[k] = extra[k] ? at(extra[k]) : []; }
+  from.block = at('legalabssubblock'); from.lot = at('legalabssublot');
   bump(stats, 'address_repaired');
-  return { obj: {
+  return { from, obj: {
     source_http_request: seed.request, ...f,
     county_name: 'Collin', country_code: a.country_code || 'US', block: a.block ?? null, lot: a.lot ?? null,
     route_number: null, township: null, range: null, section: null,
@@ -760,6 +767,39 @@ export function linkRequests(entities, relationships, seedLink = null) {
   return { entities: [...out, ...reqs], relationships: rels };
 }
 
+// ===================================== mapped work =====================================
+// What each written field was read from, for elephant-cli's map (`package --record-work`): `from` names, per field,
+// the source values as [capture, keys from the capture's root] (the JSONPath `elephant-cli units` lists). A field
+// computed from several values (a code lookup, a year's period dates, a ring's points) is recorded from each of them.
+// The Seed's entities (parcel, address), fixed values and the embedded entity list are not mapped; address_1 (split from
+// the roll's situsconcat) is recorded from it; a jurisdiction is recorded from the roll's entitycodes that selected it.
+// recordMapped calls map once per source value of every field the entity was written with (a null field records
+// nothing); without map nothing is recorded and nothing else changes.
+export function recordMapped(entities, sources, map) {
+  if (!map) return;
+  for (const { name, obj } of entities) {
+    const from = sources.get(name);
+    if (!from) continue;
+    for (const [field, refs] of Object.entries(from)) {
+      if (obj[field] == null) continue;
+      for (const [capture, keys] of refs) map(capture, keys, { entity: name, field, class: requestClassOf(name) });
+    }
+  }
+}
+
+// Polygon points of one account above which its polygons are not recorded as mapped work (see buildGroup).
+export const MAP_POLYGON_POINTS = 200;
+
+// The roll columns classify() read for property_type, property_usage_type and structure_form.
+function classifyColumns(row) {
+  const code = String(present(row.propcategorycode) ?? '');
+  const cols = ['proptype', 'propcategorycode'];
+  if (code === 'A') cols.push('udipropflag');
+  if (code.startsWith('C')) cols.push('propsubtype');
+  if (['O', 'E', 'F1', 'F2'].includes(code)) cols.push('currvalimprv');
+  return cols;
+}
+
 // ===================================== County group =====================================
 /**
  * One account's County group from its raw rows. cama: captures/cama.json; gis: captures/gis-parcels.json (or null).
@@ -767,7 +807,7 @@ export function linkRequests(entities, relationships, seedLink = null) {
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests).
  */
-export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
+export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = null) {
   const rows = cama.records || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} roll rows (expected exactly 1)`);
   const row = rows[0];
@@ -777,9 +817,11 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
   const req = requestOf(cama.source && cama.source.request);
   const base = { source_http_request: req };
   const g = (k) => present(row[k]);
-  const entities = []; const relationships = []; const rc = {};
-  const ent = (name, obj) => { entities.push({ name, obj }); return name; };
+  const entities = []; const relationships = []; const rc = {}; const sources = new Map();
+  const ent = (name, obj, from = null) => { entities.push({ name, obj }); if (from) sources.set(name, from); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
+  // the roll columns of the account's row that hold a value: ['cama', ['records', 0, <column>]]
+  const col = (...columns) => columns.filter((c) => g(c) !== null).map((c) => [CAMA, ['records', 0, c]]);
 
   // property
   const seed = seedFiles(row, req);
@@ -799,11 +841,17 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
     ...(units ? { number_of_units: units } : {}),
     ...(g('legalabssubname') ? { subdivision: g('legalabssubname') } : {}),
   };
-  const prop = ent('property', propObj);
+  const classified = col(...classifyColumns(row));
+  const prop = ent('property', propObj, {
+    parcel_identifier: col('propid'), property_legal_description_text: col('legaldescription'),
+    property_type: classified, property_usage_type: classified, structure_form: classified,
+    build_status: col('currvalimprv'), property_structure_built_year: col('imprvyearbuilt'),
+    livable_floor_area: col('imprvmainarea'), number_of_units: col('imprvunits'), subdivision: col('legalabssubname'),
+  });
   rel('property_has_parcel', prop, 'parcel');
   const site = siteAddress(seed, propObj, stats, row);
   if (site === 'address') rel('property_has_address', prop, 'address');
-  else if (site) rel('property_has_address', prop, ent('address_1', site.obj));
+  else if (site) rel('property_has_address', prop, ent('address_1', site.obj, site.from));
 
   // lot
   const sqft = int(g('landsizesqft')), acres = num(g('landsizeacres'));
@@ -814,12 +862,18 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
     lot_area_sqft: sqft && sqft >= 1 ? sqft : null, lot_size_acre: acres,
     landscaping_features: null, view: null, fencing_type: null, fence_height: null, fence_length: null,
     driveway_material: null, driveway_condition: null, lot_condition_issues: null,
-  }));
+  }, { lot_type: col('landsizeacres'), lot_area_sqft: col('landsizesqft'), lot_size_acre: col('landsizeacres') }));
 
   // geometry: one record per outer ring of the account's GIS features
   const rings = gis ? outerRings(gis.records || [], propid, stats) : [];
   if (!rings.length) bump(stats, 'geometry_none');
-  rings.forEach((r, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, { source_http_request: r.request, polygon: r.polygon })));
+  // Each polygon point is two source units, and elephant-cli writes one work record per unit (about 30 ms CPU each):
+  // the polygons of an account with more than MAP_POLYGON_POINTS points are not recorded (counted), so the run stays
+  // well inside Transform's 60 s limit. Their values are written as always.
+  const mapPolygons = rings.reduce((n, r) => n + r.polygon.length, 0) <= MAP_POLYGON_POINTS;
+  if (map && rings.length && !mapPolygons) bump(stats, 'work_polygon_points_over_limit_not_recorded');
+  rings.forEach((r, i) => rel('parcel_has_geometry', 'parcel', ent(`geometry_${i + 1}`, { source_http_request: r.request, polygon: r.polygon },
+    mapPolygons ? { polygon: [[GIS, r.at]] } : null)));
 
   // tax: certified (curr) and previous year; jurisdictions and exemptions for the current roll year
   const currYear = year(row.currvalyear);
@@ -827,7 +881,12 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
   for (const which of ['curr', 'prev']) {
     const t = taxRecord(row, base, which);
     if (!t) continue;
-    const tax = ent(`tax_${++taxN}`, t);
+    const v = (k) => col(`${which}val${k}`);
+    const tax = ent(`tax_${++taxN}`, t, {
+      tax_year: v('year'), period_start_date: v('year'), period_end_date: v('year'),
+      property_building_amount: v('imprv'), property_land_amount: v('land'), property_market_value_amount: v('market'),
+      property_assessed_value_amount: v('assessed'), homestead_cap_loss_amount: v('hscaploss'),
+    });
     rel('property_has_tax', prop, tax);
     if (which !== 'curr' || t.tax_year !== currYear) continue;
     if (currYear !== ENTITY_YEAR) { bump(stats, 'jurisdictions_not_written_entity_year_mismatch'); continue; }
@@ -839,12 +898,14 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
       if (!e) { bump(stats, `entity_unknown_${code}`); continue; }
       const [name, type, offered] = e;
       const jreq = { method: 'GET', url: ENTITY_URL, multiValueQueryString: { entitycode: [code], year: [String(currYear)] } };
-      const j = ent(`tax_jurisdiction_${code.toLowerCase()}`, { source_http_request: jreq, jurisdiction_name: name, jurisdiction_type: jurisdictionType(name, type) });
+      const j = ent(`tax_jurisdiction_${code.toLowerCase()}`, { source_http_request: jreq, jurisdiction_name: name, jurisdiction_type: jurisdictionType(name, type) },
+        { jurisdiction_name: col('entitycodes'), jurisdiction_type: col('entitycodes') });
       rel('tax_has_tax_jurisdiction', tax, j);
       const off = new Set(splitCodes(offered));
       for (const x of exempt) {
         if (!EXEMPTION_TYPE[x] || !off.has(x)) continue;
-        rel('tax_jurisdiction_has_tax_exemption', j, ent(`tax_exemption_${code.toLowerCase()}_${x.toLowerCase()}`, { ...base, exemption_type: EXEMPTION_TYPE[x], tax_year: currYear }));
+        rel('tax_jurisdiction_has_tax_exemption', j, ent(`tax_exemption_${code.toLowerCase()}_${x.toLowerCase()}`, { ...base, exemption_type: EXEMPTION_TYPE[x], tax_year: currYear },
+          { exemption_type: col('exemptcodes'), tax_year: col('currvalyear') }));
         attached.add(x);
       }
     }
@@ -854,7 +915,7 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
   // latest recorded deed (the roll carries one); the owner as its buyer. No price: Texas non-disclosure.
   const deedDate = isoDate(g('deedeffdate') ?? g('deedfiledate'));
   if (deedDate) {
-    const sh = ent('sales_history_1', { ...base, ownership_transfer_date: deedDate });
+    const sh = ent('sales_history_1', { ...base, ownership_transfer_date: deedDate }, { ownership_transfer_date: col(g('deedeffdate') != null ? 'deedeffdate' : 'deedfiledate') });
     rel('property_has_sales_history', prop, sh);
     const deed = { ...base };
     const dt = DEED_TYPE[String(g('deedtypecd') ?? '').toUpperCase()];
@@ -862,22 +923,30 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null) {
     if (g('deedbook')) deed.book = String(g('deedbook'));
     if (g('deedpage')) deed.page = String(g('deedpage'));
     if (g('deednum')) deed.instrument_number = String(g('deednum'));
-    rel('sales_history_has_deed', sh, ent('deed_1', deed));
+    rel('sales_history_has_deed', sh, ent('deed_1', deed, { deed_type: col('deedtypecd'), book: col('deedbook'), page: col('deedpage'), instrument_number: col('deednum') }));
     const o = owner(row);
     bump(stats, `owner_${o.kind === 'unmapped' ? o.reason : o.kind}`);
     const mail = o.kind === 'company' || o.kind === 'person' ? mailingAddress(row, base) : null;
+    const mailFrom = {
+      unnormalized_address: col('owneraddrline1', 'owneraddrline2', 'owneraddrcity', 'owneraddrstate', 'owneraddrzip', 'owneraddrcountry'),
+      city_name: col('owneraddrcity'), state_code: col('owneraddrstate'), postal_code: col('owneraddrzip'),
+      plus_four_postal_code: col('owneraddrzip'),
+    };
     if (o.kind === 'company') {
-      const c = ent('company_1', { ...base, name: o.name, sunbiz_document_number: null });
+      const c = ent('company_1', { ...base, name: o.name, sunbiz_document_number: null }, { name: col('ownername') });
       rel('sales_history_has_company', sh, c);
-      if (mail) rel('company_has_mailing_address', c, ent('mailing_address_1', mail));
+      if (mail) rel('company_has_mailing_address', c, ent('mailing_address_1', mail, mailFrom));
     } else if (o.kind === 'person') {
-      const p = ent('person_1', { ...base, first_name: o.first, last_name: o.last, middle_name: o.middle, prefix_name: null, suffix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null });
+      const p = ent('person_1', { ...base, first_name: o.first, last_name: o.last, middle_name: o.middle, prefix_name: null, suffix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null },
+        { first_name: col('ownername'), last_name: col('ownername'), middle_name: col('ownername') });
       rel('sales_history_has_person', sh, p);
-      if (mail) rel('person_has_mailing_address', p, ent('mailing_address_1', mail));
+      if (mail) rel('person_has_mailing_address', p, ent('mailing_address_1', mail, mailFrom));
     }
   } else bump(stats, 'owner_no_deed');
 
-  return { ...linkRequests(entities, relationships, seedLink), stats };
+  const out = linkRequests(entities, relationships, seedLink);
+  recordMapped(out.entities, sources, map);
+  return { ...out, stats };
 }
 
 export async function handler(ctx) {
@@ -892,7 +961,7 @@ export async function handler(ctx) {
     if (gis.parcel_identifier !== pid) throw new Error(`capture ${GIS} is for ${gis.parcel_identifier}, not ${pid}`);
   }
   const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
-  const { entities, relationships, stats } = buildGroup(cama, gis, pid, {}, seedLink);
+  const { entities, relationships, stats } = buildGroup(cama, gis, pid, {}, seedLink, ctx.map || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

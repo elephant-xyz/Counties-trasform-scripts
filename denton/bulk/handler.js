@@ -710,6 +710,11 @@ export function mailingOf(o) {
   return [s(o.addrDeliveryLine) + (s(o.addrUnitDesignator) ? ` ${s(o.addrUnitDesignator)}` : ''), s(o.addrCity),
     [s(o.addrState), s(o.addrZip)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
+// The columns mailingOf read: the free-form lines when any is filled, else the structured ones
+export function mailingColumns(o) {
+  const free = ['addrFreeForm1', 'addrFreeForm2', 'addrFreeForm3'].filter((k) => s(o[k]));
+  return free.length ? free : ['addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip'].filter((k) => s(o[k]));
+}
 
 // ===================================== property use (v0.4.1) =====================================
 // DCAD state code -> [property_type, property_usage_type, build_status, structure_form, ownership_estate_type]
@@ -1100,7 +1105,9 @@ export function buildGroup(caps, pid, seed, stats = {}, map = null) {
   }, (() => {
     const code = [[prof, 'stateCd'], [prof, 'stateCodes']];
     return { parcel_identifier: [[rec, 'pID']], property_legal_description_text: [[legal, 'legalDescription']],
-      property_type: code, property_usage_type: code, build_status: [...code, [prof, 'imprvMainArea']], structure_form: code,
+      // mapUse: the type and form also depend on the improvement area (improved or not) and unit count
+      property_type: [...code, [prof, 'imprvMainArea'], [prof, 'imprvUnits']], property_usage_type: code,
+      build_status: [...code, [prof, 'imprvMainArea']], structure_form: [...code, [prof, 'imprvMainArea'], [prof, 'imprvUnits']],
       ownership_estate_type: code, number_of_units: [[prof, 'imprvUnits']], number_of_units_type: [[prof, 'imprvUnits']],
       property_structure_built_year: [[prof, 'imprvActualYearBuilt']], property_effective_built_year: [[prof, 'imprvEffYearBuilt']],
       livable_floor_area: [[prof, 'imprvMainArea']], total_area: [[prof, 'imprvTotalArea']], zoning: [[chars, 'zoning']] };
@@ -1405,8 +1412,7 @@ export function buildGroup(caps, pid, seed, stats = {}, map = null) {
       const addMail = (cls, owner, k) => {
         if (!mail) return;
         const an = g.add(`mailing_address_${cls}_${k}`, { ...base, unnormalized_address: mail },
-          { unnormalized_address: ['addrFreeForm1', 'addrFreeForm2', 'addrFreeForm3', 'addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip']
-            .filter((key) => s(o[key])).map((key) => [o, key]) });
+          { unnormalized_address: mailingColumns(o).map((key) => [o, key]) });
         g.link(`${cls}_has_mailing_address`, owner, an);
       };
       if (kind === 'company') {
@@ -1435,9 +1441,11 @@ export function buildGroup(caps, pid, seed, stats = {}, map = null) {
 // The shared address rules (as bulk/handler.js applies them): a parsed, schema-valid site address becomes
 // address_1, linked from property_has_address; otherwise property_has_address is not written.
 // situs: the record's primary situs the Seed's address was built from (split.mjs, seedFromRecord), whose values the
-// parsed fields come from
-const SITUS_KEYS = { street_number: ['streetNum'], street_pre_directional_text: ['streetPrefix'], street_name: ['streetName'],
-  street_suffix_type: ['streetSuffix'], street_post_directional_text: ['streetName'], unit_identifier: ['streetSecondary'],
+// parsed fields come from. The street parts are parsed from the joined street line (situsOf), so a part can come from
+// any of its columns (a suffix written inside streetName, a unit inside the street): each is recorded from all of them.
+const STREET = ['streetNum', 'streetPrefix', 'streetName', 'streetSuffix', 'streetSecondary'];
+const SITUS_KEYS = { street_number: STREET, street_pre_directional_text: STREET, street_name: STREET,
+  street_suffix_type: STREET, street_post_directional_text: STREET, unit_identifier: STREET,
   city_name: ['city'], state_code: ['state'], postal_code: ['zip'], plus_four_postal_code: ['zip'] };
 function repairSiteAddress(g, seed, use, stats, situs = null) {
   const seedAddr = seed.address;
@@ -1453,7 +1461,7 @@ function repairSiteAddress(g, seed, use, stats, situs = null) {
     ...f,
     country_code: 'US',
     route_number: null, township: null, range: null, section: null, block: null,
-  }, situs ? Object.fromEntries(Object.entries(SITUS_KEYS).map(([field, keys]) => [field, keys.map((key) => [situs, key])])) : {});
+  }, situs ? Object.fromEntries(Object.entries(SITUS_KEYS).map(([field, keys]) => [field, keys.filter((key) => s(situs[key])).map((key) => [situs, key])])) : {});
   g.link('property_has_address', 'property', 'address_1');
   bump(stats, 'address_repaired');
 }

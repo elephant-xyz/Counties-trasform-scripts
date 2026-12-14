@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync, inflateRawSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
-import { buildGroup, seedFiles, classify, owner, isParcel, handler, ENTITIES } from '../handler.js';
+import { buildGroup, seedFiles, classify, owner, isParcel, handler, ENTITIES, MAP_POLYGON_POINTS } from '../handler.js';
 import { split } from '../split.mjs';
 
 const PAGE_REQ = { method: 'GET', url: 'https://data.texas.gov/resource/5tkr-3759.json', multiValueQueryString: { $order: ['propid'], $limit: ['5000'], $where: ["propid > '100'"] } };
@@ -241,4 +241,78 @@ test('a repeated exemption code (roll exemptcodes "HS,HS") writes each exemption
   assert.deepEqual(twice.entities, once.entities);
   assert.deepEqual(twice.relationships, once.relationships);
   assert.ok(names.includes('tax_exemption_gcn_hs'));
+});
+
+// ---------------------------------------------------------------- mapped work (elephant-cli map, package --record-work)
+// A map that records its calls and returns the value at the keys, as elephant-cli's does for a JSON capture.
+function recorder(caps) {
+  const calls = [];
+  const map = (capture, keys, target) => { calls.push({ capture, keys, ...target }); return keys.reduce((n, k) => (n == null ? undefined : n[k]), caps[capture]); };
+  return { calls, map };
+}
+const at = (calls, entity, field) => calls.filter((c) => c.entity === entity && c.field === field).map((c) => `${c.capture}:${c.keys.join('.')}`);
+
+test('mapped work: map changes nothing written; every filled field read from the roll or GIS is recorded at its source', () => {
+  const r = row({ propid: '9010', propsubtype: 'Commercial', propcategorycode: 'F1', ownername: 'EXAMPLE HOLDINGS LLC', imprvunits: '4' });
+  const caps = { cama: cap(r), 'gis-parcels': gisCap('9010', [[square(-96.7, 33.0)]]) };
+  const plain = buildGroup(caps.cama, caps['gis-parcels'], '9010', {}, null);
+  const { calls, map } = recorder(caps);
+  const mapped = buildGroup(caps.cama, caps['gis-parcels'], '9010', {}, null, map);
+  assert.deepEqual(mapped.entities, plain.entities);
+  assert.deepEqual(mapped.relationships, plain.relationships);
+  // every recorded source holds a value, on an entity that is written, for a field it is written with
+  const written = byName(mapped);
+  for (const c of calls) {
+    assert.ok(written[c.entity] && written[c.entity][c.field] != null, `${c.entity}.${c.field}`);
+    const v = c.keys.reduce((n, k) => n[k], caps[c.capture]);
+    assert.ok(v !== undefined && v !== null && v !== '', `${c.capture} ${c.keys.join('.')}`);
+  }
+  assert.deepEqual(at(calls, 'property', 'livable_floor_area'), ['cama:records.0.imprvmainarea']);
+  assert.deepEqual(at(calls, 'property', 'property_type'), ['cama:records.0.proptype', 'cama:records.0.propcategorycode', 'cama:records.0.currvalimprv']);
+  assert.deepEqual(at(calls, 'tax_1', 'period_start_date'), ['cama:records.0.currvalyear']);
+  assert.deepEqual(at(calls, 'tax_2', 'property_land_amount'), ['cama:records.0.prevvalland']);
+  assert.deepEqual(at(calls, 'tax_jurisdiction_gcn', 'jurisdiction_name'), ['cama:records.0.entitycodes']);
+  assert.deepEqual(at(calls, 'company_1', 'name'), ['cama:records.0.ownername']);
+  assert.deepEqual(at(calls, 'mailing_address_1', 'postal_code'), ['cama:records.0.owneraddrzip']);
+  assert.deepEqual(at(calls, 'geometry_1', 'polygon'), ['gis-parcels:records.0.feature.geometry.rings.0']);
+  assert.equal(calls.find((c) => c.entity === 'tax_jurisdiction_gcn').class, 'tax_jurisdiction');
+  assert.equal(calls.find((c) => c.entity === 'mailing_address_1').class, 'address');
+  // the Seed's entities and fixed values are not mapped
+  assert.equal(calls.some((c) => ['parcel', 'address'].includes(c.entity)), false);
+  assert.equal(calls.some((c) => c.field === 'county_name' || c.field === 'country_code'), false);
+});
+
+test('mapped work: polygons over MAP_POLYGON_POINTS points are written but not recorded', () => {
+  // a clockwise outer ring of MAP_POLYGON_POINTS + 1 points
+  const ring = [...Array(MAP_POLYGON_POINTS).keys()].map((i) => [-96.7 + i * 1e-6, 33.0 + 1e-3]).concat([[-96.7, 33.0]]);
+  ring.push(ring[0]);
+  const caps = { cama: cap(row({ propid: '9011' })), 'gis-parcels': gisCap('9011', [[ring]]) };
+  const st = {};
+  const { calls, map } = recorder(caps);
+  const g = buildGroup(caps.cama, caps['gis-parcels'], '9011', st, null, map);
+  assert.ok(byName(g).geometry_1);
+  assert.equal(calls.some((c) => c.entity.startsWith('geometry')), false);
+  assert.equal(st.work_polygon_points_over_limit_not_recorded, 1);
+});
+
+test('mapped work: handler passes ctx.map', async () => {
+  const r = row({ propid: '9012' });
+  const caps = { cama: cap(r) };
+  const { calls, map } = recorder(caps);
+  await handler({ input: { parcel: { parcel_identifier: '9012' }, address: {}, source_http_request: PAGE_REQ, captures: { captures: [{ name: 'cama' }] } },
+    readCapture: async (n) => JSON.stringify(caps[n]), writeJson: async () => {}, writeRelationship: async () => {}, map });
+  assert.ok(calls.length > 20);
+});
+
+test('mapped work: a repaired one-line situs (address_1) is recorded from situsconcat and the roll columns it used', () => {
+  // unmapped suffix: the Seed is the one-line situs, split into address_1 (see the "unmapped suffix" test above)
+  const r = row({ propid: '9013', situsstreetsuffix: 'XYZ', situsconcat: '100 EXAMPLE DR , PLANO, TX 75000' });
+  const caps = { cama: cap(r) };
+  const { calls, map } = recorder(caps);
+  const g = buildGroup(caps.cama, null, '9013', {}, null, map);
+  const e = byName(g);
+  if (!e.address_1) return assert.fail('no address_1');
+  assert.deepEqual(at(calls, 'address_1', 'street_name'), ['cama:records.0.situsconcat']);
+  assert.deepEqual(at(calls, 'address_1', 'block'), ['cama:records.0.legalabssubblock']);
+  for (const c of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[c.field] != null, c.field);
 });
