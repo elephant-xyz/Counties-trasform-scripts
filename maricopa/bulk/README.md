@@ -94,6 +94,19 @@ geometry 262/262, tax 253/493, sales 246/246, deeds 246/246, companies 154/154, 
 68 utilities and 188 structured addresses that the published group did not have). Address repair: 188 of the 192
 sample parcels with a situs address (2 condos without a unit, 2 without a house number).
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --record-work`, Transform's per-county `recordMappedWork`), every filled field read
+from a capture is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value in its capture, `to`
+the field), linked from its entity and to the capture's `source_document`. `buildGroup` computes every value exactly as
+before; each entity names, per field, the `[object, key]` pairs it read, and `mappedRecorder` calls `ctx.map` for the
+fields that are filled. A field computed from several values (property type from `PUC` and `PropertyType`, the upper
+story area from the 2nd and 3rd floors, a building count) is recorded from each of them; a polygon from its shape's
+`parts` and `points`. Not recorded: constants (`tax_1.tax_year`, `is_exterior`, null fields) and address_1's street,
+city, ZIP, unit, lot and block (the Seed's address); its `section`/`township`/`range` (parcel layer `STR`) and
+`latitude`/`longitude` (address point) are. Without `ctx.map` (older elephant-cli, or the tests) nothing is indexed or
+recorded.
+
 ## Known gaps and parcel blockers (need a person)
 
 - **Output limit:** 5 parcels have more commercial buildings (262 to 807) than fit in Transform's 512 output files:
