@@ -745,6 +745,33 @@ export function linkRequests(entities, relationships, seedLink = null) {
   return { entities: [...out, ...reqs], relationships: rels };
 }
 
+// ===================================== mapped work =====================================
+// map (ctx.map of elephant-cli, when the run records work, `package --record-work`): every field read from the capture
+// is recorded once per source value it was read from. An entity's `from` names them per field as [row, column] pairs of
+// the parsed capture; recorder() turns a pair into the capture's keys from its root (records.real_acct[0].acct ...)
+// and calls map for each field the entity writes a value for (never null). Values are computed as before: map only
+// records. Without map (older elephant-cli, the tests) recorder() returns a no-op.
+export function recorder(map, capture, name = SOURCE) {
+  if (!map) return () => {};
+  const origin = new WeakMap(); // each object of the parsed capture -> its keys from the root
+  const index = (node, keys) => {
+    if (node === null || typeof node !== 'object') return;
+    origin.set(node, keys);
+    for (const k of Object.keys(node)) index(node[k], keys.concat(Array.isArray(node) ? Number(k) : k));
+  };
+  index(capture, []);
+  return (entity, fields, from) => {
+    for (const [field, pairs] of Object.entries(from)) {
+      if (fields[field] == null) continue;
+      for (const [row, column] of pairs) {
+        const keys = row && origin.get(row);
+        // a blank or all-space column is no source value
+        if (keys && str(row[column]) != null) map(name, keys.concat(column), { entity, field, class: requestClassOf(entity) });
+      }
+    }
+  };
+}
+
 // ===================================== County group =====================================
 /**
  * One account's County group from its raw HCAD rows.
@@ -752,9 +779,10 @@ export function linkRequests(entities, relationships, seedLink = null) {
  *   permits: [row...], parcel_tieback: [row...], jurisdictions: [row...] } }.
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
- * entities and the input's source_http_request.json (linkRequests).
+ * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
+ * source values as mapped work (recorder).
  */
-export function buildGroup(cap, pid, stats = {}, seedLink = null) {
+export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
   const recs = cap.records || {};
   const rows = recs.real_acct || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} real_acct rows (expected exactly 1)`);
@@ -764,7 +792,9 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
   const req = sourceRequest(cap.source.request.url);
   const base = { source_http_request: req };
   const entities = []; const relationships = []; const rc = {};
-  const ent = (name, obj) => { entities.push({ name, obj }); return name; };
+  const record = recorder(map, cap);
+  // from: {field: [[row, column], ...]}, where each field's value was read (mapped work; nothing when map is absent)
+  const ent = (name, obj, from = {}) => { entities.push({ name, obj }); record(name, obj, from); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
 
   // property (the Seed's parcel and address are the split's, built by seedFiles from the same row)
@@ -780,7 +810,14 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
     property_legal_description_text: legal,
     ...(yr != null && yr >= 1700 && yr <= 2100 ? { property_structure_built_year: yr } : {}),
     ...(bldAr != null && bldAr >= 10 ? { area_under_air: String(Math.round(bldAr)), ...(RESIDENTIAL.test(sc) ? { livable_floor_area: String(Math.round(bldAr)) } : {}) } : {}),
-  });
+  }, (() => {
+    const cls = [[a, 'state_class']];
+    return { parcel_identifier: [[a, 'acct']], property_type: cls, property_usage_type: cls, structure_form: cls,
+      ownership_estate_type: cls, number_of_units: cls, number_of_units_type: cls,
+      build_status: [...cls, [a, 'bld_val'], [a, 'bld_ar']],
+      property_legal_description_text: ['lgl_1', 'lgl_2', 'lgl_3', 'lgl_4'].map((k) => [a, k]),
+      property_structure_built_year: [[a, 'yr_impr']], area_under_air: [[a, 'bld_ar']], livable_floor_area: [[a, 'bld_ar'], ...cls] };
+  })());
   rel('property_has_parcel', prop, 'parcel');
   const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
   if (site) rel('property_has_address', prop, ent('address_1', site));
@@ -794,7 +831,10 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
       lot_area_sqft: sqft != null && sqft > 0 ? Math.round(sqft) : null,
       lot_size_acre: Math.round(ac * 1e6) / 1e6,
       lot_type: ac > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
-    }));
+    }, (() => {
+      const acre = acres != null && acres > 0 ? [[a, 'acreage']] : [[a, 'land_ar']];
+      return { lot_area_sqft: [[a, 'land_ar']], lot_size_acre: acre, lot_type: acre };
+    })()));
   }
 
   // tax: the certified year's values, then the prior year's (prior_* columns of the same row)
@@ -810,7 +850,9 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
       ...(ag != null && ag > 0 ? { agricultural_valuation_amount: ag } : {}),
       ...(rcn != null && rcn > 0 ? { building_replacement_cost_amount: rcn } : {}),
       monthly_tax_amount: null, period_start_date: null, period_end_date: null,
-    });
+    }, { tax_year: [[a, 'yr']], property_land_amount: [[a, 'land_val']], property_building_amount: [[a, 'bld_val']],
+      property_market_value_amount: [[a, 'tot_mkt_val']], property_assessed_value_amount: [[a, 'assessed_val']],
+      agricultural_valuation_amount: [[a, 'ag_val']], building_replacement_cost_amount: [[a, 'tot_rcn_val']] });
     rel('property_has_tax', prop, tax1);
   }
   const pLand = num(a.prior_land_val), pBld = num(a.prior_bld_val), pMkt = num(a.prior_tot_mkt_val), pAg = num(a.prior_ag_val);
@@ -822,12 +864,14 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
       ...(pMkt != null ? { property_market_value_amount: pMkt } : {}),
       ...(pAg != null && pAg > 0 ? { agricultural_valuation_amount: pAg } : {}),
       monthly_tax_amount: null, period_start_date: null, period_end_date: null,
-    }));
+    }, { tax_year: [[a, 'yr']], property_land_amount: [[a, 'prior_land_val']], property_building_amount: [[a, 'prior_bld_val']],
+      property_market_value_amount: [[a, 'prior_tot_mkt_val']], agricultural_valuation_amount: [[a, 'prior_ag_val']] }));
     bump(stats, 'prior_year_tax');
   }
 
   // taxing jurisdictions of the certified year (jurs codes named in HCAD's desc_r_12 table)
   const names = new Map((recs.jurisdictions || []).map((j) => [str(j.Code), str(j.Description)]));
+  const jurRows = new Map((recs.jurisdictions || []).map((j) => [str(j.Code), j])); // where each name was read
   const codes = [...new Set((str(a.jurs) || '').split(' ').filter(Boolean))];
   codes.forEach((code, i) => {
     if (!tax1) { bump(stats, 'jurisdiction_without_tax_row'); return; }
@@ -837,7 +881,10 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
       ...base,
       jurisdiction_name: name || null,
       jurisdiction_type: jurisdictionType(name),
-    });
+    }, (() => {
+      const named = [[a, 'jurs'], [jurRows.get(code), 'Description']];
+      return { jurisdiction_name: named, jurisdiction_type: named };
+    })());
     rel('tax_has_tax_jurisdiction', tax1, j);
   });
 
@@ -849,7 +896,11 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null) {
     if (why) bump(stats, `permit_not_written_${why}`);
     return !why;
   }).sort((x, y) => (str(x.id).padStart(12, '0') < str(y.id).padStart(12, '0') ? -1 : 1));
-  permits.forEach((p, i) => rel('property_has_property_improvement', prop, ent(`property_improvement_${i + 1}`, permitRecord(p, req))));
+  const permitFrom = (p) => {
+    const cat = [[p, 'permit_type']];
+    return { permit_number: [[p, 'id']], improvement_type: cat, improvement_action: cat, is_disaster_recovery: cat, permit_issue_date: [[p, 'issue_date']] };
+  };
+  permits.forEach((p, i) => rel('property_has_property_improvement', prop, ent(`property_improvement_${i + 1}`, permitRecord(p, req), permitFrom(p))));
   if (permits.length) bump(stats, 'permits_written', permits.length);
 
   return { ...linkRequests(entities, relationships, seedLink), stats };
@@ -862,7 +913,7 @@ export async function handler(ctx) {
   const cap = JSON.parse(await ctx.readCapture(SOURCE));
   if (cap.parcel_identifier !== pid) throw new Error(`capture ${SOURCE} is for ${cap.parcel_identifier}, not ${pid}`);
   const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink);
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
