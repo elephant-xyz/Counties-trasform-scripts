@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
-import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, nightlyAccount, mapUse, date10 } from '../handler.js';
+import { buildGroup, seedFromRecord, handler, toWgs84, polygonOf, parseOwner, nightlyRecord, nightlyAccount, mapUse, date10, mailingColumns } from '../handler.js';
 import { jsonArrayElements, xlsxRows, zipFiles, zipEntries, split } from '../split.mjs';
 import { buildEmbedded } from '../../../_shared/address-repair/sync.mjs';
 import { propertySeedCid, loadRegisteredSeeds, cidOf } from '../registered-seeds.mjs';
@@ -496,4 +496,9 @@ test('split with registered-seeds: an account with no situs that Atlas published
   const plainOut = path.join(root, 'plain');
   await split({ sources: { cama }, out: plainOut, buckets: 2 });
   assert.ok(readFileSync(path.join(out, '101.zip')).equals(readFileSync(path.join(plainOut, '101.zip'))));
+});
+
+test('map: a mailing address is recorded from the columns mailingOf read (free-form lines win)', () => {
+  assert.deepEqual(mailingColumns({ addrFreeForm1: 'PO BOX 10', addrDeliveryLine: '99 OLD RD', addrCity: 'X' }), ['addrFreeForm1']);
+  assert.deepEqual(mailingColumns({ addrFreeForm1: ' ', addrDeliveryLine: '99 OLD RD', addrCity: 'X', addrZip: '' }), ['addrDeliveryLine', 'addrCity']);
 });

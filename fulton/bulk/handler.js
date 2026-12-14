@@ -756,7 +756,7 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
     if (s.price != null) sh.purchase_price_amount = s.price;
     const sk = ent(`sales_history_${si}`, sh, { ownership_transfer_date: cols(s.rows, 'SaleDate'), purchase_price_amount: cols(s.rows, 'Price') });
     rel('property_has_sales_history', 'property', sk);
-    const written = new Set();
+    const written = new Map(); // output deed key -> its mapped sources
     for (const d of s.deeds.values()) {
       const deed = { source_http_request: camaReq };
       if (d.book) deed.book = d.book;
@@ -766,11 +766,13 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
       else if (d.instr) bump(stats, 'deed_instrument_not_a_lexicon_type');
       if (!d.book && !d.page && !dt) continue;
       // two instrument names with no lexicon type on the same book and page are one deed record
+      // (their rows are both sources of that record)
       const k = JSON.stringify([deed.book, deed.page, deed.deed_type]);
-      if (written.has(k)) continue;
-      written.add(k);
+      const from = { book: cols(d.rows, 'Book'), page: cols(d.rows, 'Page'), deed_type: cols(d.rows, 'InstrType') };
+      if (written.has(k)) { for (const f of Object.keys(from)) written.get(k)[f].push(...from[f]); continue; }
+      written.set(k, from);
       di++;
-      rel('sales_history_has_deed', sk, ent(`deed_${di}`, deed, { book: cols(d.rows, 'Book'), page: cols(d.rows, 'Page'), deed_type: cols(d.rows, 'InstrType') }));
+      rel('sales_history_has_deed', sk, ent(`deed_${di}`, deed, from));
     }
   }
 

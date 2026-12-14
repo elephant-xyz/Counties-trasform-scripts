@@ -327,3 +327,12 @@ test('mapped work: at most MAP_LIMIT source values a parcel; an entity that woul
   assert.ok(calls.some((x) => x.entity === 'property' && x.field === 'livable_floor_area'));
   assert.ok(st.work_not_recorded_over_map_limit > 0);
 });
+
+test('mapped work: a deed record two instrument rows collapse into is recorded from both', () => {
+  const pid = '01 000100010014';
+  const c = caps(pid, { sales: [sale({ ObjectID: '1', InstrType: 'Affidavit' }), sale({ ObjectID: '2', InstrType: 'Plat' })] });
+  const { calls, map } = recorder(c);
+  const out = buildCounty(c, seedOf(pid, '100 SAMPLE ST NW'), {}, map);
+  assert.equal(out.entities.filter((e) => e.name.startsWith('deed_')).length, 1);
+  assert.deepEqual(at(calls, 'deed_1', 'book'), ['cama:records.sales.0.Book', 'cama:records.sales.1.Book']);
+});

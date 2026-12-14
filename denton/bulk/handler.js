@@ -710,6 +710,11 @@ export function mailingOf(o) {
   return [s(o.addrDeliveryLine) + (s(o.addrUnitDesignator) ? ` ${s(o.addrUnitDesignator)}` : ''), s(o.addrCity),
     [s(o.addrState), s(o.addrZip)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
+// The columns mailingOf read: the free-form lines when any is filled, else the structured ones
+export function mailingColumns(o) {
+  const free = ['addrFreeForm1', 'addrFreeForm2', 'addrFreeForm3'].filter((k) => s(o[k]));
+  return free.length ? free : ['addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip'].filter((k) => s(o[k]));
+}
 
 // ===================================== property use (v0.4.1) =====================================
 // DCAD state code -> [property_type, property_usage_type, build_status, structure_form, ownership_estate_type]
@@ -1407,8 +1412,7 @@ export function buildGroup(caps, pid, seed, stats = {}, map = null) {
       const addMail = (cls, owner, k) => {
         if (!mail) return;
         const an = g.add(`mailing_address_${cls}_${k}`, { ...base, unnormalized_address: mail },
-          { unnormalized_address: ['addrFreeForm1', 'addrFreeForm2', 'addrFreeForm3', 'addrDeliveryLine', 'addrUnitDesignator', 'addrCity', 'addrState', 'addrZip']
-            .filter((key) => s(o[key])).map((key) => [o, key]) });
+          { unnormalized_address: mailingColumns(o).map((key) => [o, key]) });
         g.link(`${cls}_has_mailing_address`, owner, an);
       };
       if (kind === 'company') {
