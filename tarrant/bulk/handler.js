@@ -520,6 +520,7 @@ const bump = (stats, key, n = 1) => { stats[key] = (stats[key] || 0) + n; };
 const isList = (v) => Array.isArray(v) && (v.length === 0 || Array.isArray(v[0]));
 const pairsOf = (v) => (v === undefined ? [] : isList(v) ? v : [v]);
 export const pad = (acct) => String(acct).trim().padStart(8, '0');
+export const CAMA = 'cama'; export const GIS = 'gis-parcels'; // capture names
 
 // ================================ raw records ================================
 // PropertyData(Delimited).txt: the header line names the columns; a row is the file's line, split on '|'.
@@ -548,30 +549,32 @@ export function buildRecord(caps, pid) {
   if (!cama) throw new Error('captures.json lists no cama capture');
   if (cama.parcel_identifier !== pid) throw new Error(`cama capture is for ${cama.parcel_identifier}, not ${pid}`);
   const pd = cama.records.property_data;
-  const rows = pd.rows.map((l) => propertyDataRow(pd.header, l)).filter((r) => r.RP === 'R' || r.RP === 'C');
+  const all = pd.rows.map((l) => propertyDataRow(pd.header, l));
+  const rows = all.filter((r) => r.RP === 'R' || r.RP === 'C');
   if (!rows.length) throw new Error(`no real-property PropertyData row for ${pid}`);
   for (const r of rows) if (pad(r.Account_Num) !== pid) throw new Error(`PropertyData row for ${r.Account_Num} in ${pid}`);
   const src = cama.source;
-  let situs = null;
-  for (const line of (cama.records.appraisal_info && cama.records.appraisal_info.rows) || []) {
+  let situs = null; let situsAt = null;
+  ((cama.records.appraisal_info && cama.records.appraisal_info.rows) || []).forEach((line, i) => {
     const rec = tpRecord(line);
     if (pad(String(Number(rec.prop_id))) !== pid) throw new Error(`APPRAISAL_INFO row for ${rec.prop_id} in ${pid}`);
     const key = (r) => SITUS_KEYS.map((k) => r[k]).join('|');
-    if (!situs) situs = rec;
-    else if (key(situs) !== key(rec) && Number(rec.sup_num) > Number(situs.sup_num)) situs = rec;
-  }
+    if (!situs) { situs = rec; situsAt = i; }
+    else if (key(situs) !== key(rec) && Number(rec.sup_num) > Number(situs.sup_num)) { situs = rec; situsAt = i; }
+  });
   const gl = str(rows[0].GIS_Link);
   const geo = caps['gis-parcels'];
   if (geo && geo.parcel_identifier !== pid) throw new Error(`gis-parcels capture is for ${geo.parcel_identifier}, not ${pid}`);
   const geometries = [];
-  for (const f of (geo && geo.records) || []) {
+  ((geo && geo.records) || []).forEach((f, i) => {
     if (!gl || str(f.attributes.TAXPIN) !== gl) throw new Error(`OD_Parcels feature TAXPIN ${f.attributes.TAXPIN} does not match GIS_Link ${gl} of ${pid}`);
-    geometries.push({ request_url: f.request.url, rings: (f.geometry && f.geometry.rings) || [] });
-  }
+    geometries.push({ request_url: f.request.url, rings: (f.geometry && f.geometry.rings) || [], at: i });
+  });
   return {
     account: rows[0].Account_Num,
-    appraisal: { request_url: src.property_data.request.url, request_method: src.property_data.request.method || 'GET', rows },
-    situs: situs ? { request_url: src.appraisal_info.request.url, request_method: src.appraisal_info.request.method || 'GET', fields: situs } : null,
+    // at: where the rows sit in the cama capture (their index in records.property_data.rows / appraisal_info.rows)
+    appraisal: { request_url: src.property_data.request.url, request_method: src.property_data.request.method || 'GET', rows, at: rows.map((r) => all.indexOf(r)) },
+    situs: situs ? { request_url: src.appraisal_info.request.url, request_method: src.appraisal_info.request.method || 'GET', fields: situs, at: situsAt } : null,
     geometries,
   };
 }
@@ -717,9 +720,12 @@ function propertyCore({ files, seed, county, base, parcelId, property = {}, addr
 const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height', 'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 
 // One account's record -> files (as the original wrote them to disk) and the County root.
-export function transformRecord(rec, id, stats = {}) {
+export function transformRecord(rec, id, stats = {}, notes = []) {
   const rows = rec.appraisal.rows;
   const a = rows[0];
+  // mapped work: what each file's fields were read from (a capture row is one source unit: the whole line)
+  const PD_ROW = (i) => ['records', 'property_data', 'rows', rec.appraisal.at[i]];
+  const note = (file, path, fields = null, except = undefined) => notes.push({ file, capture: CAMA, path, fields, except });
   const base = { source_http_request: sourceRequest(rec.appraisal.request_url, rec.appraisal.request_method) };
   const files = {}; const county = {}; const seed = {};
   const rel = (name, from, to) => { files[name] = { from: link(from), to: link(to) }; return link(name); };
@@ -752,10 +758,12 @@ export function transformRecord(rec, id, stats = {}) {
       ...(muni ? { municipality_name: muni } : {}),
     };
     bump(stats, 'situs_file');
+    note('address', ['records', 'appraisal_info', 'rows', rec.situs.at], null, ['country_code', 'state_code']);
   } else {
     const line = str(a.Situs_Address);
     address = line && /[A-Z]/i.test(line) ? { unnormalized_address: `${line}, TX`, state_code: 'TX', country_code: 'US' } : {};
     bump(stats, line ? 'situs_appraisal_line' : 'situs_none');
+    if (line) note('address', PD_ROW(0), null, ['country_code', 'state_code']);
   }
 
   propertyCore({
@@ -776,6 +784,7 @@ export function transformRecord(rec, id, stats = {}) {
   });
   // propertyCore writes the address with the record's base; replace it with the situs source's base.
   files['address.json'] = { ...addrBase, unnormalized_address: null, ...address };
+  note('property', PD_ROW(0), null, ['parcel_identifier']); // parcel_identifier is the Seed's
 
   // lot: land square feet and acres.
   const sqft = num(a.Land_SqFt), acres = num(a.Land_Acres);
@@ -788,6 +797,7 @@ export function transformRecord(rec, id, stats = {}) {
       lot_type: ac > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     };
     county.property_has_lot = rel('relationship_property_lot.json', 'property.json', 'lot.json');
+    note('lot', PD_ROW(0));
   }
 
   // tax: market (land, improvement, total), appraised value (after the homestead cap; what the taxing units bill
@@ -804,6 +814,7 @@ export function transformRecord(rec, id, stats = {}) {
       monthly_tax_amount: null, period_start_date: null, period_end_date: null,
     };
     county.property_has_tax = [rel('relationship_property_tax_1.json', 'property.json', 'tax_1.json')];
+    note('tax_1', PD_ROW(0));
   }
 
   // Ownership: the recorded deed of the current owner (Deed_Date; one or more instruments, one per source row)
@@ -812,20 +823,23 @@ export function transformRecord(rec, id, stats = {}) {
   const dd = str(a.Deed_Date);
   const date = dd && /^\d{4}-\d{2}-\d{2}$/.test(dd) && !dd.startsWith('1900') ? dd : null;
   const insts = []; const seenInst = new Set();
-  for (const r of rows) { const d = instrument(r); if (d) { const k = JSON.stringify(d); if (!seenInst.has(k)) { seenInst.add(k); insts.push(d); } } }
+  const instAt = [];
+  rows.forEach((r, i) => { const d = instrument(r); if (d) { const k = JSON.stringify(d); if (!seenInst.has(k)) { seenInst.add(k); insts.push(d); instAt.push(i); } } });
   const own = owners(a.Owner_Name);
   bump(stats, `owner_${own.kind}`);
   if (date || insts.length || own.list.length) {
     files['sales_history_1.json'] = { ...base, ownership_transfer_date: date };
+    note('sales_history_1', PD_ROW(0));
     county.property_has_sales_history = [rel('relationship_property_sales_history_1.json', 'property.json', 'sales_history_1.json')];
     if (insts.length) {
       county.sales_history_has_deed = insts.map((d, i) => {
         files[`deed_${i + 1}.json`] = { ...base, ...d };
+        note(`deed_${i + 1}`, PD_ROW(instAt[i]));
         return rel(`relationship_sales_history_deed_${i + 1}.json`, 'sales_history_1.json', `deed_${i + 1}.json`);
       });
     }
     const mail = own.list.length ? mailing(a) : null; // only an owner entity can carry it
-    if (mail) files['address_2.json'] = { ...base, unnormalized_address: mail };
+    if (mail) { files['address_2.json'] = { ...base, unnormalized_address: mail }; note('address_2', PD_ROW(0)); }
     const byKind = { person: [], company: [] };
     own.list.forEach((o) => {
       const f = `${o.kind}_${byKind[o.kind].length + 1}.json`;
@@ -833,6 +847,7 @@ export function transformRecord(rec, id, stats = {}) {
         ? { ...base, name: o.name, sunbiz_document_number: null }
         : { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
       byKind[o.kind].push(f);
+      note(f.replace(/\.json$/, ''), PD_ROW(0));
     });
     for (const kind of ['person', 'company']) {
       if (!byKind[kind].length) continue;
@@ -842,17 +857,18 @@ export function transformRecord(rec, id, stats = {}) {
   }
 
   // geometry: each TAD parcel polygon whose TAXPIN = GIS_Link, citing its own page request.
-  const geoms = []; const seen = new Set();
+  const geoms = []; const seen = new Set(); const geomAt = [];
   for (const g of rec.geometries || []) {
     const gBase = { source_http_request: sourceRequest(g.request_url) };
     for (const polygon of outerRings(g.rings)) {
       const k = JSON.stringify(polygon); if (seen.has(k)) continue; seen.add(k);
-      geoms.push({ ...gBase, polygon });
+      geoms.push({ ...gBase, polygon }); geomAt.push(g.at);
     }
   }
   if (geoms.length) {
     county.parcel_has_geometry = geoms.map((g, i) => {
       files[`geometry_${i + 1}.json`] = g;
+      if (geomAt[i] != null) notes.push({ file: `geometry_${i + 1}`, capture: GIS, path: ['records', geomAt[i], 'geometry', 'rings'], fields: ['polygon'] });
       return rel(`relationship_parcel_geometry_${i + 1}.json`, 'parcel.json', `geometry_${i + 1}.json`);
     });
   }
@@ -992,7 +1008,8 @@ const canonicalJson = (v) => (v === null || typeof v !== 'object' ? JSON.stringi
 // the group's Seed (the relationships point to it; parcel is linked to `request`, address to `addressRequest` when
 // the split recorded one, else to `request`). Without it, the Seed seedFor() builds. The site address is always the current roll's.
 export function buildGroup(caps, pid, stats = {}, seed = null) {
-  const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats);
+  const notes = [];
+  const { files, county } = transformRecord(buildRecord(caps, pid), pid, stats, notes);
   const site = files['address.json']; // seedFor(caps, pid).address
   if (seed) {
     if (!seed.parcel || seed.parcel.parcel_identifier !== pid || !seed.address) throw new Error(`the input Seed is not the Seed of ${pid}`);
@@ -1003,6 +1020,8 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
   if (reg) {
     if (reg.parcel_identifier !== pid || !Array.isArray(reg.geometry) || !reg.geometry.length) throw new Error(`registered-geometry capture is not ${pid}'s`);
     for (const k of Object.keys(files)) if (/^(relationship_parcel_)?geometry_\d+\.json$/.test(k)) delete files[k];
+    // the published boundaries come from the registered Seeds lookup, not from the county's files: not mapped
+    for (let i = notes.length - 1; i >= 0; i--) if (/^geometry_\d+$/.test(notes[i].file)) notes.splice(i, 1);
     county.parcel_has_geometry = reg.geometry.map((g, i) => {
       files[`geometry_${i + 1}.json`] = g;
       files[`relationship_parcel_geometry_${i + 1}.json`] = { from: link('parcel.json'), to: link(`geometry_${i + 1}.json`) };
@@ -1034,7 +1053,39 @@ export function buildGroup(caps, pid, stats = {}, seed = null) {
     }
   }
   const seedLink = seed ? { names: ['parcel', 'address'], request: seed.request || null, requests: { address: seed.addressRequest || null } } : null;
-  return { ...linkRequests(entities, relationships, seedLink), stats };
+  const linked = linkRequests(entities, relationships, seedLink);
+  // mapped work, by output name: a file's notes go to the name it is written under; the site address's to address_1
+  // (the repaired '+site_address'; the Seed's address is not written here).
+  const outName = (file) => (file === 'address' ? (name['+site_address'] || null) : name[file] || null);
+  const mapped = notes.filter((n) => outName(n.file)).map(({ file, ...n }) => ({ entity: outName(file), ...n }));
+  return { ...linked, stats, mapped };
+}
+
+// ============================ mapped work (elephant-cli package --record-work) ============================
+// `mapped` notes where each written field was read: {entity, capture, path (keys from the capture's root), fields
+// (null: every field but `except`)}. The handler hands each noted field that has a value to ctx.map, which records the
+// source units under the path as that field's mapped work (only with --record-work; otherwise it records nothing).
+// The written values never come from map. Fixed values, the Seed and captures.json are not noted, nor are the
+// source_http_request entities (the lexicon has no source_http_request_has_work).
+export const classOfName = (name) => { const b = name.replace(/(_\d+)+$/, ''); return /(^|_)address$/.test(b) ? 'address' : b; };
+export function mapNoted(map, entities, notes) {
+  if (typeof map !== 'function' || !notes || !notes.length) return 0;
+  const byName = new Map(entities.map((e) => [e.name, e.obj]));
+  const done = new Set(); let n = 0;
+  for (const { entity, capture, path, fields, except = [] } of notes) {
+    const obj = byName.get(entity);
+    if (!obj) continue;
+    const cls = classOfName(entity);
+    for (const field of fields || Object.keys(obj).filter((k) => !except.includes(k))) {
+      const v = obj[field];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+      const key = JSON.stringify([capture, path, entity, field]);
+      if (done.has(key)) continue;
+      done.add(key); n++;
+      map(capture, path, cls === entity.replace(/(_\d+)+$/, '') ? { entity, field } : { entity, field, class: cls });
+    }
+  }
+  return n;
 }
 
 export async function handler(ctx) {
@@ -1042,9 +1093,10 @@ export async function handler(ctx) {
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
-  const { entities, relationships, stats } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address, request: ctx.input.source_http_request || null,
+  const { entities, relationships, stats, mapped } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address, request: ctx.input.source_http_request || null,
     addressRequest: (ctx.input.captures && ctx.input.captures.seed && ctx.input.captures.seed.address_request) || null });
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
+  mapNoted(ctx.map, entities, mapped);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
 }

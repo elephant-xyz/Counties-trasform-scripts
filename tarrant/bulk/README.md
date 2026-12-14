@@ -154,6 +154,21 @@ Compared with the published groups (1,000 random accounts):
   Seed's unstructured address. The lexicon rejects a linked address with no street parts, and the Seed still links
   the address to the parcel. Published groups linked it.
 
+## Mapped work (`package --record-work`)
+
+The handler tells elephant-cli where each written field was read (`ctx.map(capture, keys, {entity, field})`), so
+`package --embed-captures --record-work` writes one `work` record (stage `mapped`) per source unit and field.
+Without `--record-work` nothing is recorded and the output is byte-identical.
+
+- A PropertyData row and a True Prodigy row are each one source unit (the whole line, `$.records.property_data.rows[i]`,
+  `$.records.appraisal_info.rows[i]`), so every field read from a row maps to that row: property, lot, tax, sale,
+  owners, mailing address from the account's first row; each deed from the row that holds its instrument; address_1
+  from the situs row (or the PropertyData row when the situs comes from `Situs_Address`).
+- OD_Parcels polygons map to the feature's `geometry.rings`.
+- Not mapped: fixed values (`country_code`, `state_code`), the Seed (`parcel_identifier`, parcel, address), the
+  published boundaries from `registered-geometry` (the registered Seeds lookup, not the county's files) and the
+  `source_http_request` entities (the lexicon has no `source_http_request_has_work`).
+
 ## Run
 
 ```bash

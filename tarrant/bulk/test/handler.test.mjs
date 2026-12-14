@@ -223,3 +223,54 @@ test('published boundaries (registered-geometry capture) replace the OD_Parcels 
   assert.equal(g.stats.geometry_registered, 1);
   assert.throws(() => buildGroup({ ...c, 'registered-geometry': { parcel_identifier: '07654321', geometry: published } }, '01234567'), /not 01234567's/);
 });
+
+// elephant-cli package --record-work: ctx.map(capture, keys, {entity, field, class?}) records where a field was read.
+const at = (doc, keys) => keys.reduce((v, k) => (v == null ? undefined : v[k]), doc);
+async function runWithMap(c, pid, extra = {}) {
+  const written = {}; const calls = [];
+  const ctx = {
+    input: { ...seedFor(c, pid), source_http_request: { method: 'GET', url: PD }, captures: { captures: Object.keys(c).map((name) => ({ name })) } },
+    readCapture: async (n) => JSON.stringify(c[n]),
+    writeJson: async (n, o) => { written[n] = o; },
+    writeRelationship: async () => {},
+    ...extra,
+  };
+  if (!('map' in extra)) ctx.map = (capture, keys, target) => { calls.push({ capture, keys, ...target }); return at(c[capture], keys); };
+  await handler(ctx);
+  return { written, calls };
+}
+
+test('mapped work: every field read from a capture is mapped to the row it came from; output unchanged', async () => {
+  const pd2 = { ...RES, Instrument_No: 'D219000002' }; // a second deed row
+  const c = caps('01234567', [RES, pd2], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const { written, calls } = await runWithMap(c, '01234567');
+  const plain = await runWithMap(c, '01234567', { map: undefined });
+  assert.deepEqual(written, plain.written); // map never changes what is written
+  for (const m of calls) {
+    assert.ok(written[m.entity], `${m.entity} is written`);
+    assert.notEqual(written[m.entity][m.field], null, `${m.entity}.${m.field} has a value`);
+    assert.notEqual(at(c[m.capture], m.keys), undefined, `${m.capture} ${m.keys.join('.')} is in the capture`);
+  }
+  const from = (entity, field) => calls.filter((m) => m.entity === entity && m.field === field).map((m) => [m.capture, ...m.keys].join('.'));
+  assert.deepEqual(from('property_1', 'property_type'), ['cama.records.property_data.rows.0']);
+  assert.deepEqual(from('property_1', 'parcel_identifier'), []); // the Seed's
+  assert.deepEqual(from('deed_2', 'instrument_number'), ['cama.records.property_data.rows.1']);
+  assert.deepEqual(from('address_1', 'street_number'), ['cama.records.appraisal_info.rows.0']);
+  assert.deepEqual(from('address_1', 'country_code'), []); // fixed value
+  assert.deepEqual(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class), ['address']);
+  assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request')));
+  // every value-bearing field of the County entities read from the cama rows is mapped
+  for (const e of ['property_1', 'tax_1', 'lot_1', 'sales_history_1', 'deed_1']) {
+    for (const [f, v] of Object.entries(written[e])) if (v != null && f !== 'parcel_identifier') assert.ok(from(e, f).length, `${e}.${f} mapped`);
+  }
+});
+
+test('mapped work: OD_Parcels polygons map to their rings; published boundaries are not mapped', async () => {
+  const c = caps('01234567', [RES], [TP_RES], [feature('100-1-2', [square(-97.3, 32.7)])]);
+  const { calls } = await runWithMap(c, '01234567');
+  assert.deepEqual(calls.filter((m) => m.entity === 'geometry_1').map((m) => [m.capture, m.field, m.keys.join('.')]), [['gis-parcels', 'polygon', 'records.0.geometry.rings']]);
+  const reg = { ...c, 'registered-geometry': { parcel_identifier: '01234567', geometry: [{ polygon: [{ latitude: 1, longitude: 2 }] }] } };
+  const r = await runWithMap(reg, '01234567');
+  assert.ok(r.written.geometry_1);
+  assert.deepEqual(r.calls.filter((m) => m.entity.startsWith('geometry')), []);
+});
