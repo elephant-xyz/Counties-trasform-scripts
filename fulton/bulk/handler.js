@@ -604,14 +604,44 @@ export function saleDate(v, notAfter) {
   return iso;
 }
 
+// ===================================== mapped work =====================================
+// What each written field was read from, for elephant-cli's map (`package --record-work`): `from` names, per field,
+// the source values as [capture, keys from the capture's root] (the JSONPath `elephant-cli units` lists). A field
+// computed from several values (a lookup, a sum, a count of cards) is recorded from each of them. The Seed's values
+// (parcel ID, the site address text and what is split from it), fixed values and counters are not mapped.
+// recordMapped calls map once per source value of every field the entity was written with (a null field is not
+// written, so it records nothing); without map nothing is recorded and nothing else changes.
+// elephant-cli writes one work record per source value (about 30 ms CPU each), so a parcel records at most MAP_LIMIT:
+// an entity whose source values would take it over is not recorded (counted in stats); its values are written as always.
+// Only parcels with hundreds of sales reach it (the county's largest has 8,892).
+export const MAP_LIMIT = 1000;
+export function recordMapped(entities, sources, map, stats = {}) {
+  if (!map) return;
+  let n = 0;
+  for (const { name, obj } of entities) {
+    const from = sources.get(name);
+    if (!from) continue;
+    const calls = Object.entries(from).filter(([field]) => obj[field] != null).flatMap(([field, refs]) => refs.map((ref) => [field, ref]));
+    if (n + calls.length > MAP_LIMIT) { bump(stats, 'work_not_recorded_over_map_limit'); continue; }
+    n += calls.length;
+    for (const [field, [capture, keys]] of calls) map(capture, keys, { entity: name, field, class: requestClassOf(name) });
+  }
+}
+
 // ===================================== County group =====================================
 // caps: { cama, 'gis-parcels', 'gis-address-points', 'gis-county-boundary' } as split.mjs writes them;
 // seed: { parcel, address } (parcel.json, address.json). Returns entities [{name, obj}] and relationships
 // [{type, name, from, to}]; the Seed's own files are referred to as 'parcel' and 'address' and never rewritten.
-export function buildCounty(caps, seed, stats = {}) {
+// map: elephant-cli's ctx.map, to record each written field's source values (see recordMapped).
+export function buildCounty(caps, seed, stats = {}, map = null) {
   const pid = seed.parcel.parcel_identifier;
   const cama = caps.cama || { records: {} };
   const rec = cama.records || {};
+  // where each CAMA row sits in the capture: a column of a row is ['cama', ['records', <table>, <i>, <column>]]
+  const rowAt = new Map();
+  for (const [table, rows] of Object.entries(rec)) if (Array.isArray(rows)) rows.forEach((r, i) => rowAt.set(r, ['records', table, i]));
+  const col = (r, column) => ['cama', [...rowAt.get(r), column]];
+  const cols = (rows, column) => rows.map((r) => col(r, column));
   const req = cama.source && cama.source.request;
   if (!req || !req.url) throw new Error('cama capture has no request');
   const camaReq = { method: req.method || 'GET', url: req.url };
@@ -622,8 +652,8 @@ export function buildCounty(caps, seed, stats = {}) {
   const supp = (rec.supplement || [])[0] || null;
   if ((rec.supplement || []).length > 1) bump(stats, 'supplement_rows_more_than_one');
 
-  const entities = []; const relationships = []; const rc = {};
-  const ent = (name, obj) => { entities.push({ name, obj }); return name; };
+  const entities = []; const relationships = []; const rc = {}; const sources = new Map();
+  const ent = (name, obj, from = null) => { entities.push({ name, obj }); if (from) sources.set(name, from); return name; };
   const rel = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; relationships.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
 
   // property
@@ -641,7 +671,12 @@ export function buildCounty(caps, seed, stats = {}) {
   else if (area != null && area > 0) bump(stats, 'area_below_lexicon_pattern');
   if (year != null && year >= 1000 && year <= 9999) property.property_structure_built_year = year;
   if (units != null) property.number_of_units = units;
-  ent('property', property);
+  ent('property', property, {
+    property_type: [res[0], com[0], apt[0]].filter(Boolean).map((r) => col(r, 'Card')),
+    livable_floor_area: primary ? [col(primary, 'AreaSF')] : [],
+    property_structure_built_year: primary ? [col(primary, 'YrBlt')] : [],
+    number_of_units: cols(apt.filter((r) => int(r.Units) != null), 'Units'),
+  });
   rel('property_has_parcel', 'property', 'parcel');
 
   // structure: one per parcel with structure cards (residential first, as published)
@@ -655,7 +690,11 @@ export function buildCounty(caps, seed, stats = {}) {
       s.exterior_wall_material_primary = EXT_WALL[str(r.ExtWall)] ?? null;
       s.foundation_type = BASEMENT[str(r.Basement)] ?? null;
     }
-    ent('structure_1', s);
+    const r = res[0];
+    ent('structure_1', s, {
+      number_of_buildings: cols([...res, ...com], 'Card'),
+      ...(r ? { number_of_stories: [col(r, 'Stories')], exterior_wall_material_primary: [col(r, 'ExtWall')], foundation_type: [col(r, 'Basement')] } : {}),
+    });
     rel('property_has_structure', 'property', 'structure_1');
   }
 
@@ -670,7 +709,11 @@ export function buildCounty(caps, seed, stats = {}) {
     u.heating_fuel_type = FUEL[str(r.Fuel)] ?? null;
     u.water_source_type = water;
     u.sewer_type = sewer;
-    ent('utility_1', u);
+    const list = supp ? [col(supp, 'Water'), col(supp, 'Sewer')] : [];
+    ent('utility_1', u, {
+      heating_system_type: [col(r, 'Heat'), col(r, 'HeatSys')], cooling_system_type: [col(r, 'Heat')],
+      heating_fuel_type: [col(r, 'Fuel')], water_source_type: list, sewer_type: list,
+    });
     rel('property_has_utility', 'property', 'utility_1');
   }
 
@@ -679,14 +722,14 @@ export function buildCounty(caps, seed, stats = {}) {
   let li = 0;
   for (const r of res) {
     const card = int(r.Card);
-    const rooms = [['Bedroom', int(r.TotBed)], ['Full Bathroom', int(r.FixBath)], ['Half Bathroom / Powder Room', int(r.FixHalf)]];
-    for (const [type, n] of rooms) {
+    const rooms = [['Bedroom', int(r.TotBed), 'TotBed'], ['Full Bathroom', int(r.FixBath), 'FixBath'], ['Half Bathroom / Powder Room', int(r.FixHalf), 'FixHalf']];
+    for (const [type, n, column] of rooms) {
       for (let k = 0; k < (n > 0 ? n : 0); k++) {
         li++;
         const l = { source_http_request: camaReq, space_type: type, space_type_index: String(li),
           is_exterior: false, is_finished: true, ...nulls(LAYOUT_NULLS) };
         if (res.length > 1 && card != null) l.building_number = card;
-        rel('property_has_layout', 'property', ent(`layout_${li}`, l));
+        rel('property_has_layout', 'property', ent(`layout_${li}`, l, { space_type: [col(r, column)], building_number: [col(r, 'Card')] }));
       }
     }
   }
@@ -698,10 +741,12 @@ export function buildCounty(caps, seed, stats = {}) {
     if (date == null) bump(stats, 'sale_date_not_a_date');
     const price = num(r.Price);
     const key = JSON.stringify([date, price]);
-    if (!sales.has(key)) sales.set(key, { date, price, deeds: new Map() });
+    if (!sales.has(key)) sales.set(key, { date, price, deeds: new Map(), rows: [] });
+    sales.get(key).rows.push(r);
     const book = str(r.Book); const page = str(r.Page); const instr = str(r.InstrType);
     const dk = JSON.stringify([book, page, instr]);
-    if (!sales.get(key).deeds.has(dk)) sales.get(key).deeds.set(dk, { book, page, instr });
+    if (!sales.get(key).deeds.has(dk)) sales.get(key).deeds.set(dk, { book, page, instr, rows: [] });
+    sales.get(key).deeds.get(dk).rows.push(r);
   }
   const ordered = [...sales.values()].sort((a, b) => (a.date ?? '') < (b.date ?? '') ? -1 : (a.date ?? '') > (b.date ?? '') ? 1 : (a.price ?? -1) - (b.price ?? -1));
   let si = 0; let di = 0;
@@ -709,7 +754,7 @@ export function buildCounty(caps, seed, stats = {}) {
     si++;
     const sh = { source_http_request: camaReq, ownership_transfer_date: s.date };
     if (s.price != null) sh.purchase_price_amount = s.price;
-    const sk = ent(`sales_history_${si}`, sh);
+    const sk = ent(`sales_history_${si}`, sh, { ownership_transfer_date: cols(s.rows, 'SaleDate'), purchase_price_amount: cols(s.rows, 'Price') });
     rel('property_has_sales_history', 'property', sk);
     const written = new Set();
     for (const d of s.deeds.values()) {
@@ -725,15 +770,17 @@ export function buildCounty(caps, seed, stats = {}) {
       if (written.has(k)) continue;
       written.add(k);
       di++;
-      rel('sales_history_has_deed', sk, ent(`deed_${di}`, deed));
+      rel('sales_history_has_deed', sk, ent(`deed_${di}`, deed, { book: cols(d.rows, 'Book'), page: cols(d.rows, 'Page'), deed_type: cols(d.rows, 'InstrType') }));
     }
   }
 
   // site address: the Seed's text split by the shared address rules, with the city, ZIP and point of the parcel's
   // address points when they agree (points outside the county boundary are not used)
   const site = siteAddress(seed.address, seed.request, caps, stats);
-  if (site) rel('property_has_address', 'property', ent('address_1', site));
-  return { ...linkRequests({ entities, relationships }, seed.request), stats };
+  if (site) rel('property_has_address', 'property', ent('address_1', site.address, site.from));
+  const out = linkRequests({ entities, relationships }, seed.request);
+  recordMapped(out.entities, sources, map, stats);
+  return { ...out, stats };
 }
 
 function siteAddress(seedAddr, seedRequest, caps, stats) {
@@ -744,29 +791,37 @@ function siteAddress(seedAddr, seedRequest, caps, stats) {
   const countyName = str(countyRec.NAME) ? str(countyRec.NAME).replace(/ County$/i, '') : null;
   const active = pts.filter((p) => str(p.Status) === 'Active' && inside[String(p.OBJECTID)] === true);
   const one = (f) => { const v = [...new Set(active.map(f).filter(Boolean))]; return v.length === 1 ? v[0] : null; };
-  const city = one((p) => str(p.PrefCity) && str(p.PrefCity).toUpperCase());
-  const zip = one((p) => (/^\d{5}$/.test(str(p.Zip) || '') ? str(p.Zip) : null));
+  const cityOf = (p) => str(p.PrefCity) && str(p.PrefCity).toUpperCase();
+  const zipOf = (p) => (/^\d{5}$/.test(str(p.Zip) || '') ? str(p.Zip) : null);
+  const city = one(cityOf);
+  const zip = one(zipOf);
   const muni = one((p) => str(p.City));
+  // mapped work: the address point a value was read from. Every active point holding a value holds the same one (one()),
+  // so the first is recorded: a parcel can have hundreds of points, and elephant-cli writes one work record per unit.
+  const pointsOf = (f, key) => active.filter((p) => f(p)).slice(0, 1).map((p) => ['gis-address-points', ['records', pts.indexOf(p), key]]);
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: null, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
   const f = { ...parsed.fields };
-  const tryAdd = (k, v) => { if (!f[k] && v) { const cand = { ...f, [k]: v }; if (!schemaProblem(cand)) f[k] = v; } };
-  tryAdd('city_name', city);
+  const from = {};
+  const tryAdd = (k, v, refs = null) => { if (!f[k] && v) { const cand = { ...f, [k]: v }; if (!schemaProblem(cand)) { f[k] = v; if (refs) from[k] = refs(); } } };
+  tryAdd('city_name', city, () => pointsOf(cityOf, 'PrefCity'));
   tryAdd('state_code', seedAddr.state_code);
-  tryAdd('postal_code', zip);
+  tryAdd('postal_code', zip, () => pointsOf(zipOf, 'Zip'));
   const a = {
     source_http_request: seedRequest,
     ...f,
     country_code: seedAddr.country_code || 'US',
     route_number: null, township: null, range: null, section: null, block: null,
   };
-  if (countyName) a.county_name = countyName;
-  if (muni) a.municipality_name = muni;
+  if (countyName) { a.county_name = countyName; from.county_name = [['gis-county-boundary', ['records', 0, 'NAME']]]; }
+  if (muni) { a.municipality_name = muni; from.municipality_name = pointsOf((p) => str(p.City), 'City'); }
   if (active.length === 1 && Number.isFinite(active[0]._y) && Number.isFinite(active[0]._x)) {
     a.latitude = active[0]._y; a.longitude = active[0]._x;
+    const i = pts.indexOf(active[0]);
+    from.latitude = [['gis-address-points', ['records', i, '_y']]]; from.longitude = [['gis-address-points', ['records', i, '_x']]];
   }
   bump(stats, 'address_repaired');
-  return a;
+  return { address: a, from };
 }
 
 // ===================================== source requests (lexicon #225) =====================================
@@ -812,7 +867,7 @@ export async function handler(ctx) {
   if (!seedCap || !seedCap.seed) throw new Error('gis-parcels capture has no seed');
   // the Seed's request: the input's source_http_request.json (the split writes the capture seed's request there)
   const seed = { ...seedCap.seed, request: ctx.input.source_http_request || seedCap.seed.request };
-  const { entities, relationships, stats } = buildCounty(caps, seed);
+  const { entities, relationships, stats } = buildCounty(caps, seed, {}, ctx.map || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

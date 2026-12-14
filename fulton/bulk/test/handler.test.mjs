@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate } from '../handler.js';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, MAP_LIMIT } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -252,4 +252,77 @@ test('split: one zip per Tax_Parcels row with the parcel rows of every source, c
   // a file that does not match its receipt is refused
   writeFileSync(path.join(sources['gis-parcels'], 'taxparcels.jsonl'), 'changed\n');
   await assert.rejects(split({ sources, out: path.join(root, 'c') }), /sha256/);
+});
+
+// ---------------------------------------------------------------- mapped work (elephant-cli map, package --record-work)
+// A map that records its calls and returns the value at the keys, as elephant-cli's does for a JSON capture.
+function recorder(cs) {
+  const calls = [];
+  const map = (capture, keys, target) => { calls.push({ capture, keys, ...target }); return keys.reduce((n, k) => (n == null ? undefined : n[k]), cs[capture]); };
+  return { calls, map };
+}
+const at = (calls, entity, field) => calls.filter((c) => c.entity === entity && c.field === field).map((c) => `${c.capture}:${c.keys.join('.')}`);
+
+test('mapped work: map changes nothing written; every filled field read from a capture is recorded at its source', () => {
+  const pid = '01 000100010011';
+  const point = (id, o) => ({ OBJECTID: id, ParcelID: pid, Status: 'Active', PrefCity: 'Atlanta', City: 'Atlanta', Zip: '30301', _x: -84.4, _y: 33.7, ...o });
+  const c = caps(pid, {
+    res: [resCard({ ParcelID: pid, Card: '2', ObjectID: '9' }), resCard({ ParcelID: pid, Card: '1', ObjectID: '8', TotBed: '1', FixBath: '1', FixHalf: '0' })],
+    com: [{ ParcelID: pid, Card: '3', YrBlt: '1990', AreaSF: '5000' }],
+    apt: [{ ParcelID: pid, Card: '4', Units: '6' }, { ParcelID: pid, Card: '5', Units: '' }],
+    supp: { ParcelID: pid, Water: 'All public', Sewer: 'Septic/Approved' },
+    sales: [sale({ ObjectID: '1', Book: '01000', Page: '0001' }), sale({ ObjectID: '2', Book: '01000', Page: '0001', InstrType: 'Quit Claim Deed' }),
+      sale({ ObjectID: '3', SaleDate: '2015-01-02 00:00:00.0000000', Price: '0', InstrType: '' })],
+    points: [point(7), point(8, { Status: 'Retired', City: 'Other' })],
+  });
+  const seed = seedOf(pid, '100 SAMPLE ST NW');
+  const plain = buildCounty(c, seed, {});
+  const { calls, map } = recorder(c);
+  const mapped = buildCounty(c, seed, {}, map);
+  assert.deepEqual(mapped.entities, plain.entities);
+  assert.deepEqual(mapped.relationships, plain.relationships);
+  const written = byName(mapped);
+  for (const x of calls) {
+    assert.ok(written[x.entity] && written[x.entity][x.field] != null, `${x.entity}.${x.field}`);
+    assert.notEqual(x.keys.reduce((n, k) => n[k], c[x.capture]), undefined, `${x.capture} ${x.keys.join('.')}`);
+  }
+  // card 1 (sorted first) is the primary card, wherever it sits in the capture
+  assert.deepEqual(at(calls, 'property', 'livable_floor_area'), ['cama:records.residential.1.AreaSF']);
+  assert.deepEqual(at(calls, 'property', 'number_of_units'), ['cama:records.apartment.0.Units']);
+  assert.deepEqual(at(calls, 'structure_1', 'number_of_buildings'), ['cama:records.residential.1.Card', 'cama:records.residential.0.Card', 'cama:records.commercial.0.Card']);
+  assert.deepEqual(at(calls, 'utility_1', 'sewer_type'), ['cama:records.supplement.0.Water', 'cama:records.supplement.0.Sewer']);
+  assert.deepEqual(at(calls, 'layout_1', 'space_type'), ['cama:records.residential.1.TotBed']);
+  assert.deepEqual(at(calls, 'layout_1', 'building_number'), ['cama:records.residential.1.Card']);
+  // one sale (same date and price) from two rows, and their two deeds
+  assert.deepEqual(at(calls, 'sales_history_1', 'ownership_transfer_date'), ['cama:records.sales.0.SaleDate', 'cama:records.sales.1.SaleDate']);
+  assert.deepEqual(at(calls, 'deed_2', 'deed_type'), ['cama:records.sales.1.InstrType']);
+  assert.deepEqual(at(calls, 'address_1', 'postal_code'), ['gis-address-points:records.0.Zip']);
+  assert.deepEqual(at(calls, 'address_1', 'latitude'), ['gis-address-points:records.0._y']);
+  assert.deepEqual(at(calls, 'address_1', 'county_name'), ['gis-county-boundary:records.0.NAME']);
+  // the Seed's values (parcel ID, the street split from its address text) and fixed values are not mapped
+  assert.equal(calls.some((x) => ['parcel_identifier', 'street_name', 'street_number', 'state_code', 'is_finished', 'space_type_index'].includes(x.field)), false);
+});
+
+test('mapped work: handler passes ctx.map', async () => {
+  const pid = '01 000100010012';
+  const seed = seedOf(pid, '800 SAMPLE DR');
+  const c = { ...caps(pid, { res: [resCard({ ParcelID: pid })] }), 'gis-parcels': { parcel_identifier: pid, records: [], seed } };
+  const { calls, map } = recorder(c);
+  await handler({ input: { parcel: seed.parcel, source_http_request: seed.request, captures: { captures: Object.keys(c).map((name) => ({ name })) } },
+    readCapture: async (n) => JSON.stringify(c[n]), writeJson: async () => {}, writeRelationship: async () => {}, map });
+  assert.ok(calls.some((x) => x.entity === 'structure_1' && x.field === 'number_of_stories'));
+});
+
+test('mapped work: at most MAP_LIMIT source values a parcel; an entity that would go over is not recorded', () => {
+  const pid = '01 000100010013';
+  const rows = MAP_LIMIT / 2; // 5 source values per sale row (date, price; book, page, instrument): over the limit
+  const sales = [...Array(rows).keys()].map((i) => sale({ ObjectID: String(i + 1), Book: String(1000 + i), Price: String(1000 + i) }));
+  const c = caps(pid, { res: [resCard({ ParcelID: pid })], sales });
+  const st = {};
+  const { calls, map } = recorder(c);
+  const out = buildCounty(c, seedOf(pid, '100 SAMPLE ST NW'), st, map);
+  assert.deepEqual(out.entities, buildCounty(c, seedOf(pid, '100 SAMPLE ST NW'), {}).entities);
+  assert.ok(calls.length <= MAP_LIMIT);
+  assert.ok(calls.some((x) => x.entity === 'property' && x.field === 'livable_floor_area'));
+  assert.ok(st.work_not_recorded_over_map_limit > 0);
 });

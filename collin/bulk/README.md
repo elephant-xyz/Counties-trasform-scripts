@@ -98,6 +98,27 @@ The published County groups linked every Seed address from `property_has_address
 only a structured address there (and a unit for condo-like properties), so the 44,719 accounts in the lower rows keep
 their Seed address (in the Seed group, unchanged) but have no `property_has_address`. Nothing is invented to fill them.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --embed-captures --record-work`, Transform's per-county `recordMappedWork`),
+every written field read from a capture is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of its
+source value, as `elephant-cli units` lists it, `to` the field), linked from its entity and to the capture's
+`source_document`. `buildGroup` computes every value exactly as before: each entity names, per field, the roll
+columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for the fields that are written.
+
+- A field computed from several values is recorded from each: `property_type`, `property_usage_type` and
+  `structure_form` from the columns the state-category table read (`proptype`, `propcategorycode`, and `udipropflag`,
+  `propsubtype` or `currvalimprv` where the code uses them), a tax year's period dates from its year, a mailing
+  address's text from its address columns.
+- A jurisdiction's name and type come from the embedded entity list: they are recorded from the roll's `entitycodes`
+  that selected it; an exemption from `exemptcodes`.
+- A polygon is recorded from its GIS ring (every point). An account whose polygons have more than
+  `MAP_POLYGON_POINTS` (200) points does not record them (`work_polygon_points_over_limit_not_recorded`): each point is
+  two source values and elephant-cli writes one `work` record per value, about 30 ms CPU each (a 2,600-point parcel
+  took 210 s).
+- Not mapped: the Seed's `parcel` and `address`, the `address_1` split from the Seed's situs, and fixed values
+  (`county_name`, `country_code`).
+
 ## Known gaps (need a person)
 
 - **Entity list not archived:** the jurisdiction names, types and offered exemptions come from the CCAD entity list

@@ -94,6 +94,26 @@ entities; until then `property_type` is only `Building`/`LandParcel`.
 - Unchanged: utility (2,172/2,172 identical), sales (19,966/19,966 identical), deeds (every published book/page
   reproduced; 123 now carry a deed type the published group left empty), structures other than `foundation_type`, single-card layouts.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --embed-captures --record-work`, Transform's per-county `recordMappedWork`),
+every written field read from a capture is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of its
+source value, as `elephant-cli units` lists it, `to` the field), linked from its entity and to the capture's
+`source_document`. `buildCounty` computes every value exactly as before: each entity names, per field, the
+`[capture, keys]` it was read from, and `recordMapped` calls `ctx.map` for the fields that are written.
+
+- A field computed from several values is recorded from each: `number_of_buildings` from every card's `Card`,
+  `number_of_units` from each apartment row's `Units`, `property_type` from the first card of each table, water and
+  sewer from the supplement's `Water` and `Sewer`, a sale's date and price from every Sales row it groups, a deed from
+  its rows' `Book`, `Page`, `InstrType`.
+- The site address's city, ZIP and municipality are recorded from the first active address point holding them (they
+  agree on every point), its point from `_y`/`_x`, its county from the boundary's `NAME`.
+- Not mapped: the Seed (parcel ID, the street parts split from its address text, `state_code`, `country_code`), fixed
+  values (`is_finished`, `is_exterior`) and counters (`space_type_index`).
+- At most `MAP_LIMIT` (1,000) source values a parcel: elephant-cli writes one `work` record per value, about 30 ms
+  CPU each. An entity that would go over is not recorded (`work_not_recorded_over_map_limit` in the log); only
+  parcels with hundreds of sales reach it.
+
 ## Run
 
 ```bash
