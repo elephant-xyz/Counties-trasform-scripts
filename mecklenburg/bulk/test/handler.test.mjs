@@ -445,7 +445,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   const { pid, c, seed } = mapFixture();
   const { map, calls } = recorder(c);
   const e = byName(buildGroup(c, pid, {}, seed, map));
-  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), []); // the Seed's
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['gis-parcels.records.0.attributes.parcelid']);
   assert.deepEqual(recorded(calls, 'property', 'property_usage_type'), ['gis-parcels.records.0.attributes.landuse_description']);
   assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['gis-parcels.records.0.attributes.heatedarea']);
   assert.deepEqual(recorded(calls, 'lot', 'lot_size_acre'), ['gis-parcels.records.0.attributes.totalac', 'gis-parcels.records.0.attributes.landunit']);
@@ -459,7 +459,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   // UNINC: the postal city and ZIP of address_1 come from the master address point
   assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), ['gis-master-address.records.0.attributes.cde_zip1']);
   assert.deepEqual(recorded(calls, 'address_1', 'city_name'), ['gis-master-address.records.0.attributes.nme_po_city']);
-  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), []); // the Seed's
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), []); // a registered Seed text that is not today's cama text
   const older = Object.entries(e).find(([n, o]) => n.startsWith('sales_history_') && o.ownership_transfer_date === '1993-03-30')[0];
   assert.deepEqual(recorded(calls, older, 'ownership_transfer_date'), ['gis-sales.records.0.attributes.saledate']);
   for (const x of calls) {
@@ -469,6 +469,16 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
   assert.equal(calls.find((x) => x.entity === 'tax_jurisdiction_1').class, 'tax_jurisdiction');
   assert.equal(calls.find((x) => x.entity === 'person_owner_1').class, 'person');
+});
+
+test('map: a Seed that is what the rows give is recorded from the column its text was read from', () => {
+  const { pid, c } = mapFixture();
+  const seed = seedFiles(c, pid);
+  const { map, calls } = recorder(c);
+  buildGroup(c, pid, {}, seed, map);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['cama.records.0.attributes.location_address']);
+  assert.deepEqual(recorded(calls, 'address_1', 'city_name'), ['cama.records.0.attributes.locationcity']);
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
 });
 
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {

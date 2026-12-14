@@ -276,7 +276,11 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   const { map, calls } = recorder(caps);
   const r = buildGroup(prop, gis, cama, URLS, {}, reg, null, map);
   const e = byName(r);
-  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), []); // the Seed's
+  // the Seed's identifier and site address, from the columns the Seed is made of (it is exactly what they give here)
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['gis-parcels.hub.0.PIN_NUM']);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['gis-parcels.hub.0.SITE_ADDRESS', 'gis-parcels.hub.0.STNAME']);
+  assert.deepEqual(recorded(calls, 'address_1', 'postal_code'), ['gis-parcels.hub.0.ZIPNUM']);
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), []); // fixed
   assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['gis-parcels.hub.0.HEATEDAREA']);
   assert.deepEqual(recorded(calls, 'property', 'property_usage_type'), ['gis-parcels.hub.0.TYPE_USE_DECODE', 'gis-parcels.hub.0.LAND_CLASS_DECODE']);
   assert.deepEqual(recorded(calls, 'lot', 'lot_area_sqft'), ['gis-parcels.hub.0.SHAPEAREA']); // SHAPE.AREA: not in the row
@@ -313,6 +317,18 @@ test('map: an account with no GIS row is recorded from its card lines (summed fi
   assert.deepEqual(recorded(calls, 'property', 'property_structure_built_year'), ['cama.cards.1']); // card 1 is the second line
   assert.deepEqual(recorded(calls, 'property', 'livable_floor_area'), ['cama.cards.1', 'cama.cards.0']);
   assert.deepEqual(recorded(calls, 'lot', 'lot_size_acre'), ['cama.cards.1']);
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['cama.cards.1']);
+});
+
+test('map: a registered Seed that differs from today\'s row is not credited to the row\'s Seed columns', () => {
+  const { prop, gis, cama } = residential();
+  prop.seed = { ...prop.seed, site: { ...prop.seed.site, municipality_name: 'MORRISVILLE' } };
+  const { map, calls } = recorder({ [GIS]: gis, [CAMA]: cama });
+  const e = byName(buildGroup(prop, gis, cama, URLS, {}, null, null, map));
+  assert.ok(e.address_1);
+  // only the row's own parts address_1 was checked against, not the Seed's columns
+  assert.deepEqual(calls.filter((x) => x.entity === 'address_1').map((x) => x.keys.join('.')), ['hub.0.STNUM', 'hub.0.STNAME']);
+  assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['gis-parcels.hub.0.PIN_NUM']);
 });
 
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {

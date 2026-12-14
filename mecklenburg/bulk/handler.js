@@ -554,12 +554,12 @@ export function seedFiles(caps, pid) {
   let src = null;
   if (cama && str(cama.attributes.location_address)) {
     const a = cama.attributes;
-    src = { s: 'cama', page: cama.page, text: str(a.location_address), city: str(a.locationcity), lat: num(a.gis2), lon: num(a.gis1) };
+    src = { s: 'cama', page: cama.page, text: str(a.location_address), city: str(a.locationcity), lat: num(a.gis2), lon: num(a.gis1), at: a, keys: ['location_address', 'locationcity'] };
   } else {
     const g = parcelRows(caps).find((r) => str(r.attributes.address)) || null;
-    if (g) { const a = g.attributes; src = { s: 'gis-parcels', page: g.page, text: str(a.address), city: str(a.loccity), lat: num(a.xcoord), lon: num(a.ycoord) }; }
-    else if (cama) { const a = cama.attributes; src = { s: 'cama', page: cama.page, text: null, city: str(a.locationcity), lat: num(a.gis2), lon: num(a.gis1) }; }
-    else { const g0 = parcelRows(caps)[0]; if (!g0) throw new Error(`${pid}: no cama or gis-parcels row`); const a = g0.attributes; src = { s: 'gis-parcels', page: g0.page, text: null, city: str(a.loccity), lat: num(a.xcoord), lon: num(a.ycoord) }; }
+    if (g) { const a = g.attributes; src = { s: 'gis-parcels', page: g.page, text: str(a.address), city: str(a.loccity), lat: num(a.xcoord), lon: num(a.ycoord), at: a, keys: ['address', 'loccity'] }; }
+    else if (cama) { const a = cama.attributes; src = { s: 'cama', page: cama.page, text: null, city: str(a.locationcity), lat: num(a.gis2), lon: num(a.gis1), at: a, keys: [null, 'locationcity'] }; }
+    else { const g0 = parcelRows(caps)[0]; if (!g0) throw new Error(`${pid}: no cama or gis-parcels row`); const a = g0.attributes; src = { s: 'gis-parcels', page: g0.page, text: null, city: str(a.loccity), lat: num(a.xcoord), lon: num(a.ycoord), at: a, keys: [null, 'loccity'] }; }
   }
   const req = requestOf(caps, src.s, src.page);
   const city = src.city && src.city !== 'UNINC' ? src.city : null;
@@ -569,7 +569,8 @@ export function seedFiles(caps, pid) {
     state_code: 'NC', country_code: 'US',
     ...(src.lat != null && src.lat >= -90 && src.lat <= 90 && src.lon != null && src.lon >= -180 && src.lon <= 180 ? { latitude: src.lat, longitude: src.lon } : {}),
   };
-  return { parcel: { parcel_identifier: pid }, address, request: req, cityInText: src.city };
+  // from: the row and columns the site text and city were read from (recordMapped)
+  return { parcel: { parcel_identifier: pid }, address, request: req, cityInText: src.city, from: { row: src.at, text: src.keys[0], city: src.keys[1] } };
 }
 
 // ===================================== property =====================================
@@ -1042,6 +1043,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const bAt = (...ks) => (primary ? ks.map((k) => [primary, k]) : []);
   const unitsAt = buildings.map((r) => [r.attributes, 'resunits']);
   const propName = ent('property', prop, {
+    parcel_identifier: [[PA, 'parcelid']],
     property_type: [...at('desc'), ...bAt('bldgtype', 'resunits')], property_usage_type: at('desc'), property_legal_description_text: at('legal'),
     structure_form: [...bAt('bldgtype', 'resunits'), ...at('condo', 'desc')], ownership_estate_type: P.condo === 1 ? at('condo') : at('desc'),
     build_status: at('vac'), property_structure_built_year: bAt('yearbuilt'), property_effective_built_year: bAt('effyearblt'),
@@ -1059,7 +1061,14 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   if (seed && (!seed.parcel || !seed.address || seed.parcel.parcel_identifier !== pid)) throw new Error(`the input Seed is not the Seed of ${pid}`);
   const theSeed = seed || seedFiles(caps, pid);
   if (theSeed.request) for (const n of ['parcel', 'address']) linkRequest(n, theSeed.request);
-  const siteFrom = {};
+  // The Seed's site text is recorded from the row column it is made of (seedFiles) only when the Seed in the zip
+  // (registered or built) has exactly that text and city: a published Seed that differs is not credited to today's rows.
+  const built = map ? (() => { try { return seedFiles(caps, pid); } catch { return null; } })() : null;
+  const seedSame = built && built.from.text && built.address.unnormalized_address === (theSeed.address.unnormalized_address ?? null)
+    && (built.address.city_name ?? null) === (theSeed.address.city_name ?? null);
+  const textAt = seedSame ? [[built.from.row, built.from.text]] : [];
+  const siteFrom = { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier', 'postal_code'].map((k) => [k, textAt])),
+    city_name: seedSame ? [[built.from.row, built.from.city]] : [] };
   const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats, siteFrom);
   if (site) rel('property_has_address', propName, ent('address_1', site, siteFrom));
 
@@ -1220,7 +1229,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
  * [object, key] pairs of the parsed captures; recordMapped finds each object's keys from its capture's root. A field
- * left null records nothing, nor does a key the capture does not have. map only records here: its return value is
+ * left null records nothing, and neither does a key that the row does not have (it is skipped). map only records here: its return value is
  * not used, so every value written is the one buildGroup computed.
  */
 export function recordMapped(map, entities, from, caps) {
@@ -1238,7 +1247,7 @@ export function recordMapped(map, entities, from, caps) {
       if (obj[field] == null) continue;
       for (const [node, key] of pairs) {
         const at = origin.get(node);
-        if (at) map(at.capture, at.keys.concat(key), { entity: name, field, class: classOf(name) });
+        if (at && Object.prototype.hasOwnProperty.call(node, key)) map(at.capture, at.keys.concat(key), { entity: name, field, class: classOf(name) });
       }
     }
   }

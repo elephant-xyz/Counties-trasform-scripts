@@ -824,6 +824,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   };
   const firstAt = (k) => (first ? [[first, k]] : []);
   from['property.json'] = {
+    parcel_identifier: R('PIN'),
     property_type: R('PROPCLAS', 'PCDESC'), property_usage_type: R('PROPCLAS'), property_legal_description_text: R('LEGAL1'),
     build_status: R('PROPCLAS', 'PCDESC'), livable_floor_area: heatedRow ? [[heatedRow, 'FinSize']] : [],
     property_structure_built_year: firstAt('YrBuilt'), structure_form: [...firstAt('BldgType'), ...R('PROPCLAS')],
@@ -1067,7 +1068,16 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
     }
   }
   const out = linkRequests({ entities, relationships }, seedReq);
-  if (map) recordMapped(map, out.entities, new Map(Object.entries(from).map(([f, src]) => [name[f.replace(/\.json$/, '')], src])), { 'tax-digest': cap });
+  if (map) {
+    const byName = new Map(Object.entries(from).map(([f, src]) => [name[f.replace(/\.json$/, '')], src]));
+    // address_1 is split from the Seed's site line, which seedOf makes of the roll's PROPERTYSTREET, PROPERTYCity,
+    // PROPERTYZip and (municipality) DISTNUM / DISTNUM_DESC
+    const at = (...keys) => keys.map((k) => [rows.roll, k]);
+    byName.set('address_1', { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
+      'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])), city_name: at('PROPERTYCity'),
+    postal_code: at('PROPERTYZip'), municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
+    recordMapped(map, out.entities, byName, { 'tax-digest': cap });
+  }
   return { ...out, stats };
 }
 
@@ -1076,7 +1086,7 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
  * [row, column] pairs of the parsed capture; recordMapped finds each row's keys from its capture's root. A field left
- * null records nothing, nor does a column the row does not have. map only records here: its return value is not used,
+ * null records nothing, and neither does a column that the row does not have (it is skipped). map only records here: its return value is not used,
  * so every value written is the one buildGroup computed.
  */
 export function recordMapped(map, entities, from, captures) {
@@ -1094,7 +1104,7 @@ export function recordMapped(map, entities, from, captures) {
       if (obj[field] == null) continue;
       for (const [node, key] of pairs) {
         const at = origin.get(node);
-        if (at) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
+        if (at && Object.prototype.hasOwnProperty.call(node, key)) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
       }
     }
   }

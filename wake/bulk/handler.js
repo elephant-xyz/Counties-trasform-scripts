@@ -828,6 +828,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
 
   // ---------- property ----------
   let ownerBase = null, propObj, structure = null, transfers = [], ownerRaw = null, mail = null, lotObj = null, taxNull = null, parts = null, base;
+  let partsAt = { number: [], name: [], unit: [] }; // the source's own house number, street name and unit, which address_1 must agree with
   let propSrc, structureSrc = null, lotSrc = null, taxNullSrc = null, ownerSrc = [], mailSrc = [];
   if (g) {
     base = gisBase;
@@ -878,6 +879,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     const m = [str(g.ADDR1), str(g.ADDR2), str(g.ADDR3)].filter(Boolean).join(', ');
     mail = m || null;
     parts = { number: str(g.STNUM), name: str(g.STNAME), unit: str(g.STMISC) };
+    partsAt = { number: G('STNUM'), name: G('STNAME'), unit: G('STMISC') };
   } else {
     base = cardBase;
     const { prop: p, style } = classifyCards(cards, stats);
@@ -911,13 +913,23 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     mail = m || null;
     const n = f('stnum');
     parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), unit: f('stmisc') };
+    partsAt = { number: C, name: C, unit: C };
   }
   transfers.sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''));
-  const p = ent('property', propObj, propSrc);
+  // The Seed's parcel identifier and site address, recorded from the columns they are made of only when the Seed in
+  // the zip (registered or built) is exactly what those columns give: a published Seed that differs from today's
+  // rows is not credited to them.
+  const seedAt = seedColumns(prop.seed, g, cards, cama);
+  const p = ent('property', propObj, { ...propSrc, parcel_identifier: seedAt.pid });
   rel('property_has_parcel', p, 'parcel');
   const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
   const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
-  if (site) rel('property_has_address', p, ent('address_1', site));
+  if (site) rel('property_has_address', p, ent('address_1', site, {
+    ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])), city_name: seedAt.city, postal_code: seedAt.zip, plus_four_postal_code: seedAt.zip,
+    // address_1 is written only when its number, name (and unit) equal the source's own parts: recorded from them too
+    street_number: [...seedAt.street, ...partsAt.number], street_name: [...seedAt.street, ...partsAt.name],
+    unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],
+  }));
   if (lotObj) rel('property_has_lot', p, ent('lot', lotObj, lotSrc));
   if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }, structureSrc));
 
@@ -1046,11 +1058,31 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
+const SITE_STREET_FIELDS = ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'];
+const sameObject = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
+/**
+ * Where the Seed's parcel identifier and site address are in the captures: { pid, street, city, zip } as [object, key]
+ * pairs, each empty when the Seed is not what those columns give. A GIS parcel's are its row's PIN_NUM, SITE_ADDRESS,
+ * CITY_DECODE and ZIPNUM (gisSite); an account's are its card 1 line (cardPin, cardSite).
+ */
+export function seedColumns(desc, g, cards, cama) {
+  const none = { pid: [], street: [], city: [], zip: [] };
+  if (g) {
+    const same = sameObject(gisSite(g), desc.site);
+    return { pid: str(g.PIN_NUM) === desc.parcel_identifier ? [[g, 'PIN_NUM']] : [], street: same ? [[g, 'SITE_ADDRESS']] : [],
+      city: same ? [[g, 'CITY_DECODE']] : [], zip: same ? [[g, 'ZIPNUM']] : [] };
+  }
+  if (!cards.length || !cama) return none;
+  const C = [[cama.cards, cama.cards.indexOf(cards[0])]];
+  const same = sameObject(cardSite(cards[0]), desc.site);
+  return { pid: cardPin(cards[0])?.pin === desc.parcel_identifier ? C : [], street: same ? C : [], city: same ? C : [], zip: same ? C : [] };
+}
+
 /**
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
  * [object, key] pairs of the parsed captures; recordMapped finds each object's keys from its capture's root. A field
- * left null records nothing, nor does a key the capture does not have. map only records here: its return value is
+ * left null records nothing, and neither does a key that the row does not have (it is skipped). map only records here: its return value is
  * not used, so every value written is the one buildGroup computed.
  */
 export function recordMapped(map, entities, from, captures) {
@@ -1068,7 +1100,7 @@ export function recordMapped(map, entities, from, captures) {
       if (obj[field] == null) continue;
       for (const [node, key] of pairs) {
         const at = origin.get(node);
-        if (at && !(typeof key === 'number' && key < 0)) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
+        if (at && Object.prototype.hasOwnProperty.call(node, key)) map(at.capture, at.keys.concat(key), { entity: name, field, class: requestClassOf(name) });
       }
     }
   }
