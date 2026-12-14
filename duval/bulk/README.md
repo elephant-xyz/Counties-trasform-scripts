@@ -94,6 +94,23 @@ buildings) still pack into a 390-450 KB block.
 | person / company + mailing_address | 00003, 00001 | Statewide `owner()` on each owner line, after removing tenancy designations (R/S, T/C, B/E, J/T); linked to the newest dated transfer (or to one undated transfer when there is none); mailing address unnormalized + city |
 | structure, utility, layout | 00005-00011 | Page handler rules per building (`buildingGroup`): one Building layout per building with floors, rooms and extra-feature spaces; its structure and utility linked by `layout_has_structure` / `layout_has_utility`. A parcel whose records would pass 1,500 files keeps Building layouts only, then one parcel structure |
 
+## Mapped work (`package --record-work`)
+
+The handler tells elephant-cli where each written field was read (`ctx.map(capture, keys, {entity, field})`), so
+`package --embed-captures --record-work` writes one `work` record (stage `mapped`) per source unit and field.
+Without `--record-work` nothing is recorded and the output is byte-identical.
+
+- A roll or sales line is one source unit (`$.roll_2026[i]`, `$.roll_2025[i]`, `$.sales[i]`; a sales record whose
+  grantor holds a line break maps to both lines). Each field maps to the lines it is computed from: property from
+  00001 (use, subdivision), the 00005 buildings (years, heated area), the 00007 `RM` units, the 00002 legal lines and
+  the first zoned 00012; address_1 from the primary 00004; each tax row from that roll's 00001 and 00012 lines; sales
+  and deeds from their sales record; owners from their 00003 lines; the building records (structure, utility,
+  layout) from the building's 00005, 00006 elements, 00007 attributes, 00008 areas and 00011 extra features, field
+  by field. `number_of_buildings` (the count of 00005 records) is mapped from every 00005 line on `structure_1`
+  only, so a parcel with n buildings records n links, not n x n.
+- Not mapped: fixed values, the tax year, the Seed, the published boundaries (`registered-geometry`, the registered
+  Seeds lookup) and the `source_http_request` entities (the lexicon has no `source_http_request_has_work`).
+
 ## Run
 
 ```bash
