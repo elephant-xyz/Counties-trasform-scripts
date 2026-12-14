@@ -87,6 +87,19 @@ per distinct request), and each request to the `source_document` of each page it
 (`source_http_request_has_source_document`, written by the handler: elephant-cli would otherwise link every request
 to every page).
 
+## Mapped work (`package --record-work`)
+
+The handler tells elephant-cli where each written field was read (`ctx.map(capture, keys, {entity, field})`), so
+`package --embed-captures --record-work` writes one `work` record (stage `mapped`) per source unit and field.
+Without `--record-work` nothing is recorded and the output is byte-identical.
+
+- Every field maps to the row columns it is computed from, e.g. `property_type` from `$.rows[0].DOR_C`, `address_1`
+  street parts from `SITE_ADDR`, its section / township / range from `STRAP`, a sale from the allsales.dbf row (or
+  the layer 0 `SALE<k>_*` columns for a sale only layer 0 has), an owner from layer 5 `OWNER_NAME` (or layer 0 `OWNER`).
+- Not mapped: fixed values (`county_name`, `state_code` of address_1, `country_code`, the tax jurisdiction), what
+  comes from `captures.json` (the tax year, the registered boundaries), the Seed and the `source_http_request`
+  entities (the lexicon has no `source_http_request_has_work`).
+
 ## Run
 
 ```bash

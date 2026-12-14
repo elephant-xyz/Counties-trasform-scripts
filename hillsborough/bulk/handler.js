@@ -783,19 +783,24 @@ export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
  * source_http_request it was read from (linkRequests turns it into a link). The Seed's entities are "parcel" and
  * "address" (written by the split, linked here, never rewritten).
  */
-export function buildGroup(caps, meta, stats = {}) {
+export function buildGroup(caps, meta, stats = {}, names = new Map()) {
   const settings = meta.settings || {};
   const style = settings.owner_name_style || { comma: false, order: 'LAST FIRST' };
   const taxYear = settings.tax_year;
   if (!Number.isInteger(taxYear)) throw new Error('captures.json settings.tax_year is missing');
-  const rowsOf = (n) => (caps[n] || []).flatMap((c) => c.rows.map((row) => ({ row, req: requestOf(c) })));
+  // each row with where it sits: capture name (names: capture object -> name) and index in its rows
+  const rowsOf = (n) => (caps[n] || []).flatMap((c) => c.rows.map((row, i) => ({ row, req: requestOf(c), at: { capture: names.get(c), i } })));
   const parcels = rowsOf(PARCELS);
   if (!parcels.length) throw new Error('no hcpa-parcels row');
   if (parcels.length > 1) bump(stats, 'parcel_rows_several');
-  const { row: a, req } = parcels[0];
+  const { row: a, req, at: aAt } = parcels[0];
 
   const entities = []; const relationships = []; const counters = {};
   const ent = (name, obj) => { entities.push({ name, obj }); return name; };
+  // mapped work: note(entity, fields, at, ...columns) says the fields were read from those columns of the row at `at`
+  const mapped = [];
+  const note = (entity, fields, at, ...cols) => { if (at && at.capture) for (const col of cols) mapped.push({ entity, capture: at.capture, path: ['rows', at.i, col], fields }); };
+  const noteA = (entity, fields, ...cols) => note(entity, fields, aAt, ...cols);
   const next = (cls) => `${cls}_${(counters[cls] = (counters[cls] || 0) + 1)}`;
   const rel = (type, from, to) => { relationships.push({ type, from, to }); };
 
@@ -822,11 +827,30 @@ export function buildGroup(caps, meta, stats = {}) {
   };
   ent('property', property);
   rel('property_has_parcel', 'property', 'parcel');
+  noteA('property', ['parcel_identifier'], 'STRAP');
+  noteA('property', ['property_type', 'property_usage_type', 'ownership_estate_type', 'build_status'], 'DOR_C');
+  if (!(code && VACANT.has(code))) noteA('property', ['build_status'], ...(bldgs != null ? ['tBLDGS'] : []), ...(built != null ? ['ACT'] : []));
+  noteA('property', ['property_legal_description_text'], 'LEGAL1', 'LEGAL2', 'LEGAL3', 'LEGAL4');
+  noteA('property', ['property_structure_built_year'], 'ACT');
+  noteA('property', ['property_effective_built_year'], 'EFF');
+  noteA('property', ['livable_floor_area'], 'HEAT_AR');
+  noteA('property', ['number_of_units'], 'tUNITS');
+  noteA('property', ['subdivision'], 'SUB_DSC');
+  noteA('property', ['zoning'], 'ZONING');
 
   // ---------- site address ----------
   const homes = (meta.property && meta.property.homes_at_street_address) || 1;
   const site = siteAddress(a, property, req, stats, homes);
-  if (site) rel('property_has_address', 'property', ent('address_1', site));
+  if (site) {
+    rel('property_has_address', 'property', ent('address_1', site));
+    // the street parts are split from SITE_ADDR; city and ZIP come from it or their own columns; the township, range
+    // and section from the STRAP. county_name, state_code and country_code are fixed values.
+    const fixed = ['county_name', 'state_code', 'country_code', 'section', 'township', 'range', 'city_name', 'postal_code'];
+    noteA('address_1', Object.keys(site).filter((k) => !fixed.includes(k)), 'SITE_ADDR');
+    noteA('address_1', ['city_name'], 'SITE_ADDR', 'SITE_CITY');
+    noteA('address_1', ['postal_code'], 'SITE_ADDR', 'SITE_ZIP');
+    noteA('address_1', ['section', 'township', 'range'], 'STRAP');
+  }
 
   // ---------- lot (ACREAGE) ----------
   const acres = pos(a.ACREAGE);
@@ -837,6 +861,7 @@ export function buildGroup(caps, meta, stats = {}) {
       lot_type: acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre',
     });
     rel('property_has_lot', 'property', lot);
+    noteA(lot, ['lot_area_sqft', 'lot_size_acre', 'lot_type'], 'ACREAGE');
   }
 
   // ---------- tax ----------
@@ -854,6 +879,12 @@ export function buildGroup(caps, meta, stats = {}) {
       monthly_tax_amount: null, period_start_date: null, period_end_date: null,
     });
     rel('property_has_tax', 'property', tax);
+    noteA(tax, ['property_market_value_amount'], 'JUST');
+    noteA(tax, ['property_assessed_value_amount'], 'ASD_VAL');
+    noteA(tax, ['property_taxable_value_amount'], 'TAX_VAL');
+    noteA(tax, ['property_exemption_amount'], 'EXF');
+    noteA(tax, ['property_land_amount'], 'LAND');
+    noteA(tax, ['property_building_amount'], 'BLDG');
   } else bump(stats, 'tax_none');
 
   // ---------- exemptions (layer 3) ----------
@@ -861,24 +892,28 @@ export function buildGroup(caps, meta, stats = {}) {
   if (exemptions.length && tax) {
     const jur = ent('tax_jurisdiction_1', { source_http_request: exemptions[0].req, jurisdiction_name: 'Hillsborough County', jurisdiction_type: 'County' });
     rel('tax_has_tax_jurisdiction', tax, jur);
-    for (const { row: x, req: xr } of exemptions) {
+    for (const { row: x, req: xr, at: xAt } of exemptions) {
       const ecode = str(x.EX_CODE);
       const e = { source_http_request: xr, tax_year: taxYear };
       if (ecode && EXEMPTION_TYPE[ecode]) e.exemption_type = EXEMPTION_TYPE[ecode]; else bump(stats, 'exemption_type_null');
       if (num(x.EX_VALUE) != null) e.exemption_value = num(x.EX_VALUE);
-      rel('tax_jurisdiction_has_tax_exemption', jur, ent(next('tax_exemption'), e));
+      const en = ent(next('tax_exemption'), e);
+      rel('tax_jurisdiction_has_tax_exemption', jur, en);
+      note(en, ['exemption_type'], xAt, 'EX_CODE');
+      note(en, ['exemption_value'], xAt, 'EX_VALUE');
     }
   } else if (exemptions.length) bump(stats, 'exemptions_without_tax');
 
   // ---------- sales and deeds: allsales.dbf, then layer 0's last three sales the file does not have ----------
   const sales = [];
   const seen = new Map(); // date|price -> times in the file
-  for (const { row: s, req: sr } of rowsOf(SALES)) {
+  for (const { row: s, req: sr, at: sAt } of rowsOf(SALES)) {
     const date = dbfDate(s.S_DATE); const price = num(s.S_AMT);
     if (!date) { bump(stats, 'sales_unparseable_date'); continue; }
     if (price == null) { bump(stats, 'sales_unparseable_price'); continue; }
     seen.set(`${date}|${price}`, (seen.get(`${date}|${price}`) || 0) + 1);
-    sales.push({ req: sr, date, price, qu: str(s.QU), rea: str(s.REA_CD), type: str(s.S_TYPE), book: str(s.OR_BK), page: str(s.OR_PG), doc: str(s.DOC_NUM) });
+    sales.push({ req: sr, date, price, qu: str(s.QU), rea: str(s.REA_CD), type: str(s.S_TYPE), book: str(s.OR_BK), page: str(s.OR_PG), doc: str(s.DOC_NUM),
+      at: sAt, cols: { date: 'S_DATE', price: 'S_AMT', qu: 'QU', rea: 'REA_CD', type: 'S_TYPE', book: 'OR_BK', page: 'OR_PG', doc: 'DOC_NUM' } });
   }
   for (const k of [1, 2, 3]) {
     const date = epochDate(a[`SALE${k}_DATE`]); const price = num(a[`SALE${k}_PRC`]);
@@ -886,7 +921,8 @@ export function buildGroup(caps, meta, stats = {}) {
     const key = `${date}|${price}`;
     if ((seen.get(key) || 0) > 0) { seen.set(key, seen.get(key) - 1); continue; }
     bump(stats, 'sales_from_layer0_only');
-    sales.push({ req, date, price, qu: str(a[`SALE${k}_QUAL`]), rea: null, type: str(a[`SALE${k}_DEED`]), book: str(a[`SALE${k}_ORBK`]), page: str(a[`SALE${k}_ORPG`]), doc: str(a[`SALE${k}_DOC`]) });
+    sales.push({ req, date, price, qu: str(a[`SALE${k}_QUAL`]), rea: null, type: str(a[`SALE${k}_DEED`]), book: str(a[`SALE${k}_ORBK`]), page: str(a[`SALE${k}_ORPG`]), doc: str(a[`SALE${k}_DOC`]),
+      at: aAt, cols: { date: `SALE${k}_DATE`, price: `SALE${k}_PRC`, qu: `SALE${k}_QUAL`, type: `SALE${k}_DEED`, book: `SALE${k}_ORBK`, page: `SALE${k}_ORPG`, doc: `SALE${k}_DOC` } });
   }
   sales.sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0)); // newest first
   const saleNames = [];
@@ -902,25 +938,36 @@ export function buildGroup(caps, meta, stats = {}) {
     if (deed.book && s.page && !/^0*$/.test(s.page)) deed.page = s.page;
     if (s.doc) deed.instrument_number = s.doc;
     if (s.type && DEED_TYPE[s.type]) deed.deed_type = DEED_TYPE[s.type];
-    if (Object.keys(deed).length > 1) rel('sales_history_has_deed', sn, ent(next('deed'), deed));
+    const col = (k) => (s.cols[k] ? [s.cols[k]] : []);
+    note(sn, ['ownership_transfer_date'], s.at, ...col('date'));
+    note(sn, ['purchase_price_amount'], s.at, ...col('price'));
+    note(sn, ['sale_type'], s.at, ...col('qu'), ...(s.rea ? col('rea') : []));
+    if (Object.keys(deed).length > 1) {
+      const dn = ent(next('deed'), deed);
+      rel('sales_history_has_deed', sn, dn);
+      note(dn, ['book'], s.at, ...col('book'));
+      note(dn, ['page'], s.at, ...col('page'));
+      note(dn, ['instrument_number'], s.at, ...col('doc'));
+      note(dn, ['deed_type'], s.at, ...col('type'));
+    }
   }
 
   // ---------- owners (layer 5, else layer 0 OWNER) and their mailing address ----------
   const masked = [a.OWNER, a.ADDR_1, a.ADDR_2, a.CITY].some(isMask);
   if (masked) bump(stats, 'owner_masked');
   const ownerRows = rowsOf(OWNERS).slice().sort((x, y) => (num(x.row.OWNER_NUM) ?? 0) - (num(y.row.OWNER_NUM) ?? 0));
-  const names = ownerRows.length ? ownerRows.map(({ row: o, req: orq }) => ({ raw: o.OWNER_NAME, req: orq })) : [{ raw: a.OWNER, req }];
+  const ownerNames = ownerRows.length ? ownerRows.map(({ row: o, req: orq, at: oAt }) => ({ raw: o.OWNER_NAME, req: orq, at: oAt, col: 'OWNER_NAME' })) : [{ raw: a.OWNER, req, at: aAt, col: 'OWNER' }];
   const owners = [];
   const seenOwner = new Set();
-  for (const { raw, req: orq } of masked ? [] : names) {
+  for (const { raw, req: orq, at: oAt, col } of masked ? [] : ownerNames) {
     const o = owner(raw, style);
     if (!o) { if (str(raw)) bump(stats, 'owner_unparsed'); continue; }
     const key = JSON.stringify(o);
     if (seenOwner.has(key)) continue;
     seenOwner.add(key);
     owners.push(o.kind === 'company'
-      ? { kind: 'company', obj: { source_http_request: orq, name: o.name, sunbiz_document_number: null } }
-      : { kind: 'person', obj: { source_http_request: orq, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null } });
+      ? { kind: 'company', at: oAt, col, obj: { source_http_request: orq, name: o.name, sunbiz_document_number: null } }
+      : { kind: 'person', at: oAt, col, obj: { source_http_request: orq, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null } });
   }
   if (owners.length) {
     // The owners hold the property since its newest dated transfer; with none, one undated transfer stands for it.
@@ -943,9 +990,14 @@ export function buildGroup(caps, meta, stats = {}) {
         ...(mst && !country ? { state_code: mst } : {}),
         ...(mzip ? { postal_code: mzip } : {}),
       });
+      noteA(mailing, ['unnormalized_address'], ...['ADDR_1', 'ADDR_2', 'CITY', 'STATE', 'ZIP', 'COUNTRY'].filter((k) => str(a[k])));
+      noteA(mailing, ['city_name'], 'CITY');
+      noteA(mailing, ['state_code'], 'STATE');
+      noteA(mailing, ['postal_code'], 'ZIP');
     }
     for (const o of owners) {
       const n = ent(next(o.kind), o.obj);
+      note(n, null, o.at, o.col);
       rel(`sales_history_has_${o.kind}`, holding, n);
       if (mailing) rel(`${o.kind}_has_mailing_address`, n, mailing);
     }
@@ -957,6 +1009,8 @@ export function buildGroup(caps, meta, stats = {}) {
     rel('property_has_structure', 'property', ent('structure', {
       source_http_request: req, ...nulls(STRUCTURE_NULLS), number_of_buildings: bldgs, ...(stories != null ? { number_of_stories: stories } : {}),
     }));
+    noteA('structure', ['number_of_buildings'], 'tBLDGS');
+    noteA('structure', ['number_of_stories'], 'tSTORIES');
   }
 
   // ---------- parcel boundaries: the published geometry objects (registered Seeds lookup), verbatim ----------
@@ -967,7 +1021,7 @@ export function buildGroup(caps, meta, stats = {}) {
   bump(stats, geoms.length ? 'geometry_registered' : 'geometry_none');
 
   const rc = {};
-  return { entities, relationships: relationships.map((r) => ({ ...r, name: `relationship_${r.type}_${(rc[r.type] = (rc[r.type] || 0) + 1)}` })), stats };
+  return { entities, relationships: relationships.map((r) => ({ ...r, name: `relationship_${r.type}_${(rc[r.type] = (rc[r.type] || 0) + 1)}` })), stats, mapped };
 }
 
 // ===================================== source requests and pages (lexicon #225) =====================================
@@ -1009,24 +1063,53 @@ export function linkRequests({ entities, relationships }, seedRequest, docs = ne
   return { entities: [...out, ...requests.map(({ name, obj }) => ({ name, obj }))], relationships: rels };
 }
 
+// ===================================== mapped work (elephant-cli package --record-work) =====================================
+// buildGroup's `mapped` notes where each written field was read: {entity, capture, path (keys from the capture's root),
+// fields (null: every field)}. The handler hands each noted field that has a value to ctx.map, which records the source
+// units under the path as that field's mapped work (only with --record-work; otherwise it records nothing). The written
+// values never come from map. Fixed values, captures.json (tax year, registered boundaries), the Seed and the
+// source_http_request entities (the lexicon has no source_http_request_has_work) are not noted.
+export const classOfName = (name) => { const b = name.replace(/(_\d+)+$/, ''); return /(^|_)address$/.test(b) ? 'address' : b; };
+export function mapNoted(map, entities, notes) {
+  if (typeof map !== 'function' || !notes || !notes.length) return 0;
+  const byName = new Map(entities.map((e) => [e.name, e.obj]));
+  const done = new Set(); let n = 0;
+  for (const { entity, capture, path, fields, except = [] } of notes) {
+    const obj = byName.get(entity);
+    if (!obj) continue;
+    const cls = classOfName(entity);
+    for (const field of fields || Object.keys(obj).filter((k) => !except.includes(k))) {
+      const v = obj[field];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+      const key = JSON.stringify([capture, path, entity, field]);
+      if (done.has(key)) continue;
+      done.add(key); n++;
+      map(capture, path, cls === entity.replace(/(_\d+)+$/, '') ? { entity, field } : { entity, field, class: cls });
+    }
+  }
+  return n;
+}
+
 export async function handler(ctx) {
   const meta = ctx.input.captures || {};
   const prop = meta.property;
   if (!prop || !prop.key) throw new Error('captures.json has no property description: this zip was not written by hillsborough/bulk/split.mjs');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   if (prop.key !== pid) throw new Error(`captures.json is for ${prop.key}, not ${pid}`);
-  const caps = {}; const docs = new Map();
+  const caps = {}; const docs = new Map(); const names = new Map();
   for (const c of meta.captures || []) {
     const cap = JSON.parse(await ctx.readCapture(c.name));
     if (cap.parcel_identifier !== pid) throw new Error(`capture ${c.name} is for ${cap.parcel_identifier}, not ${pid}`);
     if (!SOURCES.includes(cap.source)) throw new Error(`capture ${c.name}: unknown source ${cap.source}`);
     (caps[cap.source] = caps[cap.source] || []).push(cap);
+    names.set(cap, c.name);
     const key = requestKey(cap.request);
     docs.set(key, [...(docs.get(key) || []), documentStem(c.name)]);
   }
-  const group = buildGroup(caps, meta, {});
+  const group = buildGroup(caps, meta, {}, names);
   const { entities, relationships } = linkRequests(group, ctx.input.source_http_request || null, docs);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
+  mapNoted(ctx.map, entities, group.mapped);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats: group.stats }));
 }
