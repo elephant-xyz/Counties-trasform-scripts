@@ -926,9 +926,10 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
   const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
   if (site) rel('property_has_address', p, ent('address_1', site, {
     ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])),
-    // a parsed city or ZIP is recorded from each column whose text holds it
-    city_name: holding([...seedAt.city, ...seedAt.street], site.city_name), postal_code: holding([...seedAt.zip, ...seedAt.street], site.postal_code),
-    plus_four_postal_code: holding([...seedAt.zip, ...seedAt.street], site.plus_four_postal_code),
+    // the Seed line is "<street>, <city>, NC <zip>": the parser takes the city and ZIP from the segments of their own
+    // columns, and from the street column's text only when their column is empty
+    city_name: seedAt.cityFilled === false ? seedAt.street : seedAt.city, postal_code: seedAt.zipFilled === false ? seedAt.street : seedAt.zip,
+    plus_four_postal_code: seedAt.zipFilled === false ? seedAt.street : seedAt.zip,
     // address_1 is written only when its number, name (and unit) equal the source's own parts: recorded from them too
     street_number: [...seedAt.street, ...partsAt.number], street_name: [...seedAt.street, ...partsAt.name],
     unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],
@@ -1061,12 +1062,6 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
-// The [row, key] pairs whose text holds value (as the address parser reads it: upper case, no dots): a column is
-// recorded for a parsed field only when its text supplies the field's value.
-const holding = (pairs, value) => (value == null ? [] : pairs.filter(([row, key]) => {
-  const norm = (v) => String(v).toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ');
-  return row && row[key] != null && norm(row[key]).includes(norm(value));
-}));
 const SITE_STREET_FIELDS = ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'];
 const sameObject = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
 /**
@@ -1079,7 +1074,7 @@ export function seedColumns(desc, g, cards, cama) {
   if (g) {
     const same = sameObject(gisSite(g), desc.site);
     return { pid: str(g.PIN_NUM) === desc.parcel_identifier ? [[g, 'PIN_NUM']] : [], street: same ? [[g, 'SITE_ADDRESS']] : [],
-      city: same ? [[g, 'CITY_DECODE']] : [], zip: same ? [[g, 'ZIPNUM']] : [] };
+      city: same ? [[g, 'CITY_DECODE']] : [], zip: same ? [[g, 'ZIPNUM']] : [], cityFilled: !!str(g.CITY_DECODE), zipFilled: !!str(g.ZIPNUM) };
   }
   if (!cards.length || !cama) return none;
   const C = [[cama.cards, cama.cards.indexOf(cards[0])]];

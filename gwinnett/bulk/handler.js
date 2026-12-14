@@ -1075,10 +1075,11 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
     const at = (...keys) => keys.map((k) => [rows.roll, k]);
     byName.set('address_1', { ...Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
       'street_post_directional_text', 'unit_identifier'].map((k) => [k, at('PROPERTYSTREET')])),
-    // a parsed city or ZIP is recorded from each column whose text holds it
-    ...(() => { const site = out.entities.find((e) => e.name === 'address_1')?.obj ?? {};
-      return { city_name: holding(at('PROPERTYCity', 'PROPERTYSTREET'), site.city_name), postal_code: holding(at('PROPERTYZip', 'PROPERTYSTREET'), site.postal_code),
-        plus_four_postal_code: holding(at('PROPERTYZip', 'PROPERTYSTREET'), site.plus_four_postal_code) }; })(),
+    // the Seed line is "<street>, <city>, GA <zip>" (seedOf): the parser takes the city and ZIP from the segments of
+    // their own columns, and from the street column's text only when seedOf left them out
+    ...(() => { const s = seedOf(rows.roll, cap.source && cap.source.request).address;
+      const zip = s.postal_code ? at('PROPERTYZip') : at('PROPERTYSTREET');
+      return { city_name: s.city_name ? at('PROPERTYCity') : at('PROPERTYSTREET'), postal_code: zip, plus_four_postal_code: zip }; })(),
     municipality_name: at('DISTNUM', 'DISTNUM_DESC') });
     recordMapped(map, out.entities, byName, { 'tax-digest': cap });
   }
@@ -1086,12 +1087,6 @@ export function buildGroup(cap, pid, stats = {}, seedRequest = null, map = null)
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
-// The [row, key] pairs whose text holds value (as the address parser reads it: upper case, no dots): a column is
-// recorded for a parsed field only when its text supplies the field's value.
-const holding = (pairs, value) => (value == null ? [] : pairs.filter(([row, key]) => {
-  const norm = (v) => String(v).toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ');
-  return row && row[key] != null && norm(row[key]).includes(norm(value));
-}));
 /**
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the

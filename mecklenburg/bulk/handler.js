@@ -1069,11 +1069,14 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const textAt = seedSame ? [[built.from.row, built.from.text]] : [];
   const siteFrom = Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'].map((k) => [k, textAt]));
   const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats, siteFrom);
-  // a parsed city, state or ZIP is recorded from each column whose text holds it, unless a master address point
-  // supplied it (repairSiteAddress then set its source). The NC fallback is held by no column's text when the text has no state.
-  if (site) {
-    const cols = seedSame ? [...textAt, [built.from.row, built.from.city]] : [];
-    for (const k of ['city_name', 'state_code', 'postal_code', 'plus_four_postal_code']) if (!siteFrom[k]) siteFrom[k] = holding(cols, site[k]);
+  // The Seed text is "<street>[, <unit>] <city> NC[ -<zip>]" (siteText): the parser reads the city (with the city
+  // column as its hint), the state and the ZIP from it, unless a master address point supplied them (repairSiteAddress
+  // set their source). The NC fallback, when the text has no state, is recorded from nothing.
+  if (site && seedSame) {
+    const text = str(theSeed.address.unnormalized_address) || '';
+    if (!siteFrom.city_name) siteFrom.city_name = [...textAt, [built.from.row, built.from.city]];
+    if (!siteFrom.state_code && / NC(?: -?\d{5})?$/.test(text)) siteFrom.state_code = textAt;
+    if (!siteFrom.postal_code && / NC -?\d{5}$/.test(text)) { siteFrom.postal_code = textAt; siteFrom.plus_four_postal_code = textAt; }
   }
   if (site) rel('property_has_address', propName, ent('address_1', site, siteFrom));
 
@@ -1230,12 +1233,6 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
 }
 
 // ===================================== mapped work (elephant-cli map) =====================================
-// The [row, key] pairs whose text holds value (as the address parser reads it: upper case, no dots): a column is
-// recorded for a parsed field only when its text supplies the field's value.
-const holding = (pairs, value) => (value == null ? [] : pairs.filter(([row, key]) => {
-  const norm = (v) => String(v).toUpperCase().replace(/[.]/g, '').replace(/\s+/g, ' ');
-  return row && row[key] != null && norm(row[key]).includes(norm(value));
-}));
 /**
  * Records, through elephant-cli's ctx.map, the capture values each filled field was read from (with
  * `package --record-work`, one `work` record per JSONPath and field). `from` holds, per entity name and field, the
