@@ -116,8 +116,9 @@ columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for t
   `MAP_POLYGON_POINTS` (200) points does not record them (`work_polygon_points_over_limit_not_recorded`): each point is
   two source values and elephant-cli writes one `work` record per value, about 30 ms CPU each (a 2,600-point parcel
   took 210 s).
-- Not mapped: the Seed's `parcel` and `address`, the `address_1` split from the Seed's situs, and fixed values
-  (`county_name`, `country_code`).
+- `address_1` (the roll's one-line situs split by the shared rules) is recorded from `situsconcat`, a city or ZIP the
+  split lacks from `situscity`/`situszip`, block and lot from `legalabssubblock`/`legalabssublot`.
+- Not mapped: the Seed's `parcel` and `address`, and fixed values (`county_name`, `country_code`).
 
 ## Known gaps (need a person)
 

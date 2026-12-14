@@ -317,13 +317,16 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   const { entities } = buildGroup(c, '101', seedOf(rec), {}, map);
   const byName = Object.fromEntries(entities.map((e) => [e.name, e.obj]));
   assert.deepEqual(recorded(calls, 'property', 'parcel_identifier'), ['cama.records.0.pID']);
-  assert.deepEqual(recorded(calls, 'property', 'property_type'), ['cama.records.0.propertyProfile.0.stateCd', 'cama.records.0.propertyProfile.0.stateCodes']);
+  assert.deepEqual(recorded(calls, 'property', 'property_type'), ['cama.records.0.propertyProfile.0.stateCd', 'cama.records.0.propertyProfile.0.stateCodes',
+    'cama.records.0.propertyProfile.0.imprvMainArea', 'cama.records.0.propertyProfile.0.imprvUnits']);
   assert.deepEqual(recorded(calls, 'property', 'zoning'), []); // null: nothing mapped
   assert.deepEqual(recorded(calls, 'tax_2026', 'property_market_value_amount'), ['cama.records.0.valuations.1.value']);
   assert.deepEqual(recorded(calls, 'tax_2026', 'city_taxable_value_amount'), ['cama.records.0.owners.0.ownerTaxable.0.taxableValue']);
   assert.deepEqual(recorded(calls, 'structure', 'foundation_type'), ['cama.records.0.valuations.0.details.cost-local.improvements.0.details.0.features.2.featureCode']);
   assert.deepEqual(recorded(calls, 'sales_history_2', 'purchase_price_amount'), ['cama.records.0.sales.0.salePrice']);
-  assert.deepEqual(recorded(calls, 'address_1', 'street_name'), ['cama.records.0.situses.0.streetName']);
+  // the street parts are parsed from the joined street line: each is recorded from every street column
+  assert.ok(recorded(calls, 'address_1', 'street_name').includes('cama.records.0.situses.0.streetName'));
+  assert.ok(recorded(calls, 'address_1', 'street_number').includes('cama.records.0.situses.0.streetName'));
   // every call names a written entity, a field it filled, its class, and keys that hold a value
   for (const x of calls) {
     assert.ok(byName[x.entity] && byName[x.entity][x.field] != null, `${x.entity}.${x.field}`);
@@ -346,7 +349,8 @@ test('map: an account created after certification is recorded from its nightly r
   assert.deepEqual(recorded(calls, 'property', 'zoning'), ['cama-nightly.records.0.cad_zoning']);
   assert.deepEqual(recorded(calls, 'property', 'property_legal_description_text'), ['cama-nightly.records.0.legalDescription']);
   assert.deepEqual(recorded(calls, 'deed_1', 'instrument_number'), ['cama-nightly.records.0.instrumentNum']);
-  assert.deepEqual(recorded(calls, 'address_1', 'street_number'), ['cama-nightly.records.0.situsStreetNumb']);
+  assert.deepEqual(recorded(calls, 'address_1', 'street_number'), ['cama-nightly.records.0.situsStreetNumb', 'cama-nightly.records.0.situsStreetName',
+    'cama-nightly.records.0.situsStreetSuff']);
 });
 
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {

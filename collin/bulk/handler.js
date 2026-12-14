@@ -711,9 +711,15 @@ export function siteAddress(seed, prop, stats, row = null) {
   if (row && (up(parsed.fields.street_number) !== up(row.situsbldgnum) || up(parsed.fields.street_name) !== up(row.situsstreetname)
     || (present(row.situsunit) && up(parsed.fields.unit_identifier) !== up(row.situsunit)))) { bump(stats, 'address_repair_disagrees_with_roll_parts'); return null; }
   const f = { ...parsed.fields };
-  for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
+  // mapped work: the split's fields come from the roll's situsconcat; city and ZIP the split lacks from situscity and
+  // situszip (the Seed's own fields); block and lot from the legal columns
+  const at = (...cols) => (row ? cols.filter((c) => present(row[c]) !== null).map((c) => [CAMA, ['records', 0, c]]) : []);
+  const from = Object.fromEntries(Object.keys(f).map((k) => [k, at('situsconcat')]));
+  const extra = { city_name: 'situscity', postal_code: 'situszip' };
+  for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) { f[k] = a[k]; from[k] = extra[k] ? at(extra[k]) : []; }
+  from.block = at('legalabssubblock'); from.lot = at('legalabssublot');
   bump(stats, 'address_repaired');
-  return { obj: {
+  return { from, obj: {
     source_http_request: seed.request, ...f,
     county_name: 'Collin', country_code: a.country_code || 'US', block: a.block ?? null, lot: a.lot ?? null,
     route_number: null, township: null, range: null, section: null,
@@ -765,8 +771,8 @@ export function linkRequests(entities, relationships, seedLink = null) {
 // What each written field was read from, for elephant-cli's map (`package --record-work`): `from` names, per field,
 // the source values as [capture, keys from the capture's root] (the JSONPath `elephant-cli units` lists). A field
 // computed from several values (a code lookup, a year's period dates, a ring's points) is recorded from each of them.
-// The Seed's entities (parcel, address and the address_1 split from the Seed's situs), fixed values and the embedded
-// entity list are not mapped; a jurisdiction is recorded from the roll's entitycodes that selected it.
+// The Seed's entities (parcel, address), fixed values and the embedded entity list are not mapped; address_1 (split from
+// the roll's situsconcat) is recorded from it; a jurisdiction is recorded from the roll's entitycodes that selected it.
 // recordMapped calls map once per source value of every field the entity was written with (a null field records
 // nothing); without map nothing is recorded and nothing else changes.
 export function recordMapped(entities, sources, map) {
@@ -845,7 +851,7 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
   rel('property_has_parcel', prop, 'parcel');
   const site = siteAddress(seed, propObj, stats, row);
   if (site === 'address') rel('property_has_address', prop, 'address');
-  else if (site) rel('property_has_address', prop, ent('address_1', site.obj));
+  else if (site) rel('property_has_address', prop, ent('address_1', site.obj, site.from));
 
   // lot
   const sqft = int(g('landsizesqft')), acres = num(g('landsizeacres'));

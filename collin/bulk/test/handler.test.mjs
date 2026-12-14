@@ -278,7 +278,7 @@ test('mapped work: map changes nothing written; every filled field read from the
   assert.equal(calls.find((c) => c.entity === 'tax_jurisdiction_gcn').class, 'tax_jurisdiction');
   assert.equal(calls.find((c) => c.entity === 'mailing_address_1').class, 'address');
   // the Seed's entities and fixed values are not mapped
-  assert.equal(calls.some((c) => ['parcel', 'address', 'address_1'].includes(c.entity)), false);
+  assert.equal(calls.some((c) => ['parcel', 'address'].includes(c.entity)), false);
   assert.equal(calls.some((c) => c.field === 'county_name' || c.field === 'country_code'), false);
 });
 
@@ -302,4 +302,17 @@ test('mapped work: handler passes ctx.map', async () => {
   await handler({ input: { parcel: { parcel_identifier: '9012' }, address: {}, source_http_request: PAGE_REQ, captures: { captures: [{ name: 'cama' }] } },
     readCapture: async (n) => JSON.stringify(caps[n]), writeJson: async () => {}, writeRelationship: async () => {}, map });
   assert.ok(calls.length > 20);
+});
+
+test('mapped work: a repaired one-line situs (address_1) is recorded from situsconcat and the roll columns it used', () => {
+  // unmapped suffix: the Seed is the one-line situs, split into address_1 (see the "unmapped suffix" test above)
+  const r = row({ propid: '9013', situsstreetsuffix: 'XYZ', situsconcat: '100 EXAMPLE DR , PLANO, TX 75000' });
+  const caps = { cama: cap(r) };
+  const { calls, map } = recorder(caps);
+  const g = buildGroup(caps.cama, null, '9013', {}, null, map);
+  const e = byName(g);
+  if (!e.address_1) return assert.fail('no address_1');
+  assert.deepEqual(at(calls, 'address_1', 'street_name'), ['cama:records.0.situsconcat']);
+  assert.deepEqual(at(calls, 'address_1', 'block'), ['cama:records.0.legalabssubblock']);
+  for (const c of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[c.field] != null, c.field);
 });
