@@ -174,6 +174,48 @@ test('handler: reads the capture through ctx and writes entities then relationsh
   await assert.rejects(handler({ ...ctx, input: { ...ctx.input, parcel: { parcel_identifier: '0999990000009' } } }));
 });
 
+test('mapped work: every written field read from the capture is recorded from where it was read; output unchanged', async () => {
+  const permits = [permit({ id: '2345678', permit_type: '31', issue_date: '01/02/2023' }), permit({ id: '3', permit_type: '17', issue_date: '07/09/2017' })];
+  const c = cap(acct(), { permits });
+  const calls = [];
+  const map = (capture, keys, opts) => { calls.push({ capture, keys, ...opts }); };
+  const plain = buildGroup(cap(acct(), { permits }), '0999990000001', {}, { names: ['parcel', 'address'], request: REQ });
+  const g = buildGroup(c, '0999990000001', {}, { names: ['parcel', 'address'], request: REQ }, map);
+  assert.deepEqual(g, plain);
+  const at = (keys) => keys.reduce((o, k) => o[k], c);
+  for (const x of calls) {
+    assert.equal(x.capture, 'hcad-real-acct-owner');
+    const v = at(x.keys);
+    assert.ok(v != null && v !== '' && typeof v !== 'object', JSON.stringify(x));
+    const e = byName(g)[x.entity];
+    assert.ok(e && e[x.field] != null, `${x.entity}.${x.field}`);
+    assert.equal(x.class, x.entity.replace(/_\d+$/, ''));
+  }
+  const pairs = new Set(calls.map((x) => `${x.entity}.${x.field} <- ${x.keys.join('.')}`));
+  for (const p of ['property.parcel_identifier <- records.real_acct.0.acct', 'property.property_type <- records.real_acct.0.state_class',
+    'property.property_legal_description_text <- records.real_acct.0.lgl_2', 'lot.lot_size_acre <- records.real_acct.0.acreage',
+    'tax_1.property_market_value_amount <- records.real_acct.0.tot_mkt_val', 'tax_2.property_land_amount <- records.real_acct.0.prior_land_val',
+    'tax_jurisdiction_6.jurisdiction_name <- records.jurisdictions.5.Description', 'property_improvement_1.is_disaster_recovery <- records.permits.1.permit_type',
+    'property_improvement_2.permit_number <- records.permits.0.id']) assert.ok(pairs.has(p), p);
+  // blank columns are no source values; the Seed-derived address and constants are not recorded
+  assert.ok(!pairs.has('property.property_legal_description_text <- records.real_acct.0.lgl_3'));
+  assert.ok(!calls.some((x) => x.entity === 'address_1' || x.field === 'permit_required' || x.field === 'monthly_tax_amount'));
+  // every field with a value, other than the constants, the Seed-derived address and the requests, is recorded
+  const recorded = new Set(calls.map((x) => `${x.entity}.${x.field}`));
+  const CONSTANT = new Set(['permit_required']);
+  for (const e of g.entities) {
+    if (e.name === 'address_1' || e.name.startsWith('source_http_request_')) continue;
+    for (const [f, v] of Object.entries(e.obj)) if (v != null && !CONSTANT.has(f)) assert.ok(recorded.has(`${e.name}.${f}`), `${e.name}.${f}`);
+  }
+  // through the handler: ctx.map is used when present
+  const seen = [];
+  await handler({
+    input: { parcel: { parcel_identifier: '0999990000001' }, captures: { captures: [{ name: 'hcad-real-acct-owner', path: 'x' }] } },
+    readCapture: async () => JSON.stringify(c), writeJson: async () => {}, writeRelationship: async () => {}, map: (...a) => seen.push(a),
+  });
+  assert.equal(seen.length, calls.length);
+});
+
 test('the address-repair block is the synced master', () => {
   const text = readFileSync(path.join(import.meta.dirname, '..', 'handler.js'), 'utf8');
   assert.equal(withBlock(text), text);

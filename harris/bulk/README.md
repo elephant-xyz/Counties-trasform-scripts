@@ -68,6 +68,18 @@ against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>
 Every entity links (`<class>_has_source_http_request`) to one `source_http_request` entity: the receipt's GET of
 `Real_acct_owner.zip`.
 
+### Recording what was mapped
+
+With elephant-cli's `map` (`package --record-work`, Transform's per-county `recordMappedWork`), every written field
+read from the capture is recorded as a `work` record (`stage: mapped`, `from` the JSONPath of the value it was read
+from, e.g. `$.records.real_acct[0].tot_mkt_val`, `to` the field), linked from its entity and to the capture's
+`source_document`. `buildGroup` computes every value exactly as before; each entity names, per field, the
+`[row, column]` pairs it read, and `recorder` calls `ctx.map` for the fields that have a value. A field computed from
+several columns (`build_status` from `state_class`, `bld_val` and `bld_ar`; a legal description from `lgl_1`..`lgl_4`;
+a jurisdiction from `jurs` and its `desc_r_12` row) is recorded from each of them; blank columns are not. Not recorded:
+constants (`permit_required`), the address repaired from the Seed (`address_1`) and the Seed itself. Without
+`ctx.map` (older elephant-cli, or the tests) nothing is recorded.
+
 ## Known gaps (need a person)
 
 - **Not in the archived capture:** `owners.txt` and `deeds.txt` (same `Real_acct_owner.zip`) and the GIS
