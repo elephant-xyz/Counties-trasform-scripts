@@ -481,6 +481,18 @@ test('map: a Seed that is what the rows give is recorded from the column its tex
   assert.deepEqual(recorded(calls, 'address_1', 'state_code'), ['cama.records.0.attributes.location_address']); // "... CHARLOTTE NC"
 });
 
+test('map: a ZIP+4 at the end of the Seed text is recorded from that text', () => {
+  const { pid, c } = mapFixture();
+  c.cama.records[0].attributes.location_address = '100 EXAMPLE DR, CHARLOTTE NC 28205-1234';
+  const seed = seedFiles(c, pid);
+  const { map, calls } = recorder(c);
+  const e = byName(buildGroup(c, pid, {}, seed, map));
+  assert.equal(e.address_1.plus_four_postal_code, '1234');
+  assert.deepEqual(recorded(calls, 'address_1', 'plus_four_postal_code'), ['cama.records.0.attributes.location_address']);
+  assert.deepEqual(recorded(calls, 'address_1', 'state_code'), ['cama.records.0.attributes.location_address']);
+  for (const x of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[x.field] != null, x.field);
+});
+
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
   const { pid, c, seed } = mapFixture();
   const calls = [];

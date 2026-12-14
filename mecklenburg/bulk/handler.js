@@ -1075,8 +1075,10 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   if (site && seedSame) {
     const text = str(theSeed.address.unnormalized_address) || '';
     if (!siteFrom.city_name) siteFrom.city_name = [...textAt, [built.from.row, built.from.city]];
-    if (!siteFrom.state_code && / NC(?: -?\d{5})?$/.test(text)) siteFrom.state_code = textAt;
-    if (!siteFrom.postal_code && / NC -?\d{5}$/.test(text)) { siteFrom.postal_code = textAt; siteFrom.plus_four_postal_code = textAt; }
+    const tail = text.match(/ NC(?: -?(\d{5})(?:-?(\d{4}))?)?$/); // " NC", " NC -28202", " NC 28202-1234"
+    if (!siteFrom.state_code && tail) siteFrom.state_code = textAt;
+    if (!siteFrom.postal_code && tail && tail[1]) siteFrom.postal_code = textAt;
+    if (!siteFrom.plus_four_postal_code && tail && tail[2]) siteFrom.plus_four_postal_code = textAt;
   }
   if (site) rel('property_has_address', propName, ent('address_1', site, siteFrom));
 
