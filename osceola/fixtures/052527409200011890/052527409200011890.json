@@ -1,0 +1,580 @@
+{
+  "ParcelInformation": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/ParcelMarket",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#ParcelMarket",
+      "value": [
+        {
+          "strap": "052527409200011890       ",
+          "dsp_strap": "05-25-27-4092-0001-1890",
+          "subName": "VILLAS AT ISLAND CLUB PH 2 BLDG U",
+          "situsCity": "KISSIMMEE",
+          "situsZip": "34747",
+          "mailCity": "BROOKLYN",
+          "mailState": "NY",
+          "mailZip": "11211",
+          "mailCountry": "",
+          "census": "120970408111",
+          "dorCode": "0411",
+          "dorDesc": "CONDOMINIUM-IMPROVED",
+          "prevDorCode": "0411",
+          "prevDorDscr": "CONDOMINIUM-IMPROVED",
+          "ayb": 2001,
+          "eyb": 2001,
+          "totalAcres": 0.017,
+          "grossBldArea": 1560,
+          "HeatedArea": 1381,
+          "numofbuildings": 1,
+          "livunits": 1,
+          "grade": "03",
+          "quality": "STANDARD",
+          "juris": 5100,
+          "jurisdesc": "CONDO JURS PLACE HOLDER",
+          "currassessedvalue": 187900,
+          "currJustValue": 187900,
+          "currTaxable": 187900,
+          "curNewConstruction": 0,
+          "prevAssessed": 190400,
+          "prevJust": 190400,
+          "prevTaxable": 190400,
+          "distGroup": "318",
+          "numofUnits": 0,
+          "NBC": 513943,
+          "NBCDesc": "VILLAS AT ISLAND CLUB",
+          "ChangeJust": -2500,
+          "changePct": -1.31,
+          "dos": "2006-09-29T00:00:00-04:00",
+          "qu_flg": "Q",
+          "price": 180000,
+          "taxyear": 2027,
+          "Owners": "PETRAGLIA FAMILY 2016 IRREV TRUST;PETRAGLIA ANGELO TR;LUCCIONI DANIELA TR;PETRAGLIA ANTONIO TR",
+          "Legals": "VILLAS AT ISLAND CLUB PHASE II PHASE 11 UNIT 189 BLDG U CB 5 PG 77-78 ",
+          "Exemptions": null,
+          "Situs": "8700 KNIGHTSBRIDGE CT A KISSIMMEE FL 34747",
+          "SitusAll": "8700 KNIGHTSBRIDGE CT A",
+          "usechange": 0,
+          "Mailing": "165 AINSLIE ST   BROOKLYN NY 11211 ",
+          "YOS": null,
+          "ParcelMarketId": 217083,
+          "X": 451058.637995,
+          "Y": 1457422.64858,
+          "lat": 28.34150821,
+          "lon": -81.63762725,
+          "tot_bld_val": 187900,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "ag_x_val": null,
+          "soh_val": 187900,
+          "ValuationDate": "2026-12-15T03:33:27.723-05:00",
+          "SitusStreet": "8700 KNIGHTSBRIDGE CT A",
+          "MailAddr_1": "165 AINSLIE ST",
+          "MailAddr_2": "",
+          "MailAddr_3": "",
+          "ValMethod": "8",
+          "ValMethodDscr": "Alternate Cost"
+        }
+      ]
+    }
+  },
+  "Land": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/Lnd_c",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#Lnd_c",
+      "value": [
+        {
+          "ID": 29143,
+          "strap": "052527409200011890       ",
+          "num": 1,
+          "land_type": "CONDO UNIT IMPROVED",
+          "uts": 1,
+          "dpth": 0,
+          "unit_type": "UT",
+          "val": 1
+        }
+      ]
+    }
+  },
+  "ValuesAndTax": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/PropertyValues",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#PropertyValues",
+      "value": [
+        {
+          "Id": 134890,
+          "strap": "052527409200011890       ",
+          "tax_yr": 2022,
+          "appr_val": 175200,
+          "tot_bld_val": 175200,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "jst_val": 175200,
+          "asd_val": 175200,
+          "soh_val": 137935,
+          "ex_val": 0,
+          "mkt_nhx": 175200,
+          "cap_val_nhx": 137935,
+          "tax_val": 137935,
+          "ag_x_val": 0,
+          "certified_dt": "2023-03-24T00:00:00-04:00"
+        },
+        {
+          "Id": 134891,
+          "strap": "052527409200011890       ",
+          "tax_yr": 2023,
+          "appr_val": 213900,
+          "tot_bld_val": 213900,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "jst_val": 213900,
+          "asd_val": 213900,
+          "soh_val": 151728,
+          "ex_val": 0,
+          "mkt_nhx": 213900,
+          "cap_val_nhx": 151728,
+          "tax_val": 151728,
+          "ag_x_val": 0,
+          "certified_dt": "2024-02-12T00:00:00-05:00"
+        },
+        {
+          "Id": 134892,
+          "strap": "052527409200011890       ",
+          "tax_yr": 2024,
+          "appr_val": 220600,
+          "tot_bld_val": 220600,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "jst_val": 220600,
+          "asd_val": 220600,
+          "soh_val": 166900,
+          "ex_val": 0,
+          "mkt_nhx": 220600,
+          "cap_val_nhx": 166900,
+          "tax_val": 166900,
+          "ag_x_val": 0,
+          "certified_dt": "2025-03-31T00:00:00-04:00"
+        },
+        {
+          "Id": 134893,
+          "strap": "052527409200011890       ",
+          "tax_yr": 2025,
+          "appr_val": 213700,
+          "tot_bld_val": 213700,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "jst_val": 213700,
+          "asd_val": 213700,
+          "soh_val": 183590,
+          "ex_val": 0,
+          "mkt_nhx": 213700,
+          "cap_val_nhx": 183590,
+          "tax_val": 183590,
+          "ag_x_val": 0,
+          "certified_dt": "2026-06-10T00:00:00-04:00"
+        },
+        {
+          "Id": 134894,
+          "strap": "052527409200011890       ",
+          "tax_yr": 2026,
+          "appr_val": 190400,
+          "tot_bld_val": 190400,
+          "tot_lnd_val": 0,
+          "asd_lnd_val": 0,
+          "tot_xf_val": 0,
+          "jst_val": 190400,
+          "asd_val": 190400,
+          "soh_val": 190400,
+          "ex_val": 0,
+          "mkt_nhx": 190400,
+          "cap_val_nhx": 190400,
+          "tax_val": 190400,
+          "ag_x_val": 0,
+          "certified_dt": "2026-10-06T00:00:00-04:00"
+        }
+      ]
+    }
+  },
+  "SalesHistory": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/sales",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#sales",
+      "value": [
+        {
+          "ID": 127027,
+          "strap": "052527409200011890       ",
+          "sale_id": 1,
+          "ln_num": 2,
+          "trns_cd": "WD",
+          "trans_dscr": "WARRANTY DEED",
+          "or_bk": "3300",
+          "or_pg": "2730",
+          "grantors": "MCLEAN DAGMAR A &",
+          "grantees": "PETRAGLIA ANGELINA &",
+          "dos": "2006-09-29T00:00:00-04:00",
+          "dos_yr": 2006,
+          "price": 180000,
+          "vi": "I",
+          "qu_flg": "Q",
+          "note": "",
+          "rea_cd": "01",
+          "dscr": "SALE QUALIFIED AS RESULT OF EXAMINATION OF DEED",
+          "qsrc_cd": null,
+          "adj_price": 0,
+          "price_per_sqft": 130.34,
+          "reset_flg": "N",
+          "all_grantors": "MCLEAN DAGMAR A,MCLEAN WILLIAM W/H,",
+          "all_grantees": "PETRAGLIA ANGELINA,PETRAGLIA PAOLO W/H,",
+          "salesratio": 104.39,
+          "X": 451058.637995,
+          "Y": 1457422.64858,
+          "CurrTaxYear": 2027
+        },
+        {
+          "ID": 127028,
+          "strap": "052527409200011890       ",
+          "sale_id": 2,
+          "ln_num": 3,
+          "trns_cd": "WD",
+          "trans_dscr": "WARRANTY DEED",
+          "or_bk": "2080",
+          "or_pg": "0602",
+          "grantors": "SANDOR AL & SANDOR JOLENE H/W",
+          "grantees": "MCLEAN DAGMAR A & MCLEAN WILLIAM W/H",
+          "dos": "2002-07-12T00:00:00-04:00",
+          "dos_yr": 2002,
+          "price": 108000,
+          "vi": "I",
+          "qu_flg": "U",
+          "note": "",
+          "rea_cd": "11",
+          "dscr": "CD/QC/TX/FJ/OR/MC/PROBATE/NO CONSIDERATION/OTHER",
+          "qsrc_cd": null,
+          "adj_price": 0,
+          "price_per_sqft": 78.2,
+          "reset_flg": "N",
+          "all_grantors": "SANDOR AL &amp; SANDOR JOLENE H/W,",
+          "all_grantees": "MCLEAN DAGMAR A &amp; MCLEAN WILLIAM W/H,",
+          "salesratio": 173.98,
+          "X": 451058.637995,
+          "Y": 1457422.64858,
+          "CurrTaxYear": 2027
+        },
+        {
+          "ID": 127029,
+          "strap": "052527409200011890       ",
+          "sale_id": 3,
+          "ln_num": 4,
+          "trns_cd": "WD",
+          "trans_dscr": "WARRANTY DEED",
+          "or_bk": "1864",
+          "or_pg": "0923",
+          "grantors": "HUNTER DEVELOPMENT INC",
+          "grantees": "SANDOR AL & SANDOR JOLENE H/W",
+          "dos": "2001-03-31T00:00:00-05:00",
+          "dos_yr": 2001,
+          "price": 103900,
+          "vi": "I",
+          "qu_flg": "Q",
+          "note": "",
+          "rea_cd": "01",
+          "dscr": "SALE QUALIFIED AS RESULT OF EXAMINATION OF DEED",
+          "qsrc_cd": null,
+          "adj_price": 0,
+          "price_per_sqft": 75.24,
+          "reset_flg": "N",
+          "all_grantors": "HUNTER DEVELOPMENT INC,",
+          "all_grantees": "SANDOR AL &amp; SANDOR JOLENE H/W,",
+          "salesratio": 180.85,
+          "X": 451058.637995,
+          "Y": 1457422.64858,
+          "CurrTaxYear": 2027
+        },
+        {
+          "ID": 127030,
+          "strap": "052527409200011890       ",
+          "sale_id": 4,
+          "ln_num": 1,
+          "trns_cd": "QC",
+          "trans_dscr": "QUIT CLAIM DEED",
+          "or_bk": "4949",
+          "or_pg": "1696",
+          "grantors": "PETRAGLIA ANGELINA, PETRAGLIA PAOLO",
+          "grantees": "PETRAGLIA FAMILY 2016 IRREV TRUST, PETRAGLIA ANGELO TR",
+          "dos": "2016-04-12T00:00:00-04:00",
+          "dos_yr": 2016,
+          "price": 100,
+          "vi": "I",
+          "qu_flg": "U",
+          "note": "",
+          "rea_cd": "11",
+          "dscr": "CD/QC/TX/FJ/OR/MC/PROBATE/NO CONSIDERATION/OTHER",
+          "qsrc_cd": null,
+          "adj_price": 100,
+          "price_per_sqft": 0.07,
+          "reset_flg": "N",
+          "all_grantors": "PETRAGLIA ANGELINA (W),PETRAGLIA PAOLO (H),",
+          "all_grantees": "PETRAGLIA FAMILY 2016 IRREV TRUST,PETRAGLIA ANGELO TR,LUCCIONI DANIELA TR,PETRAGLIA ANTONIO TR,",
+          "salesratio": 187900,
+          "X": 451058.637995,
+          "Y": 1457422.64858,
+          "CurrTaxYear": 2027
+        }
+      ]
+    }
+  },
+  "Building": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/Bld",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#Bld",
+      "value": [
+        {
+          "ID": 34413,
+          "Strap": "052527409200011890",
+          "CardNumber": 1,
+          "Description": "CONDO - VILLA",
+          "YearBuilt": 2001,
+          "BuildingValue": 187908,
+          "BuildingSqFeet": 1560,
+          "HeatedSqFeet": 1381,
+          "Bedrooms": 3,
+          "Bathrooms": 2,
+          "HalfBathrooms": null,
+          "Fixtures": null,
+          "LivingUnits": 1,
+          "NonLivingUnits": null,
+          "RoofCover": null,
+          "ExteriorWall": null,
+          "Photo": null,
+          "Sketch": "BAS 2001 <1>  (1381 P175) $   UTF 2001 <1>  (9 P12) $   OPF 2001 <1>  (74 P36) $   OPF 2001 <1>  (96 P40) $   . "
+        }
+      ]
+    }
+  },
+  "BuildingSubAreas": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/BldSubAreas",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#BldSubAreas",
+      "value": [
+        {
+          "ID": 105275,
+          "Strap": "052527409200011890",
+          "CardNumber": 1,
+          "SeqNumber": 1,
+          "Code": "BAS",
+          "Description": "BASE AREA",
+          "YearBuilt": 2001,
+          "TotalSketchedArea": 1381
+        },
+        {
+          "ID": 105276,
+          "Strap": "052527409200011890",
+          "CardNumber": 1,
+          "SeqNumber": 2,
+          "Code": "UTF",
+          "Description": "UTILITY FINISHED",
+          "YearBuilt": 2001,
+          "TotalSketchedArea": 9
+        },
+        {
+          "ID": 105277,
+          "Strap": "052527409200011890",
+          "CardNumber": 1,
+          "SeqNumber": 3,
+          "Code": "OPF",
+          "Description": "OPEN PORCH FINISHED",
+          "YearBuilt": 2001,
+          "TotalSketchedArea": 74
+        },
+        {
+          "ID": 105278,
+          "Strap": "052527409200011890",
+          "CardNumber": 1,
+          "SeqNumber": 4,
+          "Code": "OPF",
+          "Description": "OPEN PORCH FINISHED",
+          "YearBuilt": 2001,
+          "TotalSketchedArea": 96
+        }
+      ]
+    }
+  },
+  "ExtraFeatures": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/xfob",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#xfob",
+      "value": []
+    }
+  },
+  "StructureElements": {
+    "source_http_request": {
+      "method": "GET",
+      "url": "https://search.property-appraiser.org/api/v1/struct_el",
+      "multiValueQueryString": {
+        "$filter": [
+          "strap eq '052527409200011890'"
+        ]
+      }
+    },
+    "response": {
+      "@odata.context": "https://search.property-appraiser.org/api/v1/$metadata#struct_el",
+      "value": [
+        {
+          "Id": 123837,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 1,
+          "pct": 1,
+          "pts": 1,
+          "tp": "FNDN",
+          "tp_dscr": "FOUNDATION",
+          "cd": 3,
+          "cd_dscr": "CONTINUOUS FOOTING"
+        },
+        {
+          "Id": 123838,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 2,
+          "pct": 1,
+          "pts": 1.06,
+          "tp": "EXTW",
+          "tp_dscr": "EXTERIOR WALL",
+          "cd": 6,
+          "cd_dscr": "SIDING ABOVE AVERAGE"
+        },
+        {
+          "Id": 123839,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 3,
+          "pct": 1,
+          "pts": 1,
+          "tp": "RFST",
+          "tp_dscr": "ROOF STRUCTURE",
+          "cd": 3,
+          "cd_dscr": "GABLE/HIP"
+        },
+        {
+          "Id": 123840,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 4,
+          "pct": 1,
+          "pts": 0.95,
+          "tp": "RFCV",
+          "tp_dscr": "ROOF COVER",
+          "cd": 4,
+          "cd_dscr": "COMPOSITE SHINGLE"
+        },
+        {
+          "Id": 123841,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 5,
+          "pct": 1,
+          "pts": 1,
+          "tp": "INTW",
+          "tp_dscr": "INTERIOR WALL (PRIMARY INT WALL)",
+          "cd": 8,
+          "cd_dscr": "DRYWALL"
+        },
+        {
+          "Id": 123842,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 6,
+          "pct": 1,
+          "pts": 1,
+          "tp": "FLRS",
+          "tp_dscr": "FLOOR COVERING",
+          "cd": 13,
+          "cd_dscr": "CARPET"
+        },
+        {
+          "Id": 123843,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 7,
+          "pct": 1,
+          "pts": 1.01,
+          "tp": "HTTP",
+          "tp_dscr": "HEATING TYPE",
+          "cd": 9,
+          "cd_dscr": "H/C PACK"
+        },
+        {
+          "Id": 123844,
+          "strap": "052527409200011890       ",
+          "bld_num": 1,
+          "ln_num": 8,
+          "pct": 1,
+          "pts": 1.03,
+          "tp": "SHAP",
+          "tp_dscr": "SHAPE",
+          "cd": 4,
+          "cd_dscr": "IRREGULAR"
+        }
+      ]
+    }
+  }
+}
