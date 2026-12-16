@@ -1,0 +1,100 @@
+{
+  "requests": [
+    {
+      "key": "ParcelInformation",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/ParcelMarket",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "Land",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/Lnd_c",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "ValuesAndTax",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/PropertyValues",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "SalesHistory",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/sales",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "Building",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/Bld",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "BuildingSubAreas",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/BldSubAreas",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "ExtraFeatures",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/xfob",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    },
+    {
+      "key": "StructureElements",
+      "request": {
+        "method": "GET",
+        "url": "https://search.property-appraiser.org/api/v1/struct_el",
+        "multiValueQueryString": {
+          "$filter": [
+            "strap eq '{{=it.request_identifier}}'"
+          ]
+        }
+      }
+    }
+  ]
+}
