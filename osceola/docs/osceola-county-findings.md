@@ -39,7 +39,7 @@ source_http_request 3, source_http_request_has_source_document 9, structure 2, t
 The appraiser's record page is drawn in the browser from a public OData API; there is no server-rendered
 record HTML to capture. The existing transform in `scripts/` already read that API's answers
 (`ParcelInformation`, `Land`, `ValuesAndTax`, `SalesHistory`, `Building`, `BuildingSubAreas`, `ExtraFeatures`,
-`StructureElements`), so the capture is the multi-request flow `capture/flow.json` with those eight keys.
+`StructureElements`), so the capture is a multi-request flow with those eight keys, kept in `elephant-xyz/county-scripts` at `osceola-fl/prepare/flow.json`.
 Access notes are in `osceola-sources.yaml`.
 
 ## Transform changes (existing `scripts/`, first validation had 28 error rows of 11 kinds)
