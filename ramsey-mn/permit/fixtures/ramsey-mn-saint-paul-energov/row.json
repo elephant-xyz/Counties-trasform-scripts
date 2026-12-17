@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MN",
+ "county": "ramsey",
+ "sourceKey": "ramsey-mn-saint-paul-energov",
+ "permitNumber": "DSIBLDRC-072218-2026",
+ "requestIdentifier": "ramsey-mn-saint-paul-energov:DSIBLDRC-072218-2026",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofstpaulmn-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"DSIBLDRC-072218-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:00:07.096Z"
+ }
+}

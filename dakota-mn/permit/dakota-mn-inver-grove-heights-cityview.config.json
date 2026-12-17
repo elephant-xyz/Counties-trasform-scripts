@@ -1,0 +1,11 @@
+{
+  "key": "dakota-mn-inver-grove-heights-cityview",
+  "name": "City of Inver Grove Heights CityView Portal",
+  "vendor": "cityview",
+  "state": "MN",
+  "county": "dakota",
+  "countyName": "Dakota",
+  "fips": "27037",
+  "endpoint": "https://cv.ighmn.gov/CityViewPortal/Permit/Status",
+  "script": "elephant-xyz/county-scripts#101 dakota-mn/permit/dakota-mn-inver-grove-heights-cityview.js"
+}
