@@ -1,0 +1,496 @@
+{
+ "objectIdFieldName": "objectid",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102719,
+  "latestWkid": 2264
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "parno",
+   "alias": "Parcel Number",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "altparno",
+   "alias": "Alternate Parcel Number",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "ownname",
+   "alias": "Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "improvval",
+   "alias": "Improved Value\n",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "landval",
+   "alias": "Land Value\n",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "parval",
+   "alias": "Parcel Value\n",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "mailadd",
+   "alias": "Mailing Address",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "munit",
+   "alias": "Mailing Address Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "mcity",
+   "alias": "Mailing Address City",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "mstate",
+   "alias": "Mailing Address State",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "mzip",
+   "alias": "Mailing Address Zip",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "siteadd",
+   "alias": "Full Site Address",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "sunit",
+   "alias": "Site Address Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "scity",
+   "alias": "Site Address City",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "gisacres",
+   "alias": "GIS Acres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "struct",
+   "alias": "Structure Indicator",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "multistruc",
+   "alias": "Multiple Structures",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "saledate",
+   "alias": "Last Sale Date\n",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "saledatetx",
+   "alias": "Last Sale Date Text",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "legdecfull",
+   "alias": "Full Legal Description",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "parusecode",
+   "alias": "Tax Parcel Use Code",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "parusedesc",
+   "alias": "Tax Parcel Use Code Description",
+   "type": "esriFieldTypeString",
+   "length": 125
+  },
+  {
+   "name": "parusecd2",
+   "alias": "Second Tax Parcel Use Code",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parusedsc2",
+   "alias": "Second Tax Parcel Use Description",
+   "type": "esriFieldTypeString",
+   "length": 125
+  },
+  {
+   "name": "parvaltype",
+   "alias": "Type of Value Reported",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "owntype",
+   "alias": "Owner Type",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "recareano",
+   "alias": "Record Area Number",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "recareatx",
+   "alias": "Record Area Text",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "revisedate",
+   "alias": "Revised Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "sourceref",
+   "alias": "Source Document Reference",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "sourcedate",
+   "alias": "Source Document Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "sourcedatx",
+   "alias": "Source Document Date Text",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "subdivisio",
+   "alias": "Subdivision Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "nparno",
+   "alias": "National Parcel Number",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "cntyname",
+   "alias": "County Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "cntyfips",
+   "alias": "County FIPS Code",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "stfips",
+   "alias": "State FIPS Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "stcntyfips",
+   "alias": "State-County FIPS Code",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "gnisid",
+   "alias": "GNIS Identifier",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "sourceagnt",
+   "alias": "Information Source",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "transfdate",
+   "alias": "Transform Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "maddpref",
+   "alias": "Mailing Address Prefix",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "maddrno",
+   "alias": "Mailing Address Number",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "maddstname",
+   "alias": "Mailing Street Full Name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "maddstr",
+   "alias": "Mailing Address Street Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "maddstsuf",
+   "alias": "Mailing Address Street Suffix",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "maddsttyp",
+   "alias": "Mailing Address Street Type",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "ownfrst",
+   "alias": "Owner First Name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "ownlast",
+   "alias": "Owner Last Name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "revdatetx",
+   "alias": "Revised Date text",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "reviseyear",
+   "alias": "Revised Year",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "saddno",
+   "alias": "Site Address Number",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "saddpref",
+   "alias": "Site Address Prefix",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "saddstname",
+   "alias": "Site Address Street Name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "saddstr",
+   "alias": "Site Address Street Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "saddstsuf",
+   "alias": "Site Address Street Suffix",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "saddsttyp",
+   "alias": "Site Address Street Type",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "sstate",
+   "alias": "Site Address State",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "stname",
+   "alias": "State Name",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "subowntype",
+   "alias": "Subsurface Owner Type",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "subsurfown",
+   "alias": "Subsurface Owner",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "szip",
+   "alias": "Site Address Zip",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "structno",
+   "alias": "Number of Structures",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "structyear",
+   "alias": "Structure Year",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "ownname2",
+   "alias": "Full Second Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "presentval",
+   "alias": "Present Use Value",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "mapref",
+   "alias": "Map Reference",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "st_perimeter(shape)",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 36893828,
+    "parno": "8736979535",
+    "altparno": "100398",
+    "ownname": "CHEEK JOSEPH A",
+    "improvval": 165108.0,
+    "landval": 53647.0,
+    "parval": 218755.0,
+    "mailadd": "3520 STALEY STORE ROAD",
+    "munit": null,
+    "mcity": "LIBERTY",
+    "mstate": null,
+    "mzip": "27298",
+    "siteadd": "3520 STALEY STORE RD",
+    "sunit": null,
+    "scity": "ALAMANCE COUNTY",
+    "gisacres": 4.39832468,
+    "struct": "Y",
+    "multistruc": "N",
+    "saledate": 1650517200000,
+    "saledatetx": "20220421",
+    "legdecfull": "STALEY STORE RD",
+    "parusecode": null,
+    "parusedesc": "SINGLE FAMILY",
+    "parusecd2": null,
+    "parusedsc2": "CONVENTIONAL",
+    "parvaltype": "Assessed",
+    "owntype": null,
+    "recareano": 5.15,
+    "recareatx": null,
+    "revisedate": null,
+    "sourceref": "Deed Book/Page 4332/0151",
+    "sourcedate": null,
+    "sourcedatx": "2022",
+    "subdivisio": null,
+    "nparno": "37001_8736979535",
+    "cntyname": "Alamance",
+    "cntyfips": "1",
+    "stfips": "37",
+    "stcntyfips": "37001",
+    "gnisid": 1008531,
+    "sourceagnt": "Alamance County Assessor",
+    "transfdate": 1794891600000,
+    "maddpref": null,
+    "maddrno": null,
+    "maddstname": null,
+    "maddstr": null,
+    "maddstsuf": null,
+    "maddsttyp": null,
+    "ownfrst": null,
+    "ownlast": null,
+    "revdatetx": null,
+    "reviseyear": null,
+    "saddno": "3520",
+    "saddpref": null,
+    "saddstname": null,
+    "saddstr": "STALEY STORE",
+    "saddstsuf": null,
+    "saddsttyp": "RD",
+    "sstate": "NC",
+    "stname": null,
+    "subowntype": null,
+    "subsurfown": null,
+    "szip": null,
+    "structno": null,
+    "structyear": 1938,
+    "ownname2": "CHEEK LAUREN ",
+    "presentval": "N",
+    "mapref": null,
+    "Shape__Area": 191590.2198178476,
+    "Shape__Length": 2223.308713421351
+   }
+  }
+ ]
+}

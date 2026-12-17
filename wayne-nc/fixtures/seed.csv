@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+2595789925,2595789925,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Wayne' AND parno='2595789925'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","963 OUTLAW RD, NC",Wayne,37191
+3610574731,3610574731,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Wayne' AND parno='3610574731'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","201 SHADYWOOD DR, NC",Wayne,37191
+3610581075,3610581075,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Wayne' AND parno='3610581075'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","107 AMBLEWOOD LN, NC",Wayne,37191

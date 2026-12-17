@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+01009006,01009006,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Union' AND parno='01009006'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7812 HWY 742, NC",Union,37179
+07058433,07058433,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Union' AND parno='07058433'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3010 DUNWOODY DR, NC",Union,37179
+07054715F,07054715F,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Union' AND parno='07054715F'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7850 STEVENS MILL RD, NC",Union,37179
