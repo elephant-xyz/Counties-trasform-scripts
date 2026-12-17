@@ -43,6 +43,9 @@ const CONFIG = {
     "situs": "PRPADDRESS",
     "situs_city": "PRPCTYNAM",
     "situs_zip": "PRPZIP5"
+  },
+  "dateFormats": {
+    "sale_date": "MMDDYYYY"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's
@@ -82,22 +85,72 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const seedId = String(parcel.parcel_identifier || "").trim();
   if (!seedId) throw new Error("parcel.json has no parcel_identifier");
   const seedFiles = new Set(["parcel.json", "address.json", "unnormalized_address.json", "property_seed.json", "source_http_request.json", "address_has_parcel.json"]);
-  const norm = (s) => String(s == null ? "" : s).replace(/[\s\-.]/g, "").toUpperCase();
+  // ids compare without spaces, dashes, dots or leading zeros (Socrata prints Norfolk's 04008701 as 4008701)
+  const norm = (s) => String(s == null ? "" : s).replace(/[\s\-.]/g, "").toUpperCase().replace(/^0+(?=.)/, "");
+  // any JSON answer as ArcGIS {features: [{attributes}]}: Socrata / JSON-API rows (a list of objects) and OData {value: [...]}
+  const asFeatures = (j) => {
+    const rows = Array.isArray(j) ? j : j && typeof j === "object" && !Array.isArray(j.features) && Array.isArray(j.value) ? j.value : null;
+    return rows && rows.length && rows.every((r) => r && typeof r === "object" && !Array.isArray(r)) ? { features: rows.map((r) => ({ attributes: r })) } : j;
+  };
+  const htmlPairs = (html) => {
+    const ent = { amp: "&", nbsp: " ", quot: '"', lt: "<", gt: ">", apos: "'", "#39": "'" };
+    const text = String(html)
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/<[^>]+>/g, "\u0001")
+      .replace(/&(#?\w+);/g, (m, e) => (e in ent ? ent[e] : /^#\d+$/.test(e) ? String.fromCharCode(+e.slice(1)) : m));
+    const t = text.split("\u0001").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const attrs = {};
+    for (let i = 0; i + 1 < t.length; i++) {
+      const label = t[i].replace(/\s*:\s*$/, "");
+      if (label.length > 60 || label in attrs) continue;
+      attrs[label] = t[i + 1];
+      if (t[i + 2] != null) attrs[label + "#2"] = t[i + 2];
+    }
+    // header-row tables: "row:<header>" is the cell under it in the first data row ("row:CONST YEAR" -> "1979")
+    const cellText = (c) => c.replace(/<[^>]+>/g, " ").replace(/&(#?\w+);/g, (m, e) => (e in ent ? ent[e] : /^#\d+$/.test(e) ? String.fromCharCode(+e.slice(1)) : m)).replace(/\s+/g, " ").trim();
+    const clean = String(html).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, "");
+    for (const tb of clean.match(/<table\b[\s\S]*?<\/table>/gi) || []) {
+      const rows = (tb.match(/<tr\b[\s\S]*?<\/tr>/gi) || []).map((r) => (r.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/gi) || []).map(cellText));
+      for (let i = 0; i + 1 < rows.length; i++) {
+        const h = rows[i];
+        // a second header row of another width may sit between the header and its data row (Tulsa improvements)
+        const d = [rows[i + 1], rows[i + 2]].find((r) => r && r.length === h.length);
+        if (!d || h.length < 2 || h.some((x) => !x || /^[\d$.,\/-]+$/.test(x))) continue;
+        if (d.every((x, k) => x === h[k])) continue;
+        h.forEach((x, k) => { const key = "row:" + x.replace(/\s*:\s*$/, ""); if (!(key in attrs) && d[k]) attrs[key] = d[k]; });
+        break;
+      }
+    }
+    return attrs;
+  };
   let answer = null;
-  for (const f of fs.readdirSync(".").filter((f) => f.endsWith(".json") && !seedFiles.has(f) && !/^bafkrei/.test(f))) {
+  // .html too: the node saves a county.js 'page' answer as input.html even when the source answers JSON (Socrata)
+  for (const f of fs.readdirSync(".").filter((f) => /\.(json|html?)$/.test(f) && !seedFiles.has(f) && !/^bafkrei/.test(f))) {
     try {
-      const j = readJson(f);
+      const j = asFeatures(readJson(f));
       if (j && Array.isArray(j.features)) { answer = j; break; }
       // a one-request multi-request flow (counties the CLI would otherwise route elsewhere): {key: {response}}
-      const v = j && typeof j === "object" ? Object.values(j).find((x) => x && x.response && Array.isArray(x.response.features)) : null;
-      if (v) { answer = v.response; break; }
+      const v = j && typeof j === "object" ? Object.values(j).find((x) => x && x.response && Array.isArray(asFeatures(x.response).features)) : null;
+      if (v) { answer = asFeatures(v.response); break; }
     } catch (_) {}
   }
-  if (!answer) throw new Error("no ArcGIS query answer among the prepared files");
+  // An HTML record page (county.js kind 'page'): its text as "label | value" pairs, one feature whose attributes map
+  // each label to the text after it ("PRIMARY OWNER" -> "WEST DORLENE L"); "<label>#2" is the text after that, for a
+  // value printed on two lines. The first occurrence of a label wins. Config fields name labels.
+  if (!answer) {
+    for (const f of fs.readdirSync(".").filter((f) => /\.html?$/.test(f) && !seedFiles.has(f))) {
+      const attrs = htmlPairs(fs.readFileSync(f, "utf8"));
+      if (Object.keys(attrs).length) { answer = { features: [{ attributes: attrs }] }; break; }
+    }
+  }
+  if (!answer) throw new Error("no ArcGIS, JSON-rows or HTML answer among the prepared files");
   if (answer.error) throw new Error("source answered an error: " + JSON.stringify(answer.error).slice(0, 200));
   const feats = answer.features.map((f) => f.attributes || {});
   const idField = CONFIG.idField;
-  const hit = feats.filter((a) => norm(a[idField]) === norm(seedId));
+  // idDigitsOnly: a page that prints the account without its letter prefix (Tulsa R83560841739150 as 83560-84-17-39150)
+  const idKey = (v) => (CONFIG.idDigitsOnly ? String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+(?=.)/, "") : norm(v));
+  const hit = feats.filter((a) => idKey(a[idField]) === idKey(seedId));
   if (hit.length === 0) throw new Error(`answer has no feature with ${idField} = ${seedId} (${feats.length} features)`);
   const A = hit[0];
   const types = {};
@@ -110,7 +163,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     if (v == null) return null;
     if (typeof v === "string") {
       const t = v.replace(/\s+/g, " ").trim();
-      return t === "" || /^(N\/A|NULL|NONE|-+|\.|0000-00-00)$/i.test(t) ? null : t;
+      return t === "" || /^(N\/A|N\.A\.|NULL|NONE|\(NONE\)|NOT AVAILABLE|UNKNOWN|-+|\.|0000-00-00)$/i.test(t) ? null : t;
     }
     return v;
   };
@@ -152,7 +205,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const h = first(role);
     if (!h) return null;
     let d = null;
-    if (typeof h.v === "number") {
+    const fmt = (CONFIG.dateFormats || {})[role];
+    const md8 = fmt === "MMDDYYYY" && String(h.v).trim().match(/^(\d{1,2})(\d{2})(\d{4})$/); // 1162004 or 01162004
+    if (md8) d = new Date(Date.UTC(+md8[3], +md8[1] - 1, +md8[2]));
+    else if (typeof h.v === "number") {
       if (types[h.name] === "esriFieldTypeDate" || h.v > 1e11 || h.v < -1e9) d = new Date(h.v);
       else if (/^\d{8}$/.test(String(h.v))) { const s = String(h.v); d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))); }
     } else {
@@ -170,8 +226,8 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const y = d.getUTCFullYear();
     if (y < 1800 || d.getTime() > Date.now() + 86400000) return null;
     const iso = d.toISOString().slice(0, 10);
-    // "no date" placeholders: 1899-12-30 (OLE zero), 1900-01-01, 1970-01-01 (epoch zero)
-    if (iso === "1899-12-30" || iso === "1900-01-01" || iso === "1970-01-01") return null;
+    // "no date" placeholders: 1899-12-30 (OLE zero), 1900-01-01, 1901-01-01, 1970-01-01 (epoch zero)
+    if (iso === "1899-12-30" || iso === "1900-01-01" || iso === "1901-01-01" || iso === "1970-01-01") return null;
     return iso;
   };
 
@@ -275,8 +331,14 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const ownerOrder = CONFIG.ownerNameOrder || "last-first";
   // owner lines; a line that starts with "&" or follows a line ending in "&" continues the previous owner line
   const ownerTexts = [];
-  for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim())) {
+  // owner name split over fields (CONFIG.fields.owner_last / owner_first): written as "LAST, FIRST [MIDDLE]"
+  { const ln = joined("owner_last"), fn = joined("owner_first");
+    if (ln) ownerTexts.push((fn ? `${ln}, ${fn}` : ln).toUpperCase().replace(/\s+/g, " ").trim()); } // no first name: a company
+  for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\b(LIFE ESTATE|LIFE EST|L\/E)\b/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean)) { // a life estate is a tenancy, not a company
+    // care-of, attention and agency lines name who receives the mail, not an owner
+    if (/^(C\/O|ATTN:?|%)\s/.test(t) || /^\(.*\)$/.test(t) || /^(TAX|MORTGAGE|ESCROW) DEP(ARTMEN)?T\b/.test(t)) continue;
     const prev = ownerTexts[ownerTexts.length - 1];
+    if (prev && /\b(OF|THE|FOR|DE|LA|DEL|AT)$/.test(prev)) { ownerTexts[ownerTexts.length - 1] = prev + " " + t; continue; } // "CONSERVANCY OF" + "NORTH CAROLINA INC"
     if (prev && (/^&/.test(t) || /&$/.test(prev))) ownerTexts[ownerTexts.length - 1] = (prev.replace(/\s*&$/, "") + " & " + t.replace(/^&\s*/, "")).trim();
     else ownerTexts.push(t);
   }
@@ -304,7 +366,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       continue;
     }
     // last-first: "SMITH JOHN A & MARY B" -> John A Smith, Mary B Smith; "SMITH JOHN & JONES MARY" -> two last names
-    const parts = text.split(/\s*(?:&|\+|\bAND\b|\bOR\b|;|\/)\s*/).filter(Boolean);
+    const parts = text.split(/\s*(?:&|\+|\bAND\b|\bOR\b|\bET ?UX\b|\bET ?VIR\b|;|\/)\s*/).filter(Boolean); // "COOK BARRY D ETUX ANNETTE M"
     let lastName = null;
     parts.forEach((part, i) => {
       const comma = /,/.test(part); // "LAST, FIRST" names its own last name
@@ -313,7 +375,12 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       if (ownerOrder === "first-last") ok = tokens.length >= 2 && addPerson(tokens[tokens.length - 1], tokens[0], tokens.slice(1, -1).join(" ") || null, suffix);
       else if (i > 0 && lastName && !comma && tokens.length >= 2 && tokens[tokens.length - 1] === lastName && tokens[0] !== lastName)
         ok = addPerson(lastName, tokens[0], tokens.slice(1, -1).join(" ") || null, suffix); // "SMITH JOHN & MARY A SMITH"
-      else if (i > 0 && lastName && !comma && tokens.length <= 2) ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix);
+      else if (i > 0 && !comma && tokens.length === 3 && tokens[1].length === 1 && tokens[2].length > 1)
+        ok = addPerson(tokens[2], tokens[0], tokens[1], suffix); // "BUSSEY, ANGELA D & COLIN J BRENNAN": FIRST M LAST
+      else if (i > 0 && lastName && !comma && tokens.length >= 2 && tokens[0] === lastName)
+        ok = addPerson(lastName, tokens[1], tokens.slice(2).join(" ") || null, suffix); // "HORNE ELLEN J & HORNE JEDRICK"
+      else if (i > 0 && lastName && !comma && tokens.length <= 2)
+        ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix); // "BROWN CHAD WILLIAM & LESA RENEE"
       else if (tokens.length >= 2) { ok = addPerson(tokens[0], tokens[1], tokens.slice(2).join(" ") || null, suffix); if (ok && i === 0) lastName = tokens[0]; }
       if (!ok) console.error("owner name not parsed as a person, not written: " + part);
     });
@@ -352,7 +419,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     let book = nz(str("deed_book")), page = nz(str("deed_page"));
     const inst = nz(str("instrument"));
     const ref = str("deed_ref");
-    const rm = ref && ref.match(/(\d+[A-Z]?)\s*[\/\-]\s*(\d+)\s*$/);
+    const rm = ref && ref.match(/(\d+[A-Z]?)(?:\s*[\/\-]\s*|\s+)(\d+)\s*$/);
     if (rm && !book && !page) { book = nz(rm[1]); page = nz(rm[2]); }
     if (book || page || inst) {
       out("deed_1", whole("deed", { book: book || undefined, page: page || undefined, instrument_number: inst || undefined }));
@@ -365,7 +432,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const ua = readMaybe("unnormalized_address.json") || {};
   const seedAddr = readMaybe("address.json") || {};
   const seedText = String(ua.full_address || seedAddr.unnormalized_address || "").trim();
-  const parsed = seedText && parseAddress ? parseAddress(seedText) : { status: "NO_ADDRESS_TEXT" };
+  let parsed = seedText && parseAddress ? parseAddress(seedText) : { status: "NO_ADDRESS_TEXT" };
+  // a ZIP read as the unit means the city and ZIP were never set off ("301 S MCBRAYER LORENA, 76655"): not parsed
+  if (parsed.status === "parsed" && /^\d{5}(-\d{4})?$/.test(String(parsed.fields.unit_identifier || "")) && !parsed.fields.postal_code)
+    parsed = { status: "reason", reason: "ZIP_READ_AS_UNIT" };
   if (parsed.status === "parsed") {
     out("address_1", {
       ...parsed.fields,
