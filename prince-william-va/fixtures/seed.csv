@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+7202-85-9380,7202-85-9380,GET,https://gisweb.pwcva.gov/arcgis/rest/services/GTS/CAMA_Parcels/MapServer/4/query,"{""where"":[""GPIN='7202-85-9380'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","999 LOUDOUN DR, HAYMARKET, VA 20169",Prince William,51153
+7202-91-3982,7202-91-3982,GET,https://gisweb.pwcva.gov/arcgis/rest/services/GTS/CAMA_Parcels/MapServer/4/query,"{""where"":[""GPIN='7202-91-3982'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","15005 ROLLING RIDGE RD, HAYMARKET, VA 20169",Prince William,51153
+7201-09-8486,7201-09-8486,GET,https://gisweb.pwcva.gov/arcgis/rest/services/GTS/CAMA_Parcels/MapServer/4/query,"{""where"":[""GPIN='7201-09-8486'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1712 SUMMIT DR, HAYMARKET, VA 20169",Prince William,51153

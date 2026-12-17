@@ -1,0 +1,40 @@
+{
+  "countyName": "Newport News city",
+  "state": "VA",
+  "fips": "51700",
+  "layer": "https://maps.nnva.gov/gis/rest/services/Operational/Parcel/MapServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "PRPRTYDSCRP"
+    ],
+    "subdivision": "SUBDIVDSCRP",
+    "zoning": "ZONE",
+    "use_code": "USECD",
+    "use_desc": "USEDSCRP",
+    "year_built": "RESYRBLT",
+    "living_area": "RESFLRAREA",
+    "units": "LIVUNIT",
+    "acres": "STATEDAREA",
+    "land_value": "CNTLNDVAL",
+    "building_value": "CNTIMPVAL",
+    "sale_date": "LASTSALEDATE",
+    "sale_price": "LASTSALEPRICE",
+    "instrument": "DEED",
+    "owner": [
+      "OWNERNME1",
+      "OWNERNME2"
+    ],
+    "mail_street": [
+      "PSTLADDRESS1",
+      "PSTLADDRESS2"
+    ],
+    "mail_city": "PSTLCITY",
+    "mail_state": "PSTLSTATE",
+    "mail_zip": "PSTLZIP5",
+    "situs": "SITEADDRESS",
+    "latitude": "LATITUDE",
+    "longitude": "LONGITUDE"
+  }
+}
