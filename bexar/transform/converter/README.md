@@ -223,6 +223,10 @@ $T/convert_one <work-dir>/prepared/<prop_id>.zip <props>/<prop_id>      # exit 0
 - `BEXAR_BUILDSA_LINKS_FILE` (optional): `{ap_number, bcad_prop_id, rule}` JSONL(.gz), as sa-permits'
   `BEXAR_SA_LINKS_FILE`. When set, only listed records are linked, each to its listed property, and the
   address rules are not used; scope and the dedupe against `BEXAR_PUBLISHED_PI_DIR` still apply.
+- Each prepared ZIP's `captures.json` has `sourceUrl`: the BuildSA page its rows were exported from, without
+  the query string (`https://aca-prod.accela.com/COSA/Cap/CapHome.aspx`). `elephant-cli transform --county bexar-tx
+  --data-group "Property Improvement"` picks this track's handler by it. `build` stops if one property's
+  rows come from more than one page.
 - `convert_one`: `elephant-cli transform --offline` with `transform/handler.js` (data group
   "Property Improvement"), then the vendored `sa-permits/scripts/add-seed.py` and `common/permit_rid.py`,
   as `sa-permits/convert_one` does. The runner (or `pipeline/permits/build.py drive`) validates each batch online.

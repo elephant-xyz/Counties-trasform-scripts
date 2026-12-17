@@ -177,6 +177,15 @@ def windows(root):
     return sorted(out)
 
 
+def source_url(rows):
+    """The page every row of a property was exported from, without its query string (each module's search
+    differs only there): the captures.json sourceUrl, by which elephant-cli picks this track's handler."""
+    urls = {r["_source"]["request"]["url"].split("?", 1)[0] for r in rows}
+    if len(urls) != 1 or not next(iter(urls)).startswith(f"https://{BUILDSA_HOST}/"):
+        raise SystemExit(f"rows of one property come from {sorted(urls)}, not one {BUILDSA_HOST} page")
+    return urls.pop()
+
+
 def main(argv):
     if len(argv) != 3:
         print("usage: build <capture-root> <work-dir>", file=sys.stderr)
@@ -314,8 +323,9 @@ def main(argv):
         write_zip(os.path.join(prepared, f"{pid}.zip"), {
             "parcel.json": p["parcel"], "address.json": p["address"], "captures/property.json": p["property"],
             "captures/permits.json": {"bcad_prop_id": pid, "rows": rows_},
-            "captures.json": {"version": 2, "captures": [{"name": "property", "path": "captures/property.json"},
-                                                         {"name": "permits", "path": "captures/permits.json"}]}})
+            "captures.json": {"version": 2, "sourceUrl": source_url(rows_),
+                              "captures": [{"name": "property", "path": "captures/property.json"},
+                                           {"name": "permits", "path": "captures/permits.json"}]}})
         keep.add(f"{pid}.zip")
         rep["permits_in_prepared"] += len(rows_)
         built.append({"pid": pid, "property_cid": p["property_cid"], "permits": [r["Record Number"] for r in rows_]})
