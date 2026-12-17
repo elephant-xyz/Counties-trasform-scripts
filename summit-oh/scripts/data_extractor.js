@@ -1537,11 +1537,19 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const first = (role) => { for (const n of list(role)) { const v = raw(n); if (v != null) return { name: n, v }; } return null; };
   const str = (role) => { const h = first(role); return h ? String(h.v) : null; };
   const joined = (role) => { const p = list(role).map(raw).filter((v) => v != null).map(String); return p.length ? p.join(" ").replace(/\s+/g, " ").trim() : null; };
+  const toNum = (v) => typeof v === "number" ? v : Number(String(v).replace(/[$,\s]/g, "").replace(/(ac|acres?|sf|sqft|sq\.?ft)$/i, ""));
+  // numeric roles: the first listed field with a usable non-zero number; a lone 0 is kept only when no field has more
   const num = (role) => {
-    const h = first(role);
-    if (!h) return null;
-    const n = typeof h.v === "number" ? h.v : Number(String(h.v).replace(/[$,\s]/g, ""));
-    return Number.isFinite(n) ? n : null;
+    let zero = null;
+    for (const n of list(role)) {
+      const v = raw(n);
+      if (v == null) continue;
+      const x = toNum(v);
+      if (!Number.isFinite(x)) continue;
+      if (x !== 0) return x;
+      zero = 0;
+    }
+    return zero;
   };
   const money = (role) => { const n = num(role); return n == null || n < 0 ? null : Math.round(n * 100) / 100; };
   const pos = (role) => { const n = money(role); return n == null || n === 0 ? null : n; };
@@ -1552,6 +1560,14 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     return Number.isInteger(y) && y >= 1700 && y <= new Date().getUTCFullYear() + 1 ? y : null;
   };
   const date = (role) => {
+    const parts = (CONFIG.dateParts || {})[role];
+    if (parts) {
+      const [y, mo, da] = parts.map((n) => toNum(raw(n)));
+      if (![y, mo, da].every(Number.isFinite) || !y || !mo || !da) return null;
+      const yy = y < 100 ? (y > 30 ? 1900 : 2000) + y : y;
+      const iso = new Date(Date.UTC(yy, mo - 1, da)).toISOString().slice(0, 10);
+      return iso === "1900-01-01" ? null : iso;
+    }
     const h = first(role);
     if (!h) return null;
     let d = null;
@@ -1565,11 +1581,17 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) d = new Date(Date.UTC(+m[3], +m[1] - 1, +m[2]));
       else if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
       else if ((m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/))) d = new Date(`${m[2]} ${m[1]}, ${m[3].length === 2 ? (+m[3] > 30 ? "19" : "20") + m[3] : m[3]} UTC`);
+      else if ((m = s.match(/^([A-Za-z]{3})[a-z]*\.? +(\d{1,2}),? +(\d{4})/))) d = new Date(`${m[1]} ${m[2]}, ${m[3]} UTC`); // "May 14 2004 12:00AM"
+      else if ((m = s.match(/^(\d{2})(\d{2})(\d{2})$/)) && (CONFIG.dateFormats || {})[role] === "YYMMDD") d = new Date(Date.UTC((+m[1] > 30 ? 1900 : 2000) + +m[1], +m[2] - 1, +m[3]));
+      else if ((m = s.match(/^(\d{2})(\d{2})(\d{2})$/)) && (CONFIG.dateFormats || {})[role] === "MMDDYY") d = new Date(Date.UTC((+m[3] > 30 ? 1900 : 2000) + +m[3], +m[1] - 1, +m[2]));
     }
     if (!d || isNaN(d.getTime())) return null;
     const y = d.getUTCFullYear();
     if (y < 1800 || d.getTime() > Date.now() + 86400000) return null;
-    return d.toISOString().slice(0, 10);
+    const iso = d.toISOString().slice(0, 10);
+    // "no date" placeholders: 1899-12-30 (OLE zero), 1900-01-01, 1970-01-01 (epoch zero)
+    if (iso === "1899-12-30" || iso === "1900-01-01" || iso === "1970-01-01") return null;
+    return iso;
   };
 
   // ---- classification of the source's land-use text (kept raw in the embedded capture)
@@ -1622,13 +1644,16 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     subdivision: joined("subdivision"),
     zoning: str("zoning"),
     property_structure_built_year: yb,
-    property_effective_built_year: year("effective_year"),
     number_of_units: unitsN != null && Number.isInteger(unitsN) && unitsN > 0 ? unitsN : null,
   }));
 
   // ---- lot
   let acres = num("acres");
   let sqft = num("lot_sqft");
+  if (F.lot_size && F.lot_size_unit) {
+    const v = num("lot_size"), u = String(str("lot_size_unit") || "").toUpperCase();
+    if (v != null && v > 0) { if (/^(A|AC|ACRE|ACRES)$/.test(u) && acres == null) acres = v; else if (/^(S|SF|SQFT|SQ FT|F|FT)$/.test(u) && sqft == null) sqft = v; }
+  }
   if (acres != null && acres <= 0) acres = null;
   if (sqft != null && sqft <= 0) sqft = null;
   if (acres == null && sqft != null) acres = Math.round((sqft / 43560) * 10000) / 10000;
@@ -1646,8 +1671,8 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const tax = {
     property_land_amount: money("land_value"),
     property_building_amount: money("building_value"),
-    property_market_value_amount: money("market_value"),
-    property_assessed_value_amount: money("assessed_value"),
+    property_market_value_amount: pos("market_value"),
+    property_assessed_value_amount: pos("assessed_value"),
     property_taxable_value_amount: money("taxable_value"),
     property_exemption_amount: money("exemption_value"),
     agricultural_valuation_amount: money("ag_value"),
@@ -1662,16 +1687,23 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   }
 
   // ---- owners
-  const COMPANY = /\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|PA|TRUST|TRUSTEES?|TR|TRS|ESTATE|EST|BANK|ASSOC|ASSOCIATION|ASSN|CHURCH|MINISTR(Y|IES)|CITY|COUNTY|STATE|TOWN|VILLAGE|BOROUGH|TOWNSHIP|DISTRICT|AUTHORITY|DEPT|DEPARTMENT|UNIVERSITY|COLLEGE|SCHOOL|HOSPITAL|PARTNERS(HIP)?|HOLDINGS?|PROPERTIES|INVESTMENTS?|GROUP|FUND|FOUNDATION|SOCIETY|CLUB|HOA|CONDOMINIUM|HOMEOWNERS|COOPERATIVE|FEDERAL|NATIONAL|UNITED STATES|USA|AUTHORITY|COMMISSION|BOARD|CTR|CENTER|REALTY|ENTERPRISES?|VENTURES?|DEVELOPMENT|MANAGEMENT|SERVICES|SYSTEMS|LAND|FARMS?|RANCH|HOUSING|APARTMENTS?|RENTALS?|CAPITAL|HOMES|BUILDERS|CONSTRUCTION|MORTGAGE|LENDING|FINANCIAL|INSURANCE|RAILROAD|RAILWAY|UTILIT(Y|IES)|ELECTRIC|POWER|WATER|GAS|TELEPHONE|COMMUNICATIONS)\b/;
+  const COMPANY = /\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|PA|TRUST|TRUSTEES?|TR|TRS|ESTATE|EST|BANK|ASSOC|ASSOCIATION|ASSN|CHURCH|MINISTR(Y|IES)|CITY|COUNTY|STATE|TOWN|VILLAGE|BOROUGH|TOWNSHIP|DISTRICT|AUTHORITY|DEPT|DEPARTMENT|UNIVERSITY|COLLEGE|SCHOOL|HOSPITAL|PARTNERS(HIP)?|HOLDINGS?|PROPERTIES|INVESTMENTS?|GROUP|FUND|FOUNDATION|SOCIETY|CLUB|HOA|CONDOMINIUM|HOMEOWNERS|COOPERATIVE|FEDERAL|NATIONAL|UNITED STATES|USA|AUTHORITY|COMMISSION|BOARD|CTR|CENTER|REALTY|ENTERPRISES?|VENTURES?|DEVELOPMENT|MANAGEMENT|SERVICES|SYSTEMS|LAND|FARMS?|RANCH|HOUSING|APARTMENTS?|RENTALS?|CAPITAL|HOMES|BUILDERS|CONSTRUCTION|MORTGAGE|LENDING|FINANCIAL|INSURANCE|RAILROAD|RAILWAY|UTILIT(Y|IES)|ELECTRIC|POWER|WATER|GAS|TELEPHONE|COMMUNICATIONS|VILL|TEMPLE|REV|LIV|LIVING|REVOCABLE|IRREVOCABLE|TRUSTEE)\b/;
   const cap = (s) => s.toLowerCase().replace(/(^|[ \-',.])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   const NAME = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
   const SUFFIX = { JR: "Jr.", SR: "Sr.", II: "II", III: "III", IV: "IV" };
   const ownerOrder = CONFIG.ownerNameOrder || "last-first";
-  const ownerTexts = list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim());
+  // owner lines; a line that starts with "&" or follows a line ending in "&" continues the previous owner line
+  const ownerTexts = [];
+  for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim())) {
+    const prev = ownerTexts[ownerTexts.length - 1];
+    if (prev && (/^&/.test(t) || /&$/.test(prev))) ownerTexts[ownerTexts.length - 1] = (prev.replace(/\s*&$/, "") + " & " + t.replace(/^&\s*/, "")).trim();
+    else ownerTexts.push(t);
+  }
   const people = [], companies = [];
   const seen = new Set();
   const clean = (tokens) => {
-    tokens = tokens.filter((t) => t && !/^(ETAL|ET|AL|UX|ETUX|VIR|H\/W|W\/H|JTWROS|JT|TEN|COM|TIC|LE|L\/E|REM|REMAINDER|LIFE|EST|MRS?|MS|DR)\.?$/.test(t));
+    tokens = tokens.filter((t) => t && !/^\(.*\)$/.test(t));
+    tokens = tokens.filter((t) => t && !/^(ETAL|ETALS|ET|AL|UX|ETUX|VIR|H\/W|W\/H|JTWROS|JTROS|WROS|ROS|JT|TEN|COM|TIC|LE|L\/E|REM|REMAINDER|LIFE|EST|MRS?|MS|DR|SURVIVORSHIP|SURV|SPOUSE|WF|HUSB|HB|WIFE|HUSBAND|C\/O|ATTN)\.?,?$/.test(t));
     let suffix = null;
     tokens = tokens.filter((t) => { const s = SUFFIX[t.replace(/\./g, "")]; if (s && !suffix) { suffix = s; return false; } return true; });
     return { tokens: tokens.map((t) => t.replace(/[^A-Z\-']/g, "")).filter((t) => t.length > 0), suffix };
@@ -1686,18 +1718,21 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   };
   for (const text of ownerTexts) {
     if (COMPANY.test(text)) {
-      const name = text.replace(/\s+/g, " ").trim();
+      const name = text.replace(/\s+/g, " ").replace(/[\s,;]+$/, "").trim();
       if (!seen.has("c:" + name)) { seen.add("c:" + name); companies.push(name); }
       continue;
     }
     // last-first: "SMITH JOHN A & MARY B" -> John A Smith, Mary B Smith; "SMITH JOHN & JONES MARY" -> two last names
-    const parts = text.split(/\s*(?:&|\bAND\b|;|\/)\s*/).filter(Boolean);
+    const parts = text.split(/\s*(?:&|\+|\bAND\b|\bOR\b|;|\/)\s*/).filter(Boolean);
     let lastName = null;
     parts.forEach((part, i) => {
+      const comma = /,/.test(part); // "LAST, FIRST" names its own last name
       const { tokens, suffix } = clean(part.replace(/,/g, " ").split(/\s+/));
       let ok = false;
       if (ownerOrder === "first-last") ok = tokens.length >= 2 && addPerson(tokens[tokens.length - 1], tokens[0], tokens.slice(1, -1).join(" ") || null, suffix);
-      else if (i > 0 && lastName && tokens.length <= 2) ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix);
+      else if (i > 0 && lastName && !comma && tokens.length >= 2 && tokens[tokens.length - 1] === lastName && tokens[0] !== lastName)
+        ok = addPerson(lastName, tokens[0], tokens.slice(1, -1).join(" ") || null, suffix); // "SMITH JOHN & MARY A SMITH"
+      else if (i > 0 && lastName && !comma && tokens.length <= 2) ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix);
       else if (tokens.length >= 2) { ok = addPerson(tokens[0], tokens[1], tokens.slice(2).join(" ") || null, suffix); if (ok && i === 0) lastName = tokens[0]; }
       if (!ok) console.error("owner name not parsed as a person, not written: " + part);
     });
@@ -1732,7 +1767,12 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       people.forEach((_, i) => rel(`relationship_sales_history_has_person_${i + 1}`, "sales_history_1", `person_${i + 1}`));
       companies.forEach((_, i) => rel(`relationship_sales_history_has_company_${i + 1}`, "sales_history_1", `company_${i + 1}`));
     }
-    const book = str("deed_book"), page = str("deed_page"), inst = str("instrument");
+    const nz = (v) => (v == null || /^0+$/.test(String(v).trim()) ? null : String(v).trim());
+    let book = nz(str("deed_book")), page = nz(str("deed_page"));
+    const inst = nz(str("instrument"));
+    const ref = str("deed_ref");
+    const rm = ref && ref.match(/(\d+[A-Z]?)\s*[\/\-]\s*(\d+)\s*$/);
+    if (rm && !book && !page) { book = nz(rm[1]); page = nz(rm[2]); }
     if (book || page || inst) {
       out("deed_1", whole("deed", { book: book || undefined, page: page || undefined, instrument_number: inst || undefined }));
       rel("relationship_sales_history_has_deed_1", "sales_history_1", "deed_1");
@@ -1762,7 +1802,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       out("geometry_1", whole("geometry", { latitude: lat, longitude: lon }));
       rel("relationship_address_has_geometry", "address_1", "geometry_1");
     }
-  } else console.error("site address not linked: " + parsed.status);
+  } else console.error("site address not linked: " + (parsed.reason || parsed.status));
 }
 
 
