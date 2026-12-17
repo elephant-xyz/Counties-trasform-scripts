@@ -1,0 +1,12 @@
+{
+  "key": "licking-oh-county-energov",
+  "name": "Licking County EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "OH",
+  "county": "licking",
+  "countyName": "Licking",
+  "fips": "39089",
+  "endpoint": "https://lickingcountyoh-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#137 licking-oh/permit/licking-oh-county-energov.js",
+  "parcelPattern": "^\\d[0-9.-]{15,17}$"
+}
