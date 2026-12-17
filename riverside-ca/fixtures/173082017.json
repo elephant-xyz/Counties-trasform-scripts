@@ -1,0 +1,277 @@
+{
+ "objectIdFieldName": "objectid",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102646,
+  "latestWkid": 2230
+ },
+ "fields": [
+  {
+   "name": "mail_street",
+   "alias": "MAIL_STREET",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "mail_city",
+   "alias": "MAIL_CITY",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "situs_street",
+   "alias": "SITUS_STREET",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "situs_city",
+   "alias": "SITUS_CITY",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "street_number",
+   "alias": "STREET_NUMBER",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "street_predirection",
+   "alias": "STREET_PREDIRECTION",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "street_name",
+   "alias": "STREET_NAME",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "street_type",
+   "alias": "STREET_TYPE",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "street_suffix",
+   "alias": "STREET_SUFFIX",
+   "type": "esriFieldTypeString",
+   "length": 16
+  },
+  {
+   "name": "unit_number",
+   "alias": "UNIT_NUMBER",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "zip_code",
+   "alias": "ZIP_CODE",
+   "type": "esriFieldTypeString",
+   "length": 16
+  },
+  {
+   "name": "class_code",
+   "alias": "CLASS_CODE",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "multiple",
+   "alias": "MULTIPLE",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "subdivision_name",
+   "alias": "SUBDIVISION_NAME",
+   "type": "esriFieldTypeString",
+   "length": 64
+  },
+  {
+   "name": "recorded_acreage",
+   "alias": "RECORDED_ACREAGE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "geo_acreage",
+   "alias": "GEO_ACREAGE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "roughstep_number",
+   "alias": "ROUGHSTEP_NUMBER",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "criteria_cellgroup",
+   "alias": "CRITERIA_CELLGROUP",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "plant_name",
+   "alias": "PLANT_NAME",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "plant_name2",
+   "alias": "PLANT_NAME2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "insect_name",
+   "alias": "INSECT_NAME",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "st_length(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "objectid",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "apn",
+   "alias": "APN",
+   "type": "esriFieldTypeString",
+   "length": 32
+  },
+  {
+   "name": "city",
+   "alias": "CITY",
+   "type": "esriFieldTypeString",
+   "length": 32
+  },
+  {
+   "name": "came_from",
+   "alias": "CAME_FROM",
+   "type": "esriFieldTypeString",
+   "length": 2000
+  },
+  {
+   "name": "hmu",
+   "alias": "HMU",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "subunit",
+   "alias": "SUBUNIT",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "sub_areaplan",
+   "alias": "SUB_AREAPLAN",
+   "type": "esriFieldTypeString",
+   "length": 32
+  },
+  {
+   "name": "criteria_cell",
+   "alias": "CRITERIA_CELL",
+   "type": "esriFieldTypeString",
+   "length": 150
+  },
+  {
+   "name": "amphibian_name",
+   "alias": "AMPHIBIAN_NAME",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "burrowing_owl",
+   "alias": "BURROWING_OWL",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "mammal_name",
+   "alias": "MAMMAL_NAME",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "criteria_species_name",
+   "alias": "CRITERIA_SPECIES_NAME",
+   "type": "esriFieldTypeString",
+   "length": 200
+  },
+  {
+   "name": "criteria_species_name2",
+   "alias": "CRITERIA_SPECIES_NAME2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "cg_pretext",
+   "alias": "CG_PRETEXT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "cc_pretext",
+   "alias": "CC_PRETEXT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "mail_street": "3510 CAMPBELL ST",
+    "mail_city": "RIVERSIDE CA 92509",
+    "situs_street": "3510 CAMPBELL ST",
+    "situs_city": "RIVERSIDE  CA",
+    "street_number": 3510,
+    "street_predirection": "",
+    "street_name": "CAMPBELL",
+    "street_type": "ST",
+    "street_suffix": "",
+    "unit_number": "",
+    "zip_code": "",
+    "class_code": "Single Family Dwelling",
+    "multiple": "Single",
+    "subdivision_name": "RESUB GLEN AVON HEIG",
+    "recorded_acreage": 0.45,
+    "geo_acreage": 0.45534008,
+    "roughstep_number": "1",
+    "criteria_cellgroup": "B",
+    "plant_name": "San Diego ambrosia, Brand's phacelia, San Miguel savory",
+    "plant_name2": "",
+    "insect_name": "Not in a Delhi Sands Flower-loving Fly survey area",
+    "Shape__Area": 19834.534408063642,
+    "Shape__Length": 733.6497598077465,
+    "objectid": 13399184,
+    "apn": "173082017",
+    "city": "RIVERSIDE",
+    "came_from": "173082004,173082005",
+    "hmu": "RIVER",
+    "subunit": "SU2 - Jurupa Mtns",
+    "sub_areaplan": "Jurupa",
+    "criteria_cell": "39",
+    "amphibian_name": "Not in an amphibian survey area",
+    "burrowing_owl": "Not in a burrowing owl survey area",
+    "mammal_name": "Not in a mammal survey area",
+    "criteria_species_name": "Not in a criteria area species survey area",
+    "criteria_species_name2": null,
+    "cg_pretext": null,
+    "cc_pretext": null
+   }
+  }
+ ]
+}

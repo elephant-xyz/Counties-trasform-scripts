@@ -1,0 +1,433 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APN_SORT",
+   "type": "esriFieldTypeString",
+   "alias": "APN_SORT",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "BOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "PAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUB_PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "SUB_PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CLCA_CATEGORY",
+   "type": "esriFieldTypeString",
+   "alias": "CLCA_CATEGORY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CENTROID_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "CENTROID_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CENTROID_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "CENTROID_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SortParcel",
+   "type": "esriFieldTypeString",
+   "alias": "SortParcel",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PrintParcel",
+   "type": "esriFieldTypeString",
+   "alias": "PrintParcel",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRAPrimary",
+   "type": "esriFieldTypeString",
+   "alias": "TRAPrimary",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRASecondary",
+   "type": "esriFieldTypeString",
+   "alias": "TRASecondary",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusStreetNumber",
+   "type": "esriFieldTypeString",
+   "alias": "SitusStreetNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusStreetName",
+   "type": "esriFieldTypeString",
+   "alias": "SitusStreetName",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusUnit",
+   "type": "esriFieldTypeString",
+   "alias": "SitusUnit",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusCity",
+   "type": "esriFieldTypeString",
+   "alias": "SitusCity",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusZip",
+   "type": "esriFieldTypeString",
+   "alias": "SitusZip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusZip_4",
+   "type": "esriFieldTypeString",
+   "alias": "SitusZip_4",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Imps",
+   "type": "esriFieldTypeDouble",
+   "alias": "Imps",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CLCALand",
+   "type": "esriFieldTypeDouble",
+   "alias": "CLCALand",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CLCAImps",
+   "type": "esriFieldTypeDouble",
+   "alias": "CLCAImps",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOEX",
+   "type": "esriFieldTypeDouble",
+   "alias": "HOEX",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OTEX",
+   "type": "esriFieldTypeDouble",
+   "alias": "OTEX",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalNetValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalNetValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LatestDocument_Prefix",
+   "type": "esriFieldTypeString",
+   "alias": "LatestDocument_Prefix",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LatestDocumentSeries",
+   "type": "esriFieldTypeString",
+   "alias": "LatestDocumentSeries",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LatestDocumentDate",
+   "type": "esriFieldTypeDate",
+   "alias": "LatestDocumentDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddressStreet",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddressStreet",
+   "sqlType": "sqlTypeOther",
+   "length": 130,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddressUnit",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddressUnit",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddressCityState",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddressCityState",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddressZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddressZip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddressZip_4",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddressZip_4",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UseCode",
+   "type": "esriFieldTypeString",
+   "alias": "UseCode",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EconUnit",
+   "type": "esriFieldTypeString",
+   "alias": "EconUnit",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EconomicUnit",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "EconomicUnit",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusAddress",
+   "type": "esriFieldTypeString",
+   "alias": "SitusAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddress",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 334,
+    "APN": "1-177-15",
+    "APN_SORT": "001 017701500",
+    "BOOK": "1",
+    "PAGE": "177",
+    "PARCEL": "15",
+    "SUB_PARCEL": null,
+    "CLCA_CATEGORY": null,
+    "CENTROID_X": -13610745.99259394,
+    "CENTROID_Y": 4550805.53983444,
+    "SortParcel": "001 017701500",
+    "PrintParcel": "1-177-15",
+    "TRAPrimary": "17",
+    "TRASecondary": "022",
+    "SitusStreetNumber": "166",
+    "SitusStreetName": "7TH ST",
+    "SitusUnit": "",
+    "SitusCity": "OAKLAND",
+    "SitusZip": "94607",
+    "SitusZip_4": "",
+    "Land": 156615,
+    "Imps": 365435,
+    "CLCALand": 0,
+    "CLCAImps": 0,
+    "HOEX": 7000,
+    "OTEX": 0,
+    "TotalNetValue": 515050,
+    "LatestDocument_Prefix": "2017",
+    "LatestDocumentSeries": "058781",
+    "LatestDocumentDate": 1489017600000,
+    "MailingAddressStreet": "166 7TH ST",
+    "MailingAddressUnit": "",
+    "MailingAddressCityState": "OAKLAND CA",
+    "MailingAddressZip": "94607",
+    "MailingAddressZip_4": "4748",
+    "UseCode": "1100",
+    "EconUnit": "",
+    "EconomicUnit": 0,
+    "SitusAddress": "166 7TH ST OAKLAND 94607",
+    "MailingAddress": "166 7TH ST OAKLAND CA 94607",
+    "Shape__Area": 372.65234375,
+    "Shape__Length": 96.59529161210924
+   }
+  }
+ ]
+}

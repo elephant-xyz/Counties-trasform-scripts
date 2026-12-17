@@ -1,0 +1,21 @@
+{
+  "countyName": "San Bernardino",
+  "state": "CA",
+  "fips": "06071",
+  "layer": "https://services.arcgis.com/aA3snZwJfFkVyDuP/arcgis/rest/services/Internal_SB_County_Parcels_ForPublicView/FeatureServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "SITUS_NBR",
+    "situs_predir": "SITUS_PREDIR",
+    "situs_street": "SITUS_NAME",
+    "situs_suffix": "SITUS_TYPE",
+    "situs_city": "SITUS_CITY",
+    "situs_zip": "SITUS_ZIP",
+    "use_code": "TYPEUSE",
+    "land_value": "LAND_VALUE",
+    "building_value": "IMPR_VALUE",
+    "exemption_value": "EXEM_VALUE",
+    "acres": "ACREAGE"
+  }
+}

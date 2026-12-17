@@ -1,0 +1,13 @@
+{
+  "countyName": "Orange",
+  "state": "CA",
+  "fips": "06059",
+  "layer": "https://www.ocgis.com/arcpub/rest/services/Map_Layers/Parcels/MapServer/0/query",
+  "idField": "ASSESSMENT_NO",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SITE_ADDRESS",
+    "year_built": "YEAR_BUILT"
+  },
+  "prepareFlow": true
+}

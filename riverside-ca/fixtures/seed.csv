@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+173082017,173082017,GET,https://gis.conserveriverside.com/arcgis/rest/services/PublicServices/Parcel_Info_Public/FeatureServer/0/query,"{""where"":[""apn='173082017'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3510 CAMPBELL ST RIVERSIDE, CA",Riverside,06065
+177391011,177391011,GET,https://gis.conserveriverside.com/arcgis/rest/services/PublicServices/Parcel_Info_Public/FeatureServer/0/query,"{""where"":[""apn='177391011'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2694 KINGS CANYON RD JURUPA VALLEY, CA",Riverside,06065
+290840019,290840019,GET,https://gis.conserveriverside.com/arcgis/rest/services/PublicServices/Parcel_Info_Public/FeatureServer/0/query,"{""where"":[""apn='290840019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24882 ELISON CT CORONA, CA",Riverside,06065
