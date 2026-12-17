@@ -1,0 +1,12 @@
+{
+  "key": "hall-ga-flowery-branch-monthly-permits",
+  "name": "City of Flowery Branch Monthly Permit Listings",
+  "vendor": "files",
+  "state": "GA",
+  "county": "hall",
+  "fips": "13139",
+  "endpoint": "https://www.flowerybranchga.org/departments/community_development/monthly_permit_statistics.php",
+  "script": "elephant-xyz/county-scripts#100 hall-ga/permit/hall-ga-flowery-branch-monthly-permits.js",
+  "status": "recorded",
+  "reason": "No report in the last year on retry (the first attempt failed to connect). No rows."
+}

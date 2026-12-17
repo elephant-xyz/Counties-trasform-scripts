@@ -1,0 +1,11 @@
+{
+  "key": "hall-ga-flowery-branch-energov",
+  "name": "City of Flowery Branch EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "hall",
+  "countyName": "Hall",
+  "fips": "13139",
+  "endpoint": "https://cityofflowerybranchga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 hall-ga/permit/hall-ga-flowery-branch-energov.js"
+}

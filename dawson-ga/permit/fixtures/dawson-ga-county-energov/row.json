@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "dawson",
+ "sourceKey": "dawson-ga-county-energov",
+ "permitNumber": "BRES-12-2026-26159",
+ "requestIdentifier": "dawson-ga-county-energov:BRES-12-2026-26159",
+ "recordDate": "2026-12-14",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://dawsoncountyga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BRES-12-2026-26159\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:57:48.773Z"
+ }
+}
