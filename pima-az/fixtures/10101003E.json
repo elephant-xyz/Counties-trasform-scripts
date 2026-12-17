@@ -1,0 +1,399 @@
+{
+ "displayFieldName": "PARCEL",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PARCEL": "Parcel Tax Code",
+  "GISAREA": "Area",
+  "GISACRES": "Acres",
+  "X_HPGN": "X Coordinate In Native Coordinate System",
+  "Y_HPGN": "Y Coordinate In Native Coordinate System",
+  "LON": "Longitude (Centroid DD)",
+  "LAT": "Latitude (Centroid DD)",
+  "LOT_R": "Lot Number (Zeros Removed)",
+  "LINK": "Link",
+  "TRS_OL": "Township Range Section",
+  "MP_OL": "Map And Plat Number",
+  "SEQ_NUM_S": "Sequence Number",
+  "JURIS_OL": "Jurisdiction",
+  "CURZONE_OL": "CURZONE_OL",
+  "ADDRESS_OL": "Address",
+  "ADR_STATUS": "ADR_STATUS",
+  "SEQ_NUM_D": "SEQ_NUM_D",
+  "PARCEL_USE": "Parcel Use",
+  "LANDMEAS": "Total Number Of Land Units",
+  "LANDUNIT": "Type Of Land Unit (A=Acres, F=SqFt, S=Site)",
+  "LASTCHANGE": "Last Change",
+  "LEGAL1": "First Line Of Legal Description",
+  "LEGAL2": "Second Line Of Legal Description",
+  "LEGAL3": "Third Line Of Legal Description",
+  "LEGAL4": "Fourth Line Of Legal Description",
+  "LEGAL5": "Fifth Line Of Legal Description",
+  "LOT": "Subdivision Lot Number",
+  "MAIL1": "Mailing Address 1",
+  "MAIL2": "Mailing Address 2",
+  "MAIL3": "Mailing Address 3",
+  "MAIL4": "Mailing Address 4",
+  "MAIL5": "Mailing Address 5",
+  "MP": "Map And Plat Number",
+  "PAGE": "Recorder's Page Number",
+  "RECORDDATE": "Recording Date",
+  "DOCKET": "Recorder's Docket Number",
+  "RECTRACT": "RECTRACT",
+  "SECTMODIF": "Section Modifier",
+  "TAXAREA": "Tax Year",
+  "ZIP": "Zip",
+  "ZIP4": "Zip (Delivery Route)",
+  "TAXYR": "Tax Year",
+  "LIMNET": "Limited Net Value",
+  "FCV": "Full Cash Value",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "last_edited_user": "last_edited_user",
+  "last_edited_date": "last_edited_date",
+  "PC_RESTRIC": "PC_RESTRIC"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Tax Code",
+   "length": 9
+  },
+  {
+   "name": "GISAREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Area"
+  },
+  {
+   "name": "GISACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "X_HPGN",
+   "type": "esriFieldTypeDouble",
+   "alias": "X Coordinate In Native Coordinate System"
+  },
+  {
+   "name": "Y_HPGN",
+   "type": "esriFieldTypeDouble",
+   "alias": "Y Coordinate In Native Coordinate System"
+  },
+  {
+   "name": "LON",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude (Centroid DD)"
+  },
+  {
+   "name": "LAT",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude (Centroid DD)"
+  },
+  {
+   "name": "LOT_R",
+   "type": "esriFieldTypeString",
+   "alias": "Lot Number (Zeros Removed)",
+   "length": 5
+  },
+  {
+   "name": "LINK",
+   "type": "esriFieldTypeString",
+   "alias": "Link",
+   "length": 75
+  },
+  {
+   "name": "TRS_OL",
+   "type": "esriFieldTypeString",
+   "alias": "Township Range Section",
+   "length": 8
+  },
+  {
+   "name": "MP_OL",
+   "type": "esriFieldTypeString",
+   "alias": "Map And Plat Number",
+   "length": 8
+  },
+  {
+   "name": "SEQ_NUM_S",
+   "type": "esriFieldTypeString",
+   "alias": "Sequence Number",
+   "length": 16
+  },
+  {
+   "name": "JURIS_OL",
+   "type": "esriFieldTypeString",
+   "alias": "Jurisdiction",
+   "length": 40
+  },
+  {
+   "name": "CURZONE_OL",
+   "type": "esriFieldTypeString",
+   "alias": "CURZONE_OL",
+   "length": 15
+  },
+  {
+   "name": "ADDRESS_OL",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "length": 60
+  },
+  {
+   "name": "ADR_STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "ADR_STATUS",
+   "length": 20
+  },
+  {
+   "name": "SEQ_NUM_D",
+   "type": "esriFieldTypeDouble",
+   "alias": "SEQ_NUM_D"
+  },
+  {
+   "name": "PARCEL_USE",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Use",
+   "length": 4
+  },
+  {
+   "name": "LANDMEAS",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Number Of Land Units"
+  },
+  {
+   "name": "LANDUNIT",
+   "type": "esriFieldTypeString",
+   "alias": "Type Of Land Unit (A=Acres, F=SqFt, S=Site)",
+   "length": 1
+  },
+  {
+   "name": "LASTCHANGE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Change",
+   "length": 8
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "First Line Of Legal Description",
+   "length": 49
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "Second Line Of Legal Description",
+   "length": 49
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "Third Line Of Legal Description",
+   "length": 49
+  },
+  {
+   "name": "LEGAL4",
+   "type": "esriFieldTypeString",
+   "alias": "Fourth Line Of Legal Description",
+   "length": 41
+  },
+  {
+   "name": "LEGAL5",
+   "type": "esriFieldTypeString",
+   "alias": "Fifth Line Of Legal Description",
+   "length": 39
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Lot Number",
+   "length": 5
+  },
+  {
+   "name": "MAIL1",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 1",
+   "length": 49
+  },
+  {
+   "name": "MAIL2",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 2",
+   "length": 40
+  },
+  {
+   "name": "MAIL3",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 3",
+   "length": 40
+  },
+  {
+   "name": "MAIL4",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 4",
+   "length": 40
+  },
+  {
+   "name": "MAIL5",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 5",
+   "length": 31
+  },
+  {
+   "name": "MP",
+   "type": "esriFieldTypeString",
+   "alias": "Map And Plat Number",
+   "length": 5
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeInteger",
+   "alias": "Recorder's Page Number"
+  },
+  {
+   "name": "RECORDDATE",
+   "type": "esriFieldTypeString",
+   "alias": "Recording Date",
+   "length": 8
+  },
+  {
+   "name": "DOCKET",
+   "type": "esriFieldTypeString",
+   "alias": "Recorder's Docket Number",
+   "length": 41
+  },
+  {
+   "name": "RECTRACT",
+   "type": "esriFieldTypeString",
+   "alias": "RECTRACT",
+   "length": 1
+  },
+  {
+   "name": "SECTMODIF",
+   "type": "esriFieldTypeString",
+   "alias": "Section Modifier",
+   "length": 1
+  },
+  {
+   "name": "TAXAREA",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Year",
+   "length": 4
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Zip",
+   "length": 5
+  },
+  {
+   "name": "ZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "Zip (Delivery Route)",
+   "length": 4
+  },
+  {
+   "name": "TAXYR",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Year",
+   "length": 4
+  },
+  {
+   "name": "LIMNET",
+   "type": "esriFieldTypeDouble",
+   "alias": "Limited Net Value"
+  },
+  {
+   "name": "FCV",
+   "type": "esriFieldTypeDouble",
+   "alias": "Full Cash Value"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "length": 255
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "length": 8
+  },
+  {
+   "name": "PC_RESTRIC",
+   "type": "esriFieldTypeString",
+   "alias": "PC_RESTRIC",
+   "length": 110
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 3,
+    "PARCEL": "10101003E",
+    "GISAREA": 94614.5367959,
+    "GISACRES": 2.17205089,
+    "X_HPGN": 979098.77823614,
+    "Y_HPGN": 482696.30435001,
+    "LON": -111.0131441,
+    "LAT": 32.32378398,
+    "LOT_R": "",
+    "LINK": "HTTPS://GIS.PIMA.GOV/D.HTM?P=10101003E",
+    "TRS_OL": "131304E",
+    "MP_OL": null,
+    "SEQ_NUM_S": null,
+    "JURIS_OL": "UNINCORPORATED PIMA COUNTY",
+    "CURZONE_OL": "CB-1",
+    "ADDRESS_OL": "2150 W ORANGE GROVE RD",
+    "ADR_STATUS": "ONE",
+    "SEQ_NUM_D": 20151470142.0,
+    "PARCEL_USE": "1170",
+    "LANDMEAS": 94577.0,
+    "LANDUNIT": "F",
+    "LASTCHANGE": 1442397762000,
+    "LEGAL1": "N263.33' S363.33' W359.67' E459.67' SE4 SE4",
+    "LEGAL2": "EXC SPDRL 2.17 AC SEC 4-13-13",
+    "LEGAL3": "",
+    "LEGAL4": "",
+    "LEGAL5": "",
+    "LOT": "",
+    "MAIL1": "RSD WAYNETOWN LLC",
+    "MAIL2": "PO BOX 1159",
+    "MAIL3": "DEERFIELD IL",
+    "MAIL4": "",
+    "MAIL5": "",
+    "MP": null,
+    "PAGE": null,
+    "RECORDDATE": "20150527",
+    "DOCKET": null,
+    "RECTRACT": " ",
+    "SECTMODIF": " ",
+    "TAXAREA": "1017",
+    "ZIP": "60015",
+    "ZIP4": "6002",
+    "TAXYR": "2026",
+    "LIMNET": 452369.0,
+    "FCV": 3051606.0,
+    "Shape.STArea()": 94612.51380503803,
+    "Shape.STLength()": 1235.3115732461645,
+    "last_edited_user": "u142832@CENTRAL",
+    "last_edited_date": 1609946456000,
+    "PC_RESTRIC": null
+   }
+  }
+ ]
+}
