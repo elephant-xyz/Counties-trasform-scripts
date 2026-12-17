@@ -1,0 +1,624 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "SHAPE__Area",
+  "shapeLengthFieldName": "SHAPE__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "Town_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Town Name",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Location",
+   "type": "esriFieldTypeString",
+   "alias": "Location",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAMA_Link",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_Link",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Type",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Unit_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Unit_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Link",
+   "type": "esriFieldTypeString",
+   "alias": "Link",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Collection_year",
+   "type": "esriFieldTypeString",
+   "alias": "Collection_year",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor_Comment",
+   "type": "esriFieldTypeString",
+   "alias": "Editor Comment",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edit_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Edit_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "link_1",
+   "type": "esriFieldTypeString",
+   "alias": "Link_From_CAMA",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Location_1",
+   "type": "esriFieldTypeString",
+   "alias": "Location_CAMA",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Property_City",
+   "type": "esriFieldTypeString",
+   "alias": "Property_City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Property_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Property_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Co_Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Co_Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_City",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_State",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_State",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Total",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Building",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Building",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Pre_Yr_Assessed_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Pre_Yr_Assessed_Total",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Building",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Building",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Outbuilding",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Outbuilding",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Valuation_Year",
+   "type": "esriFieldTypeDouble",
+   "alias": "Valuation_Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land_Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zone",
+   "type": "esriFieldTypeString",
+   "alias": "Zone",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State_Use",
+   "type": "esriFieldTypeString",
+   "alias": "State_Use",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State_Use_Description",
+   "type": "esriFieldTypeString",
+   "alias": "State_Use_Description",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EYB",
+   "type": "esriFieldTypeDouble",
+   "alias": "EYB",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AYB",
+   "type": "esriFieldTypeDouble",
+   "alias": "AYB",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Model",
+   "type": "esriFieldTypeString",
+   "alias": "Model",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Condition",
+   "type": "esriFieldTypeString",
+   "alias": "Condition",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Living_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Living_Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Effective_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Effective_Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Total_Rooms",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total_Rooms",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Bedroom",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Bedroom",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Baths",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Baths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Half_Baths",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Half_Baths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sale_Price",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale_Price",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sale_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Sale_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Sale_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Prior_Sale_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Book_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Prior_Book_Page",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Sale_Price",
+   "type": "esriFieldTypeDouble",
+   "alias": "Prior_Sale_Price",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Occupancy",
+   "type": "esriFieldTypeDouble",
+   "alias": "Occupancy",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FIPS",
+   "type": "esriFieldTypeString",
+   "alias": "FIPS Code",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COG",
+   "type": "esriFieldTypeString",
+   "alias": "CouncilsOfGovernments",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Full_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Full Location Address",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Full_Mailing",
+   "type": "esriFieldTypeString",
+   "alias": "Full Mailing Address",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SHAPE__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SHAPE__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 89762,
+    "Town_Name": "Berlin",
+    "Location": "606 NORTON RD",
+    "CAMA_Link": "04300-101126",
+    "Parcel_ID": "15-3-71D-11L",
+    "Parcel_Type": "SINGLE",
+    "Unit_Type": null,
+    "Link": "101126",
+    "Collection_year": "2025",
+    "Editor": "SEWALL",
+    "Editor_Comment": "ORIGINAL",
+    "Edit_Date": null,
+    "link_1": "04300-101126",
+    "Location_1": "606 NORTON RD",
+    "Property_City": "Berlin",
+    "Property_Zip": "06037",
+    "Owner": "PATEL NIKITA P",
+    "Co_Owner": null,
+    "Mailing_Address": "606 NORTON RD",
+    "Mailing_City": "BERLIN",
+    "Mailing_State": "CT",
+    "Mailing_Zip": "06037",
+    "Assessed_Total": 388400,
+    "Assessed_Land": 79200,
+    "Assessed_Building": 307700,
+    "Pre_Yr_Assessed_Total": 388400,
+    "Appraised_Land": 113100,
+    "Appraised_Building": 439500,
+    "Appraised_Outbuilding": 0,
+    "Valuation_Year": 2022,
+    "Land_Acres": 0.99,
+    "Zone": "R-43",
+    "State_Use": "1010",
+    "State_Use_Description": "Single Family",
+    "EYB": 2016,
+    "AYB": 2004,
+    "Model": "1.00000000",
+    "Condition": "A",
+    "Living_Area": 3240,
+    "Effective_Area": 3762,
+    "Total_Rooms": 8,
+    "Number_of_Bedroom": 3,
+    "Number_of_Baths": 2,
+    "Number_of_Half_Baths": 1,
+    "Sale_Price": 519000,
+    "Sale_Date": "8/26/2008 12:00:00 AM",
+    "Prior_Sale_Date": "8/1/2008 12:00:00 AM",
+    "Prior_Book_Page": "0607/0180",
+    "Prior_Sale_Price": 0,
+    "Occupancy": null,
+    "FIPS": "090034002002",
+    "COG": "Capitol Region",
+    "Full_Address": "606 NORTON RD, Berlin, 06037, CT",
+    "Full_Mailing": "606 NORTON RD, BERLIN, 06037, CT",
+    "SHAPE__Area": 7311.390625,
+    "SHAPE__Length": 344.705730821067
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 98780,
+    "Town_Name": "Berlin",
+    "Location": "606 NORTON RD",
+    "CAMA_Link": "04300-101126",
+    "Parcel_ID": "101126",
+    "Parcel_Type": "SINGLE",
+    "Unit_Type": null,
+    "Link": "101126",
+    "Collection_year": "2025",
+    "Editor": "SEWALL",
+    "Editor_Comment": " ",
+    "Edit_Date": null,
+    "link_1": "04300-101126",
+    "Location_1": "606 NORTON RD",
+    "Property_City": "Berlin",
+    "Property_Zip": "06037",
+    "Owner": "PATEL NIKITA P",
+    "Co_Owner": null,
+    "Mailing_Address": "606 NORTON RD",
+    "Mailing_City": "BERLIN",
+    "Mailing_State": "CT",
+    "Mailing_Zip": "06037",
+    "Assessed_Total": 388400,
+    "Assessed_Land": 79200,
+    "Assessed_Building": 307700,
+    "Pre_Yr_Assessed_Total": 388400,
+    "Appraised_Land": 113100,
+    "Appraised_Building": 439500,
+    "Appraised_Outbuilding": 0,
+    "Valuation_Year": 2022,
+    "Land_Acres": 0.99,
+    "Zone": "R-43",
+    "State_Use": "1010",
+    "State_Use_Description": "Single Family",
+    "EYB": 2016,
+    "AYB": 2004,
+    "Model": "1.00000000",
+    "Condition": "A",
+    "Living_Area": 3240,
+    "Effective_Area": 3762,
+    "Total_Rooms": 8,
+    "Number_of_Bedroom": 3,
+    "Number_of_Baths": 2,
+    "Number_of_Half_Baths": 1,
+    "Sale_Price": 519000,
+    "Sale_Date": "8/26/2008 12:00:00 AM",
+    "Prior_Sale_Date": "8/1/2008 12:00:00 AM",
+    "Prior_Book_Page": "0607/0180",
+    "Prior_Sale_Price": 0,
+    "Occupancy": null,
+    "FIPS": "090034002002",
+    "COG": "Capitol Region",
+    "Full_Address": "606 NORTON RD, Berlin, 06037, CT",
+    "Full_Mailing": "606 NORTON RD, BERLIN, 06037, CT",
+    "SHAPE__Area": 7311.390625,
+    "SHAPE__Length": 344.705730821067
+   }
+  }
+ ]
+}
