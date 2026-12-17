@@ -896,7 +896,8 @@ const VENDOR = {
       finaled: null, completed: null, closed: null, fee: null,
       contractor: get(/^Contractor( Name)?$/i),
       owner_builder: null,
-      parcel: get(/^(Parcel (No\.?|Id|Number)|MapBlockLot|Map\/?Lot)$/i),
+      // sourceParcel: false when the town's map-lot is not the county parcel id (then the pipeline's parcelLookup links by address)
+      parcel: (C || CONFIG).sourceParcel === false ? null : get(/^(Parcel (No\.?|Id|Number)|MapBlockLot|Map\/?Lot)$/i),
       address: line ? { line: line.toUpperCase(), unit: get(/^Unit No\.?$/i), city: (C || CONFIG).city || null, state: (C || CONFIG).state, zip: null } : null,
     };
   },
