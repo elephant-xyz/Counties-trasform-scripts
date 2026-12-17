@@ -1,0 +1,30 @@
+{
+  "key": "miami-dade-fl-county-gis-buildingpermit",
+  "name": "Miami-Dade County GIS County Building Permits layer (MD_LandInformation)",
+  "vendor": "arcgis",
+  "state": "FL",
+  "county": "miami-dade",
+  "countyName": "Miami Dade",
+  "fips": "12086",
+  "endpoint": "https://gisweb.miamidade.gov/arcgis/rest/services/MD_LandInformation/MapServer/1/query/query",
+  "script": "elephant-xyz/county-scripts#102 miami-dade-fl/permit/miami-dade-fl-county-gis-buildingpermit.js",
+  "fields": {
+    "permit_number": "PROCNUM",
+    "parcel": "FOLIO",
+    "address": "ADDRESS",
+    "address_unit": "UNIT",
+    "issued": "ISSUDATE",
+    "completed": "BLDCMPDT",
+    "type": [
+      "DESC1",
+      "TYPE"
+    ],
+    "description": [
+      "DESC1",
+      "DESC2"
+    ],
+    "contractor": [
+      "CONTRNAME"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "citrus",
+ "sourceKey": "citrus-fl-county-permitsearch",
+ "permitNumber": "BLD202508050-02",
+ "requestIdentifier": "citrus-fl-county-permitsearch:BLD202508050-02",
+ "recordDate": "2026-11-12",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://apps.citrusbocc.com/permitsearch/detail.xhtml",
+  "multiValueQueryString": {
+   "apno": [
+    "BLD202508050-02"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "custom",
+  "capturedAt": "2026-12-17T08:09:06.006Z"
+ }
+}

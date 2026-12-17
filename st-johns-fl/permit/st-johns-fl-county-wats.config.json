@@ -1,0 +1,12 @@
+{
+  "key": "st-johns-fl-county-wats",
+  "name": "St. Johns County WATS Permit Search",
+  "vendor": "wats",
+  "state": "FL",
+  "county": "st-johns",
+  "countyName": "St. Johns",
+  "fips": "12109",
+  "endpoint": "https://webapp.sjcfl.us/WATSWebX/Permit/APermitEL.aspx",
+  "script": "elephant-xyz/county-scripts#108 st-johns-fl/permit/st-johns-fl-county-wats.js",
+  "idParam": "PermitNo"
+}

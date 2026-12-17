@@ -1,0 +1,11 @@
+{
+  "key": "okaloosa-fl-county-energov",
+  "name": "Okaloosa County FL EnerGov Customer Self Service",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "okaloosa",
+  "countyName": "Okaloosa",
+  "fips": "12091",
+  "endpoint": "https://energovweb.myokaloosa.com/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 okaloosa-fl/permit/okaloosa-fl-county-energov.js"
+}
