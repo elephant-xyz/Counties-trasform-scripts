@@ -1,0 +1,12 @@
+{
+  "key": "platte-mo-parkville-civicgov",
+  "name": "City of Parkville Public Records Search",
+  "vendor": "civicgov",
+  "state": "MO",
+  "county": "platte",
+  "fips": "29165",
+  "endpoint": "https://www.civicgov4.com/mo_parkville/portal/index.php",
+  "script": "elephant-xyz/county-scripts#97 platte-mo/permit/platte-mo-parkville-civicgov.js",
+  "status": "recorded",
+  "reason": "Seed-driven script: list() throws by design (permits are read per parcel from the county parcel seed). Not tested in this lane: it needs a Parkville parcel seed row."
+}
