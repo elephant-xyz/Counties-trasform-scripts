@@ -1,0 +1,33 @@
+{
+  "key": "sussex-de-delaware-firstmap-permits",
+  "name": "Delaware Building Permits, Sussex County (FirstMap, Office of State Planning Coordination)",
+  "vendor": "arcgis",
+  "state": "DE",
+  "county": "sussex",
+  "countyName": "Sussex",
+  "fips": "10005",
+  "endpoint": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3/query",
+  "script": "elephant-xyz/county-scripts#P3C sussex-de/permit/sussex-de-delaware-firstmap-permits.js",
+  "fields": {
+    "permit_number": "OBJECTID",
+    "parcel": "PARCEL_ID",
+    "type": [
+      "RECTYPE",
+      "R_NR"
+    ],
+    "description": [
+      "NOTES",
+      "JURISDICTION"
+    ]
+  },
+  "parcelPattern": "^[0-9][0-9.-]{9,19}$",
+  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format.",
+  "addressLookup": {
+    "layer": "https://map.sussexcountyde.gov/trdserver/rest/services/Geographic_Information_Office/Addresses/MapServer/0/query",
+    "idField": "TaxID",
+    "situs": "Address",
+    "city": "CommunityName",
+    "zip": "Zip",
+    "where": "PrimaryAddress=1"
+  }
+}

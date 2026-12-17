@@ -1,0 +1,30 @@
+{
+  "key": "kent-de-delaware-firstmap-permits",
+  "name": "Delaware Building Permits, Kent County (FirstMap, Office of State Planning Coordination)",
+  "vendor": "arcgis",
+  "state": "DE",
+  "county": "kent",
+  "countyName": "Kent",
+  "fips": "10001",
+  "endpoint": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3/query",
+  "script": "elephant-xyz/county-scripts#P3C kent-de/permit/kent-de-delaware-firstmap-permits.js",
+  "fields": {
+    "permit_number": "OBJECTID",
+    "parcel": "PARCEL_ID",
+    "type": [
+      "RECTYPE",
+      "R_NR"
+    ],
+    "description": [
+      "NOTES",
+      "JURISDICTION"
+    ]
+  },
+  "parcelPattern": "^[0-9][0-9-]{20,27}$",
+  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format.",
+  "addressLookup": {
+    "layer": "https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query",
+    "idField": "Name",
+    "situs": "LOCATION"
+  }
+}
