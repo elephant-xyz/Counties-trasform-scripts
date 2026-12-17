@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OR",
+ "county": "multnomah",
+ "sourceKey": "multnomah-or-gresham-energov",
+ "permitNumber": "ELEC-26-06734",
+ "requestIdentifier": "multnomah-or-gresham-energov:ELEC-26-06734",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://greshamor-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELEC-26-06734\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:01:48.294Z"
+ }
+}

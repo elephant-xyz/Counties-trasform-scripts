@@ -1,0 +1,26 @@
+{
+  "key": "yamhill-or-newberg-opengov-arcgis",
+  "name": "Newberg Address and OpenGov Permit Join",
+  "vendor": "arcgis",
+  "state": "OR",
+  "county": "yamhill",
+  "countyName": "Yamhill",
+  "fips": "41071",
+  "endpoint": "https://services.arcgis.com/LJLnwUl0uTPWJE9B/arcgis/rest/services/Address_and_OpenGOV_Permit_Join/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 yamhill-or/permit/yamhill-or-newberg-opengov-arcgis.js",
+  "fields": {
+    "permit_number": "Record_Number",
+    "parcel": "parcel",
+    "address": "Address",
+    "city": "city",
+    "zip": "Zip",
+    "status": "Record_Status",
+    "applied": "Date_Submitted",
+    "type": [
+      "Record_Type"
+    ],
+    "description": [
+      "Detailed_Description"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "washington-or-county-accela",
+  "name": "Washington County Public Permitting and Services Portal",
+  "vendor": "accela",
+  "state": "OR",
+  "county": "washington",
+  "fips": "41067",
+  "endpoint": "https://permits.washingtoncountyor.gov/CitizenAccess",
+  "script": "elephant-xyz/county-scripts#107 washington-or/permit/washington-or-county-accela.js",
+  "status": "recorded",
+  "reason": "Accela answered with a human check (CAPTCHA). Not bypassed: blocked."
+}

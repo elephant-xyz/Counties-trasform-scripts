@@ -1,0 +1,11 @@
+{
+  "key": "clackamas-or-oregon-city-energov",
+  "name": "Oregon City Citizen Self Service (EnerGov)",
+  "vendor": "energov",
+  "state": "OR",
+  "county": "clackamas",
+  "countyName": "Clackamas",
+  "fips": "41005",
+  "endpoint": "https://cityoforegoncityor-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 clackamas-or/permit/clackamas-or-oregon-city-energov.js"
+}
