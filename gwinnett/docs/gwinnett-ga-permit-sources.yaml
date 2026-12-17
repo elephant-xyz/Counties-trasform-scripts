@@ -1,0 +1,352 @@
+# Gwinnett County, GA (FIPS 13135): readiness permits catalog for the permits group v2.
+# Written 2026-11-26 under Oracle agent spec (team kit 0.203.0): mine permits from each issuing
+# authority's own portal; a secondary copy only where the issuer's portal cannot be mined.
+# Validate: the use-oracle skill's scripts/validate-county-readiness.py <this file>
+#
+# Who issues: under the 2020 Gwinnett service delivery strategy the county issues building permits
+# only in unincorporated land (https://dca.georgia.gov/document/plans/2020-gwinnett-county-service-delivery-strategy/download);
+# every city issues its own. Confirmed in the county's own weekly reports: 2022-2026 reports carry
+# 39,579 permits on unincorporated parcels and 3,181 on Mulberry parcels (incorporated 2024, county
+# permitted until early 2025), and under 100 in all other cities together (county-owned facilities).
+# parcel_share_pct = share of the 315,343 parcels on the 2026 roll by tax district (CID/TAD sub-districts
+# folded into their city or unincorporated).
+county: Gwinnett
+state: GA
+slug: gwinnett-ga
+fips: "13135"
+snapshot_time: "2026-11-27T07:30:00Z"
+required_history_boundary: permits as far back as each issuer publishes them
+
+parcel:
+  canonical_source: tax_roll
+  canonical_source_url: https://www.gwinnettcounty.com/content/departments/its/gis-maps/tax_assessor_property_ownership_data.zip
+  assessed_parcel_count: 315343
+  gis_feature_count: 309555
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: Polygon layer has fewer features than the roll because condominium and other separately assessed units share one polygon (1.84% below the roll). Seed and denominator are the roll (see repair/gwinnett-ga/gwinnett-sources.yaml).
+  separately_assessed_without_geometry: acknowledged
+  identifier_proven: true
+  join_rule: roll PIN as text ("R6113 123"); county permit PARCEL # and city MainParcel are the PIN without the leading R; Peachtree Corners prints the PIN with R; address-only city permits join by house number + normalised street on exactly one roll parcel in that city's tax district
+
+permits:
+  expected_jurisdiction_count: 18
+  assumes_unified_countywide_history: false
+  jurisdictions:
+    - jurisdiction: Unincorporated Gwinnett County
+      key: unincorporated
+      status: supported
+      source_role: primary
+      issuer: Gwinnett County Department of Planning and Development
+      portal: https://www.gwinnettcounty.com/government/departments/planning-development/building-services/building-permits-issued
+      platform: PDFs (weekly "Permits Issued" reports generated from Accela)
+      portal_kind: published-weekly-report
+      vendor: accela
+      historical_records: true
+      issuer_portal_minable: true
+      earliest_record_year: 2010
+      parcel_share_pct: 68.00
+      sources:
+        - name: weekly reports 2022-2026 (as in v1)
+          url: https://www.gwinnettcounty.com/documents/d/gwinnett-county/
+          rows: 46410
+          years: 2022-2026
+          local: repair/gwinnett-ga/source/permit-pdfs (254 PDFs, manifest.json)
+        - name: weekly reports 2010-2021, the county's own PDFs (gwinnettcounty.com/static/departments/planning/pdf/<year>_activity/bld*.pdf), now 404 on the county site, fetched byte-for-byte from the Internet Archive (id_ captures)
+          url: https://web.archive.org/web/<timestamp>id_/https://www.gwinnettcounty.com/static/departments/planning/pdf/<year>_activity/bld<dates>.pdf
+          years: 2010, 2011 (15 weeks), 2012 (2), 2013, 2014 (1), 2015, 2016, 2017 (1), 2018-2021
+          local: repair/gwinnett-ga-permits-v2/source/unincorporated-archive (manifest.json per PDF - url actually fetched (scheme-less id_ capture), first_fetch_url, original_url (county URL), wayback_timestamp, sha256, bytes)
+          role_decision: 2026-11-26 coordinator - primary (byte copies of the county's own reports)
+      deeper_history:
+        portal: https://aca-prod.accela.com/GWINNETT/Cap/CapHome.aspx?module=Building&TabName=Building
+        platform: Accela Citizen Access (public search, no CAPTCHA on the form)
+        blocker: no date-range search and no export; general search takes only case number, parcel, address or contractor, so history before 2010 and the missing weeks of 2011-2017 would need one lookup per case number (tens of thousands of requests). Not attempted.
+      known_gaps: weeks of 2011, 2012, 2014 and 2017 that the Internet Archive never captured; reports before 2010 are not archived
+
+    - jurisdiction: City of Mulberry
+      key: mulberry
+      status: blocked
+      source_role: primary
+      issuer: City of Mulberry (own permits since early 2025; Gwinnett County permitted Mulberry parcels 2024 to early 2025, those are in the county reports)
+      portal: https://www.sagesgov.com/mulberry-ga/Portal/Home.aspx
+      platform: SagesGov
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: public search (https://www.sagesgov.com/mulberry-ga/portal/search.aspx) requires reCAPTCHA
+      earliest_record_year: 2025
+      parcel_share_pct: 5.09
+      records_request:
+        recipient_office: City of Mulberry City Clerk (Georgia Open Records Act)
+        system_scope: SagesGov building permits issued 2025 to date, with parcel number
+        route: records-first
+        request_portal_url: https://www.sagesgov.com/mulberry-ga/Portal/Home.aspx
+
+    - jurisdiction: City of Peachtree Corners
+      key: peachtree-corners
+      status: supported
+      source_role: primary
+      issuer: City of Peachtree Corners Building Division
+      portal: https://bsaonline.com/Home/MunicipalityHome?uid=2417
+      platform: BS&A Online (current); the city's own monthly ArcGIS Online layers 2018-2021 (owner ltaylor_PeachtreeCorners)
+      historical_records: true
+      issuer_portal_minable: true
+      minable_part: city ArcGIS Online monthly building permit layers, https://services3.arcgis.com/jEYjQXUX2JTVoctH/arcgis/rest/services (37 layers, Sept 2018 to Nov 2021)
+      blocker_current_portal: BS&A Online record search carries reCAPTCHA v3 and bsaonline.com robots.txt disallows AI crawlers; permits after Nov 2021 not minable
+      earliest_record_year: 2018
+      parcel_share_pct: 3.89
+
+    - jurisdiction: City of Duluth
+      key: duluth
+      status: blocked
+      source_role: primary
+      issuer: City of Duluth Planning and Development
+      portal: https://duluthpermit.portal.iworq.net/portalhome/duluthpermit
+      platform: iWorQ
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: portal and its robots.txt return 403 to scripted requests; city ArcGIS org has no permit layer
+      parcel_share_pct: 3.38
+      records_request_draft: repair/gwinnett-ga-permits-v2/records-requests/duluth-open-records-request.txt (not sent)
+      records_request:
+        recipient_office: City of Duluth City Clerk (Georgia Open Records Act)
+        system_scope: iWorQ building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://www.duluthga.net/services/planning___development/inspections/index.php
+
+    - jurisdiction: City of Sugar Hill
+      key: sugar-hill
+      status: custodian-only
+      source_role: primary
+      issuer: City of Sugar Hill Building Services
+      portal: https://cityofsugarhill.com/services/planning-development/building-services/
+      platform: custom (paper applications, inspection request form only)
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no public permit search or published permit list
+      parcel_share_pct: 3.02
+      records_request:
+        recipient_office: City of Sugar Hill City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://cityofsugarhill.com/services/planning-development/building-services/
+
+    - jurisdiction: City of Lawrenceville
+      key: lawrenceville
+      status: blocked
+      source_role: primary
+      issuer: City of Lawrenceville Planning and Development
+      portal: https://cityoflawrencevillega-energovweb.tylerhost.net/apps/selfservice#/home
+      platform: Tyler EnerGov CSS ("LPP Portal")
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: the tylerhost.net front end returns 403 to every self-identified script client (even for robots.txt) and answers only browser-like user agents; harvesting would mean presenting as a browser, so not done. The public search API (POST /apps/selfservice/api/energov/search/search, no login) holds 7,381 permits, 1996 onward, each with MainParcel.
+      decision: 2026-11-26 coordinator - skip; presenting a browser user agent to pass a script block is not allowed. Open-records request drafted, not sent.
+      earliest_record_year: 1996
+      parcel_share_pct: 3.02
+      records_request_draft: repair/gwinnett-ga-permits-v2/records-requests/lawrenceville-open-records-request.txt (not sent)
+      records_request:
+        recipient_office: City of Lawrenceville City Clerk (Georgia Open Records Act)
+        system_scope: EnerGov permits (all case types), all years, with MainParcel
+        route: api-first
+        request_portal_url: https://www.lawrencevillega.org/269/Online-Services
+
+    - jurisdiction: City of Snellville
+      key: snellville
+      status: manual-only
+      source_role: primary
+      issuer: City of Snellville Planning and Development
+      portal: https://www.snellville.gov/planning-and-development/building-development-permitting/permits-issued
+      platform: PDFs (monthly building permits issued, scanned images, last 12 months only); Tyler Incode ESS needs a login
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: monthly reports are scanned images (OCR needed; no OCR tool on this machine) and cover only Nov 2025 to Oct 2026
+      parcel_share_pct: 2.77
+      records_request_draft: repair/gwinnett-ga-permits-v2/records-requests/snellville-open-records-request.txt (not sent)
+      records_request:
+        recipient_office: City of Snellville City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://www.snellville.gov/planning-and-development/building-development-permitting/permits-issued
+
+    - jurisdiction: City of Suwanee
+      key: suwanee
+      status: blocked
+      source_role: primary
+      issuer: City of Suwanee Planning and Inspections
+      portal: https://suwanee.com/services/planning-services-zoning/building-permits-inspections
+      platform: BS&A Online (municipality 2338)
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: BS&A record search carries reCAPTCHA v3; bsaonline.com robots.txt disallows AI crawlers
+      parcel_share_pct: 2.42
+      records_request_draft: repair/gwinnett-ga-permits-v2/records-requests/suwanee-open-records-request.txt (not sent)
+      records_request:
+        recipient_office: City of Suwanee City Clerk (Georgia Open Records Act)
+        system_scope: BS&A building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://suwanee.com/services/planning-services-zoning/building-permits-inspections
+
+    - jurisdiction: City of Buford
+      key: buford
+      status: custodian-only
+      source_role: primary
+      issuer: City of Buford Inspection Department
+      portal: https://www.cityofbuford.com/inspection-department
+      platform: paper
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no online permit records
+      parcel_share_pct: 1.85
+      records_request:
+        recipient_office: City of Buford City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://www.cityofbuford.com/inspection-department
+
+    - jurisdiction: City of Norcross
+      key: norcross
+      status: custodian-only
+      source_role: primary
+      issuer: City of Norcross Community Development
+      portal: https://norcrossga.eps.cloud/
+      platform: ePlan Solutions (plan submittal, login)
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: login required; no public permit search
+      parcel_share_pct: 1.68
+      records_request:
+        recipient_office: City of Norcross City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://norcrossga.net/903/Permits
+
+    - jurisdiction: City of Lilburn
+      key: lilburn
+      status: supported
+      source_role: primary
+      issuer: City of Lilburn Building and Trade Permits
+      portal: https://energov.cityoflilburn.com/energov_prod/selfservice#/home
+      platform: Tyler EnerGov CSS (public search API, no login, no robots.txt)
+      historical_records: true
+      issuer_portal_minable: true
+      earliest_record_year: 2015
+      parcel_share_pct: 1.66
+      notes: 701 of 4,022 records carry MainParcel; the rest join by address
+
+    - jurisdiction: City of Dacula
+      key: dacula
+      status: custodian-only
+      source_role: primary
+      issuer: City of Dacula (City Hall; inspections by Precision Planning, Inc.)
+      portal: https://daculaga.gov/node/2671
+      platform: paper
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no online permit records
+      parcel_share_pct: 1.03
+      records_request:
+        recipient_office: City of Dacula City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://daculaga.gov/node/2671
+
+    - jurisdiction: Town of Braselton
+      key: braselton
+      status: custodian-only
+      source_role: primary
+      issuer: Town of Braselton Building Inspections Division
+      portal: https://www.braselton.gov/departments/planning/building_permit_applications_and_information.php
+      platform: paper / email (former Citizenserve link returns 404)
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no online permit records
+      parcel_share_pct: 0.71
+      records_request:
+        recipient_office: Town of Braselton Town Clerk (Georgia Open Records Act)
+        system_scope: building permits issued on Gwinnett parcels, all years
+        route: records-first
+        request_portal_url: https://www.braselton.gov/departments/planning/building_permit_applications_and_information.php
+
+    - jurisdiction: City of Grayson
+      key: grayson
+      status: blocked
+      source_role: primary
+      issuer: City of Grayson
+      portal: https://graysonga.portal.iworq.net/portalhome/graysonga
+      platform: iWorQ
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: portal returns 403 to scripted requests
+      parcel_share_pct: 0.68
+      records_request:
+        recipient_office: City of Grayson City Clerk (Georgia Open Records Act)
+        system_scope: iWorQ building permits issued, all years, with parcel number
+        route: records-first
+        request_portal_url: https://cityofgrayson.org/forms-and-applications/
+
+    - jurisdiction: City of Loganville
+      key: loganville
+      status: custodian-only
+      source_role: primary
+      issuer: City of Loganville Planning and Development
+      portal: https://loganvillega.municipalonlinepayments.com/loganvillega/buildingprojects
+      platform: application and payment portal only
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no public permit search
+      parcel_share_pct: 0.44
+      records_request:
+        recipient_office: City of Loganville City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued on Gwinnett parcels, all years
+        route: records-first
+        request_portal_url: https://www.loganville-ga.gov/business/permits.php
+
+    - jurisdiction: City of Berkeley Lake
+      key: berkeley-lake
+      status: custodian-only
+      source_role: primary
+      issuer: City of Berkeley Lake (City Hall; contracted building inspector)
+      portal: https://berkeleylakega.sophicity.com/BuildingPermitsandInspections.aspx
+      platform: paper
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no online permit records
+      parcel_share_pct: 0.32
+      records_request:
+        recipient_office: City of Berkeley Lake City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued, all years
+        route: records-first
+        request_portal_url: https://berkeleylakega.sophicity.com/BuildingPermitsandInspections.aspx
+
+    - jurisdiction: City of Auburn
+      key: auburn
+      status: custodian-only
+      source_role: primary
+      issuer: City of Auburn Permits and License Department
+      portal: https://www.cityofauburn-ga.org/community-development/building-permits
+      platform: paper
+      historical_records: true
+      issuer_portal_minable: false
+      blocker: no online permit records
+      parcel_share_pct: 0.04
+      records_request:
+        recipient_office: City of Auburn City Clerk (Georgia Open Records Act)
+        system_scope: building permits issued on Gwinnett parcels, all years
+        route: records-first
+        request_portal_url: https://www.cityofauburn-ga.org/community-development/building-permits
+
+    - jurisdiction: City of Rest Haven
+      key: rest-haven
+      status: unavailable
+      historical_records: false
+      issuer_portal_minable: false
+      blocker: issuer not determined (no town website found); 24 Gwinnett parcels; Census shows 0 new residential permits in 2024
+      parcel_share_pct: 0.01
+
+stack:
+  orchestrator: none (file-based county-repair-job run; no Restate stack for this job)
+  services_registered: false
+  publication:
+    in_scope: false
+    upload_node: null
+
+approved_exceptions: []
