@@ -1,0 +1,12 @@
+{
+  "key": "yavapai-az-prescott-permit-reports",
+  "name": "City of Prescott Permit Reports",
+  "vendor": "files",
+  "state": "AZ",
+  "county": "yavapai",
+  "fips": "04025",
+  "endpoint": "https://prescott-az.gov/permit-center/historical-data/",
+  "script": "elephant-xyz/county-scripts#107 yavapai-az/permit/yavapai-az-prescott-permit-reports.js",
+  "status": "recorded",
+  "reason": "The report listing page answered HTTP 403. Not tested further."
+}
