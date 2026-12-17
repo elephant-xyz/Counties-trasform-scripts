@@ -1,0 +1,9 @@
+{
+  "type": "fl-dor-nal-csv",
+  "about": "Florida Department of Revenue (DOR) NAL Final real-property tax roll CSV (in a zip or plain CSV). Supplies roll parcels missing from the statewide polygon layer (e.g. Miami-Dade condo units without polygons).",
+  "container": { "kind": "zip-member", "member": "\\.csv$" },
+  "format": { "kind": "csv" },
+  "parcel": { "kind": "attribute", "name": "PARCEL_ID" },
+  "rows": { "attribute_truthy": "PARCEL_ID" },
+  "seed": "fl-statewide-parcels"
+}

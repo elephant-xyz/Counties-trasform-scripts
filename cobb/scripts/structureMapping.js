@@ -78,21 +78,35 @@ function mapCode(table, field, raw, warnings) {
 }
 
 // page: the parsed report from data_extractor.js ({ $, section, cards, ... }).
+// Each structure field is noted with the card cell it was read from (page.note).
 function mapStructures(page) {
   const warnings = [];
+  const note = page.note || ((obj) => obj);
+  // Assigns a code's mapped fields, each read from card cell `label`.
+  const assignCode = (s, c, table, label) => {
+    const fields = mapCode(table, label, c[label], warnings);
+    Object.assign(s, fields);
+    Object.keys(fields).forEach((k) => note(s, k, [c, label]));
+  };
   const residential = page.cards(page.section("Residential Improvement Information"));
   const commercial = page.cards(page.section("Commercial Improvement Information"));
 
   const structures = residential.map((c) => {
     const s = {};
     STRUCTURE_REQUIRED_NULLS.forEach((k) => (s[k] = null));
-    Object.assign(s, mapCode(EXTERIOR_WALL, "Exterior Wall", c["Exterior Wall"], warnings));
-    Object.assign(s, mapCode(STYLE, "Style", c["Style"], warnings));
-    Object.assign(s, mapCode(BASEMENT, "Basement", c["Basement"], warnings));
+    assignCode(s, c, EXTERIOR_WALL, "Exterior Wall");
+    assignCode(s, c, STYLE, "Style");
+    assignCode(s, c, BASEMENT, "Basement");
     const stories = toNum(c["Stories"]);
-    if (stories != null && stories > 0) s.number_of_stories = stories;
+    if (stories != null && stories > 0) {
+      s.number_of_stories = stories;
+      note(s, "number_of_stories", [c, "Stories"]);
+    }
     const finBsmt = toInt(c["Finished Bsmt Sqft"]);
-    if (finBsmt != null && finBsmt > 0) s.finished_basement_area = finBsmt;
+    if (finBsmt != null && finBsmt > 0) {
+      s.finished_basement_area = finBsmt;
+      note(s, "finished_basement_area", [c, "Finished Bsmt Sqft"]);
+    }
     return { card: toInt(c.Card) || 1, kind: "residential", structure: s, raw: c };
   });
 

@@ -1,0 +1,264 @@
+# Clark County, NV (FIPS 32003) - permit readiness section (discovery only; no seed/pilot/ingest).
+# Kit: soofi-xyz-team-kit 0.203.0 (county-discovery, county-readiness-preflight, source-access.md,
+# permit-evidence-preflight.md, rule #463: permits come from the issuing authority).
+# Probes run 2026-11-28 08:45-09:35 PST from a US residential egress (AT&T), small and polite.
+# Elephant CLI 2 accepted by the user; v2 head = 94db3af645d575a43462f3249978415585a271f0.
+# Not installed and not run: installing it is a binary download that needs the user's own approval.
+# No CLI command ran in this step; samples were fetched with curl/the built-in browser.
+county: Clark
+state: NV
+slug: clark
+fips: "32003"
+snapshot_time: "2026-11-28T17:35:00Z"   # 09:35 PST
+parcel:
+  canonical_source: tax_roll
+  assessed_parcel_count: 865630          # coverage repo parcel-counts.csv (official)
+  gis_feature_count: 840626              # CC_PARCELS_SHP layer 1 returnCountOnly, 2026-11-28 (data edited 2026-11-26)
+  gis_layer_url: "https://services1.arcgis.com/F1v0ufATbBQScMtY/ArcGIS/rest/services/CC_PARCELS_SHP/FeatureServer/1"
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "GIS is 2.9% below the assessed count (25,004); likely condo/air-space units without polygons. Not adjudicated in this step."
+  separately_assessed_without_geometry: acknowledged
+  identifier_proven: false               # APN 11 digits (e.g. 176-14-214-016 on ACA, 17814212009 on EnerGov, PRCLID numeric on CLV open data); join not yet proven
+  parcel_share_method: "esriSpatialRelIntersects of CC_PARCELS_SHP against Clark County OpenData/PoliticalBoundaries/MapServer/1 (Cities); edge parcels may double count"
+permits:
+  expected_jurisdiction_count: 9
+  assumes_unified_countywide_history: false
+  permit_authority_note: "Nevada contractor licensing authority is the Nevada State Contractors Board (NSCB), not Florida DBPR."
+  jurisdictions:
+    - jurisdiction: unincorporated Clark County (Building & Fire Prevention; includes Paradise, Spring Valley, Enterprise, Winchester, Sunrise Manor, Whitney, Laughlin, Moapa, etc., and Harry Reid airport tenant work)
+      status: supported
+      custodian: Clark County Department of Building & Fire Prevention
+      source_role: primary
+      vendor: accela
+      agency_code: CLARKCO
+      url: "https://aca-prod.accela.com/CLARKCO/Cap/CapHome.aspx?module=Building&TabName=Building"
+      detail_url_pattern: "https://aca-prod.accela.com/CLARKCO/Cap/CapDetail.aspx?Module=Building&TabName=Building&altId=<PERMIT>&agencyCode=CLARKCO"
+      alt_hostname_note: "citizenaccess.clarkcountynv.gov timed out (30 s) from this egress; aca-prod.accela.com/CLARKCO answers 200 in 0.66 s"
+      portal_kind: record-search
+      historical_records: true
+      access: anonymous                  # search by parcel, address, permit no., contractor license, date range; detail by altId GET
+      modules: [Building, FirePrevention, Planning, PublicWorks]
+      bot_protection: "Cloudflare rate limit (error 1015, HTTP 429, Retry-After 292 s); no CAPTCHA on search or detail"
+      earliest_record: "1985-04-19 (BD85-1-EL); sparse 1985-1990 (3 + 16 + 40 records); >100/yr from 1991"
+      sample_count_from_issuer: "date-window searches 1991..1994 each return the 100+ cap; 2026 BD numbers reach BD26-48559 by 2026-11-20"
+      expected_count: null               # unknown; estimate 2-4 million records (BD sequence x sub-records), unverified
+      result_cap: 100                    # 'Showing 1-10 of 100+' - Accela list cap; date-window binary split needed, single days exceed the cap
+      fields_on_permit:
+        contractor_company: confirmed_present
+        contractor_person: confirmed_present
+        contractor_license: "confirmed_present ('Nevada- 0086653' = NSCB number; out-of-state shows 'AZ- 0053330'); 21 of 27 sampled details"
+        valuation: "confirmed_present on building types ('Job Value($)'); absent on simple trade permits"
+        fees: unavailable                # not shown on anonymous detail
+        parcel: confirmed_present
+        dates: confirmed_present
+      throughput:
+        - {step: "1 record", result: "200, 3.05 s, 251 KB, readiness = altId + 'Work Location' present"}
+        - {step: "20 sequential, no delay", result: "16 x 200 then 4 x 429 (Cloudflare 1015); mean 2.4 s"}
+        - {step: "20 at 4 workers (right after)", result: "0/20, all 429"}
+        - {step: "20 sequential at ~1 req/9 s", result: "20/20 HTTP 200 (15 real permits, 5 unused numbers), 181 s"}
+        - {step: "20 sequential at ~1 req/3.5 s", result: "18 x 200, 2 x 429 at the end, 69 s"}
+        - {safe_rate: "~6-7 requests/min per egress IP (1 req/9 s clean)", records_per_hour: 400}
+      full_run_estimate: "2-4M details at 400/h = 5,000-10,000 h from one IP; >48 h - do not full-scrape"
+      adapter: {family: accela, module: "src/permits/adapters/accela.mjs", reuse: true, status: plan, plan: "Accela template with agency CLARKCO; per-parcel runtime retrieval (parcel search + altId details) capped at the measured rate, or bulk extract"}
+      records_request:
+        recipient_office: "Clark County Building & Fire Prevention - Technical Systems"
+        request_email: "techsystemssupport@clarkcountynv.gov"
+        system_scope: "Accela CLARKCO Building + FirePrevention records 1985-present: record no., type, status, parcel, address, dates, job value, licensed professional (name, company, license no.)"
+        route: api-first
+        note: "Ask for a bulk export or API key / rate-limit allowance; fall back to a public records request"
+
+    - jurisdiction: City of Las Vegas
+      status: supported
+      custodian: City of Las Vegas Department of Building & Safety / Development Services Center
+      source_role: primary
+      portal_kind: issuer-open-data      # the issuer's own published feed (city ArcGIS org), not a mirror
+      vendor: arcgis-feature-service     # backing permit system appears to be Infor (field names APNO, APBLDGKEY)
+      url: "https://services1.arcgis.com/F1v0ufATbBQScMtY/ArcGIS/rest/services/OpenData_Building_Permits_/FeatureServer/0"
+      predecessor_sources:
+        - {url: "https://services1.arcgis.com/F1v0ufATbBQScMtY/ArcGIS/rest/services/Building_Permits_Before_2004/FeatureServer/8", count: 478538, range: "1919-07-11..2009-02-05", license_field: "CONTLICNBR (436,215 filled)", last_edit: "2024-01-25"}
+        - {url: "https://services1.arcgis.com/F1v0ufATbBQScMtY/ArcGIS/rest/services/Archived_Building_Permits/FeatureServer/0", count: 216947, note: "no license field; overlap with the other layers not yet measured"}
+        - {url: "https://services1.arcgis.com/F1v0ufATbBQScMtY/ArcGIS/rest/services/Bldg_Permits/FeatureServer/379", count: 1879668, note: "all departments incl. non-building; no license field"}
+      issuer_portal: "https://www.lasvegasnevada.gov/CheckStatus (and /Dashboard)"
+      issuer_portal_minable: false
+      issuer_portal_evidence: "2026-11-28 08:50 PST: HTTP 403 cf-mitigated: challenge; in a real browser the page shows an interactive Cloudflare Turnstile 'Verify you are human' checkbox (source-access.md row: visible CAPTCHA/Turnstile -> stop). Not solved."
+      historical_records: true
+      access: anonymous REST query, maxRecordCount 1000, dataLastEditDate 2026-11-22 (weekly refresh)
+      earliest_record: "2004-07-22 (current layer); 1919 in the pre-2004 layer"
+      expected_count: 1325713            # returnCountOnly 2026-11-28
+      sample_count_from_issuer: {"2005": 54135, "2010": 50637, "2015": 67665, "2020": 70992, "2025": 65124}
+      fields_on_permit:
+        contractor_company: "confirmed_present (APPLICANT)"
+        contractor_license: "confirmed_present (NSCB: 'LICENSE # | TYPE 0093729 | B'), 803,305 of 1,325,713 rows (61%)"
+        valuation: "confirmed_present (DECLVLTN, CALCVLTN)"
+        fees: "partial (MISC_FEES item list, no amounts)"
+        parcel: "confirmed_present (PRCLID 11-digit, 1,300,475 rows)"
+        owner: "present (LEGALOWNER) - private data, exclude from identity matching"
+      throughput:
+        - {step: "1000-row page x 10 sequential", result: "10/10 200, mean 2.8 s, ~0.9 MB/page"}
+        - {step: "1000-row page x 20 at 4 workers", result: "20/20 200, 15 s wall (~80 rows/s)"}
+      full_run_estimate: "1,326 pages at 4 workers ~17 min; pre-2004 layer ~8 min"
+      adapter: {family: arcgis-feature-service, module: "src/permits/adapters/arcgis-feature-service.mjs", reuse: true, status: plan}
+
+    - jurisdiction: City of Henderson
+      status: supported
+      custodian: City of Henderson Building & Fire Safety (DSC Online)
+      source_role: primary
+      vendor: tyler-energov-civic-access
+      url: "https://hendersonnv-energovweb.tylerhost.net/apps/selfservice#/search"
+      tenant: {tenantId: 1, tenantName: HendersonNVProd, tyler_tenanturl: HendersonNVProd}
+      portal_kind: record-search
+      historical_records: true
+      access: anonymous public search, detail, and contacts (no login); Export button present
+      bot_protection: none observed
+      earliest_record: "1990 (3,378 issued); legacy rows with 1900/1920 placeholder issue dates (11 before 1980)"
+      expected_count: 806165             # all permits; 738,320 with issue date >= 1980
+      sample_count_from_issuer: {"1995": 13815, "2005": 27121, "2015": 23749, "2025": 25363}
+      fields_on_permit:
+        contractor_company: "confirmed_present (contacts: Prime / <Trade> Contractor)"
+        contractor_person: "present on Applicant/Contact rows"
+        contractor_license: "confirmed_present as text in the contact's name field ('NVSCB: 0079413'); 5 of 6 sampled trade permits"
+        valuation: "unavailable (ShowValue false, Value 0 on sampled permits)"
+        fees: "present on Fees tab (not measured)"
+        parcel: "confirmed_present (MainParcel 11-digit)"
+      throughput:
+        - {step: "search page of 100 x 20 sequential", result: "20/20 200, p50 4.3 s, p95 4.7 s"}
+        - {step: "search page of 100 x 20 at 4 workers", result: "20/20 200, 22.7 s wall (~88 rows/s)"}
+        - {step: "detail + contacts", result: "works anonymously; per-call latency not timed separately"}
+      full_run_estimate: "list 8,062 pages ~2.5 h at 4 workers; details+contacts for 806k permits likely >48 h single IP - restrict to building/trade types or retrieve per parcel"
+      adapter: {family: tyler-civic-access, module: "src/permits/adapters/tyler-civic-access.mjs", reuse: true, status: plan, note: "contacts ModuleId 1, search module 2 - matches adapter constants"}
+
+    - jurisdiction: City of North Las Vegas
+      status: supported
+      custodian: City of North Las Vegas Building Safety Division
+      source_role: primary
+      vendor: tyler-energov-css (on-prem)
+      url: "https://eg.cityofnorthlasvegas.com/EnerGov_Prod/SelfService#/search"
+      tenant: {tenantId: 1, tenantName: EnerGovProd, tyler_tenanturl: EnerGovProd}
+      portal_kind: record-search
+      historical_records: true
+      access: "anonymous search and permit detail; Contacts tab says 'You must be logged in to see this information'"
+      bot_protection: none observed
+      earliest_record: "1992 (76,454 issued 1990-1999); 2 placeholder rows dated 1910"
+      expected_count: 385365             # all permits; 332,912 with an issue date
+      sample_count_from_issuer: {"2005": 15235, "2015": 9548, "2025": 10837}
+      fields_on_permit:
+        contractor_company: "unavailable anonymously (login required); issuer weekly/monthly detail reports list contractors"
+        contractor_license: "unavailable anonymously"
+        valuation: "confirmed_present (Value / 'Valuation: $200,000.00'), square feet present"
+        parcel: confirmed_present
+      supplementary_issuer_reports: "https://www.cityofnorthlasvegas.com/business/permit-application-center (Weekly Detail Reports folder-319, Monthly Detail Reports folder-324; yearly folders 2023-2026 seen)"
+      throughput:
+        - {step: "search page of 100 x 20 sequential", result: "20/20 200, p50 2.0 s, p95 2.3 s"}
+        - {step: "search page of 100 x 20 at 4 workers", result: "20/20 200, 11.3 s wall (~177 rows/s)"}
+        - {step: "detail (+ empty contacts) x 6", result: "0.4-0.8 s each"}
+      full_run_estimate: "list 3,854 pages ~36 min at 4 workers; details ~13 h at 4 workers"
+      adapter: {family: tyler-civic-access, reuse: true, status: plan, note: "on-prem base path /EnerGov_Prod/SelfService; UI body sends SearchModule 1, date filters need SearchModule 2 - add a config override"}
+      records_request:
+        recipient_office: "City of North Las Vegas Building Safety Division (Permit Application Center), via City Clerk public records"
+        request_portal_url: "https://www.cityofnorthlasvegas.com/business/permit-application-center"
+        system_scope: "EnerGov permit contacts (contractor company, NSCB license no.) for permits 1992-present"
+        route: api-first
+
+    - jurisdiction: Boulder City
+      status: blocked
+      custodian: Boulder City Community Development - Building & Safety
+      source_role: primary
+      vendor: centricity-portal (Azure-hosted)
+      url: "https://bouldercitynv-permit-portal.azurewebsites.net/"
+      portal_kind: application-intake
+      historical_records: false
+      access: "login wall (Sign In / Register only); no anonymous search. Fire plans use a separate Cityworks portal."
+      earliest_record: null
+      expected_count: null
+      throughput: null
+      adapter: {family: none, status: blocked}
+      records_request:
+        recipient_office: "Boulder City Building & Safety Division / City Clerk public records"
+        request_portal_url: "https://bcnv.org/390/Request"
+        request_email: "buildinginspections@bcnv.org"
+        system_scope: "All building permits (number, type, parcel, address, dates, valuation, contractor and NSCB license) from earliest electronic record"
+        route: records-first
+        note: "Confirm the public-records recipient; the email listed is the inspections mailbox"
+
+    - jurisdiction: City of Mesquite
+      status: manual-only
+      custodian: City of Mesquite Development Services - Building Department (City Hall, 10 E. Mesquite Blvd.)
+      source_role: primary
+      vendor: none (paper applications; mesquite.onlinegovt.com is payments only)
+      url: "https://www.mesquitenv.gov/resources/general-building-permit-information"
+      portal_kind: none
+      historical_records: false
+      access: "no online permit search found"
+      earliest_record: null
+      expected_count: null
+      throughput: null
+      adapter: {family: none, status: blocked}
+      records_request:
+        recipient_office: "City of Mesquite Building Department / City Clerk public records"
+        request_portal_url: "https://www.mesquitenv.gov/departments/development-service"
+        system_scope: "Building permit register (number, type, parcel, address, dates, valuation, contractor and NSCB license) from earliest electronic record"
+        route: records-first
+        note: "Recipient email not published on pages reached; confirm by phone (702) 346-2835"
+
+    - jurisdiction: Clark County School District (own building department under NRS 393.110)
+      status: excluded
+      source_role: primary
+      portal_kind: none
+      historical_records: false
+      reason: "School-district construction on district parcels only; no public permit search found. Out of scope for residential/commercial property permits."
+
+    - jurisdiction: Federal and tribal land (Nellis AFB, Lake Mead NRA, NNSS, Moapa River and Las Vegas Paiute reservations)
+      status: excluded
+      source_role: primary
+      portal_kind: none
+      historical_records: false
+      reason: "Not under county or city building jurisdiction (Nellis AFB = 377 parcels); no public permit portal."
+
+    - jurisdiction: Clark County Department of Aviation (Harry Reid International Airport)
+      status: delegated
+      delegated_to: unincorporated Clark County (Building & Fire Prevention, Accela CLARKCO)
+      source_role: primary
+      portal_kind: supplemental-approval
+      historical_records: false
+      reason: "DOA stamps tenant drawings and issues Director's/airspace permits; building permits are issued by Clark County B&FP (policy BP-PP-071). Not a separate building-permit source."
+
+parcel_share:   # of 840,626 GIS parcels (official 865,630)
+  unincorporated_clark: {parcels: 339808, pct: 40.4, method: remainder}
+  las_vegas: {parcels: 228389, pct: 27.2}
+  henderson: {parcels: 148503, pct: 17.7}
+  north_las_vegas: {parcels: 101525, pct: 12.1}
+  mesquite: {parcels: 14509, pct: 1.7}
+  boulder_city: {parcels: 7515, pct: 0.9}
+  nellis_afb: {parcels: 377, pct: 0.04}
+
+contractor_licensing:
+  authority: Nevada State Contractors Board (NSCB)
+  lookup_url: "https://app.nvcontractorsboard.com/Clients/NVSCB/Public/ContractorLicenseSearch/ContractorLicenseSearch.aspx"
+  minable: true
+  access: "anonymous ASP.NET WebForms; search by license no. / company / principal or qualifier; no CAPTCHA, no terms click-through; detail page (Details.aspx?EntID=&LicNum=) needs the search session (direct GET -> 302)"
+  detail_fields: [license number, business primary name, DBA, mailing/physical address, status, status date, origin date, expiration date, business type, classifications, limitation, principals with relation, qualified individuals with qualifier type, bond, NV business ID]
+  throughput:
+    - {step: "1 lookup (3 requests)", result: "ok, 1.5 s"}
+    - {step: "20 sequential", result: "20/20 ok, 46 s (2.3 s/lookup)"}
+    - {step: "20 at 4 workers", result: "20/20 ok, 14 s"}
+  lexicon_support:
+    manifest_url: "https://lexicon.elephant.xyz/api/manifest"
+    checked_at: "2026-11-28 09:15 PST"
+    present: [company, person, company_to_person, property_improvement, property_improvement_to_company]
+    missing: ["class license", "license.license_identifier", "license.source_http_request", "license.request_identifier", "company_to_license (contractor_has_license)"]
+    gap: "Record as a schema gap: no license class or company->license edge in the live manifest (lexicon PR 178 not live). Write company/person from NSCB with property_improvement_to_company and company_to_person only; write no license record and no substitute edge."
+  nevada_corporate_registry: "Nevada SOS SilverFlume business search (NV business ID shown on NSCB detail) - not probed in this step"
+
+stack:
+  orchestrator: restate
+  restate_admin_url: http://localhost:19070      # own compose project oracle-nv-clark; LA stack holds 9070
+  restate_version: "1.7.9"
+  vqueues: true
+  services_registered: true                      # 7 kit services + PermitBulkHarvest (Clark raw bulk capture)
+  verified_at: "2026-11-28T17:45:30Z"            # 09:45 PST
+  coverage_push:
+    installed: false                             # pending: not approved in this step
+  publication:
+    in_scope: false
+    upload_node: null
+approved_exceptions: []
