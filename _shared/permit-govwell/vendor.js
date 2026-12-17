@@ -38,7 +38,12 @@ const VENDOR = {
     };
     // CONFIG.parcelField names the location field that prints the county's own parcel id when the dashboard's parcel
     // display name is in another format (Williamson TN: "LRSN"; Camden GA: "Name"); else the parcel display name.
-    const parcel = CONFIG && CONFIG.parcelField ? locField(String(CONFIG.parcelField).toLowerCase()) : t(loc.parcelDisplayName) || locField("parcel id");
+    // The value is kept as printed (only trimmed): some county ids carry inner runs of spaces ("065D   035").
+    const rawField = (key) => {
+      for (const f of loc.fields || []) if (String(f.key || "").toLowerCase() === key && f.value != null && String(f.value).trim()) return String(f.value).trim();
+      return null;
+    };
+    const parcel = CONFIG && CONFIG.parcelField ? rawField(String(CONFIG.parcelField).toLowerCase()) : t(loc.parcelDisplayName) || locField("parcel id");
     const full = t(r.addressDisplay) || t(loc.address && loc.address.str) || locField("site address");
     let address = null;
     if (full) {
