@@ -1,0 +1,31 @@
+{
+  "key": "adams-co-aurora-open-data",
+  "name": "City of Aurora Building Permits (OpenData MapServer)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "adams",
+  "countyName": "Adams",
+  "fips": "08001",
+  "endpoint": "https://ags.auroragov.org/aurora/rest/services/OpenData/MapServer/44/query",
+  "script": "elephant-xyz/county-scripts#137 adams-co/permit/adams-co-aurora-open-data.js",
+  "fields": {
+    "permit_number": "Permit_",
+    "address": "Address",
+    "issued": "IssueDate",
+    "applied": "InDate",
+    "type": [
+      "FolderDesc",
+      "FolderGroupDesc"
+    ],
+    "description": [
+      "FolderDescription"
+    ]
+  },
+  "parcelPattern": "^\\d{13}$",
+  "parcelLookup": {
+    "layer": "https://gis.colorado.gov/public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "situsAdd",
+    "where": "countyName = 'Adams'"
+  }
+}
