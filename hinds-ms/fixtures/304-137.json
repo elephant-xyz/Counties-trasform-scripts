@@ -1,0 +1,734 @@
+{
+ "objectIdFieldName": "OBJECTID_1",
+ "uniqueIdField": {
+  "name": "OBJECTID_1",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102695,
+  "latestWkid": 2255
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DPIN",
+   "type": "esriFieldTypeString",
+   "alias": "DPIN",
+   "sqlType": "sqlTypeOther",
+   "length": 18,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acres_gis",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres_gis",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_F",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_F",
+   "sqlType": "sqlTypeOther",
+   "length": 24,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mapref",
+   "type": "esriFieldTypeString",
+   "alias": "mapref",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "map1",
+   "type": "esriFieldTypeDouble",
+   "alias": "map1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "map2",
+   "type": "esriFieldTypeInteger",
+   "alias": "map2",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "map3",
+   "type": "esriFieldTypeDouble",
+   "alias": "map3",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel",
+   "type": "esriFieldTypeString",
+   "alias": "parcel",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_f_1",
+   "type": "esriFieldTypeString",
+   "alias": "parcel_f",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name1",
+   "type": "esriFieldTypeString",
+   "alias": "name1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name2",
+   "type": "esriFieldTypeString",
+   "alias": "name2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "chsub1",
+   "type": "esriFieldTypeString",
+   "alias": "chsub1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "chsub2",
+   "type": "esriFieldTypeString",
+   "alias": "chsub2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "chsub_str",
+   "type": "esriFieldTypeString",
+   "alias": "chsub_str",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_dist",
+   "type": "esriFieldTypeInteger",
+   "alias": "tax_dist",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "he_1",
+   "type": "esriFieldTypeString",
+   "alias": "he_1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "he_2",
+   "type": "esriFieldTypeString",
+   "alias": "he_2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "he_3",
+   "type": "esriFieldTypeString",
+   "alias": "he_3",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "loc_num",
+   "type": "esriFieldTypeString",
+   "alias": "loc_num",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "loc_apt",
+   "type": "esriFieldTypeString",
+   "alias": "loc_apt",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "loc_ns",
+   "type": "esriFieldTypeString",
+   "alias": "loc_ns",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "loc_alpha",
+   "type": "esriFieldTypeString",
+   "alias": "loc_alpha",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tv_land",
+   "type": "esriFieldTypeString",
+   "alias": "tv_land",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tv_imp",
+   "type": "esriFieldTypeString",
+   "alias": "tv_imp",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ass_land",
+   "type": "esriFieldTypeString",
+   "alias": "ass_land",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ass_imp",
+   "type": "esriFieldTypeString",
+   "alias": "ass_imp",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sales_date",
+   "type": "esriFieldTypeInteger",
+   "alias": "sales_date",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sales_amt",
+   "type": "esriFieldTypeString",
+   "alias": "sales_amt",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acres_c",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres_c",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acres_uc",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres_uc",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no1",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code1",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type1",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc1",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc1",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no2",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code2",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type2",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc2",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc2",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no3",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no3",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code3",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code3",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type3",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type3",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc3",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc3",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no4",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no4",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code4",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code4",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type4",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type4",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc4",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc4",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no5",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no5",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code5",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code5",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type5",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type5",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc5",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc5",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no6",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no6",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code6",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code6",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type6",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type6",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc6",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc6",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no7",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no7",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code7",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code7",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type7",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type7",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc7",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc7",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_line_no8",
+   "type": "esriFieldTypeString",
+   "alias": "lv_line_no8",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_use_code8",
+   "type": "esriFieldTypeString",
+   "alias": "lv_use_code8",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_type8",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_type8",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lv_land_desc8",
+   "type": "esriFieldTypeString",
+   "alias": "lv_land_desc8",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_bld_type",
+   "type": "esriFieldTypeString",
+   "alias": "bm_bld_type",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_bld_class",
+   "type": "esriFieldTypeString",
+   "alias": "bm_bld_class",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_base_area",
+   "type": "esriFieldTypeString",
+   "alias": "bm_base_area",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_adj_area",
+   "type": "esriFieldTypeString",
+   "alias": "bm_adj_area",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_cond",
+   "type": "esriFieldTypeString",
+   "alias": "bm_cond",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bm_year",
+   "type": "esriFieldTypeString",
+   "alias": "bm_year",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 153,
+    "DPIN": "003040000137000000",
+    "acres_gis": 0.26346793,
+    "OBJECTID": 20266,
+    "PARCEL_F": "304-137",
+    "mapref": "661000000001005800",
+    "map1": 661,
+    "map2": 1,
+    "map3": 58,
+    "parcel": "3040000137000000",
+    "parcel_f_1": "304-137",
+    "name1": "ANDERSON COOLIDGE C JR & TONYA W   ",
+    "name2": null,
+    "chsub1": " 1863",
+    "chsub2": null,
+    "chsub_str": null,
+    "tax_dist": 1,
+    "he_1": " 235495",
+    "he_2": null,
+    "he_3": null,
+    "loc_num": " 2920",
+    "loc_apt": null,
+    "loc_ns": null,
+    "loc_alpha": "OAKMONT DR              ",
+    "tv_land": "    7000",
+    "tv_imp": "   34880",
+    "ass_land": "     700",
+    "ass_imp": "    3488",
+    "sales_date": 0,
+    "sales_amt": null,
+    "acres_c": 0,
+    "acres_uc": 0,
+    "lv_line_no1": "  1",
+    "lv_use_code1": "1110",
+    "lv_land_type1": "L",
+    "lv_land_desc1": null,
+    "lv_line_no2": null,
+    "lv_use_code2": null,
+    "lv_land_type2": null,
+    "lv_land_desc2": null,
+    "lv_line_no3": null,
+    "lv_use_code3": null,
+    "lv_land_type3": null,
+    "lv_land_desc3": null,
+    "lv_line_no4": null,
+    "lv_use_code4": null,
+    "lv_land_type4": null,
+    "lv_land_desc4": null,
+    "lv_line_no5": null,
+    "lv_use_code5": null,
+    "lv_land_type5": null,
+    "lv_land_desc5": null,
+    "lv_line_no6": null,
+    "lv_use_code6": null,
+    "lv_land_type6": null,
+    "lv_land_desc6": null,
+    "lv_line_no7": null,
+    "lv_use_code7": null,
+    "lv_land_type7": null,
+    "lv_land_desc7": null,
+    "lv_line_no8": null,
+    "lv_use_code8": null,
+    "lv_land_type8": null,
+    "lv_land_desc8": null,
+    "bm_bld_type": "RES ",
+    "bm_bld_class": "H/D+",
+    "bm_base_area": "   1352",
+    "bm_adj_area": "   1595",
+    "bm_cond": null,
+    "bm_year": "1957",
+    "Shape__Area": 11476.662841796875,
+    "Shape__Length": 456.5162967691846
+   }
+  }
+ ]
+}
