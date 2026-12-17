@@ -13,7 +13,7 @@
     ],
     "subdivision": "DESCSUBD",
     "zoning": "ZONING",
-    "use_code": "LU",
+    "use_code": "RESITYP",
     "use_desc": "DESCLU",
     "year_built": "YEARBLT",
     "units": "BLDG_UNITS",
@@ -42,15 +42,10 @@
     "situs_unit": "STRTUNT"
   },
   "useCodes": {
-    "M": {
-      "property_usage_type": "Residential"
-    },
-    "CC": {
-      "property_usage_type": "Commercial",
-      "ownership_estate_type": "Condominium",
-      "property_type": "Unit"
-    },
-    "E": {},
-    "EC": {}
+    "TH": {
+      "property_usage_type": "Residential",
+      "property_type": "Building",
+      "structure_form": "TownhouseRowhouse"
+    }
   }
 }
