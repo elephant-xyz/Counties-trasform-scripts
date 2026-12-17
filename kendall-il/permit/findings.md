@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLDR-002579-2026: linked to parcel 03-10-478-009 (source parcel number)
   - BLDR-002611-2026: linked to parcel 03-09-206-006 (source parcel number)
   - BLDR-002613-2026: linked to parcel 03-16-434-007 (source parcel number)
+- Parcel id format: linked ids match county.js pin /^[0-9-]{13,15}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/kendall-il-oswego-energov/`

@@ -513,7 +513,6 @@ const CONFIG = {
   "script": "elephant-xyz/county-scripts#104 dupage-il/permit/dupage-il-naperville-arcgis.js",
   "fields": {
     "permit_number": "PERMITNUMBER",
-    "parcel": "PARCELNUMBER",
     "address_number": "STREETNUMBER",
     "address_predir": "PREDIRECTION",
     "address_street": "STREETNAME",
@@ -536,6 +535,14 @@ const CONFIG = {
     "description": [
       "DESCRIPTION"
     ]
+  },
+  "sourceParcelField": "PARCELNUMBER",
+  "sourceParcelNote": "The source's 14-digit PIN is not the parcel id county-scripts dupage-il/county.js reads (PIN, /^[0-9]{10,12}$/); no id is composed from it, so it is not used for the link.",
+  "parcelLookup": {
+    "layer": "https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query",
+    "idField": "PIN",
+    "situs": "PROPADDRL1",
+    "source": "county-scripts dupage-il/county.js (DuPage ParcelsWithRealEstateCC layer 0, idField PIN)"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

@@ -526,6 +526,13 @@ const CONFIG = {
     "description": [
       "work_description"
     ]
+  },
+  "parcelLookup": {
+    "layer": "https://gis.cookcountyil.gov/traditional/rest/services/CookViewer3Parcels/MapServer/0/query",
+    "idField": "PIN14",
+    "situs": "street_address",
+    "where": "CITYNAME='CHICAGO'",
+    "source": "county-scripts cook-il/county.js (Cook County CookViewer3Parcels layer 0, idField PIN14)"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
