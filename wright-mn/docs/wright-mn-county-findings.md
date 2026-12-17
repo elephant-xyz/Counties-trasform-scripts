@@ -3,7 +3,7 @@
 - Source: `https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/0/query` (public ArcGIS layer; no login, token or challenge on the test).
 - Samples: `118407004110`, `109014002070`, `103500194315`. Script samples without a site address (not usable as a Seed): none.
 - Result: 3 of 3 parcels prepared, transformed and validated, hashed and packed (CAR validated). Validate errors: 0.
-- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (live on the run).
+- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (cached manifest (ELEPHANT_OFFLINE=1); the live endpoint answered HTTP 502 intermittently on 2026-12-16 night, so some runs used the manifest the CLI cached at 22:54 AKST).
 - Heartbeat: County, `https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/0/query?fips=27171`, RUNNING, prepare 3/3, transform 3/3 (HTTP 200).
 
 ## Field map
@@ -31,14 +31,15 @@
 | `year_built` | `year_built` |
 | `living_area` | `fin_sq_ft` |
 | `units` | `num_units` |
-| `acres` | `acres_poly` |
+| `acres` | `acres_deed`, `acres_poly` |
 | `legal` | `abb_legal` |
 | `subdivision` | `plat_name` |
 | `use_desc` | `useclass1` |
+| `situs_city` | `postcomm` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `state_pin`, `anumberpre`, `anumbersuf`, `st_pre_mod`, `st_pre_typ`, `st_pre_sep`, `st_pos_mod`, `sub_type1`, `sub_type2`, `sub_id2`, `zip4`, `ctu_name`, `ctu_id_txt`, `postcomm`, `co_code`, `co_name`, `state_code`, `lot`, `block`, `tax_name`, `tax_add_l1`, `tax_add_l2`, `tax_add_l3`, `tax_add_l4`, `landmark`, `homestead`, `acres_deed`, `mkt_year`, `tax_capac`, `spec_asses`, `useclass2`, `useclass3`, `useclass4`, `multi_uses`, `tax_exempt`, `xuseclass1`, `xuseclass2`, `xuseclass3`, `xuseclass4`, `dwell_type`, `home_style`, `garage`, `garagesqft`, `basement`, `heating`, `cooling`, `green_acre`, `open_space`, `ag_preserv`, `agpre_enrd`, `agpre_expd`, `edit_date`, `exp_date`, `polyptrel`, `n_standard`, `ownership`, `school_dst`, `wshd_dst`, `section`, `township`, `range`, `range_dir`, `prin_mer`, `Shape__Area`, `Shape__Length`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `state_pin`, `anumberpre`, `anumbersuf`, `st_pre_mod`, `st_pre_typ`, `st_pre_sep`, `st_pos_mod`, `sub_type1`, `sub_type2`, `sub_id2`, `zip4`, `ctu_name`, `ctu_id_txt`, `co_code`, `co_name`, `state_code`, `lot`, `block`, `tax_name`, `tax_add_l1`, `tax_add_l2`, `tax_add_l3`, `tax_add_l4`, `landmark`, `homestead`, `mkt_year`, `tax_capac`, `spec_asses`, `useclass2`, `useclass3`, `useclass4`, `multi_uses`, `tax_exempt`, `xuseclass1`, `xuseclass2`, `xuseclass3`, `xuseclass4`, `dwell_type`, `home_style`, `garage`, `garagesqft`, `basement`, `heating`, `cooling`, `green_acre`, `open_space`, `ag_preserv`, `agpre_enrd`, `agpre_expd`, `edit_date`, `exp_date`, `polyptrel`, `n_standard`, `ownership`, `school_dst`, `wshd_dst`, `section`, `township`, `range`, `range_dir`, `prin_mer`, `Shape__Area`, `Shape__Length`.
 
 ## Transform notes
 

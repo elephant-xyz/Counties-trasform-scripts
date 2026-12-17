@@ -36,12 +36,16 @@ const CONFIG = {
     "year_built": "year_built",
     "living_area": "fin_sq_ft",
     "units": "num_units",
-    "acres": "acres_poly",
+    "acres": [
+      "acres_deed",
+      "acres_poly"
+    ],
     "legal": [
       "abb_legal"
     ],
     "subdivision": "plat_name",
-    "use_desc": "useclass1"
+    "use_desc": "useclass1",
+    "situs_city": "postcomm"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's
