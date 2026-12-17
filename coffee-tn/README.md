@@ -2,7 +2,7 @@
 
 County data group from the county's public ArcGIS parcel layer, through the shared engine in
 [`_shared/arcgis-parcel`](../_shared/arcgis-parcel/README.md). Tested with Elephant CLI 2 on three parcels on
-2026-12-16/17: 1 of 1 parcels prepared, transformed and validated, hashed and packed (CAR validated).
+2026-12-16/17: 3 of 3 parcels prepared, transformed and validated, hashed and packed (CAR validated).
 
 | Data group | Source | Prepare script |
 |---|---|---|

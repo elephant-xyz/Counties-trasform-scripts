@@ -17,7 +17,6 @@
 | `year_built` | `YearBuilt` |
 | `living_area` | `BldSqFt` |
 | `acres` | `CALC_ACRE` |
-| `tax_year` | `YearID` |
 | `land_value` | `LandValue` |
 | `building_value` | `BldValue` |
 | `market_value` | `TotalValue` |
@@ -35,7 +34,7 @@
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID_1`, `PARCEL_TYPE`, `GISLINK`, `GISLINK2`, `MAP`, `CNTLMAP`, `GROUP_`, `PARCEL`, `MAP_SCALE`, `County_ID`, `Source`, `GlobalID`, `Tax_Year`, `LASTEDITOR`, `LASTUPDATE`, `CREATEDBY`, `CREATEDATE`, `OBJECTID`, `GISKey`, `ParcelID`, `Map_1`, `Group1`, `Parcel_1`, `PI`, `SPI`, `AddrNum`, `AddrNumSuf`, `StName`, `LocCityCounty`, `MailCountry`, `CivilDist`, `CityCode`, `CityAnnexDate`, `StreetType`, `Topography`, `Utilities`, `AreaCode`, `PlatBook`, `PlatPage`, `SubdBlock`, `SubdLot`, `LandArea`, `AreaUOM`, `ImprovedStatus`, `BldType`, `Baths`, `Beds`, `SalePT`, `Grantor`, `Grantee`, `SaleCode`, `SoldAsVacant`, `YardItemValue`, `GlobalID_1`, `Shape__Area`, `Shape__Length`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID_1`, `PARCEL_TYPE`, `GISLINK`, `GISLINK2`, `MAP`, `CNTLMAP`, `GROUP_`, `PARCEL`, `MAP_SCALE`, `County_ID`, `Source`, `GlobalID`, `Tax_Year`, `LASTEDITOR`, `LASTUPDATE`, `CREATEDBY`, `CREATEDATE`, `OBJECTID`, `YearID`, `GISKey`, `ParcelID`, `Map_1`, `Group1`, `Parcel_1`, `PI`, `SPI`, `AddrNum`, `AddrNumSuf`, `StName`, `LocCityCounty`, `MailCountry`, `CivilDist`, `CityCode`, `CityAnnexDate`, `StreetType`, `Topography`, `Utilities`, `AreaCode`, `PlatBook`, `PlatPage`, `SubdBlock`, `SubdLot`, `LandArea`, `AreaUOM`, `ImprovedStatus`, `BldType`, `Baths`, `Beds`, `SalePT`, `Grantor`, `Grantee`, `SaleCode`, `SoldAsVacant`, `YardItemValue`, `GlobalID_1`, `Shape__Area`, `Shape__Length`.
 
 ## Transform notes
 

@@ -15,7 +15,6 @@
 | `use_code` | `LUCode` |
 | `use_desc` | `LUDesc` |
 | `acres` | `DeededAcreage`, `Acres` |
-| `tax_year` | `AssessDate` |
 | `land_value` | `LandAppr` |
 | `building_value` | `ImprAppr` |
 | `market_value` | `TotlAppr` |
@@ -34,7 +33,7 @@
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `FeatureType`, `FloorOrder`, `UnitID`, `ParID`, `DateEst`, `Tract`, `Council`, `TaxDist`, `ParType`, `SaleCode`, `SaleSrc`, `ValidSale`, `OwnAddr3`, `OwnCountry`, `PropHouse`, `PropStreet`, `PropSuite`, `PropState`, `PropInstr`, `PropDate`, `Front`, `Side`, `IsRegular`, `PropFraction`, `StatedArea`, `LandAssd`, `ImprAssd`, `Shape.STArea()`, `Shape.STLength()`, `APN`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `FeatureType`, `FloorOrder`, `UnitID`, `ParID`, `DateEst`, `Tract`, `Council`, `TaxDist`, `ParType`, `SaleCode`, `SaleSrc`, `ValidSale`, `OwnAddr3`, `OwnCountry`, `PropHouse`, `PropStreet`, `PropSuite`, `PropState`, `PropInstr`, `PropDate`, `Front`, `Side`, `IsRegular`, `AssessDate`, `PropFraction`, `StatedArea`, `LandAssd`, `ImprAssd`, `Shape.STArea()`, `Shape.STLength()`, `APN`.
 
 ## Transform notes
 

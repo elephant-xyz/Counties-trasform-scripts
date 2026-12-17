@@ -6,12 +6,16 @@
   "idField": "STANPAR",
   "ownerNameOrder": "last-first",
   "fields": {
-    "legal": ["LegalDesc"],
+    "legal": [
+      "LegalDesc"
+    ],
     "zoning": "Zoning",
     "use_code": "LUCode",
     "use_desc": "LUDesc",
-    "acres": ["DeededAcreage", "Acres"],
-    "tax_year": "AssessDate",
+    "acres": [
+      "DeededAcreage",
+      "Acres"
+    ],
     "land_value": "LandAppr",
     "building_value": "ImprAppr",
     "market_value": "TotlAppr",
@@ -19,8 +23,13 @@
     "sale_date": "OwnDate",
     "sale_price": "SalePrice",
     "instrument": "OwnInstr",
-    "owner": ["Owner"],
-    "mail_street": ["OwnAddr1", "OwnAddr2"],
+    "owner": [
+      "Owner"
+    ],
+    "mail_street": [
+      "OwnAddr1",
+      "OwnAddr2"
+    ],
     "mail_city": "OwnCity",
     "mail_state": "OwnState",
     "mail_zip": "OwnZip",

@@ -17,5 +17,6 @@
     "situs": "ADDRESS",
     "situs_city": "CITY",
     "situs_zip": "ZIP"
-  }
+  },
+  "listWhere": "COUNTY='ROBERTSON'"
 }

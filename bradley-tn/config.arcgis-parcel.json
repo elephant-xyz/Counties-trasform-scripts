@@ -13,7 +13,6 @@
     "year_built": "YearBuilt",
     "living_area": "BldSqFt",
     "acres": "CALC_ACRE",
-    "tax_year": "YearID",
     "land_value": "LandValue",
     "building_value": "BldValue",
     "market_value": "TotalValue",
@@ -21,8 +20,16 @@
     "sale_date": "SaleDate",
     "sale_price": "SalePrice",
     "deed_ref": "DeedRef",
-    "owner": ["Owner1", "Owner2", "Owner3"],
-    "mail_street": ["MailAddr1", "MailAddr2", "MailAptNum"],
+    "owner": [
+      "Owner1",
+      "Owner2",
+      "Owner3"
+    ],
+    "mail_street": [
+      "MailAddr1",
+      "MailAddr2",
+      "MailAptNum"
+    ],
     "mail_city": "MailCity",
     "mail_state": "MailState",
     "mail_zip": "MailZip",
