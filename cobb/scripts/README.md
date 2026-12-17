@@ -9,8 +9,10 @@ CLI adds) of the Elephant lexicon.
 - Report: `GET https://qpublic.schneidercorp.com/Application.aspx` with
   `AppID=1051&LayerID=23951&PageTypeID=4&PageID=9969&KeyValue=<PARID>`.
 - Key: the 11-digit tax account PARID as text (leading zeros matter).
-- Every entity carries that request as `source_http_request` (method, url,
-  `multiValueQueryString`; no headers) and the PARID as `request_identifier`.
+- Since lexicon #225 (9 Dec 2026) no entity carries `request_identifier` or `source_http_request`: the request is
+  its own class, linked by `<class>_has_source_http_request`, and scripts mode (elephant-cli `transform` and
+  Transform's glued handler) files none of those relationships yet, so Cobb's entities are not linked to the report
+  request until it does.
 - qPublic sits behind a Cloudflare challenge that `elephant-cli prepare` (1.x and 2) does
   not pass. Reports are captured by a separate headless-browser runner that saves
   `<PARID>.html`; `transform/appraiser/build_prepared_inputs.py` packs each capture with the seed files
@@ -88,10 +90,33 @@ digest class letter, then `Unknown`). The parcel aborts only when the capture is
 parcel's report (challenge page, retired parcel with no summary, other PARID). See
 `../docs/cobb-county-findings.md` for the mapping tables and the unmapped-code inventory.
 
+## Recording what was mapped
+
+Under `elephant-cli package --record-work` (Transform county option `recordMappedWork`), every page value a written
+field was read from becomes a `work` record: `stage` mapped, `from` the value's source-unit path (the same XPath
+`elephant-cli units` lists), `to` the field, linked from the entity. The scripts reach elephant-cli's `map` as
+`require("elephant-map")`, which the glued handler offers bound to the page capture; anywhere else (elephant-cli
+`transform`, node) there is none and nothing is recorded.
+
+- The parse notes the element each value came from (`note` / `at` in `data_extractor.js`, `page.note` in the
+  mappings); `writeJSON(name, obj, from)` calls `map` once per element for each field of `obj` that has a value.
+- `map` selects with a CSS selector built from the nearest ancestor with a unique id and `name:nth-of-type(n)` steps,
+  including the `<tbody>` HTML5 adds to a table written without one, so it finds the same element in the HTML5 parse
+  `map` reads as in the htmlparser2 parse the scripts read.
+- A computed value is mapped from every cell it was computed from (classification: LUC and class, plus the
+  improvement cells or style when they decide it; a sum from each addend). Fixed values (`country_code` "US",
+  `improvement_status` "Permitted") are not read from the page and are not mapped, and neither is the script's own
+  `address.json` / `parcel.json` (the Seed's are written instead).
+- A value the page shows twice is mapped from both places when they read the same: the current-year Appraised /
+  Assessed table and the newest history row; a card's Att Garage Sq Ft and the Additions garage sections that add
+  up to it; the owner name and the Grantee of the sale it completes. A cell that disagrees is not a source.
+- Values are computed exactly as before: with or without `map`, the output is the same. `map`'s own read of each
+  element is compared with the script's; a difference is only logged.
+
 ## Proof
 
 ```bash
-NODE_PATH=<dir with cheerio> node --test cobb/scripts/cobb_transform.test.js     # synthetic, no county data
+NODE_PATH=<dir with cheerio> node --test cobb/scripts/cobb_transform.test.js     # synthetic, no county data (CI: cobb-scripts.yml)
 NODE_PATH=<dir with cheerio> node cobb/transform/appraiser/coverage.js <captures-dir> <transformed-dir>  # field-inventory diff
 ```
 

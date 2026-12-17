@@ -101,10 +101,22 @@ const ACCESSORY = {
   "TENNIS CRT": { space: null, note: "tennis court" },
 };
 
+// Ceiling for Bedrooms, Bathrooms and Half Bathrooms on one residential card. No real
+// residential card reaches 100 of one room type, so every real count still gets its layouts.
+const MAX_ROOMS_PER_CARD = 100;
+
 // page: the parsed report from data_extractor.js ({ $, section, cards, cardGrids, ... }).
+// Each layout and lot field read from the page is noted with the cells it was read from (page.note); fixed values
+// (a building's space type, is_exterior of a room) are not.
 function mapLayouts(page) {
   const warnings = [];
   const rawKept = [];
+  const note = page.note || ((obj) => obj);
+  const noteAll = (obj, fields, ...sources) => {
+    fields.forEach((f) => note(obj, f, ...sources));
+    return obj;
+  };
+  const SPACE = ["space_type", "is_exterior", "is_finished"];
 
   const resCards = page.cards(page.section("Residential Improvement Information"));
   const comCards = page.cards(page.section("Commercial Improvement Information"));
@@ -124,13 +136,16 @@ function mapLayouts(page) {
     const cardNo = toInt(c.Card) || 1;
     const l = blankLayout("Building", false, true);
     l.building_number = cardNo;
+    note(l, "building_number", [c, "Card"]);
     const sf = toInt(c["Res Sq Ft"]);
     if (sf != null && sf > 0) {
       l.size_square_feet = sf;
       l.livable_area_sq_ft = sf;
+      noteAll(l, ["size_square_feet", "livable_area_sq_ft"], [c, "Res Sq Ft"]);
     }
     const yb = toInt(c["Year Built"]);
     if (yb != null && yb > 0) l.built_year = yb;
+    note(l, "built_year", [c, "Year Built"]);
     const b = addBuilding(cardNo, "residential", l);
     const rooms = [
       ["Bedrooms", "Bedroom"],
@@ -139,12 +154,20 @@ function mapLayouts(page) {
     ];
     rooms.forEach(([label, space]) => {
       const n = toInt(c[label]) || 0;
-      for (let i = 0; i < n; i += 1) b.children.push({ layout: blankLayout(space, false, true), from: label });
+      // One layout per room. A count above MAX_ROOMS_PER_CARD is not a real room count (a
+      // malformed value would make that many layouts); no layouts are made for it and the raw
+      // value is kept in the warnings.
+      if (n > MAX_ROOMS_PER_CARD) {
+        warnings.push({ field: label, raw: c[label], reason: `room count above ${MAX_ROOMS_PER_CARD} on card ${cardNo}; no room layouts made, kept raw` });
+        return;
+      }
+      for (let i = 0; i < n; i += 1) b.children.push({ layout: note(blankLayout(space, false, true), "space_type", [c, label]), from: label });
     });
     const rec = toInt(c["Rec Room"]);
     if (rec != null && rec > 0) {
       const l2 = blankLayout("Game Room", false, true);
       l2.size_square_feet = rec;
+      noteAll(l2, ["space_type", "size_square_feet"], [c, "Rec Room"]);
       b.children.push({ layout: l2, from: "Rec Room" });
     }
   });
@@ -153,18 +176,22 @@ function mapLayouts(page) {
     const cardNo = toInt(c.Card) || 1;
     const l = blankLayout("Building", false, true);
     l.building_number = cardNo;
+    note(l, "building_number", [c, "Card"]);
     const sf = toInt(c["Sqft"]);
     if (sf != null && sf > 0) {
       l.size_square_feet = sf;
       l.total_area_sq_ft = sf;
+      noteAll(l, ["size_square_feet", "total_area_sq_ft"], [c, "Sqft"]);
     }
     const yb = toInt(c["Year Built"]);
     if (yb != null && yb > 0) l.built_year = yb;
+    note(l, "built_year", [c, "Year Built"]);
     addBuilding(cardNo, "commercial", l);
   });
 
   // Additions: each line's Lower/First/Second/Third cells may name a code.
   const garageFromAdditions = new Map();
+  const garageCells = new Map(); // card -> the Additions cells its garage sections were read from
   additions.forEach(({ card, rows }) => {
     const b = byCard.get(card);
     rows.forEach((r) => {
@@ -182,14 +209,16 @@ function mapLayouts(page) {
           rawKept.push({ field: "Additions", raw: cell, card, reason: def.note || "no building card" });
           return;
         }
-        const l = blankLayout(def.space, def.exterior, def.finished);
+        const l = noteAll(blankLayout(def.space, def.exterior, def.finished), [...SPACE, "floor_level"], [r, level]);
         if (area != null && area > 0) l.size_square_feet = area;
+        note(l, "size_square_feet", [r, "Area"]);
         if (level === "First") l.floor_level = "1st Floor";
         if (level === "Second") l.floor_level = "2nd Floor";
         if (level === "Third") l.floor_level = "3rd Floor";
         if (def.space === "Attached Garage") {
           // Garage sketch sections are parts of one garage; summed below.
           garageFromAdditions.set(card, (garageFromAdditions.get(card) || 0) + (area || 0));
+          garageCells.set(card, [...(garageCells.get(card) || []), [r, level], [r, "Area"]]);
           return;
         }
         b.children.push({ layout: l, from: `Additions ${level}: ${cell}` });
@@ -207,6 +236,9 @@ function mapLayouts(page) {
     if ((size != null || garageFromAdditions.has(cardNo)) && byCard.get(cardNo) && (size > 0 || garageFromAdditions.has(cardNo))) {
       const l = blankLayout("Attached Garage", false, false);
       if (size > 0) l.size_square_feet = size;
+      // From the card's size; from the sketch sections when the card has none, or as well when they add up to it.
+      const fromCard = g != null && g > 0;
+      noteAll(l, ["space_type", "size_square_feet"], fromCard ? [c, "Att Garage Sq Ft"] : [], !fromCard || sketch === g ? garageCells.get(cardNo) || [] : []);
       byCard.get(cardNo).children.push({ layout: l, from: g > 0 ? "Att Garage Sq Ft" : "Additions garage sections" });
     }
   });
@@ -229,9 +261,14 @@ function mapLayouts(page) {
           if (!lot.paving_area_sqft || (area || 0) > lot.paving_area_sqft) {
             lot.paving_type = def.lot.paving_type;
             lot.paving_area_sqft = area && area > 0 ? area : null;
+            note(lot, "paving_type", [r, "Description"]);
+            note(lot, "paving_area_sqft", [r, "Area"]);
           }
         }
-        if (def.lot.fencing_type) lot.fencing_type = def.lot.fencing_type;
+        if (def.lot.fencing_type) {
+          lot.fencing_type = def.lot.fencing_type;
+          note(lot, "fencing_type", [r, "Description"]);
+        }
         rawKept.push({ field: "Accessory", raw: `${desc} ${r["Year Built"]} ${r["Area"]}`, card, reason: "mapped to lot" });
         return;
       }
@@ -239,11 +276,13 @@ function mapLayouts(page) {
         rawKept.push({ field: "Accessory", raw: desc, card, reason: def.note });
         return;
       }
-      const l = blankLayout(def.space, def.exterior, def.finished);
+      const l = noteAll(blankLayout(def.space, def.exterior, def.finished), SPACE, [r, "Description"]);
       // Accessory "Area" is a unit count (1) for some items (outdoor kitchen),
       // not square feet; only areas of 10 or more are taken as square feet.
       if (area != null && area >= 10) l.size_square_feet = area;
       if (yb != null && yb > 0) l.built_year = yb;
+      note(l, "size_square_feet", [r, "Area"]);
+      note(l, "built_year", [r, "Year Built"]);
       const b = byCard.get(card);
       if (b) b.children.push({ layout: l, from: `Accessory: ${desc}` });
       else looseAccessories.push({ layout: l, from: `Accessory: ${desc}`, card });

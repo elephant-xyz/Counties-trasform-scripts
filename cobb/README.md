@@ -120,6 +120,29 @@ Every Node script needs Node 22.18 or later and `playwright-core` (`npm install`
 3. Recapture incomplete reports on a US desktop:
    `node capture/appraiser/qpublic-recapture.mjs <parcels.txt> --out <dir>`.
    `count_sales.py` and `summarize.py` check the result.
+
+**Slow pages filed as dead (run `full-20261126`).** 298 parcels got `dead.json` with
+`qpublic-not-a-report: qPublic - Cobb County, GA - Report`. Each one loaded 403 then 200 and was still
+the generic page when the 15 s ready wait ended, on both attempts. The plug-in now waits 45 s, makes
+3 attempts with a 5 s then 15 s backoff, keeps the last page as `page.not-ready.html.gz`, and throws.
+The runtime retries the error and pauses the invocation at its retry limit. Only an invalid PARID or a
+blank report (`qpublic-blank-report`) is dead. To redrive those parcels on the mining host:
+
+1. Copy the fixed `src/counties/cobb/capture.mjs` into the runtime and restart `cobb-services`.
+2. Move each parcel's `dead.json` aside (`dead.superseded-<date>.json`) in
+   `data/artifacts/appraisal/cobb/full-20261126/<PARID>/`, because the enqueuer skips a parcel that has one.
+3. Write a seed with only those rows, then run
+   `bin/enqueue-parcels.ts --county cobb --job full-20261126 --seed seeds/<subset>.csv`.
+   Use the same job, so the parcels join the job's group. Their enqueue keys are past Restate's retention,
+   so the summary must count them as accepted, not `PreviouslyAccepted`.
+4. Archive with `npm run archive -- backfill --county cobb --job full-20261126 --areas appraisal`
+   (team kit `use-oracle/reference/prepare-archive.md`).
+   - The new captures land beside the old ones under
+     `prepare/ga/cobb/appraisal/properties/<PARID>/<captureId>/`.
+   - The new markers land under `appraisal/derived/properties/<PARID>/<captureId>/`.
+   - The archive is append-only, so the old `dead.json` stays. The newest `capturedAt` wins.
+5. Any parcel still paused goes through step 3 of the run on the US desktop, then
+   `transform/appraiser/build_prepared_inputs.py`.
 4. Publish: `pipeline/publish-when-ready.sh`, run every 15 minutes by `cobb-publish-when-ready.timer`.
    - It runs a strict reconcile, then PublishGroup.
    - It uploads to Filebase, with a fallback to S3 `import=car`, then reads back from the
@@ -127,6 +150,49 @@ Every Node script needs Node 22.18 or later and `playwright-core` (`npm install`
    - It still carries Cobb's job id and seed count.
 5. Back up the raw captures: run `pipeline/backup/plan.py`, `build.sh`, `upload.sh`, `verify.sh`,
    then `readme.py`, with the stage folder, bucket and prefix as arguments.
+
+**Seed and property CIDs (county-pipeline re-runs).** A property's ID is the CID of its Seed (`parcel.json` +
+`address.json`). `elephant-cli package` takes the Seed from the input zip as it is; the scripts cannot change it. The
+published Seeds are the ones run `full-20261126` registered: the address is the one `scripts/` wrote in scripts mode
+(`unnormalized_address`, `state_code` GA, `country_code` US, `municipality_name` null). The Seeds Oracle prepared on
+2026-12-06 carry another address (`county_name` Cobb, `latitude` / `longitude` null), so a re-run on those zips gives
+every parcel a new property ID (all 266,236; the 40,590 permits and the HOA records stay on the old ones). Before a
+re-run, put the registered Seed back into each prepared zip with `registered-seeds/`:
+
+```bash
+# lookup from the County group in counties/GA/cobb.json: the parcel, address and address_has_parcel table parts
+python3 cobb/registered-seeds/build.py --tables <tables dir> --atlas cobb.json --out <lookup dir>
+aws s3 cp --recursive <lookup dir>/ \
+  s3://elephant-oracle-prepare/prepare/ga/cobb/registered-seeds/baguqeeragaqgpeix2i3l4z7x3iockpich72gkgio5h6vc5pi435i5hws4ifa/
+node cobb/registered-seeds/reseed.mjs --source parcels=<prepared zips> --source registered-seeds=<lookup dir> --out <dir>
+node --test cobb/registered-seeds/test/*.test.mjs
+```
+
+`build.py` rebuilds every object from its table row and keeps it only when its CID is the row's; the Seed must give
+the row's `property_cid`. `reseed.mjs` changes only `parcel.json`, `address.json` and `captures.json` (`seed`:
+registered, property CID of the Seed written, lookup source) and adds `source_http_request.json`; a parcel not in the
+lookup keeps its prepared Seed. Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline
+`source_http_request` from every class, so the Seed is written without them (registered or prepared) and its request
+goes to `source_http_request.json`: every property ID changes (intended). The run stops on a zip whose
+`parcel.json` names another parcel or another request than the published Seed, on more new parcels than `--max-new`
+(2026-12-06: 8), and on a published parcel with no prepared zip unless `--allow-missing <file>` lists it (2026-12-06:
+none; all 266,246 published parcels have a zip). Cobb publishes no
+parcel geometry. As a county-pipeline split (the zips land under `runs/elephant-splits/` and use the
+`county-archive-cobb-ga` mapping, as there is no `-bulk` one):
+
+```json
+"split": {
+  "county": "cobb-ga",
+  "sources": {
+    "parcels": "s3://elephant-oracle-prepare/prepare/ga/cobb/parcels/2026-12-06/",
+    "registered-seeds": "s3://elephant-oracle-prepare/prepare/ga/cobb/registered-seeds/baguqeeragaqgpeix2i3l4z7x3iockpich72gkgio5h6vc5pi435i5hws4ifa/"
+  },
+  "splitter": { "type": "github", "repository": "elephant-xyz/Counties-trasform-scripts", "ref": "<merged commit>", "dir": "cobb/registered-seeds", "entry": "reseed.mjs" },
+  "extra_args": ["--max-new", "8"],
+  "upload_concurrency": 64,
+  "timeout_minutes": 360
+}
+```
 
 **Permits, first pass (Atlas #191).**
 
@@ -162,7 +228,7 @@ and writes a linked bulk snapshot every 20 minutes to
 Accela needs a logged-in session. Run `accela-account.mjs` (`--login-only`, or `--reuse-tab` to log
 in again in the harvester's tab).
 
-**Permit supersets (Atlas #219, #231, #234, #265).**
+**Permit supersets (Atlas #219, #231, #234, #265, #283, #321).**
 
 1. Freeze a snapshot. Copy the bulk folders into `data/publish/cobb/<run>/snapshot/` right after a
    `snapshot_written` log line; do not run `--snapshot-only` while a harvester is running.
@@ -177,6 +243,19 @@ in again in the harvester's tab).
      `permit_issue_date` (Permit Issuance, Issued) and `completion_date` (Certificate of Occupancy or
      Completion) only. Copy `permit-browser/accela/raw/workflow/<capID>.html` into
      `snapshot/accela-workflow-html/` beside `accela-detail-html/` when freezing.
+   - From `permits-20261204` (#283) on, use `build-superset-20261204.mjs` and `superset-check-20261204.mjs`
+     (same rules, mapper `accela-detail-20261202.mjs`). The base is the previous Atlas group. A base
+     Accela record counts as CapDetail-mapped (null fields filled only) when it came from a page in an
+     earlier PR: #231 snapshot details, #265 enriched records, and #265-added rows that had a page in
+     the #265 snapshot. Every other base Accela record is list-mapped and is rebuilt from its page once
+     the page is held. A page whose parcel contradicts the base placement never changes the record.
+   - From `permits-20261209` (#321) on, use `build-superset-20261209.mjs` and `superset-check-20261209.mjs`
+     (base #283, same rules). The County group is Atlas #308 (Enact republish, 266,254 parcels; every
+     #186 property CID kept). Its inputs live in `<run>/work/county308/`, built from #308's tables:
+     `parcels.csv` (parcel, property CID) and `seed-308-recon.json` (property/address/parcel of the
+     8 parcels new in #308 and the 7 whose `property` record #308 changed, each rebuilt so its
+     sorted dag-json CID equals #308's record CID). `work/county-permits-index.json` comes from #308's
+     `property_improvement` table joined to `parcel` on `property_cid`.
 3. Validate, hash, export and upload as for #191. Check that `hash` used the latest lexicon schema
    CIDs. The lexicon changed between #219 and #234.
 
