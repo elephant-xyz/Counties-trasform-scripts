@@ -1,5 +1,5 @@
-// Owner lines: a company name never ends in a bare connector (AND, &), and a line
-// that is a company only because of a trustee marker (TR / TRE) names trustees and is not written as a company.
+// Owner lines: a company name never ends in a bare connector (AND, &), and a line that is a company only because of a
+// trustee marker (TR / TRE) names people acting as trustees: they are written as people, unless the line mixes name orders.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,8 +56,20 @@ test('a company name never ends in a bare connector', () => {
   assert.deepEqual(r.companies, ['SMITH FAMILY TRUST']);
 });
 
-test('trustee lines (TR / TRE only) are not written as a company', () => {
+test('a trustee line names people: the TR / TRUSTEE label is dropped and the names are written as people', () => {
+  const r = owners({ OWNERNAME1: 'HADGIS JOHN S TRUSTEE', OWNERNAME2: 'CAVOSSA ANTHONY A & JOYCE M TR' });
+  assert.deepEqual(r.companies, []);
+  assert.deepEqual(r.people.sort(), ['Cavossa', 'Cavossa', 'Hadgis']);
+});
+
+test('a trustee line mixing name orders is not written (it cannot be read without guessing)', () => {
   const r = owners({ OWNERNAME1: 'EVELYN K GALLONI TR & GALLONI,EVELYN K TRE', OWNERNAME2: null });
+  assert.deepEqual(r.companies, []);
+  assert.deepEqual(r.people, []);
+});
+
+test('a trustee line with only initials for a first name is not written', () => {
+  const r = owners({ OWNERNAME1: 'GOMBERT TE LJ TR ET AL', OWNERNAME2: null });
   assert.deepEqual(r.companies, []);
   assert.deepEqual(r.people, []);
 });
