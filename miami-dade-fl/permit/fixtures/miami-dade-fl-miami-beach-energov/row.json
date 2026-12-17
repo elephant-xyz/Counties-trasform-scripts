@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "miami-dade",
+ "sourceKey": "miami-dade-fl-miami-beach-energov",
+ "permitNumber": "PLSPC2600874",
+ "requestIdentifier": "miami-dade-fl-miami-beach-energov:PLSPC2600874",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovcss.miamibeachfl.gov/energovprod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"PLSPC2600874\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T11:23:01.800Z"
+ }
+}
