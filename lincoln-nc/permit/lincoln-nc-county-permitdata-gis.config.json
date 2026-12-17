@@ -1,0 +1,21 @@
+{
+  "key": "lincoln-nc-county-permitdata-gis",
+  "name": "Lincoln County Permit Data snapshot (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "lincoln",
+  "countyName": "Lincoln",
+  "fips": "37109",
+  "endpoint": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/PermitData_May15th2026/FeatureServer/1/query/query",
+  "script": "elephant-xyz/county-scripts#104 lincoln-nc/permit/lincoln-nc-county-permitdata-gis.js",
+  "fields": {
+    "permit_number": "Permit_Number",
+    "parcel": "Parcel_ID",
+    "status": "Status",
+    "issued": "Issued_Date",
+    "type": [
+      "Permit_Type",
+      "Permit_Subtype"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "key": "person-nc-county-energov",
+  "name": "Person County Citizen Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "person",
+  "countyName": "Person",
+  "fips": "37145",
+  "endpoint": "https://personcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js",
+  "parcelPattern": "^[0-9.-]{15,22}$",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Person'",
+    "source": "county-scripts person-nc/county.js (NC OneMap parcels, idField parno, cntyname='Person')"
+  }
+}
