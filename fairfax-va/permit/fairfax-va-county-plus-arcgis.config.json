@@ -1,0 +1,29 @@
+{
+  "key": "fairfax-va-county-plus-arcgis",
+  "name": "Fairfax County Building Records PLUS (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "VA",
+  "county": "fairfax",
+  "countyName": "Fairfax",
+  "fips": "51059",
+  "endpoint": "https://services1.arcgis.com/ioennV6PpG5Xodq0/ArcGIS/rest/services/Building_Records_PLUS/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#100 fairfax-va/permit/fairfax-va-county-plus-arcgis.js",
+  "fields": {
+    "permit_number": "RECORDID",
+    "parcel": "PARCEL_ID",
+    "address": "ADDRESS_1",
+    "city": "CITY",
+    "state": "STATE",
+    "zip": "ZIP_CODE",
+    "status": "RECORD_STATUS",
+    "applied": "SUBMITTED_DATE",
+    "issued": "ISSUED_DATE",
+    "closed": "CLOSED_DATE",
+    "type": [
+      "APPTYPEALIAS"
+    ],
+    "description": [
+      "PROJECT_NAME"
+    ]
+  }
+}
