@@ -1,0 +1,71 @@
+{
+  "fips": "34005",
+  "loans": [
+    {
+      "instrumentNumber": "6057656",
+      "requestIdentifier": "burlington-nj-rec:6057656",
+      "recordDate": "2026-12-09",
+      "state": "NJ",
+      "county": "burlington-nj",
+      "sourceUrl": "https://press.co.burlington.nj.us/",
+      "pages": [
+        {
+          "vision": "loan-1-page-1-vision"
+        },
+        {
+          "vision": "loan-1-page-2-vision"
+        },
+        {
+          "vision": "loan-1-page-3-vision"
+        },
+        {
+          "vision": "loan-1-page-4-vision"
+        }
+      ]
+    },
+    {
+      "instrumentNumber": "6057651",
+      "requestIdentifier": "burlington-nj-rec:6057651",
+      "recordDate": "2026-12-09",
+      "state": "NJ",
+      "county": "burlington-nj",
+      "sourceUrl": "https://press.co.burlington.nj.us/",
+      "pages": [
+        {
+          "vision": "loan-2-page-1-vision"
+        },
+        {
+          "vision": "loan-2-page-2-vision"
+        },
+        {
+          "vision": "loan-2-page-3-vision"
+        },
+        {
+          "vision": "loan-2-page-4-vision"
+        }
+      ]
+    },
+    {
+      "instrumentNumber": "6057644",
+      "requestIdentifier": "burlington-nj-rec:6057644",
+      "recordDate": "2026-12-09",
+      "state": "NJ",
+      "county": "burlington-nj",
+      "sourceUrl": "https://press.co.burlington.nj.us/",
+      "pages": [
+        {
+          "vision": "loan-3-page-1-vision"
+        },
+        {
+          "vision": "loan-3-page-2-vision"
+        },
+        {
+          "vision": "loan-3-page-3-vision"
+        },
+        {
+          "vision": "loan-3-page-4-vision"
+        }
+      ]
+    }
+  ]
+}
