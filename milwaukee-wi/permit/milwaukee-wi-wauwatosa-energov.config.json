@@ -1,0 +1,12 @@
+{
+  "key": "milwaukee-wi-wauwatosa-energov",
+  "name": "City of Wauwatosa EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "WI",
+  "county": "milwaukee",
+  "countyName": "Milwaukee",
+  "fips": "55079",
+  "endpoint": "https://services.wauwatosa.net/EnerGov_prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#137 milwaukee-wi/permit/milwaukee-wi-wauwatosa-energov.js",
+  "parcelPattern": "^[0-9A-Za-z#&/][0-9A-Za-z .:#&\\-/]{0,40}$"
+}
