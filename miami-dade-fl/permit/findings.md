@@ -53,6 +53,11 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 ## miami-dade-fl-miami-beach-energov
 
 - Source: City of Miami Beach Civic Access Portal (EnerGov CSS) (energov), endpoint `https://energovcss.miamibeachfl.gov/energovprod/selfservice/api/energov/search/search`
-- Script: `elephant-xyz/county-scripts#103 miami-dade-fl/permit/miami-dade-fl-miami-beach-energov.js`
-- Prepare: error, 0/3 saved, 3 requests; last list window no list window answered
-- Result: recorded. The EnerGov search answered HTTP 500 on two attempts. Not tested further.
+- Script: `elephant-xyz/county-scripts#147 miami-dade-fl/permit/miami-dade-fl-miami-beach-energov.js` (branch `scripts/r1-energov-tenantid-l4`: the search now sends the portal's TenantID from api/tenants/gettenantslist; with tenantId 1 it answered HTTP 500)
+- Prepare (R1 retry 2026-12-17): prepared, 3/3 saved, 21 requests; last list window 2026-12-09 to 2026-12-09: 66 rows
+- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated)
+  - PLSPC2600874: linked to parcel 0232100480280 (source parcel number)
+  - SPR062635110: not linked: source parcel 9402653140ROW is not in the county format /^[0-9]{13}$/ (address 1745 MERIDIAN AVE UNIT ROW, MIAMI BEACH, FL 33139)
+  - SPR122636749: not linked: source parcel 9441953657ROW is not in the county format /^[0-9]{13}$/ (address 3120 COLLINS AVE UNIT ROW, MIAMI BEACH, FL 33140)
+- Parcel id format: config parcelPattern = county.js PARCEL_ID /^[0-9]{13}$/ (oracle/lane5-county-source-ventura-ca)
+- Fixture: `fixtures/miami-dade-fl-miami-beach-energov/`
