@@ -1,0 +1,424 @@
+{
+ "displayFieldName": "ACCOUNT_NO",
+ "fieldAliases": {
+  "FID": "FID",
+  "PARCELS_EID": "PARCELS_EID",
+  "STATE_PARCEL_NO": "STATE_PARCEL_NO",
+  "ACCOUNT_NO": "ACCOUNT_NO",
+  "SUBDIVISION_FILING_EID": "SUBDIVISION_FILING_EID",
+  "SUB_FILING_RECORDING_NO": "SUB_FILING_RECORDING_NO",
+  "DEDICATED_SUB_FILING_NAME": "DEDICATED_SUB_FILING_NAME",
+  "FILING_NO": "FILING_NO",
+  "FILING_DESCR": "FILING_DESCR",
+  "SUBDIVISION_NO": "SUBDIVISION_NO",
+  "PARCEL_NAME": "PARCEL_NAME",
+  "MISC_ANNO": "MISC_ANNO",
+  "DEEDED_AREA": "DEEDED_AREA",
+  "CALC_AREA": "CALC_AREA",
+  "BLOCK_NO": "BLOCK_NO",
+  "GIS_LEGAL_DESC": "GIS_LEGAL_DESC",
+  "CAMA_LEGAL_DESC": "CAMA_LEGAL_DESC",
+  "PARCEL_TYPE_CODE": "PARCEL_TYPE_CODE",
+  "PARCEL_TYPE": "PARCEL_TYPE",
+  "ACCOUNT_TYPE_CODE": "ACCOUNT_TYPE_CODE",
+  "ACCOUNT_SUBTYPE_CODE": "ACCOUNT_SUBTYPE_CODE",
+  "TAX_DISTRICT_NO": "TAX_DISTRICT_NO",
+  "LAND_ECONOMIC_AREA_CODE": "LAND_ECONOMIC_AREA_CODE",
+  "OWNER_NAME": "OWNER_NAME",
+  "MAILING_ADDRESS_LINE_1": "MAILING_ADDRESS_LINE_1",
+  "MAILING_ADDRESS_LINE_2": "MAILING_ADDRESS_LINE_2",
+  "MAILING_ADDRESS_LINE_3": "MAILING_ADDRESS_LINE_3",
+  "MAILING_CITY_NAME": "MAILING_CITY_NAME",
+  "MAILING_STATE": "MAILING_STATE",
+  "MAILING_ZIP_CODE": "MAILING_ZIP_CODE",
+  "MAILING_COUNTRY": "MAILING_COUNTRY",
+  "UNIT_NO": "UNIT_NO",
+  "UNIT_DESIGNATOR": "UNIT_DESIGNATOR",
+  "ADDRESS_NUMBER": "ADDRESS_NUMBER",
+  "ADDRESS_NUMBER_SUFFIX": "ADDRESS_NUMBER_SUFFIX",
+  "PRE_DIRECTION_CODE": "PRE_DIRECTION_CODE",
+  "STREET_NAME": "STREET_NAME",
+  "STREET_TYPE_CODE": "STREET_TYPE_CODE",
+  "POST_DIRECTION_CODE": "POST_DIRECTION_CODE",
+  "CITY_NAME": "CITY_NAME",
+  "LOCATION_ZIP_CODE": "LOCATION_ZIP_CODE",
+  "LOCATION_ADDRESS": "LOCATION_ADDRESS",
+  "STREET_NAME_FULL_UNIT": "STREET_NAME_FULL_UNIT",
+  "TOTAL_ACTUAL_VALUE": "TOTAL_ACTUAL_VALUE",
+  "TOTAL_ASSESSED_VALUE": "TOTAL_ASSESSED_VALUE",
+  "TOTAL_NET_ACRES": "TOTAL_NET_ACRES",
+  "FEDERAL_ID_NO": "FEDERAL_ID_NO",
+  "LOCATION_STATE_CODE": "LOCATION_STATE_CODE",
+  "REDUCED_MILL_LEVY": "REDUCED_MILL_LEVY",
+  "REDUCED_TAX_RATE": "REDUCED_TAX_RATE",
+  "TRACT": "TRACT",
+  "LATITUDE": "LATITUDE",
+  "LONGITUDE": "LONGITUDE"
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID"
+  },
+  {
+   "name": "PARCELS_EID",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCELS_EID"
+  },
+  {
+   "name": "STATE_PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "STATE_PARCEL_NO",
+   "length": 15
+  },
+  {
+   "name": "ACCOUNT_NO",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT_NO",
+   "length": 30
+  },
+  {
+   "name": "SUBDIVISION_FILING_EID",
+   "type": "esriFieldTypeInteger",
+   "alias": "SUBDIVISION_FILING_EID"
+  },
+  {
+   "name": "SUB_FILING_RECORDING_NO",
+   "type": "esriFieldTypeString",
+   "alias": "SUB_FILING_RECORDING_NO",
+   "length": 30
+  },
+  {
+   "name": "DEDICATED_SUB_FILING_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "DEDICATED_SUB_FILING_NAME",
+   "length": 256
+  },
+  {
+   "name": "FILING_NO",
+   "type": "esriFieldTypeString",
+   "alias": "FILING_NO",
+   "length": 30
+  },
+  {
+   "name": "FILING_DESCR",
+   "type": "esriFieldTypeString",
+   "alias": "FILING_DESCR",
+   "length": 80
+  },
+  {
+   "name": "SUBDIVISION_NO",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVISION_NO",
+   "length": 30
+  },
+  {
+   "name": "PARCEL_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NAME",
+   "length": 64
+  },
+  {
+   "name": "MISC_ANNO",
+   "type": "esriFieldTypeString",
+   "alias": "MISC_ANNO",
+   "length": 30
+  },
+  {
+   "name": "DEEDED_AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "DEEDED_AREA"
+  },
+  {
+   "name": "CALC_AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALC_AREA"
+  },
+  {
+   "name": "BLOCK_NO",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK_NO",
+   "length": 64
+  },
+  {
+   "name": "GIS_LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "GIS_LEGAL_DESC",
+   "length": 255
+  },
+  {
+   "name": "CAMA_LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_LEGAL_DESC",
+   "length": 1073741822
+  },
+  {
+   "name": "PARCEL_TYPE_CODE",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCEL_TYPE_CODE"
+  },
+  {
+   "name": "PARCEL_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_TYPE",
+   "length": 1073741822
+  },
+  {
+   "name": "ACCOUNT_TYPE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT_TYPE_CODE",
+   "length": 30
+  },
+  {
+   "name": "ACCOUNT_SUBTYPE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT_SUBTYPE_CODE",
+   "length": 30
+  },
+  {
+   "name": "TAX_DISTRICT_NO",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_DISTRICT_NO",
+   "length": 30
+  },
+  {
+   "name": "LAND_ECONOMIC_AREA_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_ECONOMIC_AREA_CODE",
+   "length": 1
+  },
+  {
+   "name": "OWNER_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAME",
+   "length": 256
+  },
+  {
+   "name": "MAILING_ADDRESS_LINE_1",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ADDRESS_LINE_1",
+   "length": 80
+  },
+  {
+   "name": "MAILING_ADDRESS_LINE_2",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ADDRESS_LINE_2",
+   "length": 80
+  },
+  {
+   "name": "MAILING_ADDRESS_LINE_3",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ADDRESS_LINE_3",
+   "length": 80
+  },
+  {
+   "name": "MAILING_CITY_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_CITY_NAME",
+   "length": 80
+  },
+  {
+   "name": "MAILING_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_STATE",
+   "length": 80
+  },
+  {
+   "name": "MAILING_ZIP_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ZIP_CODE",
+   "length": 30
+  },
+  {
+   "name": "MAILING_COUNTRY",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_COUNTRY",
+   "length": 80
+  },
+  {
+   "name": "UNIT_NO",
+   "type": "esriFieldTypeString",
+   "alias": "UNIT_NO",
+   "length": 30
+  },
+  {
+   "name": "UNIT_DESIGNATOR",
+   "type": "esriFieldTypeString",
+   "alias": "UNIT_DESIGNATOR",
+   "length": 30
+  },
+  {
+   "name": "ADDRESS_NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS_NUMBER",
+   "length": 15
+  },
+  {
+   "name": "ADDRESS_NUMBER_SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS_NUMBER_SUFFIX",
+   "length": 30
+  },
+  {
+   "name": "PRE_DIRECTION_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "PRE_DIRECTION_CODE",
+   "length": 50
+  },
+  {
+   "name": "STREET_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAME",
+   "length": 80
+  },
+  {
+   "name": "STREET_TYPE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_TYPE_CODE",
+   "length": 30
+  },
+  {
+   "name": "POST_DIRECTION_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "POST_DIRECTION_CODE",
+   "length": 50
+  },
+  {
+   "name": "CITY_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "CITY_NAME",
+   "length": 50
+  },
+  {
+   "name": "LOCATION_ZIP_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION_ZIP_CODE",
+   "length": 10
+  },
+  {
+   "name": "LOCATION_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION_ADDRESS",
+   "length": 291
+  },
+  {
+   "name": "STREET_NAME_FULL_UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAME_FULL_UNIT",
+   "length": 291
+  },
+  {
+   "name": "TOTAL_ACTUAL_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_ACTUAL_VALUE"
+  },
+  {
+   "name": "TOTAL_ASSESSED_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_ASSESSED_VALUE"
+  },
+  {
+   "name": "TOTAL_NET_ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_NET_ACRES"
+  },
+  {
+   "name": "FEDERAL_ID_NO",
+   "type": "esriFieldTypeString",
+   "alias": "FEDERAL_ID_NO",
+   "length": 30
+  },
+  {
+   "name": "LOCATION_STATE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION_STATE_CODE",
+   "length": 2
+  },
+  {
+   "name": "REDUCED_MILL_LEVY",
+   "type": "esriFieldTypeDouble",
+   "alias": "REDUCED_MILL_LEVY"
+  },
+  {
+   "name": "REDUCED_TAX_RATE",
+   "type": "esriFieldTypeDouble",
+   "alias": "REDUCED_TAX_RATE"
+  },
+  {
+   "name": "TRACT",
+   "type": "esriFieldTypeString",
+   "alias": "TRACT",
+   "length": 64
+  },
+  {
+   "name": "LATITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LATITUDE"
+  },
+  {
+   "name": "LONGITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LONGITUDE"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 63,
+    "PARCELS_EID": 2522396,
+    "STATE_PARCEL_NO": "234903406001",
+    "ACCOUNT_NO": "R0630934",
+    "SUBDIVISION_FILING_EID": 2416898,
+    "SUB_FILING_RECORDING_NO": "2026044411",
+    "DEDICATED_SUB_FILING_NAME": "PINERY VILLAGE",
+    "FILING_NO": "2",
+    "FILING_DESCR": "AMENDMENT 1",
+    "SUBDIVISION_NO": "49035",
+    "PARCEL_NAME": "16",
+    "MISC_ANNO": "LOT",
+    "DEEDED_AREA": 7.969,
+    "CALC_AREA": 7.96799377,
+    "BLOCK_NO": null,
+    "GIS_LEGAL_DESC": "LOT 16 PINERY VILLAGE 2 AMENDMENT 1    7.969 AM/L",
+    "CAMA_LEGAL_DESC": "LOT 16 PINERY VILLAGE 2 AMENDMENT 1 7.969 AM/L",
+    "PARCEL_TYPE_CODE": 1,
+    "PARCEL_TYPE": "LOT",
+    "ACCOUNT_TYPE_CODE": "Vacant Land",
+    "ACCOUNT_SUBTYPE_CODE": "Real",
+    "TAX_DISTRICT_NO": "3185",
+    "LAND_ECONOMIC_AREA_CODE": "",
+    "OWNER_NAME": "PTRV LLC",
+    "MAILING_ADDRESS_LINE_1": "8900 BROMPTON WAY",
+    "MAILING_ADDRESS_LINE_2": "",
+    "MAILING_ADDRESS_LINE_3": "",
+    "MAILING_CITY_NAME": "PARKER",
+    "MAILING_STATE": "CO",
+    "MAILING_ZIP_CODE": "801343980",
+    "MAILING_COUNTRY": "",
+    "UNIT_NO": "",
+    "UNIT_DESIGNATOR": "",
+    "ADDRESS_NUMBER": "7005",
+    "ADDRESS_NUMBER_SUFFIX": "",
+    "PRE_DIRECTION_CODE": "",
+    "STREET_NAME": "PINERY CENTER",
+    "STREET_TYPE_CODE": "BLVD",
+    "POST_DIRECTION_CODE": "",
+    "CITY_NAME": "PARKER",
+    "LOCATION_ZIP_CODE": "80134",
+    "LOCATION_ADDRESS": "7005 PINERY CENTER BLVD ",
+    "STREET_NAME_FULL_UNIT": "7005 PINERY CENTER BLVD ",
+    "TOTAL_ACTUAL_VALUE": 660986.0,
+    "TOTAL_ASSESSED_VALUE": 171860.0,
+    "TOTAL_NET_ACRES": 7.9686,
+    "FEDERAL_ID_NO": "",
+    "LOCATION_STATE_CODE": "CO",
+    "REDUCED_MILL_LEVY": 51.49,
+    "REDUCED_TAX_RATE": 0.05,
+    "TRACT": null,
+    "LATITUDE": 39.46532839,
+    "LONGITUDE": -104.76218014
+   }
+  }
+ ]
+}

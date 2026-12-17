@@ -1,0 +1,31 @@
+{
+  "countyName": "Adams",
+  "state": "CO",
+  "fips": "08001",
+  "layer": "https://services3.arcgis.com/4PNQOtAivErR7nbT/ArcGIS/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "PARCELNB",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL"
+    ],
+    "subdivision": "SUBNAME",
+    "owner": [
+      "OWNERNAME1",
+      "OWNERNAME2"
+    ],
+    "mail_street": [
+      "OWNERADDRESS"
+    ],
+    "mail_city": "OWNERCITY",
+    "mail_state": "OWNERSTATE",
+    "mail_zip": "OWNERZIP",
+    "situs_number": "STREETNO",
+    "situs_predir": "STREETDIR",
+    "situs_street": "STREETNAME",
+    "situs_suffix": "STREETSUF",
+    "situs_postdir": "STREETPOSTDIR",
+    "situs_city": "LOCCITY",
+    "situs_zip": "LOCZIP"
+  }
+}

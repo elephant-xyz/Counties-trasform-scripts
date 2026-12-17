@@ -1,0 +1,615 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 18,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MHSPACE",
+   "type": "esriFieldTypeString",
+   "alias": "MHSPACE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCOUNTTYP",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNTTYP",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCOUNTNO",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNTNO",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS1",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS1",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS2",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZIPCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AREAID",
+   "type": "esriFieldTypeString",
+   "alias": "AREAID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCTTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "ACCTTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BUSINESSNA",
+   "type": "esriFieldTypeString",
+   "alias": "BUSINESSNA",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAPNO",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNO",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BORDERINGC",
+   "type": "esriFieldTypeString",
+   "alias": "BORDERINGC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCCITY",
+   "type": "esriFieldTypeString",
+   "alias": "LOCCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNO",
+   "type": "esriFieldTypeString",
+   "alias": "STREETNO",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETDIR",
+   "type": "esriFieldTypeString",
+   "alias": "STREETDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNAME",
+   "type": "esriFieldTypeString",
+   "alias": "STREETNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETSUF",
+   "type": "esriFieldTypeString",
+   "alias": "STREETSUF",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETALP",
+   "type": "esriFieldTypeString",
+   "alias": "STREETALP",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDACT",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDACT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPACT",
+   "type": "esriFieldTypeDouble",
+   "alias": "IMPACT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALACT",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALACT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "IMPASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBCODE",
+   "type": "esriFieldTypeDouble",
+   "alias": "SUBCODE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "LOT",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEP",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALEP",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEDT",
+   "type": "esriFieldTypeDate",
+   "alias": "SALEDT",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASSRCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ASSRCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RANGE",
+   "type": "esriFieldTypeString",
+   "alias": "RANGE",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "SECTION",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "QTRSECTION",
+   "type": "esriFieldTypeString",
+   "alias": "QTRSECTION",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STR",
+   "type": "esriFieldTypeString",
+   "alias": "STR",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUB_BLK_LT",
+   "type": "esriFieldTypeString",
+   "alias": "SUB_BLK_LT",
+   "sqlType": "sqlTypeOther",
+   "length": 125,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "latitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "longitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STR2",
+   "type": "esriFieldTypeString",
+   "alias": "STR2",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GIS_Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS_Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARC3",
+   "type": "esriFieldTypeString",
+   "alias": "PARC3",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SBR_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "SBR_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Leng",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Leng",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RECEPTION_",
+   "type": "esriFieldTypeString",
+   "alias": "RECEPTION_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddressPre",
+   "type": "esriFieldTypeString",
+   "alias": "AddressPre",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LGLANDASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGLANDASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LGIMPASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGIMPASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALLGASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALLGASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCLANDASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "SCLANDASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCIMPASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "SCIMPASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALSCASD",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALSCASD",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 21,
+    "PARCEL": "002933000002",
+    "MHSPACE": " ",
+    "ACCOUNTTYP": "R",
+    "ACCOUNTNO": "R0004086",
+    "NAME": "ROUSE FARMS CO",
+    "ADDRESS1": "15627 COUNTY ROAD 108",
+    "ADDRESS2": " ",
+    "CITY": "NUNN",
+    "STATE": "CO",
+    "ZIPCODE": "806489603",
+    "LEGAL": "808 ALL 33 12 56",
+    "AREAID": "2407",
+    "ACCTTYPE": "Agricultural",
+    "BUSINESSNA": " ",
+    "MAPNO": " ",
+    "BORDERINGC": " ",
+    "LOCCITY": "WELD",
+    "STREETNO": "540",
+    "STREETDIR": " ",
+    "STREETNAME": "CR 134",
+    "STREETSUF": " ",
+    "STREETALP": " ",
+    "SITUS": "540 CR 134   WELD",
+    "LANDACT": 11543,
+    "IMPACT": 112922,
+    "TOTALACT": 124465,
+    "LANDASD": 2890,
+    "IMPASD": 12730,
+    "TOTALASD": 15620,
+    "SUBCODE": 0,
+    "SUBNAME": " ",
+    "BLOCK": " ",
+    "LOT": " ",
+    "SALEP": 950000,
+    "SALEDT": 1130803200000,
+    "DEEDTYPE": "WD",
+    "ASSRCODE": " ",
+    "TOWNSHIP": "12",
+    "RANGE": "56",
+    "SECTION": "33",
+    "QTRSECTION": " ",
+    "STR": "33 12 56 0",
+    "SUB_BLK_LT": " ",
+    "latitude": 40.97055893,
+    "longitude": -103.64039871,
+    "STR2": "S33 T12 R56",
+    "GIS_Acres": 638.718879421,
+    "PARC3": "002",
+    "SBR_NUM": " ",
+    "Shape_Leng": 21099.827113,
+    "RECEPTION_": "3336603",
+    "AddressPre": " ",
+    "LGLANDASD": 2890,
+    "LGIMPASD": 12730,
+    "TOTALLGASD": 15620,
+    "SCLANDASD": 2890,
+    "SCIMPASD": 13500,
+    "TOTALSCASD": 16390,
+    "Shape__Area": 4538328.87890625,
+    "Shape__Length": 8521.481280873808
+   }
+  }
+ ]
+}
