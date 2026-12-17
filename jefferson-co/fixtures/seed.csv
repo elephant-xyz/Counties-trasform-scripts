@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+41-283-06-001,41-283-06-001,GET,https://gisportal.jeffco.us/server2/rest/services/Parcel/MapServer/20/query,"{""where"":[""PIN='41-283-06-001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","32460 INVERNESS DR, EVERGREEN, CO 80439",Jefferson,08059
+49-184-18-033,49-184-18-033,GET,https://gisportal.jeffco.us/server2/rest/services/Parcel/MapServer/20/query,"{""where"":[""PIN='49-184-18-033'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","961 S ARBUTUS ST, LAKEWOOD, CO 80228",Jefferson,08059
+29-094-05-019,29-094-05-019,GET,https://gisportal.jeffco.us/server2/rest/services/Parcel/MapServer/20/query,"{""where"":[""PIN='29-094-05-019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10765 MOORE ST, WESTMINSTER, CO 80021",Jefferson,08059

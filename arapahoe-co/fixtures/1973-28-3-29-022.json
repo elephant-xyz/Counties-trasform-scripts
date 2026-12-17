@@ -1,0 +1,257 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "sharing",
+   "alias": "sharing",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "countyName",
+   "alias": "countyName",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "countyFips",
+   "alias": "countyFips",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "parcel_id",
+   "alias": "parcel_id",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "account",
+   "alias": "account",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "situsAdd",
+   "alias": "situsAdd",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "sitAddCty",
+   "alias": "sitAddCty",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "sitAddZip",
+   "alias": "sitAddZip",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "owner",
+   "alias": "owner",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "owner2",
+   "alias": "owner2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "ownerAdd",
+   "alias": "ownerAdd",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "ownAddCty",
+   "alias": "ownAddCty",
+   "type": "esriFieldTypeString",
+   "length": 150
+  },
+  {
+   "name": "ownAddStt",
+   "alias": "ownAddStt",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "ownAddCou",
+   "alias": "ownAddCou",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "ownAddZip",
+   "alias": "ownAddZip",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "legalDesc",
+   "alias": "legalDesc",
+   "type": "esriFieldTypeString",
+   "length": 2500
+  },
+  {
+   "name": "landSqft",
+   "alias": "landSqft",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "landAcres",
+   "alias": "landAcres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "block",
+   "alias": "block",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "lot",
+   "alias": "lot",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "subCode",
+   "alias": "subCode",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "subName",
+   "alias": "subName",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "zoningCode",
+   "alias": "zoningCode",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "zoningDesc",
+   "alias": "zoningDesc",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "landUseCde",
+   "alias": "landUseCde",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "landUseDsc",
+   "alias": "landUseDsc",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "saleDate",
+   "alias": "saleDate",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "salePrice",
+   "alias": "salePrice",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "apprValTot",
+   "alias": "apprValTot",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "asedValTot",
+   "alias": "asedValTot",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "URL",
+   "alias": "URL",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "dateReceived",
+   "alias": "dateReceived",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 464476,
+    "sharing": "Public",
+    "countyName": "Arapahoe",
+    "countyFips": "005",
+    "parcel_id": "1973-28-3-29-022",
+    "account": null,
+    "situsAdd": "2575 S SYRACUSE WAY Ste I306",
+    "sitAddCty": "DENVER",
+    "sitAddZip": "80231-3840",
+    "owner": "RAMIREZ LEASING HUNTERS RUN LLC",
+    "owner2": null,
+    "ownerAdd": "16801 E EUCLID AVE",
+    "ownAddCty": "CENTENNIAL",
+    "ownAddStt": "CO",
+    "ownAddCou": null,
+    "ownAddZip": "80016-1055",
+    "legalDesc": null,
+    "landSqft": null,
+    "landAcres": null,
+    "block": null,
+    "lot": null,
+    "subCode": "2913",
+    "subName": "HUNTERS RUN CONDOS",
+    "zoningCode": null,
+    "zoningDesc": null,
+    "landUseCde": null,
+    "landUseDsc": "Residential Condos",
+    "saleDate": "12/15/2021",
+    "salePrice": "0",
+    "apprValTot": "292900",
+    "asedValTot": "18306",
+    "URL": null,
+    "dateReceived": "4/23/2026",
+    "Shape__Area": 3.2523675765000007e-09,
+    "Shape__Length": 0.00023057828788851977
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+234903406001,234903406001,GET,https://apps.douglas.co.us/gisod/rest/services/DerivedData/MapServer/9/query,"{""where"":[""STATE_PARCEL_NO='234903406001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7005 PINERY CENTER BLVD, PARKER, CO 80134",Douglas,08035
+277334300001,277334300001,GET,https://apps.douglas.co.us/gisod/rest/services/DerivedData/MapServer/9/query,"{""where"":[""STATE_PARCEL_NO='277334300001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","15723 SPRING VALLEY RD, LARKSPUR, CO 80118",Douglas,08035
+222930310016,222930310016,GET,https://apps.douglas.co.us/gisod/rest/services/DerivedData/MapServer/9/query,"{""where"":[""STATE_PARCEL_NO='222930310016'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9165 LACE CACTUS ST, LITTLETON, CO 80125",Douglas,08035
