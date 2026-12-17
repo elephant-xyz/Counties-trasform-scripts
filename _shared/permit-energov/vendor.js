@@ -14,7 +14,13 @@ const VENDOR = {
     const t = (v) => cleanText(v);
     // AddressLine1 is the street line on most tenants; some put the number in AddressLine1 and the street in AddressLine2
     let line = t(a.AddressLine1);
-    if (line && /^\d+[A-Z]?$/i.test(line) && t(a.AddressLine2)) line = [line, t(a.PreDirection), t(a.AddressLine2), t(a.StreetTypeName), t(a.PostDirection)].filter(Boolean).join(" ");
+    // AddressLine2 can already end with the street type (Clarksville "CEDAR SPRINGS CIR" + StreetTypeName "CIR"): it is
+    // not written twice
+    if (line && /^\d+[A-Z]?$/i.test(line) && t(a.AddressLine2)) {
+      const street = t(a.AddressLine2), type = t(a.StreetTypeName);
+      const hasType = type && street.toUpperCase().split(/\s+/).pop() === type.toUpperCase();
+      line = [line, t(a.PreDirection), street, hasType ? null : type, t(a.PostDirection)].filter(Boolean).join(" ");
+    }
     if (!line && t(rec.AddressDisplay)) line = t(rec.AddressDisplay);
     const norm = {
       permit_number: t(rec.CaseNumber),
