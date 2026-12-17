@@ -6,6 +6,7 @@
   "county": "tippecanoe",
   "countyName": "Tippecanoe",
   "fips": "18157",
-  "endpoint": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous/",
-  "script": "elephant-xyz/county-scripts#101 tippecanoe-in/permit/tippecanoe-in-county-geopermits.js"
+  "endpoint": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous",
+  "script": "elephant-xyz/county-scripts#143 tippecanoe-in/permit/tippecanoe-in-county-geopermits.js",
+  "parcelPattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$"
 }
