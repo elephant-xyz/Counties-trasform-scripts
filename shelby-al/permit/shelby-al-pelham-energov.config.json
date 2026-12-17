@@ -1,0 +1,11 @@
+{
+  "key": "shelby-al-pelham-energov",
+  "name": "City of Pelham EnerGov Citizen Access",
+  "vendor": "energov",
+  "state": "AL",
+  "county": "shelby",
+  "countyName": "Shelby",
+  "fips": "01117",
+  "endpoint": "https://cityofpelhamal-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 shelby-al/permit/shelby-al-pelham-energov.js"
+}
