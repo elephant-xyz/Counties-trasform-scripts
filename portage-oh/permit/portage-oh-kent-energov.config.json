@@ -1,0 +1,11 @@
+{
+  "key": "portage-oh-kent-energov",
+  "name": "City of Kent EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "OH",
+  "county": "portage",
+  "countyName": "Portage",
+  "fips": "39133",
+  "endpoint": "https://cityofkentoh-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 portage-oh/permit/portage-oh-kent-energov.js"
+}

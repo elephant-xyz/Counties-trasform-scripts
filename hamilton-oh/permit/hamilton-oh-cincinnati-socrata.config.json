@@ -1,0 +1,37 @@
+{
+  "key": "hamilton-oh-cincinnati-socrata",
+  "name": "City of Cincinnati Building Permits (Socrata)",
+  "vendor": "socrata",
+  "state": "OH",
+  "county": "hamilton",
+  "countyName": "Hamilton",
+  "fips": "39061",
+  "endpoint": "https://data.cincinnati-oh.gov/resource/uhjb-xac9.json",
+  "script": "elephant-xyz/county-scripts#107 hamilton-oh/permit/hamilton-oh-cincinnati-socrata.js",
+  "fields": {
+    "permit_number": "permitnum",
+    "parcel": "pin",
+    "address": "originaladdress1",
+    "city": "originalcity",
+    "state": "originalstate",
+    "zip": "originalzip",
+    "status": "statuscurrent",
+    "applied": "applieddate",
+    "issued": "issueddate",
+    "fee": "fee",
+    "type": [
+      "permittypemapped",
+      "permittype"
+    ],
+    "action": [
+      "workclassmapped",
+      "workclass"
+    ],
+    "description": [
+      "description"
+    ],
+    "contractor": [
+      "companyname"
+    ]
+  }
+}
