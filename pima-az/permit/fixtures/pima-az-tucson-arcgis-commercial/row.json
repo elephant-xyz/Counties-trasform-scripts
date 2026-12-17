@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "AZ",
+ "county": "pima",
+ "sourceKey": "pima-az-tucson-arcgis-commercial",
+ "permitNumber": "TC-COM-1026-01677",
+ "requestIdentifier": "pima-az-tucson-arcgis-commercial:TC-COM-1026-01677",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.tucsonaz.gov/arcgis/rest/services/PublicMaps/PermitsCode/MapServer/81/query",
+  "multiValueQueryString": {
+   "where": [
+    "NUMBER='TC-COM-1026-01677'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:02:09.893Z"
+ }
+}
