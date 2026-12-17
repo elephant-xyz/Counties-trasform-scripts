@@ -17,7 +17,8 @@ const CONFIG = {
     ],
     "use_code": "ParcelClass",
     "acres": "Acreage",
-    "sale_date": "SaleDate"
+    "sale_date": "SaleDate",
+    "situs_city": "city"
   },
   "useCodes": {
     "100": {

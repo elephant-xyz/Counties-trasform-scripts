@@ -29,7 +29,8 @@ const CONFIG = {
     "situs": "Address",
     "situs_zip": "ZIP",
     "latitude": "Latitude",
-    "longitude": "Longitude"
+    "longitude": "Longitude",
+    "situs_city": "City"
   },
   "useCodes": {
     "100": {

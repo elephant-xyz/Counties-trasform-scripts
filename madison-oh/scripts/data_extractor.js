@@ -29,7 +29,9 @@ const CONFIG = {
       "Legal_Desc"
     ],
     "acres": "ACREAGE",
-    "sale_date": "XFER_DATE"
+    "sale_date": "XFER_DATE",
+    "situs_city": "City",
+    "deed_ref": "DEED"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's

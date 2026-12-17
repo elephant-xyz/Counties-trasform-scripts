@@ -34,7 +34,10 @@ const CONFIG = {
     "building_value": "Appraised_Buildings",
     "market_value": "Appraised_Total",
     "assessed_value": "Assessed_Total",
-    "tax_amount": "Total_Taxes"
+    "tax_amount": "Total_Taxes",
+    "situs_city": "Address_City",
+    "sale_date": "Sale_Date",
+    "sale_price": "Sale_Price"
   },
   "useCodes": {
     "100": {

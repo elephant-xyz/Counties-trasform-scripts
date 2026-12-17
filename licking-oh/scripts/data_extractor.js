@@ -36,7 +36,8 @@ const CONFIG = {
     "market_value": "MKTTOTVAL",
     "sale_date": "T1DATE",
     "sale_price": "T1SALEAMT",
-    "instrument": "T1DEEDLINK"
+    "instrument": "T1DEEDLINK",
+    "situs_city": "SITECITY"
   },
   "useCodes": {
     "100": {

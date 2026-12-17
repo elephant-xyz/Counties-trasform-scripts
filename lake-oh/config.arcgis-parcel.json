@@ -28,7 +28,8 @@
     "sale_date": "A_SALE_DATE",
     "sale_price": "A_SALE_AMOUNT",
     "latitude": "G_Y_COORD_DD",
-    "longitude": "G_X_COORD_DD"
+    "longitude": "G_X_COORD_DD",
+    "situs_city": "A_USPS_CITY"
   },
   "useCodes": {
     "100": {

@@ -3,7 +3,7 @@
 - Source: `https://gis.greenecountyohio.gov/webgis2/rest/services/OpenData/OpenData/MapServer/1/query` (public ArcGIS layer; no login, token or challenge on the test).
 - Samples: `E13000100120005900`, `E13000100160003800`, `E13000100060002000`. Script samples without a site address (not usable as a Seed): none.
 - Result: 3 of 3 parcels prepared, transformed and validated, hashed and packed (CAR validated). Validate errors: 0.
-- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (live on the run).
+- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (cached manifest (ELEPHANT_OFFLINE=1); the live endpoint answered HTTP 502 intermittently on 2026-12-16 night, so some runs used the manifest the CLI cached at 22:54 AKST).
 - Heartbeat: County, `https://gis.greenecountyohio.gov/webgis2/rest/services/OpenData/OpenData/MapServer/1/query?fips=39057`, RUNNING, prepare 3/3, transform 3/3 (HTTP 200).
 
 ## Field map
@@ -28,10 +28,13 @@
 | `market_value` | `Appraised_Total` |
 | `assessed_value` | `Assessed_Total` |
 | `tax_amount` | `Total_Taxes` |
+| `situs_city` | `Address_City` |
+| `sale_date` | `Sale_Date` |
+| `sale_price` | `Sale_Price` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `Parcel_Number`, `Address_Number`, `Address_PreDirection`, `Address_Street`, `Address_StreetSuffix`, `Address_PostDirection`, `Address_Unit`, `Address_City`, `Address_State`, `Property_City_St_Zip`, `Lot`, `Plat_Cabinet`, `Plat_Cabinet_Page`, `Plat_Book`, `Plat_Book_Page`, `Survey_Volume`, `Survey_Page`, `Sale_Date`, `Sale_Price`, `Valid_Sale`, `Class`, `School_District`, `Style`, `Stories`, `Card`, `Finished_Basement_Area`, `Bed_Rooms`, `Full_Baths`, `Half_Baths`, `Family_Rooms`, `Dining_Rooms`, `RecRoom`, `Total_Rooms`, `Basement`, `Fireplaces`, `Heat_Type`, `Heat_Source`, `District_Code`, `District`, `Taxing_District`, `Neighborhood`, `Taxpayer_Contact`, `Assessed_Land`, `Assessed_Buildings`, `Delinquent_Taxes_Due`, `Taxes_Net1st`, `Taxes_Net2nd`, `Taxes_Due1st`, `Taxes_Due2nd`, `Total_Taxes_Due`, `Has_CAUV`, `Has_Exemption`, `Has_Abatement`, `Has_TIF`, `Has_Agricultural_District`, `Has_Forestry_Management`, `Has_Contract`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `Parcel_Number`, `Address_Number`, `Address_PreDirection`, `Address_Street`, `Address_StreetSuffix`, `Address_PostDirection`, `Address_Unit`, `Address_State`, `Property_City_St_Zip`, `Lot`, `Plat_Cabinet`, `Plat_Cabinet_Page`, `Plat_Book`, `Plat_Book_Page`, `Survey_Volume`, `Survey_Page`, `Valid_Sale`, `Class`, `School_District`, `Style`, `Stories`, `Card`, `Finished_Basement_Area`, `Bed_Rooms`, `Full_Baths`, `Half_Baths`, `Family_Rooms`, `Dining_Rooms`, `RecRoom`, `Total_Rooms`, `Basement`, `Fireplaces`, `Heat_Type`, `Heat_Source`, `District_Code`, `District`, `Taxing_District`, `Neighborhood`, `Taxpayer_Contact`, `Assessed_Land`, `Assessed_Buildings`, `Delinquent_Taxes_Due`, `Taxes_Net1st`, `Taxes_Net2nd`, `Taxes_Due1st`, `Taxes_Due2nd`, `Total_Taxes_Due`, `Has_CAUV`, `Has_Exemption`, `Has_Abatement`, `Has_TIF`, `Has_Agricultural_District`, `Has_Forestry_Management`, `Has_Contract`.
 
 ## Transform notes
 

@@ -24,6 +24,8 @@
       "Legal_Desc"
     ],
     "acres": "ACREAGE",
-    "sale_date": "XFER_DATE"
+    "sale_date": "XFER_DATE",
+    "situs_city": "City",
+    "deed_ref": "DEED"
   }
 }

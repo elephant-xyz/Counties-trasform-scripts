@@ -46,7 +46,8 @@ const CONFIG = {
     "exemption_value": "certified_exempt_total",
     "tax_amount": "net_tax_total",
     "sale_date": "last_transfer_date",
-    "sale_price": "last_sales_amount"
+    "sale_price": "last_sales_amount",
+    "situs_city": "parcel_city"
   },
   "useCodes": {
     "5100": {

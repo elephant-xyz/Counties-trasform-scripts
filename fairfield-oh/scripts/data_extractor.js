@@ -13,7 +13,8 @@ const CONFIG = {
   "fields": {
     "situs": "PADDR1",
     "owner": [
-      "OWN1"
+      "OWN1",
+      "OWN2"
     ],
     "mail_street": [
       "MADDR1",
