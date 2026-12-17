@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "ID",
+ "county": "canyon",
+ "sourceKey": "canyon-id-county-bldg-permits-arcgis",
+ "permitNumber": "BP2022-0824",
+ "requestIdentifier": "canyon-id-county-bldg-permits-arcgis:BP2022-0824",
+ "recordDate": "2023-02-21",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://maps.canyonco.org/arcgisserver/rest/services/DSD/DSD_BLDG_PERMITS/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNum='BP2022-0824'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:11:37.656Z"
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "key": "canyon-id-county-bldg-permits-2023-arcgis",
+  "name": "Canyon County Building Permits NEW 2023 (all points)",
+  "vendor": "arcgis",
+  "state": "ID",
+  "county": "canyon",
+  "countyName": "Canyon",
+  "fips": "16027",
+  "endpoint": "https://maps.canyonco.org/arcgisserver/rest/services/DSD/Building_Permits_NEW_2023/FeatureServer/1/query",
+  "script": "elephant-xyz/county-scripts#107 canyon-id/permit/canyon-id-county-bldg-permits-2023-arcgis.js",
+  "fields": {
+    "permit_number": "BP_PermitNumber",
+    "parcel": "ACCOUNT",
+    "type": [
+      "BP_AppType",
+      "BP_SubType"
+    ],
+    "description": [
+      "BP_ProjectInfo"
+    ],
+    "contractor": [
+      "BP_Contractor"
+    ],
+    "address": "BP_Address",
+    "status": "BP_Status",
+    "applied": "BP_ReceivedDate",
+    "closed": "BP_DateClosed"
+  }
+}
