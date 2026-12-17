@@ -1,0 +1,315 @@
+{
+ "displayFieldName": "OwnerName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "ParcelNo": "ParcelNo",
+  "Calc_Acre": "Calc_Acre",
+  "RecordYear": "RecordYear",
+  "OwnerName": "OwnerName",
+  "OwnerName2": "OwnerName2",
+  "MailAddress1": "MailAddress1",
+  "MailAddress2": "MailAddress2",
+  "MailCity": "MailCity",
+  "MailState": "MailState",
+  "MailZip": "MailZip",
+  "Neighborhood": "Neighborhood",
+  "AssessmentClass": "AssessmentClass",
+  "SubDiv1": "SubDiv1",
+  "SubDiv2": "SubDiv2",
+  "Book1": "Book1",
+  "Book2": "Book2",
+  "Page1": "Page1",
+  "Page2": "Page2",
+  "Lot1": "Lot1",
+  "Lot2": "Lot2",
+  "Block1": "Block1",
+  "Block2": "Block2",
+  "MunicipalityCode": "MunicipalityCode",
+  "PropertyAddr1": "PropertyAddr1",
+  "PropertyCity": "PropertyCity",
+  "PropertyState": "PropertyState",
+  "PropertyZip": "PropertyZip",
+  "ForestAcreage": "ForestAcreage",
+  "TotalLandValue": "TotalLandValue",
+  "TotalImpValue": "TotalImpValue",
+  "TotalValue": "TotalValue",
+  "PID": "PID",
+  "FireDist": "FireDist",
+  "InstNbr": "InstNbr",
+  "InstDate": "InstDate",
+  "LANDUSECODE": "LANDUSECODE",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ParcelNo",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNo",
+   "length": 50
+  },
+  {
+   "name": "Calc_Acre",
+   "type": "esriFieldTypeDouble",
+   "alias": "Calc_Acre"
+  },
+  {
+   "name": "RecordYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "RecordYear"
+  },
+  {
+   "name": "OwnerName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName",
+   "length": 255
+  },
+  {
+   "name": "OwnerName2",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName2",
+   "length": 255
+  },
+  {
+   "name": "MailAddress1",
+   "type": "esriFieldTypeString",
+   "alias": "MailAddress1",
+   "length": 255
+  },
+  {
+   "name": "MailAddress2",
+   "type": "esriFieldTypeString",
+   "alias": "MailAddress2",
+   "length": 255
+  },
+  {
+   "name": "MailCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailCity",
+   "length": 50
+  },
+  {
+   "name": "MailState",
+   "type": "esriFieldTypeString",
+   "alias": "MailState",
+   "length": 20
+  },
+  {
+   "name": "MailZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailZip",
+   "length": 20
+  },
+  {
+   "name": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 100
+  },
+  {
+   "name": "AssessmentClass",
+   "type": "esriFieldTypeString",
+   "alias": "AssessmentClass",
+   "length": 20
+  },
+  {
+   "name": "SubDiv1",
+   "type": "esriFieldTypeString",
+   "alias": "SubDiv1",
+   "length": 100
+  },
+  {
+   "name": "SubDiv2",
+   "type": "esriFieldTypeString",
+   "alias": "SubDiv2",
+   "length": 100
+  },
+  {
+   "name": "Book1",
+   "type": "esriFieldTypeString",
+   "alias": "Book1",
+   "length": 20
+  },
+  {
+   "name": "Book2",
+   "type": "esriFieldTypeString",
+   "alias": "Book2",
+   "length": 20
+  },
+  {
+   "name": "Page1",
+   "type": "esriFieldTypeString",
+   "alias": "Page1",
+   "length": 20
+  },
+  {
+   "name": "Page2",
+   "type": "esriFieldTypeString",
+   "alias": "Page2",
+   "length": 20
+  },
+  {
+   "name": "Lot1",
+   "type": "esriFieldTypeString",
+   "alias": "Lot1",
+   "length": 20
+  },
+  {
+   "name": "Lot2",
+   "type": "esriFieldTypeString",
+   "alias": "Lot2",
+   "length": 20
+  },
+  {
+   "name": "Block1",
+   "type": "esriFieldTypeString",
+   "alias": "Block1",
+   "length": 20
+  },
+  {
+   "name": "Block2",
+   "type": "esriFieldTypeString",
+   "alias": "Block2",
+   "length": 20
+  },
+  {
+   "name": "MunicipalityCode",
+   "type": "esriFieldTypeString",
+   "alias": "MunicipalityCode",
+   "length": 20
+  },
+  {
+   "name": "PropertyAddr1",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyAddr1",
+   "length": 100
+  },
+  {
+   "name": "PropertyCity",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyCity",
+   "length": 50
+  },
+  {
+   "name": "PropertyState",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyState",
+   "length": 20
+  },
+  {
+   "name": "PropertyZip",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyZip",
+   "length": 20
+  },
+  {
+   "name": "ForestAcreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "ForestAcreage"
+  },
+  {
+   "name": "TotalLandValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalLandValue"
+  },
+  {
+   "name": "TotalImpValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalImpValue"
+  },
+  {
+   "name": "TotalValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalValue"
+  },
+  {
+   "name": "PID",
+   "type": "esriFieldTypeString",
+   "alias": "PID",
+   "length": 50
+  },
+  {
+   "name": "FireDist",
+   "type": "esriFieldTypeString",
+   "alias": "FireDist",
+   "length": 50
+  },
+  {
+   "name": "InstNbr",
+   "type": "esriFieldTypeString",
+   "alias": "InstNbr",
+   "length": 100
+  },
+  {
+   "name": "InstDate",
+   "type": "esriFieldTypeDate",
+   "alias": "InstDate",
+   "length": 8
+  },
+  {
+   "name": "LANDUSECODE",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LANDUSECODE"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 200,
+    "ParcelNo": "04 04 17 2 000 002.000            ",
+    "Calc_Acre": 1.00013526,
+    "RecordYear": 2026,
+    "OwnerName": "BRUNSON JOSEPH K                                                                                                                                                                                                                                               ",
+    "OwnerName2": "                                                                                                                                                                                                                                                               ",
+    "MailAddress1": "4785 COOSADA FERRY RD                                                                                                                                                                                                                                          ",
+    "MailAddress2": "                                                                                                                                                                                                                                                               ",
+    "MailCity": "MONTGOMERY                                       ",
+    "MailState": "AL                 ",
+    "MailZip": "36110              ",
+    "Neighborhood": "BRLS                                                                                               ",
+    "AssessmentClass": "2                  ",
+    "SubDiv1": "                                                                                                   ",
+    "SubDiv2": "                                                                                                   ",
+    "Book1": "                   ",
+    "Book2": "                   ",
+    "Page1": "                   ",
+    "Page2": "                   ",
+    "Lot1": "                   ",
+    "Lot2": "                   ",
+    "Block1": "                   ",
+    "Block2": "                   ",
+    "MunicipalityCode": "01                 ",
+    "PropertyAddr1": "4840 COOSADA FERRY RD                                                                              ",
+    "PropertyCity": "MONTGOMERY                                       ",
+    "PropertyState": "AL                 ",
+    "PropertyZip": "36110              ",
+    "ForestAcreage": 0.0,
+    "TotalLandValue": 12500.0,
+    "TotalImpValue": 265300.0,
+    "TotalValue": 277800.0,
+    "PID": "0404172000002000",
+    "FireDist": "I",
+    "InstNbr": null,
+    "InstDate": null,
+    "LANDUSECODE": null,
+    "Shape.STArea()": 43565.7408739516,
+    "Shape.STLength()": 834.9126844714947
+   }
+  }
+ ]
+}

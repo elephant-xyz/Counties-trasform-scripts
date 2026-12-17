@@ -1,0 +1,388 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Name",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ppin",
+   "type": "esriFieldTypeInteger",
+   "alias": "ppin",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pclnum",
+   "type": "esriFieldTypeString",
+   "alias": "pclnum",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tyYEAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "tyYEAR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "rctCODE",
+   "type": "esriFieldTypeString",
+   "alias": "rctCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pcloNAME",
+   "type": "esriFieldTypeString",
+   "alias": "pcloNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pcliLocati",
+   "type": "esriFieldTypeString",
+   "alias": "pcliLocati",
+   "sqlType": "sqlTypeOther",
+   "length": 61,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addSTRTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "addSTRTNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addSTRT1",
+   "type": "esriFieldTypeString",
+   "alias": "addSTRT1",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addSTRT2",
+   "type": "esriFieldTypeString",
+   "alias": "addSTRT2",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addCITY",
+   "type": "esriFieldTypeString",
+   "alias": "addCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "stABBR",
+   "type": "esriFieldTypeString",
+   "alias": "stABBR",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addZIP",
+   "type": "esriFieldTypeString",
+   "alias": "addZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 11,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tdDESC",
+   "type": "esriFieldTypeString",
+   "alias": "tdDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tdCODE",
+   "type": "esriFieldTypeString",
+   "alias": "tdCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "fdDESC",
+   "type": "esriFieldTypeString",
+   "alias": "fdDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "fdCODE",
+   "type": "esriFieldTypeString",
+   "alias": "fdCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdDESC",
+   "type": "esriFieldTypeString",
+   "alias": "subdDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdPLATBO",
+   "type": "esriFieldTypeString",
+   "alias": "subdPLATBO",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdPLATPA",
+   "type": "esriFieldTypeString",
+   "alias": "subdPLATPA",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "rtBLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "rtBLOCK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "rtLOT",
+   "type": "esriFieldTypeString",
+   "alias": "rtLOT",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deedDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "deedDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deedBOOK",
+   "type": "esriFieldTypeString",
+   "alias": "deedBOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deedPAGE",
+   "type": "esriFieldTypeString",
+   "alias": "deedPAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "rtDEED_ACR",
+   "type": "esriFieldTypeDouble",
+   "alias": "rtDEED_ACR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "rtMAP_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "rtMAP_ACRE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "appraised",
+   "type": "esriFieldTypeDouble",
+   "alias": "appraised",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddlNames",
+   "type": "esriFieldTypeString",
+   "alias": "AddlNames",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Improvemen",
+   "type": "esriFieldTypeString",
+   "alias": "Improvemen",
+   "sqlType": "sqlTypeOther",
+   "length": 125,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxClass",
+   "type": "esriFieldTypeString",
+   "alias": "TaxClass",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DB_PG",
+   "type": "esriFieldTypeString",
+   "alias": "DB_PG",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PB_PG",
+   "type": "esriFieldTypeString",
+   "alias": "PB_PG",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCNUM_FMT",
+   "type": "esriFieldTypeString",
+   "alias": "PCNUM_FMT",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 30,
+    "Name": "0103050000005003",
+    "ppin": 27950800,
+    "pclnum": "0103050000005003",
+    "tyYEAR": 2028,
+    "rctCODE": "R",
+    "pcloNAME": "DESI ALABAMA LLC",
+    "pcliLocati": "23801 HWY 69N",
+    "addSTRTNUM": " ",
+    "addSTRT1": "4698 MCGILL CT",
+    "addSTRT2": " ",
+    "addCITY": "BIRMINGHAM",
+    "stABBR": "AL",
+    "addZIP": "35226",
+    "tdDESC": "County North",
+    "tdCODE": "1",
+    "fdDESC": " ",
+    "fdCODE": " ",
+    "subdDESC": " ",
+    "subdPLATBO": " ",
+    "subdPLATPA": " ",
+    "rtBLOCK": " ",
+    "rtLOT": " ",
+    "deedDATE": 1635656400000,
+    "deedBOOK": "2021",
+    "deedPAGE": "32532",
+    "rtDEED_ACR": 0.7,
+    "rtMAP_ACRE": 0,
+    "appraised": 242400,
+    "AddlNames": " ",
+    "Improvemen": "CONVS,UTIL,PAVIN",
+    "TaxClass": "2",
+    "DB_PG": "2021/32532",
+    "PB_PG": " ",
+    "PCNUM_FMT": "01-03-05-0-000-005.003",
+    "Shape__Area": 4122.5234375,
+    "Shape__Length": 254.79119900402804
+   }
+  }
+ ]
+}

@@ -1,0 +1,250 @@
+{
+ "displayFieldName": "NeighborhoodName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TaxYear": "TaxYear",
+  "PIN": "PIN",
+  "PropertyAddress": "PropertyAddress",
+  "ParcelNum": "ParcelNum",
+  "PropertyOwner": "PropertyOwner",
+  "PreviousOwners": "PreviousOwners",
+  "AccountOwner": "AccountOwner",
+  "MailingAddress": "MailingAddress",
+  "TaxDistrict": "TaxDistrict",
+  "Abstract": "Abstract",
+  "ExemptCode": "ExemptCode",
+  "TotalLandValue": "TotalLandValue",
+  "TotalUseValue": "TotalUseValue",
+  "TotalBuildingValue": "TotalBuildingValue",
+  "TotalAppraisedValue": "TotalAppraisedValue",
+  "TotalAssessedValue": "TotalAssessedValue",
+  "Acres": "Acres",
+  "NeighborhoodName": "NeighborhoodName",
+  "SubdivisionCode": "SubdivisionCode",
+  "Subdivision": "Subdivision",
+  "SubLot": "SubLot",
+  "SubBlock": "SubBlock",
+  "DeedType": "DeedType",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "DeedDate": "DeedDate",
+  "PropertyDescription": "PropertyDescription",
+  "OBJECTID_1": "OBJECTID",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TaxYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "TaxYear"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 15
+  },
+  {
+   "name": "PropertyAddress",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyAddress",
+   "length": 61
+  },
+  {
+   "name": "ParcelNum",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNum",
+   "length": 256
+  },
+  {
+   "name": "PropertyOwner",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyOwner",
+   "length": 256
+  },
+  {
+   "name": "PreviousOwners",
+   "type": "esriFieldTypeString",
+   "alias": "PreviousOwners",
+   "length": 1073741822
+  },
+  {
+   "name": "AccountOwner",
+   "type": "esriFieldTypeString",
+   "alias": "AccountOwner",
+   "length": 1073741822
+  },
+  {
+   "name": "MailingAddress",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress",
+   "length": 256
+  },
+  {
+   "name": "TaxDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TaxDistrict",
+   "length": 213
+  },
+  {
+   "name": "Abstract",
+   "type": "esriFieldTypeString",
+   "alias": "Abstract",
+   "length": 3
+  },
+  {
+   "name": "ExemptCode",
+   "type": "esriFieldTypeString",
+   "alias": "ExemptCode",
+   "length": 1073741822
+  },
+  {
+   "name": "TotalLandValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalLandValue"
+  },
+  {
+   "name": "TotalUseValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalUseValue"
+  },
+  {
+   "name": "TotalBuildingValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalBuildingValue"
+  },
+  {
+   "name": "TotalAppraisedValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAppraisedValue"
+  },
+  {
+   "name": "TotalAssessedValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAssessedValue"
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "NeighborhoodName",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodName",
+   "length": 161
+  },
+  {
+   "name": "SubdivisionCode",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionCode",
+   "length": 200
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 255
+  },
+  {
+   "name": "SubLot",
+   "type": "esriFieldTypeString",
+   "alias": "SubLot",
+   "length": 50
+  },
+  {
+   "name": "SubBlock",
+   "type": "esriFieldTypeString",
+   "alias": "SubBlock",
+   "length": 20
+  },
+  {
+   "name": "DeedType",
+   "type": "esriFieldTypeString",
+   "alias": "DeedType",
+   "length": 20
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 25
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 25
+  },
+  {
+   "name": "DeedDate",
+   "type": "esriFieldTypeDate",
+   "alias": "DeedDate",
+   "length": 8
+  },
+  {
+   "name": "PropertyDescription",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyDescription",
+   "length": 1073741822
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "TaxYear": 2026,
+    "PIN": "1",
+    "PropertyAddress": "0 GRIMWOOD RD",
+    "ParcelNum": "04-07-36-0-001-055.000",
+    "PropertyOwner": "NORD, LINDA K & *** AND LINDA K NORD - 1/2 UND INT AND LINDA K NORD TRUSTEE UNDER THE NORD AND LIVING TRUST - 1/2 UND INT",
+    "PreviousOwners": "NORD, LINDA K TRUSTEE ***",
+    "AccountOwner": "NORD ***, NORD LINDA K",
+    "MailingAddress": "608 JACK THOMAS RD, TONEY, AL 35773-8537",
+    "TaxDistrict": "01 - COUNTY",
+    "Abstract": "E",
+    "ExemptCode": "H4",
+    "TotalLandValue": 924400.0,
+    "TotalUseValue": 64235.0,
+    "TotalBuildingValue": 0.0,
+    "TotalAppraisedValue": 924400.0,
+    "TotalAssessedValue": 6420.0,
+    "Acres": 145.0,
+    "NeighborhoodName": "HAZEL GREEN",
+    "SubdivisionCode": null,
+    "Subdivision": null,
+    "SubLot": null,
+    "SubBlock": "",
+    "DeedType": "WARR",
+    "DeedBook": "2009",
+    "DeedPage": "214180",
+    "DeedDate": 1235001600000,
+    "PropertyDescription": "SEC 36 T1S R1W  COMM AT THE SW COR OF SEC 36 TH N TO THE N\r\nMAR OF GRIMWOOD RD & THE POB TH N ALG SEC LINE 2637 FT TH E\r\n2630 FT TH S 1914 FT TH W 23 FT TH N 142.62 FT TH W 356.44\r\nFT TH S 548.75 FT TH E 316.2 FT TH S 346 FT TO THE N MAR OF\r\nGRIMWOOD RD TH W ALG SAID MAR 451 FT TH N 1268 FT TH W 330\r\nFT TH S TO THE N MAR OF GRIMWOOD RD TH WLY ALG SAID ROW TO\r\nTHE POB\r\n\r\n",
+    "OBJECTID_1": null,
+    "Shape.STArea()": 6296979.228881836,
+    "Shape.STLength()": 14011.928024632476
+   }
+  }
+ ]
+}
