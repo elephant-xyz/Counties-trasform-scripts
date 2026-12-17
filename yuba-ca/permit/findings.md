@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLDA26-0324: linked to parcel 040350011000 (source parcel number)
   - ELER26-0318: linked to parcel 013640008000 (source parcel number)
   - SOLR26-0425: linked to parcel 019823001000 (source parcel number)
+- Parcel id format: linked ids match county.js APN /^[0-9]{9,12}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/yuba-ca-county-energov/`

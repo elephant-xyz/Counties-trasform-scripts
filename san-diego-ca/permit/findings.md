@@ -18,15 +18,16 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: San Diego County PDS Building Permits (open data) (socrata), endpoint `https://data.sandiegocounty.gov/resource/red2-qccu.json`
 - Script: `elephant-xyz/county-scripts#102 san-diego-ca/permit/san-diego-ca-county-socrata.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 7 rows
-- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - PDS2025-RESALT-007190: linked to parcel 502-201-11-00 (source parcel number)
   - PDS2026-COMACC-000032: linked to parcel 648-071-06-00 (source parcel number)
   - PDS2026-COMALT-000435: linked to parcel 105-540-98-00 (source parcel number)
+- Parcel id format: linked ids 502-201-11-00, 648-071-06-00, 105-540-98-00 do NOT match county.js apn /^\d{10}$/ (feat/parcel-packages): the Seed will not join the county group until the id is mapped
 - Fixture: `fixtures/san-diego-ca-county-socrata/`
 
 ## san-diego-ca-san-diego-csv
 
 - Source: City of San Diego Development Permits (Approvals Issued, yearly CSV) (files), endpoint `https://data.sandiego.gov/datasets/development-permits/`
-- Script: `elephant-xyz/county-scripts#105 san-diego-ca/permit/san-diego-ca-san-diego-csv.js`
+- Script: `elephant-xyz/county-scripts#117 san-diego-ca/permit/san-diego-ca-san-diego-csv.js`
 - Prepare: partial, 2/3 saved, 8 requests; last list window 2025-12-10 to 2026-12-09: 2 rows
-- Result: recorded. The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: CSV text files (one per year, every approval of the year). The listing page is on data.sandiego.gov, which the script does not list in `hosts` (it lists seshat.datasd.org only): the test allowed both. Two yearly CSVs were saved.
+- Result: recorded. The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: CSV text files (one per year, every approval of the year). With the fixed script (county-scripts #117: data.sandiego.gov, the listing page host, added to `hosts`) a host limited to the script's own hosts listed and saved the 2026 and 2025 CSVs.

@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLD2025-05115: linked to parcel 26803116 (source parcel number)
   - BLD2026-03520: linked to parcel 26716112 (source parcel number)
   - BLD2026-05356: linked to parcel 35834130 (source parcel number)
+- Parcel id format: linked ids match county.js ASSESSMENT_NO /^[0-9-]{3,11}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/orange-ca-anaheim-arcgis/`

@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - B26-02743: linked to parcel 110020021 (source parcel number)
   - B26-03132: linked to parcel 115491008 (source parcel number)
   - B26-03253: linked to parcel 118070035 (source parcel number)
+- Parcel id format: linked ids match county.js apn /^\d{9}$/ (feat/parcel-packages)
 - Fixture: `fixtures/riverside-ca-corona-socrata/`
