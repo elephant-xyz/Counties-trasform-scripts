@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+06900013,06900013,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Brunswick' AND parno='06900013'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6072 ROCK CREEK RD NE, NC",Brunswick,37019
+240GA002,240GA002,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Brunswick' AND parno='240GA002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","426 SANDLEWOOD DR NW, NC",Brunswick,37019
+220HA027,220HA027,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Brunswick' AND parno='220HA027'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3225 EAST LAGOON CT, NC",Brunswick,37019

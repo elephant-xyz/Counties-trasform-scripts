@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+7762157271,7762157271,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Randolph' AND parno='7762157271'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1602-301 HUMBLE ST, ASHEBORO, NC",Randolph,37151
+7761520595,7761520595,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Randolph' AND parno='7761520595'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","453 PATTON AVE, ASHEBORO, NC",Randolph,37151
+7659343789,7659343789,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Randolph' AND parno='7659343789'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1427 SOUTHMONT DR, ASHEBORO, NC",Randolph,37151

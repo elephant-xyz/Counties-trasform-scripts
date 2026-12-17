@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+376404702969,376404702969,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Catawba' AND parno='376404702969'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3745 LOGANS RUN, NC",Catawba,37035
+371306482186,371306482186,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Catawba' AND parno='371306482186'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1341 20TH AVE NE, NC",Catawba,37035
+267701298965,267701298965,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Catawba' AND parno='267701298965'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3346 RHONEY FARM RD, NC",Catawba,37035

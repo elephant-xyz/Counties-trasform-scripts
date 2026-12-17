@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+049437,049437,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Nash' AND parno='049437'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1703 SPRING POND RD, NC",Nash,37127
+031548,031548,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Nash' AND parno='031548'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3931 TAYLORS STORE RD, NC",Nash,37127
+042728,042728,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Nash' AND parno='042728'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12 W ELM ST, NC",Nash,37127
