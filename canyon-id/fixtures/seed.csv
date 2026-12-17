@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+R1654500000,R1654500000,GET,https://maps.canyonco.org/arcgisserver/rest/services/Assessor/CCPublicTaxparcels/MapServer/0/query,"{""where"":[""ACCOUNT='R1654500000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","222 DAVIS AVE, ID",Canyon,16027
+R2298910000,R2298910000,GET,https://maps.canyonco.org/arcgisserver/rest/services/Assessor/CCPublicTaxparcels/MapServer/0/query,"{""where"":[""ACCOUNT='R2298910000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1421 N 58TH ST, ID",Canyon,16027
+R3285612800,R3285612800,GET,https://maps.canyonco.org/arcgisserver/rest/services/Assessor/CCPublicTaxparcels/MapServer/0/query,"{""where"":[""ACCOUNT='R3285612800'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","15073 COBALT SEA AVE, ID",Canyon,16027

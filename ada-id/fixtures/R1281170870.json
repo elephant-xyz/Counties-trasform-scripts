@@ -1,0 +1,338 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkt": "PROJCS[\"NAD_1983_Transverse_Mercator\",GEOGCS[\"GCS_North_American_1983\",DATUM[\"D_North_American_1983\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",2625138.996430666],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-115.75],PARAMETER[\"Scale_Factor\",1.00011328],PARAMETER[\"Latitude_Of_Origin\",41.66666666666666],UNIT[\"Foot_US\",0.3048006096012192]]"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPYEAR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PROPYEAR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "PROPCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPADDNUM",
+   "type": "esriFieldTypeString",
+   "alias": "PROPADDNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPPREDIR",
+   "type": "esriFieldTypeString",
+   "alias": "PROPPREDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPSTNM",
+   "type": "esriFieldTypeString",
+   "alias": "PROPSTNM",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPSTTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "PROPSTTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPPOST",
+   "type": "esriFieldTypeString",
+   "alias": "PROPPOST",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPUNIT",
+   "type": "esriFieldTypeString",
+   "alias": "PROPUNIT",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPUNUM",
+   "type": "esriFieldTypeString",
+   "alias": "PROPUNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "CITY_STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 41,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL1",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL2",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL3",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL4",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL4",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL5",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL5",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BANKCODE",
+   "type": "esriFieldTypeString",
+   "alias": "BANKCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CODEAREA",
+   "type": "esriFieldTypeString",
+   "alias": "CODEAREA",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOMEEXEMPT",
+   "type": "esriFieldTypeDouble",
+   "alias": "HOMEEXEMPT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "SECTION",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBNM",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNM",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CreationDate",
+   "type": "esriFieldTypeDate",
+   "alias": "CreationDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Creator",
+   "type": "esriFieldTypeString",
+   "alias": "Creator",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EditDate",
+   "type": "esriFieldTypeDate",
+   "alias": "EditDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PARCEL": "R1281170870",
+    "PROPYEAR": 2026,
+    "PROPCODE": "C",
+    "ADDRESS": "100 N 8TH ST  STE 808                                       ",
+    "PROPADDNUM": "100       ",
+    "PROPPREDIR": "N ",
+    "PROPSTNM": "8TH                      ",
+    "PROPSTTYPE": "ST        ",
+    "PROPPOST": "  ",
+    "PROPUNIT": "STE       ",
+    "PROPUNUM": "808       ",
+    "CITY_STATE": "BOISE, ID 83702-0000                     ",
+    "LEGAL1": "UNIT 104                      ",
+    "LEGAL2": "CAPITOL TERRACE CONDOS AMD #2 ",
+    "LEGAL3": "                              ",
+    "LEGAL4": "                              ",
+    "LEGAL5": "                              ",
+    "ZONING": "MX-5/CD-O",
+    "BANKCODE": "   ",
+    "CODEAREA": "01-6  ",
+    "TOTALVALUE": 0,
+    "HOMEEXEMPT": 0,
+    "ACRES": 0,
+    "SECTION": "3N2E10",
+    "SUBNM": "CAPITOL TERRACE CONDO PA NO 02          ",
+    "Shape__Area": 745.142822265625,
+    "Shape__Length": 120.18117604966442,
+    "CreationDate": null,
+    "Creator": null,
+    "EditDate": null,
+    "Editor": null
+   }
+  }
+ ]
+}

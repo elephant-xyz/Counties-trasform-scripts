@@ -1,0 +1,24 @@
+{
+  "countyName": "Ada",
+  "state": "ID",
+  "fips": "16001",
+  "layer": "https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Parcels/FeatureServer/5/query",
+  "idField": "PARCEL",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3",
+      "LEGAL4",
+      "LEGAL5"
+    ],
+    "subdivision": "SUBNM",
+    "zoning": "ZONING",
+    "acres": "ACRES",
+    "tax_year": "PROPYEAR",
+    "market_value": "TOTALVALUE",
+    "exemption_value": "HOMEEXEMPT",
+    "situs": "ADDRESS"
+  }
+}
