@@ -1,0 +1,11 @@
+{
+  "key": "beaufort-sc-county-energov",
+  "name": "Beaufort County SC EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "beaufort",
+  "countyName": "Beaufort",
+  "fips": "45013",
+  "endpoint": "https://beaufortcountysc-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 beaufort-sc/permit/beaufort-sc-county-energov.js"
+}

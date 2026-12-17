@@ -1,0 +1,28 @@
+{
+  "key": "beaufort-sc-bluffton-arcgis",
+  "name": "Town of Bluffton Permit Application Finder (ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "SC",
+  "county": "beaufort",
+  "countyName": "Beaufort",
+  "fips": "45013",
+  "endpoint": "https://services2.arcgis.com/emqdvAOVfTSmahz0/arcgis/rest/services/Permits/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#102 beaufort-sc/permit/beaufort-sc-bluffton-arcgis.js",
+  "fields": {
+    "permit_number": "PermitID",
+    "parcel": "ParcelNumber",
+    "address": "SitusAddress",
+    "status": "Status",
+    "applied": "ApplicationDate",
+    "issued": "IssueDate",
+    "finaled": "FinalizeDate",
+    "completed": "CompleteDate",
+    "type": [
+      "Type"
+    ],
+    "description": [
+      "Description",
+      "ProjectName"
+    ]
+  }
+}

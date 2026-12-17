@@ -1,0 +1,11 @@
+{
+  "key": "richland-sc-columbia-energov",
+  "name": "City of Columbia SC Access Portal (Tyler EnerGov CSS)",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "richland",
+  "countyName": "Richland",
+  "fips": "45079",
+  "endpoint": "https://cityofcolumbiasc-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 richland-sc/permit/richland-sc-columbia-energov.js"
+}
