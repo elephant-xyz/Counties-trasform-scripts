@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OH",
+ "county": "hamilton",
+ "sourceKey": "hamilton-oh-cincinnati-socrata",
+ "permitNumber": "2025P10074",
+ "requestIdentifier": "hamilton-oh-cincinnati-socrata:2025P10074",
+ "recordDate": "2026-12-14",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.cincinnati-oh.gov/resource/uhjb-xac9.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permitnum='2025P10074'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T07:56:11.291Z"
+ }
+}

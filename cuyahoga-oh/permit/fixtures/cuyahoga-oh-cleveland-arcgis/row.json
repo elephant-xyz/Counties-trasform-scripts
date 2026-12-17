@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OH",
+ "county": "cuyahoga",
+ "sourceKey": "cuyahoga-oh-cleveland-arcgis",
+ "permitNumber": "B26053161",
+ "requestIdentifier": "cuyahoga-oh-cleveland-arcgis:B26053161",
+ "recordDate": "2026-12-11",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Building_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMIT_ID='B26053161'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:56:29.309Z"
+ }
+}

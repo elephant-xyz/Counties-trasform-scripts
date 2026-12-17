@@ -1,0 +1,11 @@
+{
+  "key": "clermont-oh-county-energov",
+  "name": "Clermont County EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "OH",
+  "county": "clermont",
+  "countyName": "Clermont",
+  "fips": "39025",
+  "endpoint": "https://clermontcountyoh-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 clermont-oh/permit/clermont-oh-county-energov.js"
+}
