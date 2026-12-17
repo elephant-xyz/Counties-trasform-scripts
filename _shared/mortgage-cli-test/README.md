@@ -20,7 +20,7 @@ every county uses the same `dist/mortgage.zip`.
 
 | File | What it does |
 | --- | --- |
-| `host.mjs` | Local host for a county `handler.js` (`open`/`list`/`fetch`). `tools.http.request` reaches one locked host, one request at a time, paced >= 1.5 s, plain browser UA with "elephant-oracle open-data", redirects not followed, only cookies that host set in this run. `tools.cheerio` from the county-scripts checkout, `tools.session = {}`, `tools.store.saveDocument` to `<run>/docs/<n>/`. `tools.browser` refuses, and `params.disclaimerApproved` is always `false`: a handler that needs the operator's browser, a login, a CAPTCHA or a disclaimer approval stops and is recorded, not run. |
+| `host.mjs` | Local host for a county `handler.js` (`open`/`list`/`fetch`). `tools.http.request` reaches one locked host (plus any `--also-host a,b`, for a recorder whose images sit on a second host; each keeps its own cookie jar and all share the one queue and pacing; hold every listed host's lock), one request at a time, paced >= 1.5 s, plain browser UA with "elephant-oracle open-data", redirects not followed, only cookies that host set in this run. `tools.cheerio` from the county-scripts checkout, `tools.session = {}`, `tools.store.saveDocument` to `<run>/docs/<n>/`. `tools.browser` refuses, and `params.disclaimerApproved` is always `false`: a handler that needs the operator's browser, a login, a CAPTCHA or a disclaimer approval stops and is recorded, not run. |
 | `ocr.swift` | PDF -> per-page Vision boxes `[text, left, top, height, width, confidence]` (top-left origin), the `OcrItem` the package's `orderPage` reads. |
 | `prepare.mjs` | Saved documents -> prepared input ZIPs. Uses the package's own exported `orderPage`, `record` and `seed`. Writes `captures.json`, `captures/receipt.json` with each loan's `pages: [{vision}]` (text captures; the CLI build here has no `ocr()`/`readCaptureBytes`, so the `document` variant cannot run), `captures/<loan>-page-<p>-vision.txt`, and `parcel.json` + `address.json` only with a Seed. |
 | `pipeline.sh` | transform -> validate -> (with a Seed) `package` -> validate CAR, for every prepared input. |
@@ -32,6 +32,7 @@ Per county (`<slug>/mortgage/pipeline/run.sh`):
 H=recorder.example.gov
 lockf -k ~/oracle-jobs/tx/work/locks/$H.lock node host.mjs list  --handler <county>/handler.js --host $H --from D --to D --out run/
 lockf -k ~/oracle-jobs/tx/work/locks/$H.lock node host.mjs fetch --handler <county>/handler.js --host $H --rows run/rows.json --take 3 --out run/
+# images on a second host H2: lockf -k .../locks/$H.lock lockf -k .../locks/$H2.lock node host.mjs fetch ... --host $H --also-host $H2
 node prepare.mjs --run run/ --package ~/oracle-jobs/tx/wt/cs-mortgage/dist/mortgage/handler.js --fips <fips> --source-url https://$H/ [--seed document]
 ./pipeline.sh run/
 ```
