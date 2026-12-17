@@ -34,16 +34,6 @@ test('requestedId reads a form-body field in a sandbox without URLSearchParams',
   assert.equal(rid({ body: 'a=1' }, { idParam: 'PermitNo', fields: {} }), null)
 })
 
-test('a numeric id field compared unquoted is the requested id, before a scoping literal', () => {
-  const src = fs.readFileSync(new URL('../common.js', import.meta.url), 'utf8')
-  const ctx = vm.createContext({ module: { exports: {} }, exports: {}, console })
-  vm.runInContext(src + '\n;globalThis.__rid = requestedId;', ctx)
-  const req = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (OBJECTID=175)"] } }
-  assert.equal(ctx.__rid(req, { fields: { permit_number: 'OBJECTID' } }), '175')
-  const q = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (PERMIT='B-1')"] } }
-  assert.equal(ctx.__rid(q, { fields: { permit_number: 'PERMIT' } }), 'B-1')
-})
-
 import { addressFromFeatures } from '../pipeline.mjs'
 
 test('parcel -> its one site address (parts, city, zip); repeats count once', () => {
@@ -57,4 +47,14 @@ test('two different addresses, or none with a house number, give no address', ()
   assert.match(addressFromFeatures([feat({ SITE: '1 A ST' }), feat({ SITE: '3 A ST' })], L, 'WA').reason, /2 different/)
   assert.match(addressFromFeatures([feat({ SITE: 'A ST' })], L, 'WA').reason, /no site address/)
   assert.deepEqual(addressFromFeatures([feat({ SITE: '12  oak st' })], L, 'WA'), { address: '12 OAK ST, WA' })
+})
+
+test('a numeric id field compared unquoted is the requested id, before a scoping literal', () => {
+  const src = fs.readFileSync(new URL('../common.js', import.meta.url), 'utf8')
+  const ctx = vm.createContext({ module: { exports: {} }, exports: {}, console })
+  vm.runInContext(src + '\n;globalThis.__rid = requestedId;', ctx)
+  const req = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (OBJECTID=175)"] } }
+  assert.equal(ctx.__rid(req, { fields: { permit_number: 'OBJECTID' } }), '175')
+  const q = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (PERMIT='B-1')"] } }
+  assert.equal(ctx.__rid(q, { fields: { permit_number: 'PERMIT' } }), 'B-1')
 })
