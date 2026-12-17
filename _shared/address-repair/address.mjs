@@ -140,10 +140,7 @@ function parseOne(text, hint, twoLetter) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  // A spelled-out direction is also part of the name when a word name follows it ("SOUTH BEND DR" in Durham is
-  // South Bend Dr, not S Bend Dr). It is a pre-directional only before a numbered street ("NORTH 14TH ST").
-  const dirIsName = toks[0] in DIR_WORDS && toks.length >= 2 &&
-    ((suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter))) || !/^\d/.test(toks[1]));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.

@@ -193,19 +193,14 @@ test('two-letter county suffixes CR, BV, PY, TL, only for a text that does not p
   assert.deepEqual([f('500 CR 23').street_name, f('500 CR 23').street_suffix_type], ['CR 23', null]);
 });
 
-test('spelled-out direction before a word name is part of the name (Durham NC)', () => {
+test('a spelled-out leading direction is a pre-directional, as USPS Pub 28 standardizes it', () => {
+  // "SOUTH BEND DR" (Durham NC) reads S + BEND like "WEST MAIN ST" reads W + MAIN; only a direction directly
+  // before the sole suffix is the name itself ("NORTH ST", "NORTH BLVD W").
   const x = f('315 SOUTH BEND DR, DURHAM, NC 27713');
-  assert.equal(x.street_pre_directional_text, null);
-  assert.equal(x.street_name, 'SOUTH BEND');
-  assert.equal(x.street_suffix_type, 'Dr');
+  assert.equal(x.street_pre_directional_text, 'S');
+  assert.equal(x.street_name, 'BEND');
+  assert.equal(f('100 WEST MAIN ST, ROCHESTER, NH 03867').street_pre_directional_text, 'W');
   assert.equal(f('10 NORTH ST, RALEIGH, NC 27601').street_name, 'NORTH');
-});
-
-test('spelled-out direction before a numbered street is a pre-directional', () => {
-  const x = f('100 NORTH 14TH ST, WILMINGTON, NC 28401');
-  assert.equal(x.street_pre_directional_text, 'N');
-  assert.equal(x.street_name, '14TH');
-  assert.equal(f('100 S MAIN ST, WILMINGTON, NC 28401').street_pre_directional_text, 'S');
 });
 
 test("a state's numbered route is the street name, not a unit (Johnston NC)", () => {
