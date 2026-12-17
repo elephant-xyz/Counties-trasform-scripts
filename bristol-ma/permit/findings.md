@@ -38,7 +38,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - R-26-0869: unlinked: the permit names no parcel number (address 5 EDDY STREET, FAIRHAVEN, MA)
   - R-26-0870: unlinked: the permit names no parcel number (address 108 PLEASANT STREET, FAIRHAVEN, MA)
 - Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=94); layer and id from county-scripts bristol-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 94
-- Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/bristol-ma-fairhaven-permiteyes/`
 
 ## bristol-ma-taunton-permiteyes

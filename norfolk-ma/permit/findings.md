@@ -12,7 +12,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - P-26-0785: unlinked: the permit names no parcel number (address 117 ELEANOR DRIVE, BRAINTREE, MA)
   - SH-26-1581: unlinked: the permit names no parcel number (address 87 COCHATO ROAD, BRAINTREE, MA)
 - Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=40); layer and id from county-scripts norfolk-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 40
-- Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/norfolk-ma-braintree-permiteyes/`
 
 ## norfolk-ma-foxborough-permiteyes
