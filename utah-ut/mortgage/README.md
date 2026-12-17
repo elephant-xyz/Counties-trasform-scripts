@@ -32,12 +32,16 @@ These were the first requests of the pass, each under its host lock, on 2026-12-
 
 | Instrument | PDF pages | Pages read | Loan amount | Maturity | Borrowers | Seed | Review |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 97255-2026 | 8 | [1, 2, 3, 4] | 140443.15 | 2066-12-01 | 2 read | held: printed parcel "37-023-003" is not the 2-3-4 serial form | missing note_date |
+| 97255-2026 | 8 | [1, 2, 3, 4] | 140443.15 | 2066-12-01 | 2 read | held: printed "37-023-003" is not the 2-3-4 serial form (see below) | missing note_date |
 | 97258-2026 | 12 | [1, 2, 3, 4] | 68217 | 2046-11-28 | 1 read | held: no parcel number on the document | missing note_date |
 | 97259-2026 | 8 | [1, 2, 3, 4] | - | - | 1 read | seeded: parcel 431090061 (printed "43-109-0061") | missing loan_amount, note_date, maturity_date (revolving-credit deed of trust) |
 
-- **CLI.** The lane did not run `pipeline.sh`.
-  - Its live `validate` uses the default schema cache, which this lane must not touch.
-  - The Seedless input fails on CLI 230def2 (needs elephant-cli#299).
-  - Run `pipeline/run.sh` with `PRE238=<pinned cache>` on a machine where that is allowed. The one seeded input (`loan-3`) can then go through transform, package and CAR validate.
+- **CLI.** The seeded input (`loan-3`, parcel 431090061) went through transform 1/3, validate 1/3, package and CAR validate. The run was offline against the pinned pre-lexicon-#238 cache, by hand, with every step under `ELEPHANT_OFFLINE=1 ELEPHANT_SCHEMA_CACHE_DIR=~/oracle-jobs/tx/work/schema-cache-pre238`.
+  - `transform --data-group Mortgage --embed-captures`: ok. Files written: `address`, `loan_1`, `loan_has_address_1`, `parcel`, `parcel_has_loan_1`, `person_1_1`, `person_has_loan_1_1`, `source_http_request`.
+  - `validate`: 1 data group, 0 errors ("All data groups passed validation").
+  - `package`: Property CID `baguqeera6fabv7ywjxbdzqjcin47n7hwvm5qihp5f2qdfupsjkfsqzcqntgq`. The CAR validate passed every check. Nothing was uploaded.
+  - `pipeline.sh` was not used, because its first `validate` always runs against the live lexicon and the default schema cache. The two Seedless loans were not run (CLI 230def2 needs elephant-cli#299).
+- **37-023-003 (entry 97255).** The county's own index (`document.asp?avEntry=97255&avYear=2026`) lists serial `37:023:0003` for this document, so the printed text drops the last segment's leading zero.
+  - Neither `utah-ut/county.js` (nine-digit `PARCEL_ID`) nor the Recorder documents that short form as a serial, so `parcelIdentifier` keeps it held instead of guessing the padding.
+  - Seeding from the index's "Serial Number(s)" field, rather than the printed text, would be a design change.
 - **Fixture.** `fixture/receipt.json` holds the two prepared inputs' receipts: per loan, `instrumentNumber`, `requestIdentifier`, `recordDate`, `state`, `county`, `sourceUrl` and `pages: [{vision}]`. It contains no PDFs and no OCR text.
