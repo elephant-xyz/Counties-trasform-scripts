@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "randolph",
+ "sourceKey": "randolph-nc-county-esuite",
+ "permitNumber": "0003821",
+ "requestIdentifier": "randolph-nc-county-esuite:0003821",
+ "recordDate": null,
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://esuite.randolphcountync.gov/eSuite.Permits/ContractorPermitDetailsPage/ContractorPermitDetails.aspx",
+  "multiValueQueryString": {
+   "id": [
+    "389862"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "esuite",
+  "capturedAt": "2026-12-17T08:08:46.428Z"
+ }
+}

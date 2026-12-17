@@ -1,0 +1,30 @@
+{
+  "key": "durham-nc-all-building-permits-arcgis",
+  "name": "Durham All Building Permits (ArcGIS Hub)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "durham",
+  "countyName": "Durham",
+  "fips": "37063",
+  "endpoint": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Inspections/FeatureServer/12/query/query",
+  "script": "elephant-xyz/county-scripts#104 durham-nc/permit/durham-nc-all-building-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNum",
+    "parcel": "PID",
+    "status": "PmtStatus",
+    "issued": "ISSUE_DATE",
+    "completed": "CO_SIGNOFF_DATE",
+    "type": [
+      "BLD_Type",
+      "Occupancy",
+      "PROJECT_TYPE"
+    ],
+    "action": [
+      "BLDB_ACTIVITY_1"
+    ],
+    "description": [
+      "DESCRIPTION",
+      "PROJECT_NAME"
+    ]
+  }
+}

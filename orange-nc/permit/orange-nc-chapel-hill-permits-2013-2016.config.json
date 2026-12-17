@@ -1,0 +1,13 @@
+{
+  "key": "orange-nc-chapel-hill-permits-2013-2016",
+  "name": "Chapel Hill Permits Issued 2013 to 2016 (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "orange",
+  "countyName": "Orange",
+  "fips": "37135",
+  "endpoint": "https://services2.arcgis.com/7KRXAKALbBGlCW77/arcgis/rest/services/Permits_Issued_2013_to_2016/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-chapel-hill-permits-2013-2016.js",
+  "status": "recorded",
+  "reason": "Static 2013-2016 dataset: no rows in the year to 2026-12-09 nor in 2016 (windows up to 366 days ending 2016-12-31). Not tested further."
+}

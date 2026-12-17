@@ -1,0 +1,11 @@
+{
+  "key": "randolph-nc-county-esuite",
+  "name": "Randolph County eSuite Permits",
+  "vendor": "esuite",
+  "state": "NC",
+  "county": "randolph",
+  "countyName": "Randolph",
+  "fips": "37151",
+  "endpoint": "https://esuite.randolphcountync.gov/eSuite.Permits",
+  "script": "elephant-xyz/county-scripts#104 randolph-nc/permit/randolph-nc-county-esuite.js"
+}

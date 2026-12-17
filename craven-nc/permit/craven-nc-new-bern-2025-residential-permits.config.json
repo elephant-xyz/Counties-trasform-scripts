@@ -1,0 +1,25 @@
+{
+  "key": "craven-nc-new-bern-2025-residential-permits",
+  "name": "New Bern 2025 Residential Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "craven",
+  "countyName": "Craven",
+  "fips": "37049",
+  "endpoint": "https://services.arcgis.com/dgTfTbo7vv4DUTMz/arcgis/rest/services/2025_Residential_Permits/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 craven-nc/permit/craven-nc-new-bern-2025-residential-permits.js",
+  "fields": {
+    "permit_number": "PERMIT_NO",
+    "parcel": "PID",
+    "address": "ADDRESS",
+    "fee": "FEE",
+    "issued": "DATE_ISSUE",
+    "type": [
+      "TYPE2",
+      "TYPE"
+    ],
+    "description": [
+      "DESCRIPT"
+    ]
+  }
+}

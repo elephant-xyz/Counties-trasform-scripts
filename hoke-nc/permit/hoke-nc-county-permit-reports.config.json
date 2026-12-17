@@ -1,0 +1,13 @@
+{
+  "key": "hoke-nc-county-permit-reports",
+  "name": "Hoke County building permit reports",
+  "vendor": "files",
+  "state": "NC",
+  "county": "hoke",
+  "countyName": "Hoke",
+  "fips": "37093",
+  "endpoint": "https://hokecounty.net/459/Building-Permit-Reports",
+  "script": "elephant-xyz/county-scripts#125 hoke-nc/permit/hoke-nc-county-permit-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: With the fixed script (county-scripts #125: a CivicPlus self-redirect is asked again) 3 of 3 reports were saved (PDF), 10 requests."
+}

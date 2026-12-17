@@ -1,0 +1,11 @@
+{
+  "key": "rowan-nc-county-energov",
+  "name": "Rowan County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "rowan",
+  "countyName": "Rowan",
+  "fips": "37159",
+  "endpoint": "https://energovweb.rowancountync.gov/EnerGov_Prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 rowan-nc/permit/rowan-nc-county-energov.js"
+}
