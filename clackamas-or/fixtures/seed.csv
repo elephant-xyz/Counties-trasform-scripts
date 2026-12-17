@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+01077113,01077113,GET,https://services3.arcgis.com/I2eWXOndpF9m8oKC/arcgis/rest/services/Taxlots/FeatureServer/0/query,"{""where"":[""PARCEL_NUMBER='01077113'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","34272 S HWY 213, MOLALLA, OR 97038",Clackamas,41005
+01074884,01074884,GET,https://services3.arcgis.com/I2eWXOndpF9m8oKC/arcgis/rest/services/Taxlots/FeatureServer/0/query,"{""where"":[""PARCEL_NUMBER='01074884'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7439 S SCHNEIDER RD, CANBY, OR 97013",Clackamas,41005
+01097672,01097672,GET,https://services3.arcgis.com/I2eWXOndpF9m8oKC/arcgis/rest/services/Taxlots/FeatureServer/0/query,"{""where"":[""PARCEL_NUMBER='01097672'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","214 W ROSS ST, MOLALLA, OR 97038",Clackamas,41005
