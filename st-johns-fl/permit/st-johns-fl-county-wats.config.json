@@ -1,0 +1,20 @@
+{
+  "key": "st-johns-fl-county-wats",
+  "name": "St. Johns County WATS Permit Search",
+  "vendor": "wats",
+  "state": "FL",
+  "county": "st-johns",
+  "countyName": "St. Johns",
+  "fips": "12109",
+  "endpoint": "https://webapp.sjcfl.us/WATSWebX/Permit/APermitEL.aspx",
+  "script": "elephant-xyz/county-scripts#108 st-johns-fl/permit/st-johns-fl-county-wats.js",
+  "idParam": "PermitNo",
+  "parcelLookup": {
+    "layer": "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query",
+    "idField": "PARCEL_ID",
+    "situs": "PHY_ADDR1",
+    "where": "CO_NO=65",
+    "source": "county-scripts st-johns-fl/county.js (Florida statewide cadastral, CO_NO=65, idField PARCEL_ID)"
+  },
+  "parcelPattern": "^[0-9]{10}$"
+}

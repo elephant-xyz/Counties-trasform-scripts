@@ -1,0 +1,11 @@
+{
+  "key": "hernando-fl-county-legacy",
+  "name": "Hernando County Building Division legacy permit viewer",
+  "vendor": "hernando-legacy",
+  "state": "FL",
+  "county": "hernando",
+  "countyName": "Hernando",
+  "fips": "12053",
+  "endpoint": "https://pvweb.hernandopa-fl.us/",
+  "script": "elephant-xyz/county-scripts#108 hernando-fl/permit/hernando-fl-county-legacy.js"
+}

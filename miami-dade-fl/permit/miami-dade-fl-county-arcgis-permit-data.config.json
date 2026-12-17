@@ -1,0 +1,34 @@
+{
+  "key": "miami-dade-fl-county-arcgis-permit-data",
+  "name": "Building Permits Issued by Miami-Dade County (ArcGIS hosted, miamidade_permit_data)",
+  "vendor": "arcgis",
+  "state": "FL",
+  "county": "miami-dade",
+  "countyName": "Miami Dade",
+  "fips": "12086",
+  "endpoint": "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/ArcGIS/rest/services/miamidade_permit_data/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#102 miami-dade-fl/permit/miami-dade-fl-county-arcgis-permit-data.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "parcel": "FolioNumber",
+    "address": "PropertyAddress",
+    "city": "City",
+    "state": "State",
+    "applied": "ApplicationDate",
+    "issued": "PermitIssuedDate",
+    "completed": "CoCcDate",
+    "fee": "PermitTotalFee",
+    "type": [
+      "PermitType",
+      "ApplicationTypeDescription",
+      "CategoryDescription1",
+      "ProposedUseDescription"
+    ],
+    "description": [
+      "DetailDescriptionComments"
+    ],
+    "contractor": [
+      "ContractorName"
+    ]
+  }
+}

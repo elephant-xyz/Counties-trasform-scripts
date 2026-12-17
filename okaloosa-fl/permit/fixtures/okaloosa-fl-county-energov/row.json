@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "okaloosa",
+ "sourceKey": "okaloosa-fl-county-energov",
+ "permitNumber": "BLDR-1226-7760",
+ "requestIdentifier": "okaloosa-fl-county-energov:BLDR-1226-7760",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovweb.myokaloosa.com/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDR-1226-7760\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:12:21.342Z"
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "key": "polk-fl-winter-haven-esuite",
+  "name": "City of Winter Haven eSuite Permits",
+  "vendor": "esuite",
+  "state": "FL",
+  "county": "polk",
+  "countyName": "Polk",
+  "fips": "12105",
+  "endpoint": "https://myinspections.mywinterhaven.com/eSuite.Permits",
+  "script": "elephant-xyz/county-scripts#105 polk-fl/permit/polk-fl-winter-haven-esuite.js",
+  "skip": "county already has property_improvement on Atlas",
+  "status": "recorded",
+  "reason": "Skipped: the county's Atlas page already has property_improvement (work/atlas_groups.json)."
+}

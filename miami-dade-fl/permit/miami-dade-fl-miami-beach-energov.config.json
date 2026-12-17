@@ -1,0 +1,13 @@
+{
+  "key": "miami-dade-fl-miami-beach-energov",
+  "name": "City of Miami Beach Civic Access Portal (EnerGov CSS)",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "miami-dade",
+  "countyName": "Miami Dade",
+  "fips": "12086",
+  "endpoint": "https://energovcss.miamibeachfl.gov/energovprod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 miami-dade-fl/permit/miami-dade-fl-miami-beach-energov.js",
+  "status": "recorded",
+  "reason": "The EnerGov search answered HTTP 500 on two attempts. Not tested further."
+}
