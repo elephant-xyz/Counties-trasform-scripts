@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "AR",
+ "county": "pulaski",
+ "sourceKey": "pulaski-ar-little-rock-gis",
+ "permitNumber": "202619360",
+ "requestIdentifier": "pulaski-ar-little-rock-gis:202619360",
+ "recordDate": "2026-12-04",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://maps.littlerock.gov/server/rest/services/Permits/MapServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNumber='202619360'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:56:45.259Z"
+ }
+}
