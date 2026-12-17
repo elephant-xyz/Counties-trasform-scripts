@@ -4,7 +4,7 @@ Permit sources for this county from the permit catalog (`access_status: active`)
 
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
-| City of New Braunfels Building Permits public search | custom | `elephant-xyz/county-scripts#136 comal-tx/permit/comal-tx-new-braunfels-publicsearch.js` | `comal-tx-new-braunfels-publicsearch.config.json` | unlinked (0/3 validated) |
+| City of New Braunfels Building Permits public search | custom | `elephant-xyz/county-scripts#136 comal-tx/permit/comal-tx-new-braunfels-publicsearch.js` | `comal-tx-new-braunfels-publicsearch.config.json` | passed_partial (1/3 validated) |
 
 A permit is linked to a parcel only by the parcel number the source prints, in the county's own parcel id format (`parcelPattern`, from county-scripts `<county>/county.js` idPattern), or, when the config has `parcelLookup`, by a single exact site-address match in the county parcel layer that county.js reads. Permits that cannot be linked are reported in `findings.md`, not invented.
 

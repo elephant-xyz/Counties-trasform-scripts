@@ -512,7 +512,17 @@ const CONFIG = {
   "endpoint": "https://publicsearch.nbtexas.org/default.aspx",
   "script": "elephant-xyz/county-scripts#136 comal-tx/permit/comal-tx-new-braunfels-publicsearch.js",
   "parcelPattern": "^[0-9]{1,12}$",
-  "linkNote": "The source prints no parcel number, and the Comal CAD layer comal-tx/county.js reads (ComalCADWebService layer 0, idField prop_id) has no single site-address field (situs_num, situs_street_prefx, situs_street, situs_street_sufix are separate), so no exact-address lookup: permits stay unlinked."
+  "parcelLookup": {
+    "layer": "https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query",
+    "idField": "prop_id",
+    "situs": [
+      "situs_num",
+      "situs_street_prefx",
+      "situs_street",
+      "situs_street_sufix"
+    ],
+    "source": "county-scripts comal-tx/county.js (ComalCADWebService layer 0, idField prop_id; situs parts situs_num (string), situs_street_prefx, situs_street, situs_street_sufix)"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -758,8 +768,19 @@ function requestedId(req, CONFIG) {
   if (j && j.Keyword) return String(j.Keyword);
   // form POST: CONFIG.idParam names the form field
   if (!j && req.body && CONFIG.idParam) {
-    const v = new URLSearchParams(String(req.body)).get(CONFIG.idParam);
-    if (v) return v;
+    // parsed by hand: the CLI handler sandbox has no URLSearchParams
+    for (const part of String(req.body).split("&")) {
+      const i = part.indexOf("=");
+      const k = i < 0 ? part : part.slice(0, i);
+      let v = i < 0 ? "" : part.slice(i + 1);
+      try {
+        if (decodeURIComponent(k.replace(/\+/g, " ")) !== CONFIG.idParam) continue;
+        v = decodeURIComponent(v.replace(/\+/g, " "));
+      } catch (_) {
+        continue;
+      }
+      if (v) return v;
+    }
   }
   const mv = req.multiValueQueryString || {};
   if (CONFIG.idParam && mv[CONFIG.idParam]) return String(mv[CONFIG.idParam][0]);

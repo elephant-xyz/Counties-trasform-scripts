@@ -7,10 +7,9 @@ Test (lane P3a, 2026-12-17): up to 3 newest permits per source, downloaded throu
 - Source: City of New Braunfels Building Permits public search (custom), portal `https://publicsearch.nbtexas.org/default.aspx`
 - Script: `elephant-xyz/county-scripts#136 comal-tx/permit/comal-tx-new-braunfels-publicsearch.js` (county-scripts branch scripts/p3a-permit-1)
 - Prepare: prepared, 3/3 saved, 9 requests; list window 2026-12-09 to 2026-12-09: 16 rows (portal total 84)
-- Result: unlinked: 0/3 permits validated (Property Improvement group + Seed; hash and CAR validated when > 0)
-  - RP2026-3342: unlinked: the permit names no parcel number (address 1008 SLIGHT ST, NEW BRAUNFELS, TX)
-  - RP2026-3343: unlinked: the permit names no parcel number (address 2645 DOVE CROSSING DR, NEW BRAUNFELS, TX)
-  - RP2026-3344: unlinked: the permit names no parcel number (address 617 ENCINO DR, NEW BRAUNFELS, TX)
-- Link note: The source prints no parcel number, and the Comal CAD layer comal-tx/county.js reads (ComalCADWebService layer 0, idField prop_id) has no single site-address field (situs_num, situs_street_prefx, situs_street, situs_street_sufix are separate), so no exact-address lookup: permits stay unlinked.
-- Why unlinked: Prepared 3/3 (9 requests; window 2026-12-09 lists 84 rows, 16 of Permit Group Building). Not linked: the search prints no parcel number, and the Comal CAD layer that comal-tx/county.js reads (ComalCADWebService layer 0, prop_id) has no single site-address field (situs_num/situs_street_prefx/situs_street/situs_street_sufix are separate), which P1's parcelLookup needs; so no exact-address link. A parcelLookup that composes the situs from parts (P1 pipeline.mjs) would link these.
+- Result: passed_partial: 1/3 permits validated (Property Improvement group + Seed; hash and CAR validated when > 0)
+  - RP2026-3342: linked to parcel 442827 (unique exact address in https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query)
+  - RP2026-3343: unlinked: the permit names no parcel number (address 2645 DOVE CROSSING DR, NEW BRAUNFELS, TX: address matches no parcel)
+  - RP2026-3344: unlinked: the permit names no parcel number (address 617 ENCINO DR, NEW BRAUNFELS, TX: address matches no parcel)
+- Address link: `parcelLookup` https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query (prop_id by exact ['situs_num', 'situs_street_prefx', 'situs_street', 'situs_street_sufix'], where None); county-scripts comal-tx/county.js (ComalCADWebService layer 0, idField prop_id; situs parts situs_num (string), situs_street_prefx, situs_street, situs_street_sufix)
 - Fixture: `fixtures/comal-tx-new-braunfels-publicsearch/` (permit RP2026-3342)
