@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+637424,637424,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/NuecesCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=637424""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","250 TAILWIND DR 250G, PORT ARANSAS, TX 78373",Nueces,48355
+227354,227354,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/NuecesCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=227354""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2802 CARVER DR, CORPUS CHRISTI, TX 78405",Nueces,48355
+292092,292092,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/NuecesCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=292092""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","112 MESA DR, ROBSTOWN, TX 78380",Nueces,48355

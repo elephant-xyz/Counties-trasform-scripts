@@ -1,0 +1,32 @@
+{
+  "countyName": "Cameron",
+  "state": "TX",
+  "fips": "48061",
+  "layer": "https://services5.arcgis.com/p65BQlkv8na0Y5l9/arcgis/rest/services/PARCELS/FeatureServer/0/query",
+  "idField": "PROP_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal"
+    ],
+    "subdivision": "Subdivisio",
+    "acres": "acres",
+    "deed_book": "volume",
+    "deed_page": "page",
+    "instrument": "Document_N",
+    "owner": [
+      "Tax_Owner"
+    ],
+    "mail_street": [
+      "Tax_Addres"
+    ],
+    "mail_city": "Tax_Addr01",
+    "mail_state": "Tax_Addr02",
+    "mail_zip": "Tax_Addr03",
+    "situs_number": "CAD_Situs_",
+    "situs_predir": "CAD_Situ00",
+    "situs_street": "CAD_Situ01",
+    "situs_suffix": "CAD_Situ02",
+    "situs_city": "CAD_Situ03"
+  }
+}

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+34619,34619,GET,https://services5.arcgis.com/ZgRzAvgtfHgf0HWs/arcgis/rest/services/BrazosCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=34619""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4403 SHERWOOD, BRYAN, TX 77803",Brazos,48041
+16377,16377,GET,https://services5.arcgis.com/ZgRzAvgtfHgf0HWs/arcgis/rest/services/BrazosCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=16377""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4796 BRITTEN, BRYAN, TX 77807",Brazos,48041
+13032,13032,GET,https://services5.arcgis.com/ZgRzAvgtfHgf0HWs/arcgis/rest/services/BrazosCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=13032""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7133 C6 RANCH, BRYAN, TX 77808",Brazos,48041

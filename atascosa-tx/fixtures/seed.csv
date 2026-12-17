@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+31866,31866,GET,https://services8.arcgis.com/q1dyPay4QViMab9g/arcgis/rest/services/AtascosaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=31866""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","542 W AVE F, TX 78065",Atascosa,48013
+29147,29147,GET,https://services8.arcgis.com/q1dyPay4QViMab9g/arcgis/rest/services/AtascosaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=29147""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","119 HIGH MEADOW, TX 78064",Atascosa,48013
+34838,34838,GET,https://services8.arcgis.com/q1dyPay4QViMab9g/arcgis/rest/services/AtascosaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=34838""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","172 WOODLAND HILLS, POTEET, TX 78065",Atascosa,48013

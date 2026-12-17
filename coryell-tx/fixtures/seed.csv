@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+126023,126023,GET,https://services3.arcgis.com/qmqVEYNCt8dhXqHl/arcgis/rest/services/CoryellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=126023""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1008 S 27TH, COPPERAS COVE, TX 76522",Coryell,48099
+137152,137152,GET,https://services3.arcgis.com/qmqVEYNCt8dhXqHl/arcgis/rest/services/CoryellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=137152""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2403 MERLE, COPPERAS COVE, TX 76522",Coryell,48099
+160015,160015,GET,https://services3.arcgis.com/qmqVEYNCt8dhXqHl/arcgis/rest/services/CoryellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=160015""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2620 S TABLE ROCK RD, COPPERAS COVE, TX 76522",Coryell,48099

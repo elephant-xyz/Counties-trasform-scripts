@@ -1,0 +1,198 @@
+{
+ "displayFieldName": "NAMEREAL",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "OBJECTID": "OBJECTID",
+  "PIDN": "PIDN",
+  "LOCADDRESS": "LOCADDRESS",
+  "EDITOR_NAM": "EDITOR_NAM",
+  "EDIT_DATE": "EDIT_DATE",
+  "PropID": "PropID",
+  "ADDRPNTCEP": "ADDRPNTCEP",
+  "CityRepDis": "CityRepDis",
+  "STRNUM": "STRNUM",
+  "STREET": "STREET",
+  "TYPE": "TYPE",
+  "LEGAL_DESC": "LEGAL_DESC",
+  "CEPID": "CEPID",
+  "NAMEREAL": "NAMEREAL",
+  "LEGDES1": "LEGDES1",
+  "LEGDES2": "LEGDES2",
+  "LEGDES3": "LEGDES3",
+  "LEGDES4": "LEGDES4",
+  "HOMESTEAD": "HOMESTEAD",
+  "Subdivision": "Subdivision",
+  "GlobalID": "GlobalID",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeDouble",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIDN",
+   "type": "esriFieldTypeString",
+   "alias": "PIDN",
+   "length": 20
+  },
+  {
+   "name": "LOCADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "LOCADDRESS",
+   "length": 60
+  },
+  {
+   "name": "EDITOR_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "EDITOR_NAM",
+   "length": 50
+  },
+  {
+   "name": "EDIT_DATE",
+   "type": "esriFieldTypeString",
+   "alias": "EDIT_DATE",
+   "length": 50
+  },
+  {
+   "name": "PropID",
+   "type": "esriFieldTypeDouble",
+   "alias": "PropID"
+  },
+  {
+   "name": "ADDRPNTCEP",
+   "type": "esriFieldTypeDouble",
+   "alias": "ADDRPNTCEP"
+  },
+  {
+   "name": "CityRepDis",
+   "type": "esriFieldTypeString",
+   "alias": "CityRepDis",
+   "length": 10
+  },
+  {
+   "name": "STRNUM",
+   "type": "esriFieldTypeString",
+   "alias": "STRNUM",
+   "length": 50
+  },
+  {
+   "name": "STREET",
+   "type": "esriFieldTypeString",
+   "alias": "STREET",
+   "length": 50
+  },
+  {
+   "name": "TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "TYPE",
+   "length": 254
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "length": 4000
+  },
+  {
+   "name": "CEPID",
+   "type": "esriFieldTypeInteger",
+   "alias": "CEPID"
+  },
+  {
+   "name": "NAMEREAL",
+   "type": "esriFieldTypeString",
+   "alias": "NAMEREAL",
+   "length": 100
+  },
+  {
+   "name": "LEGDES1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDES1",
+   "length": 50
+  },
+  {
+   "name": "LEGDES2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDES2",
+   "length": 50
+  },
+  {
+   "name": "LEGDES3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDES3",
+   "length": 50
+  },
+  {
+   "name": "LEGDES4",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDES4",
+   "length": 50
+  },
+  {
+   "name": "HOMESTEAD",
+   "type": "esriFieldTypeString",
+   "alias": "HOMESTEAD",
+   "length": 15
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 255
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 50000,
+    "OBJECTID": 110965.0,
+    "PIDN": "W14499901802100",
+    "LOCADDRESS": "5799 W VALLEY CIR",
+    "EDITOR_NAM": "GIS_DBA",
+    "EDIT_DATE": "7/11/2012",
+    "PropID": 197215.0,
+    "ADDRPNTCEP": 0.15816134,
+    "CityRepDis": "1",
+    "STRNUM": "5799",
+    "STREET": "WEST VALLEY",
+    "TYPE": "",
+    "LEGAL_DESC": "18 WEST GREEN #3                  LOT 21 (7546.00 SQ FT)",
+    "CEPID": 110045,
+    "NAMEREAL": "DOMINGUEZ GALA P",
+    "LEGDES1": "18 WEST GREEN #3",
+    "LEGDES2": "LOT 21",
+    "LEGDES3": " ",
+    "LEGDES4": "0.158161341223331",
+    "HOMESTEAD": "HS",
+    "Subdivision": null,
+    "GlobalID": "{0E0EAC47-E4FA-4680-96F1-B87876B441DC}",
+    "Shape.STArea()": 6889.480466006305,
+    "Shape.STLength()": 341.3685998885553
+   }
+  }
+ ]
+}

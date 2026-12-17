@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+50829,50829,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/MedinaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=50829""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","335 CR 4314, HONDO, TX 78861",Medina,48325
+20493,20493,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/MedinaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=20493""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","145 CR 7814, NATALIA, TX 78059",Medina,48325
+21762,21762,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/MedinaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=21762""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","201 CR 572, CASTROVILLE, TX 78009",Medina,48325

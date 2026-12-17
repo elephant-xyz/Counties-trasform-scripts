@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+16199,16199,GET,https://services9.arcgis.com/AugxDVA2CqlsdRYC/arcgis/rest/services/KendallCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=16199""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1607 FM 473, TX",Kendall,48259
+44246,44246,GET,https://services9.arcgis.com/AugxDVA2CqlsdRYC/arcgis/rest/services/KendallCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=44246""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","25 RUST, TX",Kendall,48259
+15406,15406,GET,https://services9.arcgis.com/AugxDVA2CqlsdRYC/arcgis/rest/services/KendallCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=15406""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","36 LEWIS, TX",Kendall,48259

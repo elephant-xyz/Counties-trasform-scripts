@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+8827690,8827690,GET,https://services8.arcgis.com/91dtIBbR8eaxrmHR/arcgis/rest/services/AransasCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=8827690""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","514 E BAY ST, ROCKPORT, TX 78382",Aransas,48007
+51317,51317,GET,https://services8.arcgis.com/91dtIBbR8eaxrmHR/arcgis/rest/services/AransasCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=51317""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","319 BERMUDA DR, ROCKPORT, TX 78382",Aransas,48007
+33212,33212,GET,https://services8.arcgis.com/91dtIBbR8eaxrmHR/arcgis/rest/services/AransasCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=33212""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1006 N PEARL ST, ROCKPORT, TX 78382",Aransas,48007

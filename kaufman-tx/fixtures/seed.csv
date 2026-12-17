@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+249879,249879,GET,https://services9.arcgis.com/26s7bQ5Q51Gt4J2Q/arcgis/rest/services/KaufmanCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=249879""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3130 LITTLE REMEX, CRANDALL, TX 75114",Kaufman,48257
+61199,61199,GET,https://services9.arcgis.com/26s7bQ5Q51Gt4J2Q/arcgis/rest/services/KaufmanCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=61199""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","118 FREEDOM, FORNEY, TX 75126",Kaufman,48257
+72677,72677,GET,https://services9.arcgis.com/26s7bQ5Q51Gt4J2Q/arcgis/rest/services/KaufmanCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=72677""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8322 MAPLEWOOD, TX",Kaufman,48257

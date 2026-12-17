@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+20420,20420,GET,https://services9.arcgis.com/9RjmpzvuPPeYSNdf/arcgis/rest/services/CAD_Data_to_Address_Lookup/FeatureServer/0/query,"{""where"":[""pid=20420""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","609 WESTWAY DR, TX",Rockwall,48397
+54398,54398,GET,https://services9.arcgis.com/9RjmpzvuPPeYSNdf/arcgis/rest/services/CAD_Data_to_Address_Lookup/FeatureServer/0/query,"{""where"":[""pid=54398""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1688 WILDROSE DR, TX",Rockwall,48397
+54122,54122,GET,https://services9.arcgis.com/9RjmpzvuPPeYSNdf/arcgis/rest/services/CAD_Data_to_Address_Lookup/FeatureServer/0/query,"{""where"":[""pid=54122""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","41 TENNIS VILLAGE DR, HEATH, TX 75032",Rockwall,48397
