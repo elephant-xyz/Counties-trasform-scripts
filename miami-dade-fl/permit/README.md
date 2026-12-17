@@ -8,7 +8,7 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 | Miami-Dade County GIS County Building Permits layer (MD_LandInformation) | arcgis | `elephant-xyz/county-scripts#102 miami-dade-fl/permit/miami-dade-fl-county-gis-buildingpermit.js` | `miami-dade-fl-county-gis-buildingpermit.config.json` | passed (3/3 validated) |
 | City of Hialeah EnerGov Citizen Self Service | energov | `elephant-xyz/county-scripts#103 miami-dade-fl/permit/miami-dade-fl-hialeah-energov.js` | `miami-dade-fl-hialeah-energov.config.json` | passed (3/3 validated) |
 | City of Miami iBuild Building Permits (ArcGIS MapServer) | arcgis | `elephant-xyz/county-scripts#102 miami-dade-fl/permit/miami-dade-fl-miami-arcgis-ibuild.js` | `miami-dade-fl-miami-arcgis-ibuild.config.json` | passed (3/3 validated) |
-| City of Miami Beach Civic Access Portal (EnerGov CSS) | energov | `elephant-xyz/county-scripts#103 miami-dade-fl/permit/miami-dade-fl-miami-beach-energov.js` | `miami-dade-fl-miami-beach-energov.config.json` | recorded |
+| City of Miami Beach Civic Access Portal (EnerGov CSS) | energov | `elephant-xyz/county-scripts#147 miami-dade-fl/permit/miami-dade-fl-miami-beach-energov.js` | `miami-dade-fl-miami-beach-energov.config.json` | passed_partial (1/3 validated; 2 unlinked) |
 
 A permit is linked to a parcel only by the parcel number the source prints, in the county's own parcel id format (county-scripts `miami-dade-fl/county.js`), or, when the config has `parcelLookup`, by a single exact site-address match in the county parcel layer that county.js reads. Permits that cannot be linked are reported in `findings.md`, not invented.
 
