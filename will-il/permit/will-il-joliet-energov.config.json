@@ -1,0 +1,13 @@
+{
+  "key": "will-il-joliet-energov",
+  "name": "City of Joliet EnerGov self service",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "will",
+  "countyName": "Will",
+  "fips": "17197",
+  "endpoint": "https://cityofjolietil-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 will-il/permit/will-il-joliet-energov.js",
+  "status": "recorded",
+  "reason": "No permit in the year to 2026-12-09 (windows of 1, 7, 30 and 365 days). No rows."
+}
