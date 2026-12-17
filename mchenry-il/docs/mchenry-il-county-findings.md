@@ -29,7 +29,7 @@ Kept whole in the embedded source document (`source_http_request_has_source_docu
 
 ## Transform notes
 
-- none
+- Owner line "GOMBERT TE LJ TR ET AL" (parcel 05-32-482-012) is not written: it names a trustee with only initials for a first name, so it cannot be read without guessing (engine 9e8689ec, 2026-12-17).
 
 ## Not proved
 
