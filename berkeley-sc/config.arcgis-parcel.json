@@ -1,0 +1,26 @@
+{
+  "countyName": "Berkeley",
+  "state": "SC",
+  "fips": "45015",
+  "layer": "https://gis.berkeleycountysc.gov/arcgis/rest/services/desktop/internet_map/MapServer/4/query",
+  "idField": "ParcelID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "TotalAcres",
+    "sale_date": "SaleDate",
+    "sale_price": "SalePrice",
+    "deed_book": "DeedBook",
+    "deed_page": "DeedPage",
+    "owner": [
+      "OwnerName"
+    ],
+    "mail_street": [
+      "StreetAddress1",
+      "StreetAddress2"
+    ],
+    "mail_city": "City",
+    "mail_state": "StateProvince",
+    "mail_zip": "Zip",
+    "situs": "GIS_Address"
+  }
+}

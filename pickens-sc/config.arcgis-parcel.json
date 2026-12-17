@@ -1,0 +1,32 @@
+{
+  "countyName": "Pickens",
+  "state": "SC",
+  "fips": "45077",
+  "layer": "https://services1.arcgis.com/59960rq18IxUcAVI/arcgis/rest/services/ArcReaderData/FeatureServer/2/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SubDivisio",
+    "zoning": "ZONINGCODE",
+    "acres": [
+      "ACRES",
+      "CalcAcres"
+    ],
+    "tax_year": "TAXYEAR",
+    "sale_date": "SALEDT",
+    "sale_price": "SALEP",
+    "owner": [
+      "NAME1",
+      "NAME2"
+    ],
+    "mail_street": [
+      "ADD1"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs": "LOCADD",
+    "situs_city": "LOCCITY",
+    "situs_zip": "LOCZIP"
+  }
+}
