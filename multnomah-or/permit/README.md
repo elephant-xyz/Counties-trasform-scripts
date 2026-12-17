@@ -5,7 +5,7 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
 | Gresham EnerGov Self Service permit search | energov | `elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-gresham-energov.js` | `multnomah-or-gresham-energov.config.json` | passed (3/3 validated) |
-| Portland Residential Demolition Permits | arcgis | `elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-portland-demolition-permits-arcgis.js` | `multnomah-or-portland-demolition-permits-arcgis.config.json` | unlinked (0/3 validated) |
+| Portland Residential Demolition Permits | arcgis | `elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-portland-demolition-permits-arcgis.js` | `multnomah-or-portland-demolition-permits-arcgis.config.json` | passed_partial (2/3 validated) |
 | Portland Residential Building Permits (new units) | arcgis | `elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-portland-residential-permits-arcgis.js` | `multnomah-or-portland-residential-permits-arcgis.config.json` | passed (3/3 validated) |
 
 A permit is linked to a parcel only by the parcel number the source prints, or, where a config has `parcelLookup`, by a street line that matches exactly one parcel's site address in the county parcel layer. Permits that cannot be linked are reported in `findings.md`, not invented.

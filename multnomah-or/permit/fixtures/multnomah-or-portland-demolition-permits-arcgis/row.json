@@ -3,16 +3,16 @@
  "state": "OR",
  "county": "multnomah",
  "sourceKey": "multnomah-or-portland-demolition-permits-arcgis",
- "permitNumber": "Residential 1 & 2 Family Permit",
- "requestIdentifier": "multnomah-or-portland-demolition-permits-arcgis:Residential 1 & 2 Family Permit",
- "recordDate": "2026-08-21",
+ "permitNumber": "2024-089599-000-00-RS",
+ "requestIdentifier": "multnomah-or-portland-demolition-permits-arcgis:2024-089599-000-00-RS",
+ "recordDate": "2026-12-03",
  "dataGroup": "permit",
  "request": {
   "method": "GET",
   "url": "https://www.portlandmaps.com/od/rest/services/COP_OpenData_PlanningDevelopment/MapServer/126/query",
   "multiValueQueryString": {
    "where": [
-    "PERMIT='Residential 1 & 2 Family Permit'"
+    "APPLICATION='2024-089599-000-00-RS'"
    ],
    "outFields": [
     "*"
@@ -27,6 +27,6 @@
  },
  "source": {
   "vendor": "arcgis",
-  "capturedAt": "2026-12-17T08:02:02.011Z"
+  "capturedAt": "2026-12-17T08:34:22.297Z"
  }
 }
