@@ -35,18 +35,25 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const seedId = String(parcel.parcel_identifier || "").trim();
   if (!seedId) throw new Error("parcel.json has no parcel_identifier");
   const seedFiles = new Set(["parcel.json", "address.json", "unnormalized_address.json", "property_seed.json", "source_http_request.json", "address_has_parcel.json"]);
-  const norm = (s) => String(s == null ? "" : s).replace(/[\s\-.]/g, "").toUpperCase();
+  // ids compare without spaces, dashes, dots or leading zeros (Socrata prints Norfolk's 04008701 as 4008701)
+  const norm = (s) => String(s == null ? "" : s).replace(/[\s\-.]/g, "").toUpperCase().replace(/^0+(?=.)/, "");
+  // any JSON answer as ArcGIS {features: [{attributes}]}: Socrata / JSON-API rows (a list of objects) and OData {value: [...]}
+  const asFeatures = (j) => {
+    const rows = Array.isArray(j) ? j : j && typeof j === "object" && !Array.isArray(j.features) && Array.isArray(j.value) ? j.value : null;
+    return rows && rows.length && rows.every((r) => r && typeof r === "object" && !Array.isArray(r)) ? { features: rows.map((r) => ({ attributes: r })) } : j;
+  };
   let answer = null;
-  for (const f of fs.readdirSync(".").filter((f) => f.endsWith(".json") && !seedFiles.has(f) && !/^bafkrei/.test(f))) {
+  // .html too: the node saves a county.js 'page' answer as input.html even when the source answers JSON (Socrata)
+  for (const f of fs.readdirSync(".").filter((f) => /\.(json|html?)$/.test(f) && !seedFiles.has(f) && !/^bafkrei/.test(f))) {
     try {
-      const j = readJson(f);
+      const j = asFeatures(readJson(f));
       if (j && Array.isArray(j.features)) { answer = j; break; }
       // a one-request multi-request flow (counties the CLI would otherwise route elsewhere): {key: {response}}
-      const v = j && typeof j === "object" ? Object.values(j).find((x) => x && x.response && Array.isArray(x.response.features)) : null;
-      if (v) { answer = v.response; break; }
+      const v = j && typeof j === "object" ? Object.values(j).find((x) => x && x.response && Array.isArray(asFeatures(x.response).features)) : null;
+      if (v) { answer = asFeatures(v.response); break; }
     } catch (_) {}
   }
-  if (!answer) throw new Error("no ArcGIS query answer among the prepared files");
+  if (!answer) throw new Error("no ArcGIS or JSON-rows answer among the prepared files");
   if (answer.error) throw new Error("source answered an error: " + JSON.stringify(answer.error).slice(0, 200));
   const feats = answer.features.map((f) => f.attributes || {});
   const idField = CONFIG.idField;
