@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+854220816320,854220816320,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Moore' AND parno='854220816320'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","301 LAFORET CT, NC",Moore,37125
+859517004340,859517004340,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Moore' AND parno='859517004340'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","46 S LAKESHORE DR, NC",Moore,37125
+955204705182,955204705182,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Moore' AND parno='955204705182'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","196 AUTUMN DR, NC",Moore,37125

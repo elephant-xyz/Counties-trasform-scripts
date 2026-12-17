@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0080482,0080482,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Chatham' AND parno='0080482'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","143 HOLLY TREE LN, NC",Chatham,37037
+0080484,0080484,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Chatham' AND parno='0080484'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","264 HOLLY TREE LN, NC",Chatham,37037
+0080489,0080489,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Chatham' AND parno='0080489'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","45 BLUE ROCK TRL, NC",Chatham,37037

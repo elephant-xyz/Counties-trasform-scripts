@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0001 01004,0001 01004,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Vance' AND parno='0001 01004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","230 -232 GARNETT ST, NC",Vance,37181
+0003 01002A,0003 01002A,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Vance' AND parno='0003 01002A'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","328 CHESTNUT ST, NC",Vance,37181
+0001 01005,0001 01005,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Vance' AND parno='0001 01005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","226 GARNETT ST, NC",Vance,37181

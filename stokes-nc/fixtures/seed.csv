@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+6904744278,6904744278,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stokes' AND parno='6904744278'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","308 CHEROKEE CT, NC 27021",Stokes,37169
+5070706713,5070706713,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stokes' AND parno='5070706713'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1120 EATON RD, NC 27053",Stokes,37169
+5070700480,5070700480,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stokes' AND parno='5070700480'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1140 EATON RD, NC 27053",Stokes,37169

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+1799614533,1799614533,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Caldwell' AND parno='1799614533'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1873 PLAYMORE BEACH RD, NC",Caldwell,37027
+2775935198,2775935198,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Caldwell' AND parno='2775935198'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","44 DUKE ST, NC",Caldwell,37027
+1799354604,1799354604,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Caldwell' AND parno='1799354604'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6783 BROWN MOUNTAIN BEACH RD, NC",Caldwell,37027

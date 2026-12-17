@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+329C298,329C298,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rowan' AND parno='329C298'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12 POST OAK, NC",Rowan,37159
+300A027,300A027,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rowan' AND parno='300A027'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","145 NEWPORT, NC",Rowan,37159
+8173005,8173005,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rowan' AND parno='8173005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1029 OLD OAK, NC",Rowan,37159

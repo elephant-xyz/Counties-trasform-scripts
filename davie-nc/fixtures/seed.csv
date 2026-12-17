@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+5738659788,5738659788,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Davie' AND parno='5738659788'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","000170 W CHURCH ST, NC",Davie,37059
+5748876945,5748876945,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Davie' AND parno='5748876945'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","000184 CREEKSIDE DR, NC",Davie,37059
+5746549344,5746549344,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Davie' AND parno='5746549344'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","000434 FAIRFIELD RD, NC",Davie,37059

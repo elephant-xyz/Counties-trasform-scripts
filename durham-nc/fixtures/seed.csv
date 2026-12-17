@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0801631661,0801631661,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Durham' AND parno='0801631661'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7 BERMOUTH CT, DURHAM, NC 27705",Durham,37063
+0717677584,0717677584,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Durham' AND parno='0717677584'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","315 SOUTH BEND DR, DURHAM, NC 27713",Durham,37063
+0747304991,0747304991,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Durham' AND parno='0747304991'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","211 STATION DR, MORRISVILLE, NC 27560",Durham,37063
