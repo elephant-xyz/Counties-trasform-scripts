@@ -1,0 +1,12 @@
+{
+  "key": "washington-ar-fayetteville-energov",
+  "name": "City of Fayetteville Civic Access (EnerGov)",
+  "vendor": "energov",
+  "state": "AR",
+  "county": "washington",
+  "countyName": "Washington",
+  "fips": "05143",
+  "endpoint": "https://egov.fayetteville-ar.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 washington-ar/permit/washington-ar-fayetteville-energov.js",
+  "parcelPattern": "^[0-9A-Za-z][0-9A-Za-z.:#&/-]{0,40}$"
+}
