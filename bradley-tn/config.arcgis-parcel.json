@@ -1,0 +1,39 @@
+{
+  "countyName": "Bradley",
+  "state": "TN",
+  "fips": "47011",
+  "layer": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Parcel_Query/FeatureServer/0/query",
+  "idField": "AccountNum",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SubdName",
+    "zoning": "Zoning",
+    "use_code": "PropType",
+    "use_desc": "PropType",
+    "year_built": "YearBuilt",
+    "living_area": "BldSqFt",
+    "acres": "CALC_ACRE",
+    "land_value": "LandValue",
+    "building_value": "BldValue",
+    "market_value": "TotalValue",
+    "assessed_value": "AssessValue",
+    "sale_date": "SaleDate",
+    "sale_price": "SalePrice",
+    "deed_ref": "DeedRef",
+    "owner": [
+      "Owner1",
+      "Owner2",
+      "Owner3"
+    ],
+    "mail_street": [
+      "MailAddr1",
+      "MailAddr2",
+      "MailAptNum"
+    ],
+    "mail_city": "MailCity",
+    "mail_state": "MailState",
+    "mail_zip": "MailZip",
+    "situs": "FullAddr",
+    "situs_zip": "LocationZip"
+  }
+}
