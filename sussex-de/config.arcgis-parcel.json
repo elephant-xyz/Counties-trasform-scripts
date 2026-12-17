@@ -1,0 +1,27 @@
+{
+  "countyName": "Sussex",
+  "state": "DE",
+  "fips": "10005",
+  "layer": "https://map.sussexcountyde.gov/trdserver/rest/services/Geographic_Information_Office/Parcels_PIN_With_Assessment_Unit/MapServer/1/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "seedAddress": {
+    "layer": "https://map.sussexcountyde.gov/trdserver/rest/services/Geographic_Information_Office/Addresses/MapServer/0/query",
+    "idField": "TaxID",
+    "where": "PrimaryAddress=1",
+    "fields": { "situs": "Address", "situs_city": "CommunityName", "situs_zip": "Zip" }
+  },
+  "fields": {
+    "owner": ["FULLNAME", "Second_Owner_Name"],
+    "mail_street": "MAILINGADDRESS",
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIPCODE",
+    "legal": ["DESCRIPTION", "DESCRIPTION2", "DESCRIPTION3"],
+    "use_code": "LUC",
+    "land_value": "APRLAND",
+    "building_value": "APRBLDG",
+    "deed_book": "BOOK",
+    "deed_page": "PAGE"
+  }
+}
