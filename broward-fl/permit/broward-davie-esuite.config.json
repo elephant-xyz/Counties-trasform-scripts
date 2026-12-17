@@ -7,5 +7,5 @@
   "fips": "12011",
   "endpoint": "https://esuite.davie-fl.gov/eSuite.Permits/WelcomePage.aspx",
   "status": "recorded",
-  "reason": "Blocked: esuite.davie-fl.gov answered robots.txt with HTTP 403 and a Cloudflare 'Just a moment...' challenge page (2026-12-17 00:45 AKST). Bot checks are not bypassed; no script written."
+  "reason": "Blocked: esuite.davie-fl.gov answered robots.txt with HTTP 403 and a Cloudflare 'Just a moment...' challenge page (2026-12-17). Bot checks are not bypassed; no script written."
 }

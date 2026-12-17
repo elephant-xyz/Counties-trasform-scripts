@@ -5,7 +5,7 @@ Test (lane P3a, 2026-12-17): up to 3 newest permits per source, downloaded throu
 ## broward-davie-esuite
 
 - Source: Town of Davie eSuite (esuite), portal `https://esuite.davie-fl.gov/eSuite.Permits/WelcomePage.aspx`
-- Result: recorded: Blocked: esuite.davie-fl.gov answered robots.txt with HTTP 403 and a Cloudflare 'Just a moment...' challenge page (2026-12-17 00:45 AKST). Bot checks are not bypassed; no script written.
+- Result: recorded: Blocked: esuite.davie-fl.gov answered robots.txt with HTTP 403 and a Cloudflare 'Just a moment...' challenge page (2026-12-17). Bot checks are not bypassed; no script written.
 
 ## broward-fort-lauderdale-accela
 
@@ -20,7 +20,7 @@ Test (lane P3a, 2026-12-17): up to 3 newest permits per source, downloaded throu
 ## broward-pembroke-pines-energov
 
 - Source: City of Pembroke Pines EnerGov (energov), portal `https://pembrokepinesfl-energovweb.tylerhost.net/apps/selfservice`
-- Result: recorded: Blocked: the EnerGov API (pembrokepinesfl-energovweb.tylerhost.net/apps/selfservice/api/tenants/gettenantslist) answered HTTP 403 {"errorCode":"challenge-required"} (2026-12-17 00:46 AKST): a bot challenge. Not bypassed; no script written.
+- Result: recorded: Blocked: the EnerGov API (pembrokepinesfl-energovweb.tylerhost.net/apps/selfservice/api/tenants/gettenantslist) answered HTTP 403 {"errorCode":"challenge-required"} (2026-12-17): a bot challenge. Not bypassed; no script written.
 
 ## broward-plantation-accela
 
