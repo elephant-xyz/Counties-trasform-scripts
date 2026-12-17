@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+521423200,521423200,GET,https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0/query,"{""where"":[""brt_id='521423200'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3710 LANKENAU RD, PA",Philadelphia,42101
+211542000,211542000,GET,https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0/query,"{""where"":[""brt_id='211542000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4771 SILVERWOOD ST, PA",Philadelphia,42101
+242059410,242059410,GET,https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0/query,"{""where"":[""brt_id='242059410'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3504 MOUNT VERNON ST, PA",Philadelphia,42101

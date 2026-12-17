@@ -1,0 +1,338 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102729,
+  "latestWkid": 2272
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PIDN",
+   "alias": "PARCEL ID NUMBER",
+   "type": "esriFieldTypeString",
+   "length": 13
+  },
+  {
+   "name": "DISTRICT",
+   "alias": "DISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "BLOCK",
+   "alias": "BLOCK",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "MAP",
+   "alias": "MAP",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "PARCEL",
+   "alias": "PARCEL",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "PARCEL_MAJOR",
+   "alias": "PARCEL MAJOR",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "PARCEL_MINOR",
+   "alias": "PARCEL MINOR",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "LEASEHD",
+   "alias": "LEASE HOLD",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "DEED_BK",
+   "alias": "DEED BOOK",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "DEED_PG",
+   "alias": "DEED PAGE",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "SITE_ST_NO",
+   "alias": "SITE STREET NUMBER",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SITE_ST_DIR",
+   "alias": "SITE STREET DIRECTION",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "SITE_ST_NAME",
+   "alias": "SITE STREET NAME",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "SITE_ST_SUF",
+   "alias": "SITE STREET SUFFIX",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "PROPADR",
+   "alias": "PROPERTY ADDRESS",
+   "type": "esriFieldTypeString",
+   "length": 54
+  },
+  {
+   "name": "OWNER_FULL",
+   "alias": "OWNER FULL NAME",
+   "type": "esriFieldTypeString",
+   "length": 81
+  },
+  {
+   "name": "OWN_NAME1",
+   "alias": "OWNER FIRST NAME",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "OWN_NAME2",
+   "alias": "OWNER LAST NAME",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "MAIL_ADDR_FULL",
+   "alias": "FULL MAILING ADDRESS ",
+   "type": "esriFieldTypeString",
+   "length": 124
+  },
+  {
+   "name": "MAIL_ADDR1",
+   "alias": "MAILING ADDRESS1",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "MAIL_ADDR2",
+   "alias": "MAILING ADDRESS2",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "MAIL_ADDR3",
+   "alias": "MAILING ADDRESS3",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "PREV_OWNER",
+   "alias": "PREVIOUS OWNER",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "CLASS",
+   "alias": "CLASS",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "LUC",
+   "alias": "LANDUSE CODE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "ACRES",
+   "alias": "ACRES",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STYLE",
+   "alias": "STYLE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "NUM_STORIE",
+   "alias": "NUMBER OF STORIES",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "RES_LIVING_AREA",
+   "alias": "RESIDENTIAL LIVING AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "YRBLT",
+   "alias": "YEAR BUILT",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "CLEAN_GREEN",
+   "alias": "CLEAN GREEN",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "HEATSYS",
+   "alias": "HEATING SYSTEM",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "FUEL",
+   "alias": "FUEL",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "UTILITY",
+   "alias": "UTILITY",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "APRLAND",
+   "alias": "APPRAISED LAND",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "APRBLDG",
+   "alias": "APPRAISED BUILDING",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "APRTOTAL",
+   "alias": "APPRAISED TOTAL",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SALEDT",
+   "alias": "SALE DATE",
+   "type": "esriFieldTypeString",
+   "length": 11
+  },
+  {
+   "name": "PRICE",
+   "alias": "PRICE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PREV_PRICE",
+   "alias": "PREVIOUS PRICE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SCHOOL_DIS",
+   "alias": "SCHOOL DISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "COMM_STRUC",
+   "alias": "COMMERCIAL STRUCTURE CODE",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "COMM_YEAR_BUILT",
+   "alias": "COMMERCIAL YEAR BUILT",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "COMM_BUILDING_SQ_FT",
+   "alias": "COMMERCIAL BUILDING SQUARE FEET",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "GRADE",
+   "alias": "GRADE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "CDU",
+   "alias": "CDU",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "GlobalID",
+   "alias": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 150001,
+    "PIDN": "58000020219F0",
+    "DISTRICT": "58",
+    "BLOCK": "000",
+    "MAP": "02",
+    "PARCEL": "0219F0",
+    "PARCEL_MAJOR": "0219",
+    "PARCEL_MINOR": "F0",
+    "LEASEHD": "00000",
+    "DEED_BK": "1296",
+    "DEED_PG": "8241",
+    "SITE_ST_NO": 503,
+    "SITE_ST_DIR": null,
+    "SITE_ST_NAME": "HARRISBURG",
+    "SITE_ST_SUF": "PIKE",
+    "PROPADR": "503 HARRISBURG PIKE",
+    "OWNER_FULL": "SCHADE JAMES M JR CAROLYN D",
+    "OWN_NAME1": "SCHADE JAMES M JR",
+    "OWN_NAME2": "CAROLYN D",
+    "MAIL_ADDR_FULL": "503 HARRISBURG PIKE, DILLSBURG PA 17019",
+    "MAIL_ADDR1": "503 HARRISBURG PIKE",
+    "MAIL_ADDR2": null,
+    "MAIL_ADDR3": "DILLSBURG PA 17019",
+    "PREV_OWNER": "GCW PROPERTIES INC",
+    "CLASS": "R",
+    "LUC": "100",
+    "ACRES": 0.046,
+    "STYLE": null,
+    "NUM_STORIE": null,
+    "RES_LIVING_AREA": null,
+    "YRBLT": null,
+    "CLEAN_GREEN": null,
+    "HEATSYS": null,
+    "FUEL": null,
+    "UTILITY": "No Utilities",
+    "APRLAND": 560.0,
+    "APRBLDG": 0.0,
+    "APRTOTAL": 560.0,
+    "SALEDT": "22-JUL-1997",
+    "PRICE": 1.0,
+    "PREV_PRICE": null,
+    "SCHOOL_DIS": "014",
+    "COMM_STRUC": null,
+    "COMM_YEAR_BUILT": null,
+    "COMM_BUILDING_SQ_FT": 0,
+    "GRADE": null,
+    "CDU": null,
+    "GlobalID": "{628751D6-86EA-4D5D-92DC-E93FE70510B9}"
+   }
+  }
+ ]
+}

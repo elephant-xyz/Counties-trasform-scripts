@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+581010139P00,581010139P00,GET,https://gis.beavercountypa.gov/server/rest/services/InfoAtlas/Parcels_with_Owner/MapServer/22/query,"{""where"":[""PIN='581010139P00'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","521 ANDERSON RD, PA",Beaver,42007
+600180107000,600180107000,GET,https://gis.beavercountypa.gov/server/rest/services/InfoAtlas/Parcels_with_Owner/MapServer/22/query,"{""where"":[""PIN='600180107000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1774 WOODSIDE DR, PA",Beaver,42007
+600290395000,600290395000,GET,https://gis.beavercountypa.gov/server/rest/services/InfoAtlas/Parcels_with_Owner/MapServer/22/query,"{""where"":[""PIN='600290395000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2311 RIDGE ROAD EXT, PA",Beaver,42007

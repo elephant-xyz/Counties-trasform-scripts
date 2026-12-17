@@ -1,0 +1,923 @@
+{
+ "displayFieldName": "PARCEL_NUMBER",
+ "fieldAliases": {
+  "OBJECT_ID": "OBJECT_ID",
+  "PARCEL_NUMBER": "PARCEL_NUMBER",
+  "LOCATION_CD": "LOCATION_CD",
+  "CLASS": "CLASS",
+  "NBHD": "NBHD",
+  "ZONING": "ZONING",
+  "LIV_UNITS": "LIV_UNITS",
+  "UTIL1": "UTIL1",
+  "UTIL2": "UTIL2",
+  "UTIL3": "UTIL3",
+  "TRAFFIC": "TRAFFIC",
+  "ROADS1": "ROADS1",
+  "ROADS2": "ROADS2",
+  "BLOCK": "BLOCK",
+  "UNIT": "UNIT",
+  "ALT_ID": "ALT_ID",
+  "PROP_INFO_CHGDATE": "PROP_INFO_CHGDATE",
+  "TOTAL_APPRAISAL": "TOTAL_APPRAISAL",
+  "TOTAL_ASSESSMENT": "TOTAL_ASSESSMENT",
+  "RESTRICTIONS": "RESTRICTIONS",
+  "FARMLAND": "FARMLAND",
+  "OBYVAL": "OBYVAL",
+  "LAND_USE": "LAND_USE",
+  "ASMT_CHGDATE": "ASMT_CHGDATE",
+  "OWN1": "OWN1",
+  "OWN2": "OWN2",
+  "CAREOF": "CAREOF",
+  "ADDR1": "ADDR1",
+  "ADDR2": "ADDR2",
+  "ADDR3": "ADDR3",
+  "ZIP1_ZIP2": "ZIP1_ZIP2",
+  "OWN_INFO_CHGDATE": "OWN_INFO_CHGDATE",
+  "MUNI_CODE": "MUNI_CODE",
+  "SCH_DIST": "SCH_DIST",
+  "SUBDIVISION": "SUBDIVISION",
+  "LOT_NO": "LOT_NO",
+  "FRONTFT": "FRONTFT",
+  "LEGAL1": "LEGAL1",
+  "LEGAL2": "LEGAL2",
+  "LEGAL3": "LEGAL3",
+  "LOC_NO": "LOC_NO",
+  "LOC_ADD": "LOC_ADD",
+  "LOC_DIR": "LOC_DIR",
+  "LOC_STR": "LOC_STR",
+  "LOC_SUF": "LOC_SUF",
+  "LOC_SUF2": "LOC_SUF2",
+  "LOC_UNITDESC": "LOC_UNITDESC",
+  "LOC_UNITNO": "LOC_UNITNO",
+  "LOCATION1": "LOCATION1",
+  "LOCATION2": "LOCATION2",
+  "LOC_ZIP1_ZIP2": "LOC_ZIP1_ZIP2",
+  "LEGAL_CHGDATE": "LEGAL_CHGDATE",
+  "EST_CO_TAX": "EST_CO_TAX",
+  "EST_MUNI_TAX": "EST_MUNI_TAX",
+  "EST_SCH_TAX": "EST_SCH_TAX",
+  "DEED_BOOK": "DEED_BOOK",
+  "DEED_PAGE": "DEED_PAGE",
+  "SALE_DATE": "SALE_DATE",
+  "CONSIDERATION": "CONSIDERATION",
+  "STATE_TAX_STAMPS": "STATE_TAX_STAMPS",
+  "STEB": "STEB",
+  "LAND_SF": "LAND_SF",
+  "LAND_ACRES": "LAND_ACRES",
+  "LAND_CHGDATE": "LAND_CHGDATE",
+  "POOL": "POOL",
+  "OBY_CHGDATE": "OBY_CHGDATE",
+  "CONDITION": "CONDITION",
+  "DEGREE_REMODELED": "DEGREE_REMODELED",
+  "YR_REM": "YR_REM",
+  "SFLA": "SFLA",
+  "FINBSMT_SF": "FINBSMT_SF",
+  "STORIES": "STORIES",
+  "EXTWALL": "EXTWALL",
+  "BASEMENT": "BASEMENT",
+  "FUEL": "FUEL",
+  "HEAT": "HEAT",
+  "YEAR_BUILT": "YEAR_BUILT",
+  "STYLE": "STYLE",
+  "BEDROOMS": "BEDROOMS",
+  "BATHS": "BATHS",
+  "HALF_BATHS": "HALF_BATHS",
+  "RM_TOT": "RM_TOT",
+  "PREFAB_FRPL": "PREFAB_FRPL",
+  "FRPL_OPEN": "FRPL_OPEN",
+  "FRPL_STACK": "FRPL_STACK",
+  "BSMT_CAR": "BSMT_CAR",
+  "DWEL_CHGDATE": "DWEL_CHGDATE",
+  "COMM_AREA": "COMM_AREA",
+  "COMM_NLA": "COMM_NLA",
+  "STRUCTURE": "STRUCTURE",
+  "USE_TYPE": "USE_TYPE",
+  "COMM_BSMT": "COMM_BSMT",
+  "COMM_HEAT": "COMM_HEAT",
+  "COMM_AIR": "COMM_AIR",
+  "COMM_YR_BLT": "COMM_YR_BLT",
+  "COMM_UNITS": "COMM_UNITS",
+  "COMM_IDENTICAL": "COMM_IDENTICAL",
+  "PARK_COV": "PARK_COV",
+  "PARK_UNCOV": "PARK_UNCOV",
+  "PARTITION": "PARTITION",
+  "RESIDUAL": "RESIDUAL",
+  "ELEV": "ELEV",
+  "COMM_CHGDATE": "COMM_CHGDATE",
+  "ASSESSMENTMONEY": "ASSESSMENTMONEY",
+  "PROP_INFO_CHGDATE_1": "PROP_INFO_CHGDATE_1",
+  "ASSMT_CHGDATE_1": "ASSMT_CHGDATE_1",
+  "OWN_INFO_CHGDATE_1": "OWN_INFO_CHGDATE_1",
+  "LEGAL_CHGDATE_1": "LEGAL_CHGDATE_1",
+  "SALE_DATE_1": "SALE_DATE_1",
+  "LAND_CHDATE_1": "LAND_CHDATE_1",
+  "OBY_CHGDATE_1": "OBY_CHGDATE_1",
+  "DWEL_CHGDATE_1": "DWEL_CHGDATE_1",
+  "COMM_CHGDATE_1": "COMM_CHGDATE_1",
+  "PARCEL": "PARCEL",
+  "LANDSF": "LANDSF",
+  "EST_MCCC_TAX": "EST_MCCC_TAX"
+ },
+ "fields": [
+  {
+   "name": "OBJECT_ID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECT_ID"
+  },
+  {
+   "name": "PARCEL_NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NUMBER",
+   "length": 30
+  },
+  {
+   "name": "LOCATION_CD",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION_CD",
+   "length": 2
+  },
+  {
+   "name": "CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "CLASS",
+   "length": 4
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "NBHD",
+   "length": 8
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "length": 8
+  },
+  {
+   "name": "LIV_UNITS",
+   "type": "esriFieldTypeString",
+   "alias": "LIV_UNITS",
+   "length": 3
+  },
+  {
+   "name": "UTIL1",
+   "type": "esriFieldTypeString",
+   "alias": "UTIL1",
+   "length": 2
+  },
+  {
+   "name": "UTIL2",
+   "type": "esriFieldTypeString",
+   "alias": "UTIL2",
+   "length": 2
+  },
+  {
+   "name": "UTIL3",
+   "type": "esriFieldTypeString",
+   "alias": "UTIL3",
+   "length": 2
+  },
+  {
+   "name": "TRAFFIC",
+   "type": "esriFieldTypeString",
+   "alias": "TRAFFIC",
+   "length": 2
+  },
+  {
+   "name": "ROADS1",
+   "type": "esriFieldTypeString",
+   "alias": "ROADS1",
+   "length": 2
+  },
+  {
+   "name": "ROADS2",
+   "type": "esriFieldTypeString",
+   "alias": "ROADS2",
+   "length": 2
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "length": 4
+  },
+  {
+   "name": "UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "UNIT",
+   "length": 3
+  },
+  {
+   "name": "ALT_ID",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_ID",
+   "length": 30
+  },
+  {
+   "name": "PROP_INFO_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_INFO_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "TOTAL_APPRAISAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTAL_APPRAISAL"
+  },
+  {
+   "name": "TOTAL_ASSESSMENT",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTAL_ASSESSMENT"
+  },
+  {
+   "name": "RESTRICTIONS",
+   "type": "esriFieldTypeString",
+   "alias": "RESTRICTIONS",
+   "length": 13
+  },
+  {
+   "name": "FARMLAND",
+   "type": "esriFieldTypeString",
+   "alias": "FARMLAND",
+   "length": 10
+  },
+  {
+   "name": "OBYVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBYVAL"
+  },
+  {
+   "name": "LAND_USE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_USE",
+   "length": 4
+  },
+  {
+   "name": "ASMT_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "ASMT_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "OWN1",
+   "type": "esriFieldTypeString",
+   "alias": "OWN1",
+   "length": 40
+  },
+  {
+   "name": "OWN2",
+   "type": "esriFieldTypeString",
+   "alias": "OWN2",
+   "length": 40
+  },
+  {
+   "name": "CAREOF",
+   "type": "esriFieldTypeString",
+   "alias": "CAREOF",
+   "length": 60
+  },
+  {
+   "name": "ADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR1",
+   "length": 134
+  },
+  {
+   "name": "ADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR2",
+   "length": 80
+  },
+  {
+   "name": "ADDR3",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR3",
+   "length": 123
+  },
+  {
+   "name": "ZIP1_ZIP2",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP1_ZIP2",
+   "length": 10
+  },
+  {
+   "name": "OWN_INFO_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_INFO_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "MUNI_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "MUNI_CODE",
+   "length": 5
+  },
+  {
+   "name": "SCH_DIST",
+   "type": "esriFieldTypeString",
+   "alias": "SCH_DIST",
+   "length": 5
+  },
+  {
+   "name": "SUBDIVISION",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVISION",
+   "length": 40
+  },
+  {
+   "name": "LOT_NO",
+   "type": "esriFieldTypeString",
+   "alias": "LOT_NO",
+   "length": 8
+  },
+  {
+   "name": "FRONTFT",
+   "type": "esriFieldTypeString",
+   "alias": "FRONTFT",
+   "length": 7
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL1",
+   "length": 60
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL2",
+   "length": 60
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL3",
+   "length": 60
+  },
+  {
+   "name": "LOC_NO",
+   "type": "esriFieldTypeInteger",
+   "alias": "LOC_NO"
+  },
+  {
+   "name": "LOC_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ADD",
+   "length": 6
+  },
+  {
+   "name": "LOC_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_DIR",
+   "length": 2
+  },
+  {
+   "name": "LOC_STR",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_STR",
+   "length": 30
+  },
+  {
+   "name": "LOC_SUF",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_SUF",
+   "length": 8
+  },
+  {
+   "name": "LOC_SUF2",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_SUF2",
+   "length": 8
+  },
+  {
+   "name": "LOC_UNITDESC",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_UNITDESC",
+   "length": 10
+  },
+  {
+   "name": "LOC_UNITNO",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_UNITNO",
+   "length": 10
+  },
+  {
+   "name": "LOCATION1",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION1",
+   "length": 69
+  },
+  {
+   "name": "LOCATION2",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION2",
+   "length": 21
+  },
+  {
+   "name": "LOC_ZIP1_ZIP2",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ZIP1_ZIP2",
+   "length": 10
+  },
+  {
+   "name": "LEGAL_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "EST_CO_TAX",
+   "type": "esriFieldTypeInteger",
+   "alias": "EST_CO_TAX"
+  },
+  {
+   "name": "EST_MUNI_TAX",
+   "type": "esriFieldTypeInteger",
+   "alias": "EST_MUNI_TAX"
+  },
+  {
+   "name": "EST_SCH_TAX",
+   "type": "esriFieldTypeInteger",
+   "alias": "EST_SCH_TAX"
+  },
+  {
+   "name": "DEED_BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_BOOK",
+   "length": 8
+  },
+  {
+   "name": "DEED_PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_PAGE",
+   "length": 8
+  },
+  {
+   "name": "SALE_DATE",
+   "type": "esriFieldTypeString",
+   "alias": "SALE_DATE",
+   "length": 10
+  },
+  {
+   "name": "CONSIDERATION",
+   "type": "esriFieldTypeInteger",
+   "alias": "CONSIDERATION"
+  },
+  {
+   "name": "STATE_TAX_STAMPS",
+   "type": "esriFieldTypeString",
+   "alias": "STATE_TAX_STAMPS",
+   "length": 20
+  },
+  {
+   "name": "STEB",
+   "type": "esriFieldTypeString",
+   "alias": "STEB",
+   "length": 2
+  },
+  {
+   "name": "LAND_SF",
+   "type": "esriFieldTypeInteger",
+   "alias": "LAND_SF"
+  },
+  {
+   "name": "LAND_ACRES",
+   "type": "esriFieldTypeSingle",
+   "alias": "LAND_ACRES"
+  },
+  {
+   "name": "LAND_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "POOL",
+   "type": "esriFieldTypeString",
+   "alias": "POOL",
+   "length": 3
+  },
+  {
+   "name": "OBY_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "OBY_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "CONDITION",
+   "type": "esriFieldTypeString",
+   "alias": "CONDITION",
+   "length": 1
+  },
+  {
+   "name": "DEGREE_REMODELED",
+   "type": "esriFieldTypeString",
+   "alias": "DEGREE_REMODELED",
+   "length": 1
+  },
+  {
+   "name": "YR_REM",
+   "type": "esriFieldTypeString",
+   "alias": "YR_REM",
+   "length": 10
+  },
+  {
+   "name": "SFLA",
+   "type": "esriFieldTypeInteger",
+   "alias": "SFLA"
+  },
+  {
+   "name": "FINBSMT_SF",
+   "type": "esriFieldTypeInteger",
+   "alias": "FINBSMT_SF"
+  },
+  {
+   "name": "STORIES",
+   "type": "esriFieldTypeString",
+   "alias": "STORIES",
+   "length": 10
+  },
+  {
+   "name": "EXTWALL",
+   "type": "esriFieldTypeString",
+   "alias": "EXTWALL",
+   "length": 2
+  },
+  {
+   "name": "BASEMENT",
+   "type": "esriFieldTypeString",
+   "alias": "BASEMENT",
+   "length": 1
+  },
+  {
+   "name": "FUEL",
+   "type": "esriFieldTypeString",
+   "alias": "FUEL",
+   "length": 1
+  },
+  {
+   "name": "HEAT",
+   "type": "esriFieldTypeString",
+   "alias": "HEAT",
+   "length": 1
+  },
+  {
+   "name": "YEAR_BUILT",
+   "type": "esriFieldTypeString",
+   "alias": "YEAR_BUILT",
+   "length": 10
+  },
+  {
+   "name": "STYLE",
+   "type": "esriFieldTypeString",
+   "alias": "STYLE",
+   "length": 2
+  },
+  {
+   "name": "BEDROOMS",
+   "type": "esriFieldTypeString",
+   "alias": "BEDROOMS",
+   "length": 10
+  },
+  {
+   "name": "BATHS",
+   "type": "esriFieldTypeString",
+   "alias": "BATHS",
+   "length": 10
+  },
+  {
+   "name": "HALF_BATHS",
+   "type": "esriFieldTypeString",
+   "alias": "HALF_BATHS",
+   "length": 10
+  },
+  {
+   "name": "RM_TOT",
+   "type": "esriFieldTypeString",
+   "alias": "RM_TOT",
+   "length": 10
+  },
+  {
+   "name": "PREFAB_FRPL",
+   "type": "esriFieldTypeString",
+   "alias": "PREFAB_FRPL",
+   "length": 10
+  },
+  {
+   "name": "FRPL_OPEN",
+   "type": "esriFieldTypeString",
+   "alias": "FRPL_OPEN",
+   "length": 10
+  },
+  {
+   "name": "FRPL_STACK",
+   "type": "esriFieldTypeString",
+   "alias": "FRPL_STACK",
+   "length": 10
+  },
+  {
+   "name": "BSMT_CAR",
+   "type": "esriFieldTypeString",
+   "alias": "BSMT_CAR",
+   "length": 10
+  },
+  {
+   "name": "DWEL_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "DWEL_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "COMM_AREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "COMM_AREA"
+  },
+  {
+   "name": "COMM_NLA",
+   "type": "esriFieldTypeInteger",
+   "alias": "COMM_NLA"
+  },
+  {
+   "name": "STRUCTURE",
+   "type": "esriFieldTypeString",
+   "alias": "STRUCTURE",
+   "length": 3
+  },
+  {
+   "name": "USE_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "USE_TYPE",
+   "length": 3
+  },
+  {
+   "name": "COMM_BSMT",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_BSMT",
+   "length": 3
+  },
+  {
+   "name": "COMM_HEAT",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_HEAT",
+   "length": 1
+  },
+  {
+   "name": "COMM_AIR",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_AIR",
+   "length": 1
+  },
+  {
+   "name": "COMM_YR_BLT",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_YR_BLT",
+   "length": 10
+  },
+  {
+   "name": "COMM_UNITS",
+   "type": "esriFieldTypeInteger",
+   "alias": "COMM_UNITS"
+  },
+  {
+   "name": "COMM_IDENTICAL",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_IDENTICAL",
+   "length": 12
+  },
+  {
+   "name": "PARK_COV",
+   "type": "esriFieldTypeString",
+   "alias": "PARK_COV",
+   "length": 12
+  },
+  {
+   "name": "PARK_UNCOV",
+   "type": "esriFieldTypeString",
+   "alias": "PARK_UNCOV",
+   "length": 12
+  },
+  {
+   "name": "PARTITION",
+   "type": "esriFieldTypeString",
+   "alias": "PARTITION",
+   "length": 1
+  },
+  {
+   "name": "RESIDUAL",
+   "type": "esriFieldTypeString",
+   "alias": "RESIDUAL",
+   "length": 3
+  },
+  {
+   "name": "ELEV",
+   "type": "esriFieldTypeString",
+   "alias": "ELEV",
+   "length": 3
+  },
+  {
+   "name": "COMM_CHGDATE",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_CHGDATE",
+   "length": 10
+  },
+  {
+   "name": "ASSESSMENTMONEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "ASSESSMENTMONEY"
+  },
+  {
+   "name": "PROP_INFO_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "PROP_INFO_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "ASSMT_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "ASSMT_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "OWN_INFO_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "OWN_INFO_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "LEGAL_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "LEGAL_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "SALE_DATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "SALE_DATE_1",
+   "length": 8
+  },
+  {
+   "name": "LAND_CHDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "LAND_CHDATE_1",
+   "length": 8
+  },
+  {
+   "name": "OBY_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "OBY_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "DWEL_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "DWEL_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "COMM_CHGDATE_1",
+   "type": "esriFieldTypeDate",
+   "alias": "COMM_CHGDATE_1",
+   "length": 8
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 12
+  },
+  {
+   "name": "LANDSF",
+   "type": "esriFieldTypeString",
+   "alias": "LANDSF",
+   "length": 10
+  },
+  {
+   "name": "EST_MCCC_TAX",
+   "type": "esriFieldTypeInteger",
+   "alias": "EST_MCCC_TAX"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECT_ID": 66662,
+    "PARCEL_NUMBER": "300034228005                  ",
+    "LOCATION_CD": "  ",
+    "CLASS": "R   ",
+    "NBHD": "30390000",
+    "ZONING": "N       ",
+    "LIV_UNITS": "1         ",
+    "UTIL1": "1 ",
+    "UTIL2": "  ",
+    "UTIL3": "  ",
+    "TRAFFIC": "1 ",
+    "ROADS1": "1 ",
+    "ROADS2": "  ",
+    "BLOCK": "280 ",
+    "UNIT": "015",
+    "ALT_ID": "30280 015                     ",
+    "PROP_INFO_CHGDATE": "04/13/2026",
+    "TOTAL_APPRAISAL": 161870,
+    "TOTAL_ASSESSMENT": 161870,
+    "RESTRICTIONS": "             ",
+    "FARMLAND": "         0",
+    "OBYVAL": 0,
+    "LAND_USE": "1101",
+    "ASMT_CHGDATE": "12/17/2025",
+    "OWN1": "CURLEY JACQUELINE & SEARLE STEPHEN      ",
+    "OWN2": "                                        ",
+    "CAREOF": "                                                            ",
+    "ADDR1": "1183 JERICHO RD                                                                                                                       ",
+    "ADDR2": "                                                                                ",
+    "ADDR3": "ABINGTON PA 19001                                                                                                          ",
+    "ZIP1_ZIP2": "19001     ",
+    "OWN_INFO_CHGDATE": "04/13/2026",
+    "MUNI_CODE": "30   ",
+    "SCH_DIST": "030  ",
+    "SUBDIVISION": "                                        ",
+    "LOT_NO": "408     ",
+    "FRONTFT": "50     ",
+    "LEGAL1": "                                                            ",
+    "LEGAL2": "                                                            ",
+    "LEGAL3": "                                                            ",
+    "LOC_NO": 1183,
+    "LOC_ADD": "      ",
+    "LOC_DIR": "  ",
+    "LOC_STR": "JERICHO                       ",
+    "LOC_SUF": "RD      ",
+    "LOC_SUF2": "        ",
+    "LOC_UNITDESC": "          ",
+    "LOC_UNITNO": "          ",
+    "LOCATION1": "1183 JERICHO RD                                                 ",
+    "LOCATION2": "                    ",
+    "LOC_ZIP1_ZIP2": "19001     ",
+    "LEGAL_CHGDATE": "12/17/2025",
+    "EST_CO_TAX": 884,
+    "EST_MUNI_TAX": 999,
+    "EST_SCH_TAX": 6458,
+    "DEED_BOOK": "6433    ",
+    "DEED_PAGE": "02954   ",
+    "SALE_DATE": "04/01/2026",
+    "CONSIDERATION": 575000,
+    "STATE_TAX_STAMPS": "5750                ",
+    "STEB": "  ",
+    "LAND_SF": 8000,
+    "LAND_ACRES": 0,
+    "LAND_CHGDATE": "12/17/2025",
+    "POOL": "   ",
+    "OBY_CHGDATE": "          ",
+    "CONDITION": "3",
+    "DEGREE_REMODELED": "5",
+    "YR_REM": "      2011",
+    "SFLA": 1890,
+    "FINBSMT_SF": 0,
+    "STORIES": "         2",
+    "EXTWALL": "5 ",
+    "BASEMENT": "4",
+    "FUEL": "2",
+    "HEAT": "4",
+    "YEAR_BUILT": "      1924",
+    "STYLE": "05",
+    "BEDROOMS": "         5",
+    "BATHS": "         2",
+    "HALF_BATHS": "         1",
+    "RM_TOT": "         8",
+    "PREFAB_FRPL": "          ",
+    "FRPL_OPEN": "         1",
+    "FRPL_STACK": "         1",
+    "BSMT_CAR": "          ",
+    "DWEL_CHGDATE": "12/17/2025",
+    "COMM_AREA": 0,
+    "COMM_NLA": 0,
+    "STRUCTURE": "   ",
+    "USE_TYPE": "   ",
+    "COMM_BSMT": "   ",
+    "COMM_HEAT": " ",
+    "COMM_AIR": " ",
+    "COMM_YR_BLT": "          ",
+    "COMM_UNITS": 0,
+    "COMM_IDENTICAL": "           ",
+    "PARK_COV": "            ",
+    "PARK_UNCOV": "            ",
+    "PARTITION": " ",
+    "RESIDUAL": "NO ",
+    "ELEV": "   ",
+    "COMM_CHGDATE": "          ",
+    "ASSESSMENTMONEY": 161870.0,
+    "PROP_INFO_CHGDATE_1": 1776038400000,
+    "ASSMT_CHGDATE_1": 1765929600000,
+    "OWN_INFO_CHGDATE_1": 1776038400000,
+    "LEGAL_CHGDATE_1": 1765929600000,
+    "SALE_DATE_1": 1775001600000,
+    "LAND_CHDATE_1": 1765929600000,
+    "OBY_CHGDATE_1": null,
+    "DWEL_CHGDATE_1": 1765929600000,
+    "COMM_CHGDATE_1": -2208988800000,
+    "PARCEL": "300034228005",
+    "LANDSF": null,
+    "EST_MCCC_TAX": 79
+   }
+  }
+ ]
+}

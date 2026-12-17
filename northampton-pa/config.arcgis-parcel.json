@@ -1,0 +1,37 @@
+{
+  "countyName": "Northampton",
+  "state": "PA",
+  "fips": "42095",
+  "layer": "https://gis.northamptoncounty.org/arcgisweb/rest/services/Assessment_Services/Land_Records_LGM/MapServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "LUC",
+    "year_built": [
+      "YEAR_BUILT",
+      "RES_YEAR_BUILT"
+    ],
+    "living_area": "SQFT_LIVING_AREA",
+    "acres": [
+      "ASMT_ACREAGE",
+      "GIS_ACREAGE"
+    ],
+    "land_value": "LAND_VALUE",
+    "building_value": "BLDG_VALUE",
+    "market_value": "TOTAL_VALUE",
+    "assessed_value": "TOTAL_ASSESSED_VALUE",
+    "sale_date": "SALE_DATE",
+    "sale_price": "SALE_PRICE",
+    "instrument": "DEED",
+    "owner": [
+      "OWNERS_NAME_1",
+      "OWNERS_NAME_2"
+    ],
+    "mail_street": [
+      "MAIL_ADDRESS_1",
+      "MAIL_ADDRESS_2"
+    ],
+    "mail_city": "MAIL_ADDRESS_3",
+    "situs": "LOCATION"
+  }
+}
