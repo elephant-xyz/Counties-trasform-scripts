@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "PA",
+ "county": "bucks",
+ "sourceKey": "bucks-pa-bristol-township-energov",
+ "permitNumber": "ELER-2026-010236",
+ "requestIdentifier": "bucks-pa-bristol-township-energov:ELER-2026-010236",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://bristoltownshippa-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELER-2026-010236\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:01:10.103Z"
+ }
+}
