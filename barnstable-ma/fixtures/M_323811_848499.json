@@ -1,0 +1,283 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PROP_ID",
+   "alias": "PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LOC_ID",
+   "alias": "LOC_ID",
+   "type": "esriFieldTypeString",
+   "length": 18
+  },
+  {
+   "name": "BLDG_VAL",
+   "alias": "BLDG_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "LAND_VAL",
+   "alias": "LAND_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "OTHER_VAL",
+   "alias": "OTHER_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "TOTAL_VAL",
+   "alias": "TOTAL_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "FY",
+   "alias": "FY",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_SIZE",
+   "alias": "LOT_SIZE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LS_DATE",
+   "alias": "LS_DATE",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "LS_PRICE",
+   "alias": "LS_PRICE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "USE_CODE",
+   "alias": "USE_CODE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SITE_ADDR",
+   "alias": "SITE_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "ADDR_NUM",
+   "alias": "ADDR_NUM",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "FULL_STR",
+   "alias": "FULL_STR",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "LOCATION",
+   "alias": "LOCATION",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "CITY",
+   "alias": "CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "ZIP",
+   "alias": "ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWNER1",
+   "alias": "OWNER1",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_ADDR",
+   "alias": "OWN_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_CITY",
+   "alias": "OWN_CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "OWN_STATE",
+   "alias": "OWN_STATE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "OWN_ZIP",
+   "alias": "OWN_ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWN_CO",
+   "alias": "OWN_CO",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LS_BOOK",
+   "alias": "LS_BOOK",
+   "type": "esriFieldTypeString",
+   "length": 16
+  },
+  {
+   "name": "LS_PAGE",
+   "alias": "LS_PAGE",
+   "type": "esriFieldTypeString",
+   "length": 14
+  },
+  {
+   "name": "REG_ID",
+   "alias": "REG_ID",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "ZONING",
+   "alias": "ZONING",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "YEAR_BUILT",
+   "alias": "YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BLD_AREA",
+   "alias": "BLD_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "UNITS",
+   "alias": "UNITS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "RES_AREA",
+   "alias": "RES_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "STYLE",
+   "alias": "STYLE",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "NUM_ROOMS",
+   "alias": "NUM_ROOMS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_UNITS",
+   "alias": "LOT_UNITS",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "TOWN_ID",
+   "alias": "TOWN_ID",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "MA_PROP_ID",
+   "alias": "MA_PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "FULL_STR_STD",
+   "alias": "FULL_STR_STD",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "STORIES_NUM",
+   "alias": "STORIES_NUM",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STORIES",
+   "alias": "STORIES",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "CAMA_ID",
+   "alias": "CAMA_ID",
+   "type": "esriFieldTypeInteger"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 16092676,
+    "PROP_ID": "1_111_0",
+    "LOC_ID": "M_323811_848499",
+    "BLDG_VAL": 222300,
+    "LAND_VAL": 1708200,
+    "OTHER_VAL": 0,
+    "TOTAL_VAL": 1930500,
+    "FY": 2024,
+    "LOT_SIZE": 34412.0,
+    "LS_DATE": "20220818",
+    "LS_PRICE": 1575000,
+    "USE_CODE": "1010",
+    "SITE_ADDR": "365 HARMES WAY",
+    "ADDR_NUM": "365",
+    "FULL_STR": "HARMES WAY",
+    "LOCATION": null,
+    "CITY": "Eastham",
+    "ZIP": null,
+    "OWNER1": "TOP GUN REALTY, LLC",
+    "OWN_ADDR": "5 TAM O SHANTER ROAD",
+    "OWN_CITY": "FRANKLIN",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "02038",
+    "OWN_CO": null,
+    "LS_BOOK": "CERT",
+    "LS_PAGE": "230810",
+    "REG_ID": "230810",
+    "ZONING": "A",
+    "YEAR_BUILT": 1967,
+    "BLD_AREA": 1547,
+    "UNITS": null,
+    "RES_AREA": 1547,
+    "STYLE": "CAPE",
+    "NUM_ROOMS": 5,
+    "LOT_UNITS": "S",
+    "TOWN_ID": 86,
+    "MA_PROP_ID": "M086_1_111_0",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "1.75",
+    "CAMA_ID": 108
+   }
+  }
+ ]
+}

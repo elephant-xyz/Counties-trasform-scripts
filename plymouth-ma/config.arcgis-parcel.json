@@ -1,0 +1,270 @@
+{
+  "countyName": "Plymouth",
+  "state": "MA",
+  "fips": "25023",
+  "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+  "idField": "LOC_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "zoning": "ZONING",
+    "use_code": "USE_CODE",
+    "year_built": "YEAR_BUILT",
+    "units": "UNITS",
+    "tax_year": "FY",
+    "land_value": "LAND_VAL",
+    "building_value": "BLDG_VAL",
+    "assessed_value": "TOTAL_VAL",
+    "sale_date": "LS_DATE",
+    "sale_price": "LS_PRICE",
+    "deed_book": "LS_BOOK",
+    "deed_page": "LS_PAGE",
+    "owner": [
+      "OWNER1"
+    ],
+    "mail_street": [
+      "OWN_ADDR"
+    ],
+    "mail_city": "OWN_CITY",
+    "mail_state": "OWN_STATE",
+    "mail_zip": "OWN_ZIP",
+    "situs": "SITE_ADDR",
+    "situs_city": "CITY",
+    "situs_zip": "ZIP",
+    "lot_size": "LOT_SIZE",
+    "lot_size_unit": "LOT_UNITS"
+  },
+  "useCodes": {
+    "101": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached",
+      "property_type": "Building"
+    },
+    "1010": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached",
+      "property_type": "Building"
+    },
+    "102": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "1020": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "103": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "1030": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "104": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex",
+      "property_type": "Building"
+    },
+    "1040": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex",
+      "property_type": "Building"
+    },
+    "105": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex",
+      "property_type": "Building"
+    },
+    "1050": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex",
+      "property_type": "Building"
+    },
+    "109": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "1090": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "111": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "1110": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "112": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1120": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "130": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "1300": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "131": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "1310": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "132": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "1320": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "113": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1130": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "114": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1140": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "115": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1150": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "116": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1160": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "117": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1170": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "118": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1180": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "119": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1190": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "120": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1200": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "121": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1210": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "122": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1220": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "123": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1230": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "124": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1240": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "125": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "1250": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    }
+  }
+}

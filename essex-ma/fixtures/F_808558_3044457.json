@@ -1,0 +1,283 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PROP_ID",
+   "alias": "PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LOC_ID",
+   "alias": "LOC_ID",
+   "type": "esriFieldTypeString",
+   "length": 18
+  },
+  {
+   "name": "BLDG_VAL",
+   "alias": "BLDG_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "LAND_VAL",
+   "alias": "LAND_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "OTHER_VAL",
+   "alias": "OTHER_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "TOTAL_VAL",
+   "alias": "TOTAL_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "FY",
+   "alias": "FY",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_SIZE",
+   "alias": "LOT_SIZE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LS_DATE",
+   "alias": "LS_DATE",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "LS_PRICE",
+   "alias": "LS_PRICE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "USE_CODE",
+   "alias": "USE_CODE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SITE_ADDR",
+   "alias": "SITE_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "ADDR_NUM",
+   "alias": "ADDR_NUM",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "FULL_STR",
+   "alias": "FULL_STR",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "LOCATION",
+   "alias": "LOCATION",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "CITY",
+   "alias": "CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "ZIP",
+   "alias": "ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWNER1",
+   "alias": "OWNER1",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_ADDR",
+   "alias": "OWN_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_CITY",
+   "alias": "OWN_CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "OWN_STATE",
+   "alias": "OWN_STATE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "OWN_ZIP",
+   "alias": "OWN_ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWN_CO",
+   "alias": "OWN_CO",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LS_BOOK",
+   "alias": "LS_BOOK",
+   "type": "esriFieldTypeString",
+   "length": 16
+  },
+  {
+   "name": "LS_PAGE",
+   "alias": "LS_PAGE",
+   "type": "esriFieldTypeString",
+   "length": 14
+  },
+  {
+   "name": "REG_ID",
+   "alias": "REG_ID",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "ZONING",
+   "alias": "ZONING",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "YEAR_BUILT",
+   "alias": "YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BLD_AREA",
+   "alias": "BLD_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "UNITS",
+   "alias": "UNITS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "RES_AREA",
+   "alias": "RES_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "STYLE",
+   "alias": "STYLE",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "NUM_ROOMS",
+   "alias": "NUM_ROOMS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_UNITS",
+   "alias": "LOT_UNITS",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "TOWN_ID",
+   "alias": "TOWN_ID",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "MA_PROP_ID",
+   "alias": "MA_PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "FULL_STR_STD",
+   "alias": "FULL_STR_STD",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "STORIES_NUM",
+   "alias": "STORIES_NUM",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STORIES",
+   "alias": "STORIES",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "CAMA_ID",
+   "alias": "CAMA_ID",
+   "type": "esriFieldTypeInteger"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 18499299,
+    "PROP_ID": "006 047",
+    "LOC_ID": "F_808558_3044457",
+    "BLDG_VAL": 779800,
+    "LAND_VAL": 396100,
+    "OTHER_VAL": 6700,
+    "TOTAL_VAL": 1182600,
+    "FY": 2025,
+    "LOT_SIZE": 0.35,
+    "LS_DATE": "20240228",
+    "LS_PRICE": 0,
+    "USE_CODE": "101",
+    "SITE_ADDR": "7  SPARROW LN",
+    "ADDR_NUM": "7",
+    "FULL_STR": "SPARROW LN",
+    "LOCATION": null,
+    "CITY": "DANVERS",
+    "ZIP": "01923",
+    "OWNER1": "7 SPARROW LANE REALTY TRUST",
+    "OWN_ADDR": "7 SPARROW LANE",
+    "OWN_CITY": "DANVERS",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "01923",
+    "OWN_CO": null,
+    "LS_BOOK": "42000",
+    "LS_PAGE": "426",
+    "REG_ID": null,
+    "ZONING": "R3",
+    "YEAR_BUILT": 2007,
+    "BLD_AREA": 5091,
+    "UNITS": 1,
+    "RES_AREA": 5091,
+    "STYLE": "COLONIAL",
+    "NUM_ROOMS": 9,
+    "LOT_UNITS": "A",
+    "TOWN_ID": 71,
+    "MA_PROP_ID": "M071_006 047",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "02",
+    "CAMA_ID": 9416
+   }
+  }
+ ]
+}
