@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+5-00-17204-01-7300-00001,5-00-17204-01-7300-00001,GET,https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query,"{""where"":[""Name='5-00-17204-01-7300-00001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","845 ABAGAIL CIR, DE",Kent,10001
+8-00-12101-01-7500-00001,8-00-12101-01-7500-00001,GET,https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query,"{""where"":[""Name='8-00-12101-01-7500-00001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","61 JULIE CT, DE",Kent,10001
+8-00-12800-03-0100-00001,8-00-12800-03-0100-00001,GET,https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query,"{""where"":[""Name='8-00-12800-03-0100-00001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","80 SUNFLOWER DR, DE",Kent,10001
