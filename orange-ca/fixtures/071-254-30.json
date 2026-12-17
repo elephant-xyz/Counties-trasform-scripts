@@ -1,0 +1,51 @@
+{
+ "displayFieldName": "ASSESSMENT_NO",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "SITE_ADDRESS": "Address",
+  "ASSESSMENT_NO": "APN",
+  "YEAR_BUILT": "99!YearBuilt",
+  "NBR_BEDROOMS": "NBR_BEDROOMS"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "SITE_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "length": 102
+  },
+  {
+   "name": "ASSESSMENT_NO",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "length": 22
+  },
+  {
+   "name": "YEAR_BUILT",
+   "type": "esriFieldTypeString",
+   "alias": "99!YearBuilt",
+   "length": 4
+  },
+  {
+   "name": "NBR_BEDROOMS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NBR_BEDROOMS"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 307,
+    "SITE_ADDRESS": "1115 N VENTURA ST ANAHEIM",
+    "ASSESSMENT_NO": "071-254-30",
+    "YEAR_BUILT": "",
+    "NBR_BEDROOMS": 0
+   }
+  }
+ ]
+}

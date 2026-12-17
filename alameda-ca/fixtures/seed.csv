@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+1-177-15,1-177-15,GET,https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""APN='1-177-15'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","166 7TH ST, OAKLAND, CA 94607",Alameda,06001
+99A-2906-94,99A-2906-94,GET,https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""APN='99A-2906-94'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4844 KIMBERLEY CMN, LIVERMORE, CA 94550",Alameda,06001
+986-66-70,986-66-70,GET,https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""APN='986-66-70'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5539 HOLLY BAY AVE, DUBLIN, CA 94568",Alameda,06001

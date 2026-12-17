@@ -1,0 +1,33 @@
+{
+  "countyName": "San Diego",
+  "state": "CA",
+  "fips": "06073",
+  "layer": "https://geo.sandag.org/server/rest/services/Hosted/Parcels/FeatureServer/0/query",
+  "idField": "apn",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "situs_address",
+    "situs_predir": "situs_pre_dir",
+    "situs_street": "situs_street",
+    "situs_suffix": "situs_suffix",
+    "situs_postdir": "situs_post_dir",
+    "situs_unit": "situs_suite",
+    "situs_city": "situs_community",
+    "situs_zip": "situs_zip",
+    "legal": [
+      "legldesc"
+    ],
+    "subdivision": "subname",
+    "use_code": "asr_landuse",
+    "units": "unitqty",
+    "acres": "acreage",
+    "land_value": "asr_land",
+    "building_value": "asr_impr",
+    "assessed_value": "asr_total",
+    "sale_date": "docdate",
+    "instrument": "docnmbr"
+  },
+  "dateFormats": {
+    "sale_date": "MMDDYY"
+  }
+}

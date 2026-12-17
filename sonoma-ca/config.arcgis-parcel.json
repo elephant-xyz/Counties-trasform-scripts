@@ -1,0 +1,33 @@
+{
+  "countyName": "Sonoma",
+  "state": "CA",
+  "fips": "06097",
+  "layer": "https://socogis.sonomacounty.ca.gov/map/rest/services/CRAPublic/ParcelsPublic/FeatureServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "SitusStreetNo",
+    "situs_predir": "SitusDirection",
+    "situs_street": "SitusStreetName",
+    "situs_suffix": "SitusStreetType",
+    "situs_unit": "SitusUnitNumber",
+    "situs_city": "POCity",
+    "use_code": "UseCode",
+    "use_desc": "UseCodeDescription",
+    "acres": "LandSizeAcres",
+    "lot_sqft": "LandSizeSqft",
+    "units": "BuildingPrimaryUnitCount",
+    "year_built": "BuildingPrimaryYearBuilt",
+    "tax_year": "Value601RollYear",
+    "land_value": "Value601Land",
+    "building_value": "Value601Structure",
+    "assessed_value": "Value601TotalLI",
+    "exemption_value": "Value601ExemptionHomeowner",
+    "taxable_value": "Value601NetValue",
+    "sale_date": "SaleRecordingDate",
+    "sale_price": "SaleSalesPrice",
+    "instrument": "SaleDocNum",
+    "latitude": "Lat",
+    "longitude": "Long"
+  }
+}

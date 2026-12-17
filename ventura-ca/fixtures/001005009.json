@@ -1,0 +1,322 @@
+{
+ "displayFieldName": "APN",
+ "fieldAliases": {
+  "APN_SUFFIX": "APN Suffix",
+  "APN_STATUS": "APN Status",
+  "DOC_NR": "Document Number",
+  "DOC_DT": "Document Date",
+  "DOC_TYPE": "Document Type",
+  "SITUS_NR": "Situs Number",
+  "SITUS_DIR": "Situs Direction",
+  "SITUS_STRE": "Situs Street",
+  "SITUS_TYP": "Situs Suffix",
+  "TRACT": "Tract Number",
+  "MAP_NR": "Map Number",
+  "ZONE": "Zoning",
+  "ACREAGE": "Acreage",
+  "L_V": "Land Value",
+  "I_V": "Imp Value",
+  "APN10": "APN 10",
+  "SITUS": "Full Situs",
+  "BOOK": "APN Book",
+  "PAGE": "APN Page",
+  "BLOCK": "APN Block",
+  "PARCEL": "APN Parcel",
+  "NON_TX_CD": "None Tax CD",
+  "SHAPE.AREA": "SHAPE.AREA",
+  "SHAPE.LEN": "SHAPE.LEN",
+  "OBJECTID": "OBJECTID",
+  "APN": "Assessor Parcel Number",
+  "TRA": "Tax Rate Area",
+  "APL_CD": "Appraisal Code",
+  "CL": "Cluster Geographic Location",
+  "DIST": "District Geographic Location",
+  "DT_V_TRF_Y": "Date of Value Transfer",
+  "NGH": "Neighborhood Geographic Location",
+  "NUIS": "Nuisance Code Indicating Distraction",
+  "QC": "Structure Quality Class",
+  "SQ_FT_I": "Square Footage of Improvements",
+  "STRUC_FAIL": "Structure Failure Rating",
+  "TRAFFIC": "Traffic Nuisance Flag Near Busy Streets",
+  "VIEW_": "Property View Rating",
+  "SP": "Sales Price"
+ },
+ "fields": [
+  {
+   "name": "APN_SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "APN Suffix",
+   "length": 1
+  },
+  {
+   "name": "APN_STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "APN Status",
+   "length": 1
+  },
+  {
+   "name": "DOC_NR",
+   "type": "esriFieldTypeString",
+   "alias": "Document Number",
+   "length": 30
+  },
+  {
+   "name": "DOC_DT",
+   "type": "esriFieldTypeString",
+   "alias": "Document Date",
+   "length": 8
+  },
+  {
+   "name": "DOC_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Document Type",
+   "length": 4
+  },
+  {
+   "name": "SITUS_NR",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Number",
+   "length": 9
+  },
+  {
+   "name": "SITUS_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Direction",
+   "length": 2
+  },
+  {
+   "name": "SITUS_STRE",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Street",
+   "length": 25
+  },
+  {
+   "name": "SITUS_TYP",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Suffix",
+   "length": 2
+  },
+  {
+   "name": "TRACT",
+   "type": "esriFieldTypeString",
+   "alias": "Tract Number",
+   "length": 6
+  },
+  {
+   "name": "MAP_NR",
+   "type": "esriFieldTypeString",
+   "alias": "Map Number",
+   "length": 10
+  },
+  {
+   "name": "ZONE",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 12
+  },
+  {
+   "name": "ACREAGE",
+   "type": "esriFieldTypeString",
+   "alias": "Acreage",
+   "length": 10
+  },
+  {
+   "name": "L_V",
+   "type": "esriFieldTypeString",
+   "alias": "Land Value",
+   "length": 9
+  },
+  {
+   "name": "I_V",
+   "type": "esriFieldTypeString",
+   "alias": "Imp Value",
+   "length": 9
+  },
+  {
+   "name": "APN10",
+   "type": "esriFieldTypeString",
+   "alias": "APN 10",
+   "length": 10
+  },
+  {
+   "name": "SITUS",
+   "type": "esriFieldTypeString",
+   "alias": "Full Situs",
+   "length": 60
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "APN Book",
+   "length": 3
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "APN Page",
+   "length": 2
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "APN Block",
+   "length": 1
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "APN Parcel",
+   "length": 2
+  },
+  {
+   "name": "NON_TX_CD",
+   "type": "esriFieldTypeString",
+   "alias": "None Tax CD",
+   "length": 2
+  },
+  {
+   "name": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.AREA"
+  },
+  {
+   "name": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.LEN"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "Assessor Parcel Number",
+   "length": 9
+  },
+  {
+   "name": "TRA",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Rate Area",
+   "length": 5
+  },
+  {
+   "name": "APL_CD",
+   "type": "esriFieldTypeString",
+   "alias": "Appraisal Code",
+   "length": 2
+  },
+  {
+   "name": "CL",
+   "type": "esriFieldTypeString",
+   "alias": "Cluster Geographic Location",
+   "length": 3
+  },
+  {
+   "name": "DIST",
+   "type": "esriFieldTypeString",
+   "alias": "District Geographic Location",
+   "length": 3
+  },
+  {
+   "name": "DT_V_TRF_Y",
+   "type": "esriFieldTypeString",
+   "alias": "Date of Value Transfer",
+   "length": 8
+  },
+  {
+   "name": "NGH",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood Geographic Location",
+   "length": 3
+  },
+  {
+   "name": "NUIS",
+   "type": "esriFieldTypeString",
+   "alias": "Nuisance Code Indicating Distraction",
+   "length": 1
+  },
+  {
+   "name": "QC",
+   "type": "esriFieldTypeString",
+   "alias": "Structure Quality Class",
+   "length": 6
+  },
+  {
+   "name": "SQ_FT_I",
+   "type": "esriFieldTypeString",
+   "alias": "Square Footage of Improvements",
+   "length": 8
+  },
+  {
+   "name": "STRUC_FAIL",
+   "type": "esriFieldTypeString",
+   "alias": "Structure Failure Rating",
+   "length": 1
+  },
+  {
+   "name": "TRAFFIC",
+   "type": "esriFieldTypeString",
+   "alias": "Traffic Nuisance Flag Near Busy Streets",
+   "length": 3
+  },
+  {
+   "name": "VIEW_",
+   "type": "esriFieldTypeString",
+   "alias": "Property View Rating",
+   "length": 1
+  },
+  {
+   "name": "SP",
+   "type": "esriFieldTypeString",
+   "alias": "Sales Price",
+   "length": 9
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "APN_SUFFIX": "5",
+    "APN_STATUS": null,
+    "DOC_NR": "2026000031632",
+    "DOC_DT": "20260430",
+    "DOC_TYPE": "D",
+    "SITUS_NR": "6789",
+    "SITUS_DIR": null,
+    "SITUS_STRE": "QUATAL CANYON",
+    "SITUS_TYP": "RD",
+    "TRACT": null,
+    "MAP_NR": null,
+    "ZONE": null,
+    "ACREAGE": "11.4600",
+    "L_V": "38410",
+    "I_V": "67609",
+    "APN10": "0010050095",
+    "SITUS": "6789 QUATAL CANYON RD",
+    "BOOK": "001",
+    "PAGE": "05",
+    "BLOCK": "0",
+    "PARCEL": "09",
+    "NON_TX_CD": null,
+    "SHAPE.AREA": 485861.262528709,
+    "SHAPE.LEN": 2817.29752900014,
+    "OBJECTID": 38,
+    "APN": "001005009",
+    "TRA": "51001",
+    "APL_CD": "01",
+    "CL": "670",
+    "DIST": null,
+    "DT_V_TRF_Y": "20260430",
+    "NGH": null,
+    "NUIS": null,
+    "QC": null,
+    "SQ_FT_I": null,
+    "STRUC_FAIL": null,
+    "TRAFFIC": null,
+    "VIEW_": null,
+    "SP": null
+   }
+  }
+ ]
+}

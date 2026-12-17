@@ -1,0 +1,13 @@
+{
+  "countyName": "Stanislaus",
+  "state": "CA",
+  "fips": "06099",
+  "layer": "https://services.arcgis.com/EeYBJFxLdUojipYa/arcgis/rest/services/Public_Parcels/FeatureServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "Situs_Address",
+    "situs_zip": "Situs_Zip",
+    "lot_sqft": "StatedArea"
+  }
+}
