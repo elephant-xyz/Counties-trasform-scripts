@@ -57,9 +57,19 @@ export function group(norm) {
 
 export async function handler(ctx) {
   const listed = (ctx.input.captures && ctx.input.captures.captures) || [];
-  const cap = listed.find((c) => /^input\\.(json|html)$/.test(c.name)) || listed[0];
+  const pdf = CONFIG.capture === "pdf";
+  const cap = (pdf ? listed.find((c) => /\\.pdf$/i.test(c.path || "")) : listed.find((c) => /^input\\.(json|html)$/.test(c.name))) || listed[0];
   if (!cap) throw new Error("captures.json lists no capture");
-  const text = await ctx.readCapture(cap.name);
+  // a PDF report (Elephant CLI >= 2.4.0): OCR the first pages (captures.json \`pages\`: the page the permit is on)
+  const text = pdf
+    ? reportText(ctx.ocr(ctx.readCaptureBytes(cap.name), { pages: Number(cap.pages) || (CONFIG.report && CONFIG.report.pages) || 2 }))
+    : await ctx.readCapture(cap.name);
+  // the list pass (no Seed): print every permit row the pages hold, one "@@ROW <json>" line each, and write nothing;
+  // the pipeline picks permits from them and runs the handler again per permit, on its Seed
+  if (pdf && !ctx.input.parcel) {
+    for (const n of extractAll(text)) console.log("@@ROW " + JSON.stringify(n));
+    return;
+  }
   const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG, cap.permit);
   const g = permitGroup(norm, CONFIG, SKELETONS, parseAddress);
   await ctx.writeJson("parcel", ctx.input.parcel);
