@@ -1,0 +1,13 @@
+{
+  "key": "hays-tx-kyle-energov",
+  "name": "City of Kyle Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "hays",
+  "countyName": "Hays",
+  "fips": "48209",
+  "endpoint": "https://kyletx-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 hays-tx/permit/hays-tx-kyle-energov.js",
+  "parcelPattern": "^[0-9]{1,12}$",
+  "linkNote": "The Hays CAD layer county.js reads has no single site-address field, so no exact-address lookup."
+}

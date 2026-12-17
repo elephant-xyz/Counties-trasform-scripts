@@ -1,0 +1,11 @@
+{
+  "key": "williamson-tx-leander-energov",
+  "name": "City of Leander Development Hub (EnerGov)",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "williamson",
+  "countyName": "Williamson",
+  "fips": "48491",
+  "endpoint": "https://leandertx-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 williamson-tx/permit/williamson-tx-leander-energov.js"
+}

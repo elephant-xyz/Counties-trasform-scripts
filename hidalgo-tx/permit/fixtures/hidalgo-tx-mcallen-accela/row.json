@@ -1,0 +1,38 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "hidalgo",
+ "sourceKey": "hidalgo-tx-mcallen-accela",
+ "permitNumber": "CMM2026-09779",
+ "requestIdentifier": "hidalgo-tx-mcallen-accela:CMM2026-09779",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://onlinepermits.mcallen.net/portal/Cap/CapDetail.aspx",
+  "multiValueQueryString": {
+   "Module": [
+    "Building"
+   ],
+   "TabName": [
+    "Building"
+   ],
+   "capID1": [
+    "26HIS"
+   ],
+   "capID2": [
+    "00000"
+   ],
+   "capID3": [
+    "10518"
+   ],
+   "agencyCode": [
+    "MCALLEN"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "accela",
+  "capturedAt": "2026-12-17T08:25:17.318Z"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "fort-bend",
+ "sourceKey": "fort-bend-tx-sugar-land-energov",
+ "permitNumber": "ELEC-2026-01556",
+ "requestIdentifier": "fort-bend-tx-sugar-land-energov:ELEC-2026-01556",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovweb.sugarlandtx.gov/EnerGov_prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELEC-2026-01556\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:22:05.176Z"
+ }
+}

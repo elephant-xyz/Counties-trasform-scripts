@@ -1,0 +1,13 @@
+{
+  "key": "chambers-tx-baytown-energov",
+  "name": "City of Baytown EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "chambers",
+  "countyName": "Chambers",
+  "fips": "48071",
+  "endpoint": "https://css.baytown.org/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 chambers-tx/permit/chambers-tx-baytown-energov.js",
+  "parcelPattern": "^[0-9-]{24,26}$",
+  "linkNote": "The Chambers CAD layer county.js reads has no single site-address field (Prop_Street_Number, Prop_Street, ... are separate), so no exact-address lookup."
+}

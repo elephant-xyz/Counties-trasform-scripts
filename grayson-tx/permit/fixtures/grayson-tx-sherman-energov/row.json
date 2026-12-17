@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "grayson",
+ "sourceKey": "grayson-tx-sherman-energov",
+ "permitNumber": "009465-2026-BLDG",
+ "requestIdentifier": "grayson-tx-sherman-energov:009465-2026-BLDG",
+ "recordDate": "2026-12-08",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofshermantx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"009465-2026-BLDG\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:23:35.827Z"
+ }
+}

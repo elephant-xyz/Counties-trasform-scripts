@@ -1,0 +1,18 @@
+{
+  "key": "fort-bend-tx-sugar-land-energov",
+  "name": "City of Sugar Land Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "fort-bend",
+  "countyName": "Fort Bend",
+  "fips": "48157",
+  "endpoint": "https://energovweb.sugarlandtx.gov/EnerGov_prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 fort-bend-tx/permit/fort-bend-tx-sugar-land-energov.js",
+  "parcelPattern": "^[0-9A-Z]{6,9}$",
+  "parcelLookup": {
+    "layer": "https://services2.arcgis.com/D4saGHECICkCeoJm/arcgis/rest/services/FBCAD_Public_Data/FeatureServer/0/query",
+    "idField": "QUICKREFID",
+    "situs": "SITUS",
+    "source": "county-scripts fort-bend-tx/county.js (FBCAD_Public_Data layer 0, idField QUICKREFID)"
+  }
+}
