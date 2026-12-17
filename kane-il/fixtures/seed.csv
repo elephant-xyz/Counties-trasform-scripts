@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0101200010,0101200010,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0101200010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","44W200 CLANYARD RD, IL 60140",Kane,17089
+0915201019,0915201019,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0915201019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5N741 PEARSON DR, IL 60184",Kane,17089
+0910332005,0910332005,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0910332005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","35W559 HILLCREST AVE, IL 60174",Kane,17089

@@ -1,0 +1,15 @@
+{
+  "countyName": "Madison",
+  "state": "IL",
+  "fips": "17119",
+  "layer": "https://services.arcgis.com/Z0kKj2K728ngqqrp/arcgis/rest/services/County_Parcels/FeatureServer/12/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "NUM",
+    "situs_street": "ST_NAME",
+    "situs_suffix": "ST_TYPE",
+    "situs_zip": "ZIP",
+    "acres": "ACRES"
+  }
+}

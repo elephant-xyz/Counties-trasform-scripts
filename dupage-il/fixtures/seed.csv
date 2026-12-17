@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0832311002,0832311002,GET,https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query,"{""where"":[""PIN='0832311002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","470 STAUNTON RD, IL 60565",DuPage,17043
+0334413016,0334413016,GET,https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query,"{""where"":[""PIN='0334413016'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","370 FERNDALE, IL 60126",DuPage,17043
+0208206135,0208206135,GET,https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query,"{""where"":[""PIN='0208206135'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","335 W IRVING PARK RD, IL 60172",DuPage,17043

@@ -1,0 +1,36 @@
+{
+  "countyName": "DuPage",
+  "state": "IL",
+  "fips": "17043",
+  "layer": "https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "PROPADDRL1",
+    "situs_zip": "PROPZIP",
+    "owner": [
+      "PROPNAME"
+    ],
+    "mail_street": [
+      "BILLADDRL1"
+    ],
+    "mail_city": "BILLADDRL2",
+    "legal": [
+      "LEGALDES1",
+      "LEGALDES2",
+      "LEGALDES3",
+      "LEGALDES4",
+      "LEGALDES5",
+      "LEGALDES6",
+      "LEGALDES7",
+      "LEGALDES8",
+      "LEGALDES9"
+    ],
+    "use_code": "REA017_PROP_CLASS",
+    "acres": "ACREAGE",
+    "land_value": "REA017_FCV_LAND",
+    "building_value": "REA017_FCV_IMP",
+    "assessed_value": "REA017_FCV_TOTAL",
+    "taxable_value": "BILLVALUE"
+  }
+}
