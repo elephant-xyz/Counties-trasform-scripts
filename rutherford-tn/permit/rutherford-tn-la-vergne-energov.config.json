@@ -1,0 +1,11 @@
+{
+  "key": "rutherford-tn-la-vergne-energov",
+  "name": "City of La Vergne EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "TN",
+  "county": "rutherford",
+  "countyName": "Rutherford",
+  "fips": "47149",
+  "endpoint": "https://lavergnetn-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 rutherford-tn/permit/rutherford-tn-la-vergne-energov.js"
+}
