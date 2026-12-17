@@ -7,6 +7,15 @@
   "fips": "29165",
   "endpoint": "https://www.civicgov4.com/mo_parkville/portal/index.php",
   "script": "elephant-xyz/county-scripts#97 platte-mo/permit/platte-mo-parkville-civicgov.js",
-  "status": "recorded",
-  "reason": "Seed-driven script: list() throws by design (permits are read per parcel from the county parcel seed). Not tested in this lane: it needs a Parkville parcel seed row."
+  "countyName": "Platte",
+  "typeMap": {
+    "^NC-sgl$": "ResidentialConstruction"
+  },
+  "actionMap": {
+    "^NC-": "New"
+  },
+  "seed": {
+    "layer": "https://services.arcgis.com/KP64F8Xif9MkUwD4/arcgis/rest/services/Parkville_Parcels_2024/FeatureServer/0",
+    "max": 5
+  }
 }
