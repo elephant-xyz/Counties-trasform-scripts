@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "IN",
+ "county": "morgan",
+ "sourceKey": "morgan-in-county-geopermits",
+ "permitNumber": "DW-2026-753000",
+ "requestIdentifier": "morgan-in-county-geopermits:DW-2026-753000",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous/",
+  "body": "{\"workflow\":null,\"additionalFilters\":[{\"title\":\"clientId\",\"options\":[{\"searchText\":\"ef1d8b7c-c968-4e4d-9163-cfb3adf6b55f\",\"filterText\":\"ef1d8b7c-c968-4e4d-9163-cfb3adf6b55f\",\"selected\":true,\"strOperator\":\"is\",\"searchOptionMethod\":\"dynamicFilter\"}]},{\"title\":\"applicationNumber\",\"options\":[{\"searchText\":\"DW-2026-753000\",\"filterText\":\"DW-2026-753000\",\"selected\":true,\"strOperator\":\"is\",\"searchOptionMethod\":\"dynamicFilter\"}]}],\"sortField\":\"dateCreated\",\"sortDescending\":true,\"pageNumber\":1,\"pageSize\":10,\"extent\":null,\"showAll\":true}"
+ },
+ "source": {
+  "vendor": "geopermits",
+  "capturedAt": "2026-12-17T08:00:07.383Z"
+ }
+}

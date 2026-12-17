@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "IN",
+ "county": "tippecanoe",
+ "sourceKey": "tippecanoe-in-county-geopermits",
+ "permitNumber": "B-886",
+ "requestIdentifier": "tippecanoe-in-county-geopermits:B-886",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous/",
+  "body": "{\"workflow\":null,\"additionalFilters\":[{\"title\":\"clientId\",\"options\":[{\"searchText\":\"7ff72968-4c56-49c8-a035-918784c7c416\",\"filterText\":\"7ff72968-4c56-49c8-a035-918784c7c416\",\"selected\":true,\"strOperator\":\"is\",\"searchOptionMethod\":\"dynamicFilter\"}]},{\"title\":\"applicationNumber\",\"options\":[{\"searchText\":\"B-886\",\"filterText\":\"B-886\",\"selected\":true,\"strOperator\":\"is\",\"searchOptionMethod\":\"dynamicFilter\"}]}],\"sortField\":\"dateCreated\",\"sortDescending\":true,\"pageNumber\":1,\"pageSize\":10,\"extent\":null,\"showAll\":true}"
+ },
+ "source": {
+  "vendor": "geopermits",
+  "capturedAt": "2026-12-17T08:00:23.116Z"
+ }
+}
