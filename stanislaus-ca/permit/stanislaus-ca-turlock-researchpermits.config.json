@@ -1,0 +1,11 @@
+{
+  "key": "stanislaus-ca-turlock-researchpermits",
+  "name": "City of Turlock Research Permits",
+  "vendor": "turlock-research",
+  "state": "CA",
+  "county": "stanislaus",
+  "countyName": "Stanislaus",
+  "fips": "06099",
+  "endpoint": "https://www.turlock.ca.us/buildinginturlock/buildingsafety/buildingpermits/researchpermits_apn.asp",
+  "script": "elephant-xyz/county-scripts#108 stanislaus-ca/permit/stanislaus-ca-turlock-researchpermits.js"
+}
