@@ -1,0 +1,15 @@
+{
+ "workflowApplications": [
+  {
+   "applicationNumber": "752782",
+   "applicationSubmittedOn": null,
+   "applicantStatus": "Incomplete",
+   "dateCreated": "2026-12-16T20:29:50.067Z",
+   "name": "Step 3. Building Permit",
+   "parcelAddress": "426 NEW FRANKLIN RD",
+   "parcelCity": "LAGRANGE",
+   "parcelId": "0502C005040",
+   "permitType": "Step 3. Building Permit"
+  }
+ ]
+}
