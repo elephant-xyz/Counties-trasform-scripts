@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NM",
+ "county": "bernalillo",
+ "sourceKey": "bernalillo-nm-albuquerque-arcgis",
+ "permitNumber": "BP-2024-10672",
+ "requestIdentifier": "bernalillo-nm-albuquerque-arcgis:BP-2024-10672",
+ "recordDate": "2024-12-31",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Building_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNumber='BP-2024-10672'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:11:09.844Z"
+ }
+}

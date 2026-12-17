@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NM",
+ "county": "bernalillo",
+ "sourceKey": "bernalillo-nm-albuquerque-energov",
+ "permitNumber": "ROOF-2026-03204",
+ "requestIdentifier": "bernalillo-nm-albuquerque-energov:ROOF-2026-03204",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofalbuquerquenm-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ROOF-2026-03204\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:00:42.546Z"
+ }
+}
