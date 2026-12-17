@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "st-lucie",
+ "sourceKey": "st-lucie-fl-fort-pierce-energov",
+ "permitNumber": "FTC-2026-01252",
+ "requestIdentifier": "st-lucie-fl-fort-pierce-energov:FTC-2026-01252",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://fortpiercefl-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"FTC-2026-01252\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:19:02.133Z"
+ }
+}

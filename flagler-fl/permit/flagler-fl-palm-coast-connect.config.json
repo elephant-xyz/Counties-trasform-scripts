@@ -1,0 +1,11 @@
+{
+  "key": "flagler-fl-palm-coast-connect",
+  "name": "City of Palm Coast building permit search (Palm Coast Connect)",
+  "vendor": "palm-coast-connect",
+  "state": "FL",
+  "county": "flagler",
+  "countyName": "Flagler",
+  "fips": "12035",
+  "endpoint": "https://www.palmcoast.gov/building/details",
+  "script": "elephant-xyz/county-scripts#108 flagler-fl/permit/flagler-fl-palm-coast-connect.js"
+}

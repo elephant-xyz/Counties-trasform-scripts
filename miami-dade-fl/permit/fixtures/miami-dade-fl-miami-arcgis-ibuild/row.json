@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "miami-dade",
+ "sourceKey": "miami-dade-fl-miami-arcgis-ibuild",
+ "permitNumber": "BD23015866001B001",
+ "requestIdentifier": "miami-dade-fl-miami-arcgis-ibuild:BD23015866001B001",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.miami.gov/gis/rest/services/Maps/iBuildPermits/MapServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNumber='BD23015866001B001'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:21:24.830Z"
+ }
+}

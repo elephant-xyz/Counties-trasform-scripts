@@ -1,0 +1,18 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "flagler",
+ "sourceKey": "flagler-fl-palm-coast-connect",
+ "permitNumber": "2026120329",
+ "requestIdentifier": "flagler-fl-palm-coast-connect:2026120329",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://www.palmcoast.gov/building/details/2026120329"
+ },
+ "source": {
+  "vendor": "custom",
+  "capturedAt": "2026-12-17T08:08:50.889Z"
+ }
+}

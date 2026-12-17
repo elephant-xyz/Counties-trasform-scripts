@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "lee",
+ "sourceKey": "lee-fl-cape-coral-energov",
+ "permitNumber": "BTRAC26-003186",
+ "requestIdentifier": "lee-fl-cape-coral-energov:BTRAC26-003186",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovweb.capecoral.gov/EnerGovProd/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BTRAC26-003186\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:17:48.216Z"
+ }
+}
