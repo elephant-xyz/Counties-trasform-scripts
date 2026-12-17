@@ -14,6 +14,7 @@
     "idField": "parno",
     "situs": "siteadd",
     "where": "cntyname='New Hanover'",
-    "source": "county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')"
+    "source": "county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')",
+    "byParcel": "altparno"
   }
 }
