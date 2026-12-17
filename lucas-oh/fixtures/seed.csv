@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+1899335,1899335,GET,https://lcaudgis.co.lucas.oh.us/gisaudserver/rest/services/TylerProduction/Auditor_GIS_Layers/MapServer/5/query,"{""where"":[""PARID='1899335'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","0 WATER ST, TOLEDO OH 43604, OH",Lucas,39095
+1864048,1864048,GET,https://lcaudgis.co.lucas.oh.us/gisaudserver/rest/services/TylerProduction/Auditor_GIS_Layers/MapServer/5/query,"{""where"":[""PARID='1864048'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1456 SUMMIT ST R, TOLEDO OH 43604, OH",Lucas,39095
+1542987,1542987,GET,https://lcaudgis.co.lucas.oh.us/gisaudserver/rest/services/TylerProduction/Auditor_GIS_Layers/MapServer/5/query,"{""where"":[""PARID='1542987'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1338 N SUMMIT ST, TOLEDO OH 43604, OH",Lucas,39095

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+A0200001000003,A0200001000003,GET,https://gismaps.bceo.org/server/rest/services/Public/ParcelQuery/FeatureServer/0/query,"{""where"":[""PIN='A0200001000003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6790 RIVER RD, OH",Butler,39017
+A0200001000004,A0200001000004,GET,https://gismaps.bceo.org/server/rest/services/Public/ParcelQuery/FeatureServer/0/query,"{""where"":[""PIN='A0200001000004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12080 LICK RD, OH",Butler,39017
+A0200001000005,A0200001000005,GET,https://gismaps.bceo.org/server/rest/services/Public/ParcelQuery/FeatureServer/0/query,"{""where"":[""PIN='A0200001000005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12168 LICK RD, OH",Butler,39017
