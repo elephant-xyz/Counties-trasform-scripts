@@ -139,11 +139,30 @@ export function nameWord(street) {
 // A permit parcel number in another format than the county's that the county layer itself carries in a second field
 // (`parcelLookup.byParcel`: NC OneMap altparno, the county's own PIN next to its parno): one read-only query, linked only
 // when exactly one county parcel id has that number.
+//
+// `byParcel` is either a field name of the lookup layer itself (NC altparno) or its own layer:
+// { layer, field, idField, where?, source } (St. Joseph IN: SJCGIS Parcel25 prints the key number PARCELID next to the
+// state parcel number PARCELSTAT). The county id found must also fit the source's parcelPattern.
+export function byParcelLayer(L) {
+  const b = L.byParcel
+  if (!b) return null
+  if (typeof b === 'string') return { layer: L.layer, idField: L.idField, byParcel: b, where: L.where }
+  if (!b.layer || !b.field || !b.idField) throw new Error('parcelLookup.byParcel needs layer, field and idField')
+  return { layer: b.layer, idField: b.idField, byParcel: b.field, where: b.where }
+}
+
+export function pickByParcel(features, L, printed, pattern) {
+  const ids = parcelsByNumber(features.filter((f) => String(f.attributes[L.byParcel]).trim() === String(printed).trim()), L)
+  if (ids.length !== 1) return { reason: ids.length ? `${L.byParcel} ${printed} is on ${ids.length} parcels` : `no parcel has ${L.byParcel} ${printed}` }
+  if (pattern && !new RegExp(pattern).test(ids[0])) return { reason: `${L.idField} ${ids[0]} for ${printed} is not in the county format` }
+  return { parcel: ids[0] }
+}
+
 export function parcelsByNumber(features, L) {
   return [...new Set(features.map((f) => String(f.attributes[L.idField] == null ? '' : f.attributes[L.idField]).trim()).filter(Boolean))]
 }
 
-async function lookupByParcel(L, printed, saveTo) {
+async function lookupByParcel(L, printed, saveTo, pattern) {
   const conds = [`${L.byParcel} = '${String(printed).replace(/'/g, "''")}'`]
   if (L.where) conds.push(L.where)
   const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, L.byParcel].join(','), returnGeometry: 'false', resultRecordCount: '50', f: 'json' })
@@ -153,8 +172,7 @@ async function lookupByParcel(L, printed, saveTo) {
     fs.writeFileSync(saveTo, r.body)
     const j = JSON.parse(r.body.toString('utf8'))
     if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
-    const ids = parcelsByNumber(j.features.filter((f) => String(f.attributes[L.byParcel]).trim() === String(printed).trim()), L)
-    return ids.length === 1 ? { parcel: ids[0] } : { reason: ids.length ? `${L.byParcel} ${printed} is on ${ids.length} parcels` : `no parcel has ${L.byParcel} ${printed}` }
+    return pickByParcel(j.features, L, printed, pattern)
   } catch (e) {
     return { reason: 'lookup failed: ' + String(e.message).slice(0, 200) }
   } finally {
@@ -277,12 +295,13 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     }
     p.link = cfg.seed ? 'seed: ' + cfg.seed.layer : norm.parcel ? 'source parcel number' : null
     if (!norm.parcel && p.sourceParcel && cfg.parcelLookup && cfg.parcelLookup.byParcel) {
-      const found = await lookupByParcel(cfg.parcelLookup, p.sourceParcel, path.join(work, 'byparcel-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
+      const BL = byParcelLayer(cfg.parcelLookup)
+      const found = await lookupByParcel(BL, p.sourceParcel, path.join(work, 'byparcel-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'), cfg.parcelPattern)
       p.byParcel = found
       if (found.parcel) {
         norm.parcel = found.parcel
         p.parcel = found.parcel
-        p.link = `source parcel ${p.sourceParcel} = ${cfg.parcelLookup.byParcel} of county parcel ${found.parcel} in ${cfg.parcelLookup.layer}`
+        p.link = `source parcel ${p.sourceParcel} = ${BL.byParcel} of county parcel ${found.parcel} in ${BL.layer}`
       }
     }
     if (!norm.parcel && address && cfg.parcelLookup) {

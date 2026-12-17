@@ -59,3 +59,19 @@ test('the default list window ends yesterday (UTC), the last whole day', async (
   assert.equal(defaultEnd(new Date('2026-12-17T08:29:00Z')), '2026-12-16')
   assert.equal(defaultEnd(new Date('2027-01-01T00:00:00Z')), '2026-12-31')
 })
+
+test('parcel-number lookup in its own layer: one county id in the county format, else unlinked', async () => {
+  const { byParcelLayer, pickByParcel } = await import('../pipeline.mjs')
+  const L = byParcelLayer({ layer: 'https://x/state/query', idField: 'parcel_id', where: "county_fips='18141'",
+    byParcel: { layer: 'https://x/Parcel25/query', field: 'PARCELID', idField: 'PARCELSTAT' } })
+  assert.deepEqual(L, { layer: 'https://x/Parcel25/query', idField: 'PARCELSTAT', byParcel: 'PARCELID', where: undefined })
+  assert.equal(byParcelLayer({ layer: 'https://n/q', idField: 'parno', where: "cntyname='Person'", byParcel: 'altparno' }).layer, 'https://n/q')
+  const pat = '^71-\\d{2}-\\d{2}-\\d{3}-\\d{3}\\.\\d{3}-\\d{3}$'
+  const one = [feat({ PARCELID: '018-1030-1340', PARCELSTAT: '71-08-02-460-009.000-026' }), feat({ PARCELID: '018-1030-1340', PARCELSTAT: '71-08-02-460-009.000-026' })]
+  assert.deepEqual(pickByParcel(one, L, '018-1030-1340', pat), { parcel: '71-08-02-460-009.000-026' })
+  const two = [one[0], feat({ PARCELID: '018-1030-1340', PARCELSTAT: '71-08-02-460-010.000-026' })]
+  assert.match(pickByParcel(two, L, '018-1030-1340', pat).reason, /on 2 parcels/)
+  assert.match(pickByParcel([], L, '018-1030-1340', pat).reason, /no parcel/)
+  assert.match(pickByParcel([feat({ PARCELID: '018-1030-1340', PARCELSTAT: '0181030134' })], L, '018-1030-1340', pat).reason, /county format/)
+  assert.throws(() => byParcelLayer({ byParcel: { layer: 'https://x' } }))
+})
