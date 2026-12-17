@@ -15,7 +15,8 @@ tail -n +2 "$SEED" | while IFS= read -r line; do
   ( cd "$d" && zip -qj seed-in.zip seed.csv )
   "$E" transform --input-zip "$d/seed-in.zip" --output-zip "$d/seed.zip"
   unzip -q "$d/seed.zip" -d "$d/flat" && ( cd "$d/flat/data" && zip -q ../../seed-flat.zip ./*.json )
-  "$E" prepare "$d/seed-flat.zip" --output-zip "$d/prepared.zip"
+  FLOW=(); [ -f "$C/prepare/flow.json" ] && FLOW=(--multi-request-flow-file "$C/prepare/flow.json")   # see the county's findings
+  "$E" prepare "$d/seed-flat.zip" --output-zip "$d/prepared.zip" ${FLOW[@]+"${FLOW[@]}"}
   "$E" transform --input-zip "$d/prepared.zip" --scripts-zip "$W/scripts.zip" --output-zip "$W/out/$(basename "$d").zip" --embed-captures
   sleep 1.5
 done

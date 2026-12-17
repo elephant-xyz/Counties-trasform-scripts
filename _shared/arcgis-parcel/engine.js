@@ -41,6 +41,9 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     try {
       const j = readJson(f);
       if (j && Array.isArray(j.features)) { answer = j; break; }
+      // a one-request multi-request flow (counties the CLI would otherwise route elsewhere): {key: {response}}
+      const v = j && typeof j === "object" ? Object.values(j).find((x) => x && x.response && Array.isArray(x.response.features)) : null;
+      if (v) { answer = v.response; break; }
     } catch (_) {}
   }
   if (!answer) throw new Error("no ArcGIS query answer among the prepared files");
