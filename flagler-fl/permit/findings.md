@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 2026120329: linked to parcel 16-11-31-1260-00000-0140 (source parcel number)
   - 2026120330: linked to parcel 07-11-31-7063-00110-0080 (source parcel number)
   - 2026120331: linked to parcel 07-11-31-7063-00030-0210 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/flagler-fl-palm-coast-connect/`

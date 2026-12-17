@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 140751: linked to parcel R22 222 19 1480 0100 0010 (source parcel number)
   - 23753: linked to parcel R23 122 21 0890 047B 0250 (source parcel number)
   - 24039: linked to parcel R23 122 21 0890 0630 0010 (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9A-Z ]{25}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/hernando-fl-county-legacy/`

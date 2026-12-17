@@ -511,7 +511,16 @@ const CONFIG = {
   "fips": "12109",
   "endpoint": "https://webapp.sjcfl.us/WATSWebX/Permit/APermitEL.aspx",
   "script": "elephant-xyz/county-scripts#108 st-johns-fl/permit/st-johns-fl-county-wats.js",
-  "idParam": "PermitNo"
+  "idParam": "PermitNo",
+  "sourceParcel": false,
+  "sourceParcelNote": "The printed parcel number (e.g. 016941-0090) is not in the format county-scripts st-johns-fl/county.js reads (PARCEL_ID, /^[0-9]{10}$/); no id is composed from it, so it is not used for the link.",
+  "parcelLookup": {
+    "layer": "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query",
+    "idField": "PARCEL_ID",
+    "situs": "PHY_ADDR1",
+    "where": "CO_NO=65",
+    "source": "county-scripts st-johns-fl/county.js (Florida statewide cadastral, CO_NO=65, idField PARCEL_ID)"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -890,7 +899,9 @@ const VENDOR = {
     return {
       permit_number: t(r.num), types: [t(r.trade), t(r.typ), t(r.charge), t(r.pu)].filter(Boolean), actions: [t(r.charge)].filter(Boolean),
       descriptions: [t(r.note)].filter(Boolean), status: null, applied: null, issued: r.issued, finaled: null, completed: null, closed: null,
-      fee: r.fee, contractor: null, owner_builder: null, parcel: t(r.parcel),
+      fee: r.fee, contractor: null, owner_builder: null,
+      // sourceParcel: false when the printed parcel number is not in the county's parcel id format (parcelLookup links by address)
+      parcel: CONFIG.sourceParcel === false ? null : t(r.parcel),
       address: t(r.line) ? { line: t(r.line), city: t(r.city), state: t(r.state), zip: t(r.zip) } : null,
     };
   },

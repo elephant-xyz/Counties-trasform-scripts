@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - FTC-2026-01252: linked to parcel 240370500060009 (source parcel number)
   - FTC-2026-01340: linked to parcel 241834100020001 (source parcel number)
   - ROW-2026-00168: linked to parcel 241071300180003 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/st-lucie-fl-fort-pierce-energov/`

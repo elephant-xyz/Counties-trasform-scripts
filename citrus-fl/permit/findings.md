@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLD202508050-02: linked to parcel 182013001A000A0133R (source parcel number)
   - BLD202508053-02: linked to parcel 182013001A000A0132R (source parcel number)
   - BLD202511639-02: linked to parcel 182013001A000A0134R (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9A-Z ]{17,26}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/citrus-fl-county-permitsearch/`

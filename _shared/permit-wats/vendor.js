@@ -54,7 +54,9 @@ const VENDOR = {
     return {
       permit_number: t(r.num), types: [t(r.trade), t(r.typ), t(r.charge), t(r.pu)].filter(Boolean), actions: [t(r.charge)].filter(Boolean),
       descriptions: [t(r.note)].filter(Boolean), status: null, applied: null, issued: r.issued, finaled: null, completed: null, closed: null,
-      fee: r.fee, contractor: null, owner_builder: null, parcel: t(r.parcel),
+      fee: r.fee, contractor: null, owner_builder: null,
+      // sourceParcel: false when the printed parcel number is not in the county's parcel id format (parcelLookup links by address)
+      parcel: CONFIG.sourceParcel === false ? null : t(r.parcel),
       address: t(r.line) ? { line: t(r.line), city: t(r.city), state: t(r.state), zip: t(r.zip) } : null,
     };
   },

@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 2027014015: linked to parcel 3040130170430 (source parcel number)
   - 2027014024: linked to parcel 3049140540050 (source parcel number)
   - 2027014032: linked to parcel 3040320360001 (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9]{13}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/miami-dade-fl-county-arcgis-permit-data/`
 
 ## miami-dade-fl-county-gis-buildingpermit
@@ -22,6 +23,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - C2024177575: linked to parcel 3031040038020 (source parcel number)
   - C2024178347: linked to parcel 3031040038020 (source parcel number)
   - C2025120378: linked to parcel 3020110250010 (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9]{13}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/miami-dade-fl-county-gis-buildingpermit/`
 
 ## miami-dade-fl-hialeah-energov
@@ -33,6 +35,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - RO-012522-2026: linked to parcel 0431050090020 (source parcel number)
   - RO-012524-2026: linked to parcel 0420210313140 (source parcel number)
   - RO-012629-2026: linked to parcel 0420210300400 (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9]{13}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/miami-dade-fl-hialeah-energov/`
 
 ## miami-dade-fl-miami-arcgis-ibuild
@@ -44,6 +47,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BD23015866001B001: linked to parcel 0131250050020 (source parcel number)
   - BD24002802001B001: linked to parcel 0131120670060 (source parcel number)
   - BD24028764001B001: linked to parcel 0140010053110 (source parcel number)
+- Parcel id format: linked ids match county.js PARCEL_ID /^[0-9]{13}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/miami-dade-fl-miami-arcgis-ibuild/`
 
 ## miami-dade-fl-miami-beach-energov

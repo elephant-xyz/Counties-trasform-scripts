@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BTRAC26-003186: linked to parcel 284423C4059200010 (source parcel number)
   - DSF26-000046: linked to parcel 194424C2007950110 (source parcel number)
   - SIP26-000146: linked to parcel 184524C2001120030 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/lee-fl-cape-coral-energov/`
