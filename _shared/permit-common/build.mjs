@@ -42,8 +42,11 @@ ${vendor}
 export const config = { timeoutMs: 60000 };
 
 // The normalized permit the request asked for (also used by the pipeline to build the Seed).
-export function extract(text, request) {
-  return theRecord(VENDOR, text, request, CONFIG);
+export function extract(text, request, select) {
+  return theRecord(VENDOR, text, request, CONFIG, select);
+}
+export function extractAll(text) {
+  return VENDOR.rows(text, CONFIG).map((r) => VENDOR.normalize(r, CONFIG));
 }
 export function seedAddress(norm) {
   return addressLine(norm.address, CONFIG.state);
@@ -57,7 +60,7 @@ export async function handler(ctx) {
   const cap = listed.find((c) => /^input\\.(json|html)$/.test(c.name)) || listed[0];
   if (!cap) throw new Error("captures.json lists no capture");
   const text = await ctx.readCapture(cap.name);
-  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG);
+  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG, cap.permit);
   const g = permitGroup(norm, CONFIG, SKELETONS, parseAddress);
   await ctx.writeJson("parcel", ctx.input.parcel);
   await ctx.writeJson("source_http_request", ctx.input.source_http_request);

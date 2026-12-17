@@ -16,7 +16,7 @@ try {
     signal: AbortSignal.timeout(spec.timeoutMs || 90000),
   })
   const body = Buffer.from(await res.arrayBuffer())
-  result = { status: res.status, headers: Object.fromEntries(res.headers), body: body.toString('base64') }
+  result = { status: res.status, headers: Object.fromEntries(res.headers), setCookies: res.headers.getSetCookie ? res.headers.getSetCookie() : [], body: body.toString('base64') }
 } catch (e) {
   const c = e && e.cause ? ' (' + String(e.cause.code || e.cause.message || e.cause) + ')' : ''
   result = { error: String(e && e.message ? e.message : e) + c }
