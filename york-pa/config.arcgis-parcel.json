@@ -1,0 +1,34 @@
+{
+  "countyName": "York",
+  "state": "PA",
+  "fips": "42133",
+  "layer": "https://arcweb1.ycpc.org/server/rest/services/OPEN_DATA/Parcels/FeatureServer/0/query",
+  "idField": "PIDN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "LUC",
+    "year_built": "YRBLT",
+    "living_area": "RES_LIVING_AREA",
+    "acres": "ACRES",
+    "land_value": "APRLAND",
+    "building_value": "APRBLDG",
+    "assessed_value": "APRTOTAL",
+    "sale_date": "SALEDT",
+    "sale_price": "PRICE",
+    "deed_book": "DEED_BK",
+    "deed_page": "DEED_PG",
+    "owner": [
+      "OWN_NAME1"
+    ],
+    "mail_street": [
+      "MAIL_ADDR1",
+      "MAIL_ADDR2"
+    ],
+    "mail_city": "MAIL_ADDR3",
+    "situs": "PROPADR",
+    "situs_number": "SITE_ST_NO",
+    "situs_predir": "SITE_ST_DIR",
+    "situs_street": "SITE_ST_NAME",
+    "situs_suffix": "SITE_ST_SUF"
+  }
+}
