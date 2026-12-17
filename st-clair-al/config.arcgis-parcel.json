@@ -1,0 +1,25 @@
+{
+  "countyName": "St. Clair",
+  "state": "AL",
+  "fips": "01115",
+  "layer": "https://map.stclairco.com/arcgis/rest/services/PublicParcelViewerStPln/MapServer/57/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SUBDIVIS_1",
+    "year_built": "IMP_YEAR_B",
+    "acres": ["DEEDED_ACR", "CALCULAT_1"],
+    "land_value": "TOTAL_LAND",
+    "building_value": "TOTAL_IMPR",
+    "market_value": "TOTAL_VALU",
+    "assessed_value": "TOTAL_ASSD",
+    "sale_date": "SALE_DATE",
+    "sale_price": "SALE_PRICE",
+    "owner": ["NAME_1"],
+    "mail_street": ["ADDRESS_1", "ADDRESS_2"],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIPCODE",
+    "situs": "STREET_ADD"
+  }
+}

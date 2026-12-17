@@ -1,0 +1,533 @@
+{
+ "displayFieldName": "OWNERNAME",
+ "fieldAliases": {
+  "Unique_ID": "Unique_ID",
+  "PARCELID": "PARCELID",
+  "PID": "PID",
+  "APP_PID": "APP_PID",
+  "DISTRICT": "DISTRICT",
+  "ESN_NUM": "ESN_NUM",
+  "OWNERNAME": "OWNERNAME",
+  "PROP_MAIL": "PROP_MAIL",
+  "CITYMAIL": "CITYMAIL",
+  "ZIP_MAIL": "ZIP_MAIL",
+  "STATE_Mail": "STATE_Mail",
+  "Legal_Desc": "Legal_Desc",
+  "ADDR_PSPR": "ADDR_PSPR",
+  "Bldg_Number": "Bldg_Number",
+  "Street_Name": "Street_Name",
+  "Street_Type": "Street_Type",
+  "Street_Dir": "Street_Dir",
+  "APARTMENT": "APARTMENT",
+  "ADDRAPT_PS": "ADDRAPT_PS",
+  "Property_City": "Property_City",
+  "Property_State": "Property_State",
+  "NEIGHBOR_N": "NEIGHBOR_N",
+  "SUBDIV_NAME": "SUBDIV_NAME",
+  "ADDR_APR": "ADDR_APR",
+  "ZIP": "ZIP",
+  "TAX_TOWNSH": "TAX_TOWNSH",
+  "ISP_SECTION": "ISP_SECTION",
+  "SEC": "SEC",
+  "QSECTION": "QSECTION",
+  "BLOCK": "BLOCK",
+  "PARCEL": "PARCEL",
+  "TotalMHValue": "TotalMHValue",
+  "PrevParcelLand": "PrevParcelLand",
+  "PrevParcelImp": "PrevParcelImp",
+  "PrevParcelTotal": "PrevParcelTotal",
+  "Gas": "Gas",
+  "ACRES_APR": "ACRES_APR",
+  "GIS_ACRES": "GIS_ACRES",
+  "Remarks": "Remarks",
+  "Name2": "Name2",
+  "Plat_Book": "Plat_Book",
+  "Plat_Book2": "Plat_Book2",
+  "Plat_Page": "Plat_Page",
+  "Plat_Page2": "Plat_Page2",
+  "NbhdCd": "NbhdCd",
+  "Ownership": "Ownership",
+  "MaintDate": "MaintDate",
+  "CITY": "CITY",
+  "NbhName": "NbhName",
+  "PriMunCode": "PriMunCode",
+  "PriAcreage": "PriAcreage",
+  "LegalRemarks": "LegalRemarks",
+  "ParcelNo": "ParcelNo",
+  "Division": "Division",
+  "RecordYear": "RecordYear",
+  "MapNumber": "MapNumber",
+  "FIREDEPTNAME": "FIREDEPTNAME",
+  "Cls": "Cls",
+  "BLDG_IND": "BLDG_IND",
+  "TAX_CODE": "TAX_CODE",
+  "OBY_IND": "OBY_IND",
+  "AssdValue": "AssdValue",
+  "Territory": "Territory",
+  "FireFee_District": "FireFee_District",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "OBJECTID": "OBJECTID"
+ },
+ "fields": [
+  {
+   "name": "Unique_ID",
+   "type": "esriFieldTypeInteger",
+   "alias": "Unique_ID"
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELID",
+   "length": 255
+  },
+  {
+   "name": "PID",
+   "type": "esriFieldTypeString",
+   "alias": "PID",
+   "length": 255
+  },
+  {
+   "name": "APP_PID",
+   "type": "esriFieldTypeString",
+   "alias": "APP_PID",
+   "length": 50
+  },
+  {
+   "name": "DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "DISTRICT",
+   "length": 20
+  },
+  {
+   "name": "ESN_NUM",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ESN_NUM"
+  },
+  {
+   "name": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERNAME",
+   "length": 255
+  },
+  {
+   "name": "PROP_MAIL",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_MAIL",
+   "length": 255
+  },
+  {
+   "name": "CITYMAIL",
+   "type": "esriFieldTypeString",
+   "alias": "CITYMAIL",
+   "length": 50
+  },
+  {
+   "name": "ZIP_MAIL",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP_MAIL",
+   "length": 20
+  },
+  {
+   "name": "STATE_Mail",
+   "type": "esriFieldTypeString",
+   "alias": "STATE_Mail",
+   "length": 20
+  },
+  {
+   "name": "Legal_Desc",
+   "type": "esriFieldTypeString",
+   "alias": "Legal_Desc",
+   "length": 4000
+  },
+  {
+   "name": "ADDR_PSPR",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR_PSPR",
+   "length": 37
+  },
+  {
+   "name": "Bldg_Number",
+   "type": "esriFieldTypeInteger",
+   "alias": "Bldg_Number"
+  },
+  {
+   "name": "Street_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Name",
+   "length": 254
+  },
+  {
+   "name": "Street_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Type",
+   "length": 50
+  },
+  {
+   "name": "Street_Dir",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Dir",
+   "length": 10
+  },
+  {
+   "name": "APARTMENT",
+   "type": "esriFieldTypeString",
+   "alias": "APARTMENT",
+   "length": 75
+  },
+  {
+   "name": "ADDRAPT_PS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRAPT_PS",
+   "length": 500
+  },
+  {
+   "name": "Property_City",
+   "type": "esriFieldTypeString",
+   "alias": "Property_City",
+   "length": 255
+  },
+  {
+   "name": "Property_State",
+   "type": "esriFieldTypeString",
+   "alias": "Property_State",
+   "length": 10
+  },
+  {
+   "name": "NEIGHBOR_N",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBOR_N",
+   "length": 100
+  },
+  {
+   "name": "SUBDIV_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIV_NAME",
+   "length": 100
+  },
+  {
+   "name": "ADDR_APR",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR_APR",
+   "length": 100
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeInteger",
+   "alias": "ZIP"
+  },
+  {
+   "name": "TAX_TOWNSH",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_TOWNSH",
+   "length": 2
+  },
+  {
+   "name": "ISP_SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "ISP_SECTION",
+   "length": 2
+  },
+  {
+   "name": "SEC",
+   "type": "esriFieldTypeString",
+   "alias": "SEC",
+   "length": 2
+  },
+  {
+   "name": "QSECTION",
+   "type": "esriFieldTypeString",
+   "alias": "QSECTION",
+   "length": 1
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "length": 3
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 6
+  },
+  {
+   "name": "TotalMHValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalMHValue"
+  },
+  {
+   "name": "PrevParcelLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "PrevParcelLand"
+  },
+  {
+   "name": "PrevParcelImp",
+   "type": "esriFieldTypeDouble",
+   "alias": "PrevParcelImp"
+  },
+  {
+   "name": "PrevParcelTotal",
+   "type": "esriFieldTypeDouble",
+   "alias": "PrevParcelTotal"
+  },
+  {
+   "name": "Gas",
+   "type": "esriFieldTypeString",
+   "alias": "Gas",
+   "length": 50
+  },
+  {
+   "name": "ACRES_APR",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES_APR"
+  },
+  {
+   "name": "GIS_ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS_ACRES"
+  },
+  {
+   "name": "Remarks",
+   "type": "esriFieldTypeString",
+   "alias": "Remarks",
+   "length": 255
+  },
+  {
+   "name": "Name2",
+   "type": "esriFieldTypeString",
+   "alias": "Name2",
+   "length": 255
+  },
+  {
+   "name": "Plat_Book",
+   "type": "esriFieldTypeString",
+   "alias": "Plat_Book",
+   "length": 20
+  },
+  {
+   "name": "Plat_Book2",
+   "type": "esriFieldTypeString",
+   "alias": "Plat_Book2",
+   "length": 20
+  },
+  {
+   "name": "Plat_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Plat_Page",
+   "length": 20
+  },
+  {
+   "name": "Plat_Page2",
+   "type": "esriFieldTypeString",
+   "alias": "Plat_Page2",
+   "length": 20
+  },
+  {
+   "name": "NbhdCd",
+   "type": "esriFieldTypeString",
+   "alias": "NbhdCd",
+   "length": 50
+  },
+  {
+   "name": "Ownership",
+   "type": "esriFieldTypeString",
+   "alias": "Ownership",
+   "length": 50
+  },
+  {
+   "name": "MaintDate",
+   "type": "esriFieldTypeString",
+   "alias": "MaintDate",
+   "length": 11
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "length": 100
+  },
+  {
+   "name": "NbhName",
+   "type": "esriFieldTypeString",
+   "alias": "NbhName",
+   "length": 255
+  },
+  {
+   "name": "PriMunCode",
+   "type": "esriFieldTypeString",
+   "alias": "PriMunCode",
+   "length": 20
+  },
+  {
+   "name": "PriAcreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "PriAcreage"
+  },
+  {
+   "name": "LegalRemarks",
+   "type": "esriFieldTypeString",
+   "alias": "LegalRemarks",
+   "length": 255
+  },
+  {
+   "name": "ParcelNo",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNo",
+   "length": 50
+  },
+  {
+   "name": "Division",
+   "type": "esriFieldTypeString",
+   "alias": "Division",
+   "length": 50
+  },
+  {
+   "name": "RecordYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "RecordYear"
+  },
+  {
+   "name": "MapNumber",
+   "type": "esriFieldTypeString",
+   "alias": "MapNumber",
+   "length": 20
+  },
+  {
+   "name": "FIREDEPTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "FIREDEPTNAME",
+   "length": 255
+  },
+  {
+   "name": "Cls",
+   "type": "esriFieldTypeString",
+   "alias": "Cls",
+   "length": 50
+  },
+  {
+   "name": "BLDG_IND",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_IND",
+   "length": 50
+  },
+  {
+   "name": "TAX_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_CODE",
+   "length": 50
+  },
+  {
+   "name": "OBY_IND",
+   "type": "esriFieldTypeString",
+   "alias": "OBY_IND",
+   "length": 50
+  },
+  {
+   "name": "AssdValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "AssdValue"
+  },
+  {
+   "name": "Territory",
+   "type": "esriFieldTypeString",
+   "alias": "Territory",
+   "length": 50
+  },
+  {
+   "name": "FireFee_District",
+   "type": "esriFieldTypeString",
+   "alias": "FireFee_District",
+   "length": 50
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "Unique_ID": 55,
+    "PARCELID": "0100302000010000",
+    "PID": "0100302000010000",
+    "APP_PID": "0100302000010000",
+    "DISTRICT": "01                 ",
+    "ESN_NUM": 502,
+    "OWNERNAME": "HAWKINS JEREMY B & HAWKINS KEELY A                                                                                                                                                                                                                             ",
+    "PROP_MAIL": "4115 MASSEYLINE CHURCH RD                                                                                                                                                                                                                                      ",
+    "CITYMAIL": "PINSON                                           ",
+    "ZIP_MAIL": "35126              ",
+    "STATE_Mail": "AL                 ",
+    "Legal_Desc": "COM INT E ROW STATE HWY 79 & S LINE GURLEY CREEK TH S ALONG ROW 490S FT TH ELY 120 FT TO BEG TH CONT E 250S FT TH S 100 FT TH WLY 221 FT TH NLY 100 FT TO POB",
+    "ADDR_PSPR": "4115 MASSEYLINE CHURCH RD       ",
+    "Bldg_Number": 4115,
+    "Street_Name": "MASSEYLINE CHURCH     ",
+    "Street_Type": "RD  ",
+    "Street_Dir": "  ",
+    "APARTMENT": "      ",
+    "ADDRAPT_PS": "4115 MASSEYLINE CHURCH RD       ",
+    "Property_City": "Pinson",
+    "Property_State": "AL",
+    "NEIGHBOR_N": "02-013.1                                                                                           ",
+    "SUBDIV_NAME": "                                                                                                   ",
+    "ADDR_APR": "4115 MASSEYLINE CHURCH RD                                                                          ",
+    "ZIP": 35126,
+    "TAX_TOWNSH": "01",
+    "ISP_SECTION": "30",
+    "SEC": "30",
+    "QSECTION": "2",
+    "BLOCK": "000",
+    "PARCEL": "010000",
+    "TotalMHValue": 0.0,
+    "PrevParcelLand": 19000.0,
+    "PrevParcelImp": 112900.0,
+    "PrevParcelTotal": 131900.0,
+    "Gas": "2   ",
+    "ACRES_APR": 0.0,
+    "GIS_ACRES": 0.54,
+    "Remarks": "2009 55 NO IRS DOB HS 092035 HR 091138 681-9770 020209 CGD                                                                                                                                                                                                     ",
+    "Name2": "                                                                                                                                                                                                                                                               ",
+    "Plat_Book": "0                  ",
+    "Plat_Book2": "0                  ",
+    "Plat_Page": "0                  ",
+    "Plat_Page2": "0                  ",
+    "NbhdCd": "0       ",
+    "Ownership": "0         ",
+    "MaintDate": "8/20/2025  ",
+    "CITY": "COUNTY                                                                                             ",
+    "NbhName": "MARSH MOUNTAIN                                                                                                                                                                                                                                                 ",
+    "PriMunCode": "01                 ",
+    "PriAcreage": 0.0,
+    "LegalRemarks": "100S X 250S IRR                                                                                                                                                                                                                                                ",
+    "ParcelNo": "01 00 30 2 000 010.000            ",
+    "Division": "1",
+    "RecordYear": 2027,
+    "MapNumber": "01 00 30 2 000     ",
+    "FIREDEPTNAME": "Palmerdale",
+    "Cls": "R   ",
+    "BLDG_IND": "YES",
+    "TAX_CODE": "0",
+    "OBY_IND": "NO",
+    "AssdValue": 13200.0,
+    "Territory": "2A   ",
+    "FireFee_District": null,
+    "Shape.STArea()": 23465.30053685887,
+    "Shape.STLength()": 687.9980918655646,
+    "OBJECTID": 110
+   }
+  }
+ ]
+}

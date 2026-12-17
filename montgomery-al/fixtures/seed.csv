@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0404172000002000,0404172000002000,GET,https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer/0/query,"{""where"":[""PID='0404172000002000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4840 COOSADA FERRY RD, MONTGOMERY, AL 36110",Montgomery,01101
+0306240000001005,0306240000001005,GET,https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer/0/query,"{""where"":[""PID='0306240000001005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3715 JACKSON FERRY RD, MONTGOMERY, AL 36104",Montgomery,01101
+0307350000003001,0307350000003001,GET,https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer/0/query,"{""where"":[""PID='0307350000003001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1855 PARALLEL ST, MONTGOMERY, AL 36104",Montgomery,01101

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0100302000010000,0100302000010000,GET,https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0/query,"{""where"":[""PARCELID='0100302000010000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4115 MASSEYLINE CHURCH RD, PINSON, AL 35126",Jefferson,01073
+0100304000017000,0100304000017000,GET,https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0/query,"{""where"":[""PARCELID='0100304000017000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9826 SILLEY DEAN RD, PINSON, AL 35126",Jefferson,01073
+0100193000009000,0100193000009000,GET,https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0/query,"{""where"":[""PARCELID='0100193000009000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9998 HIGHWAY 79, WARRIOR, AL 35180",Jefferson,01073
