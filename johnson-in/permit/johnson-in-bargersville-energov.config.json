@@ -1,0 +1,18 @@
+{
+  "key": "johnson-in-bargersville-energov",
+  "name": "Town of Bargersville EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "IN",
+  "county": "johnson",
+  "countyName": "Johnson",
+  "fips": "18081",
+  "endpoint": "https://townofbargersvillein-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#137 johnson-in/permit/johnson-in-bargersville-energov.js",
+  "parcelPattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$",
+  "parcelLookup": {
+    "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "prop_add",
+    "where": "county_fips = '18081'"
+  }
+}
