@@ -510,7 +510,7 @@ const CONFIG = {
   "countyName": "Troup",
   "fips": "13285",
   "endpoint": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous",
-  "script": "elephant-xyz/county-scripts#141 troup-ga/permit/troup-ga-county-geopermits.js",
+  "script": "elephant-xyz/county-scripts#143 troup-ga/permit/troup-ga-county-geopermits.js",
   "parcelPattern": "^[0-9A-Z][0-9A-Z ]{7,15}$"
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
