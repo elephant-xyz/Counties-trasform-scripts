@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+300034228005,300034228005,GET,https://gis.montcopa.org/arcgis/rest/services/Parcels/GIS_BOA_LAND/MapServer/0/query,"{""where"":[""PARCEL_NUMBER='300034228005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1183 JERICHO RD, PA 19001",Montgomery,42091
+300073604004,300073604004,GET,https://gis.montcopa.org/arcgis/rest/services/Parcels/GIS_BOA_LAND/MapServer/0/query,"{""where"":[""PARCEL_NUMBER='300073604004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1816 WOODLAND RD, PA 19001",Montgomery,42091
+300023336007,300023336007,GET,https://gis.montcopa.org/arcgis/rest/services/Parcels/GIS_BOA_LAND/MapServer/0/query,"{""where"":[""PARCEL_NUMBER='300023336007'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","539 GARFIELD AVE, PA 19038",Montgomery,42091
