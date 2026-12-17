@@ -1,0 +1,11 @@
+{
+  "key": "broward-unincorporated-posse",
+  "name": "Unincorporated Broward County POSSE",
+  "vendor": "custom",
+  "state": "FL",
+  "county": "broward",
+  "fips": "12011",
+  "endpoint": "https://dpepp.broward.org/BCS/Default.aspx?PossePresentation=ParcelSearchByAddress",
+  "status": "recorded",
+  "reason": "Blocked by the county rule: dpepp.broward.org is Broward County's own site, and Broward County is blocked for this project (queue.csv row 57: 'terms-forbid (refused): county site www.broward.org home 403 Attention Required | Cloudflare'; broward-fl/county.js removed from county-scripts in d3ce606 'Remove lane-4 counties blocked by the 12-16 rules'). The POSSE host also answers robots.txt with a 302 to ErrorPage.aspx (no readable robots). The source is per-parcel (address search) and would need the county parcel seed, which is not used for a blocked county. Not scripted (2 requests: robots, search page)."
+}
