@@ -14,6 +14,7 @@
     "idField": "parno",
     "situs": "siteadd",
     "where": "cntyname='Person'",
-    "source": "county-scripts person-nc/county.js (NC OneMap parcels, idField parno, cntyname='Person')"
+    "source": "county-scripts person-nc/county.js (NC OneMap parcels, idField parno, cntyname='Person')",
+    "byParcel": "altparno"
   }
 }
