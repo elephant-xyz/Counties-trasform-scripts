@@ -532,10 +532,15 @@ const CONFIG = {
   },
   "parcelPattern": "^\\d{12}$",
   "parcelLookup": {
-    "layer": "https://gis.colorado.gov/public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/FeatureServer/0/query",
-    "idField": "parcel_id",
-    "situs": "situsAdd",
-    "where": "countyName = 'Douglas'"
+    "layer": "https://services.arcgis.com/seTexOicoRXDvRsJ/arcgis/rest/services/OpenData/FeatureServer/5/query",
+    "idField": "STATE_PARCEL_NO",
+    "situs": [
+      "ADDRESS_NUMBER",
+      "PRE_DIRECTION_CODE",
+      "STREET_NAME",
+      "STREET_TYPE_CODE"
+    ],
+    "source": "Douglas County's own Property_Location_Data table (same OpenData service as the permit layer): STATE_PARCEL_NO, the 12-digit parcel number of the county format; the Colorado public parcels layer leaves many Douglas situsAdd empty"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
