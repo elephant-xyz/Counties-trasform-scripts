@@ -1,0 +1,31 @@
+{
+  "countyName": "Kane",
+  "state": "IL",
+  "fips": "17089",
+  "layer": "https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SiteAddress",
+    "situs_zip": "SiteZip",
+    "owner": [
+      "TaxName"
+    ],
+    "mail_street": [
+      "MailingAddress",
+      "MailingAddress2"
+    ],
+    "mail_city": "MailingCity",
+    "mail_state": "MailingState",
+    "mail_zip": "MailingZip",
+    "legal": [
+      "LegalDesc"
+    ],
+    "use_code": "UseCode",
+    "use_desc": "UseCodeDescription",
+    "acres": "RecordedAcreage",
+    "sale_date": "DocDate",
+    "instrument": "DocNumber",
+    "situs_city": "SiteCity"
+  }
+}

@@ -1,0 +1,606 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102671,
+  "latestWkid": 3435
+ },
+ "hasZ": false,
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PIN",
+   "alias": "PIN",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "ACREAGE",
+   "alias": "ACREAGE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ACRE_SOURCE",
+   "alias": "ACRE_SOURCE",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "BILLNAME",
+   "alias": "BILLNAME",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "BILLSTNUM",
+   "alias": "BILLSTNUM",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "BILLSTDIR",
+   "alias": "BILLSTDIR",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "BILLSTNAME",
+   "alias": "BILLSTNAME",
+   "type": "esriFieldTypeString",
+   "length": 29
+  },
+  {
+   "name": "BILLAPT",
+   "alias": "BILLAPT",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "BILLCITY",
+   "alias": "BILLCITY",
+   "type": "esriFieldTypeString",
+   "length": 18
+  },
+  {
+   "name": "BILLSTATE",
+   "alias": "BILLSTATE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "BILLZIP",
+   "alias": "BILLZIP",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "BILLZIPSUF",
+   "alias": "BILLZIPSUF",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "PROPNAME",
+   "alias": "PROPNAME",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "PROPSTNUM",
+   "alias": "PROPSTNUM",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "PROPSTDIR",
+   "alias": "PROPSTDIR",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "PROPSTNAME",
+   "alias": "PROPSTNAME",
+   "type": "esriFieldTypeString",
+   "length": 29
+  },
+  {
+   "name": "PROPAPT",
+   "alias": "PROPAPT",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "PROPCITY",
+   "alias": "PROPCITY",
+   "type": "esriFieldTypeString",
+   "length": 18
+  },
+  {
+   "name": "PROPSTATE",
+   "alias": "PROPSTATE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "PROPZIP",
+   "alias": "PROPZIP",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "PROPZIPSUF",
+   "alias": "PROPZIPSUF",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "PARCELSTAT",
+   "alias": "PARCELSTAT",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "EXEMPTCODE",
+   "alias": "EXEMPTCODE",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "TAXCODE",
+   "alias": "TAXCODE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "BILLVALUE",
+   "alias": "BILLVALUE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "TAXRATE",
+   "alias": "TAXRATE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TAXAMOUNT",
+   "alias": "TAXAMOUNT",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MUNICIPALITY",
+   "alias": "MUNICIPALITY",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SPECIALSERVICEDISTRICT",
+   "alias": "SPECIALSERVICEDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SPECIALPOLICEDISTRICT",
+   "alias": "SPECIALPOLICEDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "FIREPROTECTIONDISTRICT",
+   "alias": "FIREPROTECTIONDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "LIBRARYDISTRICT",
+   "alias": "LIBRARYDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PARKDISTRICT",
+   "alias": "PARKDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SANITARYDISTRICT",
+   "alias": "SANITARYDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "MOSQUITOABATEMENTDISTRICT",
+   "alias": "MOSQUITOABATEMENTDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SURFACEWATERDISTRICT",
+   "alias": "SURFACEWATERDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "GRADESCHOOLDISTRICT",
+   "alias": "GRADESCHOOLDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "UNITSCHOOLDISTRICT",
+   "alias": "UNITSCHOOLDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "COMMUNITYCOLLEGEDISTRICT",
+   "alias": "COMMUNITYCOLLEGEDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "OTHERDISTRICT",
+   "alias": "OTHERDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "WATERCOMMISSION",
+   "alias": "WATERCOMMISSION",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "AIRPORTAUTHORITY",
+   "alias": "AIRPORTAUTHORITY",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "LEGALDES1",
+   "alias": "LEGALDES1",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE1",
+   "alias": "LEGALCODE1",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES2",
+   "alias": "LEGALDES2",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE2",
+   "alias": "LEGALCODE2",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES3",
+   "alias": "LEGALDES3",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE3",
+   "alias": "LEGALCODE3",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES4",
+   "alias": "LEGALDES4",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE4",
+   "alias": "LEGALCODE4",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES5",
+   "alias": "LEGALDES5",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE5",
+   "alias": "LEGALCODE5",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES6",
+   "alias": "LEGALDES6",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE6",
+   "alias": "LEGALCODE6",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES7",
+   "alias": "LEGALDES7",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE7",
+   "alias": "LEGALCODE7",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES8",
+   "alias": "LEGALDES8",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE8",
+   "alias": "LEGALCODE8",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "LEGALDES9",
+   "alias": "LEGALDES9",
+   "type": "esriFieldTypeString",
+   "length": 23
+  },
+  {
+   "name": "LEGALCODE9",
+   "alias": "LEGALCODE9",
+   "type": "esriFieldTypeString",
+   "length": 9
+  },
+  {
+   "name": "BILLADDRL1",
+   "alias": "BILLADDRL1",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "BILLADDRL2",
+   "alias": "BILLADDRL2",
+   "type": "esriFieldTypeString",
+   "length": 32
+  },
+  {
+   "name": "PROPADDRL1",
+   "alias": "PROPADDRL1",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "PROPADDRL2",
+   "alias": "PROPADDRL2",
+   "type": "esriFieldTypeString",
+   "length": 32
+  },
+  {
+   "name": "REA017_PROP_CLASS",
+   "alias": "PROP_CLASS",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "REA017_FCV_LAND",
+   "alias": "FCV_LAND",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_FCV_IMP",
+   "alias": "FCV_IMP",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_FCV_TOTAL",
+   "alias": "FCV_TOTAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_DUAL_LAND",
+   "alias": "DUAL_LAND",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_DUAL_IMP",
+   "alias": "DUAL_IMP",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_DUAL_TOTAL",
+   "alias": "DUAL_TOTAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "REA017_PRORATE",
+   "alias": "PRORATE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "HQS_PAGES",
+   "alias": "HQS_PAGES",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "PARCEL_STATUS",
+   "alias": "Parcel Stat",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "HIGHSCHOOLDISTRICT",
+   "alias": "HIGHSCHOOLDISTRICT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "MAJOR_PROPERTY_OWNER",
+   "alias": "MAJOR_PROPERTY_OWNER",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "River_Basin1",
+   "alias": "River_Basin1",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "River_Basin2",
+   "alias": "River_Basin2",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "River_Basin3",
+   "alias": "River_Basin3",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "River_Basin4",
+   "alias": "River_Basin4",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Street_Bridges",
+   "alias": "Street_Bridges",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Mental_Health",
+   "alias": "Mental Health",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "GIS_Prop_Class",
+   "alias": "GIS_Prop_Class",
+   "type": "esriFieldTypeString",
+   "length": 3
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 8,
+    "PIN": "0832311002",
+    "ACREAGE": 0.3,
+    "ACRE_SOURCE": "Calculated",
+    "BILLNAME": "WISTE, LEIGHTON&CHRISTINA",
+    "BILLSTNUM": null,
+    "BILLSTDIR": null,
+    "BILLSTNAME": "470 STAUNTON RD              ",
+    "BILLAPT": null,
+    "BILLCITY": "NAPERVILLE        ",
+    "BILLSTATE": "IL",
+    "BILLZIP": "60565",
+    "BILLZIPSUF": "    ",
+    "PROPNAME": "WISTE, LEIGHTON&CHRISTINA",
+    "PROPSTNUM": null,
+    "PROPSTDIR": null,
+    "PROPSTNAME": "470 STAUNTON RD              ",
+    "PROPAPT": null,
+    "PROPCITY": "NAPERVILLE        ",
+    "PROPSTATE": "IL",
+    "PROPZIP": "60565",
+    "PROPZIPSUF": "    ",
+    "PARCELSTAT": "   ",
+    "EXEMPTCODE": "6",
+    "TAXCODE": "8043",
+    "BILLVALUE": 205539,
+    "TAXRATE": 5.8361,
+    "TAXAMOUNT": 0.0,
+    "MUNICIPALITY": "Naperville",
+    "SPECIALSERVICEDISTRICT": null,
+    "SPECIALPOLICEDISTRICT": null,
+    "FIREPROTECTIONDISTRICT": null,
+    "LIBRARYDISTRICT": "Naperville",
+    "PARKDISTRICT": "Naperville",
+    "SANITARYDISTRICT": null,
+    "MOSQUITOABATEMENTDISTRICT": null,
+    "SURFACEWATERDISTRICT": null,
+    "GRADESCHOOLDISTRICT": null,
+    "UNITSCHOOLDISTRICT": "District 203",
+    "COMMUNITYCOLLEGEDISTRICT": "College of DuPage 502",
+    "OTHERDISTRICT": null,
+    "WATERCOMMISSION": "DuPage Water Commission",
+    "AIRPORTAUTHORITY": "DuPage Airport Authority",
+    "LEGALDES1": "NAPER CARRIAGE HILL    ",
+    "LEGALCODE1": "000000000",
+    "LEGALDES2": "UNIT 4                 ",
+    "LEGALCODE2": "000000000",
+    "LEGALDES3": "ALL                    ",
+    "LEGALCODE3": "000040000",
+    "LEGALDES4": "                       ",
+    "LEGALCODE4": "000000000",
+    "LEGALDES5": "                       ",
+    "LEGALCODE5": "000000000",
+    "LEGALDES6": "                       ",
+    "LEGALCODE6": "000000000",
+    "LEGALDES7": "                       ",
+    "LEGALCODE7": "000000000",
+    "LEGALDES8": "                       ",
+    "LEGALCODE8": "000000000",
+    "LEGALDES9": "                       ",
+    "LEGALCODE9": "000000000",
+    "BILLADDRL1": "470 STAUNTON RD",
+    "BILLADDRL2": "NAPERVILLE IL 60565",
+    "PROPADDRL1": "470 STAUNTON RD",
+    "PROPADDRL2": "NAPERVILLE IL 60565",
+    "REA017_PROP_CLASS": "R",
+    "REA017_FCV_LAND": 78652,
+    "REA017_FCV_IMP": 134887,
+    "REA017_FCV_TOTAL": 213539,
+    "REA017_DUAL_LAND": 0,
+    "REA017_DUAL_IMP": 0,
+    "REA017_DUAL_TOTAL": 0,
+    "REA017_PRORATE": 0,
+    "HQS_PAGES": "8-32C-E",
+    "PARCEL_STATUS": "Approved",
+    "Shape__Area": 13094.609340817475,
+    "Shape__Length": 489.5682359894774,
+    "HIGHSCHOOLDISTRICT": null,
+    "MAJOR_PROPERTY_OWNER": null,
+    "River_Basin1": "West Branch DuPage River",
+    "River_Basin2": null,
+    "River_Basin3": null,
+    "River_Basin4": null,
+    "Street_Bridges": null,
+    "Mental_Health": "Lisle Twp",
+    "GIS_Prop_Class": null
+   }
+  }
+ ]
+}

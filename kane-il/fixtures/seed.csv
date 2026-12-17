@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0101201009,0101201009,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0101201009'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12230 RUSSET LN, HUNTLEY, IL 60142",Kane,17089
+0101201015,0101201015,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0101201015'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12345 COPPER LN, HUNTLEY, IL 60142",Kane,17089
+0101201018,0101201018,GET,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Parcels/FeatureServer/0/query,"{""where"":[""PIN='0101201018'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12266 RUSSET LN, HUNTLEY, IL 60142",Kane,17089

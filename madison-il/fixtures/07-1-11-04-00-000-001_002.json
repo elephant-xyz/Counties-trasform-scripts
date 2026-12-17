@@ -1,0 +1,291 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102672,
+  "latestWkid": 3436
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CO_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "CO PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NUM",
+   "type": "esriFieldTypeString",
+   "alias": "Number",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NUM_SUFF",
+   "type": "esriFieldTypeString",
+   "alias": "Number Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ST_PRE",
+   "type": "esriFieldTypeString",
+   "alias": "Street Predirection",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ST_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 70,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ST_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Street Type",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ST_POST",
+   "type": "esriFieldTypeString",
+   "alias": "Street Postdirection",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP Code",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMM",
+   "type": "esriFieldTypeString",
+   "alias": "Community",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_ADD_2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 2",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "Owner City",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "Owner State",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Owner ZIP Code",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_FIRST",
+   "type": "esriFieldTypeString",
+   "alias": "Owner First Name",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_MID_IN",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Middle Initial",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_LAST",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Last Name",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_SUFF",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "Square Feet",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_FULL",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_FULL",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 8,
+    "PIN": "07-1-11-04-00-000-001.002",
+    "CO_PIN": "071110400000001002",
+    "NUM": "10472",
+    "NUM_SUFF": null,
+    "ST_PRE": null,
+    "ST_NAME": "BRANDT",
+    "ST_TYPE": "RD",
+    "ST_POST": null,
+    "CITY": "ALHAMBRA",
+    "STATE": "IL",
+    "ZIP": "62001",
+    "COMM": "ALHAMBRA",
+    "OWN_ADD": "10472 BRANDT RD",
+    "OWN_ADD_2": null,
+    "OWN_CITY": "ALHAMBRA",
+    "OWN_STATE": "IL",
+    "OWN_ZIP": "62001",
+    "OWN_FIRST": "JACK J JR AND LESLIE A",
+    "OWN_MID_IN": null,
+    "OWN_LAST": "FRANDSEN",
+    "OWN_SUFF": null,
+    "SQFT": 83723.6,
+    "ACRES": 1.92,
+    "OWN_FULL": "JACK J JR AND LESLIE A  FRANDSEN ",
+    "Shape__Area": 83723.55822753906,
+    "Shape__Length": 1168.6917639881606
+   }
+  }
+ ]
+}

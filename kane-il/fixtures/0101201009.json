@@ -1,0 +1,503 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102671,
+  "latestWkid": 3435
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GNIS",
+   "type": "esriFieldTypeString",
+   "alias": "GNIS",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Township",
+   "type": "esriFieldTypeString",
+   "alias": "Township",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxCode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxCode",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UseCode",
+   "type": "esriFieldTypeString",
+   "alias": "UseCode",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UseCodeDescription",
+   "type": "esriFieldTypeString",
+   "alias": "UseCodeDescription",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxName",
+   "type": "esriFieldTypeString",
+   "alias": "TaxName",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddress",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteCity",
+   "type": "esriFieldTypeString",
+   "alias": "SiteCity",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteState",
+   "type": "esriFieldTypeString",
+   "alias": "SiteState",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteZip",
+   "type": "esriFieldTypeString",
+   "alias": "SiteZip",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RecordedAcreage",
+   "type": "esriFieldTypeString",
+   "alias": "RecordedAcreage",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LegalDesc",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddress",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAddress2",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailingCity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingState",
+   "type": "esriFieldTypeString",
+   "alias": "MailingState",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailingZip",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DocNumber",
+   "type": "esriFieldTypeString",
+   "alias": "DocNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DocDate",
+   "type": "esriFieldTypeString",
+   "alias": "DocDate",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Municipality",
+   "type": "esriFieldTypeString",
+   "alias": "Municipality",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AirportDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "AirportDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AmbulanceDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "AmbulanceDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CemeteryDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "CemeteryDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CollegeDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "CollegeDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ConservationDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "ConservationDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DrainageDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "DrainageDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EnterpriseZone",
+   "type": "esriFieldTypeString",
+   "alias": "EnterpriseZone",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FireDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "FireDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LibraryDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "LibraryDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MosquitoDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "MosquitoDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParkDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "ParkDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SanitaryDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "SanitaryDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SchoolDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "SchoolDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SolidWasteDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "SolidWasteDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HighwayDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "HighwayDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "WaterDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "WaterDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TIFDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TIFDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SSA",
+   "type": "esriFieldTypeString",
+   "alias": "SSA",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CBDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "CBDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CBName",
+   "type": "esriFieldTypeString",
+   "alias": "CBName",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddUser",
+   "type": "esriFieldTypeString",
+   "alias": "AddUser",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddDate",
+   "type": "esriFieldTypeDate",
+   "alias": "AddDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EditUser",
+   "type": "esriFieldTypeString",
+   "alias": "EditUser",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EditDate",
+   "type": "esriFieldTypeDate",
+   "alias": "EditDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 12460961,
+    "GNIS": "424246",
+    "PIN": "0101201009",
+    "Township": "HAMPSHIRE",
+    "TaxCode": "HA009",
+    "UseCode": "0040",
+    "UseCodeDescription": "Residential Improved Lot",
+    "TaxName": "COOPER JOINT REVOC TRUST ",
+    "SiteAddress": "12230 RUSSET LN",
+    "SiteCity": "HUNTLEY",
+    "SiteState": "IL",
+    "SiteZip": "60142",
+    "RecordedAcreage": "0.00",
+    "LegalDesc": "DEL WEBBS SUN CITY NEIGHBORHOOD 37 LT 21",
+    "MailingAddress": "DARRELL C & BARBARA J COOPER CO-TRUSTEES",
+    "MailingAddress2": "12230 RUSSET LN",
+    "MailingCity": "HUNTLEY",
+    "MailingState": "IL",
+    "MailingZip": "601426425",
+    "DocNumber": "2022K027165",
+    "DocDate": "2022-05-20 00:00:00",
+    "Municipality": "HUNTLEY VILLAGE",
+    "AirportDistrict": "NW KANE AIRPORT AUTHORITY",
+    "AmbulanceDistrict": "",
+    "CemeteryDistrict": "HAMPSHIRE CEMETERY",
+    "CollegeDistrict": "ELGIN COLLEGE 509",
+    "ConservationDistrict": "",
+    "DrainageDistrict": "",
+    "EnterpriseZone": "",
+    "FireDistrict": "HUNTLEY FIRE DISTRICT",
+    "LibraryDistrict": "ELLA JOHNSON LIBRARY",
+    "MosquitoDistrict": "",
+    "ParkDistrict": "HAMPSHIRE PARK DISTRICT",
+    "SanitaryDistrict": "",
+    "SchoolDistrict": "DUNDEE SCHOOL DISTRICT 300",
+    "SolidWasteDistrict": "",
+    "HighwayDistrict": "HAMPSHIRE TWP ROAD DIST",
+    "WaterDistrict": "",
+    "TIFDistrict": "",
+    "SSA": "No",
+    "CBDistrict": null,
+    "CBName": null,
+    "AddUser": "KaneCountyILGIS",
+    "AddDate": 1796147905294,
+    "EditUser": "KaneCountyILGIS",
+    "EditDate": 1796147905294,
+    "Shape__Area": 8703.798217773438,
+    "Shape__Length": 379.60808128316387
+   }
+  }
+ ]
+}
