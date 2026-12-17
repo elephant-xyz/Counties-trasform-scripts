@@ -4,4 +4,4 @@ Tested with the local test host (3 newest permits) and `_shared/permit-common/pi
 
 | source_key | vendor | result | transformed | note |
 |---|---|---|---|---|
-| licking-oh-county-energov | energov | passed | 3/3 | Not yet linked from the county site (county page says online permit inquiry is coming), but the tenant answers building permits (BLDC-) and general permits; 3/3 linked by printed parcel in county format. |
+| licking-oh-county-energov | energov | passed | 3/3 | Passed 3/3. The county page still says online permit inquiry is 'coming' (portal not yet linked from the county site); the tenant answers building (BLDC-) and general permits; linked by printed parcel in county format. |
