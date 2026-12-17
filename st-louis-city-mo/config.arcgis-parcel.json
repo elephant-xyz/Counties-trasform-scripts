@@ -1,0 +1,48 @@
+{
+  "countyName": "St. Louis city",
+  "state": "MO",
+  "fips": "29510",
+  "layer": "https://maps8.stlouis-mo.gov/arcgis/rest/services/ASSESSOR/Assessor_Public_Parcels/MapServer/11/query",
+  "idField": "ParcelId",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LegalDesc1",
+      "LegalDesc2",
+      "LegalDesc3",
+      "LegalDesc4",
+      "LegalDesc5"
+    ],
+    "zoning": "Zoning",
+    "use_code": "AsrLandUse1",
+    "year_built": "FirstYearBuilt",
+    "lot_sqft": "LandArea",
+    "tax_amount": "BillTaxAmt",
+    "sale_date": "ResSaleDate",
+    "sale_price": "ResSalePrice",
+    "deed_book": "RecBookNum",
+    "deed_page": "RecPageNum",
+    "owner": [
+      "OwnerName",
+      "OwnerName2"
+    ],
+    "mail_street": [
+      "OwnerAddr"
+    ],
+    "mail_city": "OwnerCity",
+    "mail_state": "OwnerState",
+    "mail_zip": "OwnerZIP",
+    "situs_zip": "ZIP",
+    "units": "NbrOfUnits",
+    "tax_year": "BillYear",
+    "land_value": "AsdLand",
+    "building_value": "AsdImprove",
+    "assessed_value": "AsdTotal",
+    "situs_number": "LowAddrNum",
+    "situs_predir": "StPreDir",
+    "situs_street": "StName",
+    "situs_suffix": "StType",
+    "situs_postdir": "StSufDir",
+    "situs_unit": "StdUnitNum"
+  }
+}

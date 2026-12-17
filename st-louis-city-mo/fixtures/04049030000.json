@@ -1,0 +1,1408 @@
+{
+ "displayFieldName": "StName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "ParcelId": "ParcelId",
+  "CityBlock": "CityBlock",
+  "Parcel": "Parcel",
+  "OwnerCode": "OwnerCode",
+  "ColParcelId": "ColParcelId",
+  "ColCityBlock": "ColCityBlock",
+  "ColParcel": "ColParcel",
+  "PrimAddrRecNum": "PrimAddrRecNum",
+  "AddrType": "AddrType",
+  "LowAddrNum": "LowAddrNum",
+  "LowAddrSuf": "LowAddrSuf",
+  "HighAddrNum": "HighAddrNum",
+  "HighAddrSuf": "HighAddrSuf",
+  "NLC": "NLC",
+  "Parity": "Parity",
+  "StPreDir": "StPreDir",
+  "StName": "StName",
+  "StType": "StType",
+  "StSufDir": "StSufDir",
+  "StdUnitNum": "StdUnitNum",
+  "OwnerName": "OwnerName",
+  "OwnerName2": "OwnerName2",
+  "OwnerAddr": "OwnerAddr",
+  "OwnerCity": "OwnerCity",
+  "OwnerState": "OwnerState",
+  "OwnerCountry": "OwnerCountry",
+  "OwnerZIP": "OwnerZIP",
+  "OwnerRank": "OwnerRank",
+  "LegalDesc1": "LegalDesc1",
+  "LegalDesc2": "LegalDesc2",
+  "LegalDesc3": "LegalDesc3",
+  "LegalDesc4": "LegalDesc4",
+  "LegalDesc5": "LegalDesc5",
+  "AsrClassCode": "AsrClassCode",
+  "PropertyClassCode": "PropertyClassCode",
+  "AsrLandUse1": "AsrLandUse1",
+  "AsrLanduse2": "AsrLanduse2",
+  "IsAbatedProperty": "IsAbatedProperty",
+  "AbatementType": "AbatementType",
+  "AbatementStartYear": "AbatementStartYear",
+  "AbatementEndYear": "AbatementEndYear",
+  "RedevPhase": "RedevPhase",
+  "RedevYearEnd": "RedevYearEnd",
+  "RedevPhase2": "RedevPhase2",
+  "RedevYearEnd2": "RedevYearEnd2",
+  "VacantLot": "VacantLot",
+  "SpecBusDist": "SpecBusDist",
+  "SpecBusDist2": "SpecBusDist2",
+  "SpecBusDist3": "SpecBusDist3",
+  "TIFDist": "TIFDist",
+  "LendingAgcy": "LendingAgcy",
+  "Condominium": "Condominium",
+  "NbrOfUnitsSource": "NbrOfUnitsSource",
+  "NbrOfUnits": "NbrOfUnits",
+  "NbrOfApts": "NbrOfApts",
+  "Frontage": "Frontage",
+  "LandArea": "LandArea",
+  "RecDailyDate": "RecDailyDate",
+  "RecDailyNum": "RecDailyNum",
+  "RecBookNum": "RecBookNum",
+  "RecPageNum": "RecPageNum",
+  "AsdLand": "AsdLand",
+  "AsdImprove": "AsdImprove",
+  "AsdTotal": "AsdTotal",
+  "AsdResLand": "AsdResLand",
+  "AsdResImprove": "AsdResImprove",
+  "AsdComLand": "AsdComLand",
+  "AsdComImprove": "AsdComImprove",
+  "AsdAgrLand": "AsdAgrLand",
+  "AsdAgrImprove": "AsdAgrImprove",
+  "BillYear": "BillYear",
+  "BillSuffix": "BillSuffix",
+  "BillLand": "BillLand",
+  "BillImprove": "BillImprove",
+  "BillTotal": "BillTotal",
+  "BillResLand": "BillResLand",
+  "BillResImprove": "BillResImprove",
+  "BillComLand": "BillComLand",
+  "BillComImprove": "BillComImprove",
+  "BillAgrLand": "BillAgrLand",
+  "BillAgrImprove": "BillAgrImprove",
+  "BillTaxAmt": "BillTaxAmt",
+  "TaxBalDue": "TaxBalDue",
+  "AprLand": "AprLand",
+  "AprResLand": "AprResLand",
+  "AprResImprove": "AprResImprove",
+  "AprComLand": "AprComLand",
+  "AprComImprove": "AprComImprove",
+  "AprAgrLand": "AprAgrLand",
+  "AprAgrImprove": "AprAgrImprove",
+  "AprExemptLand": "AprExemptLand",
+  "AprExemptImprove": "AprExemptImprove",
+  "CostAprImprove": "CostAprImprove",
+  "AsmtAppealYear": "AsmtAppealYear",
+  "AsmtAppealNum": "AsmtAppealNum",
+  "AsmtAppealType": "AsmtAppealType",
+  "PriorAsdDate": "PriorAsdDate",
+  "PriorAsdLand": "PriorAsdLand",
+  "PriorAsdImprove": "PriorAsdImprove",
+  "PriorAsdTotal": "PriorAsdTotal",
+  "PriorTaxAmt": "PriorTaxAmt",
+  "CDALandUse1": "CDALandUse1",
+  "CDALandUse2": "CDALandUse2",
+  "LRMSUnitNum": "LRMSUnitNum",
+  "Zoning": "Zoning",
+  "FormBasedDist1": "FormBasedDist1",
+  "FormBasedType1": "FormBasedType1",
+  "FormBasedDist2": "FormBasedDist2",
+  "FormBasedType2": "FormBasedType2",
+  "CUPArea": "CUPArea",
+  "PUDArea": "PUDArea",
+  "SPDArea": "SPDArea",
+  "SUDArea": "SUDArea",
+  "TODArea": "TODArea",
+  "NbrOfBldgsRes": "NbrOfBldgsRes",
+  "NbrOfBldgsCom": "NbrOfBldgsCom",
+  "FirstYearBuilt": "FirstYearBuilt",
+  "LastYearBuilt": "LastYearBuilt",
+  "ResSalePrice": "ResSalePrice",
+  "ResSaleDate": "ResSaleDate",
+  "VacBldgYear": "VacBldgYear",
+  "GeoCityBlockPart": "GeoCityBlockPart",
+  "Ward20": "Ward20",
+  "Precinct20": "Precinct20",
+  "InspArea20": "InspArea20",
+  "Ward10": "Ward10",
+  "Precinct10": "Precinct10",
+  "InspArea10": "InspArea10",
+  "Ward00": "Ward00",
+  "Precinct02": "Precinct02",
+  "Precinct04": "Precinct04",
+  "Nbrhd": "Nbrhd",
+  "CDADist": "CDADist",
+  "CDASubDist": "CDASubDist",
+  "PoliceDist": "PoliceDist",
+  "IsHUDQualifiedTract": "IsHUDQualifiedTract",
+  "ComNeedGrantCode": "ComNeedGrantCode",
+  "CensTract20": "CensTract20",
+  "CensBlock20": "CensBlock20",
+  "CensTract10": "CensTract10",
+  "CensBlock10": "CensBlock10",
+  "CensBlock00": "CensBlock00",
+  "Ward90": "Ward90",
+  "Precinct90": "Precinct90",
+  "CensBlock90": "CensBlock90",
+  "HouseConsDist": "HouseConsDist",
+  "AsrNbrhd": "AsrNbrhd",
+  "EntZone": "EntZone",
+  "ImpactArea": "ImpactArea",
+  "CTDArea": "CTDArea",
+  "LeafArea": "LeafArea",
+  "MaintZoneWC": "MaintZoneWC",
+  "TransDevDist": "TransDevDist",
+  "BedBreakfastDist": "BedBreakfastDist",
+  "CORTEXArea": "CORTEXArea",
+  "Ch99Area": "Ch99Area",
+  "Ch100Area": "Ch100Area",
+  "Ch353Area": "Ch353Area",
+  "ParkNum": "ParkNum",
+  "CityLandmark": "CityLandmark",
+  "CityLandmarkDist": "CityLandmarkDist",
+  "CertLocalHistDist": "CertLocalHistDist",
+  "LocalHistDist": "LocalHistDist",
+  "NatHistDist": "NatHistDist",
+  "NatHistLandmark": "NatHistLandmark",
+  "NatRegSite": "NatRegSite",
+  "PresRevDist": "PresRevDist",
+  "ZIP": "ZIP",
+  "FloodPlain": "FloodPlain",
+  "OnFloodBlock": "OnFloodBlock",
+  "SpecParcelType": "SpecParcelType",
+  "SubParcelType": "SubParcelType",
+  "NbrOfSubAccts": "NbrOfSubAccts",
+  "NbrOfCondos": "NbrOfCondos",
+  "LRMSParcel": "LRMSParcel",
+  "AcctPrimary": "AcctPrimary",
+  "GisPrimary": "GisPrimary",
+  "GisCityBLock": "GisCityBLock",
+  "GisParcel": "GisParcel",
+  "GisOwnerCode": "GisOwnerCode",
+  "Handle": "Handle",
+  "Parcel9": "Parcel9",
+  "OwnerOcc": "OwnerOcc",
+  "FirstDate": "FirstDate",
+  "LastDate": "LastDate",
+  "OwnerUpdate": "OwnerUpdate",
+  "SQFT": "SQFT",
+  "SITEADDR": "SITEADDR",
+  "Location": "Location",
+  "LowerParcelId": "LowerParcelId",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ParcelId",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelId",
+   "length": 255
+  },
+  {
+   "name": "CityBlock",
+   "type": "esriFieldTypeDouble",
+   "alias": "CityBlock"
+  },
+  {
+   "name": "Parcel",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel"
+  },
+  {
+   "name": "OwnerCode",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "OwnerCode"
+  },
+  {
+   "name": "ColParcelId",
+   "type": "esriFieldTypeString",
+   "alias": "ColParcelId",
+   "length": 12
+  },
+  {
+   "name": "ColCityBlock",
+   "type": "esriFieldTypeInteger",
+   "alias": "ColCityBlock"
+  },
+  {
+   "name": "ColParcel",
+   "type": "esriFieldTypeInteger",
+   "alias": "ColParcel"
+  },
+  {
+   "name": "PrimAddrRecNum",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PrimAddrRecNum"
+  },
+  {
+   "name": "AddrType",
+   "type": "esriFieldTypeString",
+   "alias": "AddrType",
+   "length": 1
+  },
+  {
+   "name": "LowAddrNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "LowAddrNum"
+  },
+  {
+   "name": "LowAddrSuf",
+   "type": "esriFieldTypeString",
+   "alias": "LowAddrSuf",
+   "length": 3
+  },
+  {
+   "name": "HighAddrNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "HighAddrNum"
+  },
+  {
+   "name": "HighAddrSuf",
+   "type": "esriFieldTypeString",
+   "alias": "HighAddrSuf",
+   "length": 3
+  },
+  {
+   "name": "NLC",
+   "type": "esriFieldTypeDouble",
+   "alias": "NLC"
+  },
+  {
+   "name": "Parity",
+   "type": "esriFieldTypeString",
+   "alias": "Parity",
+   "length": 1
+  },
+  {
+   "name": "StPreDir",
+   "type": "esriFieldTypeString",
+   "alias": "StPreDir",
+   "length": 2
+  },
+  {
+   "name": "StName",
+   "type": "esriFieldTypeString",
+   "alias": "StName",
+   "length": 40
+  },
+  {
+   "name": "StType",
+   "type": "esriFieldTypeString",
+   "alias": "StType",
+   "length": 4
+  },
+  {
+   "name": "StSufDir",
+   "type": "esriFieldTypeString",
+   "alias": "StSufDir",
+   "length": 2
+  },
+  {
+   "name": "StdUnitNum",
+   "type": "esriFieldTypeString",
+   "alias": "StdUnitNum",
+   "length": 10
+  },
+  {
+   "name": "OwnerName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName",
+   "length": 40
+  },
+  {
+   "name": "OwnerName2",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName2",
+   "length": 40
+  },
+  {
+   "name": "OwnerAddr",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerAddr",
+   "length": 40
+  },
+  {
+   "name": "OwnerCity",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerCity",
+   "length": 13
+  },
+  {
+   "name": "OwnerState",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerState",
+   "length": 2
+  },
+  {
+   "name": "OwnerCountry",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerCountry",
+   "length": 13
+  },
+  {
+   "name": "OwnerZIP",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerZIP",
+   "length": 9
+  },
+  {
+   "name": "OwnerRank",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerRank",
+   "length": 4
+  },
+  {
+   "name": "LegalDesc1",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc1",
+   "length": 40
+  },
+  {
+   "name": "LegalDesc2",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc2",
+   "length": 40
+  },
+  {
+   "name": "LegalDesc3",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc3",
+   "length": 40
+  },
+  {
+   "name": "LegalDesc4",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc4",
+   "length": 40
+  },
+  {
+   "name": "LegalDesc5",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDesc5",
+   "length": 40
+  },
+  {
+   "name": "AsrClassCode",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AsrClassCode"
+  },
+  {
+   "name": "PropertyClassCode",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PropertyClassCode"
+  },
+  {
+   "name": "AsrLandUse1",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AsrLandUse1"
+  },
+  {
+   "name": "AsrLanduse2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AsrLanduse2"
+  },
+  {
+   "name": "IsAbatedProperty",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "IsAbatedProperty"
+  },
+  {
+   "name": "AbatementType",
+   "type": "esriFieldTypeString",
+   "alias": "AbatementType",
+   "length": 15
+  },
+  {
+   "name": "AbatementStartYear",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AbatementStartYear"
+  },
+  {
+   "name": "AbatementEndYear",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AbatementEndYear"
+  },
+  {
+   "name": "RedevPhase",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RedevPhase"
+  },
+  {
+   "name": "RedevYearEnd",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RedevYearEnd"
+  },
+  {
+   "name": "RedevPhase2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RedevPhase2"
+  },
+  {
+   "name": "RedevYearEnd2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RedevYearEnd2"
+  },
+  {
+   "name": "VacantLot",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "VacantLot"
+  },
+  {
+   "name": "SpecBusDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SpecBusDist"
+  },
+  {
+   "name": "SpecBusDist2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SpecBusDist2"
+  },
+  {
+   "name": "SpecBusDist3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SpecBusDist3"
+  },
+  {
+   "name": "TIFDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "TIFDist"
+  },
+  {
+   "name": "LendingAgcy",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LendingAgcy"
+  },
+  {
+   "name": "Condominium",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Condominium"
+  },
+  {
+   "name": "NbrOfUnitsSource",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfUnitsSource"
+  },
+  {
+   "name": "NbrOfUnits",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfUnits"
+  },
+  {
+   "name": "NbrOfApts",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfApts"
+  },
+  {
+   "name": "Frontage",
+   "type": "esriFieldTypeDouble",
+   "alias": "Frontage"
+  },
+  {
+   "name": "LandArea",
+   "type": "esriFieldTypeInteger",
+   "alias": "LandArea"
+  },
+  {
+   "name": "RecDailyDate",
+   "type": "esriFieldTypeDate",
+   "alias": "RecDailyDate",
+   "length": 8
+  },
+  {
+   "name": "RecDailyNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "RecDailyNum"
+  },
+  {
+   "name": "RecBookNum",
+   "type": "esriFieldTypeString",
+   "alias": "RecBookNum",
+   "length": 4
+  },
+  {
+   "name": "RecPageNum",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RecPageNum"
+  },
+  {
+   "name": "AsdLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdLand"
+  },
+  {
+   "name": "AsdImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdImprove"
+  },
+  {
+   "name": "AsdTotal",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdTotal"
+  },
+  {
+   "name": "AsdResLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdResLand"
+  },
+  {
+   "name": "AsdResImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdResImprove"
+  },
+  {
+   "name": "AsdComLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdComLand"
+  },
+  {
+   "name": "AsdComImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdComImprove"
+  },
+  {
+   "name": "AsdAgrLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdAgrLand"
+  },
+  {
+   "name": "AsdAgrImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AsdAgrImprove"
+  },
+  {
+   "name": "BillYear",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "BillYear"
+  },
+  {
+   "name": "BillSuffix",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "BillSuffix"
+  },
+  {
+   "name": "BillLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillLand"
+  },
+  {
+   "name": "BillImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillImprove"
+  },
+  {
+   "name": "BillTotal",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillTotal"
+  },
+  {
+   "name": "BillResLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillResLand"
+  },
+  {
+   "name": "BillResImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillResImprove"
+  },
+  {
+   "name": "BillComLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillComLand"
+  },
+  {
+   "name": "BillComImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillComImprove"
+  },
+  {
+   "name": "BillAgrLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillAgrLand"
+  },
+  {
+   "name": "BillAgrImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillAgrImprove"
+  },
+  {
+   "name": "BillTaxAmt",
+   "type": "esriFieldTypeDouble",
+   "alias": "BillTaxAmt"
+  },
+  {
+   "name": "TaxBalDue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TaxBalDue"
+  },
+  {
+   "name": "AprLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprLand"
+  },
+  {
+   "name": "AprResLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprResLand"
+  },
+  {
+   "name": "AprResImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprResImprove"
+  },
+  {
+   "name": "AprComLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprComLand"
+  },
+  {
+   "name": "AprComImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprComImprove"
+  },
+  {
+   "name": "AprAgrLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprAgrLand"
+  },
+  {
+   "name": "AprAgrImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprAgrImprove"
+  },
+  {
+   "name": "AprExemptLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprExemptLand"
+  },
+  {
+   "name": "AprExemptImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "AprExemptImprove"
+  },
+  {
+   "name": "CostAprImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "CostAprImprove"
+  },
+  {
+   "name": "AsmtAppealYear",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AsmtAppealYear"
+  },
+  {
+   "name": "AsmtAppealNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "AsmtAppealNum"
+  },
+  {
+   "name": "AsmtAppealType",
+   "type": "esriFieldTypeString",
+   "alias": "AsmtAppealType",
+   "length": 1
+  },
+  {
+   "name": "PriorAsdDate",
+   "type": "esriFieldTypeDate",
+   "alias": "PriorAsdDate",
+   "length": 8
+  },
+  {
+   "name": "PriorAsdLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "PriorAsdLand"
+  },
+  {
+   "name": "PriorAsdImprove",
+   "type": "esriFieldTypeDouble",
+   "alias": "PriorAsdImprove"
+  },
+  {
+   "name": "PriorAsdTotal",
+   "type": "esriFieldTypeDouble",
+   "alias": "PriorAsdTotal"
+  },
+  {
+   "name": "PriorTaxAmt",
+   "type": "esriFieldTypeDouble",
+   "alias": "PriorTaxAmt"
+  },
+  {
+   "name": "CDALandUse1",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CDALandUse1"
+  },
+  {
+   "name": "CDALandUse2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CDALandUse2"
+  },
+  {
+   "name": "LRMSUnitNum",
+   "type": "esriFieldTypeString",
+   "alias": "LRMSUnitNum",
+   "length": 4
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 4
+  },
+  {
+   "name": "FormBasedDist1",
+   "type": "esriFieldTypeDouble",
+   "alias": "FormBasedDist1"
+  },
+  {
+   "name": "FormBasedType1",
+   "type": "esriFieldTypeString",
+   "alias": "FormBasedType1",
+   "length": 4
+  },
+  {
+   "name": "FormBasedDist2",
+   "type": "esriFieldTypeDouble",
+   "alias": "FormBasedDist2"
+  },
+  {
+   "name": "FormBasedType2",
+   "type": "esriFieldTypeString",
+   "alias": "FormBasedType2",
+   "length": 4
+  },
+  {
+   "name": "CUPArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CUPArea"
+  },
+  {
+   "name": "PUDArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PUDArea"
+  },
+  {
+   "name": "SPDArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SPDArea"
+  },
+  {
+   "name": "SUDArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "SUDArea"
+  },
+  {
+   "name": "TODArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "TODArea"
+  },
+  {
+   "name": "NbrOfBldgsRes",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfBldgsRes"
+  },
+  {
+   "name": "NbrOfBldgsCom",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfBldgsCom"
+  },
+  {
+   "name": "FirstYearBuilt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "FirstYearBuilt"
+  },
+  {
+   "name": "LastYearBuilt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LastYearBuilt"
+  },
+  {
+   "name": "ResSalePrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "ResSalePrice"
+  },
+  {
+   "name": "ResSaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "ResSaleDate",
+   "length": 8
+  },
+  {
+   "name": "VacBldgYear",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "VacBldgYear"
+  },
+  {
+   "name": "GeoCityBlockPart",
+   "type": "esriFieldTypeDouble",
+   "alias": "GeoCityBlockPart"
+  },
+  {
+   "name": "Ward20",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Ward20"
+  },
+  {
+   "name": "Precinct20",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Precinct20"
+  },
+  {
+   "name": "InspArea20",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "InspArea20"
+  },
+  {
+   "name": "Ward10",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Ward10"
+  },
+  {
+   "name": "Precinct10",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Precinct10"
+  },
+  {
+   "name": "InspArea10",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "InspArea10"
+  },
+  {
+   "name": "Ward00",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Ward00"
+  },
+  {
+   "name": "Precinct02",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Precinct02"
+  },
+  {
+   "name": "Precinct04",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Precinct04"
+  },
+  {
+   "name": "Nbrhd",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Nbrhd"
+  },
+  {
+   "name": "CDADist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CDADist"
+  },
+  {
+   "name": "CDASubDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CDASubDist"
+  },
+  {
+   "name": "PoliceDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PoliceDist"
+  },
+  {
+   "name": "IsHUDQualifiedTract",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "IsHUDQualifiedTract"
+  },
+  {
+   "name": "ComNeedGrantCode",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ComNeedGrantCode"
+  },
+  {
+   "name": "CensTract20",
+   "type": "esriFieldTypeDouble",
+   "alias": "CensTract20"
+  },
+  {
+   "name": "CensBlock20",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CensBlock20"
+  },
+  {
+   "name": "CensTract10",
+   "type": "esriFieldTypeDouble",
+   "alias": "CensTract10"
+  },
+  {
+   "name": "CensBlock10",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CensBlock10"
+  },
+  {
+   "name": "CensBlock00",
+   "type": "esriFieldTypeDouble",
+   "alias": "CensBlock00"
+  },
+  {
+   "name": "Ward90",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Ward90"
+  },
+  {
+   "name": "Precinct90",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Precinct90"
+  },
+  {
+   "name": "CensBlock90",
+   "type": "esriFieldTypeDouble",
+   "alias": "CensBlock90"
+  },
+  {
+   "name": "HouseConsDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "HouseConsDist"
+  },
+  {
+   "name": "AsrNbrhd",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AsrNbrhd"
+  },
+  {
+   "name": "EntZone",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "EntZone"
+  },
+  {
+   "name": "ImpactArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ImpactArea"
+  },
+  {
+   "name": "CTDArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CTDArea"
+  },
+  {
+   "name": "LeafArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LeafArea"
+  },
+  {
+   "name": "MaintZoneWC",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "MaintZoneWC"
+  },
+  {
+   "name": "TransDevDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "TransDevDist"
+  },
+  {
+   "name": "BedBreakfastDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "BedBreakfastDist"
+  },
+  {
+   "name": "CORTEXArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CORTEXArea"
+  },
+  {
+   "name": "Ch99Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Ch99Area"
+  },
+  {
+   "name": "Ch100Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Ch100Area"
+  },
+  {
+   "name": "Ch353Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Ch353Area"
+  },
+  {
+   "name": "ParkNum",
+   "type": "esriFieldTypeDouble",
+   "alias": "ParkNum"
+  },
+  {
+   "name": "CityLandmark",
+   "type": "esriFieldTypeDouble",
+   "alias": "CityLandmark"
+  },
+  {
+   "name": "CityLandmarkDist",
+   "type": "esriFieldTypeDouble",
+   "alias": "CityLandmarkDist"
+  },
+  {
+   "name": "CertLocalHistDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "CertLocalHistDist"
+  },
+  {
+   "name": "LocalHistDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LocalHistDist"
+  },
+  {
+   "name": "NatHistDist",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NatHistDist"
+  },
+  {
+   "name": "NatHistLandmark",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NatHistLandmark"
+  },
+  {
+   "name": "NatRegSite",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NatRegSite"
+  },
+  {
+   "name": "PresRevDist",
+   "type": "esriFieldTypeInteger",
+   "alias": "PresRevDist"
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeDouble",
+   "alias": "ZIP"
+  },
+  {
+   "name": "FloodPlain",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "FloodPlain"
+  },
+  {
+   "name": "OnFloodBlock",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "OnFloodBlock"
+  },
+  {
+   "name": "SpecParcelType",
+   "type": "esriFieldTypeString",
+   "alias": "SpecParcelType",
+   "length": 1
+  },
+  {
+   "name": "SubParcelType",
+   "type": "esriFieldTypeString",
+   "alias": "SubParcelType",
+   "length": 1
+  },
+  {
+   "name": "NbrOfSubAccts",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfSubAccts"
+  },
+  {
+   "name": "NbrOfCondos",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NbrOfCondos"
+  },
+  {
+   "name": "LRMSParcel",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LRMSParcel"
+  },
+  {
+   "name": "AcctPrimary",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "AcctPrimary"
+  },
+  {
+   "name": "GisPrimary",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "GisPrimary"
+  },
+  {
+   "name": "GisCityBLock",
+   "type": "esriFieldTypeDouble",
+   "alias": "GisCityBLock"
+  },
+  {
+   "name": "GisParcel",
+   "type": "esriFieldTypeDouble",
+   "alias": "GisParcel"
+  },
+  {
+   "name": "GisOwnerCode",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "GisOwnerCode"
+  },
+  {
+   "name": "Handle",
+   "type": "esriFieldTypeString",
+   "alias": "Handle",
+   "length": 14
+  },
+  {
+   "name": "Parcel9",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel9"
+  },
+  {
+   "name": "OwnerOcc",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerOcc",
+   "length": 1
+  },
+  {
+   "name": "FirstDate",
+   "type": "esriFieldTypeDate",
+   "alias": "FirstDate",
+   "length": 8
+  },
+  {
+   "name": "LastDate",
+   "type": "esriFieldTypeDate",
+   "alias": "LastDate",
+   "length": 8
+  },
+  {
+   "name": "OwnerUpdate",
+   "type": "esriFieldTypeDate",
+   "alias": "OwnerUpdate",
+   "length": 8
+  },
+  {
+   "name": "SQFT",
+   "type": "esriFieldTypeInteger",
+   "alias": "SQFT"
+  },
+  {
+   "name": "SITEADDR",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADDR",
+   "length": 255
+  },
+  {
+   "name": "Location",
+   "type": "esriFieldTypeString",
+   "alias": "Location",
+   "length": 255
+  },
+  {
+   "name": "LowerParcelId",
+   "type": "esriFieldTypeString",
+   "alias": "LowerParcelId",
+   "length": 255
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 12538865,
+    "ParcelId": "04049030000",
+    "CityBlock": 404.0,
+    "Parcel": 30.0,
+    "OwnerCode": 0,
+    "ColParcelId": "04040000300",
+    "ColCityBlock": 40400,
+    "ColParcel": 300,
+    "PrimAddrRecNum": 1,
+    "AddrType": "3",
+    "LowAddrNum": 1720,
+    "LowAddrSuf": "",
+    "HighAddrNum": 1720,
+    "HighAddrSuf": "",
+    "NLC": 99.0,
+    "Parity": "E",
+    "StPreDir": "S",
+    "StName": "TUCKER",
+    "StType": "BLVD",
+    "StSufDir": "",
+    "StdUnitNum": "",
+    "OwnerName": "ROBBE, JACOB T",
+    "OwnerName2": " ",
+    "OwnerAddr": "1720 S TUCKER BLVD",
+    "OwnerCity": "ST LOUIS",
+    "OwnerState": "MO",
+    "OwnerCountry": "USA",
+    "OwnerZIP": "63104",
+    "OwnerRank": "3",
+    "LegalDesc1": "CB 404  S TUCKER BLVD",
+    "LegalDesc2": "25 FT 2 2/3 IN X 94 FT",
+    "LegalDesc3": "SOULARD ADDN",
+    "LegalDesc4": "BL 128 LOTS S-7 N-8",
+    "LegalDesc5": null,
+    "AsrClassCode": 100,
+    "PropertyClassCode": 15,
+    "AsrLandUse1": 1110,
+    "AsrLanduse2": 0,
+    "IsAbatedProperty": 0,
+    "AbatementType": null,
+    "AbatementStartYear": 0,
+    "AbatementEndYear": 0,
+    "RedevPhase": 0,
+    "RedevYearEnd": 0,
+    "RedevPhase2": 0,
+    "RedevYearEnd2": 0,
+    "VacantLot": 0,
+    "SpecBusDist": 0,
+    "SpecBusDist2": 0,
+    "SpecBusDist3": 0,
+    "TIFDist": 0,
+    "LendingAgcy": 438,
+    "Condominium": 0,
+    "NbrOfUnitsSource": 2,
+    "NbrOfUnits": 1,
+    "NbrOfApts": 0,
+    "Frontage": 25.20999908,
+    "LandArea": 0,
+    "RecDailyDate": 1479340800000,
+    "RecDailyNum": 5,
+    "RecBookNum": null,
+    "RecPageNum": 0,
+    "AsdLand": 3340.0,
+    "AsdImprove": 36310.0,
+    "AsdTotal": 39650.0,
+    "AsdResLand": 3340.0,
+    "AsdResImprove": 36310.0,
+    "AsdComLand": 0.0,
+    "AsdComImprove": 0.0,
+    "AsdAgrLand": 0.0,
+    "AsdAgrImprove": 0.0,
+    "BillYear": 2026,
+    "BillSuffix": 0,
+    "BillLand": 3340.0,
+    "BillImprove": 36310.0,
+    "BillTotal": 39650.0,
+    "BillResLand": 3340.0,
+    "BillResImprove": 36310.0,
+    "BillComLand": 0.0,
+    "BillComImprove": 0.0,
+    "BillAgrLand": 0.0,
+    "BillAgrImprove": 0.0,
+    "BillTaxAmt": 3289.51,
+    "TaxBalDue": 3289.51,
+    "AprLand": 17600.0,
+    "AprResLand": 17600.0,
+    "AprResImprove": 191108.0,
+    "AprComLand": 0.0,
+    "AprComImprove": 0.0,
+    "AprAgrLand": 0.0,
+    "AprAgrImprove": 0.0,
+    "AprExemptLand": 0.0,
+    "AprExemptImprove": 0.0,
+    "CostAprImprove": 0.0,
+    "AsmtAppealYear": 0,
+    "AsmtAppealNum": 0,
+    "AsmtAppealType": null,
+    "PriorAsdDate": null,
+    "PriorAsdLand": 0.0,
+    "PriorAsdImprove": 0.0,
+    "PriorAsdTotal": 0.0,
+    "PriorTaxAmt": 0.0,
+    "CDALandUse1": 1110,
+    "CDALandUse2": 0,
+    "LRMSUnitNum": "",
+    "Zoning": "D",
+    "FormBasedDist1": 0.0,
+    "FormBasedType1": null,
+    "FormBasedDist2": 0.0,
+    "FormBasedType2": null,
+    "CUPArea": 0,
+    "PUDArea": 0,
+    "SPDArea": 0,
+    "SUDArea": 0.0,
+    "TODArea": 0,
+    "NbrOfBldgsRes": 1,
+    "NbrOfBldgsCom": 0,
+    "FirstYearBuilt": 1888,
+    "LastYearBuilt": 1888,
+    "ResSalePrice": 245000.0,
+    "ResSaleDate": 1728518400000,
+    "VacBldgYear": 0,
+    "GeoCityBlockPart": 404.0,
+    "Ward20": 8,
+    "Precinct20": 16,
+    "InspArea20": 16,
+    "Ward10": 7,
+    "Precinct10": 5,
+    "InspArea10": 2,
+    "Ward00": 7,
+    "Precinct02": 5,
+    "Precinct04": 5,
+    "Nbrhd": 34,
+    "CDADist": 8,
+    "CDASubDist": 13,
+    "PoliceDist": 3,
+    "IsHUDQualifiedTract": 0,
+    "ComNeedGrantCode": 0,
+    "CensTract20": 1232.0,
+    "CensBlock20": 1021,
+    "CensTract10": 1232.0,
+    "CensBlock10": 2013,
+    "CensBlock00": 1234.1021,
+    "Ward90": 7,
+    "Precinct90": 14,
+    "CensBlock90": 1234.301,
+    "HouseConsDist": 55,
+    "AsrNbrhd": 249,
+    "EntZone": 0,
+    "ImpactArea": 2,
+    "CTDArea": 0,
+    "LeafArea": 0,
+    "MaintZoneWC": 10,
+    "TransDevDist": 0,
+    "BedBreakfastDist": 0,
+    "CORTEXArea": 0,
+    "Ch99Area": 431.0,
+    "Ch100Area": 0.0,
+    "Ch353Area": 0.0,
+    "ParkNum": 0.0,
+    "CityLandmark": 0.0,
+    "CityLandmarkDist": 0.0,
+    "CertLocalHistDist": 0,
+    "LocalHistDist": 0,
+    "NatHistDist": 24,
+    "NatHistLandmark": 0,
+    "NatRegSite": 0,
+    "PresRevDist": 0,
+    "ZIP": 63104.0,
+    "FloodPlain": 0,
+    "OnFloodBlock": 0,
+    "SpecParcelType": null,
+    "SubParcelType": null,
+    "NbrOfSubAccts": 0,
+    "NbrOfCondos": 0,
+    "LRMSParcel": -1,
+    "AcctPrimary": -1,
+    "GisPrimary": -1,
+    "GisCityBLock": 404.0,
+    "GisParcel": 30.0,
+    "GisOwnerCode": 0,
+    "Handle": "10404000030",
+    "Parcel9": 40400030.0,
+    "OwnerOcc": "1",
+    "FirstDate": 1002412800000,
+    "LastDate": 1797292800000,
+    "OwnerUpdate": 1591833600000,
+    "SQFT": 2371,
+    "SITEADDR": "1720  S TUCKER BLVD ",
+    "Location": "1720  S TUCKER BLVD ",
+    "LowerParcelId": "04049030",
+    "Shape.STArea()": 2370.7557373046875,
+    "Shape.STLength()": 238.4481976015615
+   }
+  }
+ ]
+}
