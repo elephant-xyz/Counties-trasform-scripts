@@ -1,0 +1,12 @@
+{
+  "key": "troup-ga-county-geopermits",
+  "name": "Troup County GeoPermits",
+  "vendor": "geopermits",
+  "state": "GA",
+  "county": "troup",
+  "countyName": "Troup",
+  "fips": "13285",
+  "endpoint": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous",
+  "script": "elephant-xyz/county-scripts#141 troup-ga/permit/troup-ga-county-geopermits.js",
+  "parcelPattern": "^[0-9A-Z][0-9A-Z ]{7,15}$"
+}

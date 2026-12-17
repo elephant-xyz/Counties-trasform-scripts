@@ -1,0 +1,17 @@
+{
+  "key": "henry-ga-locust-grove-energov",
+  "name": "City of Locust Grove EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "henry",
+  "countyName": "Henry",
+  "fips": "13151",
+  "endpoint": "https://locustgrovega-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 henry-ga/permit/henry-ga-locust-grove-energov.js",
+  "parcelPattern": "^[0-9A-Z][0-9A-Z-]{8,15}$",
+  "parcelLookup": {
+    "layer": "https://services1.arcgis.com/W8nsWsU3ZKxVPuk7/arcgis/rest/services/HenryCountyParcels/FeatureServer/0/query",
+    "idField": "PARCEL_ID",
+    "situs": "STREET_ADDRESS"
+  }
+}
