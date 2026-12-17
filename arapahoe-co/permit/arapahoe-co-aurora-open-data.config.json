@@ -1,0 +1,30 @@
+{
+  "key": "arapahoe-co-aurora-open-data",
+  "name": "City of Aurora Building Permits (OpenData MapServer)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "arapahoe",
+  "countyName": "Arapahoe",
+  "fips": "08005",
+  "endpoint": "https://ags.auroragov.org/aurora/rest/services/OpenData/MapServer/44/query",
+  "script": "elephant-xyz/county-scripts#107 arapahoe-co/permit/arapahoe-co-aurora-open-data.js",
+  "fields": {
+    "permit_number": "Permit_",
+    "address": "Address",
+    "issued": "IssueDate",
+    "type": [
+      "FolderDesc",
+      "FolderGroupDesc"
+    ],
+    "description": [
+      "FolderDescription"
+    ],
+    "applied": "InDate"
+  },
+  "parcelLookup": {
+    "layer": "https://gis.colorado.gov/public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "situsAdd",
+    "where": "countyName = 'Arapahoe'"
+  }
+}

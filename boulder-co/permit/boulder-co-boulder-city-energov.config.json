@@ -1,0 +1,11 @@
+{
+  "key": "boulder-co-boulder-city-energov",
+  "name": "City of Boulder EnerGov Customer Self Service",
+  "vendor": "energov",
+  "state": "CO",
+  "county": "boulder",
+  "countyName": "Boulder",
+  "fips": "08013",
+  "endpoint": "https://energovcss.bouldercolorado.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 boulder-co/permit/boulder-co-boulder-city-energov.js"
+}

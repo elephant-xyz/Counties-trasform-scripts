@@ -1,0 +1,11 @@
+{
+  "key": "arapahoe-co-centennial-energov",
+  "name": "City of Centennial EnerGov Self Service",
+  "vendor": "energov",
+  "state": "CO",
+  "county": "arapahoe",
+  "countyName": "Arapahoe",
+  "fips": "08005",
+  "endpoint": "https://cityofcentennialco-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 arapahoe-co/permit/arapahoe-co-centennial-energov.js"
+}
