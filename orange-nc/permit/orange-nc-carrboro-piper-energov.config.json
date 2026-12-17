@@ -7,7 +7,6 @@
   "countyName": "Orange",
   "fips": "37135",
   "endpoint": "https://piper.carrboronc.gov/energov_prod/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-carrboro-piper-energov.js",
-  "status": "recorded",
-  "reason": "The EnerGov search answered HTTP 500 on two attempts. Not tested further."
+  "script": "elephant-xyz/county-scripts#148 orange-nc/permit/orange-nc-carrboro-piper-energov.js",
+  "parcelPattern": "^[0-9.]{10,16}$"
 }
