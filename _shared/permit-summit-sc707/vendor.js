@@ -8,32 +8,8 @@
 const VENDOR = {
   name: "summit-sc707",
   rows(text) {
-    const s = String(text);
-    const rows = [];
-    let row = [];
-    let cell = "";
-    let quoted = false;
-    for (let i = 0; i < s.length; i++) {
-      const c = s[i];
-      if (quoted) {
-        if (c === '"' && s[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else if (c === '"') quoted = false;
-        else cell += c;
-      } else if (c === '"') quoted = true;
-      else if (c === ",") {
-        row.push(cell);
-        cell = "";
-      } else if (c === "\n" || c === "\r") {
-        if (c === "\r" && s[i + 1] === "\n") i++;
-        row.push(cell);
-        rows.push(row);
-        row = [];
-        cell = "";
-      } else cell += c;
-    }
-    if (cell || row.length) rows.push([...row, cell]);
+    // one record per line, every field quoted; split on the "," between fields (a few reasons carry a bare inch mark: DECK 11'9")
+    const rows = String(text).split(/\r?\n/).filter((l) => l.trim()).map((l) => l.trim().replace(/^"/, "").replace(/"$/, "").split('","'));
     const head = rows[0] || [];
     const at = (n) => head.indexOf(n);
     if (at("NUMBER") < 0 || at("PARCEL") < 0 || at("PERMDTE") < 0) throw new Error("not the SC707_PERMIT table");
