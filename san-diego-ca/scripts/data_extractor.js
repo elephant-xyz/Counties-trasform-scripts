@@ -29,7 +29,12 @@ const CONFIG = {
     "acres": "acreage",
     "land_value": "asr_land",
     "building_value": "asr_impr",
-    "assessed_value": "asr_total"
+    "assessed_value": "asr_total",
+    "sale_date": "docdate",
+    "instrument": "docnmbr"
+  },
+  "dateFormats": {
+    "sale_date": "MMDDYY"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's
