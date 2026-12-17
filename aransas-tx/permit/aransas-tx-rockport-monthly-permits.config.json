@@ -1,0 +1,11 @@
+{
+  "key": "aransas-tx-rockport-monthly-permits",
+  "name": "City of Rockport monthly permits issued",
+  "vendor": "files",
+  "state": "TX",
+  "county": "aransas",
+  "fips": "48007",
+  "endpoint": "https://rockporttx.gov/909/Monthly-Permits-Issued",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). Not scripted or transformed, as P1 and P2 did for every report-file source: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Rockport: monthly permits-issued documents in Document Center folder 567."
+}

@@ -1,0 +1,11 @@
+{
+  "key": "hood-tx-granbury-permit-reports",
+  "name": "City of Granbury monthly building permits by type",
+  "vendor": "files",
+  "state": "TX",
+  "county": "hood",
+  "fips": "48221",
+  "endpoint": "https://www.granbury.org/DocumentCenter/View/11674/BUILDING-PERMITS-BY-TYPE-FEB2025",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). Not scripted or transformed, as P1 and P2 did for every report-file source: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Granbury: monthly BUILDING PERMITS BY TYPE PDFs in the city DocumentCenter."
+}
