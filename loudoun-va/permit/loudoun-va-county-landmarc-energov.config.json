@@ -1,0 +1,11 @@
+{
+  "key": "loudoun-va-county-landmarc-energov",
+  "name": "Loudoun County LandMARC (EnerGov)",
+  "vendor": "energov",
+  "state": "VA",
+  "county": "loudoun",
+  "countyName": "Loudoun",
+  "fips": "51107",
+  "endpoint": "https://loudouncountyvaeg.tylerhost.net/prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 loudoun-va/permit/loudoun-va-county-landmarc-energov.js"
+}

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "VA",
+ "county": "loudoun",
+ "sourceKey": "loudoun-va-county-landmarc-energov",
+ "permitNumber": "HDSP-2026-058910",
+ "requestIdentifier": "loudoun-va-county-landmarc-energov:HDSP-2026-058910",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://loudouncountyvaeg.tylerhost.net/prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"HDSP-2026-058910\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:13:28.545Z"
+ }
+}
