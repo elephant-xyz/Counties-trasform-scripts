@@ -1,0 +1,11 @@
+{
+  "key": "middlesex-ma-malden-energov",
+  "name": "City of Malden Permit Portal (EnerGov)",
+  "vendor": "energov",
+  "state": "MA",
+  "county": "middlesex",
+  "countyName": "Middlesex",
+  "fips": "25017",
+  "endpoint": "https://maldenma-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-malden-energov.js"
+}

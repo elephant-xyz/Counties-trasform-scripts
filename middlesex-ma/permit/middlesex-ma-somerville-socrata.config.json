@@ -1,0 +1,30 @@
+{
+  "key": "middlesex-ma-somerville-socrata",
+  "name": "Somerville Applications for Permits and Licenses",
+  "vendor": "socrata",
+  "state": "MA",
+  "county": "middlesex",
+  "countyName": "Middlesex",
+  "fips": "25017",
+  "endpoint": "https://data.somervillema.gov/resource/nneb-s3f7.json",
+  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-somerville-socrata.js",
+  "fields": {
+    "permit_number": "application_number",
+    "parcel": "parcel_number",
+    "address": "application_address",
+    "status": "status",
+    "applied": "application_date",
+    "issued": "issue_date",
+    "fee": "amount_paid",
+    "type": [
+      "application_subtype",
+      "application_type"
+    ],
+    "description": [
+      "project_description_or_business_name"
+    ],
+    "contractor": [
+      "contractor_company"
+    ]
+  }
+}

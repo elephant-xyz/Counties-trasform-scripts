@@ -1,0 +1,32 @@
+{
+  "key": "plymouth-ma-hingham-permiteyes",
+  "name": "Town of Hingham PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "plymouth",
+  "countyName": "Plymouth",
+  "fips": "25023",
+  "endpoint": "https://permiteyes.us/hingham/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 plymouth-ma/permit/plymouth-ma-hingham-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "COC",
+    "Insp.",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Parcel No.",
+    "Street No.",
+    "Street Name",
+    "Applicant",
+    "Owner",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    "Att."
+  ],
+  "city": "HINGHAM",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

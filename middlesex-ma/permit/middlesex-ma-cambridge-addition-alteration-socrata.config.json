@@ -1,0 +1,27 @@
+{
+  "key": "middlesex-ma-cambridge-addition-alteration-socrata",
+  "name": "Cambridge Building Permits: Addition/Alteration",
+  "vendor": "socrata",
+  "state": "MA",
+  "county": "middlesex",
+  "countyName": "Middlesex",
+  "fips": "25017",
+  "endpoint": "https://data.cambridgema.gov/resource/qu2z-8suj.json",
+  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-cambridge-addition-alteration-socrata.js",
+  "fields": {
+    "permit_number": "id",
+    "address": "full_address",
+    "status": "status",
+    "applied": "applicant_submit_date",
+    "issued": "issue_date",
+    "type": [
+      "permit_type"
+    ],
+    "description": [
+      "detailed_description_of_work"
+    ],
+    "contractor": [
+      "firm_name"
+    ]
+  }
+}

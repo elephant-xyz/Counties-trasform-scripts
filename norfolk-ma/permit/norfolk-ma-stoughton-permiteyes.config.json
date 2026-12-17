@@ -1,0 +1,32 @@
+{
+  "key": "norfolk-ma-stoughton-permiteyes",
+  "name": "Town of Stoughton PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/stoughton/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-stoughton-permiteyes.js",
+  "columns": [
+    "Application",
+    "Permit",
+    "CO",
+    "COC",
+    "Inspection",
+    "Sign Off",
+    "Ap. No.",
+    "Parcel Id",
+    "Appl. Date",
+    "Issue Date",
+    "Street No",
+    "Street Name",
+    "Applicant",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    ""
+  ],
+  "city": "STOUGHTON",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

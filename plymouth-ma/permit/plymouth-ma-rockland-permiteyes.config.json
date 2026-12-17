@@ -1,0 +1,27 @@
+{
+  "key": "plymouth-ma-rockland-permiteyes",
+  "name": "Town of Rockland PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "plymouth",
+  "countyName": "Plymouth",
+  "fips": "25023",
+  "endpoint": "https://permiteyes.us/rockland/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 plymouth-ma/permit/plymouth-ma-rockland-permiteyes.js",
+  "columns": [
+    "App.",
+    "Site Address",
+    "Permit Number",
+    "Description of Work",
+    "Permit",
+    "Inspection",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Applicant",
+    "Appl. Type",
+    "Appl. Status"
+  ],
+  "city": "ROCKLAND",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

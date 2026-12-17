@@ -1,0 +1,29 @@
+{
+  "key": "norfolk-ma-foxborough-permiteyes",
+  "name": "Town of Foxborough PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/foxborough/ajax/getpublicview.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-foxborough-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "Ap. No.",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Owner",
+    "Contractor Name",
+    "Contractor Email",
+    "Estimated Cost",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    ""
+  ],
+  "city": "FOXBOROUGH",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

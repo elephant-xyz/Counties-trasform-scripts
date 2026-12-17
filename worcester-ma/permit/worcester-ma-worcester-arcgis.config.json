@@ -1,0 +1,27 @@
+{
+  "key": "worcester-ma-worcester-arcgis",
+  "name": "City of Worcester Building Permits layer",
+  "vendor": "arcgis",
+  "state": "MA",
+  "county": "worcester",
+  "countyName": "Worcester",
+  "fips": "25027",
+  "endpoint": "https://services1.arcgis.com/j8dqo2DJE7mVUBU1/arcgis/rest/services/Building_Permits/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 worcester-ma/permit/worcester-ma-worcester-arcgis.js",
+  "fields": {
+    "permit_number": "Record__",
+    "parcel": "MBL",
+    "address": "Address",
+    "status": "Record_Status",
+    "applied": "Date_Submitted",
+    "issued": "Permit_License_Issued_Date",
+    "type": [
+      "Record_Type",
+      "Occupancy_Type",
+      "Permit_For"
+    ],
+    "contractor": [
+      "Contractor_Name"
+    ]
+  }
+}

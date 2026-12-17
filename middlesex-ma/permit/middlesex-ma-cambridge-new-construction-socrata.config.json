@@ -1,0 +1,25 @@
+{
+  "key": "middlesex-ma-cambridge-new-construction-socrata",
+  "name": "Cambridge Building Permits: New Construction",
+  "vendor": "socrata",
+  "state": "MA",
+  "county": "middlesex",
+  "countyName": "Middlesex",
+  "fips": "25017",
+  "endpoint": "https://data.cambridgema.gov/resource/9qm7-wbdc.json",
+  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-cambridge-new-construction-socrata.js",
+  "fields": {
+    "permit_number": "id",
+    "address": "full_address",
+    "status": "status",
+    "applied": "applicant_submit_date",
+    "issued": "issue_date",
+    "type": [
+      "proposed_building_use",
+      "permit_type"
+    ],
+    "description": [
+      "description_of_work"
+    ]
+  }
+}

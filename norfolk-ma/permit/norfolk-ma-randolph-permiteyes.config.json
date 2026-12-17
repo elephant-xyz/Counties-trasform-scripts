@@ -1,0 +1,26 @@
+{
+  "key": "norfolk-ma-randolph-permiteyes",
+  "name": "Town of Randolph PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/randolph/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-randolph-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status"
+  ],
+  "city": "RANDOLPH",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

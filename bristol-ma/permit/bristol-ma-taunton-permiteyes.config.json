@@ -1,0 +1,29 @@
+{
+  "key": "bristol-ma-taunton-permiteyes",
+  "name": "Town of Taunton PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "bristol",
+  "countyName": "Bristol",
+  "fips": "25005",
+  "endpoint": "https://permiteyes.us/taunton/ajax/getpublicview.php",
+  "script": "elephant-xyz/county-scripts#104 bristol-ma/permit/bristol-ma-taunton-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "Insp.",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Owner",
+    "Contractor Name",
+    "Estimated Cost",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status"
+  ],
+  "city": "TAUNTON",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

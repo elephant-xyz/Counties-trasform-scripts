@@ -1,0 +1,30 @@
+{
+  "key": "norfolk-ma-braintree-permiteyes",
+  "name": "Town of Braintree PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/braintree/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-braintree-permiteyes.js",
+  "columns": [
+    "Application",
+    "Permit",
+    "COC",
+    "Inspection",
+    "Fee",
+    "Sign Off",
+    "Appl. Date",
+    "Issue Date",
+    "Applicant Name",
+    "Site Address",
+    "Brief Description",
+    "Appl. Type",
+    "Appl. Status",
+    "Permit Number",
+    ""
+  ],
+  "city": "BRAINTREE",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

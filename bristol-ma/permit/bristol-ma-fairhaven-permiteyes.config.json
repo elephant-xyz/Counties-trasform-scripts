@@ -1,0 +1,25 @@
+{
+  "key": "bristol-ma-fairhaven-permiteyes",
+  "name": "Town of Fairhaven PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "bristol",
+  "countyName": "Bristol",
+  "fips": "25005",
+  "endpoint": "https://permiteyes.us/fairhaven/ajax/getpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 bristol-ma/permit/bristol-ma-fairhaven-permiteyes.js",
+  "columns": [
+    "Application",
+    "Permit",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status"
+  ],
+  "city": "FAIRHAVEN",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}

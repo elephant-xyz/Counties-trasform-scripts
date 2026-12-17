@@ -1,0 +1,25 @@
+{
+  "key": "barnstable-ma-sandwich-permiteyes",
+  "name": "Town of Sandwich PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "barnstable",
+  "countyName": "Barnstable",
+  "fips": "25001",
+  "endpoint": "https://permiteyes.us/sandwich/ajax/getpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 barnstable-ma/permit/barnstable-ma-sandwich-permiteyes.js",
+  "columns": [
+    "Permit",
+    "Inspection",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status"
+  ],
+  "city": "SANDWICH",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+}
