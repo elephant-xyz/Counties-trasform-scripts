@@ -1,0 +1,29 @@
+{
+  "countyName": "Montgomery",
+  "state": "TN",
+  "fips": "47125",
+  "layer": "https://gis.mcgtn.org/arcgis/rest/services/ParcelMapForWebApplication/MapServer/0/query",
+  "idField": "ParcelID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "Subdivision",
+    "zoning": "Zoning",
+    "use_code": "PropType",
+    "use_desc": "LandUseDesc",
+    "year_built": "YearBuilt",
+    "living_area": "LivingArea",
+    "acres": ["DeedAcreage", "CalcAcreage"],
+    "sale_date": "SalesDate",
+    "sale_price": "SalesPrice",
+    "instrument": "InstrumentNumber",
+    "owner": ["Owner1", "Owner2"],
+    "mail_street": ["MailingAddress"],
+    "mail_city": "MailCity",
+    "mail_state": "MailState",
+    "mail_zip": "MailZip",
+    "situs": "PropertyAddress",
+    "situs_city": "PropertyCity",
+    "latitude": "YCoordinate",
+    "longitude": "XCoordinate"
+  }
+}

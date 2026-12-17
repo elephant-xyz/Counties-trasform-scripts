@@ -1,0 +1,21 @@
+{
+  "countyName": "Sumner",
+  "state": "TN",
+  "fips": "47165",
+  "layer": "https://tnmap.tn.gov/arcgis/rest/services/ENVIRONMENTAL/COMPTROLLER_OLG_LANDUSE/MapServer/2/query",
+  "idField": "GISLINK",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SUBNAME",
+    "use_code": "LU_CLASSIFICATION",
+    "year_built": "YRBLT",
+    "living_area": "SUM_SFLA",
+    "acres": "LU_ACRES",
+    "land_value": "LANDVALUE",
+    "building_value": "IMPVALUE",
+    "market_value": "APPRAISAL",
+    "situs": "ADDRESS",
+    "situs_city": "CITY",
+    "situs_zip": "ZIP"
+  }
+}

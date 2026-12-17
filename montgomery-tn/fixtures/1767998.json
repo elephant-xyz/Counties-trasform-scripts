@@ -1,0 +1,1141 @@
+{
+ "displayFieldName": "GISLINK",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "OBJECTID": "OBJECTID",
+  "COUNTY_ID": "COUNTY_ID",
+  "PARCEL_TYPE": "PARCEL_TYPE",
+  "GISLINK": "GISLINK",
+  "GISLINK2": "GISLINK2",
+  "CALC_ACRE": "CALC_ACRE",
+  "GLOBALID": "GLOBALID",
+  "LAST_UPDATE": "LAST_UPDATE",
+  "ParcelID": "ParcelID",
+  "AccountNumber": "AccountNumber",
+  "AppraisalId": "AppraisalId",
+  "CorpId": "CorpId",
+  "ParcelNo": "ParcelNo",
+  "RecordYear": "RecordYear",
+  "TotalCards": "TotalCards",
+  "Owner1": "Owner1",
+  "Owner2": "Owner2",
+  "PropertyAddress": "PropertyAddress",
+  "PropertyCity": "PropertyCity",
+  "MailingAddress": "MailingAddress",
+  "MailCity": "MailCity",
+  "MailState": "MailState",
+  "MailZip": "MailZip",
+  "Subdivision": "Subdivision",
+  "Lot1": "Lot1",
+  "Block1": "Block1",
+  "Lot2": "Lot2",
+  "Block2": "Block2",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "Zoning": "Zoning",
+  "ZoningDesc": "ZoningDesc",
+  "ZoningPct": "ZoningPct",
+  "Zoning2": "Zoning2",
+  "ZoningDesc2": "ZoningDesc2",
+  "ZoningPct2": "ZoningPct2",
+  "AreaProximity": "AreaProximity",
+  "RoadTypeCode": "RoadTypeCode",
+  "RoadTypeDesc": "RoadTypeDesc",
+  "CAMA_GISLink": "CAMA_GISLink",
+  "XCoordinate": "XCoordinate",
+  "YCoordinate": "YCoordinate",
+  "PropType": "PropType",
+  "AssessmentClass": "AssessmentClass",
+  "AssessmentPercent": "AssessmentPercent",
+  "CivilDistrict": "CivilDistrict",
+  "TaxingDistrictCode": "TaxingDistrictCode",
+  "TaxingDistrict": "TaxingDistrict",
+  "LandUseDesc": "LandUseDesc",
+  "PropertyTypeDesc": "PropertyTypeDesc",
+  "NeighborhoodCode": "NeighborhoodCode",
+  "Neighborhood": "Neighborhood",
+  "OverrideValuation": "OverrideValuation",
+  "AgUseStatus": "AgUseStatus",
+  "VacantLand": "VacantLand",
+  "DeedAcreage": "DeedAcreage",
+  "CalcAcreage": "CalcAcreage",
+  "AgUseValue": "AgUseValue",
+  "MktLandValue": "MktLandValue",
+  "BuildingValue": "BuildingValue",
+  "MiscImprovementValue": "MiscImprovementValue",
+  "TotalImprovementValue": "TotalImprovementValue",
+  "MktAppraisedValue": "MktAppraisedValue",
+  "AppraisedValue": "AppraisedValue",
+  "AssessedValue": "AssessedValue",
+  "Dimensions1": "Dimensions1",
+  "Dimensions2": "Dimensions2",
+  "AdditionalDescription1": "AdditionalDescription1",
+  "AdditionalDescription2": "AdditionalDescription2",
+  "BldgId": "BldgId",
+  "BldgNo": "BldgNo",
+  "BldgCardNo": "BldgCardNo",
+  "BldgType": "BldgType",
+  "BldgTypeDesc": "BldgTypeDesc",
+  "YearBuilt": "YearBuilt",
+  "EffYearBuilt": "EffYearBuilt",
+  "Decade": "Decade",
+  "AssmtClass": "AssmtClass",
+  "BldgMktValue": "BldgMktValue",
+  "BldgFinalValue": "BldgFinalValue",
+  "BldgImgId": "BldgImgId",
+  "ImgPath": "ImgPath",
+  "BldgSketchId": "BldgSketchId",
+  "SketchPath": "SketchPath",
+  "BaseArea": "BaseArea",
+  "TotalAdjArea": "TotalAdjArea",
+  "LivingArea": "LivingArea",
+  "UnfinishedArea": "UnfinishedArea",
+  "GarageArea": "GarageArea",
+  "NoStories": "NoStories",
+  "NoUnits": "NoUnits",
+  "NoRooms": "NoRooms",
+  "NoBeds": "NoBeds",
+  "NoBaths": "NoBaths",
+  "NoFireplaces": "NoFireplaces",
+  "ExtraFixtures": "ExtraFixtures",
+  "BathTile": "BathTile",
+  "CabMillWork": "CabMillWork",
+  "Electrical": "Electrical",
+  "ExteriorWall": "ExteriorWall",
+  "FloorFinish": "FloorFinish",
+  "FloorSystem": "FloorSystem",
+  "Foundation": "Foundation",
+  "GradeFactor": "GradeFactor",
+  "HeatAir": "HeatAir",
+  "InteriorFinish": "InteriorFinish",
+  "PaintDecor": "PaintDecor",
+  "PartitionFactor": "PartitionFactor",
+  "RoofCoverDeck": "RoofCoverDeck",
+  "RoofFraming": "RoofFraming",
+  "SizeFactor": "SizeFactor",
+  "StructuralFrame": "StructuralFrame",
+  "SalesDate": "SalesDate",
+  "InstrumentNumber": "InstrumentNumber",
+  "InstrumentType": "InstrumentType",
+  "Grantor": "Grantor",
+  "Grantee": "Grantee",
+  "DeedSalesPrice": "DeedSalesPrice",
+  "SalesPrice": "SalesPrice",
+  "SaleType": "SaleType",
+  "ReasonCode": "ReasonCode",
+  "ParcelPointGISLINK": "ParcelPointGISLINK",
+  "ParcelPointXCoord": "ParcelPointXCoord",
+  "ParcelPointYCoord": "ParcelPointYCoord",
+  "WebUrl": "WebUrl",
+  "UpdateDate": "UpdateDate",
+  "Shape_Length": "Shape_Length",
+  "Shape_Area": "Shape_Area"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "COUNTY_ID",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COUNTY_ID"
+  },
+  {
+   "name": "PARCEL_TYPE",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCEL_TYPE"
+  },
+  {
+   "name": "GISLINK",
+   "type": "esriFieldTypeString",
+   "alias": "GISLINK",
+   "length": 15
+  },
+  {
+   "name": "GISLINK2",
+   "type": "esriFieldTypeString",
+   "alias": "GISLINK2",
+   "length": 15
+  },
+  {
+   "name": "CALC_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALC_ACRE"
+  },
+  {
+   "name": "GLOBALID",
+   "type": "esriFieldTypeGUID",
+   "alias": "GLOBALID",
+   "length": 38
+  },
+  {
+   "name": "LAST_UPDATE",
+   "type": "esriFieldTypeString",
+   "alias": "LAST_UPDATE",
+   "length": 40
+  },
+  {
+   "name": "ParcelID",
+   "type": "esriFieldTypeDouble",
+   "alias": "ParcelID"
+  },
+  {
+   "name": "AccountNumber",
+   "type": "esriFieldTypeString",
+   "alias": "AccountNumber",
+   "length": 50
+  },
+  {
+   "name": "AppraisalId",
+   "type": "esriFieldTypeDouble",
+   "alias": "AppraisalId"
+  },
+  {
+   "name": "CorpId",
+   "type": "esriFieldTypeDouble",
+   "alias": "CorpId"
+  },
+  {
+   "name": "ParcelNo",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNo",
+   "length": 50
+  },
+  {
+   "name": "RecordYear",
+   "type": "esriFieldTypeDouble",
+   "alias": "RecordYear"
+  },
+  {
+   "name": "TotalCards",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalCards"
+  },
+  {
+   "name": "Owner1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner1",
+   "length": 400
+  },
+  {
+   "name": "Owner2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner2",
+   "length": 400
+  },
+  {
+   "name": "PropertyAddress",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyAddress",
+   "length": 100
+  },
+  {
+   "name": "PropertyCity",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyCity",
+   "length": 50
+  },
+  {
+   "name": "MailingAddress",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress",
+   "length": 513
+  },
+  {
+   "name": "MailCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailCity",
+   "length": 50
+  },
+  {
+   "name": "MailState",
+   "type": "esriFieldTypeString",
+   "alias": "MailState",
+   "length": 50
+  },
+  {
+   "name": "MailZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailZip",
+   "length": 50
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 256
+  },
+  {
+   "name": "Lot1",
+   "type": "esriFieldTypeString",
+   "alias": "Lot1",
+   "length": 50
+  },
+  {
+   "name": "Block1",
+   "type": "esriFieldTypeString",
+   "alias": "Block1",
+   "length": 50
+  },
+  {
+   "name": "Lot2",
+   "type": "esriFieldTypeString",
+   "alias": "Lot2",
+   "length": 50
+  },
+  {
+   "name": "Block2",
+   "type": "esriFieldTypeString",
+   "alias": "Block2",
+   "length": 50
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 50
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 50
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 100
+  },
+  {
+   "name": "ZoningDesc",
+   "type": "esriFieldTypeString",
+   "alias": "ZoningDesc",
+   "length": 500
+  },
+  {
+   "name": "ZoningPct",
+   "type": "esriFieldTypeString",
+   "alias": "ZoningPct",
+   "length": 100
+  },
+  {
+   "name": "Zoning2",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning2",
+   "length": 100
+  },
+  {
+   "name": "ZoningDesc2",
+   "type": "esriFieldTypeString",
+   "alias": "ZoningDesc2",
+   "length": 500
+  },
+  {
+   "name": "ZoningPct2",
+   "type": "esriFieldTypeString",
+   "alias": "ZoningPct2",
+   "length": 100
+  },
+  {
+   "name": "AreaProximity",
+   "type": "esriFieldTypeString",
+   "alias": "AreaProximity",
+   "length": 100
+  },
+  {
+   "name": "RoadTypeCode",
+   "type": "esriFieldTypeString",
+   "alias": "RoadTypeCode",
+   "length": 100
+  },
+  {
+   "name": "RoadTypeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "RoadTypeDesc",
+   "length": 512
+  },
+  {
+   "name": "CAMA_GISLink",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_GISLink",
+   "length": 100
+  },
+  {
+   "name": "XCoordinate",
+   "type": "esriFieldTypeString",
+   "alias": "XCoordinate",
+   "length": 100
+  },
+  {
+   "name": "YCoordinate",
+   "type": "esriFieldTypeString",
+   "alias": "YCoordinate",
+   "length": 100
+  },
+  {
+   "name": "PropType",
+   "type": "esriFieldTypeString",
+   "alias": "PropType",
+   "length": 50
+  },
+  {
+   "name": "AssessmentClass",
+   "type": "esriFieldTypeString",
+   "alias": "AssessmentClass",
+   "length": 50
+  },
+  {
+   "name": "AssessmentPercent",
+   "type": "esriFieldTypeDouble",
+   "alias": "AssessmentPercent"
+  },
+  {
+   "name": "CivilDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "CivilDistrict",
+   "length": 50
+  },
+  {
+   "name": "TaxingDistrictCode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxingDistrictCode",
+   "length": 50
+  },
+  {
+   "name": "TaxingDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TaxingDistrict",
+   "length": 11
+  },
+  {
+   "name": "LandUseDesc",
+   "type": "esriFieldTypeString",
+   "alias": "LandUseDesc",
+   "length": 512
+  },
+  {
+   "name": "PropertyTypeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyTypeDesc",
+   "length": 512
+  },
+  {
+   "name": "NeighborhoodCode",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodCode",
+   "length": 50
+  },
+  {
+   "name": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 100
+  },
+  {
+   "name": "OverrideValuation",
+   "type": "esriFieldTypeString",
+   "alias": "OverrideValuation",
+   "length": 8
+  },
+  {
+   "name": "AgUseStatus",
+   "type": "esriFieldTypeString",
+   "alias": "AgUseStatus",
+   "length": 50
+  },
+  {
+   "name": "VacantLand",
+   "type": "esriFieldTypeString",
+   "alias": "VacantLand",
+   "length": 1
+  },
+  {
+   "name": "DeedAcreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "DeedAcreage"
+  },
+  {
+   "name": "CalcAcreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "CalcAcreage"
+  },
+  {
+   "name": "AgUseValue",
+   "type": "esriFieldTypeString",
+   "alias": "AgUseValue",
+   "length": 8000
+  },
+  {
+   "name": "MktLandValue",
+   "type": "esriFieldTypeString",
+   "alias": "MktLandValue",
+   "length": 8000
+  },
+  {
+   "name": "BuildingValue",
+   "type": "esriFieldTypeString",
+   "alias": "BuildingValue",
+   "length": 8000
+  },
+  {
+   "name": "MiscImprovementValue",
+   "type": "esriFieldTypeString",
+   "alias": "MiscImprovementValue",
+   "length": 8000
+  },
+  {
+   "name": "TotalImprovementValue",
+   "type": "esriFieldTypeString",
+   "alias": "TotalImprovementValue",
+   "length": 8000
+  },
+  {
+   "name": "MktAppraisedValue",
+   "type": "esriFieldTypeString",
+   "alias": "MktAppraisedValue",
+   "length": 8000
+  },
+  {
+   "name": "AppraisedValue",
+   "type": "esriFieldTypeString",
+   "alias": "AppraisedValue",
+   "length": 8000
+  },
+  {
+   "name": "AssessedValue",
+   "type": "esriFieldTypeString",
+   "alias": "AssessedValue",
+   "length": 8000
+  },
+  {
+   "name": "Dimensions1",
+   "type": "esriFieldTypeString",
+   "alias": "Dimensions1",
+   "length": 50
+  },
+  {
+   "name": "Dimensions2",
+   "type": "esriFieldTypeString",
+   "alias": "Dimensions2",
+   "length": 50
+  },
+  {
+   "name": "AdditionalDescription1",
+   "type": "esriFieldTypeString",
+   "alias": "AdditionalDescription1",
+   "length": 512
+  },
+  {
+   "name": "AdditionalDescription2",
+   "type": "esriFieldTypeString",
+   "alias": "AdditionalDescription2",
+   "length": 512
+  },
+  {
+   "name": "BldgId",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgId"
+  },
+  {
+   "name": "BldgNo",
+   "type": "esriFieldTypeString",
+   "alias": "BldgNo",
+   "length": 50
+  },
+  {
+   "name": "BldgCardNo",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgCardNo"
+  },
+  {
+   "name": "BldgType",
+   "type": "esriFieldTypeString",
+   "alias": "BldgType",
+   "length": 50
+  },
+  {
+   "name": "BldgTypeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "BldgTypeDesc",
+   "length": 512
+  },
+  {
+   "name": "YearBuilt",
+   "type": "esriFieldTypeDouble",
+   "alias": "YearBuilt"
+  },
+  {
+   "name": "EffYearBuilt",
+   "type": "esriFieldTypeDouble",
+   "alias": "EffYearBuilt"
+  },
+  {
+   "name": "Decade",
+   "type": "esriFieldTypeString",
+   "alias": "Decade",
+   "length": 8
+  },
+  {
+   "name": "AssmtClass",
+   "type": "esriFieldTypeString",
+   "alias": "AssmtClass",
+   "length": 50
+  },
+  {
+   "name": "BldgMktValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgMktValue"
+  },
+  {
+   "name": "BldgFinalValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgFinalValue"
+  },
+  {
+   "name": "BldgImgId",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgImgId"
+  },
+  {
+   "name": "ImgPath",
+   "type": "esriFieldTypeString",
+   "alias": "ImgPath",
+   "length": 4000
+  },
+  {
+   "name": "BldgSketchId",
+   "type": "esriFieldTypeDouble",
+   "alias": "BldgSketchId"
+  },
+  {
+   "name": "SketchPath",
+   "type": "esriFieldTypeString",
+   "alias": "SketchPath",
+   "length": 4000
+  },
+  {
+   "name": "BaseArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "BaseArea"
+  },
+  {
+   "name": "TotalAdjArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAdjArea"
+  },
+  {
+   "name": "LivingArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "LivingArea"
+  },
+  {
+   "name": "UnfinishedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "UnfinishedArea"
+  },
+  {
+   "name": "GarageArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "GarageArea"
+  },
+  {
+   "name": "NoStories",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoStories"
+  },
+  {
+   "name": "NoUnits",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoUnits"
+  },
+  {
+   "name": "NoRooms",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoRooms"
+  },
+  {
+   "name": "NoBeds",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoBeds"
+  },
+  {
+   "name": "NoBaths",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoBaths"
+  },
+  {
+   "name": "NoFireplaces",
+   "type": "esriFieldTypeDouble",
+   "alias": "NoFireplaces"
+  },
+  {
+   "name": "ExtraFixtures",
+   "type": "esriFieldTypeDouble",
+   "alias": "ExtraFixtures"
+  },
+  {
+   "name": "BathTile",
+   "type": "esriFieldTypeString",
+   "alias": "BathTile",
+   "length": 256
+  },
+  {
+   "name": "CabMillWork",
+   "type": "esriFieldTypeString",
+   "alias": "CabMillWork",
+   "length": 256
+  },
+  {
+   "name": "Electrical",
+   "type": "esriFieldTypeString",
+   "alias": "Electrical",
+   "length": 256
+  },
+  {
+   "name": "ExteriorWall",
+   "type": "esriFieldTypeString",
+   "alias": "ExteriorWall",
+   "length": 256
+  },
+  {
+   "name": "FloorFinish",
+   "type": "esriFieldTypeString",
+   "alias": "FloorFinish",
+   "length": 256
+  },
+  {
+   "name": "FloorSystem",
+   "type": "esriFieldTypeString",
+   "alias": "FloorSystem",
+   "length": 256
+  },
+  {
+   "name": "Foundation",
+   "type": "esriFieldTypeString",
+   "alias": "Foundation",
+   "length": 256
+  },
+  {
+   "name": "GradeFactor",
+   "type": "esriFieldTypeString",
+   "alias": "GradeFactor",
+   "length": 256
+  },
+  {
+   "name": "HeatAir",
+   "type": "esriFieldTypeString",
+   "alias": "HeatAir",
+   "length": 256
+  },
+  {
+   "name": "InteriorFinish",
+   "type": "esriFieldTypeString",
+   "alias": "InteriorFinish",
+   "length": 256
+  },
+  {
+   "name": "PaintDecor",
+   "type": "esriFieldTypeString",
+   "alias": "PaintDecor",
+   "length": 256
+  },
+  {
+   "name": "PartitionFactor",
+   "type": "esriFieldTypeString",
+   "alias": "PartitionFactor",
+   "length": 256
+  },
+  {
+   "name": "RoofCoverDeck",
+   "type": "esriFieldTypeString",
+   "alias": "RoofCoverDeck",
+   "length": 256
+  },
+  {
+   "name": "RoofFraming",
+   "type": "esriFieldTypeString",
+   "alias": "RoofFraming",
+   "length": 256
+  },
+  {
+   "name": "SizeFactor",
+   "type": "esriFieldTypeString",
+   "alias": "SizeFactor",
+   "length": 256
+  },
+  {
+   "name": "StructuralFrame",
+   "type": "esriFieldTypeString",
+   "alias": "StructuralFrame",
+   "length": 256
+  },
+  {
+   "name": "SalesDate",
+   "type": "esriFieldTypeDate",
+   "alias": "SalesDate",
+   "length": 8
+  },
+  {
+   "name": "InstrumentNumber",
+   "type": "esriFieldTypeString",
+   "alias": "InstrumentNumber",
+   "length": 100
+  },
+  {
+   "name": "InstrumentType",
+   "type": "esriFieldTypeString",
+   "alias": "InstrumentType",
+   "length": 100
+  },
+  {
+   "name": "Grantor",
+   "type": "esriFieldTypeString",
+   "alias": "Grantor",
+   "length": 1073741822
+  },
+  {
+   "name": "Grantee",
+   "type": "esriFieldTypeString",
+   "alias": "Grantee",
+   "length": 1073741822
+  },
+  {
+   "name": "DeedSalesPrice",
+   "type": "esriFieldTypeString",
+   "alias": "DeedSalesPrice",
+   "length": 8000
+  },
+  {
+   "name": "SalesPrice",
+   "type": "esriFieldTypeString",
+   "alias": "SalesPrice",
+   "length": 8000
+  },
+  {
+   "name": "SaleType",
+   "type": "esriFieldTypeString",
+   "alias": "SaleType",
+   "length": 8
+  },
+  {
+   "name": "ReasonCode",
+   "type": "esriFieldTypeString",
+   "alias": "ReasonCode",
+   "length": 50
+  },
+  {
+   "name": "ParcelPointGISLINK",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelPointGISLINK",
+   "length": 50
+  },
+  {
+   "name": "ParcelPointXCoord",
+   "type": "esriFieldTypeDouble",
+   "alias": "ParcelPointXCoord"
+  },
+  {
+   "name": "ParcelPointYCoord",
+   "type": "esriFieldTypeDouble",
+   "alias": "ParcelPointYCoord"
+  },
+  {
+   "name": "WebUrl",
+   "type": "esriFieldTypeString",
+   "alias": "WebUrl",
+   "length": 94
+  },
+  {
+   "name": "UpdateDate",
+   "type": "esriFieldTypeDate",
+   "alias": "UpdateDate",
+   "length": 8
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 2,
+    "OBJECTID": 5926,
+    "COUNTY_ID": 63,
+    "PARCEL_TYPE": 1,
+    "GISLINK": "063005E A 00100",
+    "GISLINK2": " ",
+    "CALC_ACRE": 0.28490008,
+    "GLOBALID": "{CC111F46-24D6-4CF2-9019-0783094C458B}",
+    "LAST_UPDATE": null,
+    "ParcelID": 1767998,
+    "AccountNumber": "2",
+    "AppraisalId": 2102423,
+    "CorpId": 1,
+    "ParcelNo": "005E A 00100 000",
+    "RecordYear": 2024,
+    "TotalCards": 2,
+    "Owner1": "DGGC PROPERTIES LLC",
+    "Owner2": "",
+    "PropertyAddress": "150 STATE LINE RD",
+    "PropertyCity": "CLARKSVILLE",
+    "MailingAddress": "PO BOX 562",
+    "MailCity": "HOPKINSVILLE",
+    "MailState": "KY",
+    "MailZip": "42241",
+    "Subdivision": "N/A",
+    "Lot1": "",
+    "Block1": "",
+    "Lot2": "",
+    "Block2": "",
+    "DeedBook": "",
+    "DeedPage": "",
+    "Zoning": "C-5",
+    "ZoningDesc": "HIGHWAY ARTERIAL COMMERCIAL DISTRICT",
+    "ZoningPct": "100",
+    "Zoning2": "",
+    "ZoningDesc2": "",
+    "ZoningPct2": "",
+    "AreaProximity": "",
+    "RoadTypeCode": "3",
+    "RoadTypeDesc": "PAVED",
+    "CAMA_GISLink": "063005E A 00100",
+    "XCoordinate": "-87.43390319",
+    "YCoordinate": "36.64067509",
+    "PropType": "CO",
+    "AssessmentClass": "CO",
+    "AssessmentPercent": 40,
+    "CivilDistrict": "03",
+    "TaxingDistrictCode": "135",
+    "TaxingDistrict": "CLARKSVILLE",
+    "LandUseDesc": "COMMERCIAL",
+    "PropertyTypeDesc": "COMMERCIAL",
+    "NeighborhoodCode": "F55",
+    "Neighborhood": "HIGHWAY & ARTERIAL COMMERCIAL",
+    "OverrideValuation": "",
+    "AgUseStatus": "0",
+    "VacantLand": "N",
+    "DeedAcreage": 0.28,
+    "CalcAcreage": 0.28,
+    "AgUseValue": "$0",
+    "MktLandValue": "$0",
+    "BuildingValue": "$0",
+    "MiscImprovementValue": "$0",
+    "TotalImprovementValue": "$0",
+    "MktAppraisedValue": "$0",
+    "AppraisedValue": "$0",
+    "AssessedValue": "$0",
+    "Dimensions1": "",
+    "Dimensions2": "",
+    "AdditionalDescription1": "",
+    "AdditionalDescription2": "",
+    "BldgId": 1870984,
+    "BldgNo": "001",
+    "BldgCardNo": 1,
+    "BldgType": "COB",
+    "BldgTypeDesc": "OFFICE BUILDINGS (344)",
+    "YearBuilt": 1970,
+    "EffYearBuilt": 1970,
+    "Decade": "1970s",
+    "AssmtClass": "CO",
+    "BldgMktValue": 69400,
+    "BldgFinalValue": 69400,
+    "BldgImgId": 0,
+    "ImgPath": "",
+    "BldgSketchId": 3084581,
+    "SketchPath": "https://mcgtn.org:8443/County/assessor/captureweb/files/Sketches/SketchesIncoming/MontgomeryLivePics/Sketch/0/2_001_1870984_2024_MIG.JPG",
+    "BaseArea": 1800,
+    "TotalAdjArea": 1819,
+    "LivingArea": 1800,
+    "UnfinishedArea": 63,
+    "GarageArea": 0,
+    "NoStories": 1,
+    "NoUnits": 2,
+    "NoRooms": 0,
+    "NoBeds": 0,
+    "NoBaths": 0,
+    "NoFireplaces": 0,
+    "ExtraFixtures": 7,
+    "BathTile": "NONE",
+    "CabMillWork": "BELOW AVERAGE",
+    "Electrical": "BELOW AVERAGE",
+    "ExteriorWall": "SIDING BELOW AVERAGE",
+    "FloorFinish": "CARPET COMBINATION",
+    "FloorSystem": "WOOD W/ SUB FLOOR",
+    "Foundation": "PIERS",
+    "GradeFactor": "BELOW AVERAGE",
+    "HeatAir": "HEAT & COOLING PKG",
+    "InteriorFinish": "PANEL-PLAST-DRYWALL",
+    "PaintDecor": "BELOW AVERAGE",
+    "PartitionFactor": "",
+    "RoofCoverDeck": "ROLLED ROOFING",
+    "RoofFraming": "GABLE/HIP",
+    "SizeFactor": "",
+    "StructuralFrame": "NONE",
+    "SalesDate": 1380175200000,
+    "InstrumentNumber": "V1534-1114",
+    "InstrumentType": "NAL",
+    "Grantor": "GREEN JO ANN RIGGINS FOREST",
+    "Grantee": "DGGC PROPERTIES LLC",
+    "DeedSalesPrice": "$100,000",
+    "SalesPrice": "$100,000",
+    "SaleType": "IMPROVED",
+    "ReasonCode": "D",
+    "ParcelPointGISLINK": "063005E A 00100",
+    "ParcelPointXCoord": 1547788.14988025,
+    "ParcelPointYCoord": 842996.43769406,
+    "WebUrl": "https://mcgtn.org:8443/County/assessor/webpro/parcelsummary.aspx?id=1767998&card=1&search=p",
+    "UpdateDate": 1698993010000,
+    "Shape_Length": 449.613740608763,
+    "Shape_Area": 12410.195605553849
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID_1": 3,
+    "OBJECTID": 5926,
+    "COUNTY_ID": 63,
+    "PARCEL_TYPE": 1,
+    "GISLINK": "063005E A 00100",
+    "GISLINK2": " ",
+    "CALC_ACRE": 0.28490008,
+    "GLOBALID": "{CC111F46-24D6-4CF2-9019-0783094C458B}",
+    "LAST_UPDATE": null,
+    "ParcelID": 1767998,
+    "AccountNumber": "2",
+    "AppraisalId": 2102423,
+    "CorpId": 1,
+    "ParcelNo": "005E A 00100 000",
+    "RecordYear": 2024,
+    "TotalCards": 2,
+    "Owner1": "DGGC PROPERTIES LLC",
+    "Owner2": "",
+    "PropertyAddress": "150 STATE LINE RD",
+    "PropertyCity": "CLARKSVILLE",
+    "MailingAddress": "PO BOX 562",
+    "MailCity": "HOPKINSVILLE",
+    "MailState": "KY",
+    "MailZip": "42241",
+    "Subdivision": "N/A",
+    "Lot1": "",
+    "Block1": "",
+    "Lot2": "",
+    "Block2": "",
+    "DeedBook": "",
+    "DeedPage": "",
+    "Zoning": "C-5",
+    "ZoningDesc": "HIGHWAY ARTERIAL COMMERCIAL DISTRICT",
+    "ZoningPct": "100",
+    "Zoning2": "",
+    "ZoningDesc2": "",
+    "ZoningPct2": "",
+    "AreaProximity": "",
+    "RoadTypeCode": "3",
+    "RoadTypeDesc": "PAVED",
+    "CAMA_GISLink": "063005E A 00100",
+    "XCoordinate": "-87.43390319",
+    "YCoordinate": "36.64067509",
+    "PropType": "CO",
+    "AssessmentClass": "CO",
+    "AssessmentPercent": 40,
+    "CivilDistrict": "03",
+    "TaxingDistrictCode": "135",
+    "TaxingDistrict": "CLARKSVILLE",
+    "LandUseDesc": "COMMERCIAL",
+    "PropertyTypeDesc": "COMMERCIAL",
+    "NeighborhoodCode": "F55",
+    "Neighborhood": "HIGHWAY & ARTERIAL COMMERCIAL",
+    "OverrideValuation": "",
+    "AgUseStatus": "0",
+    "VacantLand": "N",
+    "DeedAcreage": 0.28,
+    "CalcAcreage": 0.28,
+    "AgUseValue": "$0",
+    "MktLandValue": "$0",
+    "BuildingValue": "$0",
+    "MiscImprovementValue": "$0",
+    "TotalImprovementValue": "$0",
+    "MktAppraisedValue": "$0",
+    "AppraisedValue": "$0",
+    "AssessedValue": "$0",
+    "Dimensions1": "",
+    "Dimensions2": "",
+    "AdditionalDescription1": "",
+    "AdditionalDescription2": "",
+    "BldgId": 1870985,
+    "BldgNo": "002",
+    "BldgCardNo": 2,
+    "BldgType": "CMF1",
+    "BldgTypeDesc": "SINGLE WIDE MANUFACTURED UNIT",
+    "YearBuilt": 1975,
+    "EffYearBuilt": 1975,
+    "Decade": "1970s",
+    "AssmtClass": "CO",
+    "BldgMktValue": 4500,
+    "BldgFinalValue": 4500,
+    "BldgImgId": 0,
+    "ImgPath": "",
+    "BldgSketchId": 3084584,
+    "SketchPath": "https://mcgtn.org:8443/County/assessor/captureweb/files/Sketches/SketchesIncoming/MontgomeryLivePics/Sketch/0/2_002_1870985_2024_MIG.JPG",
+    "BaseArea": 480,
+    "TotalAdjArea": 480,
+    "LivingArea": 480,
+    "UnfinishedArea": 0,
+    "GarageArea": 0,
+    "NoStories": 1,
+    "NoUnits": 2,
+    "NoRooms": 0,
+    "NoBeds": 0,
+    "NoBaths": 0,
+    "NoFireplaces": 0,
+    "ExtraFixtures": 7,
+    "BathTile": "NONE",
+    "CabMillWork": "BELOW AVERAGE",
+    "Electrical": "BELOW AVERAGE",
+    "ExteriorWall": "SIDING BELOW AVERAGE",
+    "FloorFinish": "CARPET COMBINATION",
+    "FloorSystem": "WOOD W/ SUB FLOOR",
+    "Foundation": "PIERS",
+    "GradeFactor": "BELOW AVERAGE",
+    "HeatAir": "HEAT & COOLING PKG",
+    "InteriorFinish": "PANEL-PLAST-DRYWALL",
+    "PaintDecor": "BELOW AVERAGE",
+    "PartitionFactor": "",
+    "RoofCoverDeck": "ROLLED ROOFING",
+    "RoofFraming": "GABLE/HIP",
+    "SizeFactor": "",
+    "StructuralFrame": "NONE",
+    "SalesDate": 1380175200000,
+    "InstrumentNumber": "V1534-1114",
+    "InstrumentType": "NAL",
+    "Grantor": "GREEN JO ANN RIGGINS FOREST",
+    "Grantee": "DGGC PROPERTIES LLC",
+    "DeedSalesPrice": "$100,000",
+    "SalesPrice": "$100,000",
+    "SaleType": "IMPROVED",
+    "ReasonCode": "D",
+    "ParcelPointGISLINK": "063005E A 00100",
+    "ParcelPointXCoord": 1547788.14988025,
+    "ParcelPointYCoord": 842996.43769406,
+    "WebUrl": "https://mcgtn.org:8443/County/assessor/webpro/parcelsummary.aspx?id=1767998&card=2&search=p",
+    "UpdateDate": 1698993010000,
+    "Shape_Length": 449.613740608763,
+    "Shape_Area": 12410.195605553849
+   }
+  }
+ ]
+}

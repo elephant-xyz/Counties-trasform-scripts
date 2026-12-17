@@ -1,0 +1,2 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+016004    00204,016004    00204,GET,https://tnmap.tn.gov/arcgis/rest/services/ENVIRONMENTAL/COMPTROLLER_OLG_LANDUSE/MapServer/2/query,"{""where"":[""COUNTY='COFFEE' AND GISLINK='016004    00204'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","425 CHARLES FREEMAN LN, BEECH GROVE, TN 37018",Coffee,47031
