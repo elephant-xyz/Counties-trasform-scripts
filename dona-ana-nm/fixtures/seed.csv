@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+4006102470066,4006102470066,GET,https://services7.arcgis.com/JMIoqakAkedEx0oU/arcgis/rest/services/DAC_Parcels/FeatureServer/0/query,"{""where"":[""PARCELNUMBER='4006102470066'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5738 CR E-076, NM",Doña Ana,35013
+3024103188010,3024103188010,GET,https://services7.arcgis.com/JMIoqakAkedEx0oU/arcgis/rest/services/DAC_Parcels/FeatureServer/0/query,"{""where"":[""PARCELNUMBER='3024103188010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","701 TWO COUNTIES RD, NM",Doña Ana,35013
+3024103198034,3024103198034,GET,https://services7.arcgis.com/JMIoqakAkedEx0oU/arcgis/rest/services/DAC_Parcels/FeatureServer/0/query,"{""where"":[""PARCELNUMBER='3024103198034'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","611 TWO COUNTIES RD, NM",Doña Ana,35013
