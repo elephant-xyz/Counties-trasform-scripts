@@ -19,7 +19,6 @@
     "land_value": "LNDVALCUR",
     "building_value": "IMPVALCUR",
     "market_value": "TOTVALCUR",
-    "assessed_value": "TOTNONSCHASSCUR",
     "sale_date": "SDATE",
     "sale_price": "SPRICE",
     "instrument": "SRECPT",

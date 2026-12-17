@@ -21,7 +21,6 @@
     "land_value": "APPRAISED_LAND_VALUE",
     "building_value": "APPRAISED_IMP_VALUE",
     "market_value": "APPRAISED_TOTAL_VALUE",
-    "assessed_value": "ASSESSED_TOTAL_VALUE_LOCAL",
     "taxable_value": "TAXABLE_AMT_LOCAL",
     "exemption_value": "EXEMPT_AMT_LOCAL",
     "sale_date": "SALE_DATE",

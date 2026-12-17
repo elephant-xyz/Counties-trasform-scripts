@@ -21,7 +21,6 @@
 | `land_value` | `LNDVALCUR` |
 | `building_value` | `IMPVALCUR` |
 | `market_value` | `TOTVALCUR` |
-| `assessed_value` | `TOTNONSCHASSCUR` |
 | `sale_date` | `SDATE` |
 | `sale_price` | `SPRICE` |
 | `instrument` | `SRECPT` |
@@ -36,7 +35,7 @@
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `GRANTEE`, `GRANTOR`, `ACCOUNTNO`, `PARCELNUM`, `ASSOCPAR`, `SITUS_STATE`, `LOT`, `BLOCK`, `STRNUMBER`, `STRDIR`, `STRNAME`, `STRMODE`, `STRUNIT`, `SCN`, `NBHD`, `NBDESC`, `LANDCODE`, `ECON`, `POINTER`, `TIMEADJUSTEDSALEPRICE`, `SADJ`, `SQUAL`, `ARCH1ST`, `EFFYRBLT1ST`, `RMS1ST`, `BDRMS1ST`, `BTHS1ST`, `TOTNOBLDGS`, `BLDGUSE`, `STATUS`, `TAC`, `JURISDICTION`, `FRPARCEL`, `FRACCTNO`, `TOTSCHASSCUR`, `TOTSCHASSPRE`, `TOTNONSCHASSPRE`, `tax_auth`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `GRANTEE`, `GRANTOR`, `ACCOUNTNO`, `PARCELNUM`, `ASSOCPAR`, `SITUS_STATE`, `LOT`, `BLOCK`, `STRNUMBER`, `STRDIR`, `STRNAME`, `STRMODE`, `STRUNIT`, `SCN`, `NBHD`, `NBDESC`, `LANDCODE`, `ECON`, `POINTER`, `TIMEADJUSTEDSALEPRICE`, `SADJ`, `SQUAL`, `ARCH1ST`, `EFFYRBLT1ST`, `RMS1ST`, `BDRMS1ST`, `BTHS1ST`, `TOTNOBLDGS`, `BLDGUSE`, `STATUS`, `TAC`, `JURISDICTION`, `FRPARCEL`, `FRACCTNO`, `TOTSCHASSCUR`, `TOTNONSCHASSCUR`, `TOTSCHASSPRE`, `TOTNONSCHASSPRE`, `tax_auth`.
 
 ## Transform notes
 

@@ -26,7 +26,6 @@ const CONFIG = {
     "land_value": "APPRAISED_LAND_VALUE",
     "building_value": "APPRAISED_IMP_VALUE",
     "market_value": "APPRAISED_TOTAL_VALUE",
-    "assessed_value": "ASSESSED_TOTAL_VALUE_LOCAL",
     "taxable_value": "TAXABLE_AMT_LOCAL",
     "exemption_value": "EXEMPT_AMT_LOCAL",
     "sale_date": "SALE_DATE",
@@ -112,7 +111,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     if (v == null) return null;
     if (typeof v === "string") {
       const t = v.replace(/\s+/g, " ").trim();
-      return t === "" || /^(N\/A|NULL|NONE|-+|\.|0000-00-00)$/i.test(t) ? null : t;
+      return t === "" || /^(N\/A|N\.A\.|NULL|NONE|\(NONE\)|NOT AVAILABLE|UNKNOWN|-+|\.|0000-00-00)$/i.test(t) ? null : t;
     }
     return v;
   };
@@ -154,7 +153,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const h = first(role);
     if (!h) return null;
     let d = null;
-    if (typeof h.v === "number") {
+    const fmt = (CONFIG.dateFormats || {})[role];
+    const md8 = fmt === "MMDDYYYY" && String(h.v).trim().match(/^(\d{1,2})(\d{2})(\d{4})$/); // 1162004 or 01162004
+    if (md8) d = new Date(Date.UTC(+md8[3], +md8[1] - 1, +md8[2]));
+    else if (typeof h.v === "number") {
       if (types[h.name] === "esriFieldTypeDate" || h.v > 1e11 || h.v < -1e9) d = new Date(h.v);
       else if (/^\d{8}$/.test(String(h.v))) { const s = String(h.v); d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))); }
     } else {
@@ -277,6 +279,9 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const ownerOrder = CONFIG.ownerNameOrder || "last-first";
   // owner lines; a line that starts with "&" or follows a line ending in "&" continues the previous owner line
   const ownerTexts = [];
+  // owner name split over fields (CONFIG.fields.owner_last / owner_first): written as "LAST, FIRST [MIDDLE]"
+  { const ln = joined("owner_last"), fn = joined("owner_first");
+    if (ln) ownerTexts.push((fn ? `${ln}, ${fn}` : ln).toUpperCase().replace(/\s+/g, " ").trim()); } // no first name: a company
   for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim())) {
     const prev = ownerTexts[ownerTexts.length - 1];
     if (prev && (/^&/.test(t) || /&$/.test(prev))) ownerTexts[ownerTexts.length - 1] = (prev.replace(/\s*&$/, "") + " & " + t.replace(/^&\s*/, "")).trim();
