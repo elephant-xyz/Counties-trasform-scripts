@@ -48,3 +48,19 @@ Elephant CLI 2 build 230def2 matches the lexicon published before 2026-12-16 ~23
 does not emit. The tests therefore pin a schema cache with the earlier manifest (`ELEPHANT_SCHEMA_CACHE_DIR`,
 `PERMIT_PIN_SCHEMAS=1` keeps every CLI call offline). `CONFIG.addressClass = "normalized_address"` makes the handler
 write the new class once a CLI build emits the new Seed.
+
+## Report files (PDF), Elephant CLI >= 2.4.0 (lane V2, 2026-12-17)
+
+A config with `"vendor": "report", "capture": "pdf"` reads a saved report file (`<permit>/document.pdf`, as the
+county-scripts `files` prepare scripts save it) with `_shared/permit-report/vendor.js` (`CONFIG.report`: start line,
+dropped header/footer lines, field regexes). The handler OCRs the PDF itself (`readCaptureBytes()` + `ocr()`).
+`pipeline.mjs` first runs the handler through the CLI with no Seed (the list pass: it prints one `@@ROW` line per
+permit and writes nothing), takes up to `report.take` (3) permits from the newest report, then runs the handler once
+per permit on its Seed (captures.json `permit` + `pages`). Linking rules are unchanged (printed parcel in the
+county's format, or a unique exact street line in the county layer); a report of counts only yields no row.
+
+Elephant CLI 2.6.0 against the live lexicon (post-#238): `--data-group` must be `Property Improvement` (the label
+validate accepts); a `normalized_address` does not cite the request (the CLI rejects both relationship names for it);
+`PERMIT_DATA_GROUP` overrides the label. Two errors remain and come from the CLI, not this code: its seed mode still
+writes `address` + `address_has_parcel` (the live Seed wants `normalized_address_has_parcel`), and `--embed-captures`
+writes a gzip-encoded `source_document` the live schema rejects (`content_encoding` must be `tar.gz` or null).

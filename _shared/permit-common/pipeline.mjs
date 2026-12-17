@@ -236,6 +236,34 @@ function seedUnits(mod, text, row, cfg, prepDir) {
   return all.slice(0, cfg.seed.max || 5).map((n) => ({ id: n.permit_number, select: n.permit_number, norm: { ...n, parcel: n.parcel || info.parcel, address: n.address && n.address.line ? n.address : info.address ? { line: info.address } : null } }))
 }
 
+// The data group label: 'Property Improvement' for CLI 230def2; the live manifest (and CLI >= 2.5.0) name it
+// Property_Improvement. PERMIT_DATA_GROUP overrides.
+const DATA_GROUP = process.env.PERMIT_DATA_GROUP || 'Property Improvement'
+
+// A report file (cfg.capture 'pdf', Elephant CLI >= 2.4.0): the list pass runs the handler through the CLI with no
+// Seed, so the OCR is the CLI's own (the same text the per-permit runs read); the handler prints one "@@ROW <json>"
+// line per permit row on the first cfg.report.pages pages. Rows without a permit number are skipped; the first
+// `want` distinct permits become units (each later OCRs only up to its own page).
+function reportUnits(work, d, pdfPath, row, cfg, want) {
+  if (want <= 0) return []
+  const dir = path.join(work, 'list', d.replace(/[^A-Za-z0-9_-]/g, '_').slice(-80))
+  fs.rmSync(dir, { recursive: true, force: true })
+  fs.mkdirSync(path.join(dir, 'in', 'captures'), { recursive: true })
+  fs.copyFileSync(pdfPath, path.join(dir, 'in', 'captures', 'document.pdf'))
+  fs.writeFileSync(path.join(dir, 'in', 'captures.json'), JSON.stringify({ captures: [{ name: 'document', path: 'captures/document.pdf', sourceUrl: row.request.url, pages: cfg.report.pages || 2 }] }))
+  zipDir(path.join(dir, 'in'), path.join(dir, 'input.zip'))
+  const r = sh(['transform', '--input-zip', 'input.zip', '--transform-zip', path.join(work, 'handler.zip'), '--data-group', DATA_GROUP, '--output-zip', 'list.zip'], dir)
+  fs.writeFileSync(path.join(dir, 'list.log'), out(r))
+  if (r.status !== 0) throw new Error('list pass failed: ' + out(r).slice(-400))
+  const rows = String(r.stdout + '\n' + r.stderr).split('\n').filter((l) => l.startsWith('@@ROW ')).map((l) => JSON.parse(l.slice(6)))
+  fs.writeFileSync(path.join(dir, 'rows.json'), JSON.stringify(rows, null, 1))
+  const seen = new Set()
+  return rows
+    .filter((n) => n.permit_number && !seen.has(n.permit_number) && seen.add(n.permit_number))
+    .slice(0, want)
+    .map((n) => ({ id: n.permit_number, select: n.permit_number, page: n.page || 1, norm: n }))
+}
+
 export async function runPipeline(countyDir, key, prepDir, work) {
   const cdir = path.resolve(repo, countyDir)
   const cfg = JSON.parse(fs.readFileSync(path.join(cdir, 'permit', key + '.config.json'), 'utf8'))
@@ -249,27 +277,40 @@ export async function runPipeline(countyDir, key, prepDir, work) {
   execFileSync('zip', ['-qj', path.join(work, 'handler.zip'), path.join(work, 'handler.js')])
   const res = { key, county: cfg.countyName, state: cfg.state, fips: cfg.fips, endpoint: cfg.endpoint, permits: [], prepared: 0, transformed: 0 }
   const permits = fs.existsSync(prepDir) ? fs.readdirSync(prepDir).filter((d) => fs.existsSync(path.join(prepDir, d, 'row.json'))) : []
-  for (const d of permits.sort()) {
+  // report files: the newest report first (recordDate), permits taken from it until cfg.report.take (3)
+  const when = (d) => String(JSON.parse(fs.readFileSync(path.join(prepDir, d, 'row.json'), 'utf8')).recordDate || '')
+  const order = cfg.capture === 'pdf' ? permits.sort((x, y) => when(y).localeCompare(when(x))) : permits.sort()
+  let taken = 0
+  for (const d of order) {
     const pdir = path.join(prepDir, d)
     const row = JSON.parse(fs.readFileSync(path.join(pdir, 'row.json'), 'utf8'))
-    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f))
+    const pdf = cfg.capture === 'pdf'
+    const capName = fs.readdirSync(pdir).find((f) => (pdf ? /^document\.pdf$/ : /^input\.(json|html)$/).test(f))
     if (!capName) {
       res.permits.push({ permit: row.permitNumber, status: 'no_capture' })
       continue
     }
-    res.prepared++
-    const text = fs.readFileSync(path.join(pdir, capName), 'utf8')
+    if (pdf && taken >= (cfg.report.take || 3)) continue
+    // a report file is one capture for many permits: prepared counts the permits taken from it
+    if (!pdf) res.prepared++
+    const text = pdf ? null : fs.readFileSync(path.join(pdir, capName), 'utf8')
     // One unit per permit. A list-driven source saved one permit per capture; a seed-driven source (cfg.seed) saved
     // one page per parcel or address listing all its permits: each becomes its own group, named in captures.json
     // (`permit`), on the seed's parcel and site address (taken from the county parcel layer the seed was built from).
     let units
     try {
-      units = cfg.seed ? seedUnits(mod, text, row, cfg, prepDir) : [{ id: row.permitNumber, norm: mod.extract(text, row.request), select: null }]
+      units = pdf
+        ? reportUnits(work, d, path.join(pdir, capName), row, cfg, cfg.report.take ? cfg.report.take - taken : 3 - taken)
+        : cfg.seed
+          ? seedUnits(mod, text, row, cfg, prepDir)
+          : [{ id: row.permitNumber, norm: mod.extract(text, row.request), select: null }]
+      taken += units.length
+      if (pdf) res.prepared += units.length
     } catch (e) {
       res.permits.push({ permit: row.permitNumber, capture: capName, status: 'extract_failed', error: String(e.message) })
       continue
     }
-    if (!units.length) res.permits.push({ permit: row.permitNumber, capture: capName, status: 'no_permits', reason: 'the page lists no permit for this seed' })
+    if (!units.length) res.permits.push({ permit: row.permitNumber, capture: capName, status: 'no_permits', reason: pdf ? 'no per-permit row on the pages read (a report of counts only, or the layout does not match CONFIG.report)' : 'the page lists no permit for this seed' })
     for (const unit of units) {
     const norm = unit.norm
     const p = { permit: unit.id, capture: capName, seed: cfg.seed ? row.parcelId : undefined }
@@ -334,7 +375,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       p.reason = `parcel ${norm.parcel} but no site address for the Seed` + (p.addressLookup ? ` (${p.addressLookup.reason})` : '')
       continue
     }
-    const pd = path.join(work, 'p', (cfg.seed ? d + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
+    const pd = path.join(work, 'p', (cfg.seed || pdf ? (pdf ? 'r' + String(d).length + '_' + String(d).slice(-24) : d) + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
     fs.mkdirSync(path.join(pd, 'seed'), { recursive: true })
     const req = row.request
     // a JSON POST body is the lexicon's `json` (an object); any other body stays `body` and needs its form content-type
@@ -369,9 +410,12 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     for (const f of fs.readdirSync(path.join(pd, 'seedout', 'data'))) fs.copyFileSync(path.join(pd, 'seedout', 'data', f), path.join(inDir, f))
     const sourceUrl = url + (req.multiValueQueryString ? '?' + new URLSearchParams(Object.entries(req.multiValueQueryString).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString() : '')
     fs.copyFileSync(path.join(pdir, capName), path.join(inDir, 'captures', capName))
-    fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [{ name: capName, path: 'captures/' + capName, sourceUrl, ...(unit.select ? { permit: unit.select } : {}) }] }))
+    const capEntry = pdf
+      ? { name: 'document', path: 'captures/' + capName, sourceUrl, permit: unit.select, pages: unit.page }
+      : { name: capName, path: 'captures/' + capName, sourceUrl, ...(unit.select ? { permit: unit.select } : {}) }
+    fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [capEntry] }))
     zipDir(inDir, path.join(pd, 'input.zip'))
-    const tArgs = ['transform', '--input-zip', 'input.zip', '--transform-zip', path.join(work, 'handler.zip'), '--data-group', 'Property Improvement', '--embed-captures', '--output-zip', 'out.zip']
+    const tArgs = ['transform', '--input-zip', 'input.zip', '--transform-zip', path.join(work, 'handler.zip'), '--data-group', DATA_GROUP, '--embed-captures', '--output-zip', 'out.zip']
     r = sh(tArgs, pd)
     if (r.status !== 0) r = sh(tArgs, pd)
     if (r.status !== 0) {
