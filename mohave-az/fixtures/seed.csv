@@ -1,0 +1,3 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+10111018,10111018,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/8/query,"{""where"":[""COUNTY='MOHAVE' AND APN='10111018'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","31502 S LOVES CAMP RD, AZ",Mohave,04015
+10112007,10112007,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/8/query,"{""where"":[""COUNTY='MOHAVE' AND APN='10112007'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","31750 S LOVES CAMP RD, AZ",Mohave,04015

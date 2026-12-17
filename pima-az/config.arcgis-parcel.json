@@ -1,0 +1,37 @@
+{
+  "countyName": "Pima",
+  "state": "AZ",
+  "fips": "04019",
+  "layer": "https://gisdata.pima.gov/arcgis1/rest/services/GISOpenData/LandRecords/MapServer/12/query",
+  "idField": "PARCEL",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3",
+      "LEGAL4",
+      "LEGAL5"
+    ],
+    "zoning": "CURZONE_OL",
+    "use_code": "PARCEL_USE",
+    "acres": "GISACRES",
+    "tax_year": "TAXYR",
+    "market_value": "FCV",
+    "taxable_value": "LIMNET",
+    "owner": [
+      "MAIL1"
+    ],
+    "mail_street": [
+      "MAIL2"
+    ],
+    "mail_city": "MAIL3",
+    "mail_zip": "ZIP",
+    "situs": "ADDRESS_OL",
+    "latitude": "LAT",
+    "longitude": "LON",
+    "sale_date": "RECORDDATE",
+    "deed_book": "DOCKET",
+    "deed_page": "PAGE"
+  }
+}
