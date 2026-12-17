@@ -18,12 +18,16 @@
     "assessed_value": "TOTALASS",
     "sale_date": "SALEDATE",
     "sale_price": "SALEPRICE",
-    "owner": ["LASTNAME"],
-    "mail_street": ["MAILING1", "MAILING2"],
+    "mail_street": [
+      "MAILING1",
+      "MAILING2"
+    ],
     "mail_city": "MAILCITY",
     "mail_state": "MAILSTATE",
     "mail_zip": "MAILZIP",
     "situs": "FullAddress",
-    "situs_zip": "SITUSZIP"
+    "situs_zip": "SITUSZIP",
+    "owner_last": "LASTNAME",
+    "owner_first": "FIRSTNAME"
   }
 }

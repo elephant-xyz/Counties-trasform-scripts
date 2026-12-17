@@ -22,17 +22,18 @@
 | `assessed_value` | `TOTALASS` |
 | `sale_date` | `SALEDATE` |
 | `sale_price` | `SALEPRICE` |
-| `owner` | `LASTNAME` |
 | `mail_street` | `MAILING1`, `MAILING2` |
 | `mail_city` | `MAILCITY` |
 | `mail_state` | `MAILSTATE` |
 | `mail_zip` | `MAILZIP` |
 | `situs` | `FullAddress` |
 | `situs_zip` | `SITUSZIP` |
+| `owner_last` | `LASTNAME` |
+| `owner_first` | `FIRSTNAME` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `REGION`, `PIN`, `RECMAP`, `BOOK`, `PAGE`, `BLOCK`, `PARCEL`, `SUBNAME`, `TOWNSHIP`, `RANGE`, `SECTION_`, `FLOOR`, `MAPLINK`, `FLR`, `STREETNUM`, `STREETDIR`, `STREET`, `CITY`, `FIRSTNAME`, `WATER`, `SEWER`, `TAXDIST`, `BEDROOMS`, `BATHS`, `LANDASS`, `BUILDASS`, `DEPRECIATION`, `OCCUPANCY`, `PROPCODE`, `STORIES`, `TOWNHOUSE`, `SQFEET`, `AVCONSYEAR`, `BUILDINGTYPE`, `NBHD`, `SPECPROPCODE`, `QC`, `LAND_BASE`, `NBC`, `Fireplaces`, `Agency`, `AG_ABBR`, `ZoningWithDetail`, `HeatType`, `SecHeatType`, `Zoning_GIS`, `STRAP`, `Shape__Area`, `Shape__Length`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `REGION`, `PIN`, `RECMAP`, `BOOK`, `PAGE`, `BLOCK`, `PARCEL`, `SUBNAME`, `TOWNSHIP`, `RANGE`, `SECTION_`, `FLOOR`, `MAPLINK`, `FLR`, `STREETNUM`, `STREETDIR`, `STREET`, `CITY`, `WATER`, `SEWER`, `TAXDIST`, `BEDROOMS`, `BATHS`, `LANDASS`, `BUILDASS`, `DEPRECIATION`, `OCCUPANCY`, `PROPCODE`, `STORIES`, `TOWNHOUSE`, `SQFEET`, `AVCONSYEAR`, `BUILDINGTYPE`, `NBHD`, `SPECPROPCODE`, `QC`, `LAND_BASE`, `NBC`, `Fireplaces`, `Agency`, `AG_ABBR`, `ZoningWithDetail`, `HeatType`, `SecHeatType`, `Zoning_GIS`, `STRAP`, `Shape__Area`, `Shape__Length`.
 
 ## Transform notes
 
