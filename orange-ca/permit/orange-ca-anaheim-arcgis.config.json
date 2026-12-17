@@ -1,0 +1,30 @@
+{
+  "key": "orange-ca-anaheim-arcgis",
+  "name": "City of Anaheim Accela Building Permits feature layer",
+  "vendor": "arcgis",
+  "state": "CA",
+  "county": "orange",
+  "countyName": "Orange",
+  "fips": "06059",
+  "endpoint": "https://gis.anaheim.net/server/rest/services/GIS/Accela_BuildingPermits/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#102 orange-ca/permit/orange-ca-anaheim-arcgis.js",
+  "fields": {
+    "permit_number": "CASENUMBER",
+    "parcel": "PARCEL",
+    "address": "ADDRESS",
+    "status": "CASESTATUS",
+    "applied": "APPLICATIONRECEIVED",
+    "issued": "PERMITISSUED",
+    "finaled": "PERMITFINALIZED",
+    "owner_builder": "OWNERBUILDER",
+    "type": [
+      "TYPEOFWORK"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ],
+    "contractor": [
+      "CONTRACTORSNAME"
+    ]
+  }
+}

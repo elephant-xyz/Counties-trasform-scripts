@@ -1,0 +1,20 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CA",
+ "county": "stanislaus",
+ "sourceKey": "stanislaus-ca-turlock-researchpermits",
+ "permitNumber": "050008007000",
+ "parcelId": "050008007000",
+ "requestIdentifier": "stanislaus-ca-turlock-researchpermits:050008007000",
+ "recordDate": null,
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://www.turlock.ca.us/buildinginturlock/buildingsafety/buildingpermits/researchpermits_apn.asp",
+  "body": "apn=050008007000"
+ },
+ "source": {
+  "vendor": "custom",
+  "capturedAt": "2026-12-17T08:08:50.889Z"
+ }
+}

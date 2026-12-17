@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CA",
+ "county": "riverside",
+ "sourceKey": "riverside-ca-corona-socrata",
+ "permitNumber": "B26-02743",
+ "requestIdentifier": "riverside-ca-corona-socrata:B26-02743",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://corstat.coronaca.gov/resource/2agx-camz.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permit_no='B26-02743'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T08:21:48.645Z"
+ }
+}
