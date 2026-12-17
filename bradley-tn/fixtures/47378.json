@@ -1,0 +1,862 @@
+{
+ "objectIdFieldName": "OBJECTID_1",
+ "uniqueIdField": {
+  "name": "OBJECTID_1",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_TYPE",
+   "type": "esriFieldTypeInteger",
+   "alias": "Parcel Type",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": 1
+  },
+  {
+   "name": "GISLINK",
+   "type": "esriFieldTypeString",
+   "alias": "GIS Link",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISLINK2",
+   "type": "esriFieldTypeString",
+   "alias": "GIS Link 2",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CALC_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAP",
+   "type": "esriFieldTypeString",
+   "alias": "Map",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CNTLMAP",
+   "type": "esriFieldTypeString",
+   "alias": "Control Map",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GROUP_",
+   "type": "esriFieldTypeString",
+   "alias": "Group",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAP_SCALE",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Map Scale",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "Scale",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "codedValues": [
+     {
+      "name": "400",
+      "code": 4
+     },
+     {
+      "name": "100",
+      "code": 1
+     },
+     {
+      "name": "50",
+      "code": 5
+     },
+     {
+      "name": "No Scale",
+      "code": 0
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "County_ID",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "County ID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": 6
+  },
+  {
+   "name": "Source",
+   "type": "esriFieldTypeString",
+   "alias": "Source",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Year",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Year",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": "2018"
+  },
+  {
+   "name": "LASTEDITOR",
+   "type": "esriFieldTypeString",
+   "alias": "Last Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTUPDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Update Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CREATEDBY",
+   "type": "esriFieldTypeString",
+   "alias": "Created By",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CREATEDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Create Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YearID",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Year ID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AccountNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "Account Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISKey",
+   "type": "esriFieldTypeString",
+   "alias": "GIS Key",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParcelID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Map_1",
+   "type": "esriFieldTypeString",
+   "alias": "Map",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Group1",
+   "type": "esriFieldTypeString",
+   "alias": "Group",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_1",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PI",
+   "type": "esriFieldTypeString",
+   "alias": "Property Identifier",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SPI",
+   "type": "esriFieldTypeString",
+   "alias": "Special Interest",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddrNum",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AddrNumSuf",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StName",
+   "type": "esriFieldTypeString",
+   "alias": "Steet Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FullAddr",
+   "type": "esriFieldTypeString",
+   "alias": "Complete Address",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LocCityCounty",
+   "type": "esriFieldTypeString",
+   "alias": "Location City-County",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LocationZip",
+   "type": "esriFieldTypeString",
+   "alias": "Location Zip Code",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner 1",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner 2",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner3",
+   "type": "esriFieldTypeString",
+   "alias": "Owner 3",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailAddr1",
+   "type": "esriFieldTypeString",
+   "alias": "Mail Address Line 1",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailAddr2",
+   "type": "esriFieldTypeString",
+   "alias": "Mail Address Line 2",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailAptNum",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Apartment Number",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailCity",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailState",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailZip",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zip Code",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailCountry",
+   "type": "esriFieldTypeString",
+   "alias": "Mail Country",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CivilDist",
+   "type": "esriFieldTypeString",
+   "alias": "Civil District",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CityCode",
+   "type": "esriFieldTypeString",
+   "alias": "City Code",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CityAnnexDate",
+   "type": "esriFieldTypeDate",
+   "alias": "City Annex Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PropType",
+   "type": "esriFieldTypeString",
+   "alias": "Property Type",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetType",
+   "type": "esriFieldTypeString",
+   "alias": "Street Type",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Topography",
+   "type": "esriFieldTypeString",
+   "alias": "Topography",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Utilities",
+   "type": "esriFieldTypeString",
+   "alias": "Gas Utilities",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AreaCode",
+   "type": "esriFieldTypeString",
+   "alias": "Area Code",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DeedRef",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Reference",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PlatBook",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Book",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PlatPage",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Page",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdName",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Name",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdBlock",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Block",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdLot",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LandArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Land Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AreaUOM",
+   "type": "esriFieldTypeString",
+   "alias": "Land Area UOM",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ImprovedStatus",
+   "type": "esriFieldTypeString",
+   "alias": "Improved Status",
+   "sqlType": "sqlTypeOther",
+   "length": 24,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BldType",
+   "type": "esriFieldTypeString",
+   "alias": "Building Type",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YearBuilt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Year Built",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BldSqFt",
+   "type": "esriFieldTypeDouble",
+   "alias": "Building Sq Ft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Baths",
+   "type": "esriFieldTypeDouble",
+   "alias": "Baths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Beds",
+   "type": "esriFieldTypeDouble",
+   "alias": "Bedrooms",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SalePrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Price",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SalePT",
+   "type": "esriFieldTypeString",
+   "alias": "Property @ Sale",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Grantor",
+   "type": "esriFieldTypeString",
+   "alias": "Grantor",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Grantee",
+   "type": "esriFieldTypeString",
+   "alias": "Grantee",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SaleCode",
+   "type": "esriFieldTypeString",
+   "alias": "Sales Verification Code",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SoldAsVacant",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Sold As Vacant",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "BooleanSymbolValue",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "codedValues": [
+     {
+      "name": "Yes",
+      "code": 1
+     },
+     {
+      "name": "No",
+      "code": 0
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "LandValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Land Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BldValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Building Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YardItemValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Yard Item Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Appraised Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AssessValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Assessment Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID_1",
+   "type": "esriFieldTypeGUID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 319,
+    "PARCEL_TYPE": 1,
+    "GISLINK": "006027G A 01407",
+    "GISLINK2": " ",
+    "CALC_ACRE": 0.10722081,
+    "MAP": "027G",
+    "CNTLMAP": "027G",
+    "GROUP_": "A",
+    "PARCEL": "01407",
+    "MAP_SCALE": 1,
+    "County_ID": 6,
+    "Source": null,
+    "GlobalID": "bae87dd2-5c1f-4d92-bc08-fe759029bf83",
+    "Tax_Year": "2018",
+    "LASTEDITOR": "BPLEMONS",
+    "LASTUPDATE": 1519292856000,
+    "CREATEDBY": null,
+    "CREATEDATE": null,
+    "OBJECTID": 196308,
+    "YearID": 2021,
+    "AccountNum": 47378,
+    "GISKey": "027G A 014.07",
+    "ParcelID": "027G A 014.07 000",
+    "Map_1": "027G",
+    "Group1": "A",
+    "Parcel_1": "014.07",
+    "PI": "",
+    "SPI": "000",
+    "AddrNum": "5761",
+    "AddrNumSuf": "",
+    "StName": "MOUSE CREEK RD NW",
+    "FullAddr": "5761 MOUSE CREEK RD NW ",
+    "LocCityCounty": "CLEVELAND",
+    "LocationZip": null,
+    "Owner1": "COOK BARRY D ETUX ANNETTE M",
+    "Owner2": "",
+    "Owner3": "",
+    "MailAddr1": "5761 5761 MOUSE CREEK RD NW",
+    "MailAddr2": null,
+    "MailAptNum": null,
+    "MailCity": "CLEVELAND",
+    "MailState": "TN",
+    "MailZip": "37312",
+    "MailCountry": null,
+    "CivilDist": "03",
+    "CityCode": "138 - CLEVELAND",
+    "CityAnnexDate": null,
+    "PropType": "00 - RESIDENTIAL",
+    "StreetType": "0 - US Highway",
+    "Topography": "0 - Level",
+    "Utilities": "1 - Public",
+    "AreaCode": "F01 - Area F01",
+    "Zoning": null,
+    "DeedRef": "2551-649",
+    "PlatBook": "29",
+    "PlatPage": "32",
+    "SubdName": "MOUSE CREEK VILLAGE - MOUSE CREEK VILLAGE",
+    "SubdBlock": null,
+    "SubdLot": "1",
+    "LandArea": null,
+    "AreaUOM": "  -  ",
+    "ImprovedStatus": "Improved - Improved",
+    "BldType": "RESID_STD",
+    "YearBuilt": 2014,
+    "BldSqFt": 1502,
+    "Baths": 2.5999999,
+    "Beds": 3,
+    "SalePrice": 149900,
+    "SaleDate": 1537747200000,
+    "SalePT": "RS - PT 00",
+    "Grantor": "PEEK ANDREW C",
+    "Grantee": "COOK BARRY D ETUX ANNETTE M",
+    "SaleCode": "A",
+    "SoldAsVacant": 0,
+    "LandValue": 28100,
+    "BldValue": 150500,
+    "YardItemValue": 500,
+    "TotalValue": 179100,
+    "AssessValue": 44775,
+    "GlobalID_1": "42bb8ae5-c9bb-4212-a060-81fecd6db485",
+    "Shape__Area": 651.875,
+    "Shape__Length": 111.38700316192319
+   }
+  }
+ ]
+}

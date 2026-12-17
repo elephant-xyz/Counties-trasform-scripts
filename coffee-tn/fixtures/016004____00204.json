@@ -1,0 +1,362 @@
+{
+ "displayFieldName": "SUBNAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "GISLINK": "GISLINK",
+  "WATERSEWER": "WATERSEWER",
+  "ELEC": "ELEC",
+  "GAS": "GAS",
+  "LU_ACRES": "LU_ACRES",
+  "NUMBUILDINGS": "NUMBUILDINGS",
+  "NUMOFMH": "NUMOFMH",
+  "IMPVALUE": "IMPVALUE",
+  "LANDVALUE": "LANDVALUE",
+  "APPRAISAL": "APPRAISAL",
+  "NUMOFCARDS": "NUMOFCARDS",
+  "YRBLT": "YRBLT",
+  "EFFYRBLT": "EFFYRBLT",
+  "SUM_SFLA": "SUM_SFLA",
+  "LU_CLASSIFICATION": "LU_CLASSIFICATION",
+  "ADDRESS": "ADDRESS",
+  "SUBNAME": "SUBNAME",
+  "CITY": "CITY",
+  "STATE": "STATE",
+  "ZIP": "ZIP",
+  "COUNTY": "COUNTY",
+  "AADT_2018": "AADT_2018",
+  "AADT_2017": "AADT_2017",
+  "AADT_2016": "AADT_2016",
+  "AADT_2015": "AADT_2015",
+  "LINK": "LINK",
+  "SEARCH": "SEARCH",
+  "CMAP": "CMAP",
+  "GP": "GP",
+  "PARCEL": "PARCEL",
+  "GOOGLESAT": "GOOGLESAT",
+  "STREETVIEW": "STREETVIEW",
+  "FLOODPLAIN": "FLOODPLAIN",
+  "HOUSEINFLOODPLAIN": "HOUSEINFLOODPLAIN",
+  "ACRESINFLOOD": "ACRESINFLOOD",
+  "PEROFPARCELINFLOOD": "PEROFPARCELINFLOOD",
+  "INTERSTATEACCESSTENMINUTES": "INTERSTATEACCESSTENMINUTES",
+  "RETAILACCESSFIFTEENMINUTES": "RETAILACCESSFIFTEENMINUTES",
+  "BORDERSRAILROAD": "BORDERSRAILROAD",
+  "MAJORROADFRONTAGE": "MAJORROADFRONTAGE",
+  "POPGROWTHAREA": "POPGROWTHAREA",
+  "EMPLOYMENTHUB": "EMPLOYMENTHUB",
+  "DEVELOPMENTOPPORTUNITIES": "DEVELOPMENTOPPORTUNITIES",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "GISLINK",
+   "type": "esriFieldTypeString",
+   "alias": "GISLINK",
+   "length": 15
+  },
+  {
+   "name": "WATERSEWER",
+   "type": "esriFieldTypeString",
+   "alias": "WATERSEWER",
+   "length": 26
+  },
+  {
+   "name": "ELEC",
+   "type": "esriFieldTypeString",
+   "alias": "ELEC",
+   "length": 13
+  },
+  {
+   "name": "GAS",
+   "type": "esriFieldTypeString",
+   "alias": "GAS",
+   "length": 32
+  },
+  {
+   "name": "LU_ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "LU_ACRES"
+  },
+  {
+   "name": "NUMBUILDINGS",
+   "type": "esriFieldTypeDouble",
+   "alias": "NUMBUILDINGS"
+  },
+  {
+   "name": "NUMOFMH",
+   "type": "esriFieldTypeDouble",
+   "alias": "NUMOFMH"
+  },
+  {
+   "name": "IMPVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "IMPVALUE"
+  },
+  {
+   "name": "LANDVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDVALUE"
+  },
+  {
+   "name": "APPRAISAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "APPRAISAL"
+  },
+  {
+   "name": "NUMOFCARDS",
+   "type": "esriFieldTypeInteger",
+   "alias": "NUMOFCARDS"
+  },
+  {
+   "name": "YRBLT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "YRBLT"
+  },
+  {
+   "name": "EFFYRBLT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "EFFYRBLT"
+  },
+  {
+   "name": "SUM_SFLA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SUM_SFLA"
+  },
+  {
+   "name": "LU_CLASSIFICATION",
+   "type": "esriFieldTypeString",
+   "alias": "LU_CLASSIFICATION",
+   "length": 255
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "length": 100
+  },
+  {
+   "name": "SUBNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNAME",
+   "length": 50
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "length": 30
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "length": 2
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "length": 5
+  },
+  {
+   "name": "COUNTY",
+   "type": "esriFieldTypeString",
+   "alias": "COUNTY",
+   "length": 30
+  },
+  {
+   "name": "AADT_2018",
+   "type": "esriFieldTypeDouble",
+   "alias": "AADT_2018"
+  },
+  {
+   "name": "AADT_2017",
+   "type": "esriFieldTypeDouble",
+   "alias": "AADT_2017"
+  },
+  {
+   "name": "AADT_2016",
+   "type": "esriFieldTypeDouble",
+   "alias": "AADT_2016"
+  },
+  {
+   "name": "AADT_2015",
+   "type": "esriFieldTypeDouble",
+   "alias": "AADT_2015"
+  },
+  {
+   "name": "LINK",
+   "type": "esriFieldTypeString",
+   "alias": "LINK",
+   "length": 255
+  },
+  {
+   "name": "SEARCH",
+   "type": "esriFieldTypeString",
+   "alias": "SEARCH",
+   "length": 255
+  },
+  {
+   "name": "CMAP",
+   "type": "esriFieldTypeString",
+   "alias": "CMAP",
+   "length": 255
+  },
+  {
+   "name": "GP",
+   "type": "esriFieldTypeString",
+   "alias": "GP",
+   "length": 255
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 255
+  },
+  {
+   "name": "GOOGLESAT",
+   "type": "esriFieldTypeString",
+   "alias": "GOOGLESAT",
+   "length": 255
+  },
+  {
+   "name": "STREETVIEW",
+   "type": "esriFieldTypeString",
+   "alias": "STREETVIEW",
+   "length": 255
+  },
+  {
+   "name": "FLOODPLAIN",
+   "type": "esriFieldTypeString",
+   "alias": "FLOODPLAIN",
+   "length": 255
+  },
+  {
+   "name": "HOUSEINFLOODPLAIN",
+   "type": "esriFieldTypeString",
+   "alias": "HOUSEINFLOODPLAIN",
+   "length": 255
+  },
+  {
+   "name": "ACRESINFLOOD",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRESINFLOOD"
+  },
+  {
+   "name": "PEROFPARCELINFLOOD",
+   "type": "esriFieldTypeInteger",
+   "alias": "PEROFPARCELINFLOOD"
+  },
+  {
+   "name": "INTERSTATEACCESSTENMINUTES",
+   "type": "esriFieldTypeString",
+   "alias": "INTERSTATEACCESSTENMINUTES",
+   "length": 255
+  },
+  {
+   "name": "RETAILACCESSFIFTEENMINUTES",
+   "type": "esriFieldTypeString",
+   "alias": "RETAILACCESSFIFTEENMINUTES",
+   "length": 255
+  },
+  {
+   "name": "BORDERSRAILROAD",
+   "type": "esriFieldTypeString",
+   "alias": "BORDERSRAILROAD",
+   "length": 255
+  },
+  {
+   "name": "MAJORROADFRONTAGE",
+   "type": "esriFieldTypeString",
+   "alias": "MAJORROADFRONTAGE",
+   "length": 255
+  },
+  {
+   "name": "POPGROWTHAREA",
+   "type": "esriFieldTypeString",
+   "alias": "POPGROWTHAREA",
+   "length": 255
+  },
+  {
+   "name": "EMPLOYMENTHUB",
+   "type": "esriFieldTypeString",
+   "alias": "EMPLOYMENTHUB",
+   "length": 255
+  },
+  {
+   "name": "DEVELOPMENTOPPORTUNITIES",
+   "type": "esriFieldTypeString",
+   "alias": "DEVELOPMENTOPPORTUNITIES",
+   "length": 255
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 377737,
+    "GISLINK": "016004    00204",
+    "WATERSEWER": "06 Private/Private",
+    "ELEC": "01 Public",
+    "GAS": "00 None",
+    "LU_ACRES": 34.66899814,
+    "NUMBUILDINGS": 1.0,
+    "NUMOFMH": 0.0,
+    "IMPVALUE": 98600.0,
+    "LANDVALUE": 77600.0,
+    "APPRAISAL": 176200.0,
+    "NUMOFCARDS": 1,
+    "YRBLT": 1982,
+    "EFFYRBLT": 1982,
+    "SUM_SFLA": 0.0,
+    "LU_CLASSIFICATION": "62",
+    "ADDRESS": "425 CHARLES FREEMAN LN",
+    "SUBNAME": "",
+    "CITY": "BEECH GROVE",
+    "STATE": "TN",
+    "ZIP": "37018",
+    "COUNTY": "COFFEE",
+    "AADT_2018": null,
+    "AADT_2017": null,
+    "AADT_2016": null,
+    "AADT_2015": null,
+    "LINK": "https://www.assessment.cot.tn.gov/TPAD/Parcel/GIS?GISlink=016004    00204",
+    "SEARCH": "00204",
+    "CMAP": "004",
+    "GP": " ",
+    "PARCEL": "00204",
+    "GOOGLESAT": "http://www.google.com/maps/place/4257511,-9592954/@4257511,-9592954,17z/data=!3m1!1e3",
+    "STREETVIEW": "http://maps.googleapis.com/maps/api/streetview?size=2000x2000&location=425+CHARLES+FREEMAN+LN+BEECH+GROVE+TN+37018key=AIzaSyBGXL1XJIRgwKt9k9d4aGPWz19asYaZnJ0",
+    "FLOODPLAIN": "NO",
+    "HOUSEINFLOODPLAIN": "NO",
+    "ACRESINFLOOD": null,
+    "PEROFPARCELINFLOOD": 0,
+    "INTERSTATEACCESSTENMINUTES": "NO",
+    "RETAILACCESSFIFTEENMINUTES": "NO",
+    "BORDERSRAILROAD": "NO",
+    "MAJORROADFRONTAGE": "NO",
+    "POPGROWTHAREA": "STABLE",
+    "EMPLOYMENTHUB": "NO",
+    "DEVELOPMENTOPPORTUNITIES": null,
+    "Shape.STArea()": 140290.982306365,
+    "Shape.STLength()": 1573.0574973614257
+   }
+  }
+ ]
+}
