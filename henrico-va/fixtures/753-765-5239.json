@@ -1,0 +1,577 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102747,
+  "latestWkid": 2284
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PID",
+   "alias": "PID",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "GPIN",
+   "alias": "GPIN",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "CAMA_GPIN",
+   "alias": "CAMA GPIN",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "ADDRESS_KEY",
+   "alias": "Address Key",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "FULL_ADDRESS",
+   "alias": "Address",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CITY",
+   "alias": "City",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "ZIP_CODE",
+   "alias": "Zip Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "LAST_SALE_DATE",
+   "alias": "Last Sale Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "LAST_SALE_PRICE",
+   "alias": "Last Sale $",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "MAGISTERIAL_DISTRICT_NAME",
+   "alias": "Magisterial Dist.",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "MAGISTERIAL_DISTRICT_CODE",
+   "alias": "Magisterial Dist. Code",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "SANITARY_DISTRICT_NAME",
+   "alias": "Sanitary District",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "SANITARY_DISTRICT_CODE",
+   "alias": "Sanitary Disctrict Code",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "USE_DESCRIPTION",
+   "alias": "Use Description",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "USE_CODE",
+   "alias": "Use Code",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "RESIDENTIAL_COMMERCIAL",
+   "alias": "Res/Comm",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "ACREAGE",
+   "alias": "Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NUMBER_PROPERTY_CARDS",
+   "alias": "# Buildings",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NUMBER_STORIES_COMMERCIAL",
+   "alias": "# Stories Comm.",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "BUILDING_NAME",
+   "alias": "Bldg Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "TAX_YEAR",
+   "alias": "Tax Year",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "LAND_VALUE_CURRENT",
+   "alias": "Land $",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "IMPROVEMENTS_VALUE_CURRENT",
+   "alias": "Improvements $",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "LAND_VALUE_PRIOR",
+   "alias": "Land $ Last Yr.",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "IMPROVEMENTS_VALUE_PRIOR",
+   "alias": "Improvements $ Last Yr.",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "IMAGE_FILE_LOCATION",
+   "alias": "Image",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "HOUSE_NUMBER",
+   "alias": "House Number",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "PRE_DIR",
+   "alias": "Prefix",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "ST_NAME",
+   "alias": "St. Name",
+   "type": "esriFieldTypeString",
+   "length": 35
+  },
+  {
+   "name": "ST_TYPE",
+   "alias": "St. Suffix",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SUF_DIR",
+   "alias": "Suffix",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "UNIT",
+   "alias": "Unit",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "ACCOUNT_STATUS",
+   "alias": "Account Status",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LEGAL_DESCRIPTION",
+   "alias": "Legal Desc.",
+   "type": "esriFieldTypeString",
+   "length": 120
+  },
+  {
+   "name": "SUBDIVISION_SECTION",
+   "alias": "Sub. Section",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SUBDIVISION_BLOCK",
+   "alias": "Sub. Block",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SUBDIVISION_LOT",
+   "alias": "Sub. Lot",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "TAX_TYPE_CODE",
+   "alias": "Tax Type Code",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "NEIGHBORHOOD_CODE",
+   "alias": "Neighborhood Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "PARCEL_ACREAGE",
+   "alias": "Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PARCEL_STREET_DIRECTION",
+   "alias": "St. Direction",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "PARCEL_STREET_NUMBER",
+   "alias": "St. Number",
+   "type": "esriFieldTypeString",
+   "length": 7
+  },
+  {
+   "name": "PARCEL_STREET_NAME",
+   "alias": "St. Name",
+   "type": "esriFieldTypeString",
+   "length": 28
+  },
+  {
+   "name": "PARCEL_UNIT",
+   "alias": "Unit",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "STATE_TAX_TYPE_CODE",
+   "alias": "State Tax Type Code",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SUBDIVISION_CODE",
+   "alias": "Subdivision Code",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "SUBDIVISION_NAME",
+   "alias": "Subdivision Name",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "WATER_SEWER_CODE",
+   "alias": "Water/Sewer Code",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "WATER_SEWER_DESCRIPTION",
+   "alias": "Water/Sewer",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "NUMBER_UNITS_APARTMENT",
+   "alias": "# Units Apmt.",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SALE_CLASSIFICATION_CODE",
+   "alias": "Sale Class. Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "AIR_COOLING_CODE",
+   "alias": "Air Cooling Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "AIR_COOLING_DESCRIPTION",
+   "alias": "Air Cooling",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "SQFT_ATTIC",
+   "alias": "SQFT Attic",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SQFT_FINISHED_BASEMENT",
+   "alias": "SQFT Finished Basement",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SQFT_BASEMENT",
+   "alias": "SQFT Basement",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PROPERTY_CONDITION",
+   "alias": "Property Condition",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "EXTERIOR_WALL_TYPE_CODE",
+   "alias": "Ext. Wall Type Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "EXTERIOR_WALL_TYPE_DESCRIPTION",
+   "alias": "Ext. Wall Type",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "FOUNDATION_TYPE_CODE",
+   "alias": "Foundation Type",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "NUMBER_FULL_BATHS",
+   "alias": "# Full Baths",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NUMBER_HALF_BATHS",
+   "alias": "# Half Baths",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "HEATING_TYPE_CODE",
+   "alias": "Heating Type Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "HEATING_TYPE_DESCRIPTION",
+   "alias": "Heating Type",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "PROPERTY_GRADE_ADJUSTMENT",
+   "alias": "Property Adjust.",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SQFT_FINISHED",
+   "alias": "SQFT Finished",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SQFT_UNFINISHED",
+   "alias": "SQFT Unfinished",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NUMBER_BEDROOMS",
+   "alias": "# Bedrooms",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ROOF_MATERIAL_CODE",
+   "alias": "Roof Material Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "ROOF_MATERIAL_DESCRIPTION",
+   "alias": "Roof Material",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "APPRAISER_CODE",
+   "alias": "Appraiser Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "SQFT_BUILDING_FOOTPRINT",
+   "alias": "SQFT Bldg",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NUMBER_STORIES_RESIDENTIAL",
+   "alias": "# Stories Res",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "HOUSE_STYLE_CODE",
+   "alias": "House Style Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "HOUSE_STYLE_DESCRIPTION",
+   "alias": "House Style",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "NUMBER_ROOMS",
+   "alias": "# Rooms",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "FLOOR_MATERIAL_CODE",
+   "alias": "Floor Material Code",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "FLOOR_MATERIAL_DESCRIPTION",
+   "alias": "Floor Material",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "YEAR_BUILT",
+   "alias": "Year Built",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "DEED_BOOK",
+   "alias": "Deed Book",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "DEED_PAGE",
+   "alias": "Deed Page",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 50001,
+    "PID": "31304",
+    "GPIN": "753-765-5239",
+    "CAMA_GPIN": "753-765-5239",
+    "ADDRESS_KEY": 1663298,
+    "FULL_ADDRESS": "10724 TIMBER PASS",
+    "CITY": "GLEN ALLEN VA",
+    "ZIP_CODE": "23060",
+    "LAST_SALE_DATE": 1445212800000,
+    "LAST_SALE_PRICE": 224000,
+    "MAGISTERIAL_DISTRICT_NAME": "Brookland",
+    "MAGISTERIAL_DISTRICT_CODE": "003",
+    "SANITARY_DISTRICT_NAME": "Regular",
+    "SANITARY_DISTRICT_CODE": "01",
+    "USE_DESCRIPTION": "Res - Subd (1 Fam)",
+    "USE_CODE": "210",
+    "RESIDENTIAL_COMMERCIAL": "R",
+    "ACREAGE": null,
+    "NUMBER_PROPERTY_CARDS": 1.0,
+    "NUMBER_STORIES_COMMERCIAL": null,
+    "BUILDING_NAME": null,
+    "TAX_YEAR": "2026",
+    "LAND_VALUE_CURRENT": 100000,
+    "IMPROVEMENTS_VALUE_CURRENT": 268100,
+    "LAND_VALUE_PRIOR": 100000,
+    "IMPROVEMENTS_VALUE_PRIOR": 256700,
+    "IMAGE_FILE_LOCATION": "\\00\\14\\23\\58.jpg",
+    "HOUSE_NUMBER": 10724,
+    "PRE_DIR": null,
+    "ST_NAME": "TIMBER",
+    "ST_TYPE": "PASS",
+    "SUF_DIR": null,
+    "UNIT": " ",
+    "ACCOUNT_STATUS": 0,
+    "LEGAL_DESCRIPTION": "WOODS AT INNSBROOK             SC B              BL C    LT 19                  87 A1  44",
+    "SUBDIVISION_SECTION": "SC B",
+    "SUBDIVISION_BLOCK": "BL C",
+    "SUBDIVISION_LOT": "LT 19",
+    "TAX_TYPE_CODE": "1",
+    "NEIGHBORHOOD_CODE": "3W025",
+    "PARCEL_ACREAGE": null,
+    "PARCEL_STREET_DIRECTION": null,
+    "PARCEL_STREET_NUMBER": "10724",
+    "PARCEL_STREET_NAME": "TIMBER PASS",
+    "PARCEL_UNIT": null,
+    "STATE_TAX_TYPE_CODE": "1.0",
+    "SUBDIVISION_CODE": "0998",
+    "SUBDIVISION_NAME": "Woods At Innsbrook",
+    "WATER_SEWER_CODE": "01",
+    "WATER_SEWER_DESCRIPTION": "Sewer/Water",
+    "NUMBER_UNITS_APARTMENT": null,
+    "SALE_CLASSIFICATION_CODE": "0",
+    "AIR_COOLING_CODE": "01",
+    "AIR_COOLING_DESCRIPTION": "Yes",
+    "SQFT_ATTIC": 0.0,
+    "SQFT_FINISHED_BASEMENT": 0.0,
+    "SQFT_BASEMENT": 0.0,
+    "PROPERTY_CONDITION": "A",
+    "EXTERIOR_WALL_TYPE_CODE": "02",
+    "EXTERIOR_WALL_TYPE_DESCRIPTION": "Composition",
+    "FOUNDATION_TYPE_CODE": "1",
+    "NUMBER_FULL_BATHS": 2.0,
+    "NUMBER_HALF_BATHS": 1.0,
+    "HEATING_TYPE_CODE": "05",
+    "HEATING_TYPE_DESCRIPTION": "Heat Pump",
+    "PROPERTY_GRADE_ADJUSTMENT": "C+2",
+    "SQFT_FINISHED": 1428.0,
+    "SQFT_UNFINISHED": null,
+    "NUMBER_BEDROOMS": 3.0,
+    "ROOF_MATERIAL_CODE": "1",
+    "ROOF_MATERIAL_DESCRIPTION": "Composition",
+    "APPRAISER_CODE": "C",
+    "SQFT_BUILDING_FOOTPRINT": 1966.0,
+    "NUMBER_STORIES_RESIDENTIAL": 2.0,
+    "HOUSE_STYLE_CODE": "01",
+    "HOUSE_STYLE_DESCRIPTION": "Colonial",
+    "NUMBER_ROOMS": 6.0,
+    "FLOOR_MATERIAL_CODE": "99",
+    "FLOOR_MATERIAL_DESCRIPTION": "Typical",
+    "YEAR_BUILT": 1989.0,
+    "DEED_BOOK": "5416",
+    "DEED_PAGE": "1752",
+    "Shape__Area": 9834.234613074776,
+    "Shape__Length": 414.0682986688903
+   }
+  }
+ ]
+}

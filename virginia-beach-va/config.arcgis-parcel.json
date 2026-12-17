@@ -1,0 +1,27 @@
+{
+  "countyName": "Virginia Beach city",
+  "state": "VA",
+  "fips": "51810",
+  "layer": "https://geo.vbgov.com/mapservices/rest/services/Basemaps/Property_Information/MapServer/12/query",
+  "idField": "PAR_GPIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "PROP_CLASS",
+    "use_desc": "LAND_USE",
+    "subdivision": "SUBDIVISION",
+    "zoning": "ZONING",
+    "lot_sqft": "TAX_AREA",
+    "latitude": "LATITUDE",
+    "longitude": "LONGITUDE",
+    "situs": "PROP_ADDRESS",
+    "situs_zip": "ZIP"
+  },
+  "useCodes": {
+    "101": {
+      "property_usage_type": "Residential"
+    },
+    "103": {
+      "property_usage_type": "Residential"
+    }
+  }
+}

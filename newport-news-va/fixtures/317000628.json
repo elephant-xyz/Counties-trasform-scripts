@@ -1,0 +1,509 @@
+{
+ "displayFieldName": "PARCELID",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PARCELID": "Parcel ID",
+  "SITEADDRESS": "Site Address",
+  "InternalLink": "Internal Link (More Details)",
+  "PublicLink": "Public Link (More Details)",
+  "LGLSTARTDT": "Legal Start Date",
+  "PRPRTYDSCRP": "Property Description",
+  "USECD": "Use Code",
+  "USEDSCRP": "Use Description",
+  "CLASSCD": "Class Code",
+  "CLASSDSCRP": "Class Description",
+  "SUBDIVCD": "Subdivision Code",
+  "SUBDIVDSCRP": "Subdivision Description",
+  "SECTION": "Section",
+  "NGHBRHDCD": "Neighborhood Code",
+  "OWNERNME1": "Owner Name 1",
+  "OWNERNME2": "Owner Name 2",
+  "PSTLADDRESS1": "Mailing Address 1",
+  "PSTLADDRESS2": "Mailing Address 2",
+  "PSTLCITY": "Mailing City",
+  "PSTLSTATE": "Mailing State",
+  "PSTLZIP5": "Mailing Zip 5",
+  "PSTLZIP4": "Mailing Zip 4",
+  "DIMEN": "Dimensions",
+  "STATEDAREA": "Stated Area",
+  "IMPERVAREA": "Impervious Area",
+  "RESFLRAREA": "Residential Floor Area",
+  "RESYRBLT": "Residential Year Built",
+  "RESEXTWALL": "Residential Exterior Wall",
+  "RESSTRTYP": "Residential Structure Type",
+  "FLOORCOUNT": "Floor Count",
+  "LIVUNIT": "Living Units",
+  "PRVLNDVAL": "Previous Land Value",
+  "PRVIMPVAL": "Previous Improvement Value",
+  "CNTLNDVAL": "Current Land Value",
+  "CNTIMPVAL": "Current Improvement Value",
+  "ZONE": "Zone",
+  "OVERLAY": "Overlay",
+  "CBPA": "Chesapeake Bay Preservation Area",
+  "FLOODZONE": "Flood Zone",
+  "BFE": "Base Flood Elevation",
+  "DEED": "Deed",
+  "GOVERNMENT": "Government",
+  "VACANT": "Vacant",
+  "CITYOWNED": "City Owned",
+  "CENSUSTRACT": "Census Tract",
+  "CENSUSBLOCK": "Census Block",
+  "CASEID": "Land Use Cases",
+  "SHAPE.STArea()": "GIS Area",
+  "ENTERPRISE": "Enterprise Zone",
+  "CITYPROJECT": "City Project",
+  "HUBZONE": "HUBZone",
+  "PSPZONE": "Pump Station Participation Zone",
+  "EDASITE": "EDA Site",
+  "VAHU6": "VAHU6",
+  "LATITUDE": "Latitude",
+  "LONGITUDE": "Longitude",
+  "LASTSALEDATE": "Last Sale Date",
+  "LASTSALEPRICE": "Last Sale Price",
+  "FRONTAGE": "Lot Frontage",
+  "DEPTH": "Lot Depth",
+  "CULDESAC": "Cul-de-sac",
+  "LASTEDITOR": "Last Editor",
+  "LASTUPDATE": "Last Update"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "length": 9
+  },
+  {
+   "name": "SITEADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Site Address",
+   "length": 255
+  },
+  {
+   "name": "InternalLink",
+   "type": "esriFieldTypeString",
+   "alias": "Internal Link (More Details)",
+   "length": 200
+  },
+  {
+   "name": "PublicLink",
+   "type": "esriFieldTypeString",
+   "alias": "Public Link (More Details)",
+   "length": 200
+  },
+  {
+   "name": "LGLSTARTDT",
+   "type": "esriFieldTypeDate",
+   "alias": "Legal Start Date",
+   "length": 8
+  },
+  {
+   "name": "PRPRTYDSCRP",
+   "type": "esriFieldTypeString",
+   "alias": "Property Description",
+   "length": 255
+  },
+  {
+   "name": "USECD",
+   "type": "esriFieldTypeString",
+   "alias": "Use Code",
+   "length": 4
+  },
+  {
+   "name": "USEDSCRP",
+   "type": "esriFieldTypeString",
+   "alias": "Use Description",
+   "length": 100
+  },
+  {
+   "name": "CLASSCD",
+   "type": "esriFieldTypeString",
+   "alias": "Class Code",
+   "length": 10
+  },
+  {
+   "name": "CLASSDSCRP",
+   "type": "esriFieldTypeString",
+   "alias": "Class Description",
+   "length": 100
+  },
+  {
+   "name": "SUBDIVCD",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Code",
+   "length": 10
+  },
+  {
+   "name": "SUBDIVDSCRP",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Description",
+   "length": 255
+  },
+  {
+   "name": "SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "Section",
+   "length": 50
+  },
+  {
+   "name": "NGHBRHDCD",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood Code",
+   "length": 10
+  },
+  {
+   "name": "OWNERNME1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 1",
+   "length": 255
+  },
+  {
+   "name": "OWNERNME2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 2",
+   "length": 255
+  },
+  {
+   "name": "PSTLADDRESS1",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 1",
+   "length": 255
+  },
+  {
+   "name": "PSTLADDRESS2",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 2",
+   "length": 255
+  },
+  {
+   "name": "PSTLCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "length": 255
+  },
+  {
+   "name": "PSTLSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "length": 5
+  },
+  {
+   "name": "PSTLZIP5",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zip 5",
+   "length": 5
+  },
+  {
+   "name": "PSTLZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zip 4",
+   "length": 4
+  },
+  {
+   "name": "DIMEN",
+   "type": "esriFieldTypeString",
+   "alias": "Dimensions",
+   "length": 50
+  },
+  {
+   "name": "STATEDAREA",
+   "type": "esriFieldTypeString",
+   "alias": "Stated Area",
+   "length": 50
+  },
+  {
+   "name": "IMPERVAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "Impervious Area"
+  },
+  {
+   "name": "RESFLRAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "Residential Floor Area"
+  },
+  {
+   "name": "RESYRBLT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Residential Year Built"
+  },
+  {
+   "name": "RESEXTWALL",
+   "type": "esriFieldTypeString",
+   "alias": "Residential Exterior Wall",
+   "length": 50
+  },
+  {
+   "name": "RESSTRTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Residential Structure Type",
+   "length": 50
+  },
+  {
+   "name": "FLOORCOUNT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Floor Count"
+  },
+  {
+   "name": "LIVUNIT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Living Units"
+  },
+  {
+   "name": "PRVLNDVAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "Previous Land Value"
+  },
+  {
+   "name": "PRVIMPVAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "Previous Improvement Value"
+  },
+  {
+   "name": "CNTLNDVAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Land Value"
+  },
+  {
+   "name": "CNTIMPVAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Improvement Value"
+  },
+  {
+   "name": "ZONE",
+   "type": "esriFieldTypeString",
+   "alias": "Zone",
+   "length": 255
+  },
+  {
+   "name": "OVERLAY",
+   "type": "esriFieldTypeString",
+   "alias": "Overlay",
+   "length": 255
+  },
+  {
+   "name": "CBPA",
+   "type": "esriFieldTypeString",
+   "alias": "Chesapeake Bay Preservation Area",
+   "length": 255
+  },
+  {
+   "name": "FLOODZONE",
+   "type": "esriFieldTypeString",
+   "alias": "Flood Zone",
+   "length": 50
+  },
+  {
+   "name": "BFE",
+   "type": "esriFieldTypeString",
+   "alias": "Base Flood Elevation",
+   "length": 50
+  },
+  {
+   "name": "DEED",
+   "type": "esriFieldTypeString",
+   "alias": "Deed",
+   "length": 50
+  },
+  {
+   "name": "GOVERNMENT",
+   "type": "esriFieldTypeString",
+   "alias": "Government",
+   "length": 1
+  },
+  {
+   "name": "VACANT",
+   "type": "esriFieldTypeString",
+   "alias": "Vacant",
+   "length": 1
+  },
+  {
+   "name": "CITYOWNED",
+   "type": "esriFieldTypeString",
+   "alias": "City Owned",
+   "length": 1
+  },
+  {
+   "name": "CENSUSTRACT",
+   "type": "esriFieldTypeString",
+   "alias": "Census Tract",
+   "length": 50
+  },
+  {
+   "name": "CENSUSBLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "Census Block",
+   "length": 50
+  },
+  {
+   "name": "CASEID",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use Cases",
+   "length": 255
+  },
+  {
+   "name": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS Area"
+  },
+  {
+   "name": "ENTERPRISE",
+   "type": "esriFieldTypeString",
+   "alias": "Enterprise Zone",
+   "length": 255
+  },
+  {
+   "name": "CITYPROJECT",
+   "type": "esriFieldTypeString",
+   "alias": "City Project",
+   "length": 255
+  },
+  {
+   "name": "HUBZONE",
+   "type": "esriFieldTypeString",
+   "alias": "HUBZone",
+   "length": 1
+  },
+  {
+   "name": "PSPZONE",
+   "type": "esriFieldTypeString",
+   "alias": "Pump Station Participation Zone",
+   "length": 1
+  },
+  {
+   "name": "EDASITE",
+   "type": "esriFieldTypeString",
+   "alias": "EDA Site",
+   "length": 100
+  },
+  {
+   "name": "VAHU6",
+   "type": "esriFieldTypeString",
+   "alias": "VAHU6",
+   "length": 4
+  },
+  {
+   "name": "LATITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude"
+  },
+  {
+   "name": "LONGITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude"
+  },
+  {
+   "name": "LASTSALEDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Sale Date",
+   "length": 8
+  },
+  {
+   "name": "LASTSALEPRICE",
+   "type": "esriFieldTypeInteger",
+   "alias": "Last Sale Price"
+  },
+  {
+   "name": "FRONTAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Lot Frontage"
+  },
+  {
+   "name": "DEPTH",
+   "type": "esriFieldTypeDouble",
+   "alias": "Lot Depth"
+  },
+  {
+   "name": "CULDESAC",
+   "type": "esriFieldTypeString",
+   "alias": "Cul-de-sac",
+   "length": 1
+  },
+  {
+   "name": "LASTEDITOR",
+   "type": "esriFieldTypeString",
+   "alias": "Last Editor",
+   "length": 50
+  },
+  {
+   "name": "LASTUPDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Update",
+   "length": 8
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 8,
+    "PARCELID": "317000628",
+    "SITEADDRESS": "928 IVY AVE",
+    "InternalLink": "https://cama.nnlocal.org/iasWorldPA/datalets/datalet.aspx?mode=&UseSearch=no&pin=317000628&jur=700&taxyr=2027",
+    "PublicLink": "https://assessment.nnva.gov/PT/datalets/datalet.aspx?mode=&UseSearch=no&pin=317000628&jur=700&taxyr=2027",
+    "LGLSTARTDT": null,
+    "PRPRTYDSCRP": "15, 16, PT 14 & PT ALLEY",
+    "USECD": "01",
+    "USEDSCRP": "SINGLE FAMILY DETACHED",
+    "CLASSCD": "R",
+    "CLASSDSCRP": "Residential Single Family",
+    "SUBDIVCD": "8660      ",
+    "SUBDIVDSCRP": "WARD 2",
+    "SECTION": null,
+    "NGHBRHDCD": "01",
+    "OWNERNME1": "JONES ANDRE PERNELL",
+    "OWNERNME2": null,
+    "PSTLADDRESS1": "1037 34TH ST",
+    "PSTLADDRESS2": null,
+    "PSTLCITY": "NEWPORT NEWS",
+    "PSTLSTATE": "VA",
+    "PSTLZIP5": "23607",
+    "PSTLZIP4": "3546",
+    "DIMEN": "57X115",
+    "STATEDAREA": "0.1500",
+    "IMPERVAREA": 1689,
+    "RESFLRAREA": 1056,
+    "RESYRBLT": 2001,
+    "RESEXTWALL": "Aluminum or Vinyl Siding",
+    "RESSTRTYP": "Ranch",
+    "FLOORCOUNT": 1,
+    "LIVUNIT": 1,
+    "PRVLNDVAL": 38900,
+    "PRVIMPVAL": 162800,
+    "CNTLNDVAL": 38900,
+    "CNTIMPVAL": 162800,
+    "ZONE": "R4",
+    "OVERLAY": "Neighborhood Conservation District",
+    "CBPA": null,
+    "FLOODZONE": null,
+    "BFE": null,
+    "DEED": "0018421053",
+    "GOVERNMENT": "N",
+    "VACANT": "N",
+    "CITYOWNED": "N",
+    "CENSUSTRACT": "301.00000000",
+    "CENSUSBLOCK": "1014",
+    "CASEID": null,
+    "SHAPE.STArea()": 6709.25460143097,
+    "ENTERPRISE": null,
+    "CITYPROJECT": null,
+    "HUBZONE": "N",
+    "PSPZONE": "N",
+    "EDASITE": null,
+    "VAHU6": "JL58",
+    "LATITUDE": 36.9729197,
+    "LONGITUDE": -76.4113273,
+    "LASTSALEDATE": 1060905600000,
+    "LASTSALEPRICE": 59000,
+    "FRONTAGE": null,
+    "DEPTH": null,
+    "CULDESAC": null,
+    "LASTEDITOR": "HARGRAVEMC",
+    "LASTUPDATE": 1528391694000
+   }
+  }
+ ]
+}

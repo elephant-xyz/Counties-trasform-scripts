@@ -1,0 +1,34 @@
+{
+  "countyName": "Chesterfield",
+  "state": "VA",
+  "fips": "51041",
+  "layer": "https://services3.arcgis.com/TsynfzBSE6sXfoLq/ArcGIS/rest/services/Cadastral/FeatureServer/3/query",
+  "idField": "GPIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SubdivisionName",
+    "use_code": "UseCode",
+    "year_built": "Year_Built",
+    "living_area": "FinishedArea",
+    "acres": "DeededAcres",
+    "tax_year": "AssessmentYear",
+    "land_value": "FairMarketValue",
+    "building_value": "ImprovementValue",
+    "assessed_value": "TotalAssessment",
+    "sale_date": "SaleDate",
+    "sale_price": "SalePrice",
+    "deed_book": "Deed_Book",
+    "deed_page": "Page",
+    "owner": [
+      "OwnerName"
+    ],
+    "mail_street": [
+      "OwnerAddress"
+    ],
+    "mail_city": "OwnerCity",
+    "mail_state": "OwnerState",
+    "mail_zip": "OwnerZip",
+    "situs": "Address",
+    "situs_zip": "Zip"
+  }
+}

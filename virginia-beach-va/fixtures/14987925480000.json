@@ -1,0 +1,386 @@
+{
+ "displayFieldName": "PAR_GPIN",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PAR_GPIN": "GPIN",
+  "ST_NUM": "STREET NUMBER",
+  "ST_NAME": "STREET NAME",
+  "ST_TYPE": "STREET TYPE",
+  "ST_DIR": "STREET DIRECTION",
+  "ZIP": "ZIP CODE",
+  "PROP_ADDRESS": "PROPERTY ADDRESS",
+  "LAND_USE": "LAND USE",
+  "SUBDIVISION": "SUBDIVISION",
+  "TAX_AREA": "TAX AREA SQUARE FEET",
+  "FEMA_ZONE_BLDG": "FEMA FLOOD ZONE",
+  "NOISE_ZONE": "AICUZ NOISE ZONE",
+  "AICUZ_ZONE": "AICUZ APZ ZONE",
+  "ZONING": "ZONING",
+  "PROP_CLASS": "PROPERTY CLASS",
+  "MAP_BOOK": "MAP BOOK",
+  "MAP_PAGE": "MAP BOOK PAGE",
+  "INSTRUMENT": "INSTRUMENT NUMBER",
+  "SOIL_TYPE": "SOIL TYPE",
+  "SOIL_DESC": "SOIL DESCRIPTION",
+  "WATERSHED": "REGULATORY WATERSHEDS",
+  "CENSUS_TRACT": "CENSUS TRACT",
+  "CENSUS_BLKGRP": "CENSUS BLOCK GROUP",
+  "CENSUS_BLOCK": "CENSUS BLOCK",
+  "VOTING_DISTRICT_NAME": "CITY COUNCIL DISTRICT",
+  "VOTING_PRECINCT": "VOTING PRECINCT",
+  "AGRID": "PLANNING GRID",
+  "GP_COMP": "COMPOSITE GRID",
+  "GP_10K": "10k GRID",
+  "GP_TAX": "TAX GRID",
+  "SP_X": "SP X",
+  "SP_Y": "SP Y",
+  "MAPBOOK_LINK": "MAPBOOK LINK",
+  "LATITUDE": "LATITUDE",
+  "LONGITUDE": "LONGITUDE",
+  "POLICE_PRECINCT": "POLICE PRECINCT",
+  "POLICE_PATROL_ZONE": "POLICE PATROL ZONE",
+  "RECORDED_GPIN": "RECORDED GPIN",
+  "LOT_NUMBER": "LOT NUMBER",
+  "TAX_DISTRICT": "TAX DISTRICT",
+  "TAX_DISTRICT_DESCRIPTION": "TAX DISTRICT DESCRIPTION",
+  "PLANNING_SUBDIVISION_ID": "PLANNING SUBDIVISION ID",
+  "PLANNING_SUBDIVISION_NAME": "PLANNING SUBDIVISION NAME",
+  "FULL_ADDR": "FULL ADDRESS",
+  "PROP_ADDRESS_SEARCH": "PROPERTY ADDRESS SEARCH",
+  "SHAPE.STArea()": "SHAPE.STArea()",
+  "SHAPE.STLength()": "SHAPE.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PAR_GPIN",
+   "type": "esriFieldTypeString",
+   "alias": "GPIN",
+   "length": 14
+  },
+  {
+   "name": "ST_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "STREET NUMBER",
+   "length": 10
+  },
+  {
+   "name": "ST_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "STREET NAME",
+   "length": 35
+  },
+  {
+   "name": "ST_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "STREET TYPE",
+   "length": 10
+  },
+  {
+   "name": "ST_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "STREET DIRECTION",
+   "length": 5
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP CODE",
+   "length": 5
+  },
+  {
+   "name": "PROP_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "PROPERTY ADDRESS",
+   "length": 50
+  },
+  {
+   "name": "LAND_USE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND USE",
+   "length": 30
+  },
+  {
+   "name": "SUBDIVISION",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVISION",
+   "length": 255
+  },
+  {
+   "name": "TAX_AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAX AREA SQUARE FEET"
+  },
+  {
+   "name": "FEMA_ZONE_BLDG",
+   "type": "esriFieldTypeString",
+   "alias": "FEMA FLOOD ZONE",
+   "length": 15
+  },
+  {
+   "name": "NOISE_ZONE",
+   "type": "esriFieldTypeString",
+   "alias": "AICUZ NOISE ZONE",
+   "length": 10
+  },
+  {
+   "name": "AICUZ_ZONE",
+   "type": "esriFieldTypeString",
+   "alias": "AICUZ APZ ZONE",
+   "length": 10
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "length": 5
+  },
+  {
+   "name": "PROP_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "PROPERTY CLASS",
+   "length": 5
+  },
+  {
+   "name": "MAP_BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "MAP BOOK",
+   "length": 4
+  },
+  {
+   "name": "MAP_PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "MAP BOOK PAGE",
+   "length": 4
+  },
+  {
+   "name": "INSTRUMENT",
+   "type": "esriFieldTypeString",
+   "alias": "INSTRUMENT NUMBER",
+   "length": 20
+  },
+  {
+   "name": "SOIL_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SOIL TYPE",
+   "length": 5
+  },
+  {
+   "name": "SOIL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "SOIL DESCRIPTION",
+   "length": 20
+  },
+  {
+   "name": "WATERSHED",
+   "type": "esriFieldTypeString",
+   "alias": "REGULATORY WATERSHEDS",
+   "length": 55
+  },
+  {
+   "name": "CENSUS_TRACT",
+   "type": "esriFieldTypeString",
+   "alias": "CENSUS TRACT",
+   "length": 6
+  },
+  {
+   "name": "CENSUS_BLKGRP",
+   "type": "esriFieldTypeString",
+   "alias": "CENSUS BLOCK GROUP",
+   "length": 20
+  },
+  {
+   "name": "CENSUS_BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "CENSUS BLOCK",
+   "length": 6
+  },
+  {
+   "name": "VOTING_DISTRICT_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "CITY COUNCIL DISTRICT",
+   "length": 20
+  },
+  {
+   "name": "VOTING_PRECINCT",
+   "type": "esriFieldTypeString",
+   "alias": "VOTING PRECINCT",
+   "length": 4
+  },
+  {
+   "name": "AGRID",
+   "type": "esriFieldTypeString",
+   "alias": "PLANNING GRID",
+   "length": 3
+  },
+  {
+   "name": "GP_COMP",
+   "type": "esriFieldTypeString",
+   "alias": "COMPOSITE GRID",
+   "length": 20
+  },
+  {
+   "name": "GP_10K",
+   "type": "esriFieldTypeString",
+   "alias": "10k GRID",
+   "length": 4
+  },
+  {
+   "name": "GP_TAX",
+   "type": "esriFieldTypeString",
+   "alias": "TAX GRID",
+   "length": 10
+  },
+  {
+   "name": "SP_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "SP X"
+  },
+  {
+   "name": "SP_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "SP Y"
+  },
+  {
+   "name": "MAPBOOK_LINK",
+   "type": "esriFieldTypeString",
+   "alias": "MAPBOOK LINK",
+   "length": 200
+  },
+  {
+   "name": "LATITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LATITUDE"
+  },
+  {
+   "name": "LONGITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LONGITUDE"
+  },
+  {
+   "name": "POLICE_PRECINCT",
+   "type": "esriFieldTypeInteger",
+   "alias": "POLICE PRECINCT"
+  },
+  {
+   "name": "POLICE_PATROL_ZONE",
+   "type": "esriFieldTypeString",
+   "alias": "POLICE PATROL ZONE",
+   "length": 5
+  },
+  {
+   "name": "RECORDED_GPIN",
+   "type": "esriFieldTypeDouble",
+   "alias": "RECORDED GPIN"
+  },
+  {
+   "name": "LOT_NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "LOT NUMBER",
+   "length": 20
+  },
+  {
+   "name": "TAX_DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "TAX DISTRICT",
+   "length": 4
+  },
+  {
+   "name": "TAX_DISTRICT_DESCRIPTION",
+   "type": "esriFieldTypeString",
+   "alias": "TAX DISTRICT DESCRIPTION",
+   "length": 50
+  },
+  {
+   "name": "PLANNING_SUBDIVISION_ID",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PLANNING SUBDIVISION ID"
+  },
+  {
+   "name": "PLANNING_SUBDIVISION_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "PLANNING SUBDIVISION NAME",
+   "length": 50
+  },
+  {
+   "name": "FULL_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "FULL ADDRESS",
+   "length": 61
+  },
+  {
+   "name": "PROP_ADDRESS_SEARCH",
+   "type": "esriFieldTypeString",
+   "alias": "PROPERTY ADDRESS SEARCH",
+   "length": 50
+  },
+  {
+   "name": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STArea()"
+  },
+  {
+   "name": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PAR_GPIN": "14987925480000",
+    "ST_NUM": "2628",
+    "ST_NAME": "SHOREHAVEN",
+    "ST_TYPE": "DR",
+    "ST_DIR": null,
+    "ZIP": "23454",
+    "PROP_ADDRESS": "2628 SHOREHAVEN DR",
+    "LAND_USE": "Single Family or Duplex",
+    "SUBDIVISION": "RVR AND N SHOREHVN MERGED",
+    "TAX_AREA": 40825.57754757,
+    "FEMA_ZONE_BLDG": "Multiple Zones",
+    "NOISE_ZONE": "N/A",
+    "AICUZ_ZONE": "N/A",
+    "ZONING": "R40",
+    "PROP_CLASS": "101",
+    "MAP_BOOK": "0",
+    "MAP_PAGE": "0",
+    "INSTRUMENT": "000000000000000",
+    "SOIL_TYPE": "36",
+    "SOIL_DESC": "TETOTUM",
+    "WATERSHED": "Chesapeake Bay",
+    "CENSUS_TRACT": "043002",
+    "CENSUS_BLKGRP": "0430021",
+    "CENSUS_BLOCK": "1025",
+    "VOTING_DISTRICT_NAME": "District  8",
+    "VOTING_PRECINCT": "010",
+    "AGRID": "I4",
+    "GP_COMP": "1498-55",
+    "GP_10K": "1498",
+    "GP_TAX": "149868",
+    "SP_X": 12197216.4824222,
+    "SP_Y": 3489611.65565618,
+    "MAPBOOK_LINK": "https://media.vbgov.com/rea/plats/0_0.pdf",
+    "LATITUDE": 36.88138703,
+    "LONGITUDE": -76.05751115,
+    "POLICE_PRECINCT": 2,
+    "POLICE_PATROL_ZONE": "221",
+    "RECORDED_GPIN": 14987925480000.0,
+    "LOT_NUMBER": "1",
+    "TAX_DISTRICT": "D08",
+    "TAX_DISTRICT_DESCRIPTION": "Unknown",
+    "PLANNING_SUBDIVISION_ID": 1420,
+    "PLANNING_SUBDIVISION_NAME": "SHOREHAVEN",
+    "FULL_ADDR": "2628 SHOREHAVEN",
+    "PROP_ADDRESS_SEARCH": "2628 SHOREHAVEN DR",
+    "SHAPE.STArea()": 5939.44191809,
+    "SHAPE.STLength()": 616.7049314400086
+   }
+  }
+ ]
+}
