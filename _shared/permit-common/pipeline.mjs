@@ -140,6 +140,17 @@ function seedUnits(mod, text, row, cfg, prepDir) {
   return all.slice(0, cfg.seed.max || 5).map((n) => ({ id: n.permit_number, select: n.permit_number, norm: { ...n, parcel: n.parcel || info.parcel, address: n.address && n.address.line ? n.address : info.address ? { line: info.address } : null } }))
 }
 
+// A list-driven permit (one capture per permit). By default the capture is the permit's own answer and the handler
+// picks the row its request names (requestedId). cfg.listSelect: true is for portals with no request that names one
+// permit: the capture is the day's (or range's) list the index row came from, and the group names the permit in
+// captures.json (`permit`, as seed-driven sources do), so the handler picks the row whose permit number matches it.
+// Without the option nothing changes.
+export function listUnit(mod, text, row, cfg) {
+  if (!cfg.listSelect) return { id: row.permitNumber, norm: mod.extract(text, row.request), select: null }
+  if (!row.permitNumber) throw new Error('listSelect: the index row names no permit')
+  return { id: row.permitNumber, norm: mod.extract(text, row.request, row.permitNumber), select: row.permitNumber }
+}
+
 export async function runPipeline(countyDir, key, prepDir, work) {
   const cdir = path.resolve(repo, countyDir)
   const cfg = JSON.parse(fs.readFileSync(path.join(cdir, 'permit', key + '.config.json'), 'utf8'))
@@ -156,7 +167,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
   for (const d of permits.sort()) {
     const pdir = path.join(prepDir, d)
     const row = JSON.parse(fs.readFileSync(path.join(pdir, 'row.json'), 'utf8'))
-    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f))
+    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f)) || (cfg.listSelect ? fs.readdirSync(pdir).find((f) => f === "document.csv") : undefined)
     if (!capName) {
       res.permits.push({ permit: row.permitNumber, status: 'no_capture' })
       continue
@@ -168,7 +179,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     // (`permit`), on the seed's parcel and site address (taken from the county parcel layer the seed was built from).
     let units
     try {
-      units = cfg.seed ? seedUnits(mod, text, row, cfg, prepDir) : [{ id: row.permitNumber, norm: mod.extract(text, row.request), select: null }]
+      units = cfg.seed ? seedUnits(mod, text, row, cfg, prepDir) : [listUnit(mod, text, row, cfg)]
     } catch (e) {
       res.permits.push({ permit: row.permitNumber, capture: capName, status: 'extract_failed', error: String(e.message) })
       continue
