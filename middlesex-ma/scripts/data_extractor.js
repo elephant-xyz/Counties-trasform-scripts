@@ -584,10 +584,18 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     if (!seen.has(k)) { seen.add(k); people.push(p); }
     return true;
   };
-  for (const text of ownerTexts) {
-    // a line that is a company only because of a trustee marker ("EVELYN K GALLONI TR & GALLONI,EVELYN K TRE") names people
-    // acting as trustees, not a company: it is not written, rather than written as a company or guessed into people
-    if (COMPANY.test(text) && !COMPANY.test(text.replace(/\b(TR|TRS|TRE|TRES|TRUSTEES?)\b/g, " "))) { console.error("owner line names trustees, not written: " + text); continue; }
+  for (let text of ownerTexts) {
+    // a line that is a company only because of a trustee marker ("HADGIS JOHN S TRUSTEE") names people acting as
+    // trustees: the marker is dropped and the names are written as people. A line mixing name orders ("EVELYN K GALLONI
+    // TR & GALLONI,EVELYN K TRE") cannot be read without guessing, so it is not written, and says so
+    const untrusteed = text.replace(/\s*-?\s*\b(TR|TRS|TRE|TRES|TRUSTEES?)\b\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (COMPANY.test(text) && !COMPANY.test(untrusteed)) {
+      const parts = untrusteed.split(/\s*&\s*/);
+      if (/,/.test(untrusteed) && parts.some((p) => !/,/.test(p))) { console.error("trustee line mixes name orders, not written: " + text); continue; }
+      // two short tokens in a row ("GOMBERT TE LJ") are initials, not a first name: not written rather than guessed
+      if (/\b[A-Z]{1,2}\s+[A-Z]{1,2}\b/.test(untrusteed.replace(/\b(ET|AL|UX|ETAL|ETUX)\b/g, " ").replace(/\s+/g, " "))) { console.error("trustee line has only initials for a first name, not written: " + text); continue; }
+      text = untrusteed;
+    }
     if (COMPANY.test(text)) {
       const name = text.replace(/\s+/g, " ").replace(/[\s,;]+$/, "").replace(/\s+(AND|&)$/, "").trim();
       if (!seen.has("c:" + name)) { seen.add("c:" + name); companies.push(name); }
