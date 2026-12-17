@@ -121,3 +121,12 @@ test('header-row tables give row:<header> from the first data row, past a second
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a parcel answered as several polygon pieces is read from its fullest piece', () => {
+  const empty = { parcel_id: '4008701', owner: null, acreage: ' ', transfer_date: null, consideration: null };
+  const a = runIn({ features: [{ attributes: empty }, { attributes: row }] });
+  const b = runIn({ features: [{ attributes: row }] });
+  assert.deepEqual(a.property, b.property);
+  assert.deepEqual(a.sale, b.sale);
+  assert.deepEqual(a.files.sort(), b.files.sort());
+});
