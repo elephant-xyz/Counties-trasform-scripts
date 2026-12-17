@@ -1,0 +1,12 @@
+{
+  "key": "carver-mn-chaska-smartgov",
+  "name": "City of Chaska SmartGov Community",
+  "vendor": "smartgov",
+  "state": "MN",
+  "county": "carver",
+  "fips": "27019",
+  "endpoint": "https://ci-chaska-mn.smartgovcommunity.com",
+  "script": "elephant-xyz/county-scripts#101 carver-mn/permit/carver-mn-chaska-smartgov.js",
+  "status": "recorded",
+  "reason": "Seed-driven script: list() throws by design (per-parcel portal; rows come from the county parcel seed). Not tested in this lane."
+}
