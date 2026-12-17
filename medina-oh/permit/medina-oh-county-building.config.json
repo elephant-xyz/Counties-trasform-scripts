@@ -1,0 +1,20 @@
+{
+  "key": "medina-oh-county-building",
+  "name": "Medina County Building Department permits issued (day lists)",
+  "vendor": "medina-permitlist",
+  "state": "OH",
+  "county": "medina",
+  "countyName": "Medina",
+  "fips": "39103",
+  "endpoint": "https://building.medinaco.org/permits/permitList.php",
+  "script": "elephant-xyz/county-scripts#145 medina-oh/permit/medina-oh-county-building.js",
+  "listSelect": true,
+  "parcelPattern": "^\\d[0-9A-Z]{9,11}$",
+  "parcelPatternSource": "county-scripts medina-oh/county.js (Medina Auditor parcel layer, idField ParcelPIN, idPattern ^\\d[0-9A-Z]{9,11}$); the list prints the PPN in that format (Building entries; Commercial lists print it with dashes)",
+  "parcelLookup": {
+    "layer": "https://services5.arcgis.com/m37BbrYBtVXq1nb8/arcgis/rest/services/Medina_Parcel_Layer_version_2/FeatureServer/0/query",
+    "idField": "ParcelPIN",
+    "situs": "Address",
+    "source": "county-scripts medina-oh/county.js parcel layer; situs Address"
+  }
+}
