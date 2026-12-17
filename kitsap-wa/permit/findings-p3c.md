@@ -1,3 +1,5 @@
+> **kitsap-wa-county-dcd-permits-arcgis: Blocked (terms) 2026-12-17: Washington law, RCW 42.56.070(8), bars agencies from giving out lists of individuals for commercial purposes, and this source's records carry names of individuals: its Project_Name field holds owners' surnames. The source is removed from this PR; its config and handler are deleted in this commit.**
+
 # kitsap-wa permit sources (P3c, 2026-12-17)
 
 Tested with the local test host (3 newest permits) and `_shared/permit-common/pipeline.mjs` (Elephant CLI 2 230def2, pinned schemas). Nothing published.
