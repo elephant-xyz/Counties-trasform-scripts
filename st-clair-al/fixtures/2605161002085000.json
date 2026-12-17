@@ -1,0 +1,457 @@
+{
+ "displayFieldName": "NAME_1",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PPIN": "PPIN",
+  "PARCELID": "Parcel ID",
+  "ADDRESS_1": "Address Line 1",
+  "ADDRESS_2": "Address Line 2",
+  "ADDRESS_3": "Address Line 3",
+  "CITY": "City",
+  "STATE": "State",
+  "SALE_PRICE": "Sale Price",
+  "SALE_DATE": "Sale Date",
+  "PPINS": "Child PPIN Numbers",
+  "Misc": "Note1",
+  "Shape.STArea()": "SHAPE.STArea()",
+  "Shape.STLength()": "SHAPE.STLength()",
+  "PARCEL_SI": "PARCEL_SI",
+  "CALCULAT_1": "CALCULAT_1",
+  "DEEDED_ACR": "DEEDED_ACR",
+  "NAME_1": "NAME_1",
+  "STREET_ADD": "STREET_ADD",
+  "ZIPCODE": "ZIPCODE",
+  "SUBDIVISIO": "SUBDIVISIO",
+  "SUBDIVIS_1": "SUBDIVIS_1",
+  "SUBDIVIS_2": "SUBDIVIS_2",
+  "SUBDIVIS_3": "SUBDIVIS_3",
+  "LAST_DEED_": "LAST_DEED_",
+  "LAST_DEED1": "LAST_DEED1",
+  "PREVIOUS_O": "PREVIOUS_O",
+  "NEIGHBORHO": "NEIGHBORHO",
+  "TAX_DISTRI": "TAX_DISTRI",
+  "EXEMPTION_": "EXEMPTION_",
+  "EXEMPTION1": "EXEMPTION1",
+  "EXEMPTIO_1": "EXEMPTIO_1",
+  "TOTAL_VALU": "TOTAL_VALU",
+  "TOTAL_IMPR": "TOTAL_IMPR",
+  "TOTAL_LAND": "TOTAL_LAND",
+  "SALE_RATIO": "SALE_RATIO",
+  "GOOD_SALE": "GOOD_SALE",
+  "CURRENT_US": "CURRENT_US",
+  "LAND_CODE": "LAND_CODE",
+  "IMP_CLASS": "IMP_CLASS",
+  "IMP_OVERRI": "IMP_OVERRI",
+  "IMP_YEAR_B": "IMP_YEAR_B",
+  "Confirm_Co": "Confirm_Co",
+  "TBD1": "TBD1",
+  "TBD2": "TBD2",
+  "TOTAL_ASSD": "TOTAL_ASSD",
+  "LandCalcTy": "LandCalcTy",
+  "ImportUseC": "ImportUseC",
+  "FactorPct1": "FactorPct1",
+  "LandLocati": "LandLocati",
+  "LandClass": "LandClass",
+  "LandInflue": "LandInflue",
+  "Comment": "Comment",
+  "ActualPric": "ActualPric",
+  "SaleType": "SaleType",
+  "Orig_OP_GI": "Orig_OP_GI",
+  "RecordType": "RecordType",
+  "Orig_OID": "Orig_OID"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PPIN",
+   "type": "esriFieldTypeInteger",
+   "alias": "PPIN"
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "length": 50
+  },
+  {
+   "name": "ADDRESS_1",
+   "type": "esriFieldTypeString",
+   "alias": "Address Line 1",
+   "length": 100
+  },
+  {
+   "name": "ADDRESS_2",
+   "type": "esriFieldTypeString",
+   "alias": "Address Line 2",
+   "length": 100
+  },
+  {
+   "name": "ADDRESS_3",
+   "type": "esriFieldTypeString",
+   "alias": "Address Line 3",
+   "length": 100
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 50
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "length": 10
+  },
+  {
+   "name": "SALE_PRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Price"
+  },
+  {
+   "name": "SALE_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "length": 8
+  },
+  {
+   "name": "PPINS",
+   "type": "esriFieldTypeString",
+   "alias": "Child PPIN Numbers",
+   "length": 254
+  },
+  {
+   "name": "Misc",
+   "type": "esriFieldTypeString",
+   "alias": "Note1",
+   "length": 50
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STLength()"
+  },
+  {
+   "name": "PARCEL_SI",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_SI",
+   "length": 3
+  },
+  {
+   "name": "CALCULAT_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALCULAT_1"
+  },
+  {
+   "name": "DEEDED_ACR",
+   "type": "esriFieldTypeDouble",
+   "alias": "DEEDED_ACR"
+  },
+  {
+   "name": "NAME_1",
+   "type": "esriFieldTypeString",
+   "alias": "NAME_1",
+   "length": 200
+  },
+  {
+   "name": "STREET_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_ADD",
+   "length": 100
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZIPCODE",
+   "length": 20
+  },
+  {
+   "name": "SUBDIVISIO",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVISIO",
+   "length": 50
+  },
+  {
+   "name": "SUBDIVIS_1",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVIS_1",
+   "length": 100
+  },
+  {
+   "name": "SUBDIVIS_2",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVIS_2",
+   "length": 10
+  },
+  {
+   "name": "SUBDIVIS_3",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVIS_3",
+   "length": 10
+  },
+  {
+   "name": "LAST_DEED_",
+   "type": "esriFieldTypeString",
+   "alias": "LAST_DEED_",
+   "length": 10
+  },
+  {
+   "name": "LAST_DEED1",
+   "type": "esriFieldTypeString",
+   "alias": "LAST_DEED1",
+   "length": 10
+  },
+  {
+   "name": "PREVIOUS_O",
+   "type": "esriFieldTypeString",
+   "alias": "PREVIOUS_O",
+   "length": 254
+  },
+  {
+   "name": "NEIGHBORHO",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHO",
+   "length": 100
+  },
+  {
+   "name": "TAX_DISTRI",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_DISTRI",
+   "length": 50
+  },
+  {
+   "name": "EXEMPTION_",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTION_",
+   "length": 10
+  },
+  {
+   "name": "EXEMPTION1",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTION1",
+   "length": 10
+  },
+  {
+   "name": "EXEMPTIO_1",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTIO_1",
+   "length": 50
+  },
+  {
+   "name": "TOTAL_VALU",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_VALU"
+  },
+  {
+   "name": "TOTAL_IMPR",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_IMPR"
+  },
+  {
+   "name": "TOTAL_LAND",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_LAND"
+  },
+  {
+   "name": "SALE_RATIO",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALE_RATIO"
+  },
+  {
+   "name": "GOOD_SALE",
+   "type": "esriFieldTypeString",
+   "alias": "GOOD_SALE",
+   "length": 2
+  },
+  {
+   "name": "CURRENT_US",
+   "type": "esriFieldTypeString",
+   "alias": "CURRENT_US",
+   "length": 1
+  },
+  {
+   "name": "LAND_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_CODE",
+   "length": 254
+  },
+  {
+   "name": "IMP_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "IMP_CLASS",
+   "length": 2
+  },
+  {
+   "name": "IMP_OVERRI",
+   "type": "esriFieldTypeInteger",
+   "alias": "IMP_OVERRI"
+  },
+  {
+   "name": "IMP_YEAR_B",
+   "type": "esriFieldTypeInteger",
+   "alias": "IMP_YEAR_B"
+  },
+  {
+   "name": "Confirm_Co",
+   "type": "esriFieldTypeString",
+   "alias": "Confirm_Co",
+   "length": 5
+  },
+  {
+   "name": "TBD1",
+   "type": "esriFieldTypeString",
+   "alias": "TBD1",
+   "length": 25
+  },
+  {
+   "name": "TBD2",
+   "type": "esriFieldTypeString",
+   "alias": "TBD2",
+   "length": 25
+  },
+  {
+   "name": "TOTAL_ASSD",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_ASSD"
+  },
+  {
+   "name": "LandCalcTy",
+   "type": "esriFieldTypeInteger",
+   "alias": "LandCalcTy"
+  },
+  {
+   "name": "ImportUseC",
+   "type": "esriFieldTypeString",
+   "alias": "ImportUseC",
+   "length": 2
+  },
+  {
+   "name": "FactorPct1",
+   "type": "esriFieldTypeDouble",
+   "alias": "FactorPct1"
+  },
+  {
+   "name": "LandLocati",
+   "type": "esriFieldTypeString",
+   "alias": "LandLocati",
+   "length": 100
+  },
+  {
+   "name": "LandClass",
+   "type": "esriFieldTypeString",
+   "alias": "LandClass",
+   "length": 100
+  },
+  {
+   "name": "LandInflue",
+   "type": "esriFieldTypeInteger",
+   "alias": "LandInflue"
+  },
+  {
+   "name": "Comment",
+   "type": "esriFieldTypeString",
+   "alias": "Comment",
+   "length": 200
+  },
+  {
+   "name": "ActualPric",
+   "type": "esriFieldTypeDouble",
+   "alias": "ActualPric"
+  },
+  {
+   "name": "SaleType",
+   "type": "esriFieldTypeInteger",
+   "alias": "SaleType"
+  },
+  {
+   "name": "Orig_OP_GI",
+   "type": "esriFieldTypeString",
+   "alias": "Orig_OP_GI",
+   "length": 38
+  },
+  {
+   "name": "RecordType",
+   "type": "esriFieldTypeString",
+   "alias": "RecordType",
+   "length": 254
+  },
+  {
+   "name": "Orig_OID",
+   "type": "esriFieldTypeDouble",
+   "alias": "Orig_OID"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 102,
+    "PPIN": 49029,
+    "PARCELID": "2605161002085000",
+    "ADDRESS_1": " ",
+    "ADDRESS_2": "14355 COMMERCE WAY",
+    "ADDRESS_3": " ",
+    "CITY": "HIALEAH",
+    "STATE": "FL",
+    "SALE_PRICE": 245000.0,
+    "SALE_DATE": 1639180800000,
+    "PPINS": " ",
+    "Misc": "SCCBOE",
+    "Shape.STArea()": 8144.09575034075,
+    "Shape.STLength()": 360.3829070820245,
+    "PARCEL_SI": " ",
+    "CALCULAT_1": 0.18696271,
+    "DEEDED_ACR": 0.14,
+    "NAME_1": "MCH SFR PROPERTY OWNER 1 LLC",
+    "STREET_ADD": "8529 DOVER DR",
+    "ZIPCODE": "33016",
+    "SUBDIVISIO": "730",
+    "SUBDIVIS_1": "OLIVER CROSSING 6TH SEC",
+    "SUBDIVIS_2": " ",
+    "SUBDIVIS_3": "65",
+    "LAST_DEED_": "2021",
+    "LAST_DEED1": "17159",
+    "PREVIOUS_O": "GIBSON ALEXANDRIA L & GIBSON MATTHEW C",
+    "NEIGHBORHO": "SO09",
+    "TAX_DISTRI": "Leeds-Leeds School",
+    "EXEMPTION_": " ",
+    "EXEMPTION1": " ",
+    "EXEMPTIO_1": " ",
+    "TOTAL_VALU": 244960.0,
+    "TOTAL_IMPR": 194960.0,
+    "TOTAL_LAND": 50000.0,
+    "SALE_RATIO": 1.0,
+    "GOOD_SALE": " ",
+    "CURRENT_US": " ",
+    "LAND_CODE": "Site_Value=$50,000.00",
+    "IMP_CLASS": "C+",
+    "IMP_OVERRI": 85,
+    "IMP_YEAR_B": 2002,
+    "Confirm_Co": "C",
+    "TBD1": "Y",
+    "TBD2": " ",
+    "TOTAL_ASSD": 49000.0,
+    "LandCalcTy": 4,
+    "ImportUseC": "M",
+    "FactorPct1": 0.0,
+    "LandLocati": " ",
+    "LandClass": " ",
+    "LandInflue": 0,
+    "Comment": "SV",
+    "ActualPric": 50000.0,
+    "SaleType": 2,
+    "Orig_OP_GI": " ",
+    "RecordType": " ",
+    "Orig_OID": 58121.0
+   }
+  }
+ ]
+}
