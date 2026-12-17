@@ -1,0 +1,43 @@
+{
+  "countyName": "Sherburne",
+  "state": "MN",
+  "fips": "27141",
+  "layer": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/0/query",
+  "idField": "county_pin",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "anumber",
+    "situs_predir": "st_pre_dir",
+    "situs_street": "st_name",
+    "situs_suffix": "st_pos_typ",
+    "situs_postdir": "st_pos_dir",
+    "situs_unit": "sub_id1",
+    "situs_zip": "zip",
+    "owner": [
+      "owner_name",
+      "owner_more"
+    ],
+    "mail_street": [
+      "own_add_l1",
+      "own_add_l2",
+      "own_add_l3"
+    ],
+    "mail_city": "own_add_l4",
+    "land_value": "emv_land",
+    "building_value": "emv_bldg",
+    "market_value": "emv_total",
+    "tax_amount": "total_tax",
+    "tax_year": "tax_year",
+    "sale_date": "sale_date",
+    "sale_price": "sale_value",
+    "year_built": "year_built",
+    "living_area": "fin_sq_ft",
+    "units": "num_units",
+    "acres": "acres_deed",
+    "legal": [
+      "abb_legal"
+    ],
+    "subdivision": "plat_name",
+    "use_desc": "useclass1"
+  }
+}
