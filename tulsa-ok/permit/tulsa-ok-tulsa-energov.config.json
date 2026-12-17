@@ -1,0 +1,11 @@
+{
+  "key": "tulsa-ok-tulsa-energov",
+  "name": "City of Tulsa Permitting and Licensing Self Service (EnerGov)",
+  "vendor": "energov",
+  "state": "OK",
+  "county": "tulsa",
+  "countyName": "Tulsa",
+  "fips": "40143",
+  "endpoint": "https://tulsaok-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 tulsa-ok/permit/tulsa-ok-tulsa-energov.js"
+}
