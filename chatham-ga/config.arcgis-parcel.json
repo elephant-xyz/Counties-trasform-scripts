@@ -1,0 +1,42 @@
+{
+  "countyName": "Chatham",
+  "state": "GA",
+  "fips": "13051",
+  "layer": "https://pub.sagis.org/arcgis/rest/services/OpenData/Parcels/MapServer/27/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Legal_Description"
+    ],
+    "use_code": "Property_Use",
+    "year_built": "YearBuilt",
+    "acres": "Acres",
+    "land_value": "FMV_Land",
+    "building_value": "FMV_Building",
+    "market_value": "FairMarketValue",
+    "assessed_value": "Total_Assessment",
+    "sale_price": "Sale_Price",
+    "deed_book": "Sale_Book",
+    "deed_page": "Sale_Page",
+    "owner": [
+      "Owner"
+    ],
+    "mail_street": [
+      "Mailing_Address"
+    ],
+    "mail_city": "Mailing_City",
+    "mail_state": "Mailing_State",
+    "mail_zip": "Mailing_Zip",
+    "situs": "PropAddress_Full",
+    "situs_city": "PropAddress_City",
+    "situs_zip": "PropAddress_Zip"
+  },
+  "dateParts": {
+    "sale_date": [
+      "Sale_YY",
+      "Sale_MM",
+      "Sale_DD"
+    ]
+  }
+}

@@ -1,0 +1,424 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_id",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.tax_parcels.tax_id",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "Jackson_SDE.DBO.tax_parcels.GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EDIT_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Jackson_SDE.DBO.tax_parcels.EDIT_DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.tax_parcels.REALKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acre_calc",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.tax_parcels.acre_calc",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.OWNKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NO",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.HOUSE_NO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.STREET_NAM",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDGMD",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.LANDGMD",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDISTRIC",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.TAXDISTRIC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOMEEXEMPT",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.HOMEEXEMPT",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.DIGCLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGSTRAT",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.DIGSTRAT",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACC",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.ACC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESIRE",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.DESIRE",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.TOTALACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIGHBHOOD",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.NEIGHBHOOD",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.FMVRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVCOM",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.FMVCOM",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVACC",
+   "type": "esriFieldTypeDouble",
+   "alias": "Jackson_SDE.DBO.REALPROP2010.FMVACC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "LASTNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS1",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS3",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS3",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDISTR",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDISTR",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAPID",
+   "type": "esriFieldTypeString",
+   "alias": "MAPID",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMMENTS",
+   "type": "esriFieldTypeString",
+   "alias": "COMMENTS",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REFERENCE",
+   "type": "esriFieldTypeString",
+   "alias": "REFERENCE",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "created_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "tax_id": "001    001A",
+    "GlobalID": "1bbe5327-dbdf-41a5-a04f-ff50bc7166d3",
+    "EDIT_DATE": 1528156800000,
+    "REALKEY": 16357,
+    "acre_calc": 0,
+    "OWNKEY": 107880,
+    "HOUSE_NO": 2318,
+    "STREET_NAM": "ILA ROAD",
+    "LANDGMD": "255",
+    "PARCEL_NO": "001    001A",
+    "LEGAL_DESC": "1.349 ACRES PBK 10 PG 17",
+    "TAXDISTRIC": "19",
+    "HOMEEXEMPT": "L2",
+    "DIGCLASS": "R",
+    "DIGSTRAT": "3",
+    "ACC": 5,
+    "DESIRE": "C",
+    "TOTALACRES": 1.35,
+    "NEIGHBHOOD": "R001",
+    "ZIP": "30529",
+    "FMVRES": 23665,
+    "FMVCOM": 0,
+    "FMVACC": 490,
+    "LASTNAME": "MERK JERRY L & VIRGINIA A",
+    "ADDRESS1": " ",
+    "ADDRESS2": "POST OFFICE BOX 206",
+    "ADDRESS3": " ",
+    "CITY": "COMMERCE",
+    "STATE": "GA",
+    "TAXDISTR": "19",
+    "MAPID": "001",
+    "PIN": "001A",
+    "COMMENTS": "Steve Cumblidge",
+    "REFERENCE": "ADJACENT",
+    "created_user": "joellogan",
+    "created_date": 1797004110095,
+    "last_edited_user": "joellogan",
+    "last_edited_date": 1797004110095,
+    "Shape__Area": 9084.671875,
+    "Shape__Length": 390.88525773657426
+   }
+  }
+ ]
+}

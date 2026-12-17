@@ -1,0 +1,40 @@
+{
+  "countyName": "Columbia",
+  "state": "GA",
+  "fips": "13073",
+  "layer": "https://gis.columbiacountyga.gov/host/rest/services/PublicAccess/LandData/FeatureServer/1003/query",
+  "idField": "ParcelNum",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Tax_Legal_Description1",
+      "Tax_Legal_Description2",
+      "Tax_Legal_Description3"
+    ],
+    "year_built": "Tax_Actual_Year_Built",
+    "acres": [
+      "Tax_Deed_Acreage",
+      "GIS_Calculated_Acres"
+    ],
+    "land_value": "Tax_Land_Value",
+    "building_value": "Tax_Improvement_Value",
+    "market_value": "Tax_Total_Value",
+    "sale_date": "Tax_Last_Sale_Date",
+    "sale_price": "Tax_SaleAmount",
+    "deed_book": "Tax_Deed_Book",
+    "deed_page": "Tax_Deed_Page",
+    "owner": [
+      "Tax_OwnerName1"
+    ],
+    "mail_street": [
+      "Tax_Mailing_Address1"
+    ],
+    "mail_city": "Tax_Mailing_City",
+    "mail_state": "Tax_Mailing_State",
+    "mail_zip": "Tax_Mailing_Zipcode",
+    "situs": "Tax_Physical_Address",
+    "use_code": "Tax_Land_Code",
+    "use_desc": "Tax_Property_Use",
+    "living_area": "Tax_Total_Finished_Area"
+  }
+}

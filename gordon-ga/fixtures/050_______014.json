@@ -1,0 +1,266 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "X",
+   "type": "esriFieldTypeDouble",
+   "alias": "X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMMUNITY",
+   "type": "esriFieldTypeString",
+   "alias": "COMMUNITY",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET",
+   "type": "esriFieldTypeString",
+   "alias": "STREET",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NO",
+   "type": "esriFieldTypeDouble",
+   "alias": "HOUSE_NO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXTENSION",
+   "type": "esriFieldTypeString",
+   "alias": "EXTENSION",
+   "sqlType": "sqlTypeOther",
+   "length": 11,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDMARK",
+   "type": "esriFieldTypeString",
+   "alias": "LANDMARK",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "REALKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CNTY_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "CNTY_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Num",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_Num",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City_St_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "City_St_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY_CD",
+   "type": "esriFieldTypeString",
+   "alias": "CITY_CD",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Alias1",
+   "type": "esriFieldTypeString",
+   "alias": "Alias1",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Alias2",
+   "type": "esriFieldTypeString",
+   "alias": "Alias2",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Pre_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Pre_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PREFIX",
+   "type": "esriFieldTypeString",
+   "alias": "PREFIX",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Quadrant",
+   "type": "esriFieldTypeString",
+   "alias": "Quadrant",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Type",
+   "type": "esriFieldTypeString",
+   "alias": "Type",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "X": -84.91247536,
+    "Y": 34.62481973,
+    "COMMUNITY": "RESACA",
+    "STREET": "FOG",
+    "HOUSE_NO": 835,
+    "EXTENSION": " ",
+    "ADDRESS": "835 FOG RD NE",
+    "LANDMARK": "MOBILE HOME",
+    "REALKEY": 5636,
+    "CNTY_PIN": "050       014",
+    "OWN_TYPE": "RESIDENTIAL",
+    "Parcel_Num": "050-014",
+    "City_St_Zip": "RESACA GA 30735",
+    "CITY_CD": "RES",
+    "Alias1": null,
+    "Alias2": null,
+    "Pre_Type": null,
+    "PREFIX": null,
+    "Quadrant": "NE",
+    "Type": "RD",
+    "NAME": null,
+    "City": "Resaca",
+    "State": "GA",
+    "Zip": "30735"
+   }
+  }
+ ]
+}

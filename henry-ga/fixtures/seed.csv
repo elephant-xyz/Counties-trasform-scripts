@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+001-01001000,001-01001000,GET,https://services1.arcgis.com/W8nsWsU3ZKxVPuk7/arcgis/rest/services/HenryCountyParcels/FeatureServer/0/query,"{""where"":[""PARCEL_ID='001-01001000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","280 TALMADGE RD, GA",Henry,13151
+005A01096000,005A01096000,GET,https://services1.arcgis.com/W8nsWsU3ZKxVPuk7/arcgis/rest/services/HenryCountyParcels/FeatureServer/0/query,"{""where"":[""PARCEL_ID='005A01096000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","450 LIMERICK WAY, GA",Henry,13151
+003A01039000,003A01039000,GET,https://services1.arcgis.com/W8nsWsU3ZKxVPuk7/arcgis/rest/services/HenryCountyParcels/FeatureServer/0/query,"{""where"":[""PARCEL_ID='003A01039000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","552 SPEEDWAY BLVD, GA",Henry,13151

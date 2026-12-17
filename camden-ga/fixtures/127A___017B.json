@@ -1,0 +1,355 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeString",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Name",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RealKey",
+   "type": "esriFieldTypeString",
+   "alias": "RealKey",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CreatedByR",
+   "type": "esriFieldTypeString",
+   "alias": "CreatedByR",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RetiredByR",
+   "type": "esriFieldTypeString",
+   "alias": "RetiredByR",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "StatedArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StatedAr_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "StatedAr_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Calculated",
+   "type": "esriFieldTypeDouble",
+   "alias": "Calculated",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MiscloseRa",
+   "type": "esriFieldTypeDouble",
+   "alias": "MiscloseRa",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MiscloseDi",
+   "type": "esriFieldTypeDouble",
+   "alias": "MiscloseDi",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IsSeed",
+   "type": "esriFieldTypeInteger",
+   "alias": "IsSeed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Leng",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Leng",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALIDATION",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALIDATION",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISParcel",
+   "type": "esriFieldTypeString",
+   "alias": "GISParcel",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "REALKEY_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NO",
+   "type": "esriFieldTypeDouble",
+   "alias": "HOUSE_NO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAM",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "LASTNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CURR_VAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "CURR_VAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "FMVRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVCOM",
+   "type": "esriFieldTypeDouble",
+   "alias": "FMVCOM",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVACC",
+   "type": "esriFieldTypeDouble",
+   "alias": "FMVACC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "DIGCLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDISTRIC",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAXDISTRIC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YR_BUILT",
+   "type": "esriFieldTypeDouble",
+   "alias": "YR_BUILT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HEATEDAREA",
+   "type": "esriFieldTypeString",
+   "alias": "HEATEDAREA",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING_AD",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_AD",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING_CI",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_CI",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING_ST",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ST",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING_ZI",
+   "type": "esriFieldTypeDouble",
+   "alias": "MAILING_ZI",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 1,
+    "GlobalID": "{E60D4B46-CAD2-44EB-8AE7-7DB24386F104}",
+    "Name": "127A   017B",
+    "RealKey": "6827",
+    "CreatedByR": " ",
+    "RetiredByR": " ",
+    "StatedArea": 0,
+    "StatedAr_1": 109402,
+    "Calculated": 0.75921569108,
+    "MiscloseRa": 0,
+    "MiscloseDi": 0,
+    "IsSeed": 0,
+    "Shape_Leng": 734.554309039,
+    "VALIDATION": 2,
+    "GISParcel": "127A017B",
+    "REALKEY_1": 6827,
+    "PARCEL_NO": "127A   017B",
+    "HOUSE_NO": 42,
+    "STREET_NAM": "PHOENIX",
+    "LASTNAME": "LEVERETTE ANSLIE HENDERSON &",
+    "CURR_VAL": 241780,
+    "FMVRES": 227780,
+    "FMVCOM": 0,
+    "FMVACC": 0,
+    "DIGCLASS": "R",
+    "TAXDISTRIC": 43,
+    "YR_BUILT": 2005,
+    "HEATEDAREA": "2400",
+    "MAILING_AD": "FARRA JAMES LEVERETTE",
+    "MAILING_CI": "WAVERLY",
+    "MAILING_ST": "GA",
+    "MAILING_ZI": 31565,
+    "OBJECTID_1": 12143,
+    "Shape__Area": 4197.044921875,
+    "Shape__Length": 261.7652313094786
+   }
+  }
+ ]
+}
