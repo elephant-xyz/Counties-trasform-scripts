@@ -1,0 +1,11 @@
+{
+  "key": "washtenaw-mi-ann-arbor-stream",
+  "name": "City of Ann Arbor STREAM",
+  "vendor": "energov",
+  "state": "MI",
+  "county": "washtenaw",
+  "countyName": "Washtenaw",
+  "fips": "26161",
+  "endpoint": "https://stream.a2gov.org/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#97 washtenaw-mi/permit/washtenaw-mi-ann-arbor-stream.js"
+}
