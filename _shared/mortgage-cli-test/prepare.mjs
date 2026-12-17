@@ -12,7 +12,9 @@
 // OCR: ocr.swift (Apple Vision) on the first `pagesToRead` pages; the package's exported
 // `orderPage` turns each page's boxes into text, and `record` + `seed` decide the Seed exactly as
 // the node does. No county handler exports a parcelIdentifier yet, so `seed` holds every loan.
-//   --seed none      (default) one Seedless input holding every loan (needs elephant-cli#299)
+//   --seed none      (default) every loan held (no rule) -> one Seedless input (needs elephant-cli#299)
+//   --seed county    the county handler's parcelIdentifier (--county-handler <handler.js>), as the
+//                    node does: a loan with a parcel + address gets its own seeded input
 //   --seed document  TEST ONLY: a loan whose document prints a parcel number and a property address
 //                    gets its own input with that printed parcel (no county normalization) and
 //                    address as its Seed, so a CLI that requires parcel.json/address.json can run.
@@ -29,6 +31,13 @@ for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].slice(2)] = p
 const run = resolve(a.run ?? 'run')
 const pkg = await import(pathToFileURL(resolve(a.package)).href)
 const seedMode = a.seed ?? 'none'
+// --seed county: the county handler's own parcelIdentifier (--county-handler <handler.js>), as the node does.
+const countyRule =
+  seedMode === 'county'
+    ? (await import(pathToFileURL(resolve(a['county-handler'])).href)).parcelIdentifier
+    : undefined
+if (seedMode === 'county' && typeof countyRule !== 'function')
+  throw Error('--seed county needs --county-handler exporting parcelIdentifier')
 
 // OCR once per document; keep the box items so a rerun does not OCR again.
 const docsDir = join(run, 'docs')
@@ -56,7 +65,7 @@ for (const d of docs) {
   const decided =
     seedMode === 'document'
       ? pkg.seed(extraction, (printed) => printed.trim() || null)
-      : pkg.seed(extraction)
+      : pkg.seed(extraction, countyRule)
   loans.push({ n: Number(d), row, texts, record: rec, seed: decided })
   writeFileSync(join(dir, 'record.json'), JSON.stringify({ ...rec, seed: decided }, null, 2))
 }
@@ -102,7 +111,7 @@ for (const g of groups) {
   }
   rmSync(dir + '.zip', { force: true })
   execFileSync('zip', ['-qrX', dir + '.zip', '.'], { cwd: dir })
-  summary.push({ input: g.name, seed: g.seed ? 'document (test)' : 'none', loans: g.loans.map((l) => l.row.instrumentNumber) })
+  summary.push({ input: g.name, seed: g.seed ? (seedMode === 'county' ? 'county parcelIdentifier' : 'document (test)') : 'none', loans: g.loans.map((l) => l.row.instrumentNumber) })
 }
 const report = loans.map((l) => ({
   instrumentNumber: l.row.instrumentNumber,

@@ -26,13 +26,14 @@ const UA =
 function args(argv) {
   const out = { _: [] }
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith('--')) out[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') ? true : argv[++i]
+    if (argv[i].startsWith('--')) out[argv[i].slice(2)] = argv[i + 1] === undefined || argv[i + 1].startsWith('--') ? true : argv[++i]
     else out._.push(argv[i])
   }
   return out
 }
 
-export function makeTools({ host, paceMs = 1500, cheerioFrom, outDir, log = () => {} }) {
+export function makeTools({ host, paceMs = 1500, cheerioFrom, outDir, log = () => {}, dump = false }) {
+  let n = 0
   if (!host) throw Error('--host is required (the one recorder host this run may reach)')
   if (paceMs < 1500) throw Error('--pace-ms must be at least 1500')
   const jar = new Map() // cookie name -> value, only from this host's own Set-Cookie answers
@@ -73,6 +74,12 @@ export function makeTools({ host, paceMs = 1500, cheerioFrom, outDir, log = () =
       const out = {}
       res.headers.forEach((v, k) => (out[k] = v))
       log({ t: new Date(started).toISOString(), method: spec.method ?? 'GET', url: url.origin + url.pathname, status: res.status, bytes: body.length })
+      // --dump keeps each answer (debugging a handler; never commit these).
+      if (dump) {
+        mkdirSync(join(outDir, 'responses'), { recursive: true })
+        writeFileSync(join(outDir, 'responses', String(++n).padStart(3, '0') + '.txt'), `${spec.method ?? 'GET'} ${url.href}\n${spec.body ?? ''}\n${res.status} ${JSON.stringify(out)}\n\n`)
+        writeFileSync(join(outDir, 'responses', String(n).padStart(3, '0') + '.body'), body)
+      }
       return { status: res.status, body, headers: out }
     }
     const p = queue.then(run, run)
@@ -108,6 +115,7 @@ async function main() {
     cheerioFrom: a.cheerio ?? resolve(process.env.HOME, 'oracle-jobs/tx/wt/cs-mortgage'),
     outDir,
     log,
+    dump: Boolean(a.dump),
   })
   const handler = await import(pathToFileURL(resolve(a.handler)).href)
   const params = { county: a.county, disclaimerApproved: false }
