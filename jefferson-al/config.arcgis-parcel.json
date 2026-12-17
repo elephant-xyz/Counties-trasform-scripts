@@ -1,0 +1,34 @@
+{
+  "countyName": "Jefferson",
+  "state": "AL",
+  "fips": "01073",
+  "layer": "https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Legal_Desc",
+      "LegalRemarks"
+    ],
+    "subdivision": "SUBDIV_NAME",
+    "use_code": "Cls",
+    "acres": [
+      "ACRES_APR",
+      "GIS_ACRES"
+    ],
+    "assessed_value": "AssdValue",
+    "owner": [
+      "OWNERNAME",
+      "Name2"
+    ],
+    "mail_street": [
+      "PROP_MAIL"
+    ],
+    "mail_city": "CITYMAIL",
+    "mail_state": "STATE_Mail",
+    "mail_zip": "ZIP_MAIL",
+    "situs": "ADDRAPT_PS",
+    "situs_city": "Property_City",
+    "situs_zip": "ZIP"
+  }
+}

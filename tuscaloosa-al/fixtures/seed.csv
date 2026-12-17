@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0103050000005003,0103050000005003,GET,https://services.arcgis.com/AWzSDaKZ41uuVges/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""pclnum='0103050000005003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","23801 HWY 69N, AL",Tuscaloosa,01125
+0103050000009000,0103050000009000,GET,https://services.arcgis.com/AWzSDaKZ41uuVges/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""pclnum='0103050000009000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","23700 HWY 69 N, AL",Tuscaloosa,01125
+0103050000005002,0103050000005002,GET,https://services.arcgis.com/AWzSDaKZ41uuVges/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""pclnum='0103050000005002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","14011 WALLACE FERRY RD, AL",Tuscaloosa,01125
