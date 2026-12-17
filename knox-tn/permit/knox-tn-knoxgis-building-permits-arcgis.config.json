@@ -1,0 +1,27 @@
+{
+  "key": "knox-tn-knoxgis-building-permits-arcgis",
+  "name": "KnoxGIS Building Permits (Knox County, Knoxville, Farragut)",
+  "vendor": "arcgis",
+  "state": "TN",
+  "county": "knox",
+  "countyName": "Knox",
+  "fips": "47093",
+  "endpoint": "https://services1.arcgis.com/QWaOgwdmpqI9HUzf/arcgis/rest/services/BuildingPermits_KNO/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#141 knox-tn/permit/knox-tn-knoxgis-building-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PERMITNUMBER",
+    "parcel": "PARCELID",
+    "address": "ADDRESS",
+    "issued": "DATEISSUED",
+    "type": [
+      "PERMITTYPE",
+      "USEOCCUPANCY"
+    ],
+    "action": [
+      "CLASSWORK"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ]
+  }
+}
