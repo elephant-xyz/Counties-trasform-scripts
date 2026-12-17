@@ -1,0 +1,34 @@
+{
+  "key": "philadelphia-pa-philadelphia-carto-permits",
+  "name": "City of Philadelphia Permits (Carto)",
+  "vendor": "carto",
+  "state": "PA",
+  "county": "philadelphia",
+  "countyName": "Philadelphia",
+  "fips": "42101",
+  "endpoint": "https://phl.carto.com/api/v2/sql",
+  "script": "elephant-xyz/county-scripts#107 philadelphia-pa/permit/philadelphia-pa-philadelphia-carto-permits.js",
+  "fields": {
+    "permit_number": "permitnumber",
+    "address": "address",
+    "zip": "zip",
+    "status": "status",
+    "issued": "permitissuedate",
+    "completed": "certificateofoccupancydate",
+    "type": [
+      "typeofwork",
+      "permitdescription",
+      "permittype"
+    ],
+    "action": [
+      "typeofwork"
+    ],
+    "description": [
+      "approvedscopeofwork"
+    ],
+    "contractor": [
+      "contractorname"
+    ],
+    "parcel": "opa_account_num"
+  }
+}
