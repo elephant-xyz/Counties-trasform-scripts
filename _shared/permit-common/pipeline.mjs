@@ -97,7 +97,8 @@ export function addressFromFeatures(features, L, state) {
   for (const f of features) {
     const a = f.attributes || {}
     const line = norm(parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' '))
-    if (!/^\d+[A-Z]?\s+\S/.test(line)) continue
+    // a house number and a street; a grid road name alone (Indiana '600 N' is County Road 600 North) is no site address
+    if (!/^\d+[A-Z]?\s+\S/.test(line) || /^\d+[A-Z]?\s+(N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)$/.test(line)) continue
     const city = L.city ? norm(a[L.city]) : ''
     const zip = L.zip ? (String(a[L.zip] == null ? '' : a[L.zip]).match(/\d{5}/) || [''])[0] : ''
     found.add([line, city, [L.state || state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))

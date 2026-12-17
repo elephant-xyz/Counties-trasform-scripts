@@ -45,3 +45,11 @@ test('parcel-number field: the distinct county ids', () => {
   assert.deepEqual(parcelsByNumber([feat({ parno: '0926-00-30-1285.000', altparno: 'A71 297' })], Lb), ['0926-00-30-1285.000'])
   assert.deepEqual(parcelsByNumber([feat({ parno: 'a' }), feat({ parno: 'a' }), feat({ parno: 'b' })], Lb), ['a', 'b'])
 })
+
+test('a grid road name alone is no site address', async () => {
+  const { addressFromFeatures } = await import('../pipeline.mjs')
+  const L = { idField: 'parcel_id', situs: 'prop_add', city: 'prop_city', zip: 'prop_zip' }
+  const r = addressFromFeatures([feat({ parcel_id: '41-04-14-034-013.000-037', prop_add: '600 N', prop_city: 'GREENWOOD', prop_zip: '46143' })], L, 'IN')
+  assert.equal(r.address, undefined)
+  assert.equal(addressFromFeatures([feat({ parcel_id: '1', prop_add: '5250 N 625 W', prop_city: 'BARGERSVILLE', prop_zip: '46106' })], L, 'IN').address, '5250 N 625 W, BARGERSVILLE, IN 46106')
+})
