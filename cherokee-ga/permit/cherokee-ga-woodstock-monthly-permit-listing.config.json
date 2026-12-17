@@ -1,12 +1,44 @@
 {
   "key": "cherokee-ga-woodstock-monthly-permit-listing",
   "name": "City of Woodstock Monthly Permit Listing",
-  "vendor": "files",
+  "vendor": "report",
   "state": "GA",
   "county": "cherokee",
   "fips": "13057",
   "endpoint": "https://www.woodstockga.gov/your_government/departments/community_development/monthly_permit_listing.php",
-  "script": "elephant-xyz/county-scripts#100 cherokee-ga/permit/cherokee-ga-woodstock-monthly-permit-listing.js",
-  "status": "recorded",
-  "reason": "The report listing page answered HTTP 503 (twice). Not tested further."
+  "script": "elephant-xyz/county-scripts#149 cherokee-ga/permit/cherokee-ga-woodstock-monthly-permit-listing.js",
+  "countyName": "Cherokee",
+  "capture": "pdf",
+  "addressClass": "normalized_address",
+  "report": {
+    "start": "^P[A-Z0-9]{2,3}-\\d{6}-",
+    "drop": [
+      "^Permit # Work Class",
+      "^Total Permits For Category",
+      "^Monthly Issued Permits",
+      "^\\d{2}/\\d{2}/\\d{4}$"
+    ],
+    "fields": {
+      "PERMIT": [
+        "^(P[A-Z0-9]{2,3}-\\d{6}-)",
+        "^P[A-Z0-9]{2,3}-\\d{6}-(?:\\d{4}\\b)?.*\\n(\\d{4})\\b|^P[A-Z0-9]{2,3}-\\d{6}-(\\d{4})"
+      ],
+      "STATUS": "^P[A-Z0-9]{2,3}-\\d{6}-\\S*\\s+.*?\\b(Issued|Expired|Finaled|Closed|Void|Active)\\b",
+      "ADDR": "\\b(?:Issued|Expired|Finaled|Closed|Void|Active)\\s+(\\d+\\s+.+?)(?=\\s+(?:\\d{1,2}/\\d{1,2}/\\d{2,4}|[a-z]|[A-Z][a-z]))",
+      "ISSUED": "(\\d{2}/\\d{2}/\\d{4})\\s+\\d{2}/\\d{2}/\\d{4}",
+      "WORK": "^P[A-Z0-9]{2,3}-\\d{6}-\\S*\\s+(.+?)\\s+(?:Issued|Expired|Finaled|Closed|Void|Active)\\b"
+    },
+    "pages": 1,
+    "take": 3
+  },
+  "fields": {
+    "permit_number": "PERMIT",
+    "address": "ADDR",
+    "issued": "ISSUED",
+    "status": "STATUS",
+    "type": [
+      "WORK"
+    ]
+  },
+  "note": "No parcel number printed, and Cherokee County has no open parcel layer (county lane: blocked_no_source), so no permit can be linked."
 }
