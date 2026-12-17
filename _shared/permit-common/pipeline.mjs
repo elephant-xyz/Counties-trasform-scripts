@@ -143,6 +143,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       if (c.reformatted) {
         p.sourceParcel = c.reformatted
         norm.parcel = c.parcel
+        p.parcel = c.parcel
       } else if (c.dropped) {
         p.sourceParcel = c.dropped
         p.parcelFormat = c.reason
