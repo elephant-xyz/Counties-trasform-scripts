@@ -4,7 +4,7 @@
 // published public dashboard: displayIdentifier (the permit number), recordTemplate.name (the permit type),
 // submittedAt / issuedAt (ISO date-times, read as the city's local day with CONFIG.utcOffsetHours), addressDisplay
 // ("16 W 1400 S, PAYSON, UT 84651"), the parcel (mainBackwardsCompatibleLocationInformation.parcelDisplayName, else its
-// "Parcel ID" field), and the public form fields: a description or scope of work, a contractor or company name, and
+// "Parcel ID" field; or the location field CONFIG.parcelField names), and the public form fields: a description or scope of work, a contractor or company name, and
 // the owner-builder question ("Will the work be performed by the property owner ...?" Yes/No). The record carries no
 // status text; the status comes from the dates. Plain JSON reading, so the handler needs no library.
 const VENDOR = {
@@ -36,7 +36,9 @@ const VENDOR = {
       for (const f of loc.fields || []) if (String(f.key || "").toLowerCase() === key) return t(f.value);
       return null;
     };
-    const parcel = t(loc.parcelDisplayName) || locField("parcel id");
+    // CONFIG.parcelField names the location field that prints the county's own parcel id when the dashboard's parcel
+    // display name is in another format (Williamson TN: "LRSN"; Camden GA: "Name"); else the parcel display name.
+    const parcel = CONFIG && CONFIG.parcelField ? locField(String(CONFIG.parcelField).toLowerCase()) : t(loc.parcelDisplayName) || locField("parcel id");
     const full = t(r.addressDisplay) || t(loc.address && loc.address.str) || locField("site address");
     let address = null;
     if (full) {
