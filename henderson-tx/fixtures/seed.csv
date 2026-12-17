@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+256900,256900,GET,https://services7.arcgis.com/4x7oelC9W8TNucjG/arcgis/rest/services/HendersonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=256900""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2036 CR 2105, TX",Henderson,48213
+255088,255088,GET,https://services7.arcgis.com/4x7oelC9W8TNucjG/arcgis/rest/services/HendersonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=255088""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","616 BUFFALO, TOOL, TX",Henderson,48213
+221562,221562,GET,https://services7.arcgis.com/4x7oelC9W8TNucjG/arcgis/rest/services/HendersonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=221562""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","272 KELLY LN, TX",Henderson,48213

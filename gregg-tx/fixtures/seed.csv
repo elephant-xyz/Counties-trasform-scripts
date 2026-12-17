@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+21111,21111,GET,https://services7.arcgis.com/GGLRLGImTaR7VQAH/arcgis/rest/services/GreggCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=21111""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2029 ALPINE RD, LONGVIEW, TX 75605",Gregg,48183
+200052,200052,GET,https://services7.arcgis.com/GGLRLGImTaR7VQAH/arcgis/rest/services/GreggCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=200052""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","185 LAKE ESTATES TRL, LONGVIEW, TX 75605",Gregg,48183
+22248,22248,GET,https://services7.arcgis.com/GGLRLGImTaR7VQAH/arcgis/rest/services/GreggCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=22248""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","634 ENGLISH LN, LONGVIEW, TX 75605",Gregg,48183

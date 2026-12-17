@@ -1,0 +1,39 @@
+{
+  "countyName": "Grayson",
+  "state": "TX",
+  "fips": "48181",
+  "layer": "https://services1.arcgis.com/EVxyUkKpll765a5X/arcgis/rest/services/Grayson_Appraisal_Parcel_Map_WFL1/FeatureServer/13/query",
+  "idField": "PropertyId",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LegalDescription"
+    ],
+    "acres": "LegalAcreage",
+    "tax_year": "Year",
+    "land_value": "LandValue",
+    "building_value": "ImprovementValue",
+    "market_value": "MarketValue",
+    "sale_date": "DeedDate",
+    "deed_book": "DeedVolume",
+    "deed_page": "DeedPage",
+    "instrument": "DeedNumber",
+    "owner": [
+      "OwnerName"
+    ],
+    "mail_street": [
+      "AddressLine1",
+      "AddressLine2",
+      "AddressLine3"
+    ],
+    "mail_city": "AddressCity",
+    "mail_state": "AddressState",
+    "mail_zip": "AddressZip",
+    "situs_number": "SitusNumber",
+    "situs_predir": "SitusStreetPrefix",
+    "situs_street": "SitusStreet",
+    "situs_suffix": "SitusStreetSufix",
+    "situs_city": "SitusCity",
+    "situs_zip": "SitusZip"
+  }
+}

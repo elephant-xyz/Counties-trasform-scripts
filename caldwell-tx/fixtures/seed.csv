@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+136712,136712,GET,https://services.arcgis.com/rVxY74DxxIDrDbc0/arcgis/rest/services/CaldwellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=136712""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5510 OLD McMAHAN, LOCKHART, TX 78644",Caldwell,48055
+134456,134456,GET,https://services.arcgis.com/rVxY74DxxIDrDbc0/arcgis/rest/services/CaldwellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=134456""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1264 TENNEY CREEK, DALE, TX 78616",Caldwell,48055
+51296,51296,GET,https://services.arcgis.com/rVxY74DxxIDrDbc0/arcgis/rest/services/CaldwellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=51296""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2125 BORCHERT, LOCKHART, TX 78644",Caldwell,48055

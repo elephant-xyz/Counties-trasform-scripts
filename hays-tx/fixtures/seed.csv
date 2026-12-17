@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+101279,101279,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/HaysCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=101279""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","186 MCDOUGLAS CV, DRIPPING SPRINGS, TX 78620",Hays,48209
+166803,166803,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/HaysCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=166803""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1285 HARWELL LOOP, KYLE, TX 78640",Hays,48209
+152434,152434,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/HaysCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=152434""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","149 AREZZO WAY, DRIPPING SPRINGS, TX 78620",Hays,48209
