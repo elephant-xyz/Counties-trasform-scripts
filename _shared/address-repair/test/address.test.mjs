@@ -192,3 +192,22 @@ test('two-letter county suffixes CR, BV, PY, TL, only for a text that does not p
   assert.equal(parseAddress('12611 RIFLEMAN TRL TL, CYPRESS, TX 77429').reason, 'UNPARSEABLE');
   assert.deepEqual([f('500 CR 23').street_name, f('500 CR 23').street_suffix_type], ['CR 23', null]);
 });
+
+test('a spelled-out leading direction is a pre-directional, as USPS Pub 28 standardizes it', () => {
+  // "SOUTH BEND DR" (Durham NC) reads S + BEND like "WEST MAIN ST" reads W + MAIN; only a direction directly
+  // before the sole suffix is the name itself ("NORTH ST", "NORTH BLVD W").
+  const x = f('315 SOUTH BEND DR, DURHAM, NC 27713');
+  assert.equal(x.street_pre_directional_text, 'S');
+  assert.equal(x.street_name, 'BEND');
+  assert.equal(f('100 WEST MAIN ST, ROCHESTER, NH 03867').street_pre_directional_text, 'W');
+  assert.equal(f('10 NORTH ST, RALEIGH, NC 27601').street_name, 'NORTH');
+});
+
+test("a state's numbered route is the street name, not a unit (Johnston NC)", () => {
+  const x = f('12340 NC HWY 210, ANGIER, NC 27501');
+  assert.equal(x.street_name, 'NC HWY 210');
+  assert.equal(x.street_suffix_type, null);
+  assert.equal(x.unit_identifier, null);
+  assert.equal(f('500 SC HIGHWAY 72, CLINTON, SC 29325').street_name, 'SC HIGHWAY 72');
+  assert.equal(f('500 US HIGHWAY 27 N, CLERMONT, FL 34711').street_post_directional_text, 'N');
+});
