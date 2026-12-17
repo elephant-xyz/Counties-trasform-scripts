@@ -1,0 +1,13 @@
+{
+  "key": "comal-tx-new-braunfels-publicsearch",
+  "name": "City of New Braunfels Building Permits public search",
+  "vendor": "new-braunfels-publicsearch",
+  "state": "TX",
+  "county": "comal",
+  "countyName": "Comal",
+  "fips": "48091",
+  "endpoint": "https://publicsearch.nbtexas.org/default.aspx",
+  "script": "elephant-xyz/county-scripts#136 comal-tx/permit/comal-tx-new-braunfels-publicsearch.js",
+  "parcelPattern": "^[0-9]{1,12}$",
+  "linkNote": "The source prints no parcel number, and the Comal CAD layer comal-tx/county.js reads (ComalCADWebService layer 0, idField prop_id) has no single site-address field (situs_num, situs_street_prefx, situs_street, situs_street_sufix are separate), so no exact-address lookup: permits stay unlinked."
+}
