@@ -20,7 +20,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Asheville Accela Citizen Access (accela), endpoint `https://services.ashevillenc.gov/CitizenAccess/Cap/CapDetail.aspx`
 - Script: `elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela.js`
 - Prepare: prepared, 3/3 saved, 10 requests; last list window 2026-12-09 to 2026-12-09: 40 rows
-- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: passed_partial: 2/3 permits validated (final 2026-12-17, see #955; P2 run below was 1/3) (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - 26-08838: unlinked: the permit names no parcel number (address 2300 KENSINGTON PL, NC)
   - 26-08839: unlinked: the permit names no parcel number (address 15 OREGON AVE, NC)
   - 26-08840: linked to parcel 964520910400000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)

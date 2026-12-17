@@ -7,7 +7,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Person County Citizen Self Service (Tyler EnerGov) (energov), endpoint `https://personcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js`
 - Prepare: prepared, 3/3 saved, 10 requests; last list window 2026-12-09 to 2026-12-09: 4 rows
-- Result: passed_partial: 2/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: passed: 3/3 permits validated (final 2026-12-17, see #955; P2 run below was 2/3) (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - BLDR-000476-2026: linked to parcel 0905-10-36-2914.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
   - BLDR-000490-2026: linked to parcel 0910-11-66-5596.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
   - OSWP-000894-2026: unlinked: source parcel A71 297 is not in the county format /^[0-9.-]{15,22}$/ (address 80 Theresia Ln, ROXBORO, NC 27574: address matches no parcel); source parcel A71 297 is not in the county format /^[0-9.-]{15,22}$/
