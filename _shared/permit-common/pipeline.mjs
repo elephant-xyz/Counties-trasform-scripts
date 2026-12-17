@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+// One permit source end to end with Elephant CLI 2, from the permits the test host saved:
+//   Seed (the permit's own parcel number + its printed site address) -> transform v2 (--embed-captures) -> validate
+//   -> hash -> validate CAR. A permit that names no parcel is reported, never linked by guess.
+// Usage: node _shared/permit-common/pipeline.mjs <county-dir> <source_key> <prepared-dir> <work-dir>
+//   <prepared-dir>: what test-host.mjs wrote (<permit>/row.json + the saved part). ELEPHANT_CLI = Elephant CLI 2.
+// Writes <work-dir>/result.json. Publishes nothing.
+import fs from 'node:fs'
+import path from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { buildCounty } from './build.mjs'
+import { makeHost } from './test-host.mjs'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const repo = path.resolve(here, '../..')
+const E = process.env.ELEPHANT_CLI || 'elephant-cli'
+const out = (r) => String((r.stderr || '') + (r.stdout || '') + (r.error ? r.error.message : ''))
+
+const csvCell = (v) => {
+  const s = v == null ? '' : String(v)
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
+// The lexicon schema cache is read offline first (the schema manifest fetch answers 502 now and then), online second.
+// PERMIT_PIN_SCHEMAS=1 keeps every call offline, so a pinned ELEPHANT_SCHEMA_CACHE_DIR (a manifest the CLI build
+// matches) is never replaced by a newer published manifest.
+const sh = (args, cwd) => {
+  const r = spawnSync(E, ['--offline', ...args], { cwd, encoding: 'utf8' })
+  if (process.env.PERMIT_PIN_SCHEMAS === '1') return r
+  return r.status === 2 && /schema|manifest/i.test(String(r.stderr)) ? spawnSync(E, args, { cwd, encoding: 'utf8' }) : r
+}
+const zipDir = (dir, zip) => execFileSync('zip', ['-qr', zip, '.'], { cwd: dir })
+
+// A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
+// in the county parcel layer (`parcelLookup`: { layer, idField, situs, zip?, where? }): one read-only query per permit,
+// through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
+async function lookupParcel(L, address, saveTo) {
+  const street = address.split(',')[0].trim().toUpperCase().replace(/\s+/g, ' ')
+  const zipM = /(\d{5})\s*$/.exec(address)
+  const num = /^(\d+)\s/.exec(street)
+  if (!num) return { reason: 'no house number' }
+  const conds = [`${L.situs} LIKE '${num[1]} %'`]
+  if (L.where) conds.push(L.where)
+  if (L.zip && zipM) conds.push(L.zipNumber ? `${L.zip} = ${zipM[1]}` : `${L.zip} LIKE '${zipM[1]}%'`)
+  const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, L.situs].join(','), returnGeometry: 'false', resultRecordCount: '500', f: 'json' })
+  const host = makeHost({ outDir: path.dirname(saveTo) })
+  try {
+    const r = await host.tools.http.request({ url: L.layer + '?' + q, headers: { accept: 'application/json' } })
+    fs.writeFileSync(saveTo, r.body)
+    const j = JSON.parse(r.body.toString('utf8'))
+    if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
+    const norm = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
+    const ids = [...new Set(j.features.filter((f) => norm(f.attributes[L.situs]) === street).map((f) => String(f.attributes[L.idField]).trim()))]
+    if (j.exceededTransferLimit) return { reason: 'too many candidates', candidates: j.features.length }
+    if (ids.length === 1) return { parcel: ids[0], candidates: j.features.length }
+    return { reason: ids.length ? `address matches ${ids.length} parcels` : 'address matches no parcel', candidates: j.features.length }
+  } catch (e) {
+    return { reason: 'lookup failed: ' + String(e.message).slice(0, 200) }
+  } finally {
+    host.cleanup()
+  }
+}
+
+export async function runPipeline(countyDir, key, prepDir, work) {
+  const cdir = path.resolve(repo, countyDir)
+  const cfg = JSON.parse(fs.readFileSync(path.join(cdir, 'permit', key + '.config.json'), 'utf8'))
+  buildCounty(countyDir)
+  const handlerPath = path.join(cdir, 'permit', 'handlers', key + '.js')
+  const mod = await import(pathToFileURL(handlerPath).href + '?t=' + Date.now())
+  fs.rmSync(work, { recursive: true, force: true })
+  fs.mkdirSync(path.join(work, 'props'), { recursive: true })
+  fs.mkdirSync(path.join(work, 'p'), { recursive: true })
+  fs.writeFileSync(path.join(work, 'handler.js'), fs.readFileSync(handlerPath))
+  execFileSync('zip', ['-qj', path.join(work, 'handler.zip'), path.join(work, 'handler.js')])
+  const res = { key, county: cfg.countyName, state: cfg.state, fips: cfg.fips, endpoint: cfg.endpoint, permits: [], prepared: 0, transformed: 0 }
+  const permits = fs.existsSync(prepDir) ? fs.readdirSync(prepDir).filter((d) => fs.existsSync(path.join(prepDir, d, 'row.json'))) : []
+  for (const d of permits.sort()) {
+    const pdir = path.join(prepDir, d)
+    const row = JSON.parse(fs.readFileSync(path.join(pdir, 'row.json'), 'utf8'))
+    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f))
+    const p = { permit: row.permitNumber, capture: capName }
+    res.permits.push(p)
+    if (!capName) {
+      p.status = 'no_capture'
+      continue
+    }
+    res.prepared++
+    const text = fs.readFileSync(path.join(pdir, capName), 'utf8')
+    let norm
+    try {
+      norm = mod.extract(text, row.request)
+    } catch (e) {
+      p.status = 'extract_failed'
+      p.error = String(e.message)
+      continue
+    }
+    const g = mod.group(norm)
+    p.classify = g.notes.classify
+    p.addressParse = g.notes.address
+    const address = mod.seedAddress(norm)
+    p.address = address
+    p.parcel = norm.parcel
+    p.link = norm.parcel ? 'source parcel number' : null
+    if (!norm.parcel && address && cfg.parcelLookup) {
+      const found = await lookupParcel(cfg.parcelLookup, address, path.join(work, 'lookup-' + d.replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
+      p.lookup = found
+      if (found.parcel) {
+        norm.parcel = found.parcel
+        p.parcel = found.parcel
+        p.link = 'unique exact address in ' + cfg.parcelLookup.layer
+      }
+    }
+    if (!norm.parcel) {
+      p.status = 'unlinked'
+      p.reason = 'the permit names no parcel number' + (address ? ` (address ${address})` : ' and no address')
+      continue
+    }
+    if (!address) {
+      p.status = 'unlinked'
+      p.reason = `parcel ${norm.parcel} but no site address for the Seed`
+      continue
+    }
+    const pd = path.join(work, 'p', d.replace(/[^A-Za-z0-9_-]/g, '_'))
+    fs.mkdirSync(path.join(pd, 'seed'), { recursive: true })
+    const req = row.request
+    // a JSON POST body is the lexicon's `json` (an object), any other body stays `body`
+    let json = ''
+    let body = req.body || ''
+    try {
+      if (body && typeof JSON.parse(body) === 'object') [json, body] = [body, '']
+    } catch {}
+    const hdr = ['parcel_id', 'source_identifier', 'method', 'url', 'multiValueQueryString', 'json', 'body', 'address', 'county', 'county_fips']
+    const line = [norm.parcel, row.permitNumber, req.method, req.url, req.multiValueQueryString ? JSON.stringify(req.multiValueQueryString) : '', json, body, address, cfg.countyName, cfg.fips]
+    fs.writeFileSync(path.join(pd, 'seed', 'seed.csv'), hdr.join(',') + '\n' + line.map(csvCell).join(',') + '\n')
+    zipDir(path.join(pd, 'seed'), path.join(pd, 'seed-in.zip'))
+    let r = sh(['transform', '--input-zip', 'seed-in.zip', '--output-zip', 'seed.zip'], pd)
+    if (r.status !== 0) r = sh(['transform', '--input-zip', 'seed-in.zip', '--output-zip', 'seed.zip'], pd) // a 502 on the schema manifest is transient
+    if (r.status !== 0) {
+      p.status = 'seed_failed'
+      p.error = out(r).slice(-600)
+      continue
+    }
+    const inDir = path.join(pd, 'in')
+    fs.mkdirSync(path.join(inDir, 'captures'), { recursive: true })
+    execFileSync('unzip', ['-qo', path.join(pd, 'seed.zip'), '-d', path.join(pd, 'seedout')])
+    for (const f of fs.readdirSync(path.join(pd, 'seedout', 'data'))) fs.copyFileSync(path.join(pd, 'seedout', 'data', f), path.join(inDir, f))
+    const sourceUrl = req.url + (req.multiValueQueryString ? '?' + new URLSearchParams(Object.entries(req.multiValueQueryString).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString() : '')
+    fs.copyFileSync(path.join(pdir, capName), path.join(inDir, 'captures', capName))
+    fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [{ name: capName, path: 'captures/' + capName, sourceUrl }] }))
+    zipDir(inDir, path.join(pd, 'input.zip'))
+    const tArgs = ['transform', '--input-zip', 'input.zip', '--transform-zip', path.join(work, 'handler.zip'), '--data-group', 'Property Improvement', '--embed-captures', '--output-zip', 'out.zip']
+    r = sh(tArgs, pd)
+    if (r.status !== 0) r = sh(tArgs, pd)
+    if (r.status !== 0) {
+      p.status = 'transform_failed'
+      p.error = out(r).slice(-900)
+      continue
+    }
+    const prop = path.join(work, 'props', path.basename(pd))
+    fs.mkdirSync(prop, { recursive: true })
+    execFileSync('unzip', ['-qo', path.join(pd, 'out.zip'), '-d', path.join(pd, 'out')])
+    for (const f of fs.readdirSync(path.join(pd, 'seedout', 'data'))) fs.copyFileSync(path.join(pd, 'seedout', 'data', f), path.join(prop, f))
+    for (const f of fs.readdirSync(path.join(pd, 'out', 'data'))) fs.copyFileSync(path.join(pd, 'out', 'data', f), path.join(prop, f))
+    p.status = 'transformed'
+    p.log = (r.stderr || '').split('\n').filter((l) => l.includes('{')).slice(-2)
+    res.transformed++
+  }
+  if (res.transformed) {
+    let v = sh(['validate', 'props', '--output-csv', 'errors.csv'], work)
+    if (v.status === 2) v = sh(['validate', 'props', '--output-csv', 'errors.csv'], work)
+    res.validate_rc = v.status
+    res.validate_out = (v.stdout + v.stderr).slice(-800)
+    const errs = fs.existsSync(path.join(work, 'errors.csv')) ? fs.readFileSync(path.join(work, 'errors.csv'), 'utf8').trim().split('\n').slice(1) : []
+    res.errors = errs.slice(0, 30)
+    if (v.status === 0) {
+      const h = sh(['hash', 'props', '--output-zip', 'hashed', '--output-csv', 'hash.csv', '--output-car', 'permits.car'], work)
+      const c = sh(['validate', 'permits.car', '--output-csv', 'car-errors.csv'], work)
+      res.hash_rc = h.status
+      res.car_validate_rc = c.status
+      res.car_out = (c.stdout + c.stderr).slice(-500)
+    }
+  }
+  const linked = res.permits.filter((p) => p.status === 'transformed').length
+  res.validated = res.validate_rc === 0 ? linked : 0
+  res.status =
+    res.validate_rc === 0 && res.hash_rc === 0 && res.car_validate_rc === 0 && res.validated === 3 && res.prepared >= 3
+      ? 'passed'
+      : res.validate_rc === 0 && res.hash_rc === 0 && res.car_validate_rc === 0 && res.validated > 0
+        ? 'passed_partial'
+        : res.prepared === 0
+          ? 'not_prepared'
+          : res.transformed === 0 && res.permits.every((p) => p.status === 'unlinked')
+            ? 'unlinked'
+            : 'failed'
+  fs.writeFileSync(path.join(work, 'result.json'), JSON.stringify(res, null, 1))
+  return res
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [countyDir, key, prepDir, work] = process.argv.slice(2)
+  const r = await runPipeline(countyDir, key, path.resolve(prepDir), path.resolve(work))
+  console.log(JSON.stringify({ key: r.key, status: r.status, prepared: r.prepared, transformed: r.transformed, validated: r.validated, permits: r.permits.map((p) => [p.permit, p.status, p.parcel, p.reason || p.error || '']) }))
+}
