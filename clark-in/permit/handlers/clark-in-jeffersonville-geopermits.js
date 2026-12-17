@@ -511,7 +511,16 @@ const CONFIG = {
   "fips": "18019",
   "endpoint": "https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous",
   "script": "elephant-xyz/county-scripts#143 clark-in/permit/clark-in-jeffersonville-geopermits.js",
-  "parcelPattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$"
+  "parcelPattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$",
+  "addressLookup": {
+    "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "prop_add",
+    "city": "prop_city",
+    "zip": "prop_zip",
+    "where": "county_fips = '18019'",
+    "source": "county-scripts clark-in/county.js (Indiana statewide parcels, idField parcel_id, county_fips='18019')"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
