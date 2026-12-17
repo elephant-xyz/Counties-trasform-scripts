@@ -1,0 +1,19 @@
+{
+  "key": "berkeley-wv-county-onestop",
+  "name": "Berkeley County OneStop permits (Monthly Permit List)",
+  "vendor": "lama-onestop",
+  "state": "WV",
+  "county": "berkeley",
+  "countyName": "Berkeley",
+  "fips": "54003",
+  "endpoint": "https://onestop.berkeleywv.org/PrmtView.aspx",
+  "script": "elephant-xyz/county-scripts#144 berkeley-wv/permit/berkeley-wv-county-onestop.js",
+  "parcelPattern": "^02[0-9A-Z]{18}$",
+  "parcelLookup": {
+    "layer": "https://services.wvgis.wvu.edu/arcgis/rest/services/Planning_Cadastre/WV_Parcels/MapServer/0/query",
+    "idField": "CleanParcelID",
+    "situs": "FullPhysicalAddress",
+    "where": "CountyID = '02'",
+    "source": "WV GIS Technical Center WV_Parcels layer 0 (CleanParcelID = the 20-character PID of county-scripts berkeley-wv/county.js, idPattern ^02[0-9A-Z]{18}$); situs FullPhysicalAddress"
+  }
+}
