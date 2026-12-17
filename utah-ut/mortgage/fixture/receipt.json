@@ -1,7 +1,7 @@
 {
   "fips": "49049",
   "inputs": {
-    "seedless": [
+    "loan-1": [
       {
         "instrumentNumber": "97255-2026",
         "requestIdentifier": "utah-ut-rec:97255-2026",
@@ -21,28 +21,6 @@
           },
           {
             "vision": "loan-1-page-4-vision"
-          }
-        ]
-      },
-      {
-        "instrumentNumber": "97258-2026",
-        "requestIdentifier": "utah-ut-rec:97258-2026",
-        "recordDate": "2026-12-09",
-        "state": "UT",
-        "county": "utah-ut",
-        "sourceUrl": "https://www.utahcounty.gov/LandRecords/document.asp?avEntry=97258&avYear=2026",
-        "pages": [
-          {
-            "vision": "loan-2-page-1-vision"
-          },
-          {
-            "vision": "loan-2-page-2-vision"
-          },
-          {
-            "vision": "loan-2-page-3-vision"
-          },
-          {
-            "vision": "loan-2-page-4-vision"
           }
         ]
       }
@@ -67,6 +45,30 @@
           },
           {
             "vision": "loan-3-page-4-vision"
+          }
+        ]
+      }
+    ],
+    "seedless": [
+      {
+        "instrumentNumber": "97258-2026",
+        "requestIdentifier": "utah-ut-rec:97258-2026",
+        "recordDate": "2026-12-09",
+        "state": "UT",
+        "county": "utah-ut",
+        "sourceUrl": "https://www.utahcounty.gov/LandRecords/document.asp?avEntry=97258&avYear=2026",
+        "pages": [
+          {
+            "vision": "loan-2-page-1-vision"
+          },
+          {
+            "vision": "loan-2-page-2-vision"
+          },
+          {
+            "vision": "loan-2-page-3-vision"
+          },
+          {
+            "vision": "loan-2-page-4-vision"
           }
         ]
       }
