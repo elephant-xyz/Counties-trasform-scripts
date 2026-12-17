@@ -4,6 +4,6 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
-| NJ Construction Permit Data (NJ DCA, data.nj.gov) filtered to Ocean County | socrata | `elephant-xyz/county-scripts#102 ocean-nj/permit/ocean-nj-dca-permit-data-socrata.js` | `ocean-nj-dca-permit-data-socrata.config.json` | recorded |
+| NJ Construction Permit Data (NJ DCA, data.nj.gov) filtered to Ocean County | socrata | `elephant-xyz/county-scripts#116 ocean-nj/permit/ocean-nj-dca-permit-data-socrata.js` | `ocean-nj-dca-permit-data-socrata.config.json` | recorded |
 
-A permit is linked to a parcel only by the parcel number the source prints. Permits that cannot be linked are reported in `findings.md`, not invented.
+A permit is linked to a parcel only by the parcel number the source prints, in the county's own parcel id format (county-scripts `ocean-nj/county.js`), or, when the config has `parcelLookup`, by a single exact site-address match in the county parcel layer that county.js reads. Permits that cannot be linked are reported in `findings.md`, not invented.
