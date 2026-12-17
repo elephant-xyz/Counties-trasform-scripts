@@ -1,0 +1,13 @@
+{
+  "key": "providence-ri-providence-socrata",
+  "name": "City of Providence Inspections and Standards Permits 2009-2018 (open data archive)",
+  "vendor": "socrata",
+  "state": "RI",
+  "county": "providence",
+  "countyName": "Providence",
+  "fips": "44007",
+  "endpoint": "https://data.providenceri.gov/resource/ufmm-rbej.json",
+  "script": "elephant-xyz/county-scripts#102 providence-ri/permit/providence-ri-providence-socrata.js",
+  "status": "recorded",
+  "reason": "No permit issued in the year to 2026-12-09 (windows of 1, 7, 30 and 365 days). No rows."
+}
