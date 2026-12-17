@@ -1,0 +1,255 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ALT_PID",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_PID",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DeededOwner",
+   "type": "esriFieldTypeString",
+   "alias": "DeededOwner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FullAddress",
+   "type": "esriFieldTypeString",
+   "alias": "FullAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 408,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NeighborhoodCode",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodCode",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxCode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxCode",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SchoolCode",
+   "type": "esriFieldTypeString",
+   "alias": "SchoolCode",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ClassCode",
+   "type": "esriFieldTypeString",
+   "alias": "ClassCode",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentValue",
+   "type": "esriFieldTypeInteger",
+   "alias": "CurrentValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ProposedValue",
+   "type": "esriFieldTypeInteger",
+   "alias": "ProposedValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ProposedCAUVValue",
+   "type": "esriFieldTypeInteger",
+   "alias": "ProposedCAUVValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMG",
+   "type": "esriFieldTypeString",
+   "alias": "IMG",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UseCode",
+   "type": "esriFieldTypeString",
+   "alias": "UseCode",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FinishedLivingArea",
+   "type": "esriFieldTypeInteger",
+   "alias": "FinishedLivingArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FullBathCount",
+   "type": "esriFieldTypeInteger",
+   "alias": "FullBathCount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HalfBathCount",
+   "type": "esriFieldTypeInteger",
+   "alias": "HalfBathCount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BedroomCount",
+   "type": "esriFieldTypeInteger",
+   "alias": "BedroomCount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxCodeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "TaxCodeDesc",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SchoolCodeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "SchoolCodeDesc",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ClassCodeDesc",
+   "type": "esriFieldTypeString",
+   "alias": "ClassCodeDesc",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 33,
+    "PARCEL_NO": "31614001016005",
+    "ALT_PID": "316-140-01-016-005",
+    "DeededOwner": "KEY BRANDON B & STEPHANIE R",
+    "FullAddress": "2091 GREEN-COOK RD JOHNSTOWN, OH 43031",
+    "Acres": 5.017,
+    "NeighborhoodCode": "19003",
+    "TaxCode": "19",
+    "SchoolCode": "2101",
+    "ClassCode": "511",
+    "CurrentValue": 819100,
+    "ProposedValue": 917400,
+    "ProposedCAUVValue": 0,
+    "IMG": "https://files.delco-gis.org/photos/31614001016005.jpg",
+    "UseCode": "Residential",
+    "FinishedLivingArea": 3712,
+    "FullBathCount": 3,
+    "HalfBathCount": 1,
+    "BedroomCount": 4,
+    "TaxCodeDesc": "19 - HARLEM TWP BIG WALNUT",
+    "SchoolCodeDesc": "2101 - BIG WALNUT LSD",
+    "ClassCodeDesc": "511 - Single family Dwlg Unplat 0-09.99 acres",
+    "Shape__Area": 34807.95703125,
+    "Shape__Length": 819.2091991115444
+   }
+  }
+ ]
+}

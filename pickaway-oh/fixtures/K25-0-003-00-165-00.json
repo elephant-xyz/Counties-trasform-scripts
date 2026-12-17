@@ -1,0 +1,142 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102723,
+  "latestWkid": 3735
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PPAcres",
+   "type": "esriFieldTypeDouble",
+   "alias": "PPAcres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PPOwnerAdd",
+   "type": "esriFieldTypeString",
+   "alias": "Mail_Address",
+   "sqlType": "sqlTypeOther",
+   "length": 34,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PPOwnerA_2",
+   "type": "esriFieldTypeString",
+   "alias": "Address2",
+   "sqlType": "sqlTypeOther",
+   "length": 28,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELID",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELCAMA",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELCAMA",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Link",
+   "type": "esriFieldTypeString",
+   "alias": "Link",
+   "sqlType": "sqlTypeOther",
+   "length": 250,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 3,
+    "PPAcres": 0.65,
+    "PPOwnerAdd": "30851 S R 180",
+    "PPOwnerA_2": "LAURELVILLE OH 43135",
+    "PARCELID": "K25-0-003-00-165-00",
+    "PARCELCAMA": "K2500030016500",
+    "OWNER": "WALKER SYDNEY & SHANE OSBORN",
+    "ADDRESS": "30851 S R 180 OH",
+    "Link": "https://auditor.pickawaycountyohio.gov/Parcel?Parcel=K2500030016500",
+    "GlobalID": "67900124-bd8f-4dc5-baed-3963ca7a24c9",
+    "Shape__Area": 29508.037170410156,
+    "Shape__Length": 715.8405494000949
+   }
+  }
+ ]
+}

@@ -1,0 +1,554 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 103129,
+  "latestWkid": 6549
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PIN",
+   "alias": "PIN",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "PIN_NODASH",
+   "alias": "PIN no dashes",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "A_HOUSENO",
+   "alias": "Address House Number",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_UNITNUM",
+   "alias": "Address Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_ST_PREFIX",
+   "alias": "Address Street Prefix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_ST_NAME",
+   "alias": "Address Street Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_ST_TYPE",
+   "alias": "Address Street Type",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_ST_SUFFIX",
+   "alias": "Address Street Suffix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_USPS_CITY",
+   "alias": "Address City",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_STATE",
+   "alias": "Address State",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_ZIPCODE",
+   "alias": "Address Zip Code",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "G_FULLADDRESS",
+   "alias": "Full Street Address",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "G_FULLCITY",
+   "alias": "Full Address City",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "G_COMM",
+   "alias": "Community Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "G_COMM_CODE",
+   "alias": "Community Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "D_COMM",
+   "alias": "Dispatch Community Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "G_CO_CODE",
+   "alias": "County Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "G_CO_NAME",
+   "alias": "County Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "G_STATE_CODE",
+   "alias": "State Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_TAX_DIST",
+   "alias": "Tax District",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_SCHL_DIST",
+   "alias": "School District",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_SUBLOT",
+   "alias": "Sublot",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "A_LOT",
+   "alias": "Lot",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "A_TRACT",
+   "alias": "Tract",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "A_SUB_NAME",
+   "alias": "Subdivision Name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "A_OWNER_NAME",
+   "alias": "Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 410
+  },
+  {
+   "name": "A_O_HOUSENO",
+   "alias": "Owner House Number",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_O_UNITNUM",
+   "alias": "Owner Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_O_ST_PREFIX",
+   "alias": "Owner Street Prefix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_O_ST_NAME",
+   "alias": "Owner Street Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_O_ST_TYPE",
+   "alias": "Owner Street Type",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_O_ST_SUFFIX",
+   "alias": "Owner Street Suffix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_O_CITY",
+   "alias": "Owner City",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_O_STATE",
+   "alias": "Owner State",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_O_ZIPCODE",
+   "alias": "Owner Zip Code",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "A_O_COUNTRY",
+   "alias": "Owner Country",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "G_O_FLADDRESS",
+   "alias": "Owner Full Street Address",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "G_O_FLCITY",
+   "alias": "Owner Full Address City",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "A_TAXP_NAME",
+   "alias": "Taxpayer Name",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "A_T_HOUSENO",
+   "alias": "Taxpayer House Number",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_T_UNITNUM",
+   "alias": "Taxpayer Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_T_ST_PREFIX",
+   "alias": "Taxpayer Street Prefix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_T_ST_NAME",
+   "alias": "Taxpayer Street Name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_T_ST_TYPE",
+   "alias": "Taxpayer Street Type",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_T_ST_SUFFIX",
+   "alias": "Taxpayer Street Suffix Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "A_T_CITY",
+   "alias": "Taxpayer City",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_T_STATE",
+   "alias": "Taxpayer State",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "A_T_ZIPCODE",
+   "alias": "Taxpayer Zip Code",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "A_T_COUNTRY",
+   "alias": "Taxpayer Country",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "G_T_FLADDRESS",
+   "alias": "Taxpayer Full Street Address",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "G_T_FLCITY",
+   "alias": "Taxpayer Full Address City",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "A_ACRES",
+   "alias": "Auditor Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "T_ACRES",
+   "alias": "Tax Map Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_VAL_TOTAL",
+   "alias": "Appraised Value Total",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_VAL_LAND",
+   "alias": "Appraised Value Land",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_VAL_BLDG",
+   "alias": "Appraised Value Buildings",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_VAL_CAUV",
+   "alias": "CAUV Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_PROP_CLASS",
+   "alias": "Landuse Classfication",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_YEAR_BUILT",
+   "alias": "Year Built",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "A_NHBR_CODE",
+   "alias": "Neighborhood Code",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "A_SALE_DATE",
+   "alias": "Last Sale Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "A_SALE_AMOUNT",
+   "alias": "Last Sale Amount",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "A_LEGAL_DESC",
+   "alias": "Legal Description",
+   "type": "esriFieldTypeString",
+   "length": 300
+  },
+  {
+   "name": "G_AUDITOR_LNK",
+   "alias": "Auditor Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "G_TAXMAP_LNK",
+   "alias": "Archived Tax Map Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "G_SURVEY_LNK",
+   "alias": "Survey Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "G_PLAT_LNK",
+   "alias": "Plat Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "G_SITEPLN_LNK",
+   "alias": "Site Plan Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "G_Y_COORD_DD",
+   "alias": "Y Coordinate Decimal Degrees",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "G_X_COORD_DD",
+   "alias": "X Coordinate Decimal Degrees",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "G_Y_COORD_SP",
+   "alias": "Y Coordinate Stateplane",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "G_X_COORD_SP",
+   "alias": "X Coordinate Stateplane",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "T_INADEQUATE",
+   "alias": "Tax Map Inadequate Status",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "T_INADEQ_RSN",
+   "alias": "Tax Map Inadequate Reason",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "T_NOTES",
+   "alias": "Tax Map Notes",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "A_SELLER",
+   "alias": "A_SELLER",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 7221674,
+    "PIN": "27-B-057-A-00-020-0",
+    "PIN_NODASH": "27B057A000200",
+    "A_HOUSENO": "38583",
+    "A_UNITNUM": null,
+    "A_ST_PREFIX": null,
+    "A_ST_NAME": "BEACHVIEW",
+    "A_ST_TYPE": "RD",
+    "A_ST_SUFFIX": null,
+    "A_USPS_CITY": "WILLOUGHBY",
+    "A_STATE": "OH",
+    "A_ZIPCODE": "44094",
+    "G_FULLADDRESS": "38583 BEACHVIEW RD",
+    "G_FULLCITY": "WILLOUGHBY, OH 44094",
+    "G_COMM": "Willoughby City",
+    "G_COMM_CODE": "WB",
+    "D_COMM": "WB",
+    "G_CO_CODE": "LAK",
+    "G_CO_NAME": "Lake",
+    "G_STATE_CODE": "OH",
+    "A_TAX_DIST": "27",
+    "A_SCHL_DIST": "Willoughby-Eastlake City School District",
+    "A_SUBLOT": null,
+    "A_LOT": null,
+    "A_TRACT": null,
+    "A_SUB_NAME": "WILLOBEE ON THE LAKE",
+    "A_OWNER_NAME": "WILLOUGHBY CITY OF",
+    "A_O_HOUSENO": null,
+    "A_O_UNITNUM": null,
+    "A_O_ST_PREFIX": null,
+    "A_O_ST_NAME": "ONE PUBLIC",
+    "A_O_ST_TYPE": "SQ",
+    "A_O_ST_SUFFIX": null,
+    "A_O_CITY": "WILLOUGHBY",
+    "A_O_STATE": "OH",
+    "A_O_ZIPCODE": "44094",
+    "A_O_COUNTRY": null,
+    "G_O_FLADDRESS": "ONE PUBLIC SQ",
+    "G_O_FLCITY": "WILLOUGHBY, OH 44094",
+    "A_TAXP_NAME": "WILLOUGHBY CITY OF",
+    "A_T_HOUSENO": null,
+    "A_T_UNITNUM": null,
+    "A_T_ST_PREFIX": null,
+    "A_T_ST_NAME": "ONE PUBLIC SQUARE",
+    "A_T_ST_TYPE": null,
+    "A_T_ST_SUFFIX": null,
+    "A_T_CITY": "WILLOUGHBY",
+    "A_T_STATE": "OH",
+    "A_T_ZIPCODE": "44094",
+    "A_T_COUNTRY": null,
+    "G_T_FLADDRESS": "ONE PUBLIC SQUARE",
+    "G_T_FLCITY": "WILLOUGHBY, OH 44094",
+    "A_ACRES": 0.1515,
+    "T_ACRES": null,
+    "A_VAL_TOTAL": 1580.0,
+    "A_VAL_LAND": 1580.0,
+    "A_VAL_BLDG": 0.0,
+    "A_VAL_CAUV": 0.0,
+    "A_PROP_CLASS": 640.0,
+    "A_YEAR_BUILT": null,
+    "A_NHBR_CODE": "27I01000",
+    "A_SALE_DATE": null,
+    "A_SALE_AMOUNT": null,
+    "A_LEGAL_DESC": "LOT 2 & 3 DOUGLASS TRACT; S/L 21 & PART OF VACATED ROAD;",
+    "G_AUDITOR_LNK": "https://auditor.lakecountyohio.gov/Datalets/Datalet.aspx?UseSearch=no&pin=27B057A000200",
+    "G_TAXMAP_LNK": "https://gis.lakecountyohio.gov/LakePublicAccess/archiveTaxMapOpen.asp?mode=5&pinVol=27B&pinPage=057&pinSubPage1=A&pinSubPage2=00",
+    "G_SURVEY_LNK": "https://gis.lakecountyohio.gov/LakePublicAccess/surveyMapOpen.asp?mode=5&pinVol=27B&pinPage=057",
+    "G_PLAT_LNK": "D-19|D-20",
+    "G_SITEPLN_LNK": null,
+    "G_Y_COORD_DD": 41.70185841,
+    "G_X_COORD_DD": -81.39655681,
+    "G_Y_COORD_SP": 743393.45356199,
+    "G_X_COORD_SP": 2269826.56695994,
+    "T_INADEQUATE": null,
+    "T_INADEQ_RSN": null,
+    "T_NOTES": null,
+    "A_SELLER": null,
+    "Shape__Area": 5583.3258056640625,
+    "Shape__Length": 410.70925694215833
+   }
+  }
+ ]
+}

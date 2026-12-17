@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+39-429694,39-429694,GET,https://webgis.co.trumbull.oh.us/gisserver/rest/services/Maps/TaxParcels/MapServer/0/query,"{""where"":[""PARCEL_ID='39-429694'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","750 S TOD, OH",Trumbull,39155
+39-429740,39-429740,GET,https://webgis.co.trumbull.oh.us/gisserver/rest/services/Maps/TaxParcels/MapServer/0/query,"{""where"":[""PARCEL_ID='39-429740'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1757 SWEETBRIER, OH",Trumbull,39155
+39-429770,39-429770,GET,https://webgis.co.trumbull.oh.us/gisserver/rest/services/Maps/TaxParcels/MapServer/0/query,"{""where"":[""PARCEL_ID='39-429770'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","145 PENN, OH",Trumbull,39155

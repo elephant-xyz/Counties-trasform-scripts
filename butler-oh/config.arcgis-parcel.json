@@ -1,0 +1,15 @@
+{
+  "countyName": "Butler",
+  "state": "OH",
+  "fips": "39017",
+  "layer": "https://gismaps.bceo.org/server/rest/services/Public/ParcelQuery/FeatureServer/0/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "ACRES",
+    "owner": [
+      "OWNER"
+    ],
+    "situs": "LOCATION"
+  }
+}

@@ -1,0 +1,589 @@
+{
+ "displayFieldName": "Owner_Name",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "Tax_Year": "Tax Year",
+  "Parcel_Id": "Parcel Id",
+  "Parcel_Number": "Parcel Number",
+  "Owner_Name": "Owner Name",
+  "Address_Number": "Address Number",
+  "Address_PreDirection": "Address PreDirection",
+  "Address_Street": "Address Street",
+  "Address_StreetSuffix": "Address Street Suffix",
+  "Address_PostDirection": "Address PostDirection",
+  "Address_Unit": "Address Unit",
+  "Address_City": "Address City",
+  "Address_State": "Address State",
+  "Address_ZipCode": "Address ZipCode",
+  "Property_Address": "Property Address",
+  "Property_City_St_Zip": "Property City State ZipCode",
+  "Acres": "Acres",
+  "Subdivision": "Subdivision",
+  "Lot": "Lot",
+  "Plat_Cabinet": "Plat Cabinet",
+  "Plat_Cabinet_Page": "Plat Cabinet Page",
+  "Plat_Book": "Plat Book",
+  "Plat_Book_Page": "Plat Book Page",
+  "Survey_Volume": "Survey Volume",
+  "Survey_Page": "Survey Page",
+  "Sale_Date": "Sale Date",
+  "Sale_Price": "Sale Price",
+  "Valid_Sale": "Valid Sale",
+  "Class": "Class",
+  "Legal_Description": "Legal Description",
+  "School_District": "School District",
+  "Year_Built": "Year Built",
+  "Style": "Style",
+  "Stories": "Stories",
+  "Card": "Card",
+  "Finished_Basement_Area": "Finished Basement Area (sq ft)",
+  "Bed_Rooms": "Bed Rooms",
+  "Full_Baths": "Full Baths",
+  "Half_Baths": "Half Baths",
+  "Family_Rooms": "Family Rooms",
+  "Dining_Rooms": "Dining Rooms",
+  "RecRoom": "Rec Room",
+  "Total_Rooms": "Total Rooms",
+  "Basement": "Basement",
+  "Living_Area": "Living Area (sq ft)",
+  "Fireplaces": "Fireplaces",
+  "Heat_Type": "Heat Type",
+  "Heat_Source": "Heat Source",
+  "District_Code": "District Code",
+  "District": "District",
+  "Taxing_District": "Taxing District",
+  "Land_Use_Code": "Land Use Code",
+  "Land_Use": "Land Use",
+  "Neighborhood": "Neighborhood",
+  "Taxpayer_Contact": "Taxpayer Contact",
+  "Tax_Mailing_Address": "Tax Mailing Address",
+  "Tax_Mailing_City_St_Zip": "Tax Mailing City St Zip",
+  "Appraised_Land": "Appraised Land",
+  "Appraised_Buildings": "Appraised Buildings",
+  "Appraised_Total": "Appraised Total",
+  "Assessed_Land": "Assessed Land",
+  "Assessed_Buildings": "Assessed Buildings",
+  "Assessed_Total": "Assessed Total",
+  "Delinquent_Taxes_Due": "Delinquent Taxes Due",
+  "Taxes_Net1st": "Taxes Net 1st Half",
+  "Taxes_Net2nd": "Taxes Net 2nd Half",
+  "Total_Taxes": "Total Taxes",
+  "Taxes_Due1st": "Taxes Due 1st Half",
+  "Taxes_Due2nd": "Taxes Due 2nd Half",
+  "Total_Taxes_Due": "Total Taxes Due",
+  "Has_CAUV": "Has CAUV",
+  "Has_Exemption": "Has Exemption",
+  "Has_Abatement": "Has Abatement",
+  "Has_TIF": "Has TIF",
+  "Has_Agricultural_District": "Has Agricultural District",
+  "Has_Forestry_Management": "Has Forestry Management",
+  "Has_Contract": "Has Contract"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "Tax_Year",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Tax Year"
+  },
+  {
+   "name": "Parcel_Id",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Id",
+   "length": 18
+  },
+  {
+   "name": "Parcel_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number",
+   "length": 50
+  },
+  {
+   "name": "Owner_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name",
+   "length": 100
+  },
+  {
+   "name": "Address_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number",
+   "length": 20
+  },
+  {
+   "name": "Address_PreDirection",
+   "type": "esriFieldTypeString",
+   "alias": "Address PreDirection",
+   "length": 5
+  },
+  {
+   "name": "Address_Street",
+   "type": "esriFieldTypeString",
+   "alias": "Address Street",
+   "length": 30
+  },
+  {
+   "name": "Address_StreetSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "Address Street Suffix",
+   "length": 10
+  },
+  {
+   "name": "Address_PostDirection",
+   "type": "esriFieldTypeString",
+   "alias": "Address PostDirection",
+   "length": 5
+  },
+  {
+   "name": "Address_Unit",
+   "type": "esriFieldTypeString",
+   "alias": "Address Unit",
+   "length": 10
+  },
+  {
+   "name": "Address_City",
+   "type": "esriFieldTypeString",
+   "alias": "Address City",
+   "length": 30
+  },
+  {
+   "name": "Address_State",
+   "type": "esriFieldTypeString",
+   "alias": "Address State",
+   "length": 30
+  },
+  {
+   "name": "Address_ZipCode",
+   "type": "esriFieldTypeString",
+   "alias": "Address ZipCode",
+   "length": 30
+  },
+  {
+   "name": "Property_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Property Address",
+   "length": 96
+  },
+  {
+   "name": "Property_City_St_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Property City State ZipCode",
+   "length": 92
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 35
+  },
+  {
+   "name": "Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 10
+  },
+  {
+   "name": "Plat_Cabinet",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Plat Cabinet"
+  },
+  {
+   "name": "Plat_Cabinet_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Cabinet Page",
+   "length": 20
+  },
+  {
+   "name": "Plat_Book",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Plat Book"
+  },
+  {
+   "name": "Plat_Book_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Book Page",
+   "length": 12
+  },
+  {
+   "name": "Survey_Volume",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Survey Volume"
+  },
+  {
+   "name": "Survey_Page",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Survey Page"
+  },
+  {
+   "name": "Sale_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "length": 8
+  },
+  {
+   "name": "Sale_Price",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Price"
+  },
+  {
+   "name": "Valid_Sale",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Valid Sale"
+  },
+  {
+   "name": "Class",
+   "type": "esriFieldTypeString",
+   "alias": "Class",
+   "length": 50
+  },
+  {
+   "name": "Legal_Description",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description",
+   "length": 255
+  },
+  {
+   "name": "School_District",
+   "type": "esriFieldTypeString",
+   "alias": "School District",
+   "length": 255
+  },
+  {
+   "name": "Year_Built",
+   "type": "esriFieldTypeString",
+   "alias": "Year Built",
+   "length": 4
+  },
+  {
+   "name": "Style",
+   "type": "esriFieldTypeString",
+   "alias": "Style",
+   "length": 101
+  },
+  {
+   "name": "Stories",
+   "type": "esriFieldTypeDouble",
+   "alias": "Stories"
+  },
+  {
+   "name": "Card",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Card"
+  },
+  {
+   "name": "Finished_Basement_Area",
+   "type": "esriFieldTypeInteger",
+   "alias": "Finished Basement Area (sq ft)"
+  },
+  {
+   "name": "Bed_Rooms",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Bed Rooms"
+  },
+  {
+   "name": "Full_Baths",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Full Baths"
+  },
+  {
+   "name": "Half_Baths",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Half Baths"
+  },
+  {
+   "name": "Family_Rooms",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Family Rooms"
+  },
+  {
+   "name": "Dining_Rooms",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Dining Rooms"
+  },
+  {
+   "name": "RecRoom",
+   "type": "esriFieldTypeString",
+   "alias": "Rec Room",
+   "length": 101
+  },
+  {
+   "name": "Total_Rooms",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Total Rooms"
+  },
+  {
+   "name": "Basement",
+   "type": "esriFieldTypeString",
+   "alias": "Basement",
+   "length": 50
+  },
+  {
+   "name": "Living_Area",
+   "type": "esriFieldTypeInteger",
+   "alias": "Living Area (sq ft)"
+  },
+  {
+   "name": "Fireplaces",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Fireplaces"
+  },
+  {
+   "name": "Heat_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Heat Type",
+   "length": 50
+  },
+  {
+   "name": "Heat_Source",
+   "type": "esriFieldTypeString",
+   "alias": "Heat Source",
+   "length": 50
+  },
+  {
+   "name": "District_Code",
+   "type": "esriFieldTypeString",
+   "alias": "District Code",
+   "length": 255
+  },
+  {
+   "name": "District",
+   "type": "esriFieldTypeString",
+   "alias": "District",
+   "length": 255
+  },
+  {
+   "name": "Taxing_District",
+   "type": "esriFieldTypeString",
+   "alias": "Taxing District",
+   "length": 255
+  },
+  {
+   "name": "Land_Use_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use Code",
+   "length": 20
+  },
+  {
+   "name": "Land_Use",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use",
+   "length": 255
+  },
+  {
+   "name": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 8
+  },
+  {
+   "name": "Taxpayer_Contact",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact",
+   "length": 200
+  },
+  {
+   "name": "Tax_Mailing_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Mailing Address",
+   "length": 200
+  },
+  {
+   "name": "Tax_Mailing_City_St_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Mailing City St Zip",
+   "length": 92
+  },
+  {
+   "name": "Appraised_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Land"
+  },
+  {
+   "name": "Appraised_Buildings",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Buildings"
+  },
+  {
+   "name": "Appraised_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Total"
+  },
+  {
+   "name": "Assessed_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Land"
+  },
+  {
+   "name": "Assessed_Buildings",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Buildings"
+  },
+  {
+   "name": "Assessed_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Total"
+  },
+  {
+   "name": "Delinquent_Taxes_Due",
+   "type": "esriFieldTypeDouble",
+   "alias": "Delinquent Taxes Due"
+  },
+  {
+   "name": "Taxes_Net1st",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxes Net 1st Half"
+  },
+  {
+   "name": "Taxes_Net2nd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxes Net 2nd Half"
+  },
+  {
+   "name": "Total_Taxes",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Taxes"
+  },
+  {
+   "name": "Taxes_Due1st",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxes Due 1st Half"
+  },
+  {
+   "name": "Taxes_Due2nd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxes Due 2nd Half"
+  },
+  {
+   "name": "Total_Taxes_Due",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Taxes Due"
+  },
+  {
+   "name": "Has_CAUV",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has CAUV"
+  },
+  {
+   "name": "Has_Exemption",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has Exemption"
+  },
+  {
+   "name": "Has_Abatement",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has Abatement"
+  },
+  {
+   "name": "Has_TIF",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has TIF"
+  },
+  {
+   "name": "Has_Agricultural_District",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has Agricultural District"
+  },
+  {
+   "name": "Has_Forestry_Management",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has Forestry Management"
+  },
+  {
+   "name": "Has_Contract",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Has Contract"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 39633964,
+    "Tax_Year": 2025,
+    "Parcel_Id": "E13000100120005900",
+    "Parcel_Number": "E13-0001-0012-0-0059-00",
+    "Owner_Name": "MITCHENER LANA J TRUSTEE",
+    "Address_Number": "4031",
+    "Address_PreDirection": "",
+    "Address_Street": "SR 72",
+    "Address_StreetSuffix": "",
+    "Address_PostDirection": "",
+    "Address_Unit": "",
+    "Address_City": "SABINA",
+    "Address_State": "OH",
+    "Address_ZipCode": "45169",
+    "Property_Address": "4031 SR 72",
+    "Property_City_St_Zip": "SABINA OH 45169",
+    "Acres": 12.624,
+    "Subdivision": "",
+    "Lot": " ",
+    "Plat_Cabinet": null,
+    "Plat_Cabinet_Page": "",
+    "Plat_Book": null,
+    "Plat_Book_Page": null,
+    "Survey_Volume": 39,
+    "Survey_Page": 172,
+    "Sale_Date": -2208988800000,
+    "Sale_Price": 0.0,
+    "Valid_Sale": 0,
+    "Class": "AGRICULTURE",
+    "Legal_Description": "951 12.624 AC 4031 SR 72",
+    "School_District": "2904-GREENEVIEW LSD",
+    "Year_Built": "1900",
+    "Style": "COLONIAL",
+    "Stories": 2.0,
+    "Card": 1,
+    "Finished_Basement_Area": 0,
+    "Bed_Rooms": 4,
+    "Full_Baths": 1,
+    "Half_Baths": 0,
+    "Family_Rooms": 0,
+    "Dining_Rooms": 0,
+    "RecRoom": "",
+    "Total_Rooms": 9,
+    "Basement": "BASEMENT",
+    "Living_Area": 2610,
+    "Fireplaces": 0,
+    "Heat_Type": "CENTRAL",
+    "Heat_Source": "GAS",
+    "District_Code": "E13",
+    "District": "JEFFERSON TWP GREENEVIEW LSD",
+    "Taxing_District": "E13-JEFFERSON TWP GREENEVIEW LSD",
+    "Land_Use_Code": "111",
+    "Land_Use": "CASH-GRAIN OR GENERAL FARM \"QUALIFIED FOR CURRENT AGRICULTURAL USE VALUE\"",
+    "Neighborhood": "00133001",
+    "Taxpayer_Contact": "MITCHENER LANA J TRUSTEE",
+    "Tax_Mailing_Address": "4031 N SR 72",
+    "Tax_Mailing_City_St_Zip": "SABINA OH 45169-9114",
+    "Appraised_Land": 132800.0,
+    "Appraised_Buildings": 171680.0,
+    "Appraised_Total": 304480.0,
+    "Assessed_Land": 21330.0,
+    "Assessed_Buildings": 60090.0,
+    "Assessed_Total": 81420.0,
+    "Delinquent_Taxes_Due": 0.0,
+    "Taxes_Net1st": 1567.36,
+    "Taxes_Net2nd": 1311.12,
+    "Total_Taxes": 2878.48,
+    "Taxes_Due1st": 0.0,
+    "Taxes_Due2nd": 0.0,
+    "Total_Taxes_Due": 0.0,
+    "Has_CAUV": 1,
+    "Has_Exemption": 0,
+    "Has_Abatement": 0,
+    "Has_TIF": 0,
+    "Has_Agricultural_District": 0,
+    "Has_Forestry_Management": 0,
+    "Has_Contract": 0
+   }
+  }
+ ]
+}
