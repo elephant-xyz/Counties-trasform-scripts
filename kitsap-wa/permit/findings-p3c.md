@@ -4,4 +4,4 @@ Tested with the local test host (3 newest permits) and `_shared/permit-common/pi
 
 | source_key | vendor | result | transformed | note |
 |---|---|---|---|---|
-| kitsap-wa-county-dcd-permits-arcgis | arcgis | passed_partial | 1/3 | Partial: the layer prints Kitsap account-style parcels (e.g. 352501-1-104-2008) while the county id is the WA statewide PARCEL_ID_NR (035-352501-1-104-2008); no id is composed. 1 of 3 linked by exact SITUS_ADDRESS; 2 (one commercial address, two TCO records) match no parcel. |
+| kitsap-wa-county-dcd-permits-arcgis | arcgis | passed_partial | 1/3 | Partial 1/3, unchanged by cfg.addressLookup (WA statewide Current_Parcels, the layer kitsap-wa county.js reads): addressLookup needs a county-format parcel, and the 2 unlinked TCO records print 352501-1-104-2008 (no '035-' county prefix), so they still go the address route, and '6101 STATE HWY 303 NE' matches no SITUS_ADDRESS exactly. Composing 035-<parcel> is not done (no guessed ids). |
