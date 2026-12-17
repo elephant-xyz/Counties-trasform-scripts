@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+102132920,102132920,GET,https://app1.pinal.gov/Search/Parcel-Details.aspx,"{""parcel_ID"":[""102132920""]}","973 S MAIN DR, APACHE JUNCTION, AZ 85120",Pinal,04021
+510120500,510120500,GET,https://app1.pinal.gov/Search/Parcel-Details.aspx,"{""parcel_ID"":[""510120500""]}","41650 W MARICOPA-CASA GRANDE HWY, MARICOPA, AZ 85138",Pinal,04021
+102132930,102132930,GET,https://app1.pinal.gov/Search/Parcel-Details.aspx,"{""parcel_ID"":[""102132930""]}","957 S MAIN DR, APACHE JUNCTION, AZ 85120",Pinal,04021
