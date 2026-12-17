@@ -1,0 +1,24 @@
+{
+  "countyName": "Douglas",
+  "state": "NE",
+  "fips": "31055",
+  "layer": "https://giscat.ne.gov/Enterprise/rest/services/StatewideParcelsExternal/FeatureServer/0/query",
+  "idField": "Parcel_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "Situs_Address",
+    "situs_zip": "Ph_Zip5",
+    "legal": [
+      "Legal_Description"
+    ],
+    "acres": "GIS_Acres",
+    "year_built": "BuildingYear",
+    "living_area": "ImpSF",
+    "land_value": "Land_Value",
+    "building_value": "Improvements_Value",
+    "assessed_value": "Total_Assessed_Value",
+    "sale_date": "Sales_Date",
+    "sale_price": "Sales_Value",
+    "instrument": "Source_Document"
+  }
+}

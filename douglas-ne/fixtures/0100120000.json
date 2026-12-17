@@ -1,0 +1,418 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "hasZ": false,
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "State_PID",
+   "alias": "State_PID",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "Parcel_ID",
+   "alias": "Parcel_ID",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Situs_Address",
+   "alias": "Situs_Address",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Ph_Rd_Num",
+   "alias": "Ph_Rd_Num",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "Ph_Pre_Dir",
+   "alias": "Ph_Pre_Dir",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "Ph_Rd_Name",
+   "alias": "Ph_Rd_Name",
+   "type": "esriFieldTypeString",
+   "length": 72
+  },
+  {
+   "name": "Ph_Rd_Type",
+   "alias": "Ph_Rd_Type",
+   "type": "esriFieldTypeString",
+   "length": 14
+  },
+  {
+   "name": "Ph_Suf_Dir",
+   "alias": "Ph_Suf_Dir",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "Ph_City",
+   "alias": "Ph_City",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Ph_State",
+   "alias": "Ph_State",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Ph_Zip5",
+   "alias": "Ph_Zip5",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "Ph_Zip4",
+   "alias": "Ph_Zip4",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "Ph_Full_Address",
+   "alias": "Ph_Full_Address",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "GeoCode",
+   "alias": "GeoCode",
+   "type": "esriFieldTypeString",
+   "length": 24
+  },
+  {
+   "name": "Legal_Description",
+   "alias": "Legal_Description",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Twn",
+   "alias": "Twn",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Sect",
+   "alias": "Sect",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Rng",
+   "alias": "Rng",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "Rng_Direction",
+   "alias": "Rng_Direction",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "Qrt",
+   "alias": "Qrt",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "Acres_Deeded",
+   "alias": "Acres_Deeded",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "GIS_Acres",
+   "alias": "GIS_Acres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Subdivision",
+   "alias": "Subdivision",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "County_ID",
+   "alias": "County_ID",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "ASSRLOC",
+   "alias": "ASSRLOC",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "Total_Assessed_Value",
+   "alias": "Total_Assessed_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Land_Value",
+   "alias": "Land_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Improvements_Value",
+   "alias": "Improvements_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Other_Impr_Value",
+   "alias": "Other_Impr_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Ag_Land_Value",
+   "alias": "Ag_Land_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Classification_Code",
+   "alias": "Classification_Code",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "Property_Parcel_Status",
+   "alias": "Property_Parcel_Status",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Property_Parcel_Type",
+   "alias": "Property_Parcel_Type",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Zoning",
+   "alias": "Zoning",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Location",
+   "alias": "Location",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "City_Size",
+   "alias": "City_Size",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Parcel_Size",
+   "alias": "Parcel_Size",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Property_SubClass",
+   "alias": "Property_SubClass",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "Irrigation_Type",
+   "alias": "Irrigation_Type",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "Ownership_Type",
+   "alias": "Ownership_Type",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "TAXDIST",
+   "alias": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "School_District",
+   "alias": "School_District",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "School_District_Name",
+   "alias": "School_District_Name",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Source_Document",
+   "alias": "Source_Document",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Sales_Date",
+   "alias": "Sales_Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "Sales_Value",
+   "alias": "Sales_Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Sale_Useability",
+   "alias": "Sale_Useability",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "CAMAUpdate",
+   "alias": "CAMAUpdate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ShapeUpdate",
+   "alias": "ShapeUpdate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "Parcel_URL",
+   "alias": "Parcel_URL",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "BuildingYear",
+   "alias": "BuildingYear",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "RCN",
+   "alias": "RCN",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ImpSF",
+   "alias": "ImpSF",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "QualImp",
+   "alias": "QualImp",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CondImp",
+   "alias": "CondImp",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Neighborhood",
+   "alias": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1892722,
+    "State_PID": "055100120000",
+    "Parcel_ID": "0100120000",
+    "Situs_Address": "215 W MEIGS ST",
+    "Ph_Rd_Num": "215",
+    "Ph_Pre_Dir": "W",
+    "Ph_Rd_Name": "MEIGS",
+    "Ph_Rd_Type": "ST",
+    "Ph_Suf_Dir": "",
+    "Ph_City": "VALLEY",
+    "Ph_State": "NE",
+    "Ph_Zip5": "68064",
+    "Ph_Zip4": "0",
+    "Ph_Full_Address": "215 W MEIGS ST   VALLEY  NE  68064",
+    "GeoCode": "2683",
+    "Legal_Description": "LANDS SEC-TWN-RGE 01-15-09 W 240 E 273 S 630 N 663 FT FORMERLY KNOWN AS LOTS 1 THRU 4 BLK 1 EMERY ADD TO VALLEY NE 1/4 NE 1/4",
+    "Twn": "15",
+    "Sect": "1",
+    "Rng": "9",
+    "Rng_Direction": "",
+    "Qrt": "",
+    "Acres_Deeded": 0.0,
+    "GIS_Acres": 3.51797153,
+    "Subdivision": "60000",
+    "County_ID": "055",
+    "ASSRLOC": "FB V1",
+    "Total_Assessed_Value": 314700.0,
+    "Land_Value": 153200.0,
+    "Improvements_Value": 161500.0,
+    "Other_Impr_Value": 0.0,
+    "Ag_Land_Value": 0.0,
+    "Classification_Code": "010303010505",
+    "Property_Parcel_Status": "01",
+    "Property_Parcel_Type": "03",
+    "Zoning": "03",
+    "Location": "01",
+    "City_Size": "05",
+    "Parcel_Size": "05",
+    "Property_SubClass": "1",
+    "Irrigation_Type": "",
+    "Ownership_Type": "Unknown",
+    "TAXDIST": "1550",
+    "School_District": "280015",
+    "School_District_Name": "GREATER WESTERN DCCS DISTRICT",
+    "Source_Document": "2022002485",
+    "Sales_Date": 1640908800000,
+    "Sales_Value": 720000.0,
+    "Sale_Useability": "",
+    "CAMAUpdate": 1767225601000,
+    "ShapeUpdate": 1767225601000,
+    "Parcel_URL": "https://beacon.schneidercorp.com/Application.aspx?App=DouglasCountyNE&PageTypeID=4&searchparcelid=01",
+    "BuildingYear": "1950",
+    "RCN": 310504.0,
+    "ImpSF": 1.0,
+    "QualImp": "Average",
+    "CondImp": "Average",
+    "Neighborhood": "M H",
+    "Shape__Area": 153242.22675764177,
+    "Shape__Length": 1757.3324212890834
+   }
+  }
+ ]
+}
