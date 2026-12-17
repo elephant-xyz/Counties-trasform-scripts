@@ -1,0 +1,517 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "globalid",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102724,
+  "latestWkid": 2267
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "globalid",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "propertyid",
+   "type": "esriFieldTypeInteger",
+   "alias": "propertyid",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "accountno",
+   "type": "esriFieldTypeString",
+   "alias": "accountno",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "accttype",
+   "type": "esriFieldTypeString",
+   "alias": "accttype",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mapnumber",
+   "type": "esriFieldTypeString",
+   "alias": "mapnumber",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxdistrict",
+   "type": "esriFieldTypeString",
+   "alias": "taxdistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELNB_1",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELNB",
+   "sqlType": "sqlTypeOther",
+   "length": 18,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxdistrictname",
+   "type": "esriFieldTypeString",
+   "alias": "taxdistrictname",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name1",
+   "type": "esriFieldTypeString",
+   "alias": "name1",
+   "sqlType": "sqlTypeOther",
+   "length": 600,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name2",
+   "type": "esriFieldTypeString",
+   "alias": "name2",
+   "sqlType": "sqlTypeOther",
+   "length": 600,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name3",
+   "type": "esriFieldTypeString",
+   "alias": "name3",
+   "sqlType": "sqlTypeOther",
+   "length": 600,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mailingaddress1",
+   "type": "esriFieldTypeString",
+   "alias": "mailingaddress1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "city",
+   "type": "esriFieldTypeString",
+   "alias": "city",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "state",
+   "type": "esriFieldTypeString",
+   "alias": "state",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "zipcode",
+   "type": "esriFieldTypeString",
+   "alias": "zipcode",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parentaccount",
+   "type": "esriFieldTypeString",
+   "alias": "parentaccount",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentmarket",
+   "type": "esriFieldTypeDouble",
+   "alias": "currentmarket",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentaccountadjustments",
+   "type": "esriFieldTypeDouble",
+   "alias": "currentaccountadjustments",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentassessed",
+   "type": "esriFieldTypeDouble",
+   "alias": "currentassessed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currenttaxable",
+   "type": "esriFieldTypeDouble",
+   "alias": "currenttaxable",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "netassessed",
+   "type": "esriFieldTypeDouble",
+   "alias": "netassessed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentmillevy",
+   "type": "esriFieldTypeDouble",
+   "alias": "currentmillevy",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "landvalue",
+   "type": "esriFieldTypeDouble",
+   "alias": "landvalue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subname",
+   "type": "esriFieldTypeString",
+   "alias": "subname",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subno",
+   "type": "esriFieldTypeString",
+   "alias": "subno",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "block",
+   "type": "esriFieldTypeString",
+   "alias": "block",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lot",
+   "type": "esriFieldTypeString",
+   "alias": "lot",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal",
+   "type": "esriFieldTypeString",
+   "alias": "legal",
+   "sqlType": "sqlTypeOther",
+   "length": 1073741822,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "section",
+   "type": "esriFieldTypeString",
+   "alias": "section",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "township",
+   "type": "esriFieldTypeString",
+   "alias": "township",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "range",
+   "type": "esriFieldTypeString",
+   "alias": "range",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "qtr",
+   "type": "esriFieldTypeString",
+   "alias": "qtr",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "qtrqtr",
+   "type": "esriFieldTypeString",
+   "alias": "qtrqtr",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "location",
+   "type": "esriFieldTypeString",
+   "alias": "location",
+   "sqlType": "sqlTypeOther",
+   "length": 306,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "width",
+   "type": "esriFieldTypeDouble",
+   "alias": "width",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "depth",
+   "type": "esriFieldTypeDouble",
+   "alias": "depth",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "trlink",
+   "type": "esriFieldTypeString",
+   "alias": "trlink",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "locationcity",
+   "type": "esriFieldTypeString",
+   "alias": "locationcity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "saledate",
+   "type": "esriFieldTypeInteger",
+   "alias": "saledate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "econarea",
+   "type": "esriFieldTypeString",
+   "alias": "econarea",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "nbhd",
+   "type": "esriFieldTypeString",
+   "alias": "nbhd",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "vipp",
+   "type": "esriFieldTypeInteger",
+   "alias": "vipp",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SalePrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "SalePrice",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RecordedDate",
+   "type": "esriFieldTypeDateOnly",
+   "alias": "RecordedDate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TransferId",
+   "type": "esriFieldTypeInteger",
+   "alias": "TransferId",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pin",
+   "type": "esriFieldTypeString",
+   "alias": "pin",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SalesValidity",
+   "type": "esriFieldTypeString",
+   "alias": "SalesValidity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 42475793,
+    "globalid": "ec9a42f6-9e06-44e9-96c1-378a38a159d1",
+    "propertyid": 109342,
+    "accountno": "R199154260",
+    "accttype": "Residential",
+    "mapnumber": "2496",
+    "taxdistrict": "989",
+    "PARCELNB_1": "2496199154260",
+    "taxdistrictname": "Oklahoma City #89",
+    "name1": "SCISSORTAIL HOME SOLUTIONS LLC",
+    "name2": "",
+    "name3": "",
+    "mailingaddress1": "PO BOX 50660",
+    "city": "MIDWEST CITY",
+    "state": "OK",
+    "zipcode": "73140",
+    "parentaccount": null,
+    "currentmarket": 76000,
+    "currentaccountadjustments": 0,
+    "currentassessed": 8690,
+    "currenttaxable": 79000,
+    "netassessed": 8690,
+    "currentmillevy": 111.71,
+    "landvalue": 14552,
+    "subname": "UNPLTD PT SEC 24 12N 2W",
+    "subno": "19915",
+    "block": "000",
+    "lot": "000",
+    "legal": "UNPLTD PT NW4 SEC 24 12N 2W BEG 660FT S OF NW/C NW4 TH E198FT N84.6FT W198FT S84.6FT TO BEG SUBJ TO EASEMENTS OF RECORD",
+    "section": "24",
+    "township": "12N",
+    "range": "2W",
+    "qtr": "NW",
+    "qtrqtr": "",
+    "location": "3512 N DOUGLAS BLVD SPENCER",
+    "acres": 0.384,
+    "width": null,
+    "depth": null,
+    "trlink": "199154260",
+    "locationcity": "SPENCER",
+    "saledate": 2023,
+    "econarea": "Terr 3",
+    "nbhd": "R2493.00",
+    "vipp": 0,
+    "SalePrice": null,
+    "RecordedDate": null,
+    "TransferId": 1666627,
+    "pin": "2496-19-915-4260",
+    "SalesValidity": "Other Invalid",
+    "Shape__Area": 15705.144134521484,
+    "Shape__Length": 533.5764450883116
+   }
+  }
+ ]
+}
