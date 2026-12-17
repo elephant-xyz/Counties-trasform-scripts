@@ -7,7 +7,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Greenville TX EnerGov Self Service (energov), endpoint `https://cityofgreenvilletx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 hunt-tx/permit/hunt-tx-greenville-energov.js`
 - Prepare: prepared, 3/3 saved, 11 requests; last list window 2026-12-03 to 2026-12-09: 10 rows
-- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: passed_partial: 2/3 permits validated (final 2026-12-17, see #958; P2 run below was 1/3) (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - IRRIG-26-0127: unlinked: the permit names no parcel number (address 130 TETON ST, GREENVILLE, TX 75402)
   - RES-26-0371: linked to parcel 71485 (source parcel number)
   - RES-26-0374: unlinked: the permit names no parcel number (address 7210 HACKBERRY DR, GREENVILLE, TX 75402)
