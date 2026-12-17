@@ -230,18 +230,37 @@ function permitGroup(norm, CONFIG, SKELETONS, parseAddress) {
 // (ArcGIS where, Socrata $where, CKAN/CARTO SQL), else a configured query parameter.
 function requestedId(req, CONFIG) {
   if (!req) return null;
-  if (req.body) {
+  const idField = CONFIG.fields && typeof CONFIG.fields.permit_number === "string" ? CONFIG.fields.permit_number : null;
+  // JSON POST (EnerGov search: Keyword); the Seed keeps a JSON body as `json`
+  let j = req.json && typeof req.json === "object" ? req.json : null;
+  if (!j && req.body) {
     try {
-      const b = JSON.parse(req.body);
-      if (b && b.Keyword) return String(b.Keyword);
+      j = JSON.parse(req.body);
     } catch (_) {}
+  }
+  if (j && j.Keyword) return String(j.Keyword);
+  // form POST: CONFIG.idParam names the form field
+  if (!j && req.body && CONFIG.idParam) {
+    const v = new URLSearchParams(String(req.body)).get(CONFIG.idParam);
+    if (v) return v;
   }
   const mv = req.multiValueQueryString || {};
   if (CONFIG.idParam && mv[CONFIG.idParam]) return String(mv[CONFIG.idParam][0]);
+  const lit = (m) => m[1].replace(/''/g, "'");
+  // a where clause: the literal compared with the permit-number field first, else the first quoted literal
+  if (idField) {
+    const esc = idField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("\\b" + esc + "\\s*=\\s*'((?:[^']|'')*)'", "i");
+    for (const vals of Object.values(mv))
+      for (const v of vals) {
+        const m = re.exec(String(v));
+        if (m) return lit(m);
+      }
+  }
   for (const vals of Object.values(mv))
     for (const v of vals) {
       const m = /=\s*'((?:[^']|'')*)'/.exec(String(v));
-      if (m) return m[1].replace(/''/g, "'");
+      if (m) return lit(m);
     }
   return null;
 }

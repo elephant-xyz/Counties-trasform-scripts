@@ -123,14 +123,23 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     const pd = path.join(work, 'p', d.replace(/[^A-Za-z0-9_-]/g, '_'))
     fs.mkdirSync(path.join(pd, 'seed'), { recursive: true })
     const req = row.request
-    // a JSON POST body is the lexicon's `json` (an object), any other body stays `body`
+    // a JSON POST body is the lexicon's `json` (an object); any other body stays `body` and needs its form content-type
+    // (the lexicon requires `json` for a POST without one)
     let json = ''
     let body = req.body || ''
+    let headers = ''
     try {
       if (body && typeof JSON.parse(body) === 'object') [json, body] = [body, '']
     } catch {}
-    const hdr = ['parcel_id', 'source_identifier', 'method', 'url', 'multiValueQueryString', 'json', 'body', 'address', 'county', 'county_fips']
-    const line = [norm.parcel, row.permitNumber, req.method, req.url, req.multiValueQueryString ? JSON.stringify(req.multiValueQueryString) : '', json, body, address, cfg.countyName, cfg.fips]
+    if (body) {
+      const given = Object.entries(req.headers || {}).find(([k]) => k.toLowerCase() === 'content-type')
+      headers = JSON.stringify({ 'content-type': given ? given[1] : 'application/x-www-form-urlencoded' })
+    }
+    // the lexicon url pattern takes an origin without its trailing slash
+    const u = new URL(req.url)
+    const url = u.pathname === '/' && !u.search ? u.origin : req.url
+    const hdr = ['parcel_id', 'source_identifier', 'method', 'url', 'multiValueQueryString', 'json', 'body', 'headers', 'address', 'county', 'county_fips']
+    const line = [norm.parcel, row.permitNumber, req.method, url, req.multiValueQueryString ? JSON.stringify(req.multiValueQueryString) : '', json, body, headers, address, cfg.countyName, cfg.fips]
     fs.writeFileSync(path.join(pd, 'seed', 'seed.csv'), hdr.join(',') + '\n' + line.map(csvCell).join(',') + '\n')
     zipDir(path.join(pd, 'seed'), path.join(pd, 'seed-in.zip'))
     let r = sh(['transform', '--input-zip', 'seed-in.zip', '--output-zip', 'seed.zip'], pd)
@@ -144,7 +153,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     fs.mkdirSync(path.join(inDir, 'captures'), { recursive: true })
     execFileSync('unzip', ['-qo', path.join(pd, 'seed.zip'), '-d', path.join(pd, 'seedout')])
     for (const f of fs.readdirSync(path.join(pd, 'seedout', 'data'))) fs.copyFileSync(path.join(pd, 'seedout', 'data', f), path.join(inDir, f))
-    const sourceUrl = req.url + (req.multiValueQueryString ? '?' + new URLSearchParams(Object.entries(req.multiValueQueryString).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString() : '')
+    const sourceUrl = url + (req.multiValueQueryString ? '?' + new URLSearchParams(Object.entries(req.multiValueQueryString).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString() : '')
     fs.copyFileSync(path.join(pdir, capName), path.join(inDir, 'captures', capName))
     fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [{ name: capName, path: 'captures/' + capName, sourceUrl }] }))
     zipDir(inDir, path.join(pd, 'input.zip'))
