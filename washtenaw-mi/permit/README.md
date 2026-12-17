@@ -4,7 +4,7 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
-| City of Ann Arbor A2Trak permit archive | a2trak | `elephant-xyz/county-scripts#97 washtenaw-mi/permit/washtenaw-mi-ann-arbor-a2trak.js` | `washtenaw-mi-ann-arbor-a2trak.config.json` | recorded |
+| City of Ann Arbor A2Trak permit archive | a2trak | `elephant-xyz/county-scripts#97 washtenaw-mi/permit/washtenaw-mi-ann-arbor-a2trak.js` | `washtenaw-mi-ann-arbor-a2trak.config.json` | passed (10/3 validated) |
 | City of Ann Arbor STREAM | energov | `elephant-xyz/county-scripts#97 washtenaw-mi/permit/washtenaw-mi-ann-arbor-stream.js` | `washtenaw-mi-ann-arbor-stream.config.json` | passed (3/3 validated) |
 
 A permit is linked to a parcel only by the parcel number the source prints, or, where a config has `parcelLookup`, by a street line that matches exactly one parcel's site address in the county parcel layer. Permits that cannot be linked are reported in `findings.md`, not invented.
