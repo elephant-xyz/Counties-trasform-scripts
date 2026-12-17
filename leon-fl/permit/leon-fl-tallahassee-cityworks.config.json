@@ -1,0 +1,11 @@
+{
+  "key": "leon-fl-tallahassee-cityworks",
+  "name": "City of Tallahassee Customer Permit Portal (Cityworks PLL)",
+  "vendor": "custom",
+  "state": "FL",
+  "county": "leon",
+  "fips": "12073",
+  "endpoint": "https://cwpll.talgov.com/TallahasseePortal/GuestAccess/Index",
+  "status": "recorded",
+  "reason": "Blocked: Guest Access (cwpll.talgov.com/TallahasseePortal/GuestAccess/Index) is a form that says 'Please verify you are not a bot and then click submit.' and loads Google reCAPTCHA (www.google.com/recaptcha/api.js). Guest access requires passing the CAPTCHA; not bypassed (2 requests: robots 404, guest page)."
+}

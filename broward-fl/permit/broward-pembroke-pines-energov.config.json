@@ -1,0 +1,11 @@
+{
+  "key": "broward-pembroke-pines-energov",
+  "name": "City of Pembroke Pines EnerGov",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "broward",
+  "fips": "12011",
+  "endpoint": "https://pembrokepinesfl-energovweb.tylerhost.net/apps/selfservice",
+  "status": "recorded",
+  "reason": "Blocked: the EnerGov API (pembrokepinesfl-energovweb.tylerhost.net/apps/selfservice/api/tenants/gettenantslist) answered HTTP 403 {\"errorCode\":\"challenge-required\"} (2026-12-17 00:46 AKST): a bot challenge. Not bypassed; no script written."
+}
