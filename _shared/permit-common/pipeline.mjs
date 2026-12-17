@@ -375,7 +375,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       p.reason = `parcel ${norm.parcel} but no site address for the Seed` + (p.addressLookup ? ` (${p.addressLookup.reason})` : '')
       continue
     }
-    const pd = path.join(work, 'p', (cfg.seed ? d + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
+    const pd = path.join(work, 'p', (cfg.seed || pdf ? (pdf ? 'r' + String(d).length + '_' + String(d).slice(-24) : d) + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
     fs.mkdirSync(path.join(pd, 'seed'), { recursive: true })
     const req = row.request
     // a JSON POST body is the lexicon's `json` (an object); any other body stays `body` and needs its form content-type
