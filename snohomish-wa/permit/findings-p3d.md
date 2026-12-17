@@ -6,7 +6,7 @@
 
 - Source: City of Marysville eTRAKiT permit search (https://permits.marysvillewa.gov/Search/permit.aspx)
 - Prepare script: elephant-xyz/county-scripts#144 `snohomish-wa/permit/snohomish-wa-marysville-etrakit.js`; reader `_shared/permit-etrakit` (#938)
-- Test: windows to 2026-12-16, 19 requests, 3 prepared; pipeline unlinked, validated 0/3, CAR rc None
+- Test: windows to 2026-12-16, 19 requests, 3 prepared; removed (blocked_terms, RCW 42.56.070(8)); before removal: pipeline unlinked, validated 0/3, CAR rc None
   - B26-0643: unlinked (source parcel 30051000300700 is not in the county format /^[0-9][0-9-]{14,21}$/ (address 11125 54TH DR NE LOT 13 ADU, MARYSVILLE, WA: address matches no parcel))
   - BLS26-1058: unlinked (source parcel 30052800208700 is not in the county format /^[0-9][0-9-]{14,21}$/ (address 1219 GROVE ST SUITE 102, MARYSVILLE, WA: address matches no parcel))
   - BLS26-1060: unlinked (source parcel 30052800208700 is not in the county format /^[0-9][0-9-]{14,21}$/ (address 1219 GROVE ST SUITE 101, MARYSVILLE, WA: address matches no parcel))
