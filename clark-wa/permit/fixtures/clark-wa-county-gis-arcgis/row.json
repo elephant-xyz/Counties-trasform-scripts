@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "WA",
+ "county": "clark",
+ "sourceKey": "clark-wa-county-gis-arcgis",
+ "permitNumber": "ENG-2025-00458",
+ "requestIdentifier": "clark-wa-county-gis-arcgis:ENG-2025-00458",
+ "recordDate": "2026-12-11",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.clark.wa.gov/arcgisfed2/rest/services/MapCatalog/Permitting/MapServer/4/query",
+  "multiValueQueryString": {
+   "where": [
+    "caseno='ENG-2025-00458'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:57:36.615Z"
+ }
+}

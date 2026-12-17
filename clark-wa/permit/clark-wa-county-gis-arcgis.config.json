@@ -1,0 +1,24 @@
+{
+  "key": "clark-wa-county-gis-arcgis",
+  "name": "Clark County Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "WA",
+  "county": "clark",
+  "countyName": "Clark",
+  "fips": "53011",
+  "endpoint": "https://gis.clark.wa.gov/arcgisfed2/rest/services/MapCatalog/Permitting/MapServer/4/query",
+  "script": "elephant-xyz/county-scripts#100 clark-wa/permit/clark-wa-county-gis-arcgis.js",
+  "fields": {
+    "permit_number": "caseno",
+    "status": "status",
+    "issued": "issued",
+    "type": [
+      "CaseType",
+      "case_type",
+      "WorkType"
+    ],
+    "action": [
+      "WorkType"
+    ]
+  }
+}
