@@ -1,0 +1,11 @@
+{
+  "key": "grayson-tx-sherman-energov",
+  "name": "City of Sherman EnerGov Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "grayson",
+  "countyName": "Grayson",
+  "fips": "48181",
+  "endpoint": "https://cityofshermantx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 grayson-tx/permit/grayson-tx-sherman-energov.js"
+}

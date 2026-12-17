@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "chambers",
+ "sourceKey": "chambers-tx-baytown-energov",
+ "permitNumber": "BE26121398",
+ "requestIdentifier": "chambers-tx-baytown-energov:BE26121398",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://css.baytown.org/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BE26121398\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:20:31.552Z"
+ }
+}

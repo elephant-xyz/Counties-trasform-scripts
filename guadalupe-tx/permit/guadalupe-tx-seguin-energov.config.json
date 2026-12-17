@@ -1,0 +1,11 @@
+{
+  "key": "guadalupe-tx-seguin-energov",
+  "name": "City of Seguin Development Services Portal",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "guadalupe",
+  "countyName": "Guadalupe",
+  "fips": "48187",
+  "endpoint": "https://eportal.seguintexas.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 guadalupe-tx/permit/guadalupe-tx-seguin-energov.js"
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "el-paso",
+ "sourceKey": "el-paso-tx-el-paso-gis-new-commercial",
+ "permitNumber": "BCAD24-00060",
+ "requestIdentifier": "el-paso-tx-el-paso-gis-new-commercial:BCAD24-00060",
+ "recordDate": "2026-01-02",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.elpasotexas.gov/arcgis/rest/services/Planning/NewCommercial/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "B1_ALT_ID='BCAD24-00060'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:26:57.530Z"
+ }
+}

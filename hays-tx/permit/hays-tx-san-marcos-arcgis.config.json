@@ -1,0 +1,27 @@
+{
+  "key": "hays-tx-san-marcos-arcgis",
+  "name": "City of San Marcos building permits layer",
+  "vendor": "arcgis",
+  "state": "TX",
+  "county": "hays",
+  "countyName": "Hays",
+  "fips": "48209",
+  "endpoint": "https://smgis.sanmarcostx.gov/arcgis/rest/services/Planning/CoSM_BuildingPermits/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 hays-tx/permit/hays-tx-san-marcos-arcgis.js",
+  "fields": {
+    "permit_number": "PERMITID",
+    "address": "ADDRESS",
+    "status": "STATUS",
+    "applied": "APPLIED",
+    "issued": "ISSUED",
+    "type": [
+      "TYPE",
+      "LANDUSE"
+    ],
+    "description": [
+      "DESCRIPTION",
+      "ProjectName"
+    ]
+  },
+  "linkNote": "The county parcel layer county-scripts hays-tx/county.js reads (HaysCADWebService1, idField prop_id) has no single site-address field (situs_num, situs_street, situs_street_sufix are separate), so the exact-address lookup cannot run; permits without a parcel number stay unlinked."
+}
