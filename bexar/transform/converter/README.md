@@ -201,7 +201,47 @@ open-data records of TX/bexar/property_improvement come from the City's own extr
 (building and trade permits). This track adds BuildSA records that extract does not have, in the same
 record shape.
 
-### Commands
+### Prepare and transform with Elephant CLI 2 (no Seed)
+
+`prepare/handler.js` is an Elephant CLI 2 prepare workflow; `transform/handler.js` reads only what it
+captures. One record is one permit, so one Property Improvement group holds one `property_improvement`
+and its `normalized_address` (`property_improvement_has_address`). It needs no Seed, parcel or property.
+
+```bash
+T=$BEXAR_CONVERT_DIR/tracks/buildsa-permits
+(cd $T/prepare && zip -X /tmp/buildsa-prepare.zip handler.js)
+(cd $T/transform && zip -X /tmp/buildsa-transform.zip handler.js)
+elephant-cli prepare list --prepare-zip /tmp/buildsa-prepare.zip \
+  --from 2026-12-14 --to 2026-12-16 --output-jsonl rows.jsonl --json
+sed -n '1p' rows.jsonl > record.json
+elephant-cli prepare fetch --prepare-zip /tmp/buildsa-prepare.zip --input record.json --output-zip prepared.zip --json
+elephant-cli transform --input-zip prepared.zip --transform-zip /tmp/buildsa-transform.zip \
+  --data-group "Property Improvement" --embed-captures --output-zip pi.zip
+elephant-cli validate pi.zip
+elephant-cli hash pi.zip --output-car pi.car && elephant-cli validate pi.car
+```
+
+- **HTTP only.** One export is a cookie session on `Cap/CapHome.aspx?module=<Module>`: GET the form,
+  POST the search with the date window (with `Referer` and `Origin`, or the portal refuses it as a
+  cross-site request), POST the grid's export button, then GET `Export2CSV.ashx` (the CSV).
+- **`list`** exports each module (`--params '{"modules":["Building"]}'`, default Building) one day at a
+  time and returns one row per in-scope permit: `{request_identifier: <Record Number>, module, date,
+  record_type, status, address}`. Scope as below (Record Types of `RECORD_TYPE`, issued, not Hansen
+  copies or TMP records), and the record has an Address. `portal_total` counts every exported record.
+- **`fetch`** exports the permit's module and day again and saves it as capture `permits`
+  (`captures/permits.csv`, `sourceUrl` `https://aca-prod.accela.com/COSA/Export2CSV.ashx…`, so the
+  bundled CLI picks this handler). A search that matches one record redirects to its detail page, so
+  there is no single-permit CSV; `fetch` fails when the permit is not in its day's export.
+- **transform** reads the row whose Record Number is `captures.json` `request_identifier`, maps it with
+  `RECORD_TYPE` as before (no `source_http_request` on the record) and parses its Address into the
+  normalized address: number, directions, street name, Pub 28 suffix, unit (a designator, or a number
+  after the suffix outside numbered routes), city (the City's spellings and its ETJ as SAN ANTONIO),
+  TX, ZIP and ZIP+4, country US. `--embed-captures` writes the CSV as the source document of its request.
+
+`build` and `convert_one` below fed the earlier handler (one ZIP per BCAD property with its County
+`property` record, then a Seed added after transform). They do not run with the handler above.
+
+### Commands (per-property build, earlier handler)
 
 ```bash
 T=$BEXAR_CONVERT_DIR/tracks/buildsa-permits
