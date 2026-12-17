@@ -1,0 +1,36 @@
+{
+  "key": "norfolk-ma-milton-permiteyes",
+  "name": "Town of Milton PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/milton/ajax/getpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-milton-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "Insp.",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Owner",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    "Att."
+  ],
+  "city": "MILTON",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=189",
+    "source": "county-scripts norfolk-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 189"
+  }
+}
