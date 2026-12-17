@@ -131,7 +131,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
   for (const d of permits.sort()) {
     const pdir = path.join(prepDir, d)
     const row = JSON.parse(fs.readFileSync(path.join(pdir, 'row.json'), 'utf8'))
-    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f))
+    const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f)) || (cfg.listSelect ? fs.readdirSync(pdir).find((f) => f === "document.csv") : undefined)
     if (!capName) {
       res.permits.push({ permit: row.permitNumber, status: 'no_capture' })
       continue
