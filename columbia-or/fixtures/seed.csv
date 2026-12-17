@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+27838,27838,GET,https://gis.columbiacountymaps.com/server/rest/services/TaxlotWb/MapServer/0/query,"{""where"":[""ACCOUNT_ID=27838""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","19992 BEAVER FALLS RD, CLATSKANIE, OR 97016",Columbia,41009
+429084,429084,GET,https://gis.columbiacountymaps.com/server/rest/services/TaxlotWb/MapServer/0/query,"{""where"":[""ACCOUNT_ID=429084""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","909 KING DR, RAINIER, OR 97048",Columbia,41009
+429082,429082,GET,https://gis.columbiacountymaps.com/server/rest/services/TaxlotWb/MapServer/0/query,"{""where"":[""ACCOUNT_ID=429082""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","905 KING DR, RAINIER, OR 97048",Columbia,41009

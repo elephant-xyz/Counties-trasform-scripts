@@ -1,0 +1,400 @@
+{
+ "displayFieldName": "Taxlot_Assessor_Account.Street_Name",
+ "fieldAliases": {
+  "Taxlot_Assessor_Account.OBJECTID": "OBJECTID",
+  "Taxlot_Assessor_Account.TAXLOT": "TAXLOT",
+  "Taxlot_Assessor_Account.RELIABILITYCODE": "RELIABILITYCODE",
+  "Taxlot_Assessor_Account.AUTODATE": "AUTODATE",
+  "Taxlot_Assessor_Account.AUTOMETHOD": "AUTOMETHOD",
+  "Taxlot_Assessor_Account.AUTOWHO": "AUTOWHO",
+  "Taxlot_Assessor_Account.TOWNSHIP": "TOWNSHIP",
+  "Taxlot_Assessor_Account.RANGE": "RANGE",
+  "Taxlot_Assessor_Account.SECTION": "SECTION",
+  "Taxlot_Assessor_Account.QUARTER": "QUARTER",
+  "Taxlot_Assessor_Account.SIXTEENTH": "SIXTEENTH",
+  "Taxlot_Assessor_Account.PARCEL": "PARCEL",
+  "Taxlot_Assessor_Account.MAPSUP": "MAPSUP",
+  "Taxlot_Assessor_Account.MAPNUMBER": "MAPNUMBER",
+  "Taxlot_Assessor_Account.Shape_Length": "Shape_Length",
+  "Taxlot_Assessor_Account.Shape_Area": "Shape_Area",
+  "Taxlot_Assessor_Account.Address": "Address",
+  "Taxlot_Assessor_Account.House_Number": "House_Number",
+  "Taxlot_Assessor_Account.Direction": "Direction",
+  "Taxlot_Assessor_Account.Street_Name": "Street_Name",
+  "Taxlot_Assessor_Account.Street_Type": "Street_Type",
+  "Taxlot_Assessor_Account.Unit_Number": "Unit_Number",
+  "Taxlot_Assessor_Account.City": "City",
+  "Taxlot_Assessor_Account.State": "State",
+  "Taxlot_Assessor_Account.Zip": "Zip",
+  "Taxlot_Assessor_Account.Subdiv_Code": "Subdiv_Code",
+  "Taxlot_Assessor_Account.Subdivision": "Subdivision",
+  "Taxlot_Assessor_Account.Block": "Block",
+  "Taxlot_Assessor_Account.Lot": "Lot",
+  "Taxlot_Assessor_Account.MA": "MA",
+  "Taxlot_Assessor_Account.SA": "SA",
+  "Taxlot_Assessor_Account.Percent_Good": "Percent_Good",
+  "Taxlot_Assessor_Account.LegalLot": "LegalLot",
+  "Taxlot_Assessor_Account.UGB": "UGB",
+  "Taxlot_Assessor_Account.FirePatrol": "FirePatrol",
+  "Taxlot_Assessor_Account.NH": "NH",
+  "Taxlot_Assessor_Account.Pre_Direction": "Pre_Direction",
+  "dbo_GIS_MAILING.OBJECTID": "ESRI_OID",
+  "dbo_GIS_MAILING.MAP_TAXLOT": "MAP_TAXLOT",
+  "dbo_GIS_MAILING.ACCOUNT_ID": "ACCOUNT_ID",
+  "dbo_GIS_MAILING.OWNER": "OWNER",
+  "dbo_GIS_MAILING.AGENT": "AGENT",
+  "dbo_GIS_MAILING.IN_CARE_OF": "IN_CARE_OF",
+  "dbo_GIS_MAILING.M_ADDRESS": "M_ADDRESS",
+  "dbo_GIS_MAILING.M_CITYSTZIP": "M_CITYSTZIP",
+  "dbo_GIS_MAILING.M_CITY": "M_CITY",
+  "dbo_GIS_MAILING.M_STATE": "M_STATE",
+  "dbo_GIS_MAILING.M_ZIP": "M_ZIP",
+  "dbo_GIS_MAILING.MAP_TAXLOT_SI": "MAP_TAXLOT_SI"
+ },
+ "fields": [
+  {
+   "name": "Taxlot_Assessor_Account.OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "Taxlot_Assessor_Account.TAXLOT",
+   "type": "esriFieldTypeString",
+   "alias": "TAXLOT",
+   "length": 13
+  },
+  {
+   "name": "Taxlot_Assessor_Account.RELIABILITYCODE",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RELIABILITYCODE"
+  },
+  {
+   "name": "Taxlot_Assessor_Account.AUTODATE",
+   "type": "esriFieldTypeDate",
+   "alias": "AUTODATE",
+   "length": 8
+  },
+  {
+   "name": "Taxlot_Assessor_Account.AUTOMETHOD",
+   "type": "esriFieldTypeString",
+   "alias": "AUTOMETHOD",
+   "length": 3
+  },
+  {
+   "name": "Taxlot_Assessor_Account.AUTOWHO",
+   "type": "esriFieldTypeString",
+   "alias": "AUTOWHO",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "length": 2
+  },
+  {
+   "name": "Taxlot_Assessor_Account.RANGE",
+   "type": "esriFieldTypeString",
+   "alias": "RANGE",
+   "length": 2
+  },
+  {
+   "name": "Taxlot_Assessor_Account.SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "SECTION",
+   "length": 2
+  },
+  {
+   "name": "Taxlot_Assessor_Account.QUARTER",
+   "type": "esriFieldTypeString",
+   "alias": "QUARTER",
+   "length": 1
+  },
+  {
+   "name": "Taxlot_Assessor_Account.SIXTEENTH",
+   "type": "esriFieldTypeString",
+   "alias": "SIXTEENTH",
+   "length": 1
+  },
+  {
+   "name": "Taxlot_Assessor_Account.PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.MAPSUP",
+   "type": "esriFieldTypeString",
+   "alias": "MAPSUP",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.MAPNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNUMBER",
+   "length": 20
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Address",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "length": 100
+  },
+  {
+   "name": "Taxlot_Assessor_Account.House_Number",
+   "type": "esriFieldTypeString",
+   "alias": "House_Number",
+   "length": 10
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Direction",
+   "type": "esriFieldTypeString",
+   "alias": "Direction",
+   "length": 10
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Street_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Name",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Street_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Type",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Unit_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Unit_Number",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.State",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "length": 30
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Zip",
+   "length": 15
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Subdiv_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Subdiv_Code",
+   "length": 15
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 150
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 15
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 20
+  },
+  {
+   "name": "Taxlot_Assessor_Account.MA",
+   "type": "esriFieldTypeString",
+   "alias": "MA",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.SA",
+   "type": "esriFieldTypeString",
+   "alias": "SA",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Percent_Good",
+   "type": "esriFieldTypeString",
+   "alias": "Percent_Good",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.LegalLot",
+   "type": "esriFieldTypeString",
+   "alias": "LegalLot",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.UGB",
+   "type": "esriFieldTypeString",
+   "alias": "UGB",
+   "length": 10
+  },
+  {
+   "name": "Taxlot_Assessor_Account.FirePatrol",
+   "type": "esriFieldTypeString",
+   "alias": "FirePatrol",
+   "length": 10
+  },
+  {
+   "name": "Taxlot_Assessor_Account.NH",
+   "type": "esriFieldTypeString",
+   "alias": "NH",
+   "length": 5
+  },
+  {
+   "name": "Taxlot_Assessor_Account.Pre_Direction",
+   "type": "esriFieldTypeString",
+   "alias": "Pre_Direction",
+   "length": 10
+  },
+  {
+   "name": "dbo_GIS_MAILING.OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "ESRI_OID"
+  },
+  {
+   "name": "dbo_GIS_MAILING.MAP_TAXLOT",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_TAXLOT",
+   "length": 15
+  },
+  {
+   "name": "dbo_GIS_MAILING.ACCOUNT_ID",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT_ID",
+   "length": 10
+  },
+  {
+   "name": "dbo_GIS_MAILING.OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.AGENT",
+   "type": "esriFieldTypeString",
+   "alias": "AGENT",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.IN_CARE_OF",
+   "type": "esriFieldTypeString",
+   "alias": "IN_CARE_OF",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.M_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "M_ADDRESS",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.M_CITYSTZIP",
+   "type": "esriFieldTypeString",
+   "alias": "M_CITYSTZIP",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.M_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "M_CITY",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.M_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "M_STATE",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.M_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "M_ZIP",
+   "length": 50
+  },
+  {
+   "name": "dbo_GIS_MAILING.MAP_TAXLOT_SI",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_TAXLOT_SI",
+   "length": 20
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "Taxlot_Assessor_Account.OBJECTID": 9,
+    "Taxlot_Assessor_Account.TAXLOT": "141119C007200",
+    "Taxlot_Assessor_Account.RELIABILITYCODE": 0,
+    "Taxlot_Assessor_Account.AUTODATE": 1267800626000,
+    "Taxlot_Assessor_Account.AUTOMETHOD": "COG",
+    "Taxlot_Assessor_Account.AUTOWHO": "TEAM",
+    "Taxlot_Assessor_Account.TOWNSHIP": "14",
+    "Taxlot_Assessor_Account.RANGE": "11",
+    "Taxlot_Assessor_Account.SECTION": "19",
+    "Taxlot_Assessor_Account.QUARTER": "C",
+    "Taxlot_Assessor_Account.SIXTEENTH": "0",
+    "Taxlot_Assessor_Account.PARCEL": "07200",
+    "Taxlot_Assessor_Account.MAPSUP": "000",
+    "Taxlot_Assessor_Account.MAPNUMBER": "141119C0000",
+    "Taxlot_Assessor_Account.Shape_Length": 511.043006772546,
+    "Taxlot_Assessor_Account.Shape_Area": 16322.758392890337,
+    "Taxlot_Assessor_Account.Address": "70167 PINTO DR",
+    "Taxlot_Assessor_Account.House_Number": "70167",
+    "Taxlot_Assessor_Account.Direction": "",
+    "Taxlot_Assessor_Account.Street_Name": "PINTO",
+    "Taxlot_Assessor_Account.Street_Type": "DR",
+    "Taxlot_Assessor_Account.Unit_Number": "",
+    "Taxlot_Assessor_Account.City": "SISTERS",
+    "Taxlot_Assessor_Account.State": "",
+    "Taxlot_Assessor_Account.Zip": "97759",
+    "Taxlot_Assessor_Account.Subdiv_Code": "",
+    "Taxlot_Assessor_Account.Subdivision": "SQUAW CREEK CANYON RECREATIONAL ESTATES FIRST ADDITION",
+    "Taxlot_Assessor_Account.Block": "10",
+    "Taxlot_Assessor_Account.Lot": "5",
+    "Taxlot_Assessor_Account.MA": "6",
+    "Taxlot_Assessor_Account.SA": "12",
+    "Taxlot_Assessor_Account.Percent_Good": "",
+    "Taxlot_Assessor_Account.LegalLot": "Y",
+    "Taxlot_Assessor_Account.UGB": "",
+    "Taxlot_Assessor_Account.FirePatrol": "Y",
+    "Taxlot_Assessor_Account.NH": "001",
+    "Taxlot_Assessor_Account.Pre_Direction": "",
+    "dbo_GIS_MAILING.OBJECTID": 3238,
+    "dbo_GIS_MAILING.MAP_TAXLOT": "141119C007200",
+    "dbo_GIS_MAILING.ACCOUNT_ID": "166851",
+    "dbo_GIS_MAILING.OWNER": "THERESA J WILLIAMS REVOCABLE TRUST",
+    "dbo_GIS_MAILING.AGENT": "WILLIAMS, THERESA J TTEE",
+    "dbo_GIS_MAILING.IN_CARE_OF": "",
+    "dbo_GIS_MAILING.M_ADDRESS": "70167 PINTO DR",
+    "dbo_GIS_MAILING.M_CITYSTZIP": "SISTERS, OR 97759",
+    "dbo_GIS_MAILING.M_CITY": "SISTERS",
+    "dbo_GIS_MAILING.M_STATE": "OR",
+    "dbo_GIS_MAILING.M_ZIP": "97759",
+    "dbo_GIS_MAILING.MAP_TAXLOT_SI": "141119C007200"
+   }
+  }
+ ]
+}

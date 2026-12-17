@@ -1,0 +1,297 @@
+{
+ "displayFieldName": "OBJECTID",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "OBJECTID": "OBJECTID",
+  "ACRES": "acres",
+  "IMAGE2": "IMAGE2",
+  "IMAGE": "IMAGE",
+  "MAPNUM": "MAPNUM",
+  "ACCOUNT_ID": "Account Number",
+  "MAP_TAX": "MAP_TAX",
+  "ACCELA_MT": "Map and Taxlot",
+  "OWNER": "Owner",
+  "AGENT": "Agent",
+  "M_ADDRESS": "Mailing Address",
+  "M_CITY": "Mailing City",
+  "M_STATE": "Mailing State",
+  "ZIP": "Mailing Zipcode",
+  "PRIMARY_SI": "Primary Situs",
+  "PRIMARY_HO": "PRIMARY_HO",
+  "PROPERTY_C": "Property Class",
+  "MA": "Maintenance Area",
+  "SA": "Study Area",
+  "CODE": "Notation Code",
+  "DESCRIPTIO": "Notation Description",
+  "NUMHOUSES": "Number of Residences",
+  "NUMBUILDIN": "Number of Buildings",
+  "UNIT_ID": "Unit ID",
+  "UNIT_ID_CO": "Unit Count",
+  "DWEL_HIS": "DWEL_HIS",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "SQFT": "SQFT",
+  "SIZE": "SIZE",
+  "GlobalID": "GlobalID"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres"
+  },
+  {
+   "name": "IMAGE2",
+   "type": "esriFieldTypeString",
+   "alias": "IMAGE2",
+   "length": 15
+  },
+  {
+   "name": "IMAGE",
+   "type": "esriFieldTypeString",
+   "alias": "IMAGE",
+   "length": 15
+  },
+  {
+   "name": "MAPNUM",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNUM",
+   "length": 12
+  },
+  {
+   "name": "ACCOUNT_ID",
+   "type": "esriFieldTypeInteger",
+   "alias": "Account Number"
+  },
+  {
+   "name": "MAP_TAX",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_TAX",
+   "length": 13
+  },
+  {
+   "name": "ACCELA_MT",
+   "type": "esriFieldTypeString",
+   "alias": "Map and Taxlot",
+   "length": 13
+  },
+  {
+   "name": "OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 50
+  },
+  {
+   "name": "AGENT",
+   "type": "esriFieldTypeString",
+   "alias": "Agent",
+   "length": 50
+  },
+  {
+   "name": "M_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 50
+  },
+  {
+   "name": "M_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "length": 50
+  },
+  {
+   "name": "M_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "length": 50
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zipcode",
+   "length": 10
+  },
+  {
+   "name": "PRIMARY_SI",
+   "type": "esriFieldTypeString",
+   "alias": "Primary Situs",
+   "length": 75
+  },
+  {
+   "name": "PRIMARY_HO",
+   "type": "esriFieldTypeString",
+   "alias": "PRIMARY_HO",
+   "length": 10
+  },
+  {
+   "name": "PROPERTY_C",
+   "type": "esriFieldTypeString",
+   "alias": "Property Class",
+   "length": 6
+  },
+  {
+   "name": "MA",
+   "type": "esriFieldTypeString",
+   "alias": "Maintenance Area",
+   "length": 2
+  },
+  {
+   "name": "SA",
+   "type": "esriFieldTypeString",
+   "alias": "Study Area",
+   "length": 2
+  },
+  {
+   "name": "CODE",
+   "type": "esriFieldTypeString",
+   "alias": "Notation Code",
+   "length": 5
+  },
+  {
+   "name": "DESCRIPTIO",
+   "type": "esriFieldTypeString",
+   "alias": "Notation Description",
+   "length": 100
+  },
+  {
+   "name": "NUMHOUSES",
+   "type": "esriFieldTypeString",
+   "alias": "Number of Residences",
+   "length": 20
+  },
+  {
+   "name": "NUMBUILDIN",
+   "type": "esriFieldTypeString",
+   "alias": "Number of Buildings",
+   "length": 20
+  },
+  {
+   "name": "UNIT_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Unit ID",
+   "length": 50
+  },
+  {
+   "name": "UNIT_ID_CO",
+   "type": "esriFieldTypeString",
+   "alias": "Unit Count",
+   "length": 50
+  },
+  {
+   "name": "DWEL_HIS",
+   "type": "esriFieldTypeInteger",
+   "alias": "DWEL_HIS"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "SQFT",
+   "type": "esriFieldTypeInteger",
+   "alias": "SQFT"
+  },
+  {
+   "name": "SIZE",
+   "type": "esriFieldTypeString",
+   "alias": "SIZE",
+   "length": 254
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 1842056,
+    "OBJECTID": null,
+    "ACRES": 63.63,
+    "IMAGE2": "7410",
+    "IMAGE": "7410.pdf",
+    "MAPNUM": "7041000",
+    "ACCOUNT_ID": 27838,
+    "MAP_TAX": "7N4W1000 1001",
+    "ACCELA_MT": "7410-00-01001",
+    "OWNER": "SHERMAN JOHN L & LINDA J",
+    "AGENT": " ",
+    "M_ADDRESS": "19992 BEAVER FALLS RD",
+    "M_CITY": "CLATSKANIE",
+    "M_STATE": "OR",
+    "ZIP": "97016",
+    "PRIMARY_SI": "19992 BEAVER FALLS RD CLATSKANIE OR 97016",
+    "PRIMARY_HO": "19992",
+    "PROPERTY_C": "649",
+    "MA": "05",
+    "SA": "51",
+    "CODE": "014",
+    "DESCRIPTIO": "Forest Potential Additional Tax Liability",
+    "NUMHOUSES": "1",
+    "NUMBUILDIN": "1",
+    "UNIT_ID": "18114",
+    "UNIT_ID_CO": "1",
+    "DWEL_HIS": 0,
+    "Shape.STArea()": 1651.4397127370644,
+    "Shape.STLength()": 214.20440430501762,
+    "SQFT": 0,
+    "SIZE": "63.63 ac",
+    "GlobalID": "{8259D78E-73A7-4A34-AE68-37FB3B1905EF}"
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID_1": 1851288,
+    "OBJECTID": null,
+    "ACRES": 63.63,
+    "IMAGE2": "7410",
+    "IMAGE": "7410.pdf",
+    "MAPNUM": "7041000",
+    "ACCOUNT_ID": 27838,
+    "MAP_TAX": "7N4W1000 1001",
+    "ACCELA_MT": "7410-00-01001",
+    "OWNER": "SHERMAN JOHN L & LINDA J",
+    "AGENT": " ",
+    "M_ADDRESS": "19992 BEAVER FALLS RD",
+    "M_CITY": "CLATSKANIE",
+    "M_STATE": "OR",
+    "ZIP": "97016",
+    "PRIMARY_SI": "19992 BEAVER FALLS RD CLATSKANIE OR 97016",
+    "PRIMARY_HO": "19992",
+    "PROPERTY_C": "649",
+    "MA": "05",
+    "SA": "51",
+    "CODE": "014",
+    "DESCRIPTIO": "Forest Potential Additional Tax Liability",
+    "NUMHOUSES": "1",
+    "NUMBUILDIN": "1",
+    "UNIT_ID": "18114",
+    "UNIT_ID_CO": "1",
+    "DWEL_HIS": 0,
+    "Shape.STArea()": 2770158.367079807,
+    "Shape.STLength()": 6957.550042275424,
+    "SQFT": 0,
+    "SIZE": "63.63 ac",
+    "GlobalID": "{776F6B9E-80C4-40DA-8895-34AEB525A141}"
+   }
+  }
+ ]
+}

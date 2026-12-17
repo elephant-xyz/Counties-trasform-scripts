@@ -1,0 +1,32 @@
+{
+  "countyName": "Marion",
+  "state": "OR",
+  "fips": "41047",
+  "layer": "https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query",
+  "idField": "TAXACCT",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "PLATNAME",
+    "zoning": "ZONECODE",
+    "use_code": "PROPCLASS",
+    "use_desc": "PRPCLSDESC",
+    "year_built": "YEARBUILT",
+    "living_area": "LIVINGAREA",
+    "acres": "ACRES",
+    "land_value": "RMVLND",
+    "building_value": "RMVIMP",
+    "market_value": "RMVTOTAL",
+    "assessed_value": "ASSDVAL",
+    "sale_date": "INSTDATE",
+    "sale_price": "SALEPRICE",
+    "instrument": "INSTNUM",
+    "owner": [
+      "OWNERNAME"
+    ],
+    "mail_street": [
+      "OWNERADDR"
+    ],
+    "mail_city": "OWNERCSZ",
+    "situs": "SITUS"
+  }
+}
