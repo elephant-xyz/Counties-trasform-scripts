@@ -1,0 +1,804 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcelid",
+   "type": "esriFieldTypeString",
+   "alias": "parcelid",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sitecity",
+   "type": "esriFieldTypeString",
+   "alias": "sitecity",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sitezip5",
+   "type": "esriFieldTypeString",
+   "alias": "sitezip5",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlcity",
+   "type": "esriFieldTypeString",
+   "alias": "pstlcity",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlstate",
+   "type": "esriFieldTypeString",
+   "alias": "pstlstate",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlzip5",
+   "type": "esriFieldTypeString",
+   "alias": "pstlzip5",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acerage",
+   "type": "esriFieldTypeDouble",
+   "alias": "acerage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bed",
+   "type": "esriFieldTypeDouble",
+   "alias": "bed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bath",
+   "type": "esriFieldTypeDouble",
+   "alias": "bath",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "apprval",
+   "type": "esriFieldTypeDouble",
+   "alias": "apprval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "assessval",
+   "type": "esriFieldTypeDouble",
+   "alias": "assessval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvapprsed",
+   "type": "esriFieldTypeDouble",
+   "alias": "prvapprsed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvassedva",
+   "type": "esriFieldTypeDouble",
+   "alias": "prvassedva",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sqrft",
+   "type": "esriFieldTypeInteger",
+   "alias": "sqrft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cvttxcd",
+   "type": "esriFieldTypeString",
+   "alias": "cvttxcd",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cvttxdscrp",
+   "type": "esriFieldTypeString",
+   "alias": "cvttxdscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "unit",
+   "type": "esriFieldTypeString",
+   "alias": "unit",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lot",
+   "type": "esriFieldTypeString",
+   "alias": "lot",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "structype",
+   "type": "esriFieldTypeString",
+   "alias": "structype",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "yearbuilt",
+   "type": "esriFieldTypeInteger",
+   "alias": "yearbuilt",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "neighborco",
+   "type": "esriFieldTypeString",
+   "alias": "neighborco",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tdcc",
+   "type": "esriFieldTypeString",
+   "alias": "tdcc",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetno",
+   "type": "esriFieldTypeString",
+   "alias": "streetno",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetname",
+   "type": "esriFieldTypeString",
+   "alias": "streetname",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "zone",
+   "type": "esriFieldTypeString",
+   "alias": "zone",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "landusec",
+   "type": "esriFieldTypeString",
+   "alias": "landusec",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "landused",
+   "type": "esriFieldTypeString",
+   "alias": "landused",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetligh",
+   "type": "esriFieldTypeString",
+   "alias": "streetligh",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "saledate",
+   "type": "esriFieldTypeInteger",
+   "alias": "saledate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "saleprice",
+   "type": "esriFieldTypeInteger",
+   "alias": "saleprice",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentdee",
+   "type": "esriFieldTypeString",
+   "alias": "currentdee",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "currentd_1",
+   "type": "esriFieldTypeString",
+   "alias": "currentd_1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deedyear",
+   "type": "esriFieldTypeString",
+   "alias": "deedyear",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "dblhomeste",
+   "type": "esriFieldTypeString",
+   "alias": "dblhomeste",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "homesteade",
+   "type": "esriFieldTypeString",
+   "alias": "homesteade",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "landfmv",
+   "type": "esriFieldTypeInteger",
+   "alias": "landfmv",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "dwellingfm",
+   "type": "esriFieldTypeInteger",
+   "alias": "dwellingfm",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgsfmv",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgsfmv",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "otherbldgs",
+   "type": "esriFieldTypeString",
+   "alias": "otherbldgs",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "qualityofb",
+   "type": "esriFieldTypeString",
+   "alias": "qualityofb",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "feature1sq",
+   "type": "esriFieldTypeString",
+   "alias": "feature1sq",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "feature2sq",
+   "type": "esriFieldTypeString",
+   "alias": "feature2sq",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "feature3sq",
+   "type": "esriFieldTypeString",
+   "alias": "feature3sq",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "feature4sq",
+   "type": "esriFieldTypeString",
+   "alias": "feature4sq",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "feature5sq",
+   "type": "esriFieldTypeString",
+   "alias": "feature5sq",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgs1sqft",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgs1sqft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgs2sqft",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgs2sqft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgs3sqft",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgs3sqft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgs4sqft",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgs4sqft",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "platbook",
+   "type": "esriFieldTypeString",
+   "alias": "platbook",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "platpage",
+   "type": "esriFieldTypeString",
+   "alias": "platpage",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tadcode",
+   "type": "esriFieldTypeString",
+   "alias": "tadcode",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "neighborho",
+   "type": "esriFieldTypeString",
+   "alias": "neighborho",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taddesc",
+   "type": "esriFieldTypeString",
+   "alias": "taddesc",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "buscode1de",
+   "type": "esriFieldTypeString",
+   "alias": "buscode1de",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "buscode2de",
+   "type": "esriFieldTypeString",
+   "alias": "buscode2de",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdname",
+   "type": "esriFieldTypeString",
+   "alias": "subdname",
+   "sqlType": "sqlTypeOther",
+   "length": 24,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "apartments",
+   "type": "esriFieldTypeString",
+   "alias": "apartments",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "floodplain",
+   "type": "esriFieldTypeString",
+   "alias": "floodplain",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "commission",
+   "type": "esriFieldTypeString",
+   "alias": "commission",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "delinquent",
+   "type": "esriFieldTypeString",
+   "alias": "delinquent",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "improvemnt",
+   "type": "esriFieldTypeInteger",
+   "alias": "improvemnt",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "overlay",
+   "type": "esriFieldTypeString",
+   "alias": "overlay",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cuva",
+   "type": "esriFieldTypeString",
+   "alias": "cuva",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "appealed",
+   "type": "esriFieldTypeString",
+   "alias": "appealed",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cidcode",
+   "type": "esriFieldTypeString",
+   "alias": "cidcode",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "notes",
+   "type": "esriFieldTypeString",
+   "alias": "notes",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "zoningurl",
+   "type": "esriFieldTypeString",
+   "alias": "zoningurl",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "exemptdesc",
+   "type": "esriFieldTypeString",
+   "alias": "exemptdesc",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "qualitydes",
+   "type": "esriFieldTypeString",
+   "alias": "qualitydes",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdivisio",
+   "type": "esriFieldTypeString",
+   "alias": "subdivisio",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "constructd",
+   "type": "esriFieldTypeString",
+   "alias": "constructd",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "name",
+   "type": "esriFieldTypeString",
+   "alias": "name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "siteaddres",
+   "type": "esriFieldTypeString",
+   "alias": "siteaddres",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstladdres",
+   "type": "esriFieldTypeString",
+   "alias": "pstladdres",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownernme",
+   "type": "esriFieldTypeString",
+   "alias": "ownernme",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "propcard",
+   "type": "esriFieldTypeString",
+   "alias": "propcard",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 101,
+    "parcelid": "04211B B009",
+    "sitecity": "HAMPTON",
+    "sitezip5": "30228",
+    "pstlcity": "HAMPTON",
+    "pstlstate": "GA",
+    "pstlzip5": "30228",
+    "acerage": 0,
+    "bed": 4,
+    "bath": 2,
+    "apprval": 216200,
+    "assessval": 86480,
+    "prvapprsed": 215730,
+    "prvassedva": 86292,
+    "sqrft": 3226,
+    "cvttxcd": "8",
+    "cvttxdscrp": null,
+    "unit": "UNIT 2",
+    "lot": "LOT 31",
+    "structype": "TWO STORY",
+    "yearbuilt": 2004,
+    "neighborco": "51025",
+    "tdcc": "R3",
+    "streetno": "479",
+    "streetname": "CHASTLETON DR",
+    "zone": "AG",
+    "landusec": "101",
+    "landused": "Residential 1 family",
+    "streetligh": "UNDER",
+    "saledate": 20130703,
+    "saleprice": 125000,
+    "currentdee": "10375",
+    "currentd_1": "694",
+    "deedyear": "2013",
+    "dblhomeste": null,
+    "homesteade": "H5",
+    "landfmv": 26000,
+    "dwellingfm": 185050,
+    "bldgsfmv": 190200,
+    "otherbldgs": "5184",
+    "qualityofb": "G",
+    "feature1sq": "68",
+    "feature2sq": "104",
+    "feature3sq": "180",
+    "feature4sq": "16",
+    "feature5sq": "20",
+    "bldgs1sqft": 1144,
+    "bldgs2sqft": 0,
+    "bldgs3sqft": 0,
+    "bldgs4sqft": 0,
+    "platbook": "33",
+    "platpage": "117",
+    "tadcode": null,
+    "neighborho": "CHASTLETON FARM",
+    "taddesc": null,
+    "buscode1de": "Residential 1 family",
+    "buscode2de": null,
+    "subdname": null,
+    "apartments": null,
+    "floodplain": "NO",
+    "commission": "3",
+    "delinquent": "NO",
+    "improvemnt": 190200,
+    "overlay": "CHASTLETON FARM",
+    "cuva": "YES",
+    "appealed": "NO",
+    "cidcode": null,
+    "notes": null,
+    "zoningurl": null,
+    "exemptdesc": null,
+    "qualitydes": null,
+    "subdivisio": null,
+    "constructd": null,
+    "name": "04211B B009",
+    "siteaddres": "479 CHASTLETON DR",
+    "pstladdres": "479 CHASTLETON DR",
+    "ownernme": "TOLBERT CALVIN",
+    "propcard": "https://publicaccess.claytoncountyga.gov/Datalets/Datalet.aspx?mode=&UseSearch=no&pin=04211B%20B009",
+    "Shape__Area": 6035.9453125,
+    "Shape__Length": 309.5951075304214
+   }
+  }
+ ]
+}

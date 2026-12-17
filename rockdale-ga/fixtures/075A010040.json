@@ -1,0 +1,1113 @@
+{
+ "objectIdFieldName": "OBJECTID_1",
+ "uniqueIdField": {
+  "name": "OBJECTID_1",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "serverGens": {
+  "minServerGen": 9744989,
+  "serverGen": 9744989
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 103263,
+  "latestWkid": 103263
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Ma3",
+   "type": "esriFieldTypeString",
+   "alias": "Ma3",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Ad1",
+   "type": "esriFieldTypeString",
+   "alias": "Ad1",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Se2",
+   "type": "esriFieldTypeString",
+   "alias": "Se2",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Pa4",
+   "type": "esriFieldTypeString",
+   "alias": "Pa4",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_Dist",
+   "type": "esriFieldTypeString",
+   "alias": "tax_Dist",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "County_Zon",
+   "type": "esriFieldTypeString",
+   "alias": "County_Zon",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City_Zonin",
+   "type": "esriFieldTypeString",
+   "alias": "City_Zonin",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "County_Lan",
+   "type": "esriFieldTypeString",
+   "alias": "County_Lan",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City_Land_",
+   "type": "esriFieldTypeString",
+   "alias": "City_Land_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "County_Z_1",
+   "type": "esriFieldTypeString",
+   "alias": "County_Z_1",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City_Zon_1",
+   "type": "esriFieldTypeString",
+   "alias": "City_Zon_1",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City_Zon_2",
+   "type": "esriFieldTypeString",
+   "alias": "City_Zon_2",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Acreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acreage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Conyers_Hi",
+   "type": "esriFieldTypeString",
+   "alias": "Conyers_Hi",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Conyers__1",
+   "type": "esriFieldTypeString",
+   "alias": "Conyers__1",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "common_vac",
+   "type": "esriFieldTypeString",
+   "alias": "common_vac",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Composite_",
+   "type": "esriFieldTypeString",
+   "alias": "Composite_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "water_acct",
+   "type": "esriFieldTypeInteger",
+   "alias": "water_acct",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Conservati",
+   "type": "esriFieldTypeInteger",
+   "alias": "Conservati",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Agricultur",
+   "type": "esriFieldTypeInteger",
+   "alias": "Agricultur",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Vacant_ove",
+   "type": "esriFieldTypeInteger",
+   "alias": "Vacant_ove",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Alloca",
+   "type": "esriFieldTypeInteger",
+   "alias": "Tax_Alloca",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Continuity",
+   "type": "esriFieldTypeInteger",
+   "alias": "Continuity",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Annexation",
+   "type": "esriFieldTypeInteger",
+   "alias": "Annexation",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Municipal",
+   "type": "esriFieldTypeString",
+   "alias": "Municipal",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Fair_Marke",
+   "type": "esriFieldTypeInteger",
+   "alias": "Fair_Marke",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Foreclosur",
+   "type": "esriFieldTypeInteger",
+   "alias": "Foreclosur",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Individual",
+   "type": "esriFieldTypeInteger",
+   "alias": "Individual",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Foreclosed",
+   "type": "esriFieldTypeInteger",
+   "alias": "Foreclosed",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Forecode",
+   "type": "esriFieldTypeInteger",
+   "alias": "Forecode",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Count_",
+   "type": "esriFieldTypeInteger",
+   "alias": "Count_",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Address",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Road_name",
+   "type": "esriFieldTypeString",
+   "alias": "Road_name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "St_Type",
+   "type": "esriFieldTypeString",
+   "alias": "St_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Composite1",
+   "type": "esriFieldTypeString",
+   "alias": "Composite1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Flood_Dama",
+   "type": "esriFieldTypeInteger",
+   "alias": "Flood_Dama",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Vacant",
+   "type": "esriFieldTypeInteger",
+   "alias": "Vacant",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NSP_Proper",
+   "type": "esriFieldTypeInteger",
+   "alias": "NSP_Proper",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Match_",
+   "type": "esriFieldTypeInteger",
+   "alias": "Match_",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLUM_Chang",
+   "type": "esriFieldTypeString",
+   "alias": "FLUM_Chang",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SW_Loc_ID",
+   "type": "esriFieldTypeString",
+   "alias": "SW_Loc_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SW_true",
+   "type": "esriFieldTypeInteger",
+   "alias": "SW_true",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOA_Water",
+   "type": "esriFieldTypeInteger",
+   "alias": "BOA_Water",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SW_CustNmb",
+   "type": "esriFieldTypeInteger",
+   "alias": "SW_CustNmb",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "txtlocid",
+   "type": "esriFieldTypeString",
+   "alias": "txtlocid",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Conserva_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "Conserva_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Oct_TxtLoc",
+   "type": "esriFieldTypeString",
+   "alias": "Oct_TxtLoc",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Yr_Built",
+   "type": "esriFieldTypeString",
+   "alias": "Yr_Built",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxSale201",
+   "type": "esriFieldTypeInteger",
+   "alias": "TaxSale201",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GA",
+   "type": "esriFieldTypeInteger",
+   "alias": "GA",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "May_2012_F",
+   "type": "esriFieldTypeString",
+   "alias": "May_2012_F",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "May_2012_G",
+   "type": "esriFieldTypeString",
+   "alias": "May_2012_G",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Imps",
+   "type": "esriFieldTypeInteger",
+   "alias": "Imps",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Urban_Vill",
+   "type": "esriFieldTypeInteger",
+   "alias": "Urban_Vill",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IBCC_Occ_C",
+   "type": "esriFieldTypeInteger",
+   "alias": "IBCC_Occ_C",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "realkey",
+   "type": "esriFieldTypeInteger",
+   "alias": "realkey",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Jackie",
+   "type": "esriFieldTypeString",
+   "alias": "Jackie",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sprint",
+   "type": "esriFieldTypeInteger",
+   "alias": "Sprint",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Streetligh",
+   "type": "esriFieldTypeInteger",
+   "alias": "Streetligh",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sales_2014",
+   "type": "esriFieldTypeInteger",
+   "alias": "Sales_2014",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetLi_1",
+   "type": "esriFieldTypeString",
+   "alias": "StreetLi_1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CUV2014",
+   "type": "esriFieldTypeInteger",
+   "alias": "CUV2014",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOA_Addres",
+   "type": "esriFieldTypeString",
+   "alias": "BOA_Addres",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CensusTrac",
+   "type": "esriFieldTypeString",
+   "alias": "CensusTrac",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdiv",
+   "type": "esriFieldTypeString",
+   "alias": "subdiv",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Valuation",
+   "type": "esriFieldTypeString",
+   "alias": "Valuation",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Fieldstone",
+   "type": "esriFieldTypeInteger",
+   "alias": "Fieldstone",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Uniq",
+   "type": "esriFieldTypeInteger",
+   "alias": "Uniq",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZiipCode",
+   "type": "esriFieldTypeString",
+   "alias": "ZiipCode",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Cit",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_Cit",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CdeEnfZone",
+   "type": "esriFieldTypeInteger",
+   "alias": "CdeEnfZone",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RC_Owned",
+   "type": "esriFieldTypeInteger",
+   "alias": "RC_Owned",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Moratorium",
+   "type": "esriFieldTypeInteger",
+   "alias": "Moratorium",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DanMuni",
+   "type": "esriFieldTypeString",
+   "alias": "DanMuni",
+   "sqlType": "sqlTypeOther",
+   "length": 65,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "KelliColor",
+   "type": "esriFieldTypeInteger",
+   "alias": "KelliColor",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "KelliZonin",
+   "type": "esriFieldTypeInteger",
+   "alias": "KelliZonin",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Kelli_II",
+   "type": "esriFieldTypeInteger",
+   "alias": "Kelli_II",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IsReal",
+   "type": "esriFieldTypeInteger",
+   "alias": "IsReal",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FORE",
+   "type": "esriFieldTypeInteger",
+   "alias": "FORE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Leng",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Leng",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Point_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "Point_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Point_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "Point_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Longitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Latitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_DESCR",
+   "type": "esriFieldTypeString",
+   "alias": "tax_DESCR",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edit_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Edit_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Year",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Year",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edit_Dat_2",
+   "type": "esriFieldTypeDate",
+   "alias": "Edit_Dat_2",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Le_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Le_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Le_2",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Le_2",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Calc_Ac",
+   "type": "esriFieldTypeDouble",
+   "alias": "Calc_Ac",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Le_3",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Le_3",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Map",
+   "type": "esriFieldTypeString",
+   "alias": "Map",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sec_Cnty_Z",
+   "type": "esriFieldTypeString",
+   "alias": "Sec_Cnty_Z",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sec_Cnty_L",
+   "type": "esriFieldTypeString",
+   "alias": "Sec_Cnty_L",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tert_Cnty_",
+   "type": "esriFieldTypeString",
+   "alias": "Tert_Cnty_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Quat_Cnty_",
+   "type": "esriFieldTypeString",
+   "alias": "Quat_Cnty_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tert_Cnty1",
+   "type": "esriFieldTypeString",
+   "alias": "Tert_Cnty1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sec_City_Z",
+   "type": "esriFieldTypeString",
+   "alias": "Sec_City_Z",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sec_City_L",
+   "type": "esriFieldTypeString",
+   "alias": "Sec_City_L",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sec_Compos",
+   "type": "esriFieldTypeString",
+   "alias": "Sec_Compos",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tert_Compo",
+   "type": "esriFieldTypeString",
+   "alias": "Tert_Compo",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Quat_Cnty1",
+   "type": "esriFieldTypeString",
+   "alias": "Quat_Cnty1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tert_City_",
+   "type": "esriFieldTypeString",
+   "alias": "Tert_City_",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tert_City1",
+   "type": "esriFieldTypeString",
+   "alias": "Tert_City1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Processing",
+   "type": "esriFieldTypeString",
+   "alias": "Processing",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Ac_Diff",
+   "type": "esriFieldTypeDouble",
+   "alias": "Ac_Diff",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AC_DIFF1",
+   "type": "esriFieldTypeDouble",
+   "alias": "AC_DIFF1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": "NEWID() WITH VALUES"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 1,
+    "OBJECTID": 1,
+    "PARCEL_NO": "075A010040",
+    "Ma3": "075",
+    "Ad1": "A",
+    "Se2": "01",
+    "Pa4": "0040",
+    "tax_Dist": "01",
+    "County_Zon": "R1",
+    "City_Zonin": " ",
+    "County_Lan": "MDR",
+    "City_Land_": " ",
+    "County_Z_1": " ",
+    "City_Zon_1": " ",
+    "City_Zon_2": " ",
+    "Acreage": 0.52,
+    "Conyers_Hi": " ",
+    "Conyers__1": " ",
+    "common_vac": " ",
+    "Composite_": "R1",
+    "water_acct": 0,
+    "Conservati": 0,
+    "Agricultur": 0,
+    "Vacant_ove": 0,
+    "Tax_Alloca": 0,
+    "Continuity": 0,
+    "Annexation": 0,
+    "Municipal": " ",
+    "Fair_Marke": 0,
+    "Foreclosur": 0,
+    "Individual": 0,
+    "Foreclosed": 0,
+    "Forecode": 0,
+    "Count_": 10,
+    "Address": "1620",
+    "Road_name": "WALNUT",
+    "St_Type": "ST",
+    "Composite1": "MDR",
+    "Flood_Dama": 0,
+    "Vacant": 1,
+    "NSP_Proper": 0,
+    "Match_": 1,
+    "FLUM_Chang": " ",
+    "SW_Loc_ID": "721797",
+    "SW_true": 1,
+    "BOA_Water": 2,
+    "SW_CustNmb": 157188,
+    "txtlocid": "A721797",
+    "Conserva_1": 0,
+    "Oct_TxtLoc": "A721797",
+    "Yr_Built": "1970",
+    "TaxSale201": 0,
+    "GA": 0,
+    "May_2012_F": " ",
+    "May_2012_G": " ",
+    "Imps": 0,
+    "Urban_Vill": 0,
+    "IBCC_Occ_C": 2,
+    "realkey": 19171,
+    "Jackie": " ",
+    "Sprint": 0,
+    "Streetligh": 0,
+    "Sales_2014": 0,
+    "StreetLi_1": " ",
+    "CUV2014": 0,
+    "BOA_Addres": "1620 WALNUT ST SE",
+    "CensusTrac": "603.05",
+    "subdiv": "PINE FOREST",
+    "Valuation": "95600",
+    "Fieldstone": 0,
+    "Uniq": 0,
+    "ZiipCode": "30013",
+    "Parcel_Cit": "Conyers",
+    "CdeEnfZone": 6,
+    "RC_Owned": 0,
+    "Moratorium": 0,
+    "DanMuni": " ",
+    "KelliColor": 0,
+    "KelliZonin": 0,
+    "Kelli_II": 0,
+    "IsReal": 0,
+    "FORE": 0,
+    "Shape_Leng": 621.019872999,
+    "Point_X": 2345973.0168,
+    "Point_Y": 1326629.62354,
+    "Longitude": -84.0043698628,
+    "Latitude": 33.6469330817,
+    "tax_DESCR": "COUNTY",
+    "Edit_Date": null,
+    "Tax_Year": " ",
+    "Edit_Dat_2": null,
+    "Shape_Le_1": 621.020059652,
+    "Shape_Le_2": 621.020059647,
+    "Calc_Ac": 0.538403933057,
+    "Shape_Le_3": 621.020059647,
+    "Map": "75A",
+    "Sec_Cnty_Z": " ",
+    "Sec_Cnty_L": " ",
+    "Tert_Cnty_": " ",
+    "Quat_Cnty_": " ",
+    "Tert_Cnty1": " ",
+    "Sec_City_Z": " ",
+    "Sec_City_L": " ",
+    "Sec_Compos": " ",
+    "Tert_Compo": " ",
+    "Quat_Cnty1": " ",
+    "Tert_City_": " ",
+    "Tert_City1": " ",
+    "Processing": " ",
+    "Ac_Diff": 0,
+    "AC_DIFF1": null,
+    "Shape__Area": 23452.87548828125,
+    "Shape__Length": 621.0200596470244,
+    "GlobalID": "c9d7d463-90b3-4e13-ae46-08e36e13e39e"
+   }
+  }
+ ]
+}

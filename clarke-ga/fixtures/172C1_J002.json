@@ -1,0 +1,272 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAR_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "PAR_ADD",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_ADD",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE",
+   "type": "esriFieldTypeString",
+   "alias": "HOUSE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STNAM_TYP",
+   "type": "esriFieldTypeString",
+   "alias": "STNAM_TYP",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY",
+   "type": "esriFieldTypeString",
+   "alias": "REALKEY",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXEMPTION",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTION",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Inf",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_Inf",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Neighbhd",
+   "type": "esriFieldTypeString",
+   "alias": "Neighbhd",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "appr_name",
+   "type": "esriFieldTypeString",
+   "alias": "appr_name",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "unit",
+   "type": "esriFieldTypeString",
+   "alias": "unit",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLOOR",
+   "type": "esriFieldTypeString",
+   "alias": "FLOOR",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FTR_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "FTR_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGUID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PARCEL_NO": "172C1 J002          ",
+    "PAR_ADD": "143 INGLEWOOD AVE",
+    "LEGAL_DESC": "TRACT A - .237 AC                            ",
+    "OWNER_NAME": "DAVID KANJANA ",
+    "OWNER_ADD": " 1130 CHRISTIAN TERRACE",
+    "CITY": "WATKINSVILLE        ",
+    "STATE": "GA",
+    "ZIP": "30677     ",
+    "HOUSE": "143",
+    "STNAM_TYP": " INGLEWOOD AVE",
+    "ACRES": 0.24,
+    "REALKEY": "18423",
+    "EXEMPTION": "S0   ",
+    "Parcel_Inf": "http://shard/gis/gisdataviewer/custom/info.asp?key=18423 &type=Parcel",
+    "Neighbhd": "4032R ",
+    "appr_name": "sharben   ",
+    "unit": "    ",
+    "FLOOR": " ",
+    "FTR_CODE": "PARCEL",
+    "last_edited_user": "WALLAB",
+    "last_edited_date": 1503087965000,
+    "GlobalID": "b4b17ff7-2450-49eb-b000-db3f3aa7fbcd",
+    "Shape__Area": 10562.1669921875,
+    "Shape__Length": 483.44132255048186
+   }
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "JURISDICTION",
+   "type": "esriFieldTypeString",
+   "alias": "JURISDICTION",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "qpublic_link",
+   "type": "esriFieldTypeString",
+   "alias": "qpublic_link",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "googlemaps_link",
+   "type": "esriFieldTypeString",
+   "alias": "googlemaps_link",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": "NEWID() WITH VALUES"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 13140991,
+    "PARCEL_ID": "103 09011",
+    "JURISDICTION": "COUNTY",
+    "qpublic_link": "https://qpublic.schneidercorp.com/Application.aspx?AppID=766&LayerID=11802&PageTypeID=4&KeyValue=103%2009011",
+    "googlemaps_link": "https://maps.google.com/?q=33.28112751,-84.28647636",
+    "ADDRESS": "198 MACE ST",
+    "GlobalID": "a50e669c-87b1-44b9-9792-35c7ae121f1e"
+   }
+  }
+ ]
+}

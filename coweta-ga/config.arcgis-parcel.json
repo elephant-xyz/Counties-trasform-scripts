@@ -1,0 +1,34 @@
+{
+  "countyName": "Coweta",
+  "state": "GA",
+  "fips": "13077",
+  "layer": "https://services1.arcgis.com/AaPyNbrJpNGryRqh/arcgis/rest/services/WeeklyUpdate_WinGapParcels/FeatureServer/0/query",
+  "idField": "ParcelNumber",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LegalDescription"
+    ],
+    "subdivision": "SubdivisionName",
+    "year_built": "YearBuilt",
+    "living_area": "HeatedSquareFeet",
+    "acres": "TotalAcres",
+    "building_value": "ImprovementValue",
+    "market_value": "CurrentValue",
+    "owner": [
+      "OwnerName"
+    ],
+    "mail_street": [
+      "AdditionalOwnerInfo",
+      "StreetAddress"
+    ],
+    "mail_city": "City",
+    "mail_state": "State",
+    "mail_zip": "Zip",
+    "situs_number": "HouseNumber",
+    "situs_predir": "StreetDirection",
+    "situs_street": "StreetName",
+    "situs_suffix": "StreetType",
+    "situs_unit": "Unit"
+  }
+}

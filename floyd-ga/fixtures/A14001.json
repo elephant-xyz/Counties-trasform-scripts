@@ -1,0 +1,295 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDISTRIC",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDISTRIC",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "DIGCLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGSTRAT",
+   "type": "esriFieldTypeString",
+   "alias": "DIGSTRAT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "REALKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "OWNKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "NUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET",
+   "type": "esriFieldTypeString",
+   "alias": "STREET",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_ADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_1",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOMEEXEMPT",
+   "type": "esriFieldTypeString",
+   "alias": "HOMEEXEMPT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIGHBHOOD",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBHOOD",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALUE2022",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALUE2022",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALUE2021",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALUE2021",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALUE2020",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALUE2020",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALUE2019",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALUE2019",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VALUE2018",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALUE2018",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESCRIP",
+   "type": "esriFieldTypeString",
+   "alias": "DESCRIP",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "PARCEL": "A14001",
+    "LEGAL_DESC": "TRS9-14 PB16-205 LL121 140 15/4",
+    "TAXDISTRIC": "02",
+    "DIGCLASS": "A",
+    "DIGSTRAT": "5",
+    "ADDRESS": "210 SADDLE MTN RD",
+    "CITY": "ROME",
+    "STATE": "GA",
+    "ZIP": "30161",
+    "OBJECTID": 11,
+    "REALKEY": 50262,
+    "OWNKEY": 409981,
+    "NUMBER": "9309",
+    "STREET": "ALABAMA HWY",
+    "PROP_ADDR": "9309 ALABAMA HWY",
+    "PARCEL_1": "A14001",
+    "HOMEEXEMPT": "S0",
+    "TOTALACRES": 28.5,
+    "NEIGHBHOOD": "OAA",
+    "VALUE2022": 143050,
+    "VALUE2021": 101805,
+    "VALUE2020": 90190,
+    "VALUE2019": 90190,
+    "VALUE2018": 78330,
+    "NAME": "BARHAM BIANCA MARINA & CODY WILLIAM BARHAM",
+    "DESCRIP": "County",
+    "Shape__Area": 1143723.15234375,
+    "Shape__Length": 4461.259749262244
+   }
+  }
+ ]
+}

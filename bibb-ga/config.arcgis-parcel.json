@@ -1,0 +1,34 @@
+{
+  "countyName": "Bibb",
+  "state": "GA",
+  "fips": "13021",
+  "layer": "https://services2.arcgis.com/zPFLSOZ5HzUzzTQb/arcgis/rest/services/ParcelCAMA_Current_2025/FeatureServer/0/query",
+  "idField": "PARCEL_NO_1",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "subdivision": "SUBD_NAME",
+    "zoning": "ZONINGCODE",
+    "use_code": "DIGCLASS",
+    "acres": "TOTALACRES_1",
+    "land_value": "LANDVAL",
+    "market_value": "CURR_VAL",
+    "sale_date": "SALEDATE",
+    "sale_price": "SALEPRICE",
+    "owner": [
+      "LASTNAME"
+    ],
+    "mail_street": [
+      "ADDRESS1",
+      "ADDRESS2",
+      "ADDRESS3"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs": "SITEADDRESS",
+    "situs_zip": "SITE_ZIP"
+  }
+}
