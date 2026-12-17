@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, PREPARED, esriGeometry, centroid } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -288,7 +288,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   assert.deepEqual(recorded(calls, 'structure', 'attachment_type'), []); // null
   assert.deepEqual(recorded(calls, 'geometry_1', 'polygon'), ['registered-seeds.geometry.0.polygon']);
   assert.deepEqual(recorded(calls, 'person_1', 'last_name'), ['gis-parcels.hub.0.OWNER']);
-  assert.deepEqual(recorded(calls, 'mailing_address_1', 'unnormalized_address'), ['gis-parcels.hub.0.ADDR1', 'gis-parcels.hub.0.ADDR2', 'gis-parcels.hub.0.ADDR3']);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'street_name'), ['gis-parcels.hub.0.ADDR1', 'gis-parcels.hub.0.ADDR2', 'gis-parcels.hub.0.ADDR3']);
   // the 2026 bill: one fixed-width line, so every field is recorded from the line
   const bill26 = Object.entries(e).find(([n, o]) => n.startsWith('tax_') && o.tax_year === 2026)[0];
   assert.deepEqual(recorded(calls, bill26, 'yearly_tax_amount'), ['cama.bills.1']);
@@ -303,7 +303,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
     assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
     assert.ok(x.keys.reduce((node, k) => node[k], caps[x.capture]) != null, x.keys.join('.'));
   }
-  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'normalized_address');
   assert.equal(calls.find((x) => x.entity === 'geometry_1').class, 'geometry');
 });
 
@@ -341,4 +341,65 @@ test('handler(ctx): records through ctx.map when elephant-cli offers it', async 
     map: (capture, keys, target) => calls.push({ capture, keys, target }),
   });
   assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'livable_floor_area'));
+});
+
+// ===================================== prepare (no Seed) =====================================
+// A capture of ../prepare/handler.js: the layer's esri JSON answer for one PIN (synthetic values).
+const PREPARED_REQUEST = { method: 'GET', url: LAYER, multiValueQueryString: { where: ["PIN_NUM='0000000009'"], outFields: ['*'], outSR: ['4326'], returnGeometry: ['true'], f: ['json'] } };
+function preparedCtx(attrs, rings = [[[-78.7, 35.7], [-78.7, 35.701], [-78.699, 35.701], [-78.699, 35.7], [-78.7, 35.7]]]) {
+  const body = { features: [{ attributes: hubRow({ PIN_NUM: '0000000009', REID: '0000009', ...attrs }), geometry: { rings } }] };
+  const out = {}; const rels = [];
+  const ctx = {
+    input: { address: null, parcel: null, source_http_request: PREPARED_REQUEST,
+      captures: { version: 2, request_identifier: '0000000009', captures: [{ name: PREPARED, path: 'captures/parcel.json', type: 'json', request: PREPARED_REQUEST }] } },
+    readCapture: async (n) => { assert.equal(n, PREPARED); return JSON.stringify(body); },
+    writeJson: async (n, o) => { assert.ok(!(n in out), `${n} written twice`); out[n] = o; },
+    writeRelationship: async (r) => { assert.ok(r.from in out && r.to in out, `${r.type} links an entity not written`); rels.push(r); },
+  };
+  return { ctx, out, rels };
+}
+
+test('prepare: one layer feature, no Seed: parcel, address, location and property are all written by the handler', async () => {
+  const { ctx, out, rels } = preparedCtx({ SITE_ADDRESS: '12 SAMPLE OAK DR', STNUM: '12', STNAME: 'SAMPLE OAK', STYPE: 'DR', CITY_DECODE: 'CARY', ZIPNUM: '27511',
+    TYPE_USE_DECODE: 'SINGLFAM', LAND_CLASS_DECODE: 'Residential Less Than 10 Acres', BLDG_VAL: '300000', LAND_VAL: '100000', TOTAL_VALUE_ASSD: '400000',
+    OWNER: 'EXAMPLE HOLDINGS LLC', ADDR1: '5 SAMPLE PINE ST', ADDR2: 'RALEIGH NC 27601', SALE_DATE: 1700006400000, TOTSALPRICE: '410000' });
+  await handler(ctx);
+  assert.deepEqual(out.parcel, { parcel_identifier: '0000000009' });
+  assert.equal(out.property.parcel_identifier, '0000000009');
+  assert.equal(out.property.property_type, 'SingleFamily');
+  assert.deepEqual([out.address_1.street_number, out.address_1.street_name, out.address_1.street_suffix_type, out.address_1.city_name, out.address_1.postal_code], ['12', 'SAMPLE OAK', 'Dr', 'CARY', '27511']);
+  for (const k of ['block', 'lot', 'township', 'range', 'section', 'unnormalized_address']) assert.ok(!(k in out.address_1), `address_1 has ${k}`);
+  assert.equal(out.mailing_address_1.street_name, 'SAMPLE PINE');
+  assert.ok(!('unnormalized_address' in out.mailing_address_1));
+  assert.deepEqual(Object.keys(out.location).sort(), ['block', 'latitude', 'longitude', 'range', 'section', 'township']);
+  assert.ok(Math.abs(out.location.latitude - 35.7005) < 1e-6 && Math.abs(out.location.longitude + 78.6995) < 1e-6);
+  const has = (type, from, to) => rels.some((r) => r.type === type && r.from === from && (to == null || r.to === to));
+  assert.ok(has('property_has_parcel', 'property', 'parcel'));
+  assert.ok(has('property_has_address', 'property', 'address_1'));
+  assert.ok(has('property_has_location', 'property', 'location'));
+  assert.ok(has('parcel_has_geometry', 'parcel'));
+  for (const name of ['parcel', 'property', 'address_1', 'location', 'geometry_1']) {
+    const l = rels.find((r) => r.from === name && r.type.endsWith('_has_source_http_request'));
+    assert.deepEqual(out[l.to], PREPARED_REQUEST, `${name} links the layer request`);
+  }
+  assert.ok(!rels.some((r) => r.type.startsWith('address_has_')), 'today the class is normalized_address');
+});
+
+test('prepare: an unnumbered lot keeps its street and no number; a capture for another PIN is refused', async () => {
+  const { ctx, out } = preparedCtx({ SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD', ZIPNUM: '27592', LAND_CLASS_DECODE: 'Vacant' });
+  await handler(ctx);
+  assert.deepEqual([out.address_1.street_number, out.address_1.street_name, out.address_1.street_suffix_type, out.address_1.postal_code], [null, 'SAMPLE', 'Rd', '27592']);
+  const other = preparedCtx({});
+  other.ctx.input.captures.request_identifier = '0000000001';
+  await assert.rejects(handler(other.ctx), /is for 0000000009, not 0000000001/);
+});
+
+test('prepare: esri outer rings become polygons, holes do not; centroid of the largest ring', () => {
+  const outer = [[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]]; // clockwise
+  const hole = [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]]; // counter-clockwise
+  const g = esriGeometry({ rings: [outer, hole] });
+  assert.deepEqual(g, { type: 'MultiPolygon', coordinates: [[outer]] });
+  assert.deepEqual(centroid(g), { latitude: 1, longitude: 1 });
+  assert.equal(esriGeometry({ rings: [] }), null);
+  assert.equal(centroid(null), null);
 });

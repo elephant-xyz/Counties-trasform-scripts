@@ -12,6 +12,7 @@ lexicon #225, which changes every property ID; see "Seed and property CIDs").
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
 | `registered-seeds.mjs` | GENERATED copy of `_shared/registered-seeds/seeds.mjs` (`node _shared/registered-seeds/sync.mjs`) |
+| `prepare/handler.js` | County prepare workflow for `elephant-cli prepare list\|fetch` (no Seed; see "Prepare, no Seed") |
 | `test/` | `node --test wake/bulk/test/*.test.mjs`: synthetic fixtures only |
 
 The rules are ported from the published conversion: `wake/transform/county/transform.mjs` (GIS rows), `assessor.mjs`
@@ -203,6 +204,33 @@ Relationships: tax 1,675,345, sales 806,984, deed 546,808, person 352,565, compa
 | Condo / unit property without a unit in the situs | 6,265 |
 | Split disagrees with the source's parts (for example `WEST SAVANNAH RIDGE RD`, a street named WEST… read as a direction; `CRSG` / `STA` suffixes; `STMISC` codes) | 3,855 |
 | Unparseable / schema pattern / no situs | 726 / 41 / 119 |
+
+## Prepare, no Seed (`prepare/handler.js`)
+
+The County group of one parcel straight from the live Parcels layer, with no Seed and no split:
+`prepare list` -> `prepare fetch` -> `transform --data-group County` -> `validate` -> `hash`.
+
+| Step | What |
+|---|---|
+| `list({ from, to })` | Parcels whose `SALE_DATE` or `DEED_DATE` falls in the inclusive window (UTC days), 2,000 per page. Row: `{ request_identifier: PIN_NUM, parcel_identifier: PIN_NUM }`. Returns `portal_total` (the layer's count) and `listed_count` |
+| `fetch({ input })` | `PIN_NUM='<pin>'`, `outFields=*`, `outSR=4326`, `f=json` (esri JSON: `f=geojson` answers `application/geo+json`, which prepare saves as `bin`). Saves the capture `parcel` |
+| `handler.js` | With no `property` in `captures.json` and a `parcel` capture, builds the group from that feature as from a GIS row (same rules), and itself writes `parcel`, `address_1` (normalized_address), `location` (centroid of the largest outer ring) and the geometry. Every entity links the layer request |
+
+A site address the shared rules can't split is written with the parts the layer states for sure (street of an
+unnumbered `0 <street>` lot, city, ZIP). The lexicon still refuses a property that is not `LandParcel` with no house
+number (an unnumbered `VacantLand` lot): 1 of 41 tested parcels.
+
+```sh
+(cd wake/bulk/prepare && zip -X /tmp/wake-prepare.zip handler.js)
+(cd wake/bulk && zip -X /tmp/wake-county.zip handler.js)
+elephant-cli prepare list --prepare-zip /tmp/wake-prepare.zip --from 2026-12-01 --to 2026-12-05 --output-jsonl rows.jsonl
+head -1 rows.jsonl > row.json
+elephant-cli prepare fetch --prepare-zip /tmp/wake-prepare.zip --input row.json --output-zip prepared.zip
+elephant-cli transform --transform-zip /tmp/wake-county.zip --data-group County --embed-captures --input-zip prepared.zip --output-zip county.zip
+elephant-cli validate county.zip
+elephant-cli hash county.zip --output-car county.car
+elephant-cli validate county.car
+```
 
 ## Known gaps (need a person)
 

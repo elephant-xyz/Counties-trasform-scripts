@@ -747,6 +747,8 @@ const STRUCTURE_NULLS = [
   'ceiling_insulation_type', 'ceiling_height_average', 'ceiling_condition', 'exterior_door_material', 'interior_door_material', 'window_frame_material',
   'window_glazing_type', 'window_operation_type', 'window_screen_material', 'primary_framing_material', 'secondary_framing_material', 'structural_damage_indicators',
 ];
+const MAIL_FIELDS = ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier',
+  'route_number', 'city_name', 'state_code', 'postal_code', 'plus_four_postal_code'];
 const TAX_NULLS = { monthly_tax_amount: null, period_start_date: null, period_end_date: null };
 const lotType = (acres) => (acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre');
 
@@ -786,8 +788,7 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null)
   bump(stats, 'address_repaired');
   return {
     source_http_request: seedRequest, ...f,
-    county_name: 'Wake', country_code: a.country_code || 'US', block: null, lot: null,
-    route_number: null, township: null, range: null, section: null,
+    county_name: 'Wake', country_code: a.country_code || 'US', route_number: null,
   };
 }
 
@@ -951,7 +952,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
   }
   if (gi && gis?.features?.length) bump(stats, 'geometry_raw_feature_skipped');
   if (!gi) for (const fe of gis?.features ?? []) {
-    const req = requestOf(fe.source_url);
+    const req = fe.request ?? requestOf(fe.source_url);
     for (const { polygon, at } of polygons(fe.feature.geometry)) rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, polygon }, { polygon: [at] }));
   }
   if (!gi) bump(stats, 'geometry_not_archived');
@@ -1056,10 +1057,15 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
       : { ...ob, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null },
     Object.fromEntries(['name', 'first_name', 'last_name', 'middle_name', 'suffix_name'].map((k) => [k, ownerSrc])));
     rel(`sales_history_has_${o.kind}`, shNames[i], name);
-    if (mail) rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, unnormalized_address: mail }, { unnormalized_address: mailSrc }));
+    // The mailing address is a normalized_address: written only when the shared rules split it into the lexicon's parts.
+    const parsedMail = mail ? parseAddress(mail, {}) : null;
+    if (parsedMail && parsedMail.status === 'parsed') {
+      const fields = { ...nulls(MAIL_FIELDS), ...parsedMail.fields, country_code: 'US' };
+      rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, ...fields }, Object.fromEntries(MAIL_FIELDS.map((k) => [k, mailSrc]))));
+    } else if (mail) bump(stats, `mailing_address_not_written_${parsedMail.reason}`);
   } else if (o) bump(stats, 'owner_not_written_no_transfer');
-  const out = linkRequests({ entities, relationships }, seedRequest);
-  if (map) recordMapped(map, out.entities, from, { [GIS]: gis, [CAMA]: cama, [REG]: reg });
+  const out = linkRequests({ entities, relationships }, seedRequest, prop.seedNames);
+  if (map) recordMapped(map, out.entities, from, prop.captures ?? { [GIS]: gis, [CAMA]: cama, [REG]: reg });
   return { ...out, stats };
 }
 
@@ -1117,11 +1123,11 @@ export function recordMapped(map, entities, from, captures) {
 // as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
 // entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
 // request, the input's source_http_request.json.
-const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+const REQUEST_CLASSES = new Set(['normalized_address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
   'sales_history', 'structure', 'tax', 'utility']);
 export function requestClassOf(name) {
   const base = name.replace(/(_\d+)+$/, '');
-  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  const cls = /address/.test(base) ? 'normalized_address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
   if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
   return cls;
 }
@@ -1144,9 +1150,93 @@ export function linkRequests({ entities, relationships }, seedRequest, seedNames
   return { entities: [...out, ...requests], relationships: rels };
 }
 
+// ===================================== prepare (no Seed) =====================================
+// `elephant-cli prepare fetch --prepare-zip prepare.zip` (./prepare/handler.js) saves one parcel of the Parcels layer
+// as the capture `parcel` (esri JSON, WGS84). The County group is built from that feature alone, as for a GIS row:
+// the handler writes the parcel, the site address and the location itself, so no Seed is needed.
+export const PREPARED = 'parcel';
+
+/** Esri JSON rings -> GeoJSON MultiPolygon of the outer rings (esri outer rings run clockwise), or null. */
+export function esriGeometry(g) {
+  const rings = (g?.rings ?? []).filter((r) => r.length >= 4);
+  const clockwise = (r) => r.reduce((s, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + (x2 - x1) * (y2 + y1); }, 0) > 0;
+  const outer = rings.filter(clockwise);
+  return outer.length ? { type: 'MultiPolygon', coordinates: outer.map((r) => [r]) } : null;
+}
+
+/** Area-weighted centroid of the largest outer ring of a GeoJSON MultiPolygon, rounded to 7 places, or null. */
+export function centroid(geometry) {
+  const area = (r) => r.reduce((s, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x1 * y2 - x2 * y1; }, 0);
+  const rings = (geometry?.coordinates ?? []).map((part) => part[0]);
+  if (!rings.length) return null;
+  const largest = rings.reduce((a, b) => (Math.abs(area(b)) > Math.abs(area(a)) ? b : a));
+  const [ox, oy] = largest[0]; // about the ring's first vertex, so degrees near (-78, 35) keep their precision
+  const ring = largest.map(([x, y]) => [x - ox, y - oy]);
+  const a = area(ring);
+  if (!a) return null;
+  const [cx, cy] = ring.reduce(([x, y], [x1, y1], i) => {
+    const [x2, y2] = ring[(i + 1) % ring.length]; const c = x1 * y2 - x2 * y1;
+    return [x + (x1 + x2) * c, y + (y1 + y2) * c];
+  }, [0, 0]);
+  const round = (v) => Math.round(v * 1e7) / 1e7;
+  return { latitude: round(oy + cy / (3 * a)), longitude: round(ox + cx / (3 * a)) };
+}
+
+/** The County group of one prepared parcel: { entities, relationships, stats }, parcel and location included. */
+export function preparedGroup(body, entry, input, map = null) {
+  const features = body?.features ?? [];
+  if (features.length !== 1) throw new Error(`capture ${PREPARED} has ${features.length} features, expected one parcel`);
+  const attrs = features[0].attributes ?? {};
+  const pin = str(attrs.PIN_NUM);
+  if (!pin) throw new Error(`capture ${PREPARED} has no PIN_NUM`);
+  const want = str(input.captures?.request_identifier);
+  if (want && want !== pin) throw new Error(`capture ${PREPARED} is for ${pin}, not ${want}`);
+  const request = entry?.request ?? input.source_http_request ?? null;
+  if (!request) throw new Error(`capture ${PREPARED} has no request`);
+  const geometry = esriGeometry(features[0].geometry);
+  const prop = { key: pin, seedNames: ['parcel'], captures: { [PREPARED]: body }, seed: { kind: 'gis', parcel_identifier: pin, request_identifier: pin, request, site: gisSite(attrs) } };
+  const gis = { parcel_identifier: pin, hub: [], features: [{ request, feature: { properties: attrs, geometry } }] };
+  const group = buildGroup(prop, gis, null, {}, {}, null, request, map);
+  const requestName = group.entities.find((e) => /^source_http_request_\d+$/.test(e.name) && JSON.stringify(e.obj) === JSON.stringify(request)).name;
+  const entities = [{ name: 'parcel', obj: { parcel_identifier: pin } }, ...group.entities];
+  const relationships = [...group.relationships];
+  const at = centroid(geometry);
+  entities.push({ name: 'location', obj: { township: null, range: null, section: null, block: null, ...(at ?? {}) } });
+  relationships.push({ type: 'property_has_location', name: 'relationship_property_has_location_1', from: 'property', to: 'location' });
+  relationships.push({ type: 'location_has_source_http_request', name: 'relationship_location_has_source_http_request_1', from: 'location', to: requestName });
+  if (!entities.some((e) => e.name === 'address_1')) {
+    // The site address did not parse into the lexicon's parts. A site with no house number (the layer writes "0 OAK
+    // ST" for an unnumbered lot) keeps its street, split by the same rules, and no number; anything else keeps only
+    // the city and ZIP the layer states.
+    const city = str(attrs.CITY_DECODE), zip = str(attrs.ZIPNUM);
+    const street = str(attrs.SITE_ADDRESS);
+    const unnumbered = street && /^0+\s/.test(street) ? parseAddress(street.replace(/^0+\s/, '1 '), {}) : null;
+    const parts = unnumbered && unnumbered.status === 'parsed' ? { ...unnumbered.fields, street_number: null } : {};
+    entities.push({ name: 'address_1', obj: {
+      street_number: null, street_pre_directional_text: null, street_name: null, street_suffix_type: null, street_post_directional_text: null,
+      unit_identifier: null, route_number: null, plus_four_postal_code: null, ...parts,
+      city_name: city && /^[A-Z\s\-']+$/.test(city) ? city : null, postal_code: zip && /^\d{5}$/.test(zip) ? zip : null,
+      state_code: 'NC', country_code: 'US', county_name: 'Wake',
+    } });
+    relationships.push({ type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property', to: 'address_1' });
+    relationships.push({ type: 'normalized_address_has_source_http_request', name: 'relationship_normalized_address_has_source_http_request_fallback', from: 'address_1', to: requestName });
+    bump(group.stats, 'address_from_layer_parts');
+  }
+  return { entities, relationships, stats: group.stats };
+}
+
 export async function handler(ctx) {
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const meta = ctx.input.captures || {};
+  if (!meta.property && listed.includes(PREPARED)) {
+    const entry = meta.captures.find((c) => c.name === PREPARED);
+    const body = JSON.parse(await ctx.readCapture(PREPARED));
+    const { entities, relationships, stats } = preparedGroup(body, entry, ctx.input, typeof ctx.map === 'function' ? ctx.map : null);
+    for (const e of entities) await ctx.writeJson(e.name, e.obj);
+    for (const r of relationships) await ctx.writeRelationship(r);
+    if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: entities[0].obj.parcel_identifier, stats }));
+    return;
+  }
   const prop = meta.property;
   if (!prop || !prop.seed) throw new Error('captures.json has no property description');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
