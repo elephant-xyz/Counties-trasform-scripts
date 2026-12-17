@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+304-137,304-137,GET,https://services3.arcgis.com/vv3YkTdKe8qzmf0Z/arcgis/rest/services/Hinds_Service/FeatureServer/1/query,"{""where"":[""PARCEL_F='304-137'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2920 OAKMONT DR, MS",Hinds,28049
+4963-156-3,4963-156-3,GET,https://services3.arcgis.com/vv3YkTdKe8qzmf0Z/arcgis/rest/services/Hinds_Service/FeatureServer/1/query,"{""where"":[""PARCEL_F='4963-156-3'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5100 TANK RD, MS",Hinds,28049
+4963-939-14,4963-939-14,GET,https://services3.arcgis.com/vv3YkTdKe8qzmf0Z/arcgis/rest/services/Hinds_Service/FeatureServer/1/query,"{""where"":[""PARCEL_F='4963-939-14'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","18184 HIGHWAY 27, MS",Hinds,28049
