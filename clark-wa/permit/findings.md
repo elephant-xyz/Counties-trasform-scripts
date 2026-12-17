@@ -20,7 +20,7 @@ Test: up to 3 newest permits per source, downloaded through the local test host 
 - Source: Clark County Building Permits (ArcGIS) (arcgis), endpoint `https://gis.clark.wa.gov/arcgisfed2/rest/services/MapCatalog/Permitting/MapServer/4/query`
 - Script: `elephant-xyz/county-scripts#100 clark-wa/permit/clark-wa-county-gis-arcgis.js`
 - Prepare: prepared, 3/3 permits saved, 6 requests; last list window 2026-12-11 to 2026-12-17: 15 rows
-- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: removed (blocked_terms, RCW 42.56.070(8)); before removal: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - ENG-2025-00458: unlinked: the permit names no parcel number and no address
   - MCH-2026-03044: unlinked: the permit names no parcel number and no address
   - MCH-2026-03045: unlinked: the permit names no parcel number and no address
