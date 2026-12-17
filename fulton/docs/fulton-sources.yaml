@@ -1,0 +1,219 @@
+county: Fulton
+state: GA
+slug: fulton
+fips: "13121"
+snapshot_time: "2026-12-02T00:00:00Z"
+
+parcel:
+  canonical_source: Fulton County open data Tax_Parcels layer (gismaps.fultoncountyga.gov OpenData/Tax_Parcels/MapServer/0)
+  published_property_count: 373793
+  identifier_name: ParcelID
+  identifier_format: "## ############ (district, space, 12 characters)"
+  join_rule: Exact parcel number, else Atlanta's first 14 characters when unique, else an exact normalized address that matches one parcel in the issuing city's tax districts
+
+archive:
+  prefix: s3://elephant-oracle-prepare/prepare/ga/fulton/
+  raw_downloads: 43
+  bytes: 535261841
+
+permits:
+  expected_jurisdiction_count: 16
+  published_permits: 228295
+  published_properties: 79854
+  sources:
+    - source_key: fulton-atlanta-arcgis
+      name: "City of Atlanta Open Data Permits"
+      type: open_data
+      portal_url: "https://dpcd-coaplangis.opendata.arcgis.com/"
+      access_status: active
+      notes: "In progress. 70984 in Persist. 89230 after Atlas PR 246 merges. Covers 2009-2014 and 2019 onward. 2015-2018 waits on the Accela row"
+      archive_source: permits-atlanta
+      layers:
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/building_permit_featureLayer/FeatureServer/0"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Code_Enforcement_Data_2021_2023/FeatureServer/0"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Building_Permits_2009_2014/FeatureServer/2"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Building_Permit_Tracker/FeatureServer/2"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/Permit_cleaned/FeatureServer/0"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/CampbelltonRd_BuildingPermits_2019_2023/FeatureServer/1"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Building_permits_2019_2024/FeatureServer/8"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/ImpactFeeGeoCoded/FeatureServer/0"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Tear_Down_Analysis/FeatureServer/8"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Accessory_Dwelling_Units/FeatureServer/9"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/Commercial_Building_Permits_March_2022_March_2024/FeatureServer/31"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/BuildingPermitsStewart/FeatureServer/0"
+        - "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/Code_Enforcement_Clip_B3/FeatureServer/84"
+        - "https://services2.arcgis.com/zLeajbicrDRLQcny/arcgis/rest/services/DOT_Metal_Plates__View_Only/FeatureServer/0"
+        - "https://www.arcgis.com/sharing/rest/content/items/655f985f43cc40b4bf2ab7bc73d2169b/data"
+    - source_key: fulton-atlanta-accela
+      name: "City of Atlanta Accela (2015-2018)"
+      type: city_portal
+      portal_url: "https://aca-prod.accela.com/ATLANTA_GA/Default.aspx"
+      access_status: unavailable
+      blocker: "Site terms prohibit commercial use without the city's written permission, and it returned HTTP 429 even at 1 request every 10 seconds. The Accela developer API is not being pursued (decided 2026-12-02)"
+    - source_key: fulton-johns-creek-arcgis
+      name: "City of Johns Creek ArcGIS Permits"
+      type: open_data
+      portal_url: "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services"
+      access_status: active
+      notes: "Complete. 28004 in Persist. 32265 after Atlas PR 246 merges. Contractor license numbers and fees only shown to people on the permit"
+      archive_source: permits-johns-creek
+      layers:
+        - "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Building_Permits_Issued/FeatureServer/0"
+        - "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Code_Compliance_Cases/FeatureServer/1"
+        - "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/ArcGIS/rest/services/PZ_Special_Use_Permits_-_Creekview_Layer/FeatureServer/0"
+        - "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Land_Disturbance_Permits/FeatureServer/0"
+        - "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/PZ_Admin_Permits/FeatureServer/0"
+    - source_key: fulton-roswell-energov
+      name: "City of Roswell EnerGov"
+      type: city_portal
+      portal_url: "https://cityofroswellga-energovweb.tylerhost.net/apps/selfservice"
+      access_status: active
+      notes: "Complete. All 11350 public permits read. 11186 in Persist. 11255 after Atlas PR 246 merges. The rest match no single Fulton parcel"
+      archive_source: permits-roswell
+      layers:
+        - "https://cityofroswellga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search"
+    - source_key: fulton-sandy-springs-arcgis
+      name: "City of Sandy Springs ArcGIS Permits"
+      type: open_data
+      portal_url: "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services"
+      access_status: active
+      notes: "Complete for Aug 2022 onward. 14686 in Persist. 24205 after Atlas PR 246 merges"
+      archive_source: permits-sandy-springs
+      layers:
+        - "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services/WIR_New_Permits_Issued_view/FeatureServer/0"
+        - "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services/WIR_New_Code_Cases_view/FeatureServer/2"
+        - "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services/WIR_New_Permit_Application_view/FeatureServer/0"
+        - "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services/Utility_Permits_%28Public_View%29/FeatureServer/1"
+        - "https://services5.arcgis.com/buITjRsK0rZsAXbQ/arcgis/rest/services/Utility_Permits_%28Public_View%29/FeatureServer/0"
+    - source_key: fulton-sandy-springs-opengov
+      name: "City of Sandy Springs OpenGov (before Aug 2022)"
+      type: city_portal
+      portal_url: "https://sandyspringsga.portal.opengov.com/"
+      access_status: blocked_captcha
+      blocker: "Public record search shows a Cloudflare 'Verify you are human' check on every search (checked 2026-12-02 after OpenGov's outage ended). The city map layers hold only zoning cases before Aug 2022"
+    - source_key: fulton-alpharetta-gis
+      name: "City of Alpharetta Open Data"
+      type: open_data
+      portal_url: "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData"
+      access_status: active
+      notes: "Complete for 2023 onward. 871 in Persist. 989 after Atlas PR 246 merges"
+      archive_source: permits-alpharetta
+      layers:
+        - "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData/OpenData_PCE_Full/FeatureServer/3"
+        - "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData/OpenData_SRWO_Full/FeatureServer/3"
+        - "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData/OpenData_PCE_Full/FeatureServer/1"
+        - "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData/OpenData_PCE_Full/FeatureServer/4"
+        - "https://alphagis.alpharetta.ga.us/arcgis/rest/services/OpenData/OpenData_PCE_Full/FeatureServer/2"
+    - source_key: fulton-alpharetta-portal
+      name: "City of Alpharetta Permit Portal (before 2023)"
+      type: city_portal
+      portal_url: "https://www.alpharetta.ga.us/"
+      access_status: blocked_login
+      blocker: "Permit system is not public. The portal is only for applying for your own permits"
+    - source_key: fulton-milton-gis
+      name: "City of Milton Permits Portal GIS"
+      type: county_gis
+      portal_url: "https://gis.miltonga.gov/arcgis/rest/services/Permits_Portal/FeatureServer"
+      access_status: active
+      notes: "Complete through Sept 2024. 4963 in Persist. 5489 after Atlas PR 246 merges"
+      archive_source: permits-milton
+      layers:
+        - "https://gis.miltonga.gov/arcgis/rest/services/Permits_Portal/FeatureServer/42"
+    - source_key: fulton-milton-cityview
+      name: "City of Milton CityView (after Sept 2024)"
+      type: city_portal
+      portal_url: "https://www.miltonga.gov/government/community-development/milton-cityview-web-portal"
+      access_status: blocked_captcha
+      blocker: "Property pages sit behind a bot check and the newer permit map layers need a city-issued token"
+    - source_key: fulton-east-point-arcgis
+      name: "City of East Point ArcGIS Permits"
+      type: open_data
+      portal_url: "https://services7.arcgis.com/CPLm4MuWYjfnA2R9/ArcGIS/rest/services"
+      access_status: active
+      notes: "Complete for 2000 to mid 2019 and 2023 onward. 47574 in Persist. 58788 after Atlas PR 246 merges"
+      archive_source: permits-east-point
+      layers:
+        - "https://services7.arcgis.com/CPLm4MuWYjfnA2R9/ArcGIS/rest/services/ARCHIVE_PERMIT_DATA/FeatureServer/0"
+        - "https://services7.arcgis.com/CPLm4MuWYjfnA2R9/ArcGIS/rest/services/Permits_2023_to_Present/FeatureServer/0"
+    - source_key: fulton-east-point-bsa
+      name: "City of East Point BS&A Online (2019-2022)"
+      type: city_portal
+      portal_url: "https://bsaonline.com/"
+      access_status: unavailable
+      blocker: "2019-2022 is missing from the city open data and the BS&A portal terms ban automated access"
+    - source_key: fulton-fairburn-arcgis
+      name: "City of Fairburn ArcGIS Permit Logs"
+      type: open_data
+      portal_url: "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services"
+      access_status: active
+      notes: "Complete for the published logs (late 2023 to mid 2025). 2773 in Persist. 2818 after Atlas PR 246 merges"
+      archive_source: permits-fairburn
+      layers:
+        - "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services/civicgovviolationsreport051420251/FeatureServer/0"
+        - "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services/Permit_Log_Building_05192025/FeatureServer/0"
+        - "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services/Permit_Building_AddressDB/FeatureServer/0"
+        - "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services/Permit_Log_Building2/FeatureServer/0"
+        - "https://services8.arcgis.com/ZvMgtqecACHwgXJb/ArcGIS/rest/services/Code_Enforcement_2024/FeatureServer/0"
+    - source_key: fulton-fairburn-portal
+      name: "City of Fairburn Permit Portal"
+      type: city_portal
+      portal_url: "https://www.fairburn.com/"
+      access_status: blocked_login
+      blocker: "Sign-in only with no public sign-up. The portal is for applying for your own permits"
+    - source_key: fulton-south-fulton-arcgis
+      name: "City of South Fulton ArcGIS Permits 2020-2021"
+      type: open_data
+      portal_url: "https://services3.arcgis.com/y2BJK2GUfoTwH7py/arcgis/rest/services/Permits2020_2021/FeatureServer"
+      access_status: active
+      notes: "Complete for 2020-2021. 2557 in Persist. 3327 after Atlas PR 246 merges"
+      archive_source: permits-south-fulton
+      layers:
+        - "https://services3.arcgis.com/y2BJK2GUfoTwH7py/arcgis/rest/services/Permits2020_2021/FeatureServer/0"
+    - source_key: fulton-south-fulton-sagesgov
+      name: "City of South Fulton SagesGov"
+      type: city_portal
+      portal_url: "https://www.sagesgov.com/southfulton-ga"
+      access_status: unavailable
+      blocker: "SagesGov portal terms forbid copying the data"
+    - source_key: fulton-college-park-sagesgov
+      name: "City of College Park SagesGov"
+      type: city_portal
+      portal_url: "https://www.sagesgov.com/"
+      access_status: unavailable
+      blocker: "SagesGov portal terms forbid copying the data"
+    - source_key: fulton-union-city-iworq
+      name: "City of Union City iWorQ"
+      type: city_portal
+      portal_url: "https://portal.iworq.net/"
+      access_status: blocked_captcha
+      blocker: "CAPTCHA on the iWorQ search and no open map layer"
+    - source_key: fulton-chattahoochee-hills-communitycore
+      name: "City of Chattahoochee Hills Community Core"
+      type: city_portal
+      portal_url: "https://app.communitycore.com/"
+      access_status: blocked_login
+      blocker: "Only community members (residents) and contractors can get in. We are neither"
+    - source_key: fulton-hapeville-records
+      name: "City of Hapeville Building Records"
+      type: records_request
+      portal_url: "https://www.hapeville.org/"
+      access_status: custodian_only
+      blocker: "No online permit system. Paper only (records request needed)"
+    - source_key: fulton-mountain-park-records
+      name: "City of Mountain Park Building Records"
+      type: records_request
+      portal_url: "https://www.mountainparkga.org/"
+      access_status: custodian_only
+      blocker: "No online permit system. Paper only (records request needed)"
+    - source_key: fulton-palmetto-records
+      name: "City of Palmetto Building Records"
+      type: records_request
+      portal_url: ""
+      access_status: custodian_only
+      blocker: "No online permit system. Paper only (records request needed)"
+    - source_key: fulton-unincorporated-records
+      name: "Unincorporated Fulton County Building Records"
+      type: records_request
+      portal_url: "https://www.fultoncountyga.gov/"
+      access_status: custodian_only
+      blocker: "No online permit system. Paper only (records request needed)"
