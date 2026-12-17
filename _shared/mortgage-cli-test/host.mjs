@@ -6,6 +6,9 @@
 //                       plain browser-like User-Agent naming "elephant-oracle open-data"; redirects
 //                       are not followed (the handlers follow same-origin ones themselves); the only
 //                       cookies sent are the ones that host set during this run.
+//                       --also-host a,b adds further hosts the same run may reach (a recorder whose
+//                       document images live on a second host); each keeps its own cookie jar and
+//                       all of them share the one queue and pacing. Without it, one host only.
 //   tools.cheerio       cheerio from the county-scripts checkout (--cheerio)
 //   tools.session       {}
 //   tools.store         saveDocument() writes <out>/docs/<n>/row.json and its parts to disk
@@ -15,6 +18,7 @@
 // Run every live command under the host lock the county runner uses:
 //   lockf -k ~/oracle-jobs/tx/work/locks/<host>.lock node host.mjs list  --handler h.js --host <host> --from 2026-12-01 --to 2026-12-01 --out run/
 //   lockf -k ~/oracle-jobs/tx/work/locks/<host>.lock node host.mjs fetch --handler h.js --host <host> --rows run/rows.json --take 3 --out run/
+// With --also-host, hold every listed host's lock too (nest the lockf calls).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
@@ -32,11 +36,15 @@ function args(argv) {
   return out
 }
 
-export function makeTools({ host, paceMs = 1500, cheerioFrom, outDir, log = () => {}, dump = false }) {
+export function makeTools({ host, alsoHosts = [], paceMs = 1500, cheerioFrom, outDir, log = () => {}, dump = false }) {
   let n = 0
   if (!host) throw Error('--host is required (the one recorder host this run may reach)')
   if (paceMs < 1500) throw Error('--pace-ms must be at least 1500')
-  const jar = new Map() // cookie name -> value, only from this host's own Set-Cookie answers
+  if (!Array.isArray(alsoHosts) || alsoHosts.some((h) => typeof h !== 'string' || !/^[a-z0-9.-]+$/i.test(h)))
+    throw Error('--also-host takes host names, comma-separated')
+  const allowed = new Set([host, ...alsoHosts].map((h) => h.toLowerCase()))
+  // host -> (cookie name -> value), each only from that host's own Set-Cookie answers
+  const jars = new Map([...allowed].map((h) => [h, new Map()]))
   let last = 0
   let queue = Promise.resolve()
   const require = createRequire(join(resolve(cheerioFrom), 'package.json'))
@@ -44,7 +52,8 @@ export function makeTools({ host, paceMs = 1500, cheerioFrom, outDir, log = () =
   let saved = 0
   async function request(spec) {
     const url = new URL(spec.url)
-    if (url.hostname !== host) throw Error(`test host: ${url.hostname} is not the locked host ${host}`)
+    if (!allowed.has(url.hostname)) throw Error(`test host: ${url.hostname} is not the locked host ${[...allowed].join(', ')}`)
+    const jar = jars.get(url.hostname)
     if (!/^https?:$/.test(url.protocol)) throw Error('test host: http(s) only')
     const run = async () => {
       const wait = last + paceMs - Date.now()
@@ -111,6 +120,7 @@ async function main() {
   const log = (e) => writeFileSync(logFile, JSON.stringify(e) + '\n', { flag: 'a' })
   const tools = makeTools({
     host: a.host,
+    alsoHosts: typeof a['also-host'] === 'string' ? a['also-host'].split(',').filter(Boolean) : [],
     paceMs: Number(a['pace-ms'] ?? 1500),
     cheerioFrom: a.cheerio ?? resolve(process.env.HOME, 'oracle-jobs/tx/wt/cs-mortgage'),
     outDir,
