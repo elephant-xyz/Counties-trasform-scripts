@@ -35,7 +35,7 @@ Kept whole in the embedded source document (`source_http_request_has_source_docu
 
 ## Transform notes
 
-- none
+- Owner lines naming trustees in mixed name order are not written, because they cannot be read without guessing: parcel 510097 "EVELYN K GALLONI TR & GALLONI,EVELYN K TRE" and parcel 510105 "JACK EARL SULLIVAN TR MARIE L SULLIVAN TR SULLIVAN, JACK EARL & MARIE L" (engine 9e8689ec, 2026-12-17).
 
 ## Not proved
 
