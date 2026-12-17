@@ -1,0 +1,16 @@
+{
+  "countyName": "Gordon",
+  "state": "GA",
+  "fips": "13129",
+  "layer": "https://services3.arcgis.com/VVvJP2fdheq4kcpy/arcgis/rest/services/OpenGov/FeatureServer/1/query",
+  "idField": "CNTY_PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_desc": "LANDMARK",
+    "situs": "ADDRESS",
+    "situs_city": "City",
+    "situs_zip": "Zip",
+    "latitude": "Y",
+    "longitude": "X"
+  }
+}

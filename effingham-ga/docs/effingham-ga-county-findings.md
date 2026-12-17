@@ -23,10 +23,11 @@
 | `mail_state` | `state` |
 | `mail_zip` | `zip` |
 | `situs` | `StreetAdd` |
+| `deed_ref` | `DEEDPAGE` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID_1`, `OBJECTID`, `ACRES`, `NEW_MAP`, `NEW_PAR`, `MAP400`, `BLOCK400`, `PAR400`, `SUB400`, `PIN400`, `NEWMAP_PAR`, `L_MAP`, `L_PARCEL`, `MAP`, `BLOCK`, `PAR`, `SUB`, `PIN`, `LABEL`, `EDIT_CODE`, `EDIT_USER`, `CODETYPE`, `ZCODE`, `Z_TYPE`, `ZCOUNT`, `Z_REQ`, `Z_REV`, `REV_DATE`, `USER_FLAG`, `EDIT_DATE`, `Z_DATE`, `C_DATE`, `H_DATE`, `V_DATE`, `P_DATE`, `REB_DATE`, `RUB_DATE`, `OverlayDis`, `OverlayCod`, `O_DATE`, `OCOUNT`, `WPIN`, `PropRecCar`, `REALKEY`, `ownkey`, `HOUSE_NO`, `extension`, `stdirect`, `sttype`, `STREET_NAM`, `unit`, `landlot`, `landdist`, `landgmd`, `TAXDISTRIC`, `HOMEEXEMPT`, `ACC`, `DESIRE`, `address3`, `CityStateZ`, `DEEDPAGE`, `PLOTPAGE`, `REASON`, `fmvres`, `fmvcom`, `fmvacc`, `NEIGHBHOOD`, `SUBd_name`, `SUBD_lot`, `subd_blk`, `subd_sec`, `subd_phse`, `PCY`, `CCY`, `FLCY`, `DIGSTRAT`, `esttax`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID_1`, `OBJECTID`, `ACRES`, `NEW_MAP`, `NEW_PAR`, `MAP400`, `BLOCK400`, `PAR400`, `SUB400`, `PIN400`, `NEWMAP_PAR`, `L_MAP`, `L_PARCEL`, `MAP`, `BLOCK`, `PAR`, `SUB`, `PIN`, `LABEL`, `EDIT_CODE`, `EDIT_USER`, `CODETYPE`, `ZCODE`, `Z_TYPE`, `ZCOUNT`, `Z_REQ`, `Z_REV`, `REV_DATE`, `USER_FLAG`, `EDIT_DATE`, `Z_DATE`, `C_DATE`, `H_DATE`, `V_DATE`, `P_DATE`, `REB_DATE`, `RUB_DATE`, `OverlayDis`, `OverlayCod`, `O_DATE`, `OCOUNT`, `WPIN`, `PropRecCar`, `REALKEY`, `ownkey`, `HOUSE_NO`, `extension`, `stdirect`, `sttype`, `STREET_NAM`, `unit`, `landlot`, `landdist`, `landgmd`, `TAXDISTRIC`, `HOMEEXEMPT`, `ACC`, `DESIRE`, `address3`, `CityStateZ`, `PLOTPAGE`, `REASON`, `fmvres`, `fmvcom`, `fmvacc`, `NEIGHBHOOD`, `SUBd_name`, `SUBD_lot`, `subd_blk`, `subd_sec`, `subd_phse`, `PCY`, `CCY`, `FLCY`, `DIGSTRAT`, `esttax`.
 
 ## Transform notes
 

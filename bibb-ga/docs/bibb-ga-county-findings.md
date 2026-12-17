@@ -26,10 +26,11 @@
 | `mail_zip` | `ZIP` |
 | `situs` | `SITEADDRESS` |
 | `situs_zip` | `SITE_ZIP` |
+| `deed_ref` | `DEEDPAGE` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `MAP_ROUTE`, `OBJECTID_1`, `CALC_ACRE`, `GRID_ID`, `created_us`, `created_da`, `last_edite`, `last_edi_1`, `EditID`, `LOT_INFO`, `parcel_no`, `JOIN_PIN`, `realkey`, `totalacres`, `ObjectID_2`, `OBJECTID_12`, `OBJKEY`, `MAP_ROUTE_1`, `REALKEY_1`, `OWNKEY`, `HOUSE_NO`, `EXTENSION`, `STDIRECT`, `STTYPE`, `STREET_NAM`, `UNIT`, `TAXDISTRIC`, `HOMEEXEMPT`, `ACC`, `DESIRE`, `DEEDPAGE`, `PLOTPAGE`, `REASON`, `INCOME`, `FMVRES`, `FMVCOM`, `FMVACC`, `PREV_VAL`, `NEIGHBHOOD`, `PCY`, `CCY`, `FLCY`, `DIGSTRAT`, `NWPARID`, `Shape__Area`, `Shape__Length`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `OBJECTID`, `MAP_ROUTE`, `OBJECTID_1`, `CALC_ACRE`, `GRID_ID`, `created_us`, `created_da`, `last_edite`, `last_edi_1`, `EditID`, `LOT_INFO`, `parcel_no`, `JOIN_PIN`, `realkey`, `totalacres`, `ObjectID_2`, `OBJECTID_12`, `OBJKEY`, `MAP_ROUTE_1`, `REALKEY_1`, `OWNKEY`, `HOUSE_NO`, `EXTENSION`, `STDIRECT`, `STTYPE`, `STREET_NAM`, `UNIT`, `TAXDISTRIC`, `HOMEEXEMPT`, `ACC`, `DESIRE`, `PLOTPAGE`, `REASON`, `INCOME`, `FMVRES`, `FMVCOM`, `FMVACC`, `PREV_VAL`, `NEIGHBHOOD`, `PCY`, `CCY`, `FLCY`, `DIGSTRAT`, `NWPARID`, `Shape__Area`, `Shape__Length`.
 
 ## Transform notes
 

@@ -25,6 +25,7 @@
     "mail_city": "city",
     "mail_state": "state",
     "mail_zip": "zip",
-    "situs": "StreetAdd"
+    "situs": "StreetAdd",
+    "deed_ref": "DEEDPAGE"
   }
 }

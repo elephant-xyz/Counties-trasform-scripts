@@ -1,0 +1,478 @@
+{
+ "objectIdFieldName": "OBJECTID_1",
+ "uniqueIdField": {
+  "name": "OBJECTID_1",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Id",
+   "type": "esriFieldTypeInteger",
+   "alias": "Id",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Number",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAT",
+   "type": "esriFieldTypeString",
+   "alias": "LAT",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LON",
+   "type": "esriFieldTypeString",
+   "alias": "LON",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edit_date",
+   "type": "esriFieldTypeDate",
+   "alias": "Edit_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Creation_D",
+   "type": "esriFieldTypeDate",
+   "alias": "Creation_D",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "HOUSE_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PorpKey",
+   "type": "esriFieldTypeString",
+   "alias": "PorpKey",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OID_",
+   "type": "esriFieldTypeInteger",
+   "alias": "OID_",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "REALKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "OWNKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NO",
+   "type": "esriFieldTypeInteger",
+   "alias": "HOUSE_NO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXTENSION",
+   "type": "esriFieldTypeString",
+   "alias": "EXTENSION",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STDIRECT",
+   "type": "esriFieldTypeString",
+   "alias": "STDIRECT",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "STTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAM",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONINGCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZONINGCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Creator",
+   "type": "esriFieldTypeString",
+   "alias": "Creator",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWN",
+   "type": "esriFieldTypeString",
+   "alias": "TOWN",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Unit_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Unit_Number",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POST",
+   "type": "esriFieldTypeString",
+   "alias": "POST",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRE",
+   "type": "esriFieldTypeString",
+   "alias": "PRE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMBO",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COMBO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNIT_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "UNIT_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COM_HOUSE_NUM",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COM_HOUSE_NUM",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMPLETE_HOU_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "COMPLETE_HOU_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMMISSIONER",
+   "type": "esriFieldTypeString",
+   "alias": "COMMISSIONER",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SENATE",
+   "type": "esriFieldTypeString",
+   "alias": "SENATE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE",
+   "type": "esriFieldTypeString",
+   "alias": "HOUSE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOL",
+   "type": "esriFieldTypeString",
+   "alias": "SCHOOL",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY_LIMITS",
+   "type": "esriFieldTypeString",
+   "alias": "CITY_LIMITS",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_Z",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_Z",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POINT_M",
+   "type": "esriFieldTypeDouble",
+   "alias": "POINT_M",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Precinct_County",
+   "type": "esriFieldTypeString",
+   "alias": "Precinct_County",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Precinct_City",
+   "type": "esriFieldTypeString",
+   "alias": "Precinct_City",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONG",
+   "type": "esriFieldTypeString",
+   "alias": "CONG",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "JUDIC",
+   "type": "esriFieldTypeString",
+   "alias": "JUDIC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 3,
+    "OBJECTID": 4,
+    "Id": 0,
+    "Tax_Number": "0340 000048",
+    "LAT": "32.89571*",
+    "LON": "-84.96457*",
+    "Editor": "coluadmin",
+    "Edit_date": 1796070196358,
+    "Creation_D": 1796070196358,
+    "HOUSE_NUM": "2873",
+    "PorpKey": " ",
+    "OID_": 6095,
+    "REALKEY": 16182,
+    "OWNKEY": 16182,
+    "HOUSE_NO": 2873,
+    "EXTENSION": " ",
+    "STDIRECT": " ",
+    "STTYPE": "RD",
+    "STREET_NAM": "SALEM",
+    "ZONINGCODE": "01-AG",
+    "PARCEL_NO": "0340 000048",
+    "LEGAL_DESC": "2873 SALEM RD ",
+    "ZIP": "31822",
+    "Creator": "coluadmin",
+    "POINT_X": 2051676.0835797563,
+    "POINT_Y": 1054196.164218679,
+    "TOWN": "PINE MOUNTAIN",
+    "Unit_Number": "",
+    "POST": "",
+    "PRE": "",
+    "COMBO": null,
+    "UNIT_TYPE": "",
+    "COM_HOUSE_NUM": 2873,
+    "COMPLETE_HOU_NUM": "2873 SALEM RD ",
+    "COMMISSIONER": "002",
+    "CITY": " ",
+    "SENATE": "029",
+    "HOUSE": "137",
+    "SCHOOL": "002",
+    "CITY_LIMITS": "UNINCORPORATED",
+    "POINT_Z": -3.064285647269571e-05,
+    "POINT_M": 0,
+    "Precinct_County": "ROSEMONT",
+    "Precinct_City": " ",
+    "CONG": "003",
+    "JUDIC": "COWE",
+    "STATE": "GA"
+   }
+  }
+ ]
+}

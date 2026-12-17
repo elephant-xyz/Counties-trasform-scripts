@@ -1,0 +1,326 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102666,
+  "latestWkid": 2239
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "ParcelNum",
+   "alias": "Parcel ID",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "Tax_Physical_Address",
+   "alias": "Physical Address",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "Tax_OwnerName1",
+   "alias": "Owner 1",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "Tax_OwnerName2",
+   "alias": "Owner 2",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "Tax_Mailing_Address1",
+   "alias": "Mailing Address 1",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "Tax_Mailing_City",
+   "alias": "Mailing City",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Mailing_State",
+   "alias": "Mailing State",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "Tax_Mailing_Zipcode",
+   "alias": "Mailing Zip",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "Tax_Legal_Description1",
+   "alias": "Legal Description 1",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Legal_Description2",
+   "alias": "Legal Description 2",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Legal_Description3",
+   "alias": "Legal Description 3",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Land_Value",
+   "alias": "Land Value (Money)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Improvement_Value",
+   "alias": "Improvement Value (Money)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Total_Value",
+   "alias": "Total Value (Money)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Improvement_Description",
+   "alias": "Improvement Description",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Neighborhood_Code",
+   "alias": "Neighborhood Code",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "Tax_Total_Buildings",
+   "alias": "Total Buildings",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Total_Finished_Area",
+   "alias": "Total Finished Area (Comma)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Impervious_Surface",
+   "alias": "Tax Impervious Surface (Comma)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Pool_Flag",
+   "alias": "Pool",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "Tax_Property_Use",
+   "alias": "Property Use - Not Zoning",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "Tax_Lot_Description",
+   "alias": "Lot Description",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "Tax_Square_Foot_Lot",
+   "alias": "Lot Square Foot",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Deed_Acreage",
+   "alias": "Deed Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Conservation_Use_Flag",
+   "alias": "Conservation Use",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "Tax_Conservation_Use_Acreage",
+   "alias": "Conservation Acres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Last_Sale_Date",
+   "alias": "Last Sale Date",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "Tax_Deed_Book",
+   "alias": "Deed Book",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "Tax_Deed_Page",
+   "alias": "Deed Page",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "Tax_Deed_Year",
+   "alias": "Deed Year",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Tax_SaleAmount",
+   "alias": "Sale Amount (Money)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_SaleInstrument",
+   "alias": "Sale Instrument",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "Tax_Plat_Book",
+   "alias": "Plat Book",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "Tax_Plat_Page",
+   "alias": "Plat Page",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "Tax_Street_Light_Amount",
+   "alias": "Street Light Amount",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_MobileHome_Num",
+   "alias": "Mobile Home Number",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "GIS_Calculated_Acres",
+   "alias": "GIS Acres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Method",
+   "alias": "Input Method",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "Tax_Actual_Year_Built",
+   "alias": "Year Built",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Tax_Bedrooms",
+   "alias": "Number Beds",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Bath",
+   "alias": "Number Baths",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_HalfBath",
+   "alias": "Number Half Baths",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Number_Rooms",
+   "alias": "Number Rooms",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Tax_Land_Code",
+   "alias": "Land Use Code",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Tax_Last_Updated",
+   "alias": "Tax Last Updated",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "last_edited_date",
+   "alias": "GIS Last Update",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1573746,
+    "ParcelNum": "074C060J",
+    "Tax_Physical_Address": "1470 COLLINS DR ",
+    "Tax_OwnerName1": "SLYDER AUGUSTA LLC",
+    "Tax_OwnerName2": "",
+    "Tax_Mailing_Address1": "218 WICKHAM TRL",
+    "Tax_Mailing_City": "APPLING",
+    "Tax_Mailing_State": "GA",
+    "Tax_Mailing_Zipcode": "30802",
+    "Tax_Legal_Description1": "LOT 9            0.31 AC",
+    "Tax_Legal_Description2": "",
+    "Tax_Legal_Description3": "",
+    "Tax_Land_Value": 51510.0,
+    "Tax_Improvement_Value": 191619.0,
+    "Tax_Total_Value": 243129.0,
+    "Tax_Improvement_Description": "2 STORY",
+    "Tax_Neighborhood_Code": "5085",
+    "Tax_Total_Buildings": 1.0,
+    "Tax_Total_Finished_Area": 1590.0,
+    "Tax_Impervious_Surface": 1914.0,
+    "Tax_Pool_Flag": "N",
+    "Tax_Property_Use": "",
+    "Tax_Lot_Description": "LOT",
+    "Tax_Square_Foot_Lot": 0.0,
+    "Tax_Deed_Acreage": 0.0,
+    "Tax_Conservation_Use_Flag": "N",
+    "Tax_Conservation_Use_Acreage": 0.0,
+    "Tax_Last_Sale_Date": "04/10/2017",
+    "Tax_Deed_Book": "10851",
+    "Tax_Deed_Page": "244",
+    "Tax_Deed_Year": 2017,
+    "Tax_SaleAmount": 0.0,
+    "Tax_SaleInstrument": "QC",
+    "Tax_Plat_Book": "PC G",
+    "Tax_Plat_Page": "59#1",
+    "Tax_Street_Light_Amount": 0.0,
+    "Tax_MobileHome_Num": 0.0,
+    "GIS_Calculated_Acres": 0.30996324,
+    "Method": "CG",
+    "Tax_Actual_Year_Built": 2011,
+    "Tax_Bedrooms": 3.0,
+    "Tax_Bath": 2.0,
+    "Tax_HalfBath": 1.0,
+    "Tax_Number_Rooms": 3.0,
+    "Tax_Land_Code": "122",
+    "Tax_Last_Updated": 1797401700000,
+    "last_edited_date": 1770326497000
+   }
+  }
+ ]
+}

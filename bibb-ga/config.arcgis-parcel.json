@@ -29,6 +29,7 @@
     "mail_state": "STATE",
     "mail_zip": "ZIP",
     "situs": "SITEADDRESS",
-    "situs_zip": "SITE_ZIP"
+    "situs_zip": "SITE_ZIP",
+    "deed_ref": "DEEDPAGE"
   }
 }

@@ -32,7 +32,6 @@
     "situs_city": "PropAddress_City",
     "situs_zip": "PropAddress_Zip"
   },
-  "taxYear": 2025,
   "dateParts": {
     "sale_date": [
       "Sale_YY",

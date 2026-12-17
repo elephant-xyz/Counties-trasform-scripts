@@ -1,0 +1,29 @@
+{
+  "countyName": "DeKalb",
+  "state": "GA",
+  "fips": "13089",
+  "layer": "https://services2.arcgis.com/IxVN2oUE9EYLSnPE/arcgis/rest/services/TaxParcelsOD/FeatureServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "zoning": "ZONING",
+    "use_code": "LANDUSE",
+    "year_built": "RESYRBLT",
+    "acres": "ACREAGE",
+    "land_value": "LNDVALUE",
+    "market_value": "TOTAPR1",
+    "assessed_value": "CNTASSDVAL",
+    "taxable_value": "CNTTXBLVAL",
+    "owner": ["OWNERNME1", "OWNERNME2"],
+    "mail_street": ["PSTLADDRESS"],
+    "mail_city": "PSTLCITY",
+    "mail_state": "PSTLSTATE",
+    "mail_zip": "PSTLZIP5",
+    "situs_number": "ADDRESS_NUMBER",
+    "situs_street": "FULL_STREET_NAME",
+    "situs_city": "CITY",
+    "situs_zip": "ZIP",
+    "latitude": "Lat",
+    "longitude": "Longitude"
+  }
+}
