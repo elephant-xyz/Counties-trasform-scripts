@@ -7,7 +7,7 @@ Test: up to 3 newest permits per source, downloaded through the local test host 
 - Source: Tippecanoe County GeoPermits (geopermits), endpoint `https://permitting-api.schneidergis.com/api/workflow/GetAllWorkflowApplicationsAnonymous/`
 - Script: `elephant-xyz/county-scripts#101 tippecanoe-in/permit/tippecanoe-in-county-geopermits.js`
 - Prepare: prepared, 3/3 permits saved, 6 requests; last list window 2026-12-11 to 2026-12-17: 13 rows
-- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: passed: 3/3 permits validated (final 2026-12-17, see #937; P1 run below was unlinked 0/3) (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - B-886: unlinked: parcel 79-06-08-351-008.000-015 but no site address for the Seed
   - HWY-2026-153: unlinked: parcel 79-02-34-400-085.000-022 but no site address for the Seed
   - Septic-2026-751564: unlinked: parcel 79-06-08-351-008.000-015 but no site address for the Seed
