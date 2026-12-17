@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+10102001,10102001,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/1/query,"{""where"":[""COUNTY='COCHISE' AND APN='10102001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","601 ARIZONA ST, BISBEE, AZ 85603",Cochise,04003
+10102002,10102002,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/1/query,"{""where"":[""COUNTY='COCHISE' AND APN='10102002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","603 ARIZONA ST, BISBEE, AZ 85603",Cochise,04003
+10102003,10102003,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/1/query,"{""where"":[""COUNTY='COCHISE' AND APN='10102003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","607 ARIZONA ST, BISBEE, AZ 85603",Cochise,04003
