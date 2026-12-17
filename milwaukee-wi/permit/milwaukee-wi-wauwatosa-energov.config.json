@@ -8,5 +8,6 @@
   "fips": "55079",
   "endpoint": "https://services.wauwatosa.net/EnerGov_prod/SelfService/api/energov/search/search",
   "script": "elephant-xyz/county-scripts#137 milwaukee-wi/permit/milwaukee-wi-wauwatosa-energov.js",
-  "parcelPattern": "^[0-9A-Za-z#&/][0-9A-Za-z .:#&\\-/]{0,40}$"
+  "parcelPattern": "^\\d{10}$",
+  "linkNote": "parcelPattern: PARCELID in the Wisconsin statewide parcel layer county.js reads is 10 characters for every Milwaukee County row (280,676 rows, counted 2026-12-17); county.js idPattern is generic."
 }

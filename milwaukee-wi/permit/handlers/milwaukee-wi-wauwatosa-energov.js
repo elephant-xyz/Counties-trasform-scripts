@@ -511,7 +511,8 @@ const CONFIG = {
   "fips": "55079",
   "endpoint": "https://services.wauwatosa.net/EnerGov_prod/SelfService/api/energov/search/search",
   "script": "elephant-xyz/county-scripts#137 milwaukee-wi/permit/milwaukee-wi-wauwatosa-energov.js",
-  "parcelPattern": "^[0-9A-Za-z#&/][0-9A-Za-z .:#&\\-/]{0,40}$"
+  "parcelPattern": "^\\d{10}$",
+  "linkNote": "parcelPattern: PARCELID in the Wisconsin statewide parcel layer county.js reads is 10 characters for every Milwaukee County row (280,676 rows, counted 2026-12-17); county.js idPattern is generic."
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -778,10 +779,14 @@ function requestedId(req, CONFIG) {
   if (idField) {
     const esc = idField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = new RegExp("\\b" + esc + "\\s*=\\s*'((?:[^']|'')*)'", "i");
+    // a numeric id field (ArcGIS idType 'number', e.g. OBJECTID) is compared unquoted
+    const num = new RegExp("\\b" + esc + "\\s*=\\s*(\\d+)\\b", "i");
     for (const vals of Object.values(mv))
       for (const v of vals) {
         const m = re.exec(String(v));
         if (m) return lit(m);
+        const n = num.exec(String(v));
+        if (n) return n[1];
       }
   }
   for (const vals of Object.values(mv))

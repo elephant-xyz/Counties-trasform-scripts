@@ -4,4 +4,4 @@ Tested with the local test host (3 newest permits) and `_shared/permit-common/pi
 
 | source_key | vendor | result | transformed | note |
 |---|---|---|---|---|
-| milwaukee-wi-wauwatosa-energov | energov | passed | 3/3 |  |
+| milwaukee-wi-wauwatosa-energov | energov | passed | 3/3 | parcelPattern now Milwaukee's real PARCELID format (10 digits, all 280,676 rows); links unchanged (3/3). |
