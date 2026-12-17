@@ -1,3 +1,5 @@
+> **snohomish-wa-marysville-etrakit: Blocked (terms) 2026-12-17: Washington law, RCW 42.56.070(8), bars agencies from giving out lists of individuals for commercial purposes, and this source's records carry names of individuals: its APPLICANT_NAME column holds applicants' names. The source is removed from this PR; its config and handler are deleted in this commit.**
+
 # snohomish-wa permits: lane P3d findings (2026-12-17)
 
 ## snohomish-wa-marysville-etrakit
