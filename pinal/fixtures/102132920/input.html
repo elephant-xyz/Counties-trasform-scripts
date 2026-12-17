@@ -1,0 +1,424 @@
+
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Parcel Details</title>
+
+    <!-- Required meta tags -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="robots" content="noindex" />
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    
+
+    <!-- Project CSS files -->
+    <link rel="stylesheet" href="css/site.css" type="text/css" />
+
+    <!-- Tooltips (i) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* Creates tooltip throughout form */
+        $(function () {
+            $('a[data-toggle="tooltip"]').tooltip({
+                animated: 'fade',
+            });
+        })
+    </script>
+
+    <!-- Copy assessor parcel link to clipboard (Share this parcel) and redirect -->
+    <script type="text/javascript">
+        function CopyToClipboard(myID) {
+            /* Get the text field */
+            var copyText = document.getElementById(myID).value;
+
+            var listener = function (ev) {
+                ev.clipboardData.setData("text/plain", copyText);
+                ev.preventDefault();
+            };
+
+            document.addEventListener("copy", listener);
+            document.execCommand("copy");
+            document.removeEventListener("copy", listener);
+
+            confirm("Link copied to clipboard");
+        }
+
+        function Redirect() {
+            location.href = 'Parcel-Search.aspx';
+        }
+    </script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-7Q6NTBLCK0"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-7Q6NTBLCK0');
+    </script>
+</head>
+<body>
+    <div class="details-page">
+        <div class="container">
+            <div class="header-banner">
+                <a href="https://www.pinal.gov/486/Assessor"><img class="header-image img-fluid" src="./images/Logo.png" /></a>
+                <h4 class="header-title">Assessor</h4>
+                <hr class="header-title" />
+                <h2 class="header-title">Parcel Search</h2>
+            </div>
+            <form method="post" action="./Parcel-Details.aspx?parcel_ID=102132920" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="DF35B763" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="dz08sl+rpch1xe8uY1ybORL2twdFoSM4HgOhy/mGnbf0HdJbgoN95hDcrIqIZZGV7SLe0gpDb8RxOVXwAMLq5hlBRiJZftyt9e/opSCfABy9nGkn4e1QgfVfhlYj9Qo7xULkE6x+iYhfGiR6sPTTkGO1R2GidSJxCc1PzVgAlrMpI9XFvfEOBEiIT9la18J2uoqQp8Ig1ZokK82ThovACkJcuMYSRH+iFir7BKxzSdBtRePHwnKdTl4XUHFUE4Pxmp2onY49UVKZ2TdZj4CJpjDq1K9AHuR08F00AXx6qYlpXkC+CtVOc2l51BbWCX3+" />
+                <div class="header-buttons">
+                    <div class="col text-right">
+                        <input type="submit" name="btnBack" value="New Search" id="btnBack" class="btn button-primary button-responsive" />
+                    </div>
+                </div>
+                <div class="content">
+                    <h5 class="header-title">PARCEL DETAILS</h5>
+                    <!-- Parcel Details Header Info -->
+                    <div class="details-section header-info">
+                        <!-- Links -->
+                        <div class="link-section">
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-sm-12 pb-2 compare-parcel">
+                                    <a id="hlCompProp" class="compare-parcel" href="https://app1.pinal.gov/Comparables/index.html?APN=102132920" target="_blank">Comparable properties</a>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2 tax-information">
+                                    <a id="hlTaxInfo" class="tax-information" href="https://treasurer.pinal.gov/ParcelInquiry?parcelnumber=102132920" target="_blank">Tax Information</a>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2 assessor-parcel-viewer">
+                                    <a id="hlParcelViewer" class="assessor-parcel-viewer" href="https://experience.arcgis.com/experience/f19af3d40ed54a979ecb678ee4980a3c/#data_s=where%3AdataSource_1-TaxParcels_8963%3APARCELID%3D%27102132920%27&amp;zoom_to_selection=true" target="_blank">Parcel Map Viewer</a>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2 tax-chart">
+                                    <a id="hlTaxChart" class="tax-chart" href="https://www.pinal.gov/DocumentCenter/View/12347/VALYRCHART" target="_blank">Tax Year Chart</a>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-3 col-sm-12 pb-2 prop-address">
+                                    <a id="hlAddressLocation" class="prop-address" href="https://www.google.com/maps?q=973 S MAIN DR APACHE JUNCTION, AZ 85120" target="_blank">Property Address Location</a>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2 share-parcel">
+                                    <a onclick="CopyToClipboard(&#39;hfCopy&#39;);" id="lbShareParcel" class="share-parcel" href="javascript:__doPostBack(&#39;lbShareParcel&#39;,&#39;&#39;)">Share this parcel</a>
+                                    <input type="hidden" name="hfCopy" id="hfCopy" value="https://app1.pinal.gov/Search/Parcel-Details.aspx?parcel_ID=102132920" />
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2 print-details">
+                                    <a onclick="javascript:window.print();" id="lbPrintDetails" class="print-details" href="javascript:__doPostBack(&#39;lbPrintDetails&#39;,&#39;&#39;)">Print Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Property Information -->
+                    <div class="prop-info">
+                        <div class="row text-center mt-5 details-header">
+                            <div class="col">
+                                <div class="details-section-title">PROPERTY INFORMATION</div>
+                            </div>
+                        </div>
+                    <div class="details-section">
+                        <div class="row mb-4">
+                            <div class="col">
+                                <div class="details-title">Parcel NUMBER</div>
+                                <div><span id="lblParcelNum">102-13-2920</span></div>
+                            </div>
+                            <div class="col">
+                                <div class="details-title">S/T/R</div>
+                                <div><span id="lblSTR">30/01N/08E</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col">
+                                <div class="details-title">
+                                    PROPERTY DESCRIPTION
+                                    <a id="ttPropDesc" data-toggle="tooltip" data-placement="top" title="This property description may be condensed and/or abbreviated for Assessor purposes. This description should not be used for transference of property. Please refer to official recorded documents for complete legal descriptions.">
+                                        <i class="icon-info-sign"></i>
+                                    </a>
+                                </div>
+                                <div><span id="lblPropDesc">APACHE VILLA #3 LOT 136</span></div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row mb-4">
+                            <div class="col-lg-3 col-sm-12 pb-2">
+                                <div class="details-title">SUBDIVISION</div>
+                                <div><span id="lblSubdivision">APACHE VILLA THREE</span></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="details-title">UNIT</div>
+                                <div><span id="lblUnit">3   </span></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="details-title">BLOCK</div>
+                                <div><span id="lblBlock">N/A</span></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="details-title">LOT</div>
+                                <div><span id="lblLot">136 </span></div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-3">
+                                <div class="details-title">PHASE</div>
+                                <div><span id="lblPhase">N/A</span></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="details-title">CABINET</div>
+                                <div><span id="lblCabinet">0019</span></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="details-title">SLIDE</div>
+                                <div><span id="lblSlide">0041</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <!-- Owner Information -->
+                    <div class="owner-info">
+                        <div class="row text-center mt-5 details-header">
+                            <div class="col">
+                                <div class="details-section-title">OWNER INFORMATION</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="row mb-4 d-print-block">
+                                <div class="col-lg-4 col-sm-12 pb-2">
+                                    <div class="details-title">PRIMARY OWNER</div>
+                                    <div><span id="lblOwner1"> WEST DORLENE L</span></div>
+                                </div>
+                                <div class="col-lg-4 col-sm-12 pb-2">
+                                    <div class="details-title">NAME 2</div>
+                                    <div><span id="lblOwner2"> </span></div>
+                                </div>
+                                <div class="col-lg-4 col-sm-12 pb-2">
+                                    <div class="details-title">IN C/O</div>
+                                    <div><span id="lblCareof">N/A</span></div>
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-lg-4 col-sm-12 pb-2">
+                                    <div class="details-title">TAX BILL MAILING ADDRESS</div>
+                                    <div><span id="lblMailingAddress">2793 S KNOXVILLE WAY DENVER, CO 80227</span></div>
+                                </div>
+                                <div class="col">
+                                    <div class="details-title">
+                                        PROPERTY ADDRESS(LOCATION)
+                                        <a id="ttPropAddress" data-toggle="tooltip" data-placement="top" title="Property Address refers to a geographical location: it may not match the mailing address city or zip code.">
+                                            <i class="icon-info-sign"></i>
+                                        </a>
+                                    </div>
+                                    <div><span id="lblPropAddress">973 S MAIN DR APACHE JUNCTION, AZ 85120</span></div>
+                                </div>
+                                
+                            </div>
+                            <hr />
+                            <div class="row mb-4">
+                                <div class="col-lg-3 col-sm-12 pb-2">
+                                    <div class="details-title">DATE OF RECORDING</div>
+                                    <div><span id="lblRecDate">06/02/2020</span></div>
+                                </div>
+                                <div class="col-lg-9 col-sm-12">
+                                    <div class="details-title">SALE AMOUNT</div>
+                                    <div><span id="lblSaleAmt">Not Given</span></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Documents -->
+                            <div class="documents">
+                                <hr />
+                                <div class="row mb-4">
+                                    <div class="col">
+                                        <div class="details-title">DOCUMENT(S)</div>
+                                        <div><span id="lblDocs"></span></div>
+                                        <a id="hlDocs"></a>
+                                        <div>
+	<table class="table-plain" cellspacing="0" rules="all" border="1" id="gvDocuments">
+		<tr>
+			<td><a href="https://acclaim.pinalcountyaz.gov/AcclaimWeb/Details/GetDocumentbyInstrumentNumber/DOC/2020-051870" target="_blank">2020-051870</a></td>
+		</tr><tr>
+			<td><a href="https://acclaim.pinalcountyaz.gov/AcclaimWeb/Details/GetDocumentbyInstrumentNumber/DOC/2005-030792" target="_blank">2005-030792</a></td>
+		</tr><tr>
+			<td><a href="https://acclaim.pinalcountyaz.gov/AcclaimWeb/Details/GetDocumentbyInstrumentNumber/DOC/2003-078179" target="_blank">2003-078179</a></td>
+		</tr>
+	</table>
+</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Valuation Information -->
+                    <div class="valuation-info">
+                        <div class="row text-center mt-5 details-header">
+                            <div class="col">
+                                <div class="details-section-title">VALUATION INFORMATION</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="row">
+                                <div class="col">
+                                    <p>Previous year valuations are subject to change as prescribed in the Arizona Revised Statutes. All changes in value may not be reflected in this data. 
+                                        For updated/correct figures, please refer to the <a href="https://treasurer.pinal.gov" target="_block">Treasurer's Office website</a>.</p>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12 pb-2 font-weight-bold">
+                                    Tax Year:
+                                    <select name="ddlTaxYear" id="ddlTaxYear">
+	<option selected="selected" value="2027">2027</option>
+	<option value="2026">2026</option>
+	<option value="2025">2025</option>
+	<option value="2024">2024</option>
+	<option value="2023">2023</option>
+	<option value="2022">2022</option>
+
+</select>
+                                </div>
+                                <div class="col pb-2">
+                                    
+                                </div>
+                            </div>
+                            <div id="valInfo">
+                                <div class="row mb-4">
+                                    <div class="col-lg-3 pb-2">
+                                        <div class="details-title">Tax Area Code: </div><a id="hlTaxAreaCode" href="https://treasurer.pinal.gov/ParcelInquiry/Main/AreaCodeRates?taxyear=2027&amp;areacode=4307">4307</a>
+                                    </div>
+                                    <div class="col-lg-3 pb-2">
+                                        <div class="details-title">
+                                            Use Code:
+                                            <a id="ttUseCode" data-toggle="tooltip" data-placement="top" title="ASSESSOR USE CODE   Primary Use: Residential  Category: Site Built Residence, Grade 3  Sub-Category: Urban, Subdivided">
+                                                <i class="icon-info-sign"></i>
+                                            </a>
+                                        </div>
+                                        <span id="lblUseCode">0131</span>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 pb-2">
+                                        <div class="details-title">PARCEL SIZE</div>
+                                        <div><span id="lblParcelSize">0.16</span></div>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 pb-2">
+                                        <div class="details-title">SIZE INDICATOR</div>
+                                        <div><span id="lblSizeIndicator">Acres</span></div>
+                                    </div>
+                                </div>
+                                <div class="row mb-4">
+                                    <div class="col-lg-3 col-sm-12 col-xs-3 pb-2">
+                                        <div class="details-title">FULL CASH VALUE</div>
+                                        <div><span id="lblFCV">$210,772.00</span></div>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 col-xs-3 pb-2">
+                                        <div class="details-title">LIMITED VALUE(LVP)</div>
+                                        <div><span id="lblLVP">$108,387.00</span></div>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 col-xs-3 pb-2">
+                                        <div class="details-title">ASSESSED FCV</div>
+                                        <div><span id="lblAssessedFCV">$21,077.00</span></div>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 col-xs-3">
+                                        <div class="details-title">ASSESSED LPV</div>
+                                        <div><span id="lblAssessedLPV">$10,838.63</span></div>
+                                    </div>
+                                </div>
+                                <div class="row mb-4">
+                                    <div class="col-lg-3 col-sm-12 pb-2">
+                                        <div class="details-title">LAND LEGAL CLASS</div>
+                                        <div><span id="lblLandLegalClass">0401L-Non-Primary Residence</span></div>
+                                    </div>
+                                    <div class="col-lg-3 col-sm-12 pb-2">
+                                        <div class="details-title">IMPR. LEGAL CLASS</div>
+                                        <div><span id="lblImprLegalClass">Not Given</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Improvements -->
+                    <div class="imps">
+                        <div class="row text-center mt-5 details-header">
+                            <div class="col">
+                                <div class="details-section-title">IMPROVEMENTS</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <a id="hlImps"></a>
+                                    <div style="border: none">
+                                        <div>
+	<table class="table table-responsive" cellspacing="0" align="Left" id="gvImps">
+		<tr>
+			<th scope="col">IMP</th><th scope="col">ITEM</th><th scope="col">CONST YEAR</th><th scope="col">GRND FLR PERIM</th><th scope="col">STORIES</th><th scope="col">TOTAL SQ. FT.</th>
+		</tr><tr>
+			<td>1</td><td>Single Family Residential</td><td>1979</td><td>178</td><td>1</td><td>1374</td>
+		</tr>
+	</table>
+</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Attached Personal Property -->
+                            <div class="row">
+                                <div class="col-10">
+                                    <div class="details-title">Attached Personal Property</div>
+                                    <div>
+                                        <span id="lblAttachedProp">No Personal Property Listed</span>
+                                        <a id="hlAttachedProp"></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Exemptions -->
+                    <div class="exemptions">
+                        <div class="row text-center mt-5 details-header">
+                            <div class="col">
+                                <div class="details-section-title">EXEMPTIONS</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="row mb-4">
+                                <div class="col-lg-3 col-sm-12 pb-2">
+                                    <div class="details-title">WIDOW</div>
+                                    <div><span id="lblWidow">No</span></div>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2">
+                                    <div class="details-title">WIDOWER</div>
+                                    <div><span id="lblWidower">No</span></div>
+                                </div>
+                                <div class="col-lg-3 col-sm-12 pb-2">
+                                    <div class="details-title">SENIOR FREEZE</div>
+                                    <div><span id="lblSrFreeze">No</span></div>
+                                </div>
+                                <div class="col-lg-3 col-sm-12">
+                                    <div class="details-title">NON-PROFIT</div>
+                                    <div><span id="lblNonProfit">No</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Disclaimer -->
+                    <div class="disclaimer mt-5">
+                        <div>DISCLAIMER</div>
+                        <p>
+                            The data presented on this website is deemed reliable but not guaranteed. This information should be used for informational use only and does not constitute a legal document for the description of these properties. The Pinal County Assessor's Office disclaims any responsibility or liability for any direct or indirect damages resulting from the use of this data.
+                        </p>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jQuery first, then Tether, then Bootstrap JS. -->
+    <script src="https://code.jquery.com/jquery-3.1.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tether/1.4.0/js/tether.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-alpha.6/js/bootstrap.min.js"></script>
+    <script src="https://use.fontawesome.com/125e3f2ff2.js"></script>
+</body>
+</html>
