@@ -524,7 +524,15 @@ const CONFIG = {
     ]
   },
   "parcelPattern": "^[0-9][0-9.-]{9,19}$",
-  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format."
+  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format.",
+  "addressLookup": {
+    "layer": "https://map.sussexcountyde.gov/trdserver/rest/services/Geographic_Information_Office/Addresses/MapServer/0/query",
+    "idField": "TaxID",
+    "situs": "Address",
+    "city": "CommunityName",
+    "zip": "Zip",
+    "where": "PrimaryAddress=1"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

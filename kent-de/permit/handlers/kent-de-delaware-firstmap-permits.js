@@ -524,7 +524,12 @@ const CONFIG = {
     ]
   },
   "parcelPattern": "^[0-9][0-9-]{20,27}$",
-  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format."
+  "linkNote": "The layer has no permit number: OBJECTID (the FirstMap row id) stands in as the record id; P_YEAR (year only) gives no permit date. PARCEL_ID is printed in the county's own format.",
+  "addressLookup": {
+    "layer": "https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query",
+    "idField": "Name",
+    "situs": "LOCATION"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
