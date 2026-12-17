@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MD",
+ "county": "montgomery",
+ "sourceKey": "montgomery-md-commercial-socrata",
+ "permitNumber": "1166195",
+ "requestIdentifier": "montgomery-md-commercial-socrata:1166195",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.montgomerycountymd.gov/resource/i26v-w6bd.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permitno='1166195'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T07:58:52.880Z"
+ }
+}
