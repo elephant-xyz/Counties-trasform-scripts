@@ -510,7 +510,31 @@ const CONFIG = {
   "countyName": "Guilford",
   "fips": "37081",
   "endpoint": "https://gis.greensboro-nc.gov/arcgis/rest/services/EngineeringInspections/BuildingPermits_MS/MapServer/6/query/query",
-  "script": "elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-greensboro-arcgis.js"
+  "script": "elephant-xyz/county-scripts#115 guilford-nc/permit/guilford-nc-greensboro-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNum",
+    "address_number": "StNumber",
+    "address_predir": "StPrefix",
+    "address_street": "StName",
+    "address_suffix": "StType",
+    "address_unit": "StApt",
+    "city": "City",
+    "status": "StatusCurrent",
+    "issued": "IssuedDate",
+    "finaled": "FinalCODate",
+    "fee": "PermitFee",
+    "type": [
+      "ApplicationType",
+      "OccupancyDesc"
+    ],
+    "description": [
+      "Description"
+    ],
+    "contractor": [
+      "Contractor"
+    ]
+  },
+  "linkNote": "The layer prints no parcel number, and the Guilford parcel layer county.js reads (NC OneMap, parno) carries no site address for Guilford (siteadd empty), so no exact-address link is possible: permits are reported unlinked."
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -744,18 +768,37 @@ function permitGroup(norm, CONFIG, SKELETONS, parseAddress) {
 // (ArcGIS where, Socrata $where, CKAN/CARTO SQL), else a configured query parameter.
 function requestedId(req, CONFIG) {
   if (!req) return null;
-  if (req.body) {
+  const idField = CONFIG.fields && typeof CONFIG.fields.permit_number === "string" ? CONFIG.fields.permit_number : null;
+  // JSON POST (EnerGov search: Keyword); the Seed keeps a JSON body as `json`
+  let j = req.json && typeof req.json === "object" ? req.json : null;
+  if (!j && req.body) {
     try {
-      const b = JSON.parse(req.body);
-      if (b && b.Keyword) return String(b.Keyword);
+      j = JSON.parse(req.body);
     } catch (_) {}
+  }
+  if (j && j.Keyword) return String(j.Keyword);
+  // form POST: CONFIG.idParam names the form field
+  if (!j && req.body && CONFIG.idParam) {
+    const v = new URLSearchParams(String(req.body)).get(CONFIG.idParam);
+    if (v) return v;
   }
   const mv = req.multiValueQueryString || {};
   if (CONFIG.idParam && mv[CONFIG.idParam]) return String(mv[CONFIG.idParam][0]);
+  const lit = (m) => m[1].replace(/''/g, "'");
+  // a where clause: the literal compared with the permit-number field first, else the first quoted literal
+  if (idField) {
+    const esc = idField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("\\b" + esc + "\\s*=\\s*'((?:[^']|'')*)'", "i");
+    for (const vals of Object.values(mv))
+      for (const v of vals) {
+        const m = re.exec(String(v));
+        if (m) return lit(m);
+      }
+  }
   for (const vals of Object.values(mv))
     for (const v of vals) {
       const m = /=\s*'((?:[^']|'')*)'/.exec(String(v));
-      if (m) return m[1].replace(/''/g, "'");
+      if (m) return lit(m);
     }
   return null;
 }

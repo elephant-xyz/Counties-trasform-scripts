@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - ELEC-12-26-144774: linked to parcel 507 027 (source parcel number)
   - ELEC-12-26-144776: linked to parcel 325B180 (source parcel number)
   - MECH-12-26-144751: linked to parcel 060 196 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9A-Za-z -]{3,17}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/rowan-nc-county-energov/`
 
 ## rowan-nc-salisbury-energov
@@ -22,4 +23,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - COA2026-12-00510: linked to parcel 010 086 (source parcel number)
   - COA2026-12-00511: linked to parcel 010 083 (source parcel number)
   - ZPR2025-10-01075: linked to parcel 024 240 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9A-Za-z -]{3,17}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/rowan-nc-salisbury-energov/`

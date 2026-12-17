@@ -5,6 +5,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 ## nash-nc-monthly-permit-reports
 
 - Source: Nash County monthly permit reports (files), endpoint `https://nashcountync.gov/522/Monthly-Permit-Reports`
-- Script: `elephant-xyz/county-scripts#104 nash-nc/permit/nash-nc-monthly-permit-reports.js`
-- Prepare: partial, 0/3 saved, 10 requests; last list window 2025-12-10 to 2026-12-09: 12 rows
-- Result: recorded. The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: Report downloads answered HTTP 302 (CivicPlus DocumentCenter redirect; the script treats it as transient).
+- Script: `elephant-xyz/county-scripts#125 nash-nc/permit/nash-nc-monthly-permit-reports.js`
+- Prepare: prepared, 3/3 saved, 11 requests; last list window 2025-12-10 to 2026-12-09: 12 rows
+- Result: recorded. The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: With the fixed script (county-scripts #125: self-redirect asked again; extensionless xlsx kept as xlsx) 3 of 3 reports were saved (2 xlsx, 1 PDF), 11 requests.

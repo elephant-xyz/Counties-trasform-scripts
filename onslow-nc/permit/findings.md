@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - EHCA-2026-00312: linked to parcel 1316-21 (source parcel number)
   - EHIP-2026-00146: linked to parcel 53C-6 (source parcel number)
   - EHIP-2026-00147: linked to parcel 53C-5 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9A-Za-z.-]{3,13}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/onslow-nc-county-energov/`

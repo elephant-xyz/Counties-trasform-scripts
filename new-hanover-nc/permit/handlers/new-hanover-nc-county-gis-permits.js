@@ -513,7 +513,6 @@ const CONFIG = {
   "script": "elephant-xyz/county-scripts#104 new-hanover-nc/permit/new-hanover-nc-county-gis-permits.js",
   "fields": {
     "permit_number": "PERMIT_NUMBER",
-    "parcel": "PID",
     "address_number": "NUMBER",
     "address_predir": "DIR",
     "address_street": "STREET",
@@ -539,6 +538,15 @@ const CONFIG = {
     "contractor": [
       "GENERAL_CONTRACTOR"
     ]
+  },
+  "sourceParcelField": "PID",
+  "sourceParcelNote": "The source's PID is the county's alternate number (NC OneMap altparno, e.g. R05507-004-006-004), not the parcel id county-scripts new-hanover-nc/county.js reads (parno, /^[0-9.-]{13,19}$/), so it is not used for the link.",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='New Hanover'",
+    "source": "county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

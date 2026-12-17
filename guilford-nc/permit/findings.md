@@ -7,15 +7,21 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Guilford County Civic Access (EnerGov CSS) (energov), endpoint `https://citizenaccess.guilfordcountync.gov/energov_prod/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-county-energov.js`
 - Prepare: prepared, 3/3 saved, 12 requests; last list window 2026-12-09 to 2026-12-09: 34 rows
-- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - 26-12-PLMR-01033: linked to parcel 141002 (source parcel number)
   - 26-12-SCHR-00229: linked to parcel 134872 (source parcel number)
   - 26-12-SCHR-00230: linked to parcel 156963 (source parcel number)
+- Parcel id format: linked ids 141002, 134872, 156963 do NOT match county.js parno /^[0-9-]{14,16}$/ (port/county-lane-3-1): the Seed will not join the county group until the id is mapped
 - Fixture: `fixtures/guilford-nc-county-energov/`
 
 ## guilford-nc-greensboro-arcgis
 
 - Source: Greensboro Building Permits MapServer (arcgis), endpoint `https://gis.greensboro-nc.gov/arcgis/rest/services/EngineeringInspections/BuildingPermits_MS/MapServer/6/query/query`
-- Script: `elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-greensboro-arcgis.js`
-- Prepare: partial, 0/3 saved, 7 requests; last list window 2026-12-09 to 2026-12-09: 15 rows
-- Result: recorded. Rows listed (15 on 2026-12-09), but every record request answered "Permit layer error 400": the script quotes the numeric PermitNum key (where=PermitNum='202415475'). Script defect in county-scripts; not edited here.
+- Script: `elephant-xyz/county-scripts#115 guilford-nc/permit/guilford-nc-greensboro-arcgis.js`
+- Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 15 rows
+- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - 202415475: unlinked: the permit names no parcel number (address 710 E LAKE DR, GREENSBORO, NC)
+  - 202610924: unlinked: the permit names no parcel number (address 1401 ALLEGHENY RIVER ST, GREENSBORO, NC)
+  - 202610925: unlinked: the permit names no parcel number (address 1403 ALLEGHENY RIVER ST, GREENSBORO, NC)
+- Link: The layer prints no parcel number, and the Guilford parcel layer county.js reads (NC OneMap, parno) carries no site address for Guilford (siteadd empty), so no exact-address link is possible: permits are reported unlinked.
+- Fixture: `fixtures/guilford-nc-greensboro-arcgis/`

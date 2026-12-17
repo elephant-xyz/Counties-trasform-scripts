@@ -510,7 +510,14 @@ const CONFIG = {
   "countyName": "Buncombe",
   "fips": "37021",
   "endpoint": "https://services.ashevillenc.gov/CitizenAccess/Cap/CapDetail.aspx",
-  "script": "elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela.js"
+  "script": "elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela.js",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Buncombe'",
+    "source": "county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

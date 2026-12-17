@@ -25,4 +25,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - W26-0323: linked to parcel 9871024135 (source parcel number)
   - W26-0338: linked to parcel 9767913771 (source parcel number)
   - XS26-0343: linked to parcel 9885120255 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9.]{10,16}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/orange-nc-county-energov/`

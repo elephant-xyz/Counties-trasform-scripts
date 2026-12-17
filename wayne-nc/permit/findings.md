@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - EH-EXIST-2612-00548: linked to parcel 2557746868 (source parcel number)
   - IN-BLDRES-2611-02845: linked to parcel 2664946828 (source parcel number)
   - IN-ELECRES-2612-06491: linked to parcel 3631082582 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9]{10,12}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/wayne-nc-county-energov/`

@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - ELEC-2026-18654: linked to parcel 4754450796.000 (source parcel number)
   - OSWP-2026-18353: linked to parcel 4811618637.000 (source parcel number)
   - POOL-2026-18333: linked to parcel 4730568804.000 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9.]{14,16}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/iredell-nc-county-energov/`

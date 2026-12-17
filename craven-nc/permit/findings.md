@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - MECC-2026-1723: linked to parcel 7-054-9 -103 (source parcel number)
   - MECC-2026-1726: linked to parcel 6-220-A -SCT2-068 (source parcel number)
   - MECC-2026-1748: linked to parcel 1-037 -008 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9A-Z -]{10,19}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/craven-nc-county-energov/`
 
 ## craven-nc-new-bern-2025-residential-permits
@@ -22,4 +23,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 040441-2025: linked to parcel 8-216 -7004 (source parcel number)
   - 040442-2025: linked to parcel 8-216 -7004 (source parcel number)
   - 040443-2025: linked to parcel 8-216 -7004 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9A-Z -]{10,19}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/craven-nc-new-bern-2025-residential-permits/`

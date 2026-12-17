@@ -510,7 +510,14 @@ const CONFIG = {
   "countyName": "Pitt",
   "fips": "37147",
   "endpoint": "https://cityofgreenvillenc-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-greenville-energov.js"
+  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-greenville-energov.js",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Pitt'",
+    "source": "county-scripts pitt-nc/county.js (NC OneMap parcels, idField parno, cntyname='Pitt')"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

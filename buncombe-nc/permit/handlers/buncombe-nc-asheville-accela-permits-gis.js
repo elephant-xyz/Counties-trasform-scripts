@@ -513,7 +513,6 @@ const CONFIG = {
   "script": "elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela-permits-gis.js",
   "fields": {
     "permit_number": "record_id",
-    "parcel": "apn",
     "address": "address",
     "status": "record_status",
     "completed": "date_completed",
@@ -531,6 +530,15 @@ const CONFIG = {
     "contractor": [
       "business_name"
     ]
+  },
+  "sourceParcelField": "apn",
+  "sourceParcelNote": "The source's apn is the City of Asheville's own number, not the county parcel id (county-scripts buncombe-nc/county.js: NC OneMap parno, /^[0-9]{12,18}$/), so it is not used for the link.",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Buncombe'",
+    "source": "county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

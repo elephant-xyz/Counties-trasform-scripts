@@ -7,10 +7,13 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Asheville Accela Permits View (ArcGIS) (arcgis), endpoint `https://gis.ashevillenc.gov/server/rest/services/Permits/AccelaPermitsView/MapServer/2/query/query`
 - Script: `elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela-permits-gis.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 13 rows
-- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - 26-08802: linked to parcel 235878 (source parcel number)
-  - 26-08803: linked to parcel 281336 (source parcel number)
-  - 26-08804: linked to parcel 400139 (source parcel number)
+- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - 26-08802: unlinked: the permit names no parcel number (address 60 S LEXINGTON AVE, ASHEVILLE, NC 28801)
+  - 26-08803: linked to parcel 965516639600000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+  - 26-08804: unlinked: the permit names no parcel number (address 3 FREEPORT LN, ASHEVILLE, NC 28806)
+- Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='Buncombe'); layer and id from county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')
+- Source parcel: The source's apn is the City of Asheville's own number, not the county parcel id (county-scripts buncombe-nc/county.js: NC OneMap parno, /^[0-9]{12,18}$/), so it is not used for the link.
+- Parcel id format: linked ids match county.js parno /^[0-9]{12,18}$/ (port/county-rest-1)
 - Fixture: `fixtures/buncombe-nc-asheville-accela-permits-gis/`
 
 ## buncombe-nc-asheville-accela
@@ -18,8 +21,10 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Asheville Accela Citizen Access (accela), endpoint `https://services.ashevillenc.gov/CitizenAccess/Cap/CapDetail.aspx`
 - Script: `elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela.js`
 - Prepare: prepared, 3/3 saved, 10 requests; last list window 2026-12-09 to 2026-12-09: 40 rows
-- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - 26-08838: unlinked: the permit names no parcel number (address 2300 KENSINGTON PL, NC)
   - 26-08839: unlinked: the permit names no parcel number (address 15 OREGON AVE, NC)
-  - 26-08840: unlinked: the permit names no parcel number (address 1356 HEATHBROOK CIR, NC)
+  - 26-08840: linked to parcel 964520910400000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+- Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='Buncombe'); layer and id from county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')
+- Parcel id format: linked ids match county.js parno /^[0-9]{12,18}$/ (port/county-rest-1)
 - Fixture: `fixtures/buncombe-nc-asheville-accela/`

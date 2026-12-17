@@ -3,8 +3,8 @@
  "state": "NC",
  "county": "buncombe",
  "sourceKey": "buncombe-nc-asheville-accela",
- "permitNumber": "26-08838",
- "requestIdentifier": "buncombe-nc-asheville-accela:26-08838",
+ "permitNumber": "26-08840",
+ "requestIdentifier": "buncombe-nc-asheville-accela:26-08840",
  "recordDate": "2026-12-09",
  "dataGroup": "permit",
  "request": {
@@ -24,7 +24,7 @@
     "00000"
    ],
    "capID3": [
-    "006TI"
+    "006TK"
    ],
    "agencyCode": [
     "ASHEVILLE"

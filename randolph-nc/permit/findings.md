@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 0003821: linked to parcel 7720712471 (source parcel number)
   - 0200624: linked to parcel 6795460421 (source parcel number)
   - 0202810: linked to parcel 7717039269 (source parcel number)
+- Parcel id format: linked ids match county.js parno /^[0-9]{10,12}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/randolph-nc-county-esuite/`
