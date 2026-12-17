@@ -524,6 +524,12 @@ const CONFIG = {
     "description": [
       "Descriptio"
     ]
+  },
+  "parcelLookup": {
+    "layer": "https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query",
+    "idField": "PropID",
+    "situs": "LOCADDRESS",
+    "source": "county-scripts el-paso-tx/county.js (City of El Paso EPParcels layer 0, idField PropID)"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

@@ -11,4 +11,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - FOOD-004892-2026: linked to parcel 235014 (source parcel number)
   - FOOD-005488-2026: unlinked: the permit names no parcel number (address 2002 ENTERPRISE PKWY UNIT 110, WAXAHACHIE, TX 75165)
   - TFOOD-005487-2026: linked to parcel 215624 (source parcel number)
+- Link: No county parcel script (ellis-tx/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked.
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/ellis-tx-waxahachie-energov/`

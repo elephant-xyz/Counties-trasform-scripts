@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - DU-26-0475: linked to parcel R575836 (source parcel number)
   - DU-26-0520: linked to parcel R600635 (source parcel number)
   - DU-26-0521: linked to parcel R678578 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/williamson-tx-leander-energov/`

@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BCAD24-00060: unlinked: the permit names no parcel number (address 1310 ZARAGOZA, TX)
   - BCAD25-00020: unlinked: the permit names no parcel number (address 2231 ARIZONA, TX)
   - BCAD25-00025: unlinked: the permit names no parcel number (address 919 HUNTER, TX)
+- Address link: `parcelLookup` https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query (PropID by exact LOCADDRESS); layer and id from county-scripts el-paso-tx/county.js (City of El Paso EPParcels layer 0, idField PropID)
 - Fixture: `fixtures/el-paso-tx-el-paso-gis-new-commercial/`
 
 ## el-paso-tx-el-paso-gis-new-residential
@@ -22,4 +23,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BRNN24-00166: unlinked: the permit names no parcel number (address 5240 RIDGE, TX)
   - BRNN24-00203: unlinked: the permit names no parcel number (address 5957 RUIDOSO DOWNS, TX)
   - BRNN24-00350: unlinked: the permit names no parcel number (address 8172 LOWD, TX)
+- Address link: `parcelLookup` https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query (PropID by exact LOCADDRESS); layer and id from county-scripts el-paso-tx/county.js (City of El Paso EPParcels layer 0, idField PropID)
 - Fixture: `fixtures/el-paso-tx-el-paso-gis-new-residential/`

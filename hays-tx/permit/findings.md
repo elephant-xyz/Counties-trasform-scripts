@@ -7,10 +7,11 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Kyle Citizen Self Service (energov), endpoint `https://kyletx-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 hays-tx/permit/hays-tx-kyle-energov.js`
 - Prepare: prepared, 3/3 saved, 10 requests; last list window 2026-12-09 to 2026-12-09: 12 rows
-- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - BLR2026-13168: linked to parcel 1816-R108047 (source parcel number)
   - IRRS2026-9023: linked to parcel PN551079 (source parcel number)
   - IRRS2026-9027: linked to parcel PN564201 (source parcel number)
+- Parcel id format: linked ids 1816-R108047, PN551079, PN564201 do NOT match county.js prop_id /^[0-9]{1,12}$/ (port/county-lane-3-1): the Seed will not join the county group until the id is mapped
 - Fixture: `fixtures/hays-tx-kyle-energov/`
 
 ## hays-tx-san-marcos-arcgis
@@ -22,4 +23,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 14193434: unlinked: the permit names no parcel number (address South of Central Park Loop, TX)
   - 18663595: unlinked: the permit names no parcel number (address 233 CATKIN DR, TX)
   - 18668251: unlinked: the permit names no parcel number (address 935 HWY 80, TX)
+- Link: The county parcel layer county-scripts hays-tx/county.js reads (HaysCADWebService1, idField prop_id) has no single site-address field (situs_num, situs_street, situs_street_sufix are separate), so the exact-address lookup cannot run; permits without a parcel number stay unlinked.
 - Fixture: `fixtures/hays-tx-san-marcos-arcgis/`

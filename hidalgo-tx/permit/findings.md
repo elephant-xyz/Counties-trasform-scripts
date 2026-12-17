@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - GAR-2026-18264: linked to parcel C8800-00-019-0010-00 (source parcel number)
   - GAR-2026-18275: linked to parcel E6652-01-000-0002-00 (source parcel number)
   - HLTH-2026-3312: linked to parcel T6836-00-000-0003-00 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/hidalgo-tx-edinburg-energov/`
 
 ## hidalgo-tx-mcallen-accela
@@ -22,6 +23,8 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - CMM2026-09779: linked to parcel V391300000006200 (source parcel number)
   - CMM2026-09781: unlinked: the permit names no parcel number (address 5712 N 10TH St, TX)
   - RES2026-09780: unlinked: the permit names no parcel number (address 5800 N 10TH St, TX)
+- Link: No county parcel script (hidalgo-tx/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked.
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/hidalgo-tx-mcallen-accela/`
 
 ## hidalgo-tx-weslaco-energov
@@ -33,4 +36,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - ELEC-000631-2027: unlinked: the permit names no parcel number (address 1505 PANTHER DR UNIT BLDG 200 STE B,C,D, WESLACO, TX 78596)
   - ELER-000633-2027: unlinked: the permit names no parcel number (address 507 S INDIANA AVE, WESLACO, TX 78596)
   - RES-000607-2027: linked to parcel W3800-00-695-0000-48 (source parcel number)
+- Link: No county parcel script (hidalgo-tx/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked.
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/hidalgo-tx-weslaco-energov/`

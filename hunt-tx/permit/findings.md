@@ -11,4 +11,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - IRRIG-26-0127: unlinked: the permit names no parcel number (address 130 TETON ST, GREENVILLE, TX 75402)
   - RES-26-0371: linked to parcel 71485 (source parcel number)
   - RES-26-0374: unlinked: the permit names no parcel number (address 7210 HACKBERRY DR, GREENVILLE, TX 75402)
+- Link: The county parcel layer county-scripts hunt-tx/county.js reads (HuntCADWebService, idField prop_id) has no single site-address field (situs_num, situs_street, situs_street_sufix are separate), so the exact-address lookup cannot run; permits without a parcel number stay unlinked.
+- Parcel id format: linked ids match county.js prop_id /^[0-9]{1,12}$/ (port/county-rest-1)
 - Fixture: `fixtures/hunt-tx-greenville-energov/`

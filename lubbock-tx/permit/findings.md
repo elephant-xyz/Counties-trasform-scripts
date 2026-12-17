@@ -7,8 +7,9 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Lubbock EnerGov Citizen Self Service (energov), endpoint `https://egovaccess.ci.lubbock.tx.us/EnerGov_Prod/SelfService/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 lubbock-tx/permit/lubbock-tx-lubbock-energov.js`
 - Prepare: prepared, 3/3 saved, 17 requests; last list window 2026-12-09 to 2026-12-09: 59 rows
-- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - MECH-224522-2026: linked to parcel 111419 (source parcel number)
   - PLUMB-240136-2026: linked to parcel 120078 (source parcel number)
   - PLUMB-240405-2026: linked to parcel 120109 (source parcel number)
+- Parcel id format: linked ids 111419, 120078, 120109 do NOT match county.js PROP_ID /^[0-9A-Z]{7,9}$/ (port/county-lane-3-7): the Seed will not join the county group until the id is mapped
 - Fixture: `fixtures/lubbock-tx-lubbock-energov/`

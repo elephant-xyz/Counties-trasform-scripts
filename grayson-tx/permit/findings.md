@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 009465-2026-BLDG: linked to parcel 455285 (source parcel number)
   - 009500-2026-BLDG: linked to parcel 455287 (source parcel number)
   - 009510-2026-BLDG: linked to parcel 455289 (source parcel number)
+- Parcel id format: linked ids match county.js PropertyId /^[0-9]{1,15}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/grayson-tx-sherman-energov/`
