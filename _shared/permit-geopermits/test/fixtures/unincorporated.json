@@ -1,0 +1,15 @@
+{
+ "workflowApplications": [
+  {
+   "applicationNumber": "752687",
+   "applicationSubmittedOn": "2026-12-16T20:36:38.483Z",
+   "applicantStatus": "In Progress",
+   "dateCreated": "2026-12-16T18:55:46.713Z",
+   "name": "Step 3. Building Permit",
+   "parcelAddress": "153 LEONARD RD",
+   "parcelCity": "UNINCORPORATED TROUP",
+   "parcelId": "0480 000031",
+   "permitType": "Step 3. Building Permit"
+  }
+ ]
+}
