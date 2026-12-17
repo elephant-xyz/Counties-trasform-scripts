@@ -1,0 +1,21 @@
+{
+  "key": "snohomish-wa-marysville-etrakit",
+  "name": "City of Marysville eTRAKiT permit search",
+  "vendor": "etrakit",
+  "state": "WA",
+  "county": "snohomish",
+  "countyName": "Snohomish",
+  "fips": "53061",
+  "endpoint": "https://permits.marysvillewa.gov/Search/permit.aspx",
+  "script": "elephant-xyz/county-scripts#144 snohomish-wa/permit/snohomish-wa-marysville-etrakit.js",
+  "idParam": "ctl00$cplMain$txtSearchString",
+  "city": "MARYSVILLE",
+  "parcelPattern": "^[0-9][0-9-]{14,21}$",
+  "parcelLookup": {
+    "layer": "https://services.arcgis.com/jsIt88o09Q0r1j8h/ArcGIS/rest/services/Current_Parcels/FeatureServer/0/query",
+    "idField": "PARCEL_ID_NR",
+    "situs": "SITUS_ADDRESS",
+    "where": "FIPS_NR = '061'",
+    "source": "county-scripts snohomish-wa/county.js (WA statewide Current_Parcels, idField PARCEL_ID_NR = 061-<14-digit APN>, idPattern ^[0-9][0-9-]{14,21}$)"
+  }
+}
