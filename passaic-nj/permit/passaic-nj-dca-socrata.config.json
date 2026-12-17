@@ -1,0 +1,31 @@
+{
+  "key": "passaic-nj-dca-socrata",
+  "name": "NJ DCA Construction Permit Data (data.nj.gov)",
+  "vendor": "socrata",
+  "state": "NJ",
+  "county": "passaic",
+  "countyName": "Passaic",
+  "fips": "34031",
+  "endpoint": "https://data.nj.gov/resource/w9se-dmra.json",
+  "script": "elephant-xyz/county-scripts#116 passaic-nj/permit/passaic-nj-dca-socrata.js",
+  "fields": {
+    "permit_number": "pk",
+    "status": "status",
+    "fee": "totalfee",
+    "issued": "permitdate",
+    "type": [
+      "munitype",
+      "permittype",
+      "permittypedesc",
+      "usegroup",
+      "usegroupdesc"
+    ],
+    "description": [
+      "permitstatusdesc",
+      "censusdesc",
+      "sourcedesc"
+    ]
+  },
+  "status": "recorded",
+  "reason": "Recorded, not transformed. The NJ DCA construction permit dataset (data.nj.gov w9se-dmra) gives municipality, block and lot but no parcel number in the county's format and no site address, so no permit can be linked to a parcel: no parcel id is composed from block and lot, and there is no address for an exact-address lookup. The script defect (records named by `recordid`, which repeats across a county's municipalities) is fixed in county-scripts #116 (`pk`, unique per row: Bergen 2026 has 38621 distinct pk in 38621 rows, 27055 distinct recordid); with it each record request answers exactly one permit."
+}
