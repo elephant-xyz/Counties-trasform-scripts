@@ -18,7 +18,6 @@
 | `acres` | `recareano`, `gisacres` |
 | `land_value` | `landval` |
 | `building_value` | `improvval` |
-| `assessed_value` | `parval` |
 | `ag_value` | `presentval` |
 | `sale_date` | `saledate` |
 | `owner` | `ownname`, `ownname2` |
@@ -29,6 +28,7 @@
 | `situs` | `siteadd` |
 | `situs_zip` | `szip` |
 | `deed_ref` | `sourceref` |
+| `market_value` | `parval` |
 
 ## Not in a lexicon field
 
