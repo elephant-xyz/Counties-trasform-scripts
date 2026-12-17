@@ -242,8 +242,19 @@ function requestedId(req, CONFIG) {
   if (j && j.Keyword) return String(j.Keyword);
   // form POST: CONFIG.idParam names the form field
   if (!j && req.body && CONFIG.idParam) {
-    const v = new URLSearchParams(String(req.body)).get(CONFIG.idParam);
-    if (v) return v;
+    // parsed by hand: the CLI handler sandbox has no URLSearchParams
+    for (const part of String(req.body).split("&")) {
+      const i = part.indexOf("=");
+      const k = i < 0 ? part : part.slice(0, i);
+      let v = i < 0 ? "" : part.slice(i + 1);
+      try {
+        if (decodeURIComponent(k.replace(/\+/g, " ")) !== CONFIG.idParam) continue;
+        v = decodeURIComponent(v.replace(/\+/g, " "));
+      } catch (_) {
+        continue;
+      }
+      if (v) return v;
+    }
   }
   const mv = req.multiValueQueryString || {};
   if (CONFIG.idParam && mv[CONFIG.idParam]) return String(mv[CONFIG.idParam][0]);
