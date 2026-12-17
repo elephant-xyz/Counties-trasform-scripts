@@ -1,0 +1,12 @@
+{
+  "key": "st-tammany-la-parish-weekly-issued-pdfs",
+  "name": "St. Tammany Parish Permits Issued",
+  "vendor": "files",
+  "state": "LA",
+  "county": "st-tammany",
+  "fips": "22103",
+  "endpoint": "https://www.stpgov.org/departments/permits_and_inspections/",
+  "script": "elephant-xyz/county-scripts#107 st-tammany-la/permit/st-tammany-la-parish-weekly-issued-pdfs.js",
+  "status": "recorded",
+  "reason": "The report listing page answered HTTP 503 (twice). Not tested further."
+}

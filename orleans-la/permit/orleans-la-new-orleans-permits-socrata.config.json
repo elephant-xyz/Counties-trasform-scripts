@@ -1,0 +1,29 @@
+{
+  "key": "orleans-la-new-orleans-permits-socrata",
+  "name": "New Orleans Permits (data.nola.gov)",
+  "vendor": "socrata",
+  "state": "LA",
+  "county": "orleans",
+  "countyName": "Orleans",
+  "fips": "22071",
+  "endpoint": "https://data.nola.gov/resource/rcm3-fn58.json",
+  "script": "elephant-xyz/county-scripts#107 orleans-la/permit/orleans-la-new-orleans-permits-socrata.js",
+  "fields": {
+    "permit_number": "numstring",
+    "parcel": "pin",
+    "address": "address",
+    "status": "currentstatus",
+    "issued": "issuedate",
+    "fee": "totalfees",
+    "type": [
+      "type"
+    ],
+    "description": [
+      "description"
+    ],
+    "applied": "filingdate",
+    "contractor": [
+      "contractors"
+    ]
+  }
+}
