@@ -1,0 +1,11 @@
+{
+  "key": "alameda-ca-county-permit-portal",
+  "name": "Alameda County Permit Portal (permit.acgov.org) Building Permits",
+  "vendor": "custom",
+  "state": "CA",
+  "county": "alameda",
+  "fips": "06001",
+  "endpoint": "https://permit.acgov.org/BuildingPermitsResidential.aspx",
+  "status": "recorded",
+  "reason": "Recorded: permit.acgov.org/BuildingPermitsResidential.aspx is a per-address lookup only (Telerik RadSearchBox that posts back, then a load-on-demand RadComboBox of matching addresses); there is no permit-number or date listing, so it could only run per parcel from an address seed. A search postback (address '20600 LAKE CHABOT') answered HTTP 500 'Object reference not set to an instance of an object': the Telerik client protocol it expects was not reproduced within a polite number of requests (4: robots 404, page x2, one postback). Not scripted; needs a per-address Telerik flow."
+}
