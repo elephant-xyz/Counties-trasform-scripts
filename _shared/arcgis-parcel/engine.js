@@ -126,8 +126,8 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const y = d.getUTCFullYear();
     if (y < 1800 || d.getTime() > Date.now() + 86400000) return null;
     const iso = d.toISOString().slice(0, 10);
-    // "no date" placeholders: 1899-12-30 (OLE zero), 1900-01-01, 1970-01-01 (epoch zero)
-    if (iso === "1899-12-30" || iso === "1900-01-01" || iso === "1970-01-01") return null;
+    // "no date" placeholders: 1899-12-30 (OLE zero), 1900-01-01, 1901-01-01, 1970-01-01 (epoch zero)
+    if (iso === "1899-12-30" || iso === "1900-01-01" || iso === "1901-01-01" || iso === "1970-01-01") return null;
     return iso;
   };
 
@@ -235,7 +235,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   { const ln = joined("owner_last"), fn = joined("owner_first");
     if (ln) ownerTexts.push((fn ? `${ln}, ${fn}` : ln).toUpperCase().replace(/\s+/g, " ").trim()); } // no first name: a company
   for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim())) {
+    // care-of, attention and agency lines name who receives the mail, not an owner
+    if (/^(C\/O|ATTN:?|%)\s/.test(t) || /^\(.*\)$/.test(t) || /^(TAX|MORTGAGE|ESCROW) DEP(ARTMEN)?T\b/.test(t)) continue;
     const prev = ownerTexts[ownerTexts.length - 1];
+    if (prev && /\b(OF|THE|FOR|DE|LA|DEL|AT)$/.test(prev)) { ownerTexts[ownerTexts.length - 1] = prev + " " + t; continue; } // "CONSERVANCY OF" + "NORTH CAROLINA INC"
     if (prev && (/^&/.test(t) || /&$/.test(prev))) ownerTexts[ownerTexts.length - 1] = (prev.replace(/\s*&$/, "") + " & " + t.replace(/^&\s*/, "")).trim();
     else ownerTexts.push(t);
   }
