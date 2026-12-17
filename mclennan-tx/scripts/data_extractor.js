@@ -257,7 +257,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   // owner name split over fields (CONFIG.fields.owner_last / owner_first): written as "LAST, FIRST [MIDDLE]"
   { const ln = joined("owner_last"), fn = joined("owner_first");
     if (ln) ownerTexts.push((fn ? `${ln}, ${fn}` : ln).toUpperCase().replace(/\s+/g, " ").trim()); } // no first name: a company
-  for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\s+/g, " ").trim())) {
+  for (const t of list("owner").map(raw).filter((v) => v != null).map((v) => String(v).toUpperCase().replace(/\b(LIFE ESTATE|LIFE EST|L\/E)\b/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean)) { // a life estate is a tenancy, not a company
     // care-of, attention and agency lines name who receives the mail, not an owner
     if (/^(C\/O|ATTN:?|%)\s/.test(t) || /^\(.*\)$/.test(t) || /^(TAX|MORTGAGE|ESCROW) DEP(ARTMEN)?T\b/.test(t)) continue;
     const prev = ownerTexts[ownerTexts.length - 1];
@@ -289,7 +289,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       continue;
     }
     // last-first: "SMITH JOHN A & MARY B" -> John A Smith, Mary B Smith; "SMITH JOHN & JONES MARY" -> two last names
-    const parts = text.split(/\s*(?:&|\+|\bAND\b|\bOR\b|;|\/)\s*/).filter(Boolean);
+    const parts = text.split(/\s*(?:&|\+|\bAND\b|\bOR\b|\bET ?UX\b|\bET ?VIR\b|;|\/)\s*/).filter(Boolean); // "COOK BARRY D ETUX ANNETTE M"
     let lastName = null;
     parts.forEach((part, i) => {
       const comma = /,/.test(part); // "LAST, FIRST" names its own last name
@@ -298,7 +298,11 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       if (ownerOrder === "first-last") ok = tokens.length >= 2 && addPerson(tokens[tokens.length - 1], tokens[0], tokens.slice(1, -1).join(" ") || null, suffix);
       else if (i > 0 && lastName && !comma && tokens.length >= 2 && tokens[tokens.length - 1] === lastName && tokens[0] !== lastName)
         ok = addPerson(lastName, tokens[0], tokens.slice(1, -1).join(" ") || null, suffix); // "SMITH JOHN & MARY A SMITH"
-      else if (i > 0 && lastName && !comma && tokens.length <= 2) ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix);
+      else if (i > 0 && !comma && tokens.length === 3 && tokens[1].length === 1 && tokens[2].length > 1)
+        ok = addPerson(tokens[2], tokens[0], tokens[1], suffix); // "BUSSEY, ANGELA D & COLIN J BRENNAN": FIRST M LAST
+      else if (i > 0 && lastName && !comma && (tokens.length === 1 || (tokens.length === 2 && tokens[1].length === 1)))
+        ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix); // "SMITH JOHN & MARY A"
+      else if (i > 0 && lastName && !comma && tokens.length === 2) ok = false; // "CURLEY JACQUELINE & SEARLE STEPHEN" vs "& MARY ANN": ambiguous, not written
       else if (tokens.length >= 2) { ok = addPerson(tokens[0], tokens[1], tokens.slice(2).join(" ") || null, suffix); if (ok && i === 0) lastName = tokens[0]; }
       if (!ok) console.error("owner name not parsed as a person, not written: " + part);
     });
@@ -337,7 +341,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     let book = nz(str("deed_book")), page = nz(str("deed_page"));
     const inst = nz(str("instrument"));
     const ref = str("deed_ref");
-    const rm = ref && ref.match(/(\d+[A-Z]?)\s*[\/\-]\s*(\d+)\s*$/);
+    const rm = ref && ref.match(/(\d+[A-Z]?)(?:\s*[\/\-]\s*|\s+)(\d+)\s*$/);
     if (rm && !book && !page) { book = nz(rm[1]); page = nz(rm[2]); }
     if (book || page || inst) {
       out("deed_1", whole("deed", { book: book || undefined, page: page || undefined, instrument_number: inst || undefined }));
