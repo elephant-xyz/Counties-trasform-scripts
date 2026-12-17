@@ -31,14 +31,14 @@
     ],
     "description": [
       "DESCRIPTION"
-    ]
+    ],
+    "parcel": "PARCELNUMBER"
   },
-  "sourceParcelField": "PARCELNUMBER",
-  "sourceParcelNote": "The source's 14-digit PIN is not the parcel id county-scripts dupage-il/county.js reads (PIN, /^[0-9]{10,12}$/); no id is composed from it, so it is not used for the link.",
   "parcelLookup": {
     "layer": "https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query",
     "idField": "PIN",
     "situs": "PROPADDRL1",
     "source": "county-scripts dupage-il/county.js (DuPage ParcelsWithRealEstateCC layer 0, idField PIN)"
-  }
+  },
+  "parcelPattern": "^[0-9]{10,12}$"
 }

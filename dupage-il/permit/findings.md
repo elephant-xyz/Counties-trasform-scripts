@@ -8,9 +8,8 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Script: `elephant-xyz/county-scripts#104 dupage-il/permit/dupage-il-naperville-arcgis.js`
 - Prepare: prepared, 3/3 saved, 7 requests; last list window 2026-11-10 to 2026-12-09: 576 rows
 - Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - COMM-0096-2026: unlinked: the permit names no parcel number (address 20 E JEFFERSON AV UNIT UP, NAPERVILLE, IL 60540)
-  - COMM-0203-2026: unlinked: the permit names no parcel number (address 1955 GLACIER PARK AV, NAPERVILLE, IL 60540)
-  - COMM-0239-2026: unlinked: the permit names no parcel number (address 1555 NORTH AURORA RD, NAPERVILLE, IL 60563)
+  - COMM-0096-2026: unlinked: source parcel 08183240270000 is not in the county format /^[0-9]{10,12}$/ (address 20 E JEFFERSON AV UNIT UP, NAPERVILLE, IL 60540: address matches no parcel); source parcel 08183240270000 is not in the county format /^[0-9]{10,12}$/
+  - COMM-0203-2026: unlinked: source parcel 07153020220000 is not in the county format /^[0-9]{10,12}$/ (address 1955 GLACIER PARK AV, NAPERVILLE, IL 60540: address matches no parcel); source parcel 07153020220000 is not in the county format /^[0-9]{10,12}$/
+  - COMM-0239-2026: unlinked: source parcel 07141000260000 is not in the county format /^[0-9]{10,12}$/ (address 1555 NORTH AURORA RD, NAPERVILLE, IL 60563: address matches no parcel); source parcel 07141000260000 is not in the county format /^[0-9]{10,12}$/
 - Address link: `parcelLookup` https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/ParcelsWithRealEstateCC/FeatureServer/0/query (PIN by exact PROPADDRL1); layer and id from county-scripts dupage-il/county.js (DuPage ParcelsWithRealEstateCC layer 0, idField PIN)
-- Source parcel: The source's 14-digit PIN is not the parcel id county-scripts dupage-il/county.js reads (PIN, /^[0-9]{10,12}$/); no id is composed from it, so it is not used for the link.
 - Fixture: `fixtures/dupage-il-naperville-arcgis/`

@@ -510,7 +510,14 @@ const CONFIG = {
   "countyName": "Lake",
   "fips": "17097",
   "endpoint": "https://selfservice.cityhpil.com/energov_prod/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 lake-il/permit/lake-il-highland-park-energov.js"
+  "script": "elephant-xyz/county-scripts#104 lake-il/permit/lake-il-highland-park-energov.js",
+  "parcelPattern": "^[0-9]{10,12}$",
+  "parcelLookup": {
+    "layer": "https://services3.arcgis.com/HESxeTbDliKKvec2/arcgis/rest/services/OpenData_ParcelPolygons/FeatureServer/0/query",
+    "idField": "PIN",
+    "situs": "situs_addr_line_1_First",
+    "source": "county-scripts lake-il/county.js (Lake County OpenData_ParcelPolygons layer 0, idField PIN)"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -684,6 +691,7 @@ function addressLine(a, state) {
   let line = cleanText(a.line);
   if (!line) return null;
   if (/,\s*[A-Z]{2},?\s+\d{5}(-\d{4})?$/i.test(line)) return line.replace(/,\s*([A-Za-z]{2}),\s+(\d{5})/, ", $1 $2");
+  if (/^[^,]+,\s*[A-Za-z .'-]+,\s*[A-Z]{2}$/.test(line)) return line; // "<street>, <CITY>, <ST>" (no ZIP printed)
   let city = cleanText(a.city);
   let zip = cleanText(a.zip) ? String(cleanText(a.zip)).replace(/\.0$/, "").slice(0, 5) : null;
   const m = /^([^,]+),\s*([A-Za-z .'-]+?)\s*(\d{5})?(\d{4}|-\d{4})?$/.exec(line);
@@ -780,8 +788,9 @@ function requestedId(req, CONFIG) {
 }
 
 // Pick the row the request asked for (exactly one) and normalize it.
-function theRecord(VENDOR, text, req, CONFIG) {
-  const want = requestedId(req, CONFIG);
+// select: the permit a seed-driven group is for (captures.json `permit`); else the one the request names
+function theRecord(VENDOR, text, req, CONFIG, select) {
+  const want = select != null ? select : requestedId(req, CONFIG);
   const rows = VENDOR.rows(text, CONFIG);
   const norm = rows.map((r) => VENDOR.normalize(r, CONFIG));
   const key = (s) => String(s == null ? "" : s).trim().toUpperCase();
@@ -880,8 +889,11 @@ const VENDOR = {
 export const config = { timeoutMs: 60000 };
 
 // The normalized permit the request asked for (also used by the pipeline to build the Seed).
-export function extract(text, request) {
-  return theRecord(VENDOR, text, request, CONFIG);
+export function extract(text, request, select) {
+  return theRecord(VENDOR, text, request, CONFIG, select);
+}
+export function extractAll(text) {
+  return VENDOR.rows(text, CONFIG).map((r) => VENDOR.normalize(r, CONFIG));
 }
 export function seedAddress(norm) {
   return addressLine(norm.address, CONFIG.state);
@@ -895,7 +907,7 @@ export async function handler(ctx) {
   const cap = listed.find((c) => /^input\.(json|html)$/.test(c.name)) || listed[0];
   if (!cap) throw new Error("captures.json lists no capture");
   const text = await ctx.readCapture(cap.name);
-  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG);
+  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG, cap.permit);
   const g = permitGroup(norm, CONFIG, SKELETONS, parseAddress);
   await ctx.writeJson("parcel", ctx.input.parcel);
   await ctx.writeJson("source_http_request", ctx.input.source_http_request);
