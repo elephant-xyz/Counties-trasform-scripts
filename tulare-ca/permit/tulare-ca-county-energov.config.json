@@ -1,0 +1,13 @@
+{
+  "key": "tulare-ca-county-energov",
+  "name": "Tulare County RMA EnerGov Citizen Self Service (TCPermits)",
+  "vendor": "energov",
+  "state": "CA",
+  "county": "tulare",
+  "countyName": "Tulare",
+  "fips": "06107",
+  "endpoint": "https://palmscssprod.tularecounty.ca.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 tulare-ca/permit/tulare-ca-county-energov.js",
+  "status": "recorded",
+  "reason": "The EnerGov host closed the connection (fetch failed) on two attempts. Not tested further."
+}

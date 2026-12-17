@@ -1,0 +1,33 @@
+{
+  "key": "san-diego-ca-county-socrata",
+  "name": "San Diego County PDS Building Permits (open data)",
+  "vendor": "socrata",
+  "state": "CA",
+  "county": "san-diego",
+  "countyName": "San Diego",
+  "fips": "06073",
+  "endpoint": "https://data.sandiegocounty.gov/resource/red2-qccu.json",
+  "script": "elephant-xyz/county-scripts#102 san-diego-ca/permit/san-diego-ca-county-socrata.js",
+  "fields": {
+    "permit_number": "record_id",
+    "parcel": "parcel_number",
+    "address": "street_address",
+    "city": "city",
+    "state": "state",
+    "zip": "zip_code",
+    "status": "record_status",
+    "applied": "open_date",
+    "issued": "issued_date",
+    "type": [
+      "record_category",
+      "record_subtype",
+      "record_type"
+    ],
+    "description": [
+      "primary_scope_code"
+    ],
+    "contractor": [
+      "contractor_name"
+    ]
+  }
+}

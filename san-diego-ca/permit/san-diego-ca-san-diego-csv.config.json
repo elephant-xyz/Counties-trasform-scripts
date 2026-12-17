@@ -1,0 +1,13 @@
+{
+  "key": "san-diego-ca-san-diego-csv",
+  "name": "City of San Diego Development Permits (Approvals Issued, yearly CSV)",
+  "vendor": "files",
+  "state": "CA",
+  "county": "san-diego",
+  "countyName": "San Diego",
+  "fips": "06073",
+  "endpoint": "https://data.sandiego.gov/datasets/development-permits/",
+  "script": "elephant-xyz/county-scripts#105 san-diego-ca/permit/san-diego-ca-san-diego-csv.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: CSV text files (one per year, every approval of the year). The listing page is on data.sandiego.gov, which the script does not list in `hosts` (it lists seshat.datasd.org only): the test allowed both. Two yearly CSVs were saved."
+}
