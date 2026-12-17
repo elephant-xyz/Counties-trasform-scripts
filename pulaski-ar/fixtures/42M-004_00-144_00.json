@@ -1,0 +1,278 @@
+{
+ "objectIdFieldName": "objectid",
+ "globalIdFieldName": "globalid",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 26915,
+  "latestWkid": 26915
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "countyfips",
+   "alias": "CountyFips",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "countyid",
+   "alias": "CountyId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcelid",
+   "alias": "ParcelId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcellgl",
+   "alias": "ParcelLgl",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "sourceref",
+   "alias": "SourceRef",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "sourcedate",
+   "alias": "SourceDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ownername",
+   "alias": "OwnerName",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrnum",
+   "alias": "AdrNum",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "predir",
+   "alias": "PreDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "pstrnam",
+   "alias": "PstrNam",
+   "type": "esriFieldTypeString",
+   "length": 72
+  },
+  {
+   "name": "pstrtype",
+   "alias": "PstrType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "psufdir",
+   "alias": "PsufDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "adrcity",
+   "alias": "AdrCity",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrzip5",
+   "alias": "AdrZip5",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "adrlabel",
+   "alias": "AdrLabel",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "parceltype",
+   "alias": "ParcelType",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "assessvalue",
+   "alias": "AssessValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "impvalue",
+   "alias": "ImpValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "landvalue",
+   "alias": "LandValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "totalvalue",
+   "alias": "TotalValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "subdivision",
+   "alias": "Subdivision",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "nbhd",
+   "alias": "NBHD",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "section",
+   "alias": "Section",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "township",
+   "alias": "Townshio",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "range",
+   "alias": "Range",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "str",
+   "alias": "STR",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "taxcode",
+   "alias": "TaxCode",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "taxarea",
+   "alias": "TaxArea",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camakey",
+   "alias": "CAMA Key",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camaprov",
+   "alias": "CAMAProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "county",
+   "alias": "County",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "dataprov",
+   "alias": "DataProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "camadate",
+   "alias": "CAMADate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "pubdate",
+   "alias": "PubDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "natcoordsys",
+   "alias": "NatCoordSys",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "globalid",
+   "alias": "globalid",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "st_length(shape)",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 1097036,
+    "countyfips": "119",
+    "countyid": "119-42M-004.00-144.00",
+    "parcelid": "42M-004.00-144.00",
+    "parcellgl": "ROLLING OAKS TO PALARM VIL 144",
+    "sourceref": "97/15438",
+    "sourcedate": 1042956000000,
+    "ownername": "CARPENTER PAMELA J",
+    "adrnum": 19,
+    "predir": null,
+    "pstrnam": "OAK FOREST",
+    "pstrtype": "LOOP",
+    "psufdir": null,
+    "adrcity": "MAUMELLE",
+    "adrzip5": 72113,
+    "adrlabel": "19  OAK FOREST LOOP",
+    "parceltype": "RI",
+    "assessvalue": 40539.0,
+    "impvalue": 165695.0,
+    "landvalue": 37000.0,
+    "totalvalue": 202695.0,
+    "subdivision": "ROLLING OAKS ADDN TO MAUMELLE NEW TOWN",
+    "nbhd": "RLLGOA",
+    "section": 21,
+    "township": "3N",
+    "range": "14W",
+    "str": "S21-T3N-R14W",
+    "taxcode": "015",
+    "taxarea": 0.24,
+    "camakey": 2861444.0,
+    "camaprov": "AIS",
+    "county": "Pulaski",
+    "dataprov": "Pulaski",
+    "camadate": 1789102800000,
+    "pubdate": 1790830800000,
+    "natcoordsys": "North",
+    "globalid": "{2A4B31F4-C254-4EC2-8322-75DA4A7A34F0}",
+    "Shape__Area": 1016.024729915,
+    "Shape__Length": 135.84660767754266
+   }
+  }
+ ]
+}
