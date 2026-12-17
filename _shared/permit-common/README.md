@@ -48,3 +48,7 @@ Elephant CLI 2 build 230def2 matches the lexicon published before 2026-12-16 ~23
 does not emit. The tests therefore pin a schema cache with the earlier manifest (`ELEPHANT_SCHEMA_CACHE_DIR`,
 `PERMIT_PIN_SCHEMAS=1` keeps every CLI call offline). `CONFIG.addressClass = "normalized_address"` makes the handler
 write the new class once a CLI build emits the new Seed.
+
+## cfg.listSelect (optional)
+
+For a portal with no request that names one permit (only day or range lists), set `"listSelect": true`. Each permit's capture is then the list page its index row came from (the request recorded is that list request, truthfully), and the pipeline names the permit in `captures.json` (`permit`, as for seed-driven sources), so the handler's `theRecord` picks the row whose permit number matches. A permit missing from its list page fails; it never falls back to another row. Without the option nothing changes. Test: `test/list-select.test.mjs`.
