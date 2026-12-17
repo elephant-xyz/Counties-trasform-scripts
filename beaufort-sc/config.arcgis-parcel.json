@@ -1,0 +1,38 @@
+{
+  "countyName": "Beaufort",
+  "state": "SC",
+  "fips": "45013",
+  "layer": "https://gis.beaufortcountysc.gov/server/rest/services/EnerGov/MapServer/1/query",
+  "idField": "GisFile_PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "GisFile_LegalDescr"
+    ],
+    "use_code": "GisFile_ClassCd",
+    "use_desc": "GisFile_ClassCode",
+    "year_built": "GisFile_MinYrBuilt",
+    "acres": "GisFile_Acres",
+    "land_value": "GisFile_Land",
+    "building_value": "GisFile_Improvemen",
+    "market_value": "GisFile_Appraised",
+    "assessed_value": "GisFile_Assessed",
+    "taxable_value": "GisFile_Taxable",
+    "exemption_value": "GisFile_Exemption",
+    "sale_date": "GisFile_SaleDate",
+    "sale_price": "GisFile_SalePrice",
+    "deed_book": "GisFile_Book",
+    "deed_page": "GisFile_Page",
+    "owner": [
+      "GisFile_Owner1",
+      "GisFile_Owner2"
+    ],
+    "mail_street": [
+      "GisFile_MailingAdd"
+    ],
+    "mail_city": "GisFile_City",
+    "mail_state": "GisFile_State",
+    "mail_zip": "GisFile_ZIP",
+    "situs": "GisFile_SitusAddre"
+  }
+}

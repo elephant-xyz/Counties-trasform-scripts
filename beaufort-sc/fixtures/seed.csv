@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+R300 030 000 0033 0000,R300 030 000 0033 0000,GET,https://gis.beaufortcountysc.gov/server/rest/services/EnerGov/MapServer/1/query,"{""where"":[""GisFile_PIN='R300 030 000 0033 0000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","23 THUNDER BAY DR, SC",Beaufort,45013
+R700 036 000 0098 0000,R700 036 000 0098 0000,GET,https://gis.beaufortcountysc.gov/server/rest/services/EnerGov/MapServer/1/query,"{""where"":[""GisFile_PIN='R700 036 000 0098 0000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","17 HE WILSON LN, SC",Beaufort,45013
+M100 016 000 0136 0001,M100 016 000 0136 0001,GET,https://gis.beaufortcountysc.gov/server/rest/services/EnerGov/MapServer/1/query,"{""where"":[""GisFile_PIN='M100 016 000 0136 0001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","46 DELANEY CIR, SC",Beaufort,45013
