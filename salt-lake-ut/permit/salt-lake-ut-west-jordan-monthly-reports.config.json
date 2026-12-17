@@ -1,0 +1,12 @@
+{
+  "key": "salt-lake-ut-west-jordan-monthly-reports",
+  "name": "City of West Jordan Monthly Building Permit Reports",
+  "vendor": "files",
+  "state": "UT",
+  "county": "salt-lake",
+  "fips": "49035",
+  "endpoint": "https://www.westjordan.utah.gov/building",
+  "script": "elephant-xyz/county-scripts#100 salt-lake-ut/permit/salt-lake-ut-west-jordan-monthly-reports.js",
+  "status": "recorded",
+  "reason": "No monthly report in the last year (dataset from 2024-10-01). No rows."
+}
