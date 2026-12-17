@@ -20,7 +20,6 @@
 | `situs_zip` | `situs_zip` |
 | `legal` | `legldesc` |
 | `subdivision` | `subname` |
-| `zoning` | `asr_zone` |
 | `use_code` | `asr_landuse` |
 | `units` | `unitqty` |
 | `acres` | `acreage` |
@@ -32,7 +31,7 @@
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `apn_8`, `parcelid`, `fractint`, `situs_juris`, `situs_fraction`, `situs_building`, `doctype`, `taxstat`, `ownerocc`, `tranum`, `submap`, `nucleus_zone_cd`, `nucleus_use_cd`, `year_effective`, `total_lvg_area`, `bedrooms`, `baths`, `addition_area`, `garage_conversion`, `garage_stalls`, `carport_stalls`, `pool`, `par_view`, `usable_sq_feet`, `qual_class_shape`, `nucleus_situs_from_nbr`, `nucleus_situs_thru_nbr`, `nucleus_situs_thru_fractn`, `x_coord`, `y_coord`, `overlay_juris`, `sub_type`, `multi`, `SHAPE__Length`, `SHAPE__Area`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `apn_8`, `parcelid`, `fractint`, `situs_juris`, `situs_fraction`, `situs_building`, `doctype`, `taxstat`, `ownerocc`, `tranum`, `asr_zone`, `submap`, `nucleus_zone_cd`, `nucleus_use_cd`, `year_effective`, `total_lvg_area`, `bedrooms`, `baths`, `addition_area`, `garage_conversion`, `garage_stalls`, `carport_stalls`, `pool`, `par_view`, `usable_sq_feet`, `qual_class_shape`, `nucleus_situs_from_nbr`, `nucleus_situs_thru_nbr`, `nucleus_situs_thru_fractn`, `x_coord`, `y_coord`, `overlay_juris`, `sub_type`, `multi`, `SHAPE__Length`, `SHAPE__Area`.
 
 ## Transform notes
 

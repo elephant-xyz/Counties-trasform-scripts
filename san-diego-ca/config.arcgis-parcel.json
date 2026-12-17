@@ -18,7 +18,6 @@
       "legldesc"
     ],
     "subdivision": "subname",
-    "zoning": "asr_zone",
     "use_code": "asr_landuse",
     "units": "unitqty",
     "acres": "acreage",
