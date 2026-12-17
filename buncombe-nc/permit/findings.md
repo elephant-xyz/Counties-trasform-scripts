@@ -8,11 +8,10 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Script: `elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela-permits-gis.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 13 rows
 - Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - 26-08802: unlinked: the permit names no parcel number (address 60 S LEXINGTON AVE, ASHEVILLE, NC 28801)
+  - 26-08802: unlinked: source parcel 235878 is not in the county format /^[0-9]{12,18}$/ (address 60 S LEXINGTON AVE, ASHEVILLE, NC 28801: too many candidates); source parcel 235878 is not in the county format /^[0-9]{12,18}$/
   - 26-08803: linked to parcel 965516639600000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
-  - 26-08804: unlinked: the permit names no parcel number (address 3 FREEPORT LN, ASHEVILLE, NC 28806)
+  - 26-08804: unlinked: source parcel 400139 is not in the county format /^[0-9]{12,18}$/ (address 3 FREEPORT LN, ASHEVILLE, NC 28806: too many candidates); source parcel 400139 is not in the county format /^[0-9]{12,18}$/
 - Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='Buncombe'); layer and id from county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')
-- Source parcel: The source's apn is the City of Asheville's own number, not the county parcel id (county-scripts buncombe-nc/county.js: NC OneMap parno, /^[0-9]{12,18}$/), so it is not used for the link.
 - Parcel id format: linked ids match county.js parno /^[0-9]{12,18}$/ (port/county-rest-1)
 - Fixture: `fixtures/buncombe-nc-asheville-accela-permits-gis/`
 

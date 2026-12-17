@@ -7,5 +7,7 @@
   "countyName": "Guilford",
   "fips": "37081",
   "endpoint": "https://citizenaccess.guilfordcountync.gov/energov_prod/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-county-energov.js"
+  "script": "elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-county-energov.js",
+  "parcelPattern": "^[0-9-]{14,16}$",
+  "linkNote": "NC OneMap (the layer guilford-nc/county.js reads) has no site address for Guilford, so no exact-address lookup."
 }

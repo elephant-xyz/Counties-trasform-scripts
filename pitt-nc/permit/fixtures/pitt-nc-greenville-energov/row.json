@@ -3,14 +3,14 @@
  "state": "NC",
  "county": "pitt",
  "sourceKey": "pitt-nc-greenville-energov",
- "permitNumber": "ELSP-2026-2335",
- "requestIdentifier": "pitt-nc-greenville-energov:ELSP-2026-2335",
+ "permitNumber": "ELSP-2026-2334",
+ "requestIdentifier": "pitt-nc-greenville-energov:ELSP-2026-2334",
  "recordDate": "2026-12-09",
  "dataGroup": "permit",
  "request": {
   "method": "POST",
   "url": "https://cityofgreenvillenc-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
-  "body": "{\"Keyword\":\"ELSP-2026-2335\",\"ExactMatch\":true}"
+  "body": "{\"Keyword\":\"ELSP-2026-2334\",\"ExactMatch\":true}"
  },
  "source": {
   "vendor": "energov",

@@ -7,11 +7,12 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: New Hanover County COAST (Tyler EnerGov) (energov), endpoint `https://newhanovercountync-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 new-hanover-nc/permit/new-hanover-nc-county-coast-energov.js`
 - Prepare: prepared, 3/3 saved, 17 requests; last list window 2026-12-09 to 2026-12-09: 83 rows
-- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - LNDP-26-00228: linked to parcel R04100-001-283-000 (source parcel number)
-  - LNDP-26-00233: linked to parcel R07000-007-944-000 (source parcel number)
-  - LNDP-26-00236: linked to parcel R07000-008-209-000 (source parcel number)
-- Parcel id format: linked ids R04100-001-283-000, R07000-007-944-000, R07000-008-209-000 do NOT match county.js parno /^[0-9.-]{13,19}$/ (port/county-rest-1): the Seed will not join the county group until the id is mapped
+- Result: passed_partial: 2/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - LNDP-26-00228: linked to parcel 3129-00-0696.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+  - LNDP-26-00233: linked to parcel 3124-42-7170.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+  - LNDP-26-00236: unlinked: source parcel R07000-008-209-000 is not in the county format /^[0-9.-]{13,19}$/ (address 5346 SEACLUSION LOOP, WM, NC 28412: address matches no parcel); source parcel R07000-008-209-000 is not in the county format /^[0-9.-]{13,19}$/
+- Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='New Hanover'); layer and id from county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')
+- Parcel id format: linked ids match county.js parno /^[0-9.-]{13,19}$/ (port/county-rest-1)
 - Fixture: `fixtures/new-hanover-nc-county-coast-energov/`
 
 ## new-hanover-nc-county-gis-permits
@@ -22,8 +23,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Result: passed_partial: 2/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - 26-00509: linked to parcel 3137-87-9635.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
   - 26-007495: linked to parcel 3139-05-7391.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
-  - 26-016387: unlinked: the permit names no parcel number (address 3500 OLEANDER DR UNIT E22, NC 28403)
+  - 26-016387: unlinked: source parcel R05517-008-009-000 is not in the county format /^[0-9.-]{13,19}$/ (address 3500 OLEANDER DR UNIT E22, NC 28403: address matches no parcel); source parcel R05517-008-009-000 is not in the county format /^[0-9.-]{13,19}$/
 - Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='New Hanover'); layer and id from county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')
-- Source parcel: The source's PID is the county's alternate number (NC OneMap altparno, e.g. R05507-004-006-004), not the parcel id county-scripts new-hanover-nc/county.js reads (parno, /^[0-9.-]{13,19}$/), so it is not used for the link.
 - Parcel id format: linked ids match county.js parno /^[0-9.-]{13,19}$/ (port/county-rest-1)
 - Fixture: `fixtures/new-hanover-nc-county-gis-permits/`

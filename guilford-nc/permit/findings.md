@@ -7,11 +7,11 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Guilford County Civic Access (EnerGov CSS) (energov), endpoint `https://citizenaccess.guilfordcountync.gov/energov_prod/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-county-energov.js`
 - Prepare: prepared, 3/3 saved, 12 requests; last list window 2026-12-09 to 2026-12-09: 34 rows
-- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - 26-12-PLMR-01033: linked to parcel 141002 (source parcel number)
-  - 26-12-SCHR-00229: linked to parcel 134872 (source parcel number)
-  - 26-12-SCHR-00230: linked to parcel 156963 (source parcel number)
-- Parcel id format: linked ids 141002, 134872, 156963 do NOT match county.js parno /^[0-9-]{14,16}$/ (port/county-lane-3-1): the Seed will not join the county group until the id is mapped
+- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - 26-12-PLMR-01033: unlinked: source parcel 141002 is not in the county format /^[0-9-]{14,16}$/ (address 4011 ARDSLEY CT, GREENSBORO, NC 27407); source parcel 141002 is not in the county format /^[0-9-]{14,16}$/
+  - 26-12-SCHR-00229: unlinked: source parcel 134872 is not in the county format /^[0-9-]{14,16}$/ (address 1421 WILEY LEWIS RD, GREENSBORO, NC 27406); source parcel 134872 is not in the county format /^[0-9-]{14,16}$/
+  - 26-12-SCHR-00230: unlinked: source parcel 156963 is not in the county format /^[0-9-]{14,16}$/ (address 5611 CLARFIELD DR, GREENSBORO, NC 27407); source parcel 156963 is not in the county format /^[0-9-]{14,16}$/
+- Link: NC OneMap (the layer guilford-nc/county.js reads) has no site address for Guilford, so no exact-address lookup.
 - Fixture: `fixtures/guilford-nc-county-energov/`
 
 ## guilford-nc-greensboro-arcgis

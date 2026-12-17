@@ -26,15 +26,15 @@
     ],
     "contractor": [
       "business_name"
-    ]
+    ],
+    "parcel": "apn"
   },
-  "sourceParcelField": "apn",
-  "sourceParcelNote": "The source's apn is the City of Asheville's own number, not the county parcel id (county-scripts buncombe-nc/county.js: NC OneMap parno, /^[0-9]{12,18}$/), so it is not used for the link.",
   "parcelLookup": {
     "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
     "idField": "parno",
     "situs": "siteadd",
     "where": "cntyname='Buncombe'",
     "source": "county-scripts buncombe-nc/county.js (NC OneMap parcels, idField parno, cntyname='Buncombe')"
-  }
+  },
+  "parcelPattern": "^[0-9]{12,18}$"
 }

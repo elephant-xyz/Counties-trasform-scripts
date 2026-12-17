@@ -14,5 +14,6 @@
     "situs": "siteadd",
     "where": "cntyname='Pitt'",
     "source": "county-scripts pitt-nc/county.js (NC OneMap parcels, idField parno, cntyname='Pitt')"
-  }
+  },
+  "parcelPattern": "^[0-9]{10,12}$"
 }

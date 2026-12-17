@@ -7,9 +7,10 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Person County Citizen Self Service (Tyler EnerGov) (energov), endpoint `https://personcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js`
 - Prepare: prepared, 3/3 saved, 10 requests; last list window 2026-12-09 to 2026-12-09: 4 rows
-- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - BLDR-000476-2026: linked to parcel 119 9 (source parcel number)
-  - BLDR-000490-2026: linked to parcel A65 70 (source parcel number)
-  - OSWP-000894-2026: linked to parcel A71 297 (source parcel number)
-- Parcel id format: linked ids 119 9, A65 70, A71 297 do NOT match county.js parno /^[0-9.-]{15,22}$/ (port/county-lane-3-2): the Seed will not join the county group until the id is mapped
+- Result: passed_partial: 2/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - BLDR-000476-2026: linked to parcel 0905-10-36-2914.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+  - BLDR-000490-2026: linked to parcel 0910-11-66-5596.000 (unique exact address in https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query)
+  - OSWP-000894-2026: unlinked: source parcel A71 297 is not in the county format /^[0-9.-]{15,22}$/ (address 80 Theresia Ln, ROXBORO, NC 27574: address matches no parcel); source parcel A71 297 is not in the county format /^[0-9.-]{15,22}$/
+- Address link: `parcelLookup` https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query (parno by exact siteadd, where cntyname='Person'); layer and id from county-scripts person-nc/county.js (NC OneMap parcels, idField parno, cntyname='Person')
+- Parcel id format: linked ids match county.js parno /^[0-9.-]{15,22}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/person-nc-county-energov/`

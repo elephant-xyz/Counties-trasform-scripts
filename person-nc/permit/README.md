@@ -4,7 +4,7 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
-| Person County Citizen Self Service (Tyler EnerGov) | energov | `elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js` | `person-nc-county-energov.config.json` | linked_noncounty_id (3/3 validated) |
+| Person County Citizen Self Service (Tyler EnerGov) | energov | `elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js` | `person-nc-county-energov.config.json` | passed_partial (2/3 validated) |
 
 A permit is linked to a parcel only by the parcel number the source prints, in the county's own parcel id format (county-scripts `person-nc/county.js`), or, when the config has `parcelLookup`, by a single exact site-address match in the county parcel layer that county.js reads. Permits that cannot be linked are reported in `findings.md`, not invented.
 

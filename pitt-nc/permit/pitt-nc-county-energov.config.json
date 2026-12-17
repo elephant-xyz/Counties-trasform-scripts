@@ -7,5 +7,13 @@
   "countyName": "Pitt",
   "fips": "37147",
   "endpoint": "https://pittcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-county-energov.js"
+  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-county-energov.js",
+  "parcelPattern": "^[0-9]{10,12}$",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Pitt'",
+    "source": "county-scripts pitt-nc/county.js (NC OneMap parcels, idField parno, cntyname='Pitt')"
+  }
 }
