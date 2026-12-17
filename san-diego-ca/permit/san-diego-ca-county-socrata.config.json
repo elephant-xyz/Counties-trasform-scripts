@@ -29,5 +29,7 @@
     "contractor": [
       "contractor_name"
     ]
-  }
+  },
+  "parcelPattern": "^\\d{10}$",
+  "linkNote": "The SANDAG parcel layer county.js reads has no single site-address field, so no exact-address lookup."
 }

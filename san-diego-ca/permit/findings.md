@@ -18,11 +18,12 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: San Diego County PDS Building Permits (open data) (socrata), endpoint `https://data.sandiegocounty.gov/resource/red2-qccu.json`
 - Script: `elephant-xyz/county-scripts#102 san-diego-ca/permit/san-diego-ca-county-socrata.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 7 rows
-- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - PDS2025-RESALT-007190: linked to parcel 502-201-11-00 (source parcel number)
-  - PDS2026-COMACC-000032: linked to parcel 648-071-06-00 (source parcel number)
-  - PDS2026-COMALT-000435: linked to parcel 105-540-98-00 (source parcel number)
-- Parcel id format: linked ids 502-201-11-00, 648-071-06-00, 105-540-98-00 do NOT match county.js apn /^\d{10}$/ (feat/parcel-packages): the Seed will not join the county group until the id is mapped
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - PDS2025-RESALT-007190: linked to parcel 5022011100 (source parcel number (printed 502-201-11-00, county format via parcelPattern))
+  - PDS2026-COMACC-000032: linked to parcel 6480710600 (source parcel number (printed 648-071-06-00, county format via parcelPattern))
+  - PDS2026-COMALT-000435: linked to parcel 1055409800 (source parcel number (printed 105-540-98-00, county format via parcelPattern))
+- Link: The SANDAG parcel layer county.js reads has no single site-address field, so no exact-address lookup.
+- Parcel id format: linked ids match county.js apn /^\d{10}$/ (feat/parcel-packages)
 - Fixture: `fixtures/san-diego-ca-county-socrata/`
 
 ## san-diego-ca-san-diego-csv
