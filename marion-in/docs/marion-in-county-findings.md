@@ -3,7 +3,7 @@
 - Source: `https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query` (public ArcGIS layer; no login, token or challenge on the test).
 - Samples: `49-02-19-107-055.000-800`, `49-15-19-113-007.000-500`, `49-06-03-119-015.000-800`. Script samples without a site address (not usable as a Seed): none.
 - Result: 3 of 3 parcels prepared, transformed and validated, hashed and packed (CAR validated). Validate errors: 0.
-- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (live on the run).
+- Elephant CLI 2 build `230def2499599d59c0b9d2b04860d79d9571b38a`; lexicon manifest `https://lexicon.elephant.xyz/api/manifest` (cached manifest (ELEPHANT_OFFLINE=1); the live endpoint answered HTTP 502 intermittently on 2026-12-16 night, so some runs used the manifest the CLI cached at 22:54 AKST).
 - Heartbeat: County, `https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query?fips=18097`, RUNNING, prepare 3/3, transform 3/3 (HTTP 200).
 
 ## Field map
@@ -15,10 +15,11 @@
 | `use_code` | `dlgf_prop_class_code` |
 | `latitude` | `latitude` |
 | `longitude` | `longitude` |
+| `situs_city` | `prop_city` |
 
 ## Not in a lexicon field
 
-Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `state_parcel_id`, `nguid`, `prop_city`, `prop_state`, `local_id`, `dlgf_prop_address`, `dlgf_prop_address_city`, `dlgf_prop_address_state`, `dlgf_prop_address_zip`, `county_fips`, `county_id`, `esri_zip`, `esri_poname`, `valid_tax_code`, `cnty_tax_dist_cd`, `tax_county`, `tax_township`, `tax_city`, `tax_school`, `tax_library`, `tax_special`, `source_featureid`, `source_originator`, `loaddate`, `SHAPE__Length`, `SHAPE__Area`.
+Kept whole in the embedded source document (`source_http_request_has_source_document`), not mapped: `objectid`, `state_parcel_id`, `nguid`, `prop_state`, `local_id`, `dlgf_prop_address`, `dlgf_prop_address_city`, `dlgf_prop_address_state`, `dlgf_prop_address_zip`, `county_fips`, `county_id`, `esri_zip`, `esri_poname`, `valid_tax_code`, `cnty_tax_dist_cd`, `tax_county`, `tax_township`, `tax_city`, `tax_school`, `tax_library`, `tax_special`, `source_featureid`, `source_originator`, `loaddate`, `SHAPE__Length`, `SHAPE__Area`.
 
 ## Transform notes
 

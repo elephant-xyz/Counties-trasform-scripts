@@ -15,7 +15,8 @@ const CONFIG = {
     "situs_zip": "prop_zip",
     "use_code": "dlgf_prop_class_code",
     "latitude": "latitude",
-    "longitude": "longitude"
+    "longitude": "longitude",
+    "situs_city": "prop_city"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's
