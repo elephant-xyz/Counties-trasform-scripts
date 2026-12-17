@@ -331,7 +331,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const ua = readMaybe("unnormalized_address.json") || {};
   const seedAddr = readMaybe("address.json") || {};
   const seedText = String(ua.full_address || seedAddr.unnormalized_address || "").trim();
-  const parsed = seedText && parseAddress ? parseAddress(seedText) : { status: "NO_ADDRESS_TEXT" };
+  let parsed = seedText && parseAddress ? parseAddress(seedText) : { status: "NO_ADDRESS_TEXT" };
+  // a ZIP read as the unit means the city and ZIP were never set off ("301 S MCBRAYER LORENA, 76655"): not parsed
+  if (parsed.status === "parsed" && /^\d{5}(-\d{4})?$/.test(String(parsed.fields.unit_identifier || "")) && !parsed.fields.postal_code)
+    parsed = { status: "reason", reason: "ZIP_READ_AS_UNIT" };
   if (parsed.status === "parsed") {
     out("address_1", {
       ...parsed.fields,
