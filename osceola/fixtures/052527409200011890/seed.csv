@@ -1,0 +1,2 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,city,state,zip,county,county_fips,latitude,longitude
+052527409200011890,052527409200011890,GET,https://search.property-appraiser.org/api/v1/ParcelMarket,"{""$filter"":[""strap eq '052527409200011890'""]}","8700 KNIGHTSBRIDGE CT A, KISSIMMEE FL 34747",KISSIMMEE,FL,34747,Osceola,12097,28.34150821,-81.63762725
