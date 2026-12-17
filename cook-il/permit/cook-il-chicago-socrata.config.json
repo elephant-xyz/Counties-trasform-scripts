@@ -1,0 +1,27 @@
+{
+  "key": "cook-il-chicago-socrata",
+  "name": "City of Chicago Building Permits",
+  "vendor": "socrata",
+  "state": "IL",
+  "county": "cook",
+  "countyName": "Cook",
+  "fips": "17031",
+  "endpoint": "https://data.cityofchicago.org/resource/ydr8-5enu.json",
+  "script": "elephant-xyz/county-scripts#104 cook-il/permit/cook-il-chicago-socrata.js",
+  "fields": {
+    "permit_number": "permit_",
+    "address_number": "street_number",
+    "address_predir": "street_direction",
+    "address_street": "street_name",
+    "status": "permit_status",
+    "applied": "application_start_date",
+    "issued": "issue_date",
+    "fee": "total_fee",
+    "type": [
+      "permit_type"
+    ],
+    "description": [
+      "work_description"
+    ]
+  }
+}

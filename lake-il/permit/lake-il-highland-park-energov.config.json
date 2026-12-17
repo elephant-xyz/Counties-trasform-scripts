@@ -1,0 +1,11 @@
+{
+  "key": "lake-il-highland-park-energov",
+  "name": "City of Highland Park EnerGov self service",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "lake",
+  "countyName": "Lake",
+  "fips": "17097",
+  "endpoint": "https://selfservice.cityhpil.com/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 lake-il/permit/lake-il-highland-park-energov.js"
+}

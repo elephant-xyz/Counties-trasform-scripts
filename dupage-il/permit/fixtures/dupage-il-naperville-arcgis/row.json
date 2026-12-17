@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "IL",
+ "county": "dupage",
+ "sourceKey": "dupage-il-naperville-arcgis",
+ "permitNumber": "COMM-0096-2026",
+ "requestIdentifier": "dupage-il-naperville-arcgis:COMM-0096-2026",
+ "recordDate": "2026-11-25",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/rXJ6QApc2sOtl1Pd/arcgis/rest/services/Building_Permits_View/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMITNUMBER='COMM-0096-2026'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:26:37.244Z"
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "key": "cook-il-assessor-permits-socrata",
+  "name": "Cook County Assessor - Permits",
+  "vendor": "socrata",
+  "state": "IL",
+  "county": "cook",
+  "countyName": "Cook",
+  "fips": "17031",
+  "endpoint": "https://datacatalog.cookcountyil.gov/resource/6yjf-dfxs.json",
+  "script": "elephant-xyz/county-scripts#104 cook-il/permit/cook-il-assessor-permits-socrata.js",
+  "status": "recorded",
+  "reason": "One permit issued in the 30 days to 2026-12-09; the 365-day list window pages 10 ids per request and spent the 60-request test budget. Not tested further."
+}

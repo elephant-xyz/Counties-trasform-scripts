@@ -1,0 +1,37 @@
+{
+  "key": "dupage-il-naperville-arcgis",
+  "name": "City of Naperville Building Permits layer",
+  "vendor": "arcgis",
+  "state": "IL",
+  "county": "dupage",
+  "countyName": "DuPage",
+  "fips": "17043",
+  "endpoint": "https://services1.arcgis.com/rXJ6QApc2sOtl1Pd/arcgis/rest/services/Building_Permits_View/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 dupage-il/permit/dupage-il-naperville-arcgis.js",
+  "fields": {
+    "permit_number": "PERMITNUMBER",
+    "parcel": "PARCELNUMBER",
+    "address_number": "STREETNUMBER",
+    "address_predir": "PREDIRECTION",
+    "address_street": "STREETNAME",
+    "address_suffix": "STREETTYPE",
+    "address_unit": "UNITORSUITE",
+    "city": "CITY",
+    "state": "STATE",
+    "zip": "POSTALCODE",
+    "status": "PERMITSTATUS",
+    "applied": "APPLYDATE",
+    "issued": "ISSUEDATE",
+    "finaled": "FINALIZEDATE",
+    "type": [
+      "PERMITTYPE",
+      "PERMITWORKCLASS"
+    ],
+    "action": [
+      "PERMITWORKCLASS"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ]
+  }
+}

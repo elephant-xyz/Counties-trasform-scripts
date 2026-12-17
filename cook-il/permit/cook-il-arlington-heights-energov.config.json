@@ -1,0 +1,11 @@
+{
+  "key": "cook-il-arlington-heights-energov",
+  "name": "Village of Arlington Heights Civic Access (EnerGov)",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "cook",
+  "countyName": "Cook",
+  "fips": "17031",
+  "endpoint": "https://vilofarlingtonheightsil-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 cook-il/permit/cook-il-arlington-heights-energov.js"
+}
