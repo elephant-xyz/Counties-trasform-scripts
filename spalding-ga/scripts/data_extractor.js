@@ -58,6 +58,38 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const rows = Array.isArray(j) ? j : j && typeof j === "object" && !Array.isArray(j.features) && Array.isArray(j.value) ? j.value : null;
     return rows && rows.length && rows.every((r) => r && typeof r === "object" && !Array.isArray(r)) ? { features: rows.map((r) => ({ attributes: r })) } : j;
   };
+  const htmlPairs = (html) => {
+    const ent = { amp: "&", nbsp: " ", quot: '"', lt: "<", gt: ">", apos: "'", "#39": "'" };
+    const text = String(html)
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, "")
+      .replace(/<[^>]+>/g, "\u0001")
+      .replace(/&(#?\w+);/g, (m, e) => (e in ent ? ent[e] : /^#\d+$/.test(e) ? String.fromCharCode(+e.slice(1)) : m));
+    const t = text.split("\u0001").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const attrs = {};
+    for (let i = 0; i + 1 < t.length; i++) {
+      const label = t[i].replace(/\s*:\s*$/, "");
+      if (label.length > 60 || label in attrs) continue;
+      attrs[label] = t[i + 1];
+      if (t[i + 2] != null) attrs[label + "#2"] = t[i + 2];
+    }
+    // header-row tables: "row:<header>" is the cell under it in the first data row ("row:CONST YEAR" -> "1979")
+    const cellText = (c) => c.replace(/<[^>]+>/g, " ").replace(/&(#?\w+);/g, (m, e) => (e in ent ? ent[e] : /^#\d+$/.test(e) ? String.fromCharCode(+e.slice(1)) : m)).replace(/\s+/g, " ").trim();
+    const clean = String(html).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, "");
+    for (const tb of clean.match(/<table\b[\s\S]*?<\/table>/gi) || []) {
+      const rows = (tb.match(/<tr\b[\s\S]*?<\/tr>/gi) || []).map((r) => (r.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/gi) || []).map(cellText));
+      for (let i = 0; i + 1 < rows.length; i++) {
+        const h = rows[i];
+        // a second header row of another width may sit between the header and its data row (Tulsa improvements)
+        const d = [rows[i + 1], rows[i + 2]].find((r) => r && r.length === h.length);
+        if (!d || h.length < 2 || h.some((x) => !x || /^[\d$.,\/-]+$/.test(x))) continue;
+        if (d.every((x, k) => x === h[k])) continue;
+        h.forEach((x, k) => { const key = "row:" + x.replace(/\s*:\s*$/, ""); if (!(key in attrs) && d[k]) attrs[key] = d[k]; });
+        break;
+      }
+    }
+    return attrs;
+  };
   let answer = null;
   // .html too: the node saves a county.js 'page' answer as input.html even when the source answers JSON (Socrata)
   for (const f of fs.readdirSync(".").filter((f) => /\.(json|html?)$/.test(f) && !seedFiles.has(f) && !/^bafkrei/.test(f))) {
@@ -69,11 +101,22 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
       if (v) { answer = asFeatures(v.response); break; }
     } catch (_) {}
   }
-  if (!answer) throw new Error("no ArcGIS or JSON-rows answer among the prepared files");
+  // An HTML record page (county.js kind 'page'): its text as "label | value" pairs, one feature whose attributes map
+  // each label to the text after it ("PRIMARY OWNER" -> "WEST DORLENE L"); "<label>#2" is the text after that, for a
+  // value printed on two lines. The first occurrence of a label wins. Config fields name labels.
+  if (!answer) {
+    for (const f of fs.readdirSync(".").filter((f) => /\.html?$/.test(f) && !seedFiles.has(f))) {
+      const attrs = htmlPairs(fs.readFileSync(f, "utf8"));
+      if (Object.keys(attrs).length) { answer = { features: [{ attributes: attrs }] }; break; }
+    }
+  }
+  if (!answer) throw new Error("no ArcGIS, JSON-rows or HTML answer among the prepared files");
   if (answer.error) throw new Error("source answered an error: " + JSON.stringify(answer.error).slice(0, 200));
   const feats = answer.features.map((f) => f.attributes || {});
   const idField = CONFIG.idField;
-  const hit = feats.filter((a) => norm(a[idField]) === norm(seedId));
+  // idDigitsOnly: a page that prints the account without its letter prefix (Tulsa R83560841739150 as 83560-84-17-39150)
+  const idKey = (v) => (CONFIG.idDigitsOnly ? String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+(?=.)/, "") : norm(v));
+  const hit = feats.filter((a) => idKey(a[idField]) === idKey(seedId));
   if (hit.length === 0) throw new Error(`answer has no feature with ${idField} = ${seedId} (${feats.length} features)`);
   const A = hit[0];
   const types = {};
@@ -247,7 +290,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   }
 
   // ---- owners
-  const COMPANY = /\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|PA|TRUST|TRUSTEES?|TR|TRS|ESTATE|EST|BANK|ASSOC|ASSOCIATION|ASSN|CHURCH|MINISTR(Y|IES)|CITY|COUNTY|STATE|TOWN|VILLAGE|BOROUGH|TOWNSHIP|DISTRICT|AUTHORITY|DEPT|DEPARTMENT|UNIVERSITY|COLLEGE|SCHOOL|HOSPITAL|PARTNERS(HIP)?|HOLDINGS?|PROPERTIES|INVESTMENTS?|GROUP|FUND|FOUNDATION|SOCIETY|CLUB|HOA|CONDOMINIUM|HOMEOWNERS|COOPERATIVE|FEDERAL|NATIONAL|UNITED STATES|USA|AUTHORITY|COMMISSION|BOARD|CTR|CENTER|REALTY|ENTERPRISES?|VENTURES?|DEVELOPMENT|MANAGEMENT|SERVICES|SYSTEMS|LAND|FARMS?|RANCH|HOUSING|APARTMENTS?|RENTALS?|CAPITAL|HOMES|BUILDERS|CONSTRUCTION|MORTGAGE|LENDING|FINANCIAL|INSURANCE|RAILROAD|RAILWAY|UTILIT(Y|IES)|ELECTRIC|POWER|WATER|GAS|TELEPHONE|COMMUNICATIONS|VILL|TEMPLE|REV|LIV|LIVING|REVOCABLE|IRREVOCABLE|TRUSTEE)\b/;
+  const COMPANY = /\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|PA|TRUST|TRUSTEES?|TR|TRS|ESTATE|EST|BANK|ASSOC|ASSOCIATION|ASSN|CHURCH|MINISTR(Y|IES)|CITY|COUNTY|STATE|TOWN|VILLAGE|BOROUGH|TOWNSHIP|DISTRICT|AUTHORITY|DEPT|DEPARTMENT|UNIVERSITY|COLLEGE|SCHOOL|HOSPITAL|PARTNERS(HIP)?|HOLDINGS?|PROPERTIES|INVESTMENTS?|GROUP|FUND|FOUNDATION|SOCIETY|CLUB|HOA|CONDOMINIUM|CONDO|HOMEOWNERS|COOPERATIVE|FEDERAL|NATIONAL|UNITED STATES|USA|AUTHORITY|COMMISSION|BOARD|CTR|CENTER|REALTY|ENTERPRISES?|VENTURES?|DEVELOPMENT|MANAGEMENT|SERVICES|SYSTEMS|LAND|FARMS?|RANCH|HOUSING|APARTMENTS?|RENTALS?|CAPITAL|HOMES|BUILDERS|CONSTRUCTION|MORTGAGE|LENDING|FINANCIAL|INSURANCE|RAILROAD|RAILWAY|UTILIT(Y|IES)|ELECTRIC|POWER|WATER|GAS|TELEPHONE|COMMUNICATIONS|VILL|TEMPLE|REV|LIV|LIVING|REVOCABLE|IRREVOCABLE|TRUSTEE)\b/;
   const cap = (s) => s.toLowerCase().replace(/(^|[ \-',.])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   const NAME = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
   const SUFFIX = { JR: "Jr.", SR: "Sr.", II: "II", III: "III", IV: "IV" };
@@ -282,9 +325,20 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     if (!seen.has(k)) { seen.add(k); people.push(p); }
     return true;
   };
-  for (const text of ownerTexts) {
+  for (let text of ownerTexts) {
+    // a line that is a company only because of a trustee marker ("HADGIS JOHN S TRUSTEE") names people acting as
+    // trustees: the marker is dropped and the names are written as people. A line mixing name orders ("EVELYN K GALLONI
+    // TR & GALLONI,EVELYN K TRE") cannot be read without guessing, so it is not written, and says so
+    const untrusteed = text.replace(/\s*-?\s*\b(TR|TRS|TRE|TRES|TRUSTEES?)\b\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (COMPANY.test(text) && !COMPANY.test(untrusteed)) {
+      const parts = untrusteed.split(/\s*&\s*/);
+      if (/,/.test(untrusteed) && parts.some((p) => !/,/.test(p))) { console.error("trustee line mixes name orders, not written: " + text); continue; }
+      // two short tokens in a row ("GOMBERT TE LJ") are initials, not a first name: not written rather than guessed
+      if (/\b[A-Z]{1,2}\s+[A-Z]{1,2}\b/.test(untrusteed.replace(/\b(ET|AL|UX|ETAL|ETUX)\b/g, " ").replace(/\s+/g, " "))) { console.error("trustee line has only initials for a first name, not written: " + text); continue; }
+      text = untrusteed;
+    }
     if (COMPANY.test(text)) {
-      const name = text.replace(/\s+/g, " ").replace(/[\s,;]+$/, "").trim();
+      const name = text.replace(/\s+/g, " ").replace(/[\s,;]+$/, "").replace(/\s+(AND|&)$/, "").trim();
       if (!seen.has("c:" + name)) { seen.add("c:" + name); companies.push(name); }
       continue;
     }
