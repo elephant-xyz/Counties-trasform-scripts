@@ -1,0 +1,11 @@
+{
+  "key": "buncombe-nc-asheville-accela",
+  "name": "City of Asheville Accela Citizen Access",
+  "vendor": "accela",
+  "state": "NC",
+  "county": "buncombe",
+  "countyName": "Buncombe",
+  "fips": "37021",
+  "endpoint": "https://services.ashevillenc.gov/CitizenAccess/Cap/CapDetail.aspx",
+  "script": "elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela.js"
+}

@@ -1,0 +1,32 @@
+{
+  "key": "buncombe-nc-asheville-accela-permits-gis",
+  "name": "City of Asheville Accela Permits View (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "buncombe",
+  "countyName": "Buncombe",
+  "fips": "37021",
+  "endpoint": "https://gis.ashevillenc.gov/server/rest/services/Permits/AccelaPermitsView/MapServer/2/query/query",
+  "script": "elephant-xyz/county-scripts#104 buncombe-nc/permit/buncombe-nc-asheville-accela-permits-gis.js",
+  "fields": {
+    "permit_number": "record_id",
+    "parcel": "apn",
+    "address": "address",
+    "status": "record_status",
+    "completed": "date_completed",
+    "closed": "date_closed",
+    "applied": "date_opened",
+    "type": [
+      "record_type",
+      "record_type_category",
+      "record_type_type",
+      "record_type_subtype"
+    ],
+    "description": [
+      "description"
+    ],
+    "contractor": [
+      "business_name"
+    ]
+  }
+}

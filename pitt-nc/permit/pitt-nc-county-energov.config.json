@@ -1,0 +1,11 @@
+{
+  "key": "pitt-nc-county-energov",
+  "name": "Pitt County Permitting Portal (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "pitt",
+  "countyName": "Pitt",
+  "fips": "37147",
+  "endpoint": "https://pittcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-county-energov.js"
+}

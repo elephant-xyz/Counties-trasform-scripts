@@ -1,0 +1,13 @@
+{
+  "key": "moore-nc-county-permits-issued-reports",
+  "name": "Moore County Building Permits Issued reports",
+  "vendor": "files",
+  "state": "NC",
+  "county": "moore",
+  "countyName": "Moore",
+  "fips": "37125",
+  "endpoint": "https://moorecountync.gov/243/Planning-Inspections",
+  "script": "elephant-xyz/county-scripts#104 moore-nc/permit/moore-nc-county-permits-issued-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: The report download answered HTTP 302 (CivicPlus DocumentCenter redirect; the script treats it as transient)."
+}

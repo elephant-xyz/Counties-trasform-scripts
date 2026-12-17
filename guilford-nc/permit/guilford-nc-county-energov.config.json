@@ -1,0 +1,11 @@
+{
+  "key": "guilford-nc-county-energov",
+  "name": "Guilford County Civic Access (EnerGov CSS)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "guilford",
+  "countyName": "Guilford",
+  "fips": "37081",
+  "endpoint": "https://citizenaccess.guilfordcountync.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-county-energov.js"
+}

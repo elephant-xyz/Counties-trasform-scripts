@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "lincoln",
+ "sourceKey": "lincoln-nc-county-permitdata-gis",
+ "permitNumber": "RSNW25-06651",
+ "requestIdentifier": "lincoln-nc-county-permitdata-gis:RSNW25-06651",
+ "recordDate": "2025-12-30",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services8.arcgis.com/TaX0xkzgvxdv4n56/arcgis/rest/services/PermitData_May15th2026/FeatureServer/1/query",
+  "multiValueQueryString": {
+   "where": [
+    "Permit_Number='RSNW25-06651'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:27:45.447Z"
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "key": "guilford-nc-greensboro-arcgis",
+  "name": "Greensboro Building Permits MapServer",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "guilford",
+  "countyName": "Guilford",
+  "fips": "37081",
+  "endpoint": "https://gis.greensboro-nc.gov/arcgis/rest/services/EngineeringInspections/BuildingPermits_MS/MapServer/6/query/query",
+  "script": "elephant-xyz/county-scripts#104 guilford-nc/permit/guilford-nc-greensboro-arcgis.js",
+  "status": "recorded",
+  "reason": "Rows listed (15 on 2026-12-09), but every record request answered \"Permit layer error 400\": the script quotes the numeric PermitNum key (where=PermitNum='202415475'). Script defect in county-scripts; not edited here."
+}

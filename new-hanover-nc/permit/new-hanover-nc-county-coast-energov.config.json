@@ -1,0 +1,11 @@
+{
+  "key": "new-hanover-nc-county-coast-energov",
+  "name": "New Hanover County COAST (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "new-hanover",
+  "countyName": "New Hanover",
+  "fips": "37129",
+  "endpoint": "https://newhanovercountync-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 new-hanover-nc/permit/new-hanover-nc-county-coast-energov.js"
+}

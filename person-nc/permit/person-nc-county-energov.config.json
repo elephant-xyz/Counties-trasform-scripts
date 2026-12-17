@@ -1,0 +1,11 @@
+{
+  "key": "person-nc-county-energov",
+  "name": "Person County Citizen Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "person",
+  "countyName": "Person",
+  "fips": "37145",
+  "endpoint": "https://personcountync-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 person-nc/permit/person-nc-county-energov.js"
+}

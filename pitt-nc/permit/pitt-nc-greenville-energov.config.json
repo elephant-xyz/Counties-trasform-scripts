@@ -1,0 +1,11 @@
+{
+  "key": "pitt-nc-greenville-energov",
+  "name": "City of Greenville Citizen Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "pitt",
+  "countyName": "Pitt",
+  "fips": "37147",
+  "endpoint": "https://cityofgreenvillenc-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 pitt-nc/permit/pitt-nc-greenville-energov.js"
+}
