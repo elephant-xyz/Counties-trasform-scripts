@@ -5,4 +5,4 @@ Test (lane P3a, 2026-12-17): up to 3 newest permits per source, downloaded throu
 ## santa-clara-ca-milpitas-etrakit
 
 - Source: City of Milpitas eTRAKiT (custom), portal `https://trakit.ci.milpitas.ca.gov/etrakit3/Search/permit.aspx`
-- Result: recorded: Recorded: trakit.ci.milpitas.ca.gov did not accept a connection on HTTPS (connect timeout on robots.txt 00:40 and on the search page 01:05 AKST, 2026-12-17); plain HTTP answered robots.txt with HTTP 403 (IIS 'Access is denied'). The host refuses this network; not scripted.
+- Result: recorded: Recorded: trakit.ci.milpitas.ca.gov did not accept a connection on HTTPS (connect timeout on robots.txt and, 15 minutes later, on the search page, 2026-12-17); plain HTTP answered robots.txt with HTTP 403 (IIS 'Access is denied'). The host refuses this network; not scripted.
