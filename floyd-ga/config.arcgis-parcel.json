@@ -1,0 +1,26 @@
+{
+  "countyName": "Floyd",
+  "state": "GA",
+  "fips": "13115",
+  "layer": "https://services2.arcgis.com/nV67H1IJR8GS6SAA/arcgis/rest/services/Current_Parcels/FeatureServer/5/query",
+  "idField": "PARCEL",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "use_code": "DIGCLASS",
+    "acres": "TOTALACRES",
+    "owner": [
+      "NAME"
+    ],
+    "mail_street": [
+      "ADDRESS"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs_number": "NUMBER",
+    "situs_street": "STREET"
+  }
+}

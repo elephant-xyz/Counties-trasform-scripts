@@ -1,0 +1,11 @@
+{
+  "countyName": "Spalding",
+  "state": "GA",
+  "fips": "13255",
+  "layer": "https://services5.arcgis.com/IBG8fFojdkoiHAvQ/arcgis/rest/services/Parcels_Public_View/FeatureServer/1/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "ADDRESS"
+  }
+}

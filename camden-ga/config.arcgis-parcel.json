@@ -1,0 +1,26 @@
+{
+  "countyName": "Camden",
+  "state": "GA",
+  "fips": "13039",
+  "layer": "https://services3.arcgis.com/feUM6sTOP0Mfde8s/arcgis/rest/services/Juvare_Parcels/FeatureServer/0/query",
+  "idField": "Name",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "DIGCLASS",
+    "year_built": "YR_BUILT",
+    "living_area": "HEATEDAREA",
+    "acres": "Calculated",
+    "market_value": "CURR_VAL",
+    "owner": [
+      "LASTNAME"
+    ],
+    "mail_street": [
+      "MAILING_AD"
+    ],
+    "mail_city": "MAILING_CI",
+    "mail_state": "MAILING_ST",
+    "mail_zip": "MAILING_ZI",
+    "situs_number": "HOUSE_NO",
+    "situs_street": "STREET_NAM"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "countyName": "Forsyth",
+  "state": "GA",
+  "fips": "13117",
+  "layer": "https://geo.forsythco.com/gis/rest/services/Public/Tax_Parcel/FeatureServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "zoning": "ZONING",
+    "use_code": "USECD",
+    "use_desc": "USEDSCRP",
+    "subdivision": "CNVYNAME",
+    "year_built": "RESYRBLT",
+    "living_area": "BLDGAREA",
+    "acres": "STATEDAREA",
+    "tax_year": "TAXYEAR",
+    "land_value": "LNDVALUE",
+    "assessed_value": "CNTASSDVAL",
+    "taxable_value": "CNTTXBLVAL",
+    "mail_street": [
+      "PSTLADDRESS"
+    ],
+    "mail_city": "PSTLCITY",
+    "mail_state": "PSTLSTATE",
+    "mail_zip": "PSTLZIP5",
+    "situs": "SITEADDRESS"
+  }
+}

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+074C060J,074C060J,GET,https://gis.columbiacountyga.gov/host/rest/services/PublicAccess/LandData/FeatureServer/1003/query,"{""where"":[""ParcelNum='074C060J'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1470 COLLINS DR, GA",Columbia,13073
+054A031,054A031,GET,https://gis.columbiacountyga.gov/host/rest/services/PublicAccess/LandData/FeatureServer/1003/query,"{""where"":[""ParcelNum='054A031'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","465 BRAD MARY LAKE RD, GA",Columbia,13073
+054A033,054A033,GET,https://gis.columbiacountyga.gov/host/rest/services/PublicAccess/LandData/FeatureServer/1003/query,"{""where"":[""ParcelNum='054A033'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","432 BRAD MARY LAKE RD, GA",Columbia,13073

@@ -1,0 +1,31 @@
+{
+  "countyName": "Effingham",
+  "state": "GA",
+  "fips": "13103",
+  "layer": "https://services.arcgis.com/9scQWTgPOi3GxJRr/arcgis/rest/services/ParcelUpdate/FeatureServer/0/query",
+  "idField": "PARCEL_NO",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "zoning": "zoningcode",
+    "use_code": "DIGCLASS",
+    "acres": "TOTALACRES",
+    "market_value": "CURR_VAL",
+    "sale_date": "SalesDate",
+    "sale_price": "SALEPRICE",
+    "owner": [
+      "LASTNAME"
+    ],
+    "mail_street": [
+      "address1",
+      "address2"
+    ],
+    "mail_city": "city",
+    "mail_state": "state",
+    "mail_zip": "zip",
+    "situs": "StreetAdd",
+    "deed_ref": "DEEDPAGE"
+  }
+}

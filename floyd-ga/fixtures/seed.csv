@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+A14001,A14001,GET,https://services2.arcgis.com/nV67H1IJR8GS6SAA/arcgis/rest/services/Current_Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='A14001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9309 ALABAMA HWY, GA",Floyd,13115
+A14002,A14002,GET,https://services2.arcgis.com/nV67H1IJR8GS6SAA/arcgis/rest/services/Current_Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='A14002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9441 ALABAMA HWY, GA",Floyd,13115
+A14003,A14003,GET,https://services2.arcgis.com/nV67H1IJR8GS6SAA/arcgis/rest/services/Current_Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='A14003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9435 ALABAMA HWY, GA",Floyd,13115

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+103 09011,103 09011,GET,https://services5.arcgis.com/IBG8fFojdkoiHAvQ/arcgis/rest/services/Parcels_Public_View/FeatureServer/1/query,"{""where"":[""PARCEL_ID='103 09011'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","198 MACE ST, GA",Spalding,13255
+130 03009,130 03009,GET,https://services5.arcgis.com/IBG8fFojdkoiHAvQ/arcgis/rest/services/Parcels_Public_View/FeatureServer/1/query,"{""where"":[""PARCEL_ID='130 03009'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","279 WILSON RD, GA",Spalding,13255
+270 01069,270 01069,GET,https://services5.arcgis.com/IBG8fFojdkoiHAvQ/arcgis/rest/services/Parcels_Public_View/FeatureServer/1/query,"{""where"":[""PARCEL_ID='270 01069'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","440 MOON RD, GA",Spalding,13255

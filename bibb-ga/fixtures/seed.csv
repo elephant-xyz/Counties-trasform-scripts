@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+O1300278,O1300278,GET,https://services2.arcgis.com/zPFLSOZ5HzUzzTQb/arcgis/rest/services/ParcelCAMA_Current_2025/FeatureServer/0/query,"{""where"":[""PARCEL_NO_1='O1300278'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6010 MEADOWS DR, GA 31216",Bibb,13021
+N1300424,N1300424,GET,https://services2.arcgis.com/zPFLSOZ5HzUzzTQb/arcgis/rest/services/ParcelCAMA_Current_2025/FeatureServer/0/query,"{""where"":[""PARCEL_NO_1='N1300424'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","145 ELLIS WAY, GA 31216",Bibb,13021
+M1300380,M1300380,GET,https://services2.arcgis.com/zPFLSOZ5HzUzzTQb/arcgis/rest/services/ParcelCAMA_Current_2025/FeatureServer/0/query,"{""where"":[""PARCEL_NO_1='M1300380'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","108 WILLIAM WAY, GA 31216",Bibb,13021

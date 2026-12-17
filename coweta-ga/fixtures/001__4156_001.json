@@ -1,0 +1,390 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RealKey",
+   "type": "esriFieldTypeDouble",
+   "alias": "RealKey",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParcelNumber",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PID",
+   "type": "esriFieldTypeString",
+   "alias": "PID",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParentPIN",
+   "type": "esriFieldTypeString",
+   "alias": "ParentPIN",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OwnerName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AdditionalOwnerInfo",
+   "type": "esriFieldTypeString",
+   "alias": "AdditionalOwnerInfo",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetAddress",
+   "type": "esriFieldTypeString",
+   "alias": "StreetAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PreviousValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "PreviousValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "CurrentValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HouseNumber",
+   "type": "esriFieldTypeInteger",
+   "alias": "HouseNumber",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetDirection",
+   "type": "esriFieldTypeString",
+   "alias": "StreetDirection",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetName",
+   "type": "esriFieldTypeString",
+   "alias": "StreetName",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetType",
+   "type": "esriFieldTypeString",
+   "alias": "StreetType",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Unit",
+   "type": "esriFieldTypeString",
+   "alias": "Unit",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TaxDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalAcres",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAcres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionCode",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionCode",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionName",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionName",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionLot",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionLot",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionBlock",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionBlock",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionSection",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionSection",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubdivisionPhase",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionPhase",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YearBuilt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "YearBuilt",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AtticSquareFeet",
+   "type": "esriFieldTypeInteger",
+   "alias": "AtticSquareFeet",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BasementSquareFeet",
+   "type": "esriFieldTypeInteger",
+   "alias": "BasementSquareFeet",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NumberOfFullBaths",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NumberOfFullBaths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NumberOfHalfBaths",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NumberOfHalfBaths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HeatedSquareFeet",
+   "type": "esriFieldTypeInteger",
+   "alias": "HeatedSquareFeet",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ImprovementValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "ImprovementValue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RePropKey",
+   "type": "esriFieldTypeDouble",
+   "alias": "RePropKey",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LegalDescription",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDescription",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 8633812,
+    "RealKey": 42691,
+    "ParcelNumber": "001  4156 001",
+    "PID": "001  4156 001",
+    "ParentPIN": null,
+    "OwnerName": "STATE OF GEORGIA                        ",
+    "AdditionalOwnerInfo": "205 BUTLER ST SE                        ",
+    "StreetAddress": "SUITE 1252 E TOWER                      ",
+    "City": "ATLANTA             ",
+    "State": "GA",
+    "Zip": "30334     ",
+    "PreviousValue": 1289457,
+    "CurrentValue": 1289457,
+    "HouseNumber": 101,
+    "StreetDirection": "  ",
+    "StreetName": "CHEROKEE ROSE            ",
+    "StreetType": "CIR ",
+    "Unit": "    ",
+    "TaxDistrict": "COUNTY 01 (UNINCORPORATED)    ",
+    "Neighborhood": "Area 5                                            ",
+    "TotalAcres": 676.95,
+    "SubdivisionCode": "        ",
+    "SubdivisionName": "                                        ",
+    "SubdivisionLot": "      ",
+    "SubdivisionBlock": "    ",
+    "SubdivisionSection": "    ",
+    "SubdivisionPhase": "    ",
+    "YearBuilt": null,
+    "AtticSquareFeet": null,
+    "BasementSquareFeet": null,
+    "NumberOfFullBaths": null,
+    "NumberOfHalfBaths": null,
+    "HeatedSquareFeet": null,
+    "ImprovementValue": null,
+    "RePropKey": null,
+    "LegalDescription": "676.95 AC LL 155, 156, 160, 161 1 LD         ",
+    "Shape__Area": 32389974.21938753,
+    "Shape__Length": 31561.758591187183
+   }
+  }
+ ]
+}
