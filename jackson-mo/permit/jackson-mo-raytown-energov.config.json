@@ -1,0 +1,12 @@
+{
+  "key": "jackson-mo-raytown-energov",
+  "name": "City of Raytown EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "MO",
+  "county": "jackson",
+  "countyName": "Jackson",
+  "fips": "29095",
+  "endpoint": "https://raytownmo-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#137 jackson-mo/permit/jackson-mo-raytown-energov.js",
+  "parcelPattern": "^[0-9]{14,20}$"
+}
