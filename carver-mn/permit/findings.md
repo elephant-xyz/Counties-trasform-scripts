@@ -6,5 +6,5 @@ Test: up to 3 newest permits per source, downloaded through the local test host 
 
 - Source: City of Chaska SmartGov Community (smartgov), endpoint `https://ci-chaska-mn.smartgovcommunity.com`
 - Script: `elephant-xyz/county-scripts#101 carver-mn/permit/carver-mn-chaska-smartgov.js`
-- Prepare: error, 0/3 permits saved, 0 requests; last list window no list window answered
-- Result: recorded, not transformed. Seed-driven script: list() throws by design (per-parcel portal; rows come from the county parcel seed). Not tested in this lane.
+- Prepare: fetch_failed, 0/3 permits saved, 5 requests; last list window seed-driven: 4 seed rows
+- Result: recorded, not transformed. Blocked by robots.txt: ci-chaska-mn.smartgovcommunity.com for User-agent * says "Disallow: /Parcels/" (the script POSTs /Parcels/ParcelHome/ParcelSelected and reads /Parcels/ParcelDetail). Seeds were built (MnGeo open parcels, Chaska, year_built >= 2024) but no parcel page was requested.

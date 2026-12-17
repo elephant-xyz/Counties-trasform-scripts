@@ -4,9 +4,8 @@
   "vendor": "cityview",
   "state": "MN",
   "county": "dakota",
+  "countyName": "Dakota",
   "fips": "27037",
-  "endpoint": "https://cv.ighmn.gov/CityViewPortal",
-  "script": "elephant-xyz/county-scripts#101 dakota-mn/permit/dakota-mn-inver-grove-heights-cityview.js",
-  "status": "recorded",
-  "reason": "The CityView portal answered the list request with an HTML page where the script expects JSON (script error \"Unexpected token <\"). No rows."
+  "endpoint": "https://cv.ighmn.gov/CityViewPortal/Permit/Status",
+  "script": "elephant-xyz/county-scripts#101 dakota-mn/permit/dakota-mn-inver-grove-heights-cityview.js"
 }

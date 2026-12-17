@@ -8,5 +8,5 @@
   "endpoint": "https://ci-chaska-mn.smartgovcommunity.com",
   "script": "elephant-xyz/county-scripts#101 carver-mn/permit/carver-mn-chaska-smartgov.js",
   "status": "recorded",
-  "reason": "Seed-driven script: list() throws by design (per-parcel portal; rows come from the county parcel seed). Not tested in this lane."
+  "reason": "Blocked by robots.txt: ci-chaska-mn.smartgovcommunity.com for User-agent * says \"Disallow: /Parcels/\" (the script POSTs /Parcels/ParcelHome/ParcelSelected and reads /Parcels/ParcelDetail). Seeds were built (MnGeo open parcels, Chaska, year_built >= 2024) but no parcel page was requested."
 }
