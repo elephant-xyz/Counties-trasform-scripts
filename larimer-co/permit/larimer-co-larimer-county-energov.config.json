@@ -1,0 +1,11 @@
+{
+  "key": "larimer-co-larimer-county-energov",
+  "name": "Larimer County Community Development Customer Self Service",
+  "vendor": "energov",
+  "state": "CO",
+  "county": "larimer",
+  "countyName": "Larimer",
+  "fips": "08069",
+  "endpoint": "https://onlineportal.larimer.org/EnerGov_Prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 larimer-co/permit/larimer-co-larimer-county-energov.js"
+}

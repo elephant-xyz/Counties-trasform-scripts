@@ -1,0 +1,26 @@
+{
+  "countyName": "Alameda",
+  "state": "CA",
+  "fips": "06001",
+  "layer": "https://services5.arcgis.com/ROBnTHSNjoZ2Wm1P/arcgis/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "SitusStreetNumber",
+    "situs_street": "SitusStreetName",
+    "situs_unit": "SitusUnit",
+    "situs_city": "SitusCity",
+    "situs_zip": "SitusZip",
+    "use_code": "UseCode",
+    "land_value": "Land",
+    "building_value": "Imps",
+    "exemption_value": "HOEX",
+    "taxable_value": "TotalNetValue",
+    "mail_street": [
+      "MailingAddressStreet",
+      "MailingAddressUnit"
+    ],
+    "mail_city": "MailingAddressCityState",
+    "mail_zip": "MailingAddressZip"
+  }
+}

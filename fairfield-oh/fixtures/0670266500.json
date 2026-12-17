@@ -1,0 +1,565 @@
+{
+ "displayFieldName": "LASTNAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PIN": "PIN",
+  "OWN1": "OWN1",
+  "OWN2": "OWN2",
+  "LASTNAME": "LASTNAME",
+  "ADRNO": "ADRNO",
+  "ADRDIR": "ADRDIR",
+  "ADRSTR": "ADRSTR",
+  "ADRSUF": "ADRSUF",
+  "ADRSUF2": "ADRSUF2",
+  "PADDR1": "PADDR1",
+  "MADDR1": "MADDR1",
+  "MADDR2": "MADDR2",
+  "MADDR3": "MADDR3",
+  "MCITYNAME": "MCITYNAME",
+  "MSTATECODE": "MSTATECODE",
+  "MZIP1": "MZIP1",
+  "LEGAL1": "LEGAL1",
+  "LEGAL2": "LEGAL2",
+  "LEGAL3": "LEGAL3",
+  "ACRES": "ACRES",
+  "MAPNUM": "MAPNUM",
+  "ROUTENUM": "ROUTENUM",
+  "LUC": "LUC",
+  "PARTIAL_": "PARTIAL_",
+  "NBHD": "NBHD",
+  "STORIES": "STORIES",
+  "EXTWALL": "EXTWALL",
+  "STYLE": "STYLE",
+  "SFLA": "SFLA",
+  "YRBLT": "YRBLT",
+  "YRREMOD": "YRREMOD",
+  "RMTOT": "RMTOT",
+  "RMBED": "RMBED",
+  "RMFAM": "RMFAM",
+  "FIXBATH": "FIXBATH",
+  "FIXHALF": "FIXHALF",
+  "FIXTOT": "FIXTOT",
+  "BSMT": "BSMT",
+  "HEAT": "HEAT",
+  "FUEL": "FUEL",
+  "ATTIC": "ATTIC",
+  "WBFP_O": "WBFP_O",
+  "WBFP_S": "WBFP_S",
+  "WBFP_PF": "WBFP_PF",
+  "BSMTCAR": "BSMTCAR",
+  "FINBSMTARE": "FINBSMTARE",
+  "RECROMAREA": "RECROMAREA",
+  "MASTRIMARE": "MASTRIMARE",
+  "BOOK": "BOOK",
+  "PAGE": "PAGE",
+  "SALEDT": "SALEDT",
+  "TRANSDT": "TRANSDT",
+  "PRICE": "PRICE",
+  "SALETYPE": "SALETYPE",
+  "APRLAND": "APRLAND",
+  "APRBLDG": "APRBLDG",
+  "FARMLAND": "FARMLAND",
+  "AGAPPL": "AGAPPL",
+  "SALEYEAR": "SALEYEAR",
+  "APPRVAL": "APPRVAL",
+  "SALESRATIO": "SALESRATIO",
+  "GRDFACT": "GRDFACT",
+  "CDU": "CDU",
+  "DEPR": "DEPR",
+  "Shape_Length": "Shape_Length",
+  "Shape_Area": "Shape_Area",
+  "Shape_Leng": "Shape_Leng",
+  "PARID": "PARID",
+  "RECORDDT": "RECORDDT",
+  "SALEVAL": "SALEVAL",
+  "CLASS": "CLASS",
+  "INSTRUNO": "INSTRUNO"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 12
+  },
+  {
+   "name": "OWN1",
+   "type": "esriFieldTypeString",
+   "alias": "OWN1",
+   "length": 60
+  },
+  {
+   "name": "OWN2",
+   "type": "esriFieldTypeString",
+   "alias": "OWN2",
+   "length": 60
+  },
+  {
+   "name": "LASTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "LASTNAME",
+   "length": 30
+  },
+  {
+   "name": "ADRNO",
+   "type": "esriFieldTypeDouble",
+   "alias": "ADRNO"
+  },
+  {
+   "name": "ADRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "ADRDIR",
+   "length": 2
+  },
+  {
+   "name": "ADRSTR",
+   "type": "esriFieldTypeString",
+   "alias": "ADRSTR",
+   "length": 30
+  },
+  {
+   "name": "ADRSUF",
+   "type": "esriFieldTypeString",
+   "alias": "ADRSUF",
+   "length": 8
+  },
+  {
+   "name": "ADRSUF2",
+   "type": "esriFieldTypeString",
+   "alias": "ADRSUF2",
+   "length": 8
+  },
+  {
+   "name": "PADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "PADDR1",
+   "length": 40
+  },
+  {
+   "name": "MADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR1",
+   "length": 40
+  },
+  {
+   "name": "MADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR2",
+   "length": 40
+  },
+  {
+   "name": "MADDR3",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR3",
+   "length": 40
+  },
+  {
+   "name": "MCITYNAME",
+   "type": "esriFieldTypeString",
+   "alias": "MCITYNAME",
+   "length": 40
+  },
+  {
+   "name": "MSTATECODE",
+   "type": "esriFieldTypeString",
+   "alias": "MSTATECODE",
+   "length": 2
+  },
+  {
+   "name": "MZIP1",
+   "type": "esriFieldTypeString",
+   "alias": "MZIP1",
+   "length": 5
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL1",
+   "length": 50
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL2",
+   "length": 50
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL3",
+   "length": 50
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES"
+  },
+  {
+   "name": "MAPNUM",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNUM",
+   "length": 6
+  },
+  {
+   "name": "ROUTENUM",
+   "type": "esriFieldTypeString",
+   "alias": "ROUTENUM",
+   "length": 6
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "LUC",
+   "length": 4
+  },
+  {
+   "name": "PARTIAL_",
+   "type": "esriFieldTypeString",
+   "alias": "PARTIAL_",
+   "length": 1
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "NBHD",
+   "length": 9
+  },
+  {
+   "name": "STORIES",
+   "type": "esriFieldTypeSingle",
+   "alias": "STORIES"
+  },
+  {
+   "name": "EXTWALL",
+   "type": "esriFieldTypeString",
+   "alias": "EXTWALL",
+   "length": 2
+  },
+  {
+   "name": "STYLE",
+   "type": "esriFieldTypeString",
+   "alias": "STYLE",
+   "length": 2
+  },
+  {
+   "name": "SFLA",
+   "type": "esriFieldTypeInteger",
+   "alias": "SFLA"
+  },
+  {
+   "name": "YRBLT",
+   "type": "esriFieldTypeInteger",
+   "alias": "YRBLT"
+  },
+  {
+   "name": "YRREMOD",
+   "type": "esriFieldTypeInteger",
+   "alias": "YRREMOD"
+  },
+  {
+   "name": "RMTOT",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMTOT"
+  },
+  {
+   "name": "RMBED",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMBED"
+  },
+  {
+   "name": "RMFAM",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMFAM"
+  },
+  {
+   "name": "FIXBATH",
+   "type": "esriFieldTypeInteger",
+   "alias": "FIXBATH"
+  },
+  {
+   "name": "FIXHALF",
+   "type": "esriFieldTypeInteger",
+   "alias": "FIXHALF"
+  },
+  {
+   "name": "FIXTOT",
+   "type": "esriFieldTypeInteger",
+   "alias": "FIXTOT"
+  },
+  {
+   "name": "BSMT",
+   "type": "esriFieldTypeString",
+   "alias": "BSMT",
+   "length": 1
+  },
+  {
+   "name": "HEAT",
+   "type": "esriFieldTypeString",
+   "alias": "HEAT",
+   "length": 1
+  },
+  {
+   "name": "FUEL",
+   "type": "esriFieldTypeString",
+   "alias": "FUEL",
+   "length": 1
+  },
+  {
+   "name": "ATTIC",
+   "type": "esriFieldTypeString",
+   "alias": "ATTIC",
+   "length": 1
+  },
+  {
+   "name": "WBFP_O",
+   "type": "esriFieldTypeInteger",
+   "alias": "WBFP_O"
+  },
+  {
+   "name": "WBFP_S",
+   "type": "esriFieldTypeInteger",
+   "alias": "WBFP_S"
+  },
+  {
+   "name": "WBFP_PF",
+   "type": "esriFieldTypeInteger",
+   "alias": "WBFP_PF"
+  },
+  {
+   "name": "BSMTCAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "BSMTCAR"
+  },
+  {
+   "name": "FINBSMTARE",
+   "type": "esriFieldTypeInteger",
+   "alias": "FINBSMTARE"
+  },
+  {
+   "name": "RECROMAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "RECROMAREA"
+  },
+  {
+   "name": "MASTRIMARE",
+   "type": "esriFieldTypeInteger",
+   "alias": "MASTRIMARE"
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "BOOK",
+   "length": 8
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "PAGE",
+   "length": 8
+  },
+  {
+   "name": "SALEDT",
+   "type": "esriFieldTypeDate",
+   "alias": "SALEDT",
+   "length": 8
+  },
+  {
+   "name": "TRANSDT",
+   "type": "esriFieldTypeDate",
+   "alias": "TRANSDT",
+   "length": 8
+  },
+  {
+   "name": "PRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "PRICE"
+  },
+  {
+   "name": "SALETYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SALETYPE",
+   "length": 1
+  },
+  {
+   "name": "APRLAND",
+   "type": "esriFieldTypeDouble",
+   "alias": "APRLAND"
+  },
+  {
+   "name": "APRBLDG",
+   "type": "esriFieldTypeDouble",
+   "alias": "APRBLDG"
+  },
+  {
+   "name": "FARMLAND",
+   "type": "esriFieldTypeDouble",
+   "alias": "FARMLAND"
+  },
+  {
+   "name": "AGAPPL",
+   "type": "esriFieldTypeString",
+   "alias": "AGAPPL",
+   "length": 6
+  },
+  {
+   "name": "SALEYEAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "SALEYEAR"
+  },
+  {
+   "name": "APPRVAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "APPRVAL"
+  },
+  {
+   "name": "SALESRATIO",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALESRATIO"
+  },
+  {
+   "name": "GRDFACT",
+   "type": "esriFieldTypeSingle",
+   "alias": "GRDFACT"
+  },
+  {
+   "name": "CDU",
+   "type": "esriFieldTypeString",
+   "alias": "CDU",
+   "length": 2
+  },
+  {
+   "name": "DEPR",
+   "type": "esriFieldTypeInteger",
+   "alias": "DEPR"
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  },
+  {
+   "name": "Shape_Leng",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Leng"
+  },
+  {
+   "name": "PARID",
+   "type": "esriFieldTypeString",
+   "alias": "PARID",
+   "length": 18
+  },
+  {
+   "name": "RECORDDT",
+   "type": "esriFieldTypeDate",
+   "alias": "RECORDDT",
+   "length": 8
+  },
+  {
+   "name": "SALEVAL",
+   "type": "esriFieldTypeString",
+   "alias": "SALEVAL",
+   "length": 2
+  },
+  {
+   "name": "CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "CLASS",
+   "length": 1
+  },
+  {
+   "name": "INSTRUNO",
+   "type": "esriFieldTypeString",
+   "alias": "INSTRUNO",
+   "length": 20
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 10,
+    "PIN": "0670266500",
+    "OWN1": "STICK BUNDLERS LLC",
+    "OWN2": " ",
+    "LASTNAME": "STICK",
+    "ADRNO": 570,
+    "ADRDIR": " ",
+    "ADRSTR": "BALTIMORE-SOMERSET",
+    "ADRSUF": "RD",
+    "ADRSUF2": "NE",
+    "PADDR1": "570 BALTIMORE-SOMERSET RD NE",
+    "MADDR1": " ",
+    "MADDR2": " ",
+    "MADDR3": " ",
+    "MCITYNAME": " ",
+    "MSTATECODE": " ",
+    "MZIP1": " ",
+    "LEGAL1": "R 18 T 16 S 19 SE",
+    "LEGAL2": " ",
+    "LEGAL3": " ",
+    "ACRES": 4.819,
+    "MAPNUM": "1900",
+    "ROUTENUM": "01900",
+    "LUC": "111",
+    "PARTIAL_": "R",
+    "NBHD": "00064.009",
+    "STORIES": 0,
+    "EXTWALL": " ",
+    "STYLE": " ",
+    "SFLA": 0,
+    "YRBLT": 0,
+    "YRREMOD": 0,
+    "RMTOT": 0,
+    "RMBED": 0,
+    "RMFAM": 0,
+    "FIXBATH": 0,
+    "FIXHALF": 0,
+    "FIXTOT": 0,
+    "BSMT": " ",
+    "HEAT": " ",
+    "FUEL": " ",
+    "ATTIC": " ",
+    "WBFP_O": 0,
+    "WBFP_S": 0,
+    "WBFP_PF": 0,
+    "BSMTCAR": 0,
+    "FINBSMTARE": 0,
+    "RECROMAREA": 0,
+    "MASTRIMARE": 0,
+    "BOOK": " ",
+    "PAGE": " ",
+    "SALEDT": null,
+    "TRANSDT": null,
+    "PRICE": 0,
+    "SALETYPE": " ",
+    "APRLAND": 60190,
+    "APRBLDG": 0,
+    "FARMLAND": 0,
+    "AGAPPL": " ",
+    "SALEYEAR": 0,
+    "APPRVAL": 60190,
+    "SALESRATIO": 0,
+    "GRDFACT": 0,
+    "CDU": " ",
+    "DEPR": 0,
+    "Shape_Length": 1833.6802143100565,
+    "Shape_Area": 209924.40528638434,
+    "Shape_Leng": 1833.6799896,
+    "PARID": "0670266500",
+    "RECORDDT": null,
+    "SALEVAL": " ",
+    "CLASS": "A",
+    "INSTRUNO": " "
+   }
+  }
+ ]
+}

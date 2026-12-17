@@ -1,0 +1,45 @@
+{
+  "key": "loudon-county-monthly-pdfs",
+  "name": "Loudon County Monthly Building Permit Data (PDF)",
+  "vendor": "report",
+  "state": "TN",
+  "county": "loudon",
+  "countyName": "Loudon",
+  "fips": "47105",
+  "endpoint": "https://planningandcodes.loudoncounty-tn.gov/buildingCodes_monthlyBuildingPermitData.php",
+  "script": null,
+  "capture": "pdf",
+  "addressClass": "normalized_address",
+  "report": {
+    "start": "^\\d{5}\\s",
+    "drop": [],
+    "fields": {
+      "PERMIT": "^(\\d{5})\\s",
+      "WORK": "\\b([A-Z]{2})\\s*/\\s*(?:SF|AC|MF|CO)\\b",
+      "DESC": "[A-Z]{2}\\s*/\\s*(?:SF|AC|MF|CO)\\s+(.+?)\\s+(?:\\d+\\s+)?\\**\\$",
+      "VALUE": "(\\$[\\d,.]+)",
+      "ADDR": "\\$[\\d,.]+\\s+\\**\\s*(\\d+\\s+[A-Z0-9 .'-]+?)(?:\\s+(?:LC|LOUDON|PHILADELPHIA|GREENBACK|LENOIR CITY|TELLICO VILLAGE|VONORE|MARYVILLE)\\s+\\d{5})?\\s*$",
+      "ZIP": "\\s(?:LC|LOUDON|PHILADELPHIA|GREENBACK|LENOIR CITY|TELLICO VILLAGE|VONORE|MARYVILLE)\\s+(3\\d{4})\\s*$"
+    },
+    "pages": 1,
+    "take": 3
+  },
+  "fields": {
+    "permit_number": "PERMIT",
+    "address": "ADDR",
+    "zip": "ZIP",
+    "action": [
+      "WORK"
+    ],
+    "description": [
+      "DESC"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://tnmap.tn.gov/arcgis/rest/services/ENVIRONMENTAL/COMPTROLLER_OLG_LANDUSE/MapServer/2/query",
+    "idField": "GISLINK",
+    "situs": "ADDRESS",
+    "where": "COUNTY = 'LOUDON'"
+  },
+  "note": "Rows print permit, owner surname, a map/parcel without its group (not used: ids are never built) and the street line. Linked only by a unique exact street line in the statewide tnmap layer for Loudon. No county-scripts prepare script yet; lane V2 saved the October 2026 report through the permit test host (test only). The report has no issue date column."
+}

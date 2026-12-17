@@ -1,0 +1,20 @@
+{
+  "key": "summit-oh-county-fiscal-sc707-permit",
+  "name": "Summit County Fiscal Office permit table (SC707_PERMIT)",
+  "vendor": "summit-sc707",
+  "state": "OH",
+  "county": "summit",
+  "countyName": "Summit",
+  "fips": "39153",
+  "endpoint": "https://fiscaloffice.summitoh.net/sites/default/files/assets/forms/SC707_PERMIT_10.zip",
+  "script": "elephant-xyz/county-scripts#146 summit-oh/permit/summit-oh-county-fiscal-sc707-permit.js",
+  "listSelect": true,
+  "parcelPattern": "^\\d[0-9]{5,7}$",
+  "parcelPatternSource": "county-scripts summit-oh/county.js (Summit parcel layer, idField parcelid, idPattern ^\\d[0-9]{5,7}$); SC707 PARCEL prints the 7-digit id",
+  "addressLookup": {
+    "layer": "https://services3.arcgis.com/3Ukh5HzAdI6WZ3KP/arcgis/rest/services/Parcels_07162026/FeatureServer/0/query",
+    "idField": "parcelid",
+    "situs": "siteaddress",
+    "source": "county-scripts summit-oh/county.js parcel layer (Parcels_07162026, idField parcelid); site address siteaddress"
+  }
+}

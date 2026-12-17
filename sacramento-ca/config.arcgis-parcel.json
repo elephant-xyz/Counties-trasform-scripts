@@ -1,0 +1,21 @@
+{
+  "countyName": "Sacramento",
+  "state": "CA",
+  "fips": "06067",
+  "layer": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "STREET_NBR",
+    "situs_street": "STREET_NAM",
+    "situs_city": "CITY",
+    "situs_zip": "ZIP",
+    "lot_sqft": "LOT_SIZE",
+    "use_code": "LANDUSE",
+    "use_desc": [
+      "LU_SPECIF",
+      "LU_DETAIL"
+    ],
+    "subdivision": "SUBDIVISIO"
+  }
+}

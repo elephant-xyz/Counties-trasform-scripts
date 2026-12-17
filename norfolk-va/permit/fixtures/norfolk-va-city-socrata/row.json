@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "VA",
+ "county": "norfolk",
+ "sourceKey": "norfolk-va-city-socrata",
+ "permitNumber": "B26-03118",
+ "requestIdentifier": "norfolk-va-city-socrata:B26-03118",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.norfolk.gov/resource/fahm-yuh4.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permit_number='B26-03118'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T07:59:09.507Z"
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "objectIdFieldName": "objectid",
+ "uniqueIdField": {
+  "name": "objectid",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcelid",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCELID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tencode",
+   "type": "esriFieldTypeString",
+   "alias": "TENCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "address",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "owner1",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER1",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "owner2",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER2",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldg_code",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldg_desc",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "brt_id",
+   "type": "esriFieldTypeString",
+   "alias": "BRT_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "num_brt",
+   "type": "esriFieldTypeInteger",
+   "alias": "NUM_BRT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": 1
+  },
+  {
+   "name": "num_accounts",
+   "type": "esriFieldTypeInteger",
+   "alias": "NUM_ACCOUNTS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "gross_area",
+   "type": "esriFieldTypeInteger",
+   "alias": "GROSS_AREA",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pin",
+   "type": "esriFieldTypeInteger",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_id",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 1,
+    "parcelid": 1,
+    "tencode": "4900003710",
+    "address": "3710 LANKENAU RD",
+    "owner1": "RICKS LORRAINE",
+    "owner2": null,
+    "bldg_code": "R30",
+    "bldg_desc": "ROW B/GAR 2STY MASONRY",
+    "brt_id": "521423200",
+    "num_brt": 1,
+    "num_accounts": 1,
+    "gross_area": 1807,
+    "pin": 1001311485,
+    "parcel_id": "1",
+    "Shape__Area": 286.51171875,
+    "Shape__Length": 97.24666686403201
+   }
+  }
+ ]
+}

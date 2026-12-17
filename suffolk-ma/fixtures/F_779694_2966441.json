@@ -1,0 +1,418 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PROP_ID",
+   "alias": "PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LOC_ID",
+   "alias": "LOC_ID",
+   "type": "esriFieldTypeString",
+   "length": 18
+  },
+  {
+   "name": "BLDG_VAL",
+   "alias": "BLDG_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "LAND_VAL",
+   "alias": "LAND_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "OTHER_VAL",
+   "alias": "OTHER_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "TOTAL_VAL",
+   "alias": "TOTAL_VAL",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "FY",
+   "alias": "FY",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_SIZE",
+   "alias": "LOT_SIZE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LS_DATE",
+   "alias": "LS_DATE",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "LS_PRICE",
+   "alias": "LS_PRICE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "USE_CODE",
+   "alias": "USE_CODE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SITE_ADDR",
+   "alias": "SITE_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "ADDR_NUM",
+   "alias": "ADDR_NUM",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "FULL_STR",
+   "alias": "FULL_STR",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "LOCATION",
+   "alias": "LOCATION",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "CITY",
+   "alias": "CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "ZIP",
+   "alias": "ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWNER1",
+   "alias": "OWNER1",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_ADDR",
+   "alias": "OWN_ADDR",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "OWN_CITY",
+   "alias": "OWN_CITY",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "OWN_STATE",
+   "alias": "OWN_STATE",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "OWN_ZIP",
+   "alias": "OWN_ZIP",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "OWN_CO",
+   "alias": "OWN_CO",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "LS_BOOK",
+   "alias": "LS_BOOK",
+   "type": "esriFieldTypeString",
+   "length": 16
+  },
+  {
+   "name": "LS_PAGE",
+   "alias": "LS_PAGE",
+   "type": "esriFieldTypeString",
+   "length": 14
+  },
+  {
+   "name": "REG_ID",
+   "alias": "REG_ID",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "ZONING",
+   "alias": "ZONING",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "YEAR_BUILT",
+   "alias": "YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BLD_AREA",
+   "alias": "BLD_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "UNITS",
+   "alias": "UNITS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "RES_AREA",
+   "alias": "RES_AREA",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "STYLE",
+   "alias": "STYLE",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "NUM_ROOMS",
+   "alias": "NUM_ROOMS",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LOT_UNITS",
+   "alias": "LOT_UNITS",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "TOWN_ID",
+   "alias": "TOWN_ID",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "MA_PROP_ID",
+   "alias": "MA_PROP_ID",
+   "type": "esriFieldTypeString",
+   "length": 60
+  },
+  {
+   "name": "FULL_STR_STD",
+   "alias": "FULL_STR_STD",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "STORIES_NUM",
+   "alias": "STORIES_NUM",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STORIES",
+   "alias": "STORIES",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "CAMA_ID",
+   "alias": "CAMA_ID",
+   "type": "esriFieldTypeInteger"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 23084471,
+    "PROP_ID": "10-71",
+    "LOC_ID": "F_779694_2966441",
+    "BLDG_VAL": 0,
+    "LAND_VAL": 0,
+    "OTHER_VAL": 0,
+    "TOTAL_VAL": 0,
+    "FY": 2026,
+    "LOT_SIZE": 0.0253,
+    "LS_DATE": "20060128",
+    "LS_PRICE": 0,
+    "USE_CODE": "995",
+    "SITE_ADDR": "34-36 MEDFORD ST",
+    "ADDR_NUM": "34-36",
+    "FULL_STR": "MEDFORD ST",
+    "LOCATION": null,
+    "CITY": "CHELSEA",
+    "ZIP": "02150",
+    "OWNER1": "34-36 HARBOR VIEW CONDOMINIUM",
+    "OWN_ADDR": "34-36 MEDFORD ST",
+    "OWN_CITY": "CHELSEA",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "02150",
+    "OWN_CO": null,
+    "LS_BOOK": "38923",
+    "LS_PAGE": "0308",
+    "REG_ID": null,
+    "ZONING": null,
+    "YEAR_BUILT": 1857,
+    "BLD_AREA": 2496,
+    "UNITS": 3,
+    "RES_AREA": 1760,
+    "STYLE": "Condominium",
+    "NUM_ROOMS": 0,
+    "LOT_UNITS": "A",
+    "TOWN_ID": 57,
+    "MA_PROP_ID": "M057_10-71",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "0",
+    "CAMA_ID": 1534
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 23084472,
+    "PROP_ID": "10-71U1",
+    "LOC_ID": "F_779694_2966441",
+    "BLDG_VAL": 501900,
+    "LAND_VAL": 0,
+    "OTHER_VAL": 0,
+    "TOTAL_VAL": 501900,
+    "FY": 2026,
+    "LOT_SIZE": 0.0,
+    "LS_DATE": "20170713",
+    "LS_PRICE": 402000,
+    "USE_CODE": "1021",
+    "SITE_ADDR": "34 MEDFORD ST #1",
+    "ADDR_NUM": "34",
+    "FULL_STR": "MEDFORD ST",
+    "LOCATION": "1",
+    "CITY": "CHELSEA",
+    "ZIP": "02150",
+    "OWNER1": "DRURY WESTLEY L",
+    "OWN_ADDR": "12 LINDEN ST #4",
+    "OWN_CITY": "SALEM",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "01970",
+    "OWN_CO": null,
+    "LS_BOOK": "58216",
+    "LS_PAGE": "0236",
+    "REG_ID": null,
+    "ZONING": null,
+    "YEAR_BUILT": 1857,
+    "BLD_AREA": 1071,
+    "UNITS": 0,
+    "RES_AREA": 943,
+    "STYLE": "Condominium",
+    "NUM_ROOMS": 4,
+    "LOT_UNITS": "A",
+    "TOWN_ID": 57,
+    "MA_PROP_ID": "M057_10-71U1",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "0",
+    "CAMA_ID": 103504
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 23084473,
+    "PROP_ID": "10-71U2",
+    "LOC_ID": "F_779694_2966441",
+    "BLDG_VAL": 508100,
+    "LAND_VAL": 0,
+    "OTHER_VAL": 0,
+    "TOTAL_VAL": 508100,
+    "FY": 2026,
+    "LOT_SIZE": 0.0,
+    "LS_DATE": "20060210",
+    "LS_PRICE": 270000,
+    "USE_CODE": "1021",
+    "SITE_ADDR": "36 MEDFORD ST #2",
+    "ADDR_NUM": "36",
+    "FULL_STR": "MEDFORD ST",
+    "LOCATION": "2",
+    "CITY": "CHELSEA",
+    "ZIP": "02150",
+    "OWNER1": "VINING KENNETH C & ELIZABETH A",
+    "OWN_ADDR": "761 BROADWAY",
+    "OWN_CITY": "SOMERVILLE",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "02144",
+    "OWN_CO": null,
+    "LS_BOOK": "39014",
+    "LS_PAGE": "0064",
+    "REG_ID": null,
+    "ZONING": null,
+    "YEAR_BUILT": 1857,
+    "BLD_AREA": 983,
+    "UNITS": 0,
+    "RES_AREA": 855,
+    "STYLE": "Condominium",
+    "NUM_ROOMS": 4,
+    "LOT_UNITS": "A",
+    "TOWN_ID": 57,
+    "MA_PROP_ID": "M057_10-71U2",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "0",
+    "CAMA_ID": 103506
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 23084474,
+    "PROP_ID": "10-71U3",
+    "LOC_ID": "F_779694_2966441",
+    "BLDG_VAL": 784500,
+    "LAND_VAL": 0,
+    "OTHER_VAL": 0,
+    "TOTAL_VAL": 784500,
+    "FY": 2026,
+    "LOT_SIZE": 0.0,
+    "LS_DATE": "20180702",
+    "LS_PRICE": 559000,
+    "USE_CODE": "1021",
+    "SITE_ADDR": "36 MEDFORD ST #3",
+    "ADDR_NUM": "36",
+    "FULL_STR": "MEDFORD ST",
+    "LOCATION": "3",
+    "CITY": "CHELSEA",
+    "ZIP": "02150",
+    "OWNER1": "BALLANTYNE CHARLES E & CHRISTINE",
+    "OWN_ADDR": "36 MEDFORD ST #3",
+    "OWN_CITY": "CHELSEA",
+    "OWN_STATE": "MA",
+    "OWN_ZIP": "02150",
+    "OWN_CO": null,
+    "LS_BOOK": "59828",
+    "LS_PAGE": "0321",
+    "REG_ID": null,
+    "ZONING": null,
+    "YEAR_BUILT": 1857,
+    "BLD_AREA": 2163,
+    "UNITS": 0,
+    "RES_AREA": 2035,
+    "STYLE": "Condominium",
+    "NUM_ROOMS": 8,
+    "LOT_UNITS": "A",
+    "TOWN_ID": 57,
+    "MA_PROP_ID": "M057_10-71U3",
+    "FULL_STR_STD": null,
+    "STORIES_NUM": null,
+    "STORIES": "0",
+    "CAMA_ID": 103505
+   }
+  }
+ ]
+}

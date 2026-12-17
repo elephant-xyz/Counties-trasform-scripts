@@ -1,0 +1,27 @@
+{
+  "key": "erie-ny-buffalo-socrata",
+  "name": "City of Buffalo Permits (Open Data Buffalo)",
+  "vendor": "socrata",
+  "state": "NY",
+  "county": "erie",
+  "countyName": "Erie",
+  "fips": "36029",
+  "endpoint": "https://data.buffalony.gov/resource/9p2d-f3yt.json",
+  "script": "elephant-xyz/county-scripts#102 erie-ny/permit/erie-ny-buffalo-socrata.js",
+  "fields": {
+    "permit_number": "apno",
+    "address": "stname",
+    "city": "city",
+    "state": "state",
+    "zip": "zip",
+    "parcel": "sbl",
+    "issued": "issued",
+    "fee": "fees",
+    "type": [
+      "aptype"
+    ],
+    "description": [
+      "descofwork"
+    ]
+  }
+}

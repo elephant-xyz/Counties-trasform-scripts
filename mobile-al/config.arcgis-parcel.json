@@ -1,0 +1,19 @@
+{
+  "countyName": "Mobile",
+  "state": "AL",
+  "fips": "01097",
+  "layer": "https://services8.arcgis.com/HND1NcQt6vgOGn1z/arcgis/rest/services/MCRC_Public_Parcels/FeatureServer/0/query",
+  "idField": "Parcel_Number",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "StatedArea",
+    "owner": [
+      "Name1",
+      "Name2"
+    ],
+    "situs": "PropAddr1",
+    "situs_unit": "PropAddr2",
+    "situs_city": "PropCity",
+    "situs_zip": "PropZip"
+  }
+}

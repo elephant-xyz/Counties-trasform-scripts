@@ -1,0 +1,670 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240,
+  "vcsWkid": 105703,
+  "latestVcsWkid": 6360
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAP_ROUTE",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_ROUTE",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CALC_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALC_ACRE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GRID_ID",
+   "type": "esriFieldTypeString",
+   "alias": "GRID_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_us",
+   "type": "esriFieldTypeString",
+   "alias": "created_us",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_da",
+   "type": "esriFieldTypeDate",
+   "alias": "created_da",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edite",
+   "type": "esriFieldTypeString",
+   "alias": "last_edite",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edi_1",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edi_1",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EditID",
+   "type": "esriFieldTypeInteger",
+   "alias": "EditID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT_INFO",
+   "type": "esriFieldTypeString",
+   "alias": "LOT_INFO",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_no",
+   "type": "esriFieldTypeString",
+   "alias": "parcel_no",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "JOIN_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "JOIN_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "realkey",
+   "type": "esriFieldTypeDouble",
+   "alias": "realkey",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "totalacres",
+   "type": "esriFieldTypeDouble",
+   "alias": "totalacres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ObjectID_2",
+   "type": "esriFieldTypeInteger",
+   "alias": "ObjectID_2",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_12",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJKEY",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAP_ROUTE_1",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_ROUTE",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 46,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NO_1",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NO",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REALKEY_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "REALKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNKEY",
+   "type": "esriFieldTypeInteger",
+   "alias": "OWNKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALACRES_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_NO",
+   "type": "esriFieldTypeInteger",
+   "alias": "HOUSE_NO",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXTENSION",
+   "type": "esriFieldTypeString",
+   "alias": "EXTENSION",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STDIRECT",
+   "type": "esriFieldTypeString",
+   "alias": "STDIRECT",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "STTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAM",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "UNIT",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITE_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITE_ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONINGCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZONINGCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDISTRIC",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDISTRIC",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOMEEXEMPT",
+   "type": "esriFieldTypeString",
+   "alias": "HOMEEXEMPT",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACC",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ACC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DESIRE",
+   "type": "esriFieldTypeString",
+   "alias": "DESIRE",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "LASTNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS1",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS1",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS2",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS3",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS3",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDPAGE",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDPAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PLOTPAGE",
+   "type": "esriFieldTypeString",
+   "alias": "PLOTPAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEPRICE",
+   "type": "esriFieldTypeString",
+   "alias": "SALEPRICE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "SALEDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REASON",
+   "type": "esriFieldTypeString",
+   "alias": "REASON",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INCOME",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "INCOME",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVRES",
+   "type": "esriFieldTypeString",
+   "alias": "FMVRES",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVCOM",
+   "type": "esriFieldTypeString",
+   "alias": "FMVCOM",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FMVACC",
+   "type": "esriFieldTypeString",
+   "alias": "FMVACC",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "LANDVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CURR_VAL",
+   "type": "esriFieldTypeString",
+   "alias": "CURR_VAL",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PREV_VAL",
+   "type": "esriFieldTypeString",
+   "alias": "PREV_VAL",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIGHBHOOD",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBHOOD",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBD_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBD_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCY",
+   "type": "esriFieldTypeString",
+   "alias": "PCY",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CCY",
+   "type": "esriFieldTypeString",
+   "alias": "CCY",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLCY",
+   "type": "esriFieldTypeString",
+   "alias": "FLCY",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "DIGCLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIGSTRAT",
+   "type": "esriFieldTypeString",
+   "alias": "DIGSTRAT",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NWPARID",
+   "type": "esriFieldTypeString",
+   "alias": "NWPARID",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "MAP_ROUTE": "O130-0278",
+    "OBJECTID_1": 414115,
+    "CALC_ACRE": 3.402456,
+    "GRID_ID": "O13",
+    "created_us": " ",
+    "created_da": null,
+    "last_edite": "PHILL",
+    "last_edi_1": 1472515200000,
+    "EditID": 0,
+    "LOT_INFO": "110 H",
+    "parcel_no": "O1300278",
+    "JOIN_PIN": "O130-0278",
+    "realkey": 29207,
+    "totalacres": 7.33,
+    "ObjectID_2": 4311,
+    "OBJECTID_12": 54776,
+    "OBJKEY": 29207,
+    "MAP_ROUTE_1": "O130-0278",
+    "SITEADDRESS": "6010 MEADOWS DR ",
+    "PARCEL_NO_1": "O1300278",
+    "REALKEY_1": 29207,
+    "OWNKEY": 9121307,
+    "TOTALACRES_1": 7.33,
+    "HOUSE_NO": 6010,
+    "EXTENSION": "   ",
+    "STDIRECT": "  ",
+    "STTYPE": "DR  ",
+    "STREET_NAM": "MEADOWS                  ",
+    "UNIT": "    ",
+    "SITE_ZIP": "31216    ",
+    "ZONINGCODE": "R-1AAA      ",
+    "LEGAL_DESC": "                                             ",
+    "TAXDISTRIC": "11",
+    "HOMEEXEMPT": "S4   ",
+    "ACC": 1,
+    "DESIRE": "C",
+    "LASTNAME": "MALONE RICHARD M SR                     ",
+    "ADDRESS1": "6010 MEADOWS DRIVE                      ",
+    "ADDRESS2": "                                        ",
+    "ADDRESS3": "                                        ",
+    "CITY": "MACON               ",
+    "STATE": "GA",
+    "ZIP": "312166379 ",
+    "DEEDPAGE": "10744   57",
+    "PLOTPAGE": "          ",
+    "SALEPRICE": "0",
+    "SALEDATE": 1608595200000,
+    "REASON": "LA",
+    "INCOME": 0,
+    "FMVRES": "177439",
+    "FMVCOM": "0",
+    "FMVACC": "18151",
+    "LANDVAL": 64870,
+    "CURR_VAL": "260460",
+    "PREV_VAL": "239965",
+    "NEIGHBHOOD": "6389  ",
+    "SUBD_NAME": "                                        ",
+    "PCY": "    ",
+    "CCY": "    ",
+    "FLCY": "",
+    "DIGCLASS": "R",
+    "DIGSTRAT": "4",
+    "NWPARID": "O1300278",
+    "Shape__Area": 148189.03247070312,
+    "Shape__Length": 1568.751318504441
+   }
+  }
+ ]
+}

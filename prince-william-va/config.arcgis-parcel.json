@@ -1,0 +1,32 @@
+{
+  "countyName": "Prince William",
+  "state": "VA",
+  "fips": "51153",
+  "layer": "https://gisweb.pwcva.gov/arcgis/rest/services/GTS/CAMA_Parcels/MapServer/4/query",
+  "idField": "GPIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SubdivisionName",
+    "use_code": "CAMA_USECODE",
+    "acres": [
+      "CAMA_DeedAcre",
+      "Acreage"
+    ],
+    "instrument": "CAMA_CONVEYANCE",
+    "owner": [
+      "CAMA_OWNER_CUR"
+    ],
+    "mail_street": [
+      "CAMA_ADDRESS2"
+    ],
+    "mail_city": "CAMA_CITY",
+    "mail_state": "CAMA_STATE",
+    "mail_zip": "CAMA_ZIPCODE",
+    "situs_number": "StreetNumber",
+    "situs_street": "StreetName",
+    "situs_suffix": "StreetType",
+    "situs_unit": "UnitNumber",
+    "situs_city": "City",
+    "situs_zip": "ZipCode"
+  }
+}

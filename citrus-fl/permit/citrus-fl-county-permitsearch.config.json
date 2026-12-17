@@ -1,0 +1,12 @@
+{
+  "key": "citrus-fl-county-permitsearch",
+  "name": "Citrus County Permit Search Portal",
+  "vendor": "citrus-permitsearch",
+  "state": "FL",
+  "county": "citrus",
+  "countyName": "Citrus",
+  "fips": "12017",
+  "endpoint": "https://apps.citrusbocc.com/permitsearch/detail.xhtml",
+  "script": "elephant-xyz/county-scripts#108 citrus-fl/permit/citrus-fl-county-permitsearch.js",
+  "idParam": "apno"
+}

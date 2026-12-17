@@ -1,0 +1,400 @@
+{
+ "displayFieldName": "ChambersCADWeb.DBO.TaxParcels.Name",
+ "fieldAliases": {
+  "ChambersCADWeb.DBO.TaxParcels.OBJECTID": "OBJECTID",
+  "ChambersCADWeb.DBO.TaxParcels.Name": "Parcel Identification Number",
+  "ChambersCADWeb.DBO.TaxParcels.StatedArea": "Stated Area",
+  "ChambersCADWeb.DBO.TaxParcels.Parcel_CAMA": "Parcel_CAMA",
+  "ChambersCADWeb.DBO.Accounts.OBJECTID": "OBJECTID",
+  "ChambersCADWeb.DBO.Accounts.Id": "Id",
+  "ChambersCADWeb.DBO.Accounts.Parcel_Id": "Parcel_Id",
+  "ChambersCADWeb.DBO.Accounts.Sequence": "Sequence",
+  "ChambersCADWeb.DBO.Accounts.Account": "Account",
+  "ChambersCADWeb.DBO.Accounts.Owner_Name": "Owner_Name",
+  "ChambersCADWeb.DBO.Accounts.Owner_Id": "Owner_Id",
+  "ChambersCADWeb.DBO.Accounts.Interest": "Interest",
+  "ChambersCADWeb.DBO.Accounts.Acres": "Acres",
+  "ChambersCADWeb.DBO.Accounts.Careof": "Careof",
+  "ChambersCADWeb.DBO.Accounts.Is_Exempt": "Is_Exempt",
+  "ChambersCADWeb.DBO.Accounts.Abstract_Subdiv": "Abstract_Subdiv",
+  "ChambersCADWeb.DBO.Accounts.Abstract_Number": "Abstract_Number",
+  "ChambersCADWeb.DBO.Accounts.Block": "Block",
+  "ChambersCADWeb.DBO.Accounts.Tract_Lot": "Tract_Lot",
+  "ChambersCADWeb.DBO.Accounts.Legal1": "Legal1",
+  "ChambersCADWeb.DBO.Accounts.Legal2": "Legal2",
+  "ChambersCADWeb.DBO.Accounts.Legal3": "Legal3",
+  "ChambersCADWeb.DBO.Accounts.Legal4": "Legal4",
+  "ChambersCADWeb.DBO.Accounts.Primary_Category_Code": "Primary_Category_Code",
+  "ChambersCADWeb.DBO.Accounts.Location_Code": "Location_Code",
+  "ChambersCADWeb.DBO.Accounts.User_Code1": "User_Code1",
+  "ChambersCADWeb.DBO.Accounts.User_Code2": "User_Code2",
+  "ChambersCADWeb.DBO.Accounts.User_Code3": "User_Code3",
+  "ChambersCADWeb.DBO.Accounts.User_Code4": "User_Code4",
+  "ChambersCADWeb.DBO.Accounts.User_Code5": "User_Code5",
+  "ChambersCADWeb.DBO.Accounts.User_Code6": "User_Code6",
+  "ChambersCADWeb.DBO.Accounts.Deed_Volume": "Deed_Volume",
+  "ChambersCADWeb.DBO.Accounts.Deed_Page": "Deed_Page",
+  "ChambersCADWeb.DBO.Accounts.Market_Value": "Market_Value",
+  "ChambersCADWeb.DBO.Accounts.Prop_Street_Number": "Prop_Street_Number",
+  "ChambersCADWeb.DBO.Accounts.Prop_Street": "Prop_Street",
+  "ChambersCADWeb.DBO.Accounts.Prop_Street_Dir": "Prop_Street_Dir",
+  "ChambersCADWeb.DBO.Accounts.Prop_Street_Suffix": "Prop_Street_Suffix",
+  "ChambersCADWeb.DBO.Accounts.Prop_City": "Prop_City",
+  "ChambersCADWeb.DBO.Accounts.Prop_State": "Prop_State",
+  "ChambersCADWeb.DBO.Accounts.Prop_Zip5": "Prop_Zip5",
+  "ChambersCADWeb.DBO.Accounts.Prop_Zip4": "Prop_Zip4",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_Street": "Mailing_Address_Street",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_Overflow": "Mailing_Address_Overflow",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_City": "Mailing_Address_City",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_State": "Mailing_Address_State",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip5": "Mailing_Address_Zip5",
+  "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip4": "Mailing_Address_Zip4",
+  "ChambersCADWeb.DBO.Accounts.Expr1": "Expr1",
+  "ChambersCADWeb.DBO.Accounts.Ownership_Id": "Ownership_Id"
+ },
+ "fields": [
+  {
+   "name": "ChambersCADWeb.DBO.TaxParcels.OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.TaxParcels.Name",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Identification Number",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.TaxParcels.StatedArea",
+   "type": "esriFieldTypeString",
+   "alias": "Stated Area",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.TaxParcels.Parcel_CAMA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel_CAMA"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Id",
+   "type": "esriFieldTypeInteger",
+   "alias": "Id"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Parcel_Id",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel_Id"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Sequence",
+   "type": "esriFieldTypeInteger",
+   "alias": "Sequence"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Account",
+   "type": "esriFieldTypeString",
+   "alias": "Account",
+   "length": 24
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Owner_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Owner_Name",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Owner_Id",
+   "type": "esriFieldTypeInteger",
+   "alias": "Owner_Id"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Interest",
+   "type": "esriFieldTypeDouble",
+   "alias": "Interest"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Careof",
+   "type": "esriFieldTypeString",
+   "alias": "Careof",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Is_Exempt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Is_Exempt"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Abstract_Subdiv",
+   "type": "esriFieldTypeString",
+   "alias": "Abstract_Subdiv",
+   "length": 20
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Abstract_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Abstract_Number",
+   "length": 20
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 8
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Tract_Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Tract_Lot",
+   "length": 20
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Legal1",
+   "type": "esriFieldTypeString",
+   "alias": "Legal1",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Legal2",
+   "type": "esriFieldTypeString",
+   "alias": "Legal2",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Legal3",
+   "type": "esriFieldTypeString",
+   "alias": "Legal3",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Legal4",
+   "type": "esriFieldTypeString",
+   "alias": "Legal4",
+   "length": 50
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Primary_Category_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Primary_Category_Code",
+   "length": 3
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Location_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Location_Code",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code1",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code1",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code2",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code2",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code3",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code3",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code4",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code4",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code5",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code5",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.User_Code6",
+   "type": "esriFieldTypeString",
+   "alias": "User_Code6",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Deed_Volume",
+   "type": "esriFieldTypeString",
+   "alias": "Deed_Volume",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Deed_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Deed_Page",
+   "length": 10
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Market_Value",
+   "type": "esriFieldTypeInteger",
+   "alias": "Market_Value"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Street_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Street_Number",
+   "length": 7
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Street",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Street",
+   "length": 24
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Street_Dir",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Street_Dir",
+   "length": 3
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Street_Suffix",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Street_Suffix",
+   "length": 5
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_City",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_City",
+   "length": 21
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_State",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_State",
+   "length": 2
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Zip5",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Zip5",
+   "length": 5
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Prop_Zip4",
+   "type": "esriFieldTypeString",
+   "alias": "Prop_Zip4",
+   "length": 4
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_Street",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_Street",
+   "length": 35
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_Overflow",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_Overflow",
+   "length": 35
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_City",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_City",
+   "length": 21
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_State",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_State",
+   "length": 2
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip5",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_Zip5",
+   "length": 5
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip4",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address_Zip4",
+   "length": 4
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Expr1",
+   "type": "esriFieldTypeDouble",
+   "alias": "Expr1"
+  },
+  {
+   "name": "ChambersCADWeb.DBO.Accounts.Ownership_Id",
+   "type": "esriFieldTypeInteger",
+   "alias": "Ownership_Id"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "ChambersCADWeb.DBO.TaxParcels.OBJECTID": 3691970,
+    "ChambersCADWeb.DBO.TaxParcels.Name": "18904",
+    "ChambersCADWeb.DBO.TaxParcels.StatedArea": "0.34",
+    "ChambersCADWeb.DBO.TaxParcels.Parcel_CAMA": 18904.0,
+    "ChambersCADWeb.DBO.Accounts.OBJECTID": 3023043,
+    "ChambersCADWeb.DBO.Accounts.Id": 12409,
+    "ChambersCADWeb.DBO.Accounts.Parcel_Id": 18904.0,
+    "ChambersCADWeb.DBO.Accounts.Sequence": 1,
+    "ChambersCADWeb.DBO.Accounts.Account": "52500-00071-00000-001400",
+    "ChambersCADWeb.DBO.Accounts.Owner_Name": "IMLER ELIZABETH & WILSON JOHN & ROBERT &",
+    "ChambersCADWeb.DBO.Accounts.Owner_Id": 60357,
+    "ChambersCADWeb.DBO.Accounts.Interest": 1.0,
+    "ChambersCADWeb.DBO.Accounts.Acres": 0.369,
+    "ChambersCADWeb.DBO.Accounts.Careof": "PEARSON GINGER",
+    "ChambersCADWeb.DBO.Accounts.Is_Exempt": 0,
+    "ChambersCADWeb.DBO.Accounts.Abstract_Subdiv": " ",
+    "ChambersCADWeb.DBO.Accounts.Abstract_Number": " ",
+    "ChambersCADWeb.DBO.Accounts.Block": " ",
+    "ChambersCADWeb.DBO.Accounts.Tract_Lot": " ",
+    "ChambersCADWeb.DBO.Accounts.Legal1": "14-15      SOUTHSHORE",
+    "ChambersCADWeb.DBO.Accounts.Legal2": "3FT",
+    "ChambersCADWeb.DBO.Accounts.Legal3": null,
+    "ChambersCADWeb.DBO.Accounts.Legal4": null,
+    "ChambersCADWeb.DBO.Accounts.Primary_Category_Code": "A4",
+    "ChambersCADWeb.DBO.Accounts.Location_Code": "44",
+    "ChambersCADWeb.DBO.Accounts.User_Code1": null,
+    "ChambersCADWeb.DBO.Accounts.User_Code2": null,
+    "ChambersCADWeb.DBO.Accounts.User_Code3": null,
+    "ChambersCADWeb.DBO.Accounts.User_Code4": null,
+    "ChambersCADWeb.DBO.Accounts.User_Code5": null,
+    "ChambersCADWeb.DBO.Accounts.User_Code6": null,
+    "ChambersCADWeb.DBO.Accounts.Deed_Volume": null,
+    "ChambersCADWeb.DBO.Accounts.Deed_Page": null,
+    "ChambersCADWeb.DBO.Accounts.Market_Value": null,
+    "ChambersCADWeb.DBO.Accounts.Prop_Street_Number": "1222",
+    "ChambersCADWeb.DBO.Accounts.Prop_Street": "RIDGE ST",
+    "ChambersCADWeb.DBO.Accounts.Prop_Street_Dir": null,
+    "ChambersCADWeb.DBO.Accounts.Prop_Street_Suffix": null,
+    "ChambersCADWeb.DBO.Accounts.Prop_City": "SMITH POINT",
+    "ChambersCADWeb.DBO.Accounts.Prop_State": "TX",
+    "ChambersCADWeb.DBO.Accounts.Prop_Zip5": null,
+    "ChambersCADWeb.DBO.Accounts.Prop_Zip4": null,
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_Street": "10919 PRESTON TRAILS DR",
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_Overflow": null,
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_City": "AUSTIN",
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_State": "TX",
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip5": "78747",
+    "ChambersCADWeb.DBO.Accounts.Mailing_Address_Zip4": null,
+    "ChambersCADWeb.DBO.Accounts.Expr1": 18904.0,
+    "ChambersCADWeb.DBO.Accounts.Ownership_Id": 17692
+   }
+  }
+ ]
+}

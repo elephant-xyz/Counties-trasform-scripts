@@ -1,0 +1,12 @@
+{
+  "key": "pickaway-oh-county-permits-issued",
+  "name": "Pickaway County Building Permits Issued",
+  "vendor": "files",
+  "state": "OH",
+  "county": "pickaway",
+  "fips": "39129",
+  "endpoint": "https://pickawaycountyohio.gov/offices/building/",
+  "script": "elephant-xyz/county-scripts#107 pickaway-oh/permit/pickaway-oh-county-permits-issued.js",
+  "status": "recorded",
+  "reason": "The source publishes an HTML list of report files; the 3 newest were saved. No handler was built: each capture lists many permits (no per-permit request), so a property-level Seed cannot cite it."
+}

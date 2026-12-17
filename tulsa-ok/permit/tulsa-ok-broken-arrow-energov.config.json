@@ -1,0 +1,11 @@
+{
+  "key": "tulsa-ok-broken-arrow-energov",
+  "name": "City of Broken Arrow Citizen Self Service (EnerGov)",
+  "vendor": "energov",
+  "state": "OK",
+  "county": "tulsa",
+  "countyName": "Tulsa",
+  "fips": "40143",
+  "endpoint": "https://selfservice.brokenarrowok.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 tulsa-ok/permit/tulsa-ok-broken-arrow-energov.js"
+}

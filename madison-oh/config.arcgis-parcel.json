@@ -1,0 +1,31 @@
+{
+  "countyName": "Madison",
+  "state": "OH",
+  "fips": "39097",
+  "layer": "https://services8.arcgis.com/HCOT30BFUWvevW8A/arcgis/rest/services/Parcels_Engineer/FeatureServer/13/query",
+  "idField": "TAXPIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "Number",
+    "situs_street": "Street",
+    "situs_suffix": "StreetSuff",
+    "situs_unit": "Unit",
+    "situs_zip": "ZipCode",
+    "owner": [
+      "Owner_Co_3"
+    ],
+    "mail_street": [
+      "Owner_Cont"
+    ],
+    "mail_city": "Owner_Co_1",
+    "mail_state": "Owner_Co_4",
+    "mail_zip": "Owner_Co_5",
+    "legal": [
+      "Legal_Desc"
+    ],
+    "acres": "ACREAGE",
+    "sale_date": "XFER_DATE",
+    "situs_city": "City",
+    "deed_ref": "DEED"
+  }
+}

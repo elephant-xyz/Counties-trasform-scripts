@@ -1,0 +1,35 @@
+{
+  "key": "cuyahoga-oh-cleveland-arcgis",
+  "name": "City of Cleveland Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "OH",
+  "county": "cuyahoga",
+  "countyName": "Cuyahoga",
+  "fips": "39035",
+  "endpoint": "https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Building_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 cuyahoga-oh/permit/cuyahoga-oh-cleveland-arcgis.js",
+  "fields": {
+    "permit_number": "PERMIT_ID",
+    "parcel": "PARCEL_NUMBER",
+    "address": "PRIMARY_ADDRESS",
+    "status": [
+      "CURRENT_TASK_STATUS"
+    ],
+    "applied": "FILE_DATE",
+    "issued": "ISSUE_DATE",
+    "fee": "TOTAL_FEES_PAID",
+    "type": [
+      "PERMIT_CATEGORY",
+      "JOB_DESCRIPTION",
+      "PERMIT_SUBTYPE",
+      "PERMIT_TYPE"
+    ],
+    "description": [
+      "WORK_DESCRIPTION"
+    ],
+    "contractor": [
+      "CONTRATOR_BUSINESS_NAME",
+      "CONTRACTOR_NAME"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "delaware-oh-county-reports",
+  "name": "Delaware County Building Safety Permit Reports",
+  "vendor": "files",
+  "state": "OH",
+  "county": "delaware",
+  "fips": "39041",
+  "endpoint": "https://buildingsafety.co.delaware.oh.us/reports/",
+  "script": "elephant-xyz/county-scripts#107 delaware-oh/permit/delaware-oh-county-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). The 3 newest reports were downloaded, but no handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit."
+}

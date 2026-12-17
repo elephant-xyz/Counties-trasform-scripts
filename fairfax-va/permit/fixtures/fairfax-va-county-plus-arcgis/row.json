@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "VA",
+ "county": "fairfax",
+ "sourceKey": "fairfax-va-county-plus-arcgis",
+ "permitNumber": "ALTC-2026-02266",
+ "requestIdentifier": "fairfax-va-county-plus-arcgis:ALTC-2026-02266",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/ioennV6PpG5Xodq0/ArcGIS/rest/services/Building_Records_PLUS/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "RECORDID='ALTC-2026-02266'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:58:05.204Z"
+ }
+}

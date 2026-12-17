@@ -1,0 +1,11 @@
+{
+  "key": "pima-az-tucson-energov",
+  "name": "City of Tucson TDC Online (EnerGov)",
+  "vendor": "energov",
+  "state": "AZ",
+  "county": "pima",
+  "countyName": "Pima",
+  "fips": "04019",
+  "endpoint": "https://cityoftucsonaz-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 pima-az/permit/pima-az-tucson-energov.js"
+}

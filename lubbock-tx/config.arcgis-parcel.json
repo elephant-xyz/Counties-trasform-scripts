@@ -1,0 +1,35 @@
+{
+  "countyName": "Lubbock",
+  "state": "TX",
+  "fips": "48303",
+  "layer": "https://gis.lubbockcad.org/arcgis/rest/services/LubbockCADWebService/MapServer/129/query",
+  "idField": "PROP_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Legal"
+    ],
+    "year_built": "YearBuilt",
+    "living_area": "TotSqftLvg",
+    "acres": "LandSizeAC",
+    "lot_sqft": "LandSizeFT",
+    "land_value": "LandValue",
+    "market_value": "TotalValue",
+    "sale_date": "SaleDate",
+    "deed_book": "DeedBook",
+    "deed_page": "DeedPage",
+    "instrument": "InstrNum",
+    "owner": [
+      "OName"
+    ],
+    "mail_street": [
+      "OAddr1",
+      "OAddr2",
+      "OAddr3"
+    ],
+    "mail_city": "OwnerCity",
+    "mail_state": "OwnerState",
+    "mail_zip": "OwnerZip",
+    "situs": "Situs"
+  }
+}

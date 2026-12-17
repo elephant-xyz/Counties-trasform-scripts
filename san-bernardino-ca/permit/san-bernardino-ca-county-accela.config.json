@@ -1,0 +1,13 @@
+{
+  "key": "san-bernardino-ca-county-accela",
+  "name": "San Bernardino County EZ Online Permitting (Accela Citizen Access)",
+  "vendor": "accela",
+  "state": "CA",
+  "county": "san-bernardino",
+  "countyName": "San Bernardino",
+  "fips": "06071",
+  "endpoint": "https://ezpermits.sbcounty.gov/SBC",
+  "script": "elephant-xyz/county-scripts#102 san-bernardino-ca/permit/san-bernardino-ca-county-accela.js",
+  "status": "recorded",
+  "reason": "The Accela portal answered robots.txt and the search page with HTTP 302 (redirect away from the public search); the test host does not follow redirects and the script stops. Not tested further."
+}

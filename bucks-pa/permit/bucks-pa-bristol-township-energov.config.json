@@ -1,0 +1,11 @@
+{
+  "key": "bucks-pa-bristol-township-energov",
+  "name": "Bristol Township License and Permitting Self-Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "PA",
+  "county": "bucks",
+  "countyName": "Bucks",
+  "fips": "42017",
+  "endpoint": "https://bristoltownshippa-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 bucks-pa/permit/bucks-pa-bristol-township-energov.js"
+}

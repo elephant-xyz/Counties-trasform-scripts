@@ -1,0 +1,17 @@
+{
+  "key": "madison-al-madison-esuite",
+  "name": "City of Madison eSuite Permits",
+  "vendor": "esuite",
+  "state": "AL",
+  "county": "madison",
+  "countyName": "Madison",
+  "fips": "01089",
+  "endpoint": "https://buildportal.madisonal.gov/esuite.permits",
+  "script": "elephant-xyz/county-scripts#141 madison-al/permit/madison-al-madison-esuite.js",
+  "parcelPattern": "^[0-9][0-9.-]{18,25}$",
+  "parcelLookup": {
+    "layer": "https://maps.madisonal.gov/server/rest/services/Development_Dashboard_Base_MIL1/MapServer/1/query",
+    "idField": "ParcelNum",
+    "situs": "PropertyAddress"
+  }
+}

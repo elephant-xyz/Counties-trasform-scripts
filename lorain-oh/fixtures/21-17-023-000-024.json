@@ -1,0 +1,449 @@
+{
+ "displayFieldName": "District_Name",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PIN": "PIN",
+  "GlobalID": "GlobalID",
+  "Extract_ID": "Extract ID",
+  "Property_ID": "Property ID",
+  "Parcel_Number": "Parcel Number",
+  "Parcel_Number_U": "Parcel Number U",
+  "Tax_Year": "Tax Year",
+  "District_Code": "District Code",
+  "District_Name": "District Name",
+  "District": "District",
+  "Land_Use_Code": "Land Use Code",
+  "Land_Use_Name": "Land Use Name",
+  "Land_Use": "Land Use",
+  "Class": "Class",
+  "School_District": "School District",
+  "Acres": "Acres",
+  "Listed_Name": "Listed Name",
+  "Deed_Volume": "Deed Volume",
+  "Deed_Page": "Deed Page",
+  "Date_Conveyed": "Date Conveyed",
+  "Consideration": "Consideration",
+  "Valid_Sale": "Valid Sale",
+  "Appraised_Land_100": "Appraised Land 100",
+  "Appraised_Improvement_100": "Appraised Improvement 100",
+  "Appraised_Total_100": "Appraised Total 100",
+  "Taxable_Land_100": "Taxable Land 100",
+  "Taxable_Improvement_100": "Taxable Improvement 100",
+  "Taxable_Total_100": "Taxable Total 100",
+  "Has_CAUV": "Has CAUV",
+  "Has_Exemption": "Has Exemption",
+  "Has_Abatement": "Has Abatement",
+  "Current_Tax": "Current Tax",
+  "Prior_Tax": "Prior Tax",
+  "Paid": "Paid",
+  "Has_Contract": "Has Contract",
+  "Legal_Description": "Legal Description",
+  "Location_Address": "Location Address",
+  "Location_City_State_Zip": "Location City State Zip",
+  "Owner_Contact_Name": "Owner Contact Name",
+  "Owner_Contact_Address": "Owner Contact Address",
+  "Owner_Contact_City": "Owner Contact City",
+  "Owner_Contact_State": "Owner Contact State",
+  "Owner_Contact_ZipCode": "Owner Contact ZipCode",
+  "Owner_Contact_Country": "Owner Contact Country",
+  "Taxpayer_Contact_Name": "Taxpayer Contact Name",
+  "Taxpayer_Contact_Address": "Taxpayer Contact Address",
+  "Taxpayer_Contact_City": "Taxpayer Contact City",
+  "Taxpayer_Contact_State": "Taxpayer Contact State",
+  "Taxpayer_Contact_ZipCode": "Taxpayer Contact ZipCode",
+  "Taxpayer_Contact_Country": "Taxpayer Contact Country",
+  "Date_Conveyed_Query": "Date Conveyed Query",
+  "Shape_Length": "Shape_Length",
+  "Shape_Area": "Shape_Area",
+  "RetiredByRecord_Last": "RetiredByRecord_Last",
+  "Auditor_Link": "Auditor Link",
+  "Treasurer_Link": "Treasurer Link"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 20
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "Extract_ID",
+   "type": "esriFieldTypeDouble",
+   "alias": "Extract ID"
+  },
+  {
+   "name": "Property_ID",
+   "type": "esriFieldTypeDouble",
+   "alias": "Property ID"
+  },
+  {
+   "name": "Parcel_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number",
+   "length": 255
+  },
+  {
+   "name": "Parcel_Number_U",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number U",
+   "length": 255
+  },
+  {
+   "name": "Tax_Year",
+   "type": "esriFieldTypeDouble",
+   "alias": "Tax Year"
+  },
+  {
+   "name": "District_Code",
+   "type": "esriFieldTypeDouble",
+   "alias": "District Code"
+  },
+  {
+   "name": "District_Name",
+   "type": "esriFieldTypeString",
+   "alias": "District Name",
+   "length": 255
+  },
+  {
+   "name": "District",
+   "type": "esriFieldTypeString",
+   "alias": "District",
+   "length": 255
+  },
+  {
+   "name": "Land_Use_Code",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Use Code"
+  },
+  {
+   "name": "Land_Use_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use Name",
+   "length": 255
+  },
+  {
+   "name": "Land_Use",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use",
+   "length": 255
+  },
+  {
+   "name": "Class",
+   "type": "esriFieldTypeString",
+   "alias": "Class",
+   "length": 255
+  },
+  {
+   "name": "School_District",
+   "type": "esriFieldTypeString",
+   "alias": "School District",
+   "length": 255
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "Listed_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Listed Name",
+   "length": 255
+  },
+  {
+   "name": "Deed_Volume",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Volume",
+   "length": 255
+  },
+  {
+   "name": "Deed_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Page",
+   "length": 255
+  },
+  {
+   "name": "Date_Conveyed",
+   "type": "esriFieldTypeString",
+   "alias": "Date Conveyed",
+   "length": 255
+  },
+  {
+   "name": "Consideration",
+   "type": "esriFieldTypeDouble",
+   "alias": "Consideration"
+  },
+  {
+   "name": "Valid_Sale",
+   "type": "esriFieldTypeString",
+   "alias": "Valid Sale",
+   "length": 255
+  },
+  {
+   "name": "Appraised_Land_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Land 100"
+  },
+  {
+   "name": "Appraised_Improvement_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Improvement 100"
+  },
+  {
+   "name": "Appraised_Total_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised Total 100"
+  },
+  {
+   "name": "Taxable_Land_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxable Land 100"
+  },
+  {
+   "name": "Taxable_Improvement_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxable Improvement 100"
+  },
+  {
+   "name": "Taxable_Total_100",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxable Total 100"
+  },
+  {
+   "name": "Has_CAUV",
+   "type": "esriFieldTypeString",
+   "alias": "Has CAUV",
+   "length": 255
+  },
+  {
+   "name": "Has_Exemption",
+   "type": "esriFieldTypeString",
+   "alias": "Has Exemption",
+   "length": 255
+  },
+  {
+   "name": "Has_Abatement",
+   "type": "esriFieldTypeString",
+   "alias": "Has Abatement",
+   "length": 255
+  },
+  {
+   "name": "Current_Tax",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Tax"
+  },
+  {
+   "name": "Prior_Tax",
+   "type": "esriFieldTypeDouble",
+   "alias": "Prior Tax"
+  },
+  {
+   "name": "Paid",
+   "type": "esriFieldTypeDouble",
+   "alias": "Paid"
+  },
+  {
+   "name": "Has_Contract",
+   "type": "esriFieldTypeString",
+   "alias": "Has Contract",
+   "length": 255
+  },
+  {
+   "name": "Legal_Description",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description",
+   "length": 255
+  },
+  {
+   "name": "Location_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Location Address",
+   "length": 255
+  },
+  {
+   "name": "Location_City_State_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Location City State Zip",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact Name",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact Address",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_City",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact City",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_State",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact State",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_ZipCode",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact ZipCode",
+   "length": 255
+  },
+  {
+   "name": "Owner_Contact_Country",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Contact Country",
+   "length": 255
+  },
+  {
+   "name": "Taxpayer_Contact_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact Name",
+   "length": 255
+  },
+  {
+   "name": "Taxpayer_Contact_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact Address",
+   "length": 255
+  },
+  {
+   "name": "Taxpayer_Contact_City",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact City",
+   "length": 255
+  },
+  {
+   "name": "Taxpayer_Contact_State",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact State",
+   "length": 255
+  },
+  {
+   "name": "Taxpayer_Contact_ZipCode",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxpayer Contact ZipCode"
+  },
+  {
+   "name": "Taxpayer_Contact_Country",
+   "type": "esriFieldTypeString",
+   "alias": "Taxpayer Contact Country",
+   "length": 255
+  },
+  {
+   "name": "Date_Conveyed_Query",
+   "type": "esriFieldTypeDate",
+   "alias": "Date Conveyed Query",
+   "length": 8
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  },
+  {
+   "name": "RetiredByRecord_Last",
+   "type": "esriFieldTypeGUID",
+   "alias": "RetiredByRecord_Last",
+   "length": 38
+  },
+  {
+   "name": "Auditor_Link",
+   "type": "esriFieldTypeString",
+   "alias": "Auditor Link",
+   "length": 255
+  },
+  {
+   "name": "Treasurer_Link",
+   "type": "esriFieldTypeString",
+   "alias": "Treasurer Link",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 12,
+    "PIN": "2117023000024",
+    "GlobalID": "{BADDA43B-9755-4D65-9685-A1716C15C35C}",
+    "Extract_ID": 372,
+    "Property_ID": 193759,
+    "Parcel_Number": "21-17-023-000-024",
+    "Parcel_Number_U": "2117023000024",
+    "Tax_Year": 2025,
+    "District_Code": 39,
+    "District_Name": "HUNTINGTON TWP/BLACK RIVER LSD",
+    "District": "39-HUNTINGTON TWP/BLACK RIVER LSD",
+    "Land_Use_Code": 511,
+    "Land_Use_Name": "SINGLE FAMILY DWELLING - UNPLATTED 0 - 9.99 ACRES",
+    "Land_Use": "511-SINGLE FAMILY DWELLING - UNPLATTED 0 - 9.99 ACRES",
+    "Class": "Residential",
+    "School_District": "BLACK RIVER LSD",
+    "Acres": 6.07,
+    "Listed_Name": "SEABOLD SCOTT D & TERRI A SEAGOLD",
+    "Deed_Volume": "20130458708",
+    "Deed_Page": "",
+    "Date_Conveyed": "4/26/2013 12:00:00 AM",
+    "Consideration": 56000,
+    "Valid_Sale": "True",
+    "Appraised_Land_100": 73350,
+    "Appraised_Improvement_100": 261490,
+    "Appraised_Total_100": 334840,
+    "Taxable_Land_100": 73350,
+    "Taxable_Improvement_100": 261490,
+    "Taxable_Total_100": 334840,
+    "Has_CAUV": "NO",
+    "Has_Exemption": "NO",
+    "Has_Abatement": "NO",
+    "Current_Tax": 3737.27,
+    "Prior_Tax": 0,
+    "Paid": 3737.27,
+    "Has_Contract": "NO",
+    "Legal_Description": "FROM -023",
+    "Location_Address": "28582 WEST RD",
+    "Location_City_State_Zip": "SPENCER OH 44275",
+    "Owner_Contact_Name": "SEABOLD SCOTT D",
+    "Owner_Contact_Address": "39607 BANKS RD",
+    "Owner_Contact_City": "GRAFTON",
+    "Owner_Contact_State": "OH",
+    "Owner_Contact_ZipCode": "44044",
+    "Owner_Contact_Country": "",
+    "Taxpayer_Contact_Name": "SEABOLD SCOTT & TERRI",
+    "Taxpayer_Contact_Address": "28582 WEST RD",
+    "Taxpayer_Contact_City": "SPENCER",
+    "Taxpayer_Contact_State": "OH",
+    "Taxpayer_Contact_ZipCode": 44275,
+    "Taxpayer_Contact_Country": "",
+    "Date_Conveyed_Query": 1366934400000,
+    "Shape_Length": 2139.033544859904,
+    "Shape_Area": 258798.58809582234,
+    "RetiredByRecord_Last": null,
+    "Auditor_Link": "https://loraincountyauditor.gov/RealEstate/Default/lookup?number=21-17-023-000-024",
+    "Treasurer_Link": ""
+   }
+  }
+ ]
+}

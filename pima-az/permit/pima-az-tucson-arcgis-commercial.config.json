@@ -1,0 +1,34 @@
+{
+  "key": "pima-az-tucson-arcgis-commercial",
+  "name": "City of Tucson PDSD Commercial Building Permits (GIS)",
+  "vendor": "arcgis",
+  "state": "AZ",
+  "county": "pima",
+  "countyName": "Pima",
+  "fips": "04019",
+  "endpoint": "https://gis.tucsonaz.gov/arcgis/rest/services/PublicMaps/PermitsCode/MapServer/81/query",
+  "script": "elephant-xyz/county-scripts#107 pima-az/permit/pima-az-tucson-arcgis-commercial.js",
+  "fields": {
+    "permit_number": "NUMBER",
+    "parcel": "PARCEL",
+    "address": "ADDRESS",
+    "address_unit": "UNITORSUITE",
+    "city": "CITY",
+    "zip": "POSTALCODE",
+    "status": "STATUS",
+    "applied": "APPLYDATE",
+    "issued": "ISSUEDATE",
+    "completed": "COMPLETEDATE",
+    "type": [
+      "TYPE",
+      "WORKCLASS"
+    ],
+    "action": [
+      "WORKCLASS"
+    ],
+    "description": [
+      "PROJECTNAME",
+      "DESCRIPTION"
+    ]
+  }
+}

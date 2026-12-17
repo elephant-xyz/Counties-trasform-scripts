@@ -1,0 +1,27 @@
+{
+  "key": "davidson-tn-nashville-permit-applications-arcgis",
+  "name": "Metro Nashville Building Permit Applications (open data)",
+  "vendor": "arcgis",
+  "state": "TN",
+  "county": "davidson",
+  "countyName": "Davidson",
+  "fips": "47037",
+  "endpoint": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Building_Permit_Applications_Feature_Layer_view/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 davidson-tn/permit/davidson-tn-nashville-permit-applications-arcgis.js",
+  "fields": {
+    "permit_number": "Permit__",
+    "parcel": "Parcel",
+    "address": "Address",
+    "city": "City",
+    "state": "State",
+    "zip": "ZIP",
+    "type": [
+      "Permit_Type_Description",
+      "Permit_Subtype_Description"
+    ],
+    "description": [
+      "Purpose"
+    ],
+    "applied": "Date_Entered"
+  }
+}

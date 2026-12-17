@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TN",
+ "county": "shelby",
+ "sourceKey": "shelby-tn-memphis-dpd-permits-arcgis",
+ "permitNumber": "COO-26-001000",
+ "requestIdentifier": "shelby-tn-memphis-dpd-permits-arcgis:COO-26-001000",
+ "recordDate": "2026-11-30",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/DPD_Building_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "Record_ID='COO-26-001000'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:02:26.446Z"
+ }
+}

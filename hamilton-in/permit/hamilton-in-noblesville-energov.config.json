@@ -1,0 +1,11 @@
+{
+  "key": "hamilton-in-noblesville-energov",
+  "name": "City of Noblesville EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "IN",
+  "county": "hamilton",
+  "countyName": "Hamilton",
+  "fips": "18057",
+  "endpoint": "https://noblesvillein-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#101 hamilton-in/permit/hamilton-in-noblesville-energov.js"
+}

@@ -1,0 +1,57 @@
+{
+  "countyName": "Montgomery",
+  "state": "TX",
+  "fips": "48339",
+  "layer": "https://services1.arcgis.com/PRoAPGnMSUqvTrzq/arcgis/rest/services/Tax_Parcel_view/FeatureServer/0/query",
+  "idField": "pid",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legalDescription"
+    ],
+    "year_built": "imprvActualYearBuilt",
+    "living_area": "imprvMainArea",
+    "use_code": "stateCd",
+    "tax_year": "pYear",
+    "owner": [
+      "ownerName"
+    ],
+    "mail_street": [
+      "ownerAddress"
+    ],
+    "situs": "situs"
+  },
+  "useCodes": {
+    "A1": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "A2": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "B1": {
+      "property_usage_type": "Residential",
+      "property_type": "MultipleFamily"
+    },
+    "B2": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex",
+      "property_type": "Duplex"
+    },
+    "C1": {
+      "property_type": "VacantLand"
+    },
+    "D1": {
+      "property_usage_type": "Agricultural",
+      "property_type": "LandParcel"
+    },
+    "F1": {
+      "property_usage_type": "Commercial"
+    },
+    "F2": {
+      "property_usage_type": "Industrial"
+    }
+  }
+}

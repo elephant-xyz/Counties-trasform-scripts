@@ -1,0 +1,39 @@
+{
+  "countyName": "Weld",
+  "state": "CO",
+  "fips": "08123",
+  "layer": "https://services.arcgis.com/ewjSqmSyHJnkfBLL/ArcGIS/rest/services/Parcels_open_data/FeatureServer/0/query",
+  "idField": "PARCEL",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL"
+    ],
+    "subdivision": "SUBNAME",
+    "use_desc": "ACCTTYPE",
+    "acres": "GIS_Acres",
+    "land_value": "LANDACT",
+    "building_value": "IMPACT",
+    "market_value": "TOTALACT",
+    "assessed_value": "TOTALASD",
+    "sale_date": "SALEDT",
+    "sale_price": "SALEP",
+    "instrument": "RECEPTION_",
+    "owner": [
+      "NAME"
+    ],
+    "mail_street": [
+      "ADDRESS1",
+      "ADDRESS2"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIPCODE",
+    "situs_number": "STREETNO",
+    "situs_predir": "STREETDIR",
+    "situs_street": "STREETNAME",
+    "situs_suffix": "STREETSUF",
+    "latitude": "latitude",
+    "longitude": "longitude"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "ada-id-boise-accela",
+  "name": "Boise Permitting and Licensing (Accela Citizen Access)",
+  "vendor": "accela",
+  "state": "ID",
+  "county": "ada",
+  "fips": "16001",
+  "endpoint": "https://permits.cityofboise.org/CitizenAccess",
+  "script": "elephant-xyz/county-scripts#107 ada-id/permit/ada-id-boise-accela.js",
+  "status": "recorded",
+  "reason": "Accela answered with a human check (CAPTCHA). Not bypassed: blocked."
+}

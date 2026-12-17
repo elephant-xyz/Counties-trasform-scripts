@@ -1,0 +1,244 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "serverGens": {
+  "minServerGen": 17268302,
+  "serverGen": 20336000
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBDIVISION_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIVISION_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "X_COORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "Center X Coordinate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Y_COORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "Center Y Coordinate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_NUM2",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "LOT_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PHASE",
+   "type": "esriFieldTypeString",
+   "alias": "PHASE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDLOT",
+   "type": "esriFieldTypeString",
+   "alias": "LANDLOT",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "DISTRICT",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_USE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_USE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_USE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_USE_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "STREET_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": "NEWID() WITH VALUES"
+  },
+  {
+   "name": "BldgActualYearBuilt",
+   "type": "esriFieldTypeDate",
+   "alias": "BldgActualYearBuilt",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BldgEYB",
+   "type": "esriFieldTypeDate",
+   "alias": "BldgEYB",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PARCEL_ID": "001-01001000",
+    "OWNER_NAME": "HENRY COUNTY LAND COMPANY LLC",
+    "STREET_NAME": "TALMADGE",
+    "STREET_ADDRESS": "280 TALMADGE RD",
+    "SUBDIVISION_NAME": null,
+    "ACRES": 54.64,
+    "X_COORD": 2247612.34177675,
+    "Y_COORD": 1249395.39507695,
+    "STREET_NUM": "280",
+    "LOT_NUM": null,
+    "PHASE": null,
+    "LANDLOT": "163",
+    "DISTRICT": "6",
+    "LAND_USE": null,
+    "LAND_USE_CODE": null,
+    "STREET_TYPE": "RD",
+    "Shape__Area": 2316572.8244628906,
+    "Shape__Length": 6670.158489972373,
+    "GlobalID": "bbd3fe86-260f-476e-8cff-84ff4c12969a",
+    "BldgActualYearBuilt": null,
+    "BldgEYB": null
+   }
+  }
+ ]
+}

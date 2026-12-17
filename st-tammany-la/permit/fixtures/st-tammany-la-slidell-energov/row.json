@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "LA",
+ "county": "st-tammany",
+ "sourceKey": "st-tammany-la-slidell-energov",
+ "permitNumber": "LNDCLR2026-0001",
+ "requestIdentifier": "st-tammany-la-slidell-energov:LNDCLR2026-0001",
+ "recordDate": "2026-01-28",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofslidellla-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"LNDCLR2026-0001\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:02:56.698Z"
+ }
+}

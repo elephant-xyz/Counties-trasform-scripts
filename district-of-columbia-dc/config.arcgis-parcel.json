@@ -1,0 +1,45 @@
+{
+  "countyName": "District of Columbia",
+  "state": "DC",
+  "fips": "11001",
+  "layer": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/40/query",
+  "idField": "SSL",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "USECODE",
+    "use_desc": "PROPTYPE",
+    "lot_sqft": "LANDAREA",
+    "tax_year": [
+      "EFFECTIVETAXYEAR",
+      "CY1YEAR"
+    ],
+    "land_value": "PHASELAND",
+    "building_value": "PHASEBUILD",
+    "assessed_value": "ASSESSMENT",
+    "tax_amount": "ANNUALTAX",
+    "sale_date": "SALEDATE",
+    "sale_price": "SALEPRICE",
+    "instrument": "INSTNO",
+    "owner": [
+      "OWNERNAME",
+      "OWNNAME2"
+    ],
+    "mail_street": [
+      "ADDRESS1",
+      "ADDRESS2"
+    ],
+    "mail_city": "CITYSTZIP",
+    "situs_number": "LOWNUMBER",
+    "situs_street": "STREETNAME",
+    "situs_postdir": "QDRNTNAME",
+    "situs_unit": "UNITNUMBER"
+  },
+  "useCodes": {
+    "074": {
+      "property_usage_type": "Warehouse"
+    },
+    "075": {
+      "property_usage_type": "Warehouse"
+    }
+  }
+}

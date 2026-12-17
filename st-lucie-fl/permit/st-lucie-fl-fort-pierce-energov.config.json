@@ -1,0 +1,11 @@
+{
+  "key": "st-lucie-fl-fort-pierce-energov",
+  "name": "City of Fort Pierce EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "st-lucie",
+  "countyName": "St. Lucie",
+  "fips": "12111",
+  "endpoint": "https://fortpiercefl-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 st-lucie-fl/permit/st-lucie-fl-fort-pierce-energov.js"
+}

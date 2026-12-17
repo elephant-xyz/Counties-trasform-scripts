@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "craven",
+ "sourceKey": "craven-nc-county-energov",
+ "permitNumber": "MECC-2026-1723",
+ "requestIdentifier": "craven-nc-county-energov:MECC-2026-1723",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://selfservice.cravencountync.gov/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"MECC-2026-1723\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:31:09.969Z"
+ }
+}

@@ -1,0 +1,2069 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 2924,
+  "latestWkid": 2924
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERIMETER",
+   "type": "esriFieldTypeDouble",
+   "alias": "PERIMETER",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAGENUM",
+   "type": "esriFieldTypeString",
+   "alias": "PAGENUM",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSNUM",
+   "type": "esriFieldTypeString",
+   "alias": "INSNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SECTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "SECTNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCKNUM",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCKNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "LOTNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SLOTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "SLOTNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAPTLOT",
+   "type": "esriFieldTypeString",
+   "alias": "CAPTLOT",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CEMETERY",
+   "type": "esriFieldTypeString",
+   "alias": "CEMETERY",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "ADDRKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "ADDDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDBY",
+   "type": "esriFieldTypeString",
+   "alias": "ADDBY",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UPDATEBY",
+   "type": "esriFieldTypeString",
+   "alias": "UPDATEBY",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UPDATEDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "UPDATEDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SHAPE_AR_2",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE_AR_2",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCLID",
+   "type": "esriFieldTypeString",
+   "alias": "PRCLID",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LRSN",
+   "type": "esriFieldTypeDouble",
+   "alias": "LRSN",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCLKEY",
+   "type": "esriFieldTypeDouble",
+   "alias": "PRCLKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARID1",
+   "type": "esriFieldTypeString",
+   "alias": "PARID1",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARID2",
+   "type": "esriFieldTypeString",
+   "alias": "PARID2",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARID3",
+   "type": "esriFieldTypeString",
+   "alias": "PARID3",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STNO",
+   "type": "esriFieldTypeString",
+   "alias": "STNO",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STNAME",
+   "type": "esriFieldTypeString",
+   "alias": "STNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "SUFFIX",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "POSTDIR",
+   "type": "esriFieldTypeString",
+   "alias": "POSTDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FULLADD",
+   "type": "esriFieldTypeString",
+   "alias": "FULLADD",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APA",
+   "type": "esriFieldTypeDouble",
+   "alias": "APA",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "APA",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "DESCRIP",
+    "codedValues": [
+     {
+      "name": "Residence or Accommodation Functions",
+      "code": 1000
+     },
+     {
+      "name": "Private Household",
+      "code": 1100
+     },
+     {
+      "name": "Single Family Detached",
+      "code": 1110
+     },
+     {
+      "name": "Townhomes Attached",
+      "code": 1120
+     },
+     {
+      "name": "Multifamily",
+      "code": 1130
+     },
+     {
+      "name": "Mobile Home Park",
+      "code": 1140
+     },
+     {
+      "name": "Residential Out Buildings",
+      "code": 1150
+     },
+     {
+      "name": "Housing Services for the Elderly",
+      "code": 1200
+     },
+     {
+      "name": "Retirement Housing Services",
+      "code": 1210
+     },
+     {
+      "name": "Congregate Living Services",
+      "code": 1220
+     },
+     {
+      "name": "Assisted-living Services",
+      "code": 1230
+     },
+     {
+      "name": "Life Care or Continuing Care Services",
+      "code": 1240
+     },
+     {
+      "name": "Skilled-Nursing Services",
+      "code": 1250
+     },
+     {
+      "name": "Hotel, Motels, or Other Accommodations Services",
+      "code": 1300
+     },
+     {
+      "name": "Bed and Breakfast Inn",
+      "code": 1310
+     },
+     {
+      "name": "Rooming and Boarding",
+      "code": 1320
+     },
+     {
+      "name": "Hotel, Motel, or Tourist Court",
+      "code": 1330
+     },
+     {
+      "name": "Casino Hotel",
+      "code": 1340
+     },
+     {
+      "name": "General Sales or Services",
+      "code": 2000
+     },
+     {
+      "name": "Retail Sales or Service",
+      "code": 2100
+     },
+     {
+      "name": "Automobile Sales or Service Establishments",
+      "code": 2110
+     },
+     {
+      "name": "Car Dealer",
+      "code": 2111
+     },
+     {
+      "name": "Bus, Truck, Mobile Homes, or Large Vehicles",
+      "code": 2112
+     },
+     {
+      "name": "Bicycle, Motorcycle, ATV, Etc",
+      "code": 2113
+     },
+     {
+      "name": "Boat or Marine Craft Dealer",
+      "code": 2114
+     },
+     {
+      "name": "Parts, Accessories, or Tires",
+      "code": 2115
+     },
+     {
+      "name": "Gasoline Service",
+      "code": 2116
+     },
+     {
+      "name": "Heavy Consumer Goods Sales or Service",
+      "code": 2120
+     },
+     {
+      "name": "Furniture or Home Furnishings",
+      "code": 2121
+     },
+     {
+      "name": "Hardware, Home Centers, Etc",
+      "code": 2122
+     },
+     {
+      "name": "Lawn and Garden Supplies",
+      "code": 2123
+     },
+     {
+      "name": "Department Store, Warehouse Club or Superstore",
+      "code": 2124
+     },
+     {
+      "name": "Electronics and Appliances",
+      "code": 2125
+     },
+     {
+      "name": "Lumber Yard and Building Materials",
+      "code": 2126
+     },
+     {
+      "name": "Heating and Plumbing Equipment",
+      "code": 2127
+     },
+     {
+      "name": "Durable Consumer Goods Sales and Service",
+      "code": 2130
+     },
+     {
+      "name": "Computer and Software",
+      "code": 2131
+     },
+     {
+      "name": "Camera and Photographic Supplies",
+      "code": 2132
+     },
+     {
+      "name": "Clothing, Jewelry, Luggage, Shoes, Etc",
+      "code": 2133
+     },
+     {
+      "name": "Sporting Goods, Toy and Hobby, and Musical Instruments",
+      "code": 2134
+     },
+     {
+      "name": "Books, Magazines, Music, Stationery",
+      "code": 2135
+     },
+     {
+      "name": "Consumer Goods, Other",
+      "code": 2140
+     },
+     {
+      "name": "Florist",
+      "code": 2141
+     },
+     {
+      "name": "Art Dealers, Supplies, Sales and Service",
+      "code": 2142
+     },
+     {
+      "name": "Tobacco or tobacconist Establishment",
+      "code": 2143
+     },
+     {
+      "name": "Mail Order or Direct Selling Establishment",
+      "code": 2144
+     },
+     {
+      "name": "Antique Shops, Flea Markets, Etc",
+      "code": 2145
+     },
+     {
+      "name": "Grocery, Food, Beverage, Dairy, Etc",
+      "code": 2150
+     },
+     {
+      "name": "Grocery Store, Supermarket, or Bakery",
+      "code": 2151
+     },
+     {
+      "name": "Convenience Store",
+      "code": 2152
+     },
+     {
+      "name": "Specialty Food Store",
+      "code": 2153
+     },
+     {
+      "name": "Fruit and Vegetable Store",
+      "code": 2154
+     },
+     {
+      "name": "Beer, Wine, and Liquor Store",
+      "code": 2155
+     },
+     {
+      "name": "Health and Personal Care",
+      "code": 2160
+     },
+     {
+      "name": "Pharmacy or Drug Store",
+      "code": 2161
+     },
+     {
+      "name": "Cosmetic and Beauty Supplies",
+      "code": 2162
+     },
+     {
+      "name": "Optical",
+      "code": 2163
+     },
+     {
+      "name": "Finance and Insurance",
+      "code": 2200
+     },
+     {
+      "name": "Bank, Credit Union, or Savings Institution",
+      "code": 2210
+     },
+     {
+      "name": "Credit and Finance Establishment",
+      "code": 2220
+     },
+     {
+      "name": "Investment Banking, Securities, and Brokerages",
+      "code": 2230
+     },
+     {
+      "name": "Insurance- Related Establishment",
+      "code": 2240
+     },
+     {
+      "name": "Fund, Trust, or Other Financial Establishments",
+      "code": 2250
+     },
+     {
+      "name": "Real Estate, and Rental and Leasing",
+      "code": 2300
+     },
+     {
+      "name": "Real Estate Services",
+      "code": 2310
+     },
+     {
+      "name": "Property Management Services",
+      "code": 2320
+     },
+     {
+      "name": "Commercial Property- Related",
+      "code": 2321
+     },
+     {
+      "name": "Rental Housing- Related",
+      "code": 2322
+     },
+     {
+      "name": "Rental and Leasing",
+      "code": 2330
+     },
+     {
+      "name": "Cars",
+      "code": 2331
+     },
+     {
+      "name": "Leasing Trucks, Trailers, RV's Etc.",
+      "code": 2332
+     },
+     {
+      "name": "Recreational Goods Rental",
+      "code": 2333
+     },
+     {
+      "name": "Leasing Commercial, Industrial Machinery, and Equipment",
+      "code": 2334
+     },
+     {
+      "name": "Consumer Goods Rental",
+      "code": 2335
+     },
+     {
+      "name": "Intellectual Property Rental (Video, Music, Software, Etc.)",
+      "code": 2336
+     },
+     {
+      "name": "Business, Professional, Scientific, and Technical Services",
+      "code": 2400
+     },
+     {
+      "name": "Professional Services",
+      "code": 2410
+     },
+     {
+      "name": "Legal Services",
+      "code": 2411
+     },
+     {
+      "name": "Accounting, Tax, Bookkeeping, Payroll Services",
+      "code": 2412
+     },
+     {
+      "name": "Architectural, Engineering, and Related Services",
+      "code": 2413
+     },
+     {
+      "name": "Graphic, Industrial, Interior Design Services",
+      "code": 2414
+     },
+     {
+      "name": "Consulting Services (Management, Environmental, Etc.)",
+      "code": 2415
+     },
+     {
+      "name": "Research and Development Services (Scientific, Etc.)",
+      "code": 2416
+     },
+     {
+      "name": "Advertising, Media, and Photography Services",
+      "code": 2417
+     },
+     {
+      "name": "Veterinary Services",
+      "code": 2418
+     },
+     {
+      "name": "Administrative Services",
+      "code": 2420
+     },
+     {
+      "name": "Office and Administrative Services",
+      "code": 2421
+     },
+     {
+      "name": "Facilities Support Services",
+      "code": 2422
+     },
+     {
+      "name": "Employment Agency",
+      "code": 2423
+     },
+     {
+      "name": "Business Support Services",
+      "code": 2424
+     },
+     {
+      "name": "Collection Agency",
+      "code": 2425
+     },
+     {
+      "name": "Travel Arrangement and Reservation Services",
+      "code": 2430
+     },
+     {
+      "name": "Investigation and Security Services",
+      "code": 2440
+     },
+     {
+      "name": "Services to Buildings and Dwellings",
+      "code": 2450
+     },
+     {
+      "name": "Extermination and Pest Control",
+      "code": 2451
+     },
+     {
+      "name": "Janitorial",
+      "code": 2452
+     },
+     {
+      "name": "Landscaping",
+      "code": 2453
+     },
+     {
+      "name": "Carpet and Upholstery Cleaning",
+      "code": 2454
+     },
+     {
+      "name": "Packing, Crating, and Convention and Trade Show Services",
+      "code": 2455
+     },
+     {
+      "name": "Food Services",
+      "code": 2500
+     },
+     {
+      "name": "Full-Service Restaurant",
+      "code": 2510
+     },
+     {
+      "name": "Cafeteria or Limited Service Restaurant",
+      "code": 2520
+     },
+     {
+      "name": "Snack or Nonalcoholic Bar",
+      "code": 2530
+     },
+     {
+      "name": "Bar or Drinking Place",
+      "code": 2540
+     },
+     {
+      "name": "Mobile Food Services",
+      "code": 2550
+     },
+     {
+      "name": "Caterer",
+      "code": 2560
+     },
+     {
+      "name": "Food Service Contractor",
+      "code": 2570
+     },
+     {
+      "name": "Vending Machine Operator",
+      "code": 2580
+     },
+     {
+      "name": "Personal Services",
+      "code": 2600
+     },
+     {
+      "name": "Pet and Animal Sales or Services (except Veterinary)",
+      "code": 2700
+     },
+     {
+      "name": "Pet or Pet Supply Store",
+      "code": 2710
+     },
+     {
+      "name": "Animal and Pet Services",
+      "code": 2720
+     },
+     {
+      "name": "Manufacturing and Wholesale Trade",
+      "code": 3000
+     },
+     {
+      "name": "Food, Textiles, and Related Products",
+      "code": 3100
+     },
+     {
+      "name": "Food and Beverage",
+      "code": 3110
+     },
+     {
+      "name": "Tobacco Manufacturing Establishment",
+      "code": 3120
+     },
+     {
+      "name": "Textiles",
+      "code": 3130
+     },
+     {
+      "name": "Leather and Allied Products",
+      "code": 3140
+     },
+     {
+      "name": "Wood, Paper, and Printing Products",
+      "code": 3200
+     },
+     {
+      "name": "Wood Products Establishment",
+      "code": 3210
+     },
+     {
+      "name": "Paper and Printing Materials",
+      "code": 3220
+     },
+     {
+      "name": "Furniture and Related Products",
+      "code": 3230
+     },
+     {
+      "name": "Chemicals, and Metals, Machinery, and Electronics Manufacturing",
+      "code": 3300
+     },
+     {
+      "name": "Petroleum and Coal Products",
+      "code": 3310
+     },
+     {
+      "name": "Chemicals, Plastics and Rubber Products",
+      "code": 3320
+     },
+     {
+      "name": "NonMetallic Mineral Products",
+      "code": 3330
+     },
+     {
+      "name": "Primary Metal Manufacturing",
+      "code": 3340
+     },
+     {
+      "name": "Machinery Manufacturing",
+      "code": 3350
+     },
+     {
+      "name": "Electrical Equipment, Appliances, and Components Manufacturing",
+      "code": 3360
+     },
+     {
+      "name": "Transportation Equipment, Automobiles, Etc.",
+      "code": 3370
+     },
+     {
+      "name": "Miscellaneous Manufacturing",
+      "code": 3400
+     },
+     {
+      "name": "Jewelry and Silverware",
+      "code": 3410
+     },
+     {
+      "name": "Dolls, Toys, Games, and Musical Instruments",
+      "code": 3420
+     },
+     {
+      "name": "Office Supplies, Inks, Etc.",
+      "code": 3430
+     },
+     {
+      "name": "Signs",
+      "code": 3440
+     },
+     {
+      "name": "Wholesale Trade Establishments",
+      "code": 3500
+     },
+     {
+      "name": "Durable Goods",
+      "code": 3510
+     },
+     {
+      "name": "Nondurable Goods",
+      "code": 3520
+     },
+     {
+      "name": "Warehouse and Storage Services",
+      "code": 3600
+     },
+     {
+      "name": "Transportation, Communication, Information, and Utilities",
+      "code": 4000
+     },
+     {
+      "name": "Transportation Services",
+      "code": 4100
+     },
+     {
+      "name": "Air Transportation",
+      "code": 4110
+     },
+     {
+      "name": "Air Passenger Transportation",
+      "code": 4111
+     },
+     {
+      "name": "Air Freight Transportation",
+      "code": 4112
+     },
+     {
+      "name": "Airport and Support Establishment",
+      "code": 4113
+     },
+     {
+      "name": "Aircraft and Accessories",
+      "code": 4114
+     },
+     {
+      "name": "Other Air Transportation (including Scenic, Balloon, Etc.)",
+      "code": 4115
+     },
+     {
+      "name": "Rail Transportation",
+      "code": 4120
+     },
+     {
+      "name": "Rail Passenger Transportation",
+      "code": 4121
+     },
+     {
+      "name": "Rail Freight Transportation",
+      "code": 4122
+     },
+     {
+      "name": "Rail Transportation Support Establishment",
+      "code": 4123
+     },
+     {
+      "name": "Road, Ground Passenger, and Transit Transportation",
+      "code": 4130
+     },
+     {
+      "name": "Local Transit Systems- Mixed Mode",
+      "code": 4131
+     },
+     {
+      "name": "Local Transit Systems- Commuter Rail",
+      "code": 4132
+     },
+     {
+      "name": "Local Transit Systems- Bus, Special Needs, and Other Motor Vehicles",
+      "code": 4133
+     },
+     {
+      "name": "Interurban, Charter Bus, and Other Similar Establishments",
+      "code": 4134
+     },
+     {
+      "name": "School and Employee Bus Transportation",
+      "code": 4135
+     },
+     {
+      "name": "Special Purpose Transit Transportation ( Including Scenic, Sightseeing, Etc.)",
+      "code": 4136
+     },
+     {
+      "name": "Taxi and Limousine Service",
+      "code": 4137
+     },
+     {
+      "name": "Towing and Other  Road and Ground Services",
+      "code": 4138
+     },
+     {
+      "name": "Truck and Freight Transportation Services",
+      "code": 4140
+     },
+     {
+      "name": "General Freight Trucking, Local",
+      "code": 4141
+     },
+     {
+      "name": "General Freight Trucking, Long-Distance",
+      "code": 4142
+     },
+     {
+      "name": "Freight Trucking, Specialized (Used Household and Office Goods)",
+      "code": 4143
+     },
+     {
+      "name": "Freight Trucking, Specialized (Except Used Goods)",
+      "code": 4144
+     },
+     {
+      "name": "Marine and Water Transportation",
+      "code": 4150
+     },
+     {
+      "name": "Marine Passenger Transportation",
+      "code": 4151
+     },
+     {
+      "name": "Marine Freight Transportations",
+      "code": 4152
+     },
+     {
+      "name": "Marine Port and Harbor Operations",
+      "code": 4153
+     },
+     {
+      "name": "Marine Cargo Handling and Dry Dock Services",
+      "code": 4154
+     },
+     {
+      "name": "Marine Navigational and Other Services",
+      "code": 4155
+     },
+     {
+      "name": "Courier and Messenger Services",
+      "code": 4160
+     },
+     {
+      "name": "Postal Services",
+      "code": 4170
+     },
+     {
+      "name": "Pipeline Transportation",
+      "code": 4180
+     },
+     {
+      "name": "Communications and Information",
+      "code": 4200
+     },
+     {
+      "name": "Publishing",
+      "code": 4210
+     },
+     {
+      "name": "Newspapers, Books, Periodicals, Etc.",
+      "code": 4211
+     },
+     {
+      "name": "Software Publisher",
+      "code": 4212
+     },
+     {
+      "name": "Motion Pictures and Sound Recording",
+      "code": 4220
+     },
+     {
+      "name": "Motion Pictures and Video Production, Publishing, and Distribution",
+      "code": 4221
+     },
+     {
+      "name": "Motion Picture Viewing and Exhibition Services",
+      "code": 4222
+     },
+     {
+      "name": "Sound Recording, Production, Publishing, and Distribution",
+      "code": 4223
+     },
+     {
+      "name": "Telecommunications and Broadcasting",
+      "code": 4230
+     },
+     {
+      "name": "Radio and Television Broadcasting",
+      "code": 4231
+     },
+     {
+      "name": "Cable Networks and Distribution",
+      "code": 4232
+     },
+     {
+      "name": "Wireless Telecommunications",
+      "code": 4233
+     },
+     {
+      "name": "Telephone and Other Wired Telecommunications",
+      "code": 4234
+     },
+     {
+      "name": "Information Services and Data Processing Industries",
+      "code": 4240
+     },
+     {
+      "name": "Online Information Services",
+      "code": 4241
+     },
+     {
+      "name": "Libraries and Archives",
+      "code": 4242
+     },
+     {
+      "name": "News Syndicate",
+      "code": 4243
+     },
+     {
+      "name": "Utilities and Utility Services",
+      "code": 4300
+     },
+     {
+      "name": "Electric Power",
+      "code": 4310
+     },
+     {
+      "name": "Hydroelectric",
+      "code": 4311
+     },
+     {
+      "name": "Fossil",
+      "code": 4312
+     },
+     {
+      "name": "Nuclear",
+      "code": 4313
+     },
+     {
+      "name": "Alternative Energy Sources",
+      "code": 4314
+     },
+     {
+      "name": "Natural Gas, Petroleum, Fuels, Etc.",
+      "code": 4320
+     },
+     {
+      "name": "Water, Steam, Air Conditioning Supply",
+      "code": 4330
+     },
+     {
+      "name": "Drinking Water",
+      "code": 4331
+     },
+     {
+      "name": "Irrigation and Industrial Water Supply",
+      "code": 4332
+     },
+     {
+      "name": "Air Conditioning and Steam Supply",
+      "code": 4333
+     },
+     {
+      "name": "Sewer, Solid Waste, and Related Services",
+      "code": 4340
+     },
+     {
+      "name": "Hazardous Waste Collection",
+      "code": 4341
+     },
+     {
+      "name": "Hazardous Waste Treatment and Disposal",
+      "code": 4342
+     },
+     {
+      "name": "Solid Waste Collection",
+      "code": 4343
+     },
+     {
+      "name": "Solid Waste Combustor or Incinerator",
+      "code": 4344
+     },
+     {
+      "name": "Solid Waste Landfill",
+      "code": 4345
+     },
+     {
+      "name": "Waste Treatment and Disposal",
+      "code": 4346
+     },
+     {
+      "name": "Septic Tank and Related Services",
+      "code": 4347
+     },
+     {
+      "name": "Arts, Entertainment, and Recreation",
+      "code": 5000
+     },
+     {
+      "name": "Performing Arts or Supporting Establishment",
+      "code": 5100
+     },
+     {
+      "name": "Theater, Dance, or Music Establishment",
+      "code": 5110
+     },
+     {
+      "name": "Sports Team or Club",
+      "code": 5120
+     },
+     {
+      "name": "Racetrack Establishment",
+      "code": 5130
+     },
+     {
+      "name": "Promoter of Performing Arts, Sports, and Similar Events",
+      "code": 5140
+     },
+     {
+      "name": "Agent for Management Services",
+      "code": 5150
+     },
+     {
+      "name": "Independent Artist, Writer, or Performer",
+      "code": 5160
+     },
+     {
+      "name": "Museums and Other Special Purpose Recreational Institutions",
+      "code": 5200
+     },
+     {
+      "name": "Museum",
+      "code": 5210
+     },
+     {
+      "name": "Historical or Archeological Institution",
+      "code": 5220
+     },
+     {
+      "name": "Zoos, Botanical Gardens, Arboreta, Etc.",
+      "code": 5230
+     },
+     {
+      "name": "Amusement, Sports, or Recreation Establishment",
+      "code": 5300
+     },
+     {
+      "name": "Amusement or Theme Park Establishment",
+      "code": 5310
+     },
+     {
+      "name": "Games Arcade Establishment",
+      "code": 5320
+     },
+     {
+      "name": "Casino or Gambling Establishment",
+      "code": 5330
+     },
+     {
+      "name": "Miniature Golf Establishment",
+      "code": 5340
+     },
+     {
+      "name": "Skiing",
+      "code": 5350
+     },
+     {
+      "name": "Marina or Yachting Club Facility Operators",
+      "code": 5360
+     },
+     {
+      "name": "Fitness, Recreational Sports, Gym, or Athletic Club",
+      "code": 5370
+     },
+     {
+      "name": "Bowling, Billiards, Pool, Etc.",
+      "code": 5380
+     },
+     {
+      "name": "Skating Rinks, Roller Skates, Etc.",
+      "code": 5390
+     },
+     {
+      "name": "Camps, Camping, and Related Establishments",
+      "code": 5400
+     },
+     {
+      "name": "Natural and Other Recreational Parks",
+      "code": 5500
+     },
+     {
+      "name": "Education, Public Admin., Health Care, and Other Inst.",
+      "code": 6000
+     },
+     {
+      "name": "Education Services",
+      "code": 6100
+     },
+     {
+      "name": "Nursery and Preschool",
+      "code": 6110
+     },
+     {
+      "name": "Grade Schools",
+      "code": 6120
+     },
+     {
+      "name": "Elementary",
+      "code": 6121
+     },
+     {
+      "name": "Middle",
+      "code": 6122
+     },
+     {
+      "name": "Senior",
+      "code": 6123
+     },
+     {
+      "name": "Continuance",
+      "code": 6124
+     },
+     {
+      "name": "Alternative Education Services",
+      "code": 6125
+     },
+     {
+      "name": "Adult Educational Services",
+      "code": 6126
+     },
+     {
+      "name": "Colleges and Universities",
+      "code": 6130
+     },
+     {
+      "name": "Technical Trade, and Other Specialty Schools",
+      "code": 6140
+     },
+     {
+      "name": "Beauty Schools",
+      "code": 6141
+     },
+     {
+      "name": "Business Management",
+      "code": 6142
+     },
+     {
+      "name": "Computer Training",
+      "code": 6143
+     },
+     {
+      "name": "Driving Education",
+      "code": 6144
+     },
+     {
+      "name": "Fine and Performing Arts Education",
+      "code": 6145
+     },
+     {
+      "name": "Flight Training",
+      "code": 6146
+     },
+     {
+      "name": "Sports and Recreation Education",
+      "code": 6147
+     },
+     {
+      "name": "Public Administration",
+      "code": 6200
+     },
+     {
+      "name": "Legislative and Executive Functions",
+      "code": 6210
+     },
+     {
+      "name": "Judicial Functions",
+      "code": 6220
+     },
+     {
+      "name": "Courts",
+      "code": 6221
+     },
+     {
+      "name": "Correctional Institutions",
+      "code": 6222
+     },
+     {
+      "name": "Other Government Functions",
+      "code": 6300
+     },
+     {
+      "name": "Military and National  Security",
+      "code": 6310
+     },
+     {
+      "name": "Space Research and Technology",
+      "code": 6320
+     },
+     {
+      "name": "Public Safety",
+      "code": 6400
+     },
+     {
+      "name": "Fire and Rescue",
+      "code": 6410
+     },
+     {
+      "name": "Police",
+      "code": 6420
+     },
+     {
+      "name": "Emergency Response",
+      "code": 6430
+     },
+     {
+      "name": "Health and Human Services",
+      "code": 6500
+     },
+     {
+      "name": "Ambulatory or Outpatient Care Services",
+      "code": 6510
+     },
+     {
+      "name": "Clinics",
+      "code": 6511
+     },
+     {
+      "name": "Family Planning and Outpatient Care Centers",
+      "code": 6512
+     },
+     {
+      "name": "Medical and Diagnostic Laboratories",
+      "code": 6513
+     },
+     {
+      "name": "Blood and Organ Banks",
+      "code": 6514
+     },
+     {
+      "name": "Nursing, Supervision, and Other Rehabilitive Services",
+      "code": 6520
+     },
+     {
+      "name": "Hospital",
+      "code": 6530
+     },
+     {
+      "name": "Social Assistance, Welfare, and Charitable Services",
+      "code": 6560
+     },
+     {
+      "name": "Child and Youth Services",
+      "code": 6561
+     },
+     {
+      "name": "Child Day Care",
+      "code": 6562
+     },
+     {
+      "name": "Community Food Services",
+      "code": 6563
+     },
+     {
+      "name": "Emergency and Relief Services",
+      "code": 6564
+     },
+     {
+      "name": "Other Family Services",
+      "code": 6565
+     },
+     {
+      "name": "Services for Elderly and Disabled",
+      "code": 6566
+     },
+     {
+      "name": "Veterans Affairs",
+      "code": 6567
+     },
+     {
+      "name": "Vocational Rehablilitation",
+      "code": 6568
+     },
+     {
+      "name": "Religious Institutions",
+      "code": 6600
+     },
+     {
+      "name": "Death Care Services",
+      "code": 6700
+     },
+     {
+      "name": "Funeral Homes and Services",
+      "code": 6710
+     },
+     {
+      "name": "Cremation Services and Cemeteries",
+      "code": 6720
+     },
+     {
+      "name": "Associations, Nonprofit Organizations, Etc.",
+      "code": 6800
+     },
+     {
+      "name": "Labor and Political Organizations",
+      "code": 6810
+     },
+     {
+      "name": "Business Associations and Professional Membership Organizations",
+      "code": 6820
+     },
+     {
+      "name": "Civic, Social, and Fraternal Organizations",
+      "code": 6830
+     },
+     {
+      "name": "Construction-related businesses",
+      "code": 7000
+     },
+     {
+      "name": "Building, Developing, and General Contracting",
+      "code": 7100
+     },
+     {
+      "name": "Residential Construction",
+      "code": 7110
+     },
+     {
+      "name": "Land Development and Subdivision",
+      "code": 7120
+     },
+     {
+      "name": "Industrial, Commercial and Institutional Building Construction",
+      "code": 7130
+     },
+     {
+      "name": "Machinery Related",
+      "code": 7200
+     },
+     {
+      "name": "Building Equipment and Machinery",
+      "code": 7210
+     },
+     {
+      "name": "Excavation Contractor",
+      "code": 7220
+     },
+     {
+      "name": "Water Well Drilling Contractor",
+      "code": 7230
+     },
+     {
+      "name": "Wrecking and Demolition Establishment",
+      "code": 7240
+     },
+     {
+      "name": "Structural Steel Erection Contractor",
+      "code": 7250
+     },
+     {
+      "name": "Special Trade Contractor",
+      "code": 7300
+     },
+     {
+      "name": "Carpentry, Floor, and Tile Contractor",
+      "code": 7310
+     },
+     {
+      "name": "Concrete Contractor",
+      "code": 7320
+     },
+     {
+      "name": "Electrical Contractor",
+      "code": 7330
+     },
+     {
+      "name": "Glass and Glazing Contractor",
+      "code": 7340
+     },
+     {
+      "name": "Masonry and Drywall Contractors",
+      "code": 7350
+     },
+     {
+      "name": "Painting and Wall Covering",
+      "code": 7360
+     },
+     {
+      "name": "Plumbing, Heating, and Air-Conditioning",
+      "code": 7370
+     },
+     {
+      "name": "Roofing, Siding, and Sheet Metal Contractors",
+      "code": 7380
+     },
+     {
+      "name": "Heavy Construction",
+      "code": 7400
+     },
+     {
+      "name": "Highway and Street Construction",
+      "code": 7410
+     },
+     {
+      "name": "Bridge and Tunnel Construction",
+      "code": 7420
+     },
+     {
+      "name": "Water, Sewer, and Pipeline Construction",
+      "code": 7430
+     },
+     {
+      "name": "Power Lines, Communication, and Transmission Lines",
+      "code": 7440
+     },
+     {
+      "name": "Industrial and Other Nonbuilding Construction",
+      "code": 7450
+     },
+     {
+      "name": "Mining and Extraction Establishments",
+      "code": 8000
+     },
+     {
+      "name": "Oil and Natural Gas",
+      "code": 8100
+     },
+     {
+      "name": "Metals (Iron, Copper, etc)",
+      "code": 8200
+     },
+     {
+      "name": "Coal",
+      "code": 8300
+     },
+     {
+      "name": "Nonmetallic Mining",
+      "code": 8400
+     },
+     {
+      "name": "Quarrying and Stone Cutting Establishment",
+      "code": 8500
+     },
+     {
+      "name": "Agriculture, Forestry, Fishing, and Hunting",
+      "code": 9000
+     },
+     {
+      "name": "Crop Production",
+      "code": 9100
+     },
+     {
+      "name": "Grain and Oilseed",
+      "code": 9110
+     },
+     {
+      "name": "Wheat",
+      "code": 9111
+     },
+     {
+      "name": "Corn",
+      "code": 9112
+     },
+     {
+      "name": "Rice",
+      "code": 9113
+     },
+     {
+      "name": "Soybean and Oilseed",
+      "code": 9114
+     },
+     {
+      "name": "Dry Pea and Bean",
+      "code": 9115
+     },
+     {
+      "name": "Vegetable Farming or Growing Services",
+      "code": 9120
+     },
+     {
+      "name": "Fruits and Trees",
+      "code": 9130
+     },
+     {
+      "name": "Greenhouse, Nursery, and Floriculture",
+      "code": 9140
+     },
+     {
+      "name": "Food Crops Grown Under Cover",
+      "code": 9141
+     },
+     {
+      "name": "Nursery and Tree Production",
+      "code": 9142
+     },
+     {
+      "name": "Floriculture Production",
+      "code": 9143
+     },
+     {
+      "name": "All Other Crops",
+      "code": 9150
+     },
+     {
+      "name": "Tobacco Crop",
+      "code": 9151
+     },
+     {
+      "name": "Cotton Crop",
+      "code": 9152
+     },
+     {
+      "name": "Sugarcane Crop",
+      "code": 9153
+     },
+     {
+      "name": "Hay",
+      "code": 9154
+     },
+     {
+      "name": "Peanut Crop",
+      "code": 9155
+     },
+     {
+      "name": "Support Functions for Agriculture",
+      "code": 9200
+     },
+     {
+      "name": "Farm and Farm Labor Management Services",
+      "code": 9210
+     },
+     {
+      "name": "Spraying, Dusting, and Other Related Services",
+      "code": 9220
+     },
+     {
+      "name": "Crop Harvesting and Post Harvest Crop Activities",
+      "code": 9230
+     },
+     {
+      "name": "Cotton Ginning, Grist Milling, etc.",
+      "code": 9240
+     },
+     {
+      "name": "Animal Production Including Slaughter",
+      "code": 9300
+     },
+     {
+      "name": "Cattle Ranch and Crops",
+      "code": 9310
+     },
+     {
+      "name": "Beef Cattle Ranch Establishments",
+      "code": 9311
+     },
+     {
+      "name": "Dairy Cattle and Milk Production",
+      "code": 9320
+     },
+     {
+      "name": "Hog and Pig Farm",
+      "code": 9330
+     },
+     {
+      "name": "Poultry and Egg Production and Hatcheries",
+      "code": 9340
+     },
+     {
+      "name": "Sheep and Goat Farming Establishments",
+      "code": 9350
+     },
+     {
+      "name": "Fish Hatcheries, Fisheries, and Aquaculture",
+      "code": 9360
+     },
+     {
+      "name": "All Other Animal Production",
+      "code": 9370
+     },
+     {
+      "name": "Apiculture (Bees, Wax, and Related Operations)",
+      "code": 9371
+     },
+     {
+      "name": "Horse and Equine Production",
+      "code": 9372
+     },
+     {
+      "name": "Fur-bearing Animal Production",
+      "code": 9373
+     },
+     {
+      "name": "Support Functions for Animal Production",
+      "code": 9380
+     },
+     {
+      "name": "Forestry and Logging",
+      "code": 9400
+     },
+     {
+      "name": "Logging",
+      "code": 9410
+     },
+     {
+      "name": "Forest Nurseries",
+      "code": 9420
+     },
+     {
+      "name": "Support Functions for Forestry",
+      "code": 9430
+     },
+     {
+      "name": "Fishing, Hunting and Trapping, Game Preserves",
+      "code": 9500
+     },
+     {
+      "name": "Fishing",
+      "code": 9510
+     },
+     {
+      "name": "Hunting and Trapping, Game Retreats, Game and Fishing Preserves",
+      "code": 9520
+     },
+     {
+      "name": "Forest",
+      "code": 9610
+     },
+     {
+      "name": "Brush/Meadow",
+      "code": 9620
+     },
+     {
+      "name": "Open Water",
+      "code": 9630
+     },
+     {
+      "name": "Barren",
+      "code": 9640
+     },
+     {
+      "name": "Residential Open Space (property owned by HOA)",
+      "code": 9650
+     },
+     {
+      "name": "Unclassifiable Function",
+      "code": 9900
+     },
+     {
+      "name": "Not Applicable to this Dimension",
+      "code": 9910
+     },
+     {
+      "name": "To Be Determined",
+      "code": 9990
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "LUGROUP",
+   "type": "esriFieldTypeString",
+   "alias": "LUGROUP",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": {
+    "type": "codedValue",
+    "name": "LU GROUP",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Landuse description",
+    "codedValues": [
+     {
+      "name": "1000- Residential",
+      "code": "1"
+     },
+     {
+      "name": "2000 - Sales and Services",
+      "code": "2"
+     },
+     {
+      "name": "3000 - Manufacturing and Wholesale Trade",
+      "code": "3"
+     },
+     {
+      "name": "5000 - Arts, Entertainment, and Recreation",
+      "code": "5"
+     },
+     {
+      "name": "6000 - Public Lands, Education, and Healthcare",
+      "code": "6"
+     },
+     {
+      "name": "7000 - Building Development and General Contracting",
+      "code": "7"
+     },
+     {
+      "name": "8000 - Mining and Extraction",
+      "code": "8"
+     },
+     {
+      "name": "9000 - 9520 - Agriculture, Fishing, and Forestry",
+      "code": "9"
+     },
+     {
+      "name": "9600 - Vacant (Land Covers)",
+      "code": "96"
+     },
+     {
+      "name": "4000 - Transportation, Communication, Information, and Utilities",
+      "code": "4"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "Redev_Key",
+   "type": "esriFieldTypeDouble",
+   "alias": "Redev_Key",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EDIST",
+   "type": "esriFieldTypeString",
+   "alias": "EDIST",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARTS",
+   "type": "esriFieldTypeString",
+   "alias": "PARTS",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXDU",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "EXDU",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DUTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "DUTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXEMPT",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPT",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STSUB",
+   "type": "esriFieldTypeString",
+   "alias": "STSUB",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID_NSP",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID_NSP",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSPAREA",
+   "type": "esriFieldTypeString",
+   "alias": "INSPAREA",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Locality",
+   "type": "esriFieldTypeString",
+   "alias": "Locality",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GEAC_ADDRE",
+   "type": "esriFieldTypeString",
+   "alias": "GEAC_ADDRE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "created_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_STArea_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_STArea_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_STLength_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_STLength_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 501,
+    "PERIMETER": 1352.31438374,
+    "PAGENUM": "29",
+    "INSNUM": "",
+    "SECTNUM": "",
+    "BLOCKNUM": "",
+    "LOTNUM": "16",
+    "SLOTNUM": "",
+    "CAPTLOT": "16",
+    "CEMETERY": " ",
+    "ADDRKEY": null,
+    "ADDDATE": 1667431961000,
+    "ADDBY": "STAFFORD",
+    "UPDATEBY": "STAFFORD",
+    "UPDATEDATE": 1667431961000,
+    "SHAPE_AR_2": 69863.18230891,
+    "PRCLID": " 29        16",
+    "LRSN": 17943,
+    "PRCLKEY": 25928,
+    "PARID1": " ",
+    "PARID2": " ",
+    "PARID3": "25928",
+    "STNO": "455",
+    "STNAME": "COURTHOUSE",
+    "SUFFIX": "RD",
+    "POSTDIR": null,
+    "CITY": "STAFFORD",
+    "ZIP": "22554-6822",
+    "FULLADD": "455 COURTHOUSE RD",
+    "APA": 1110,
+    "LUGROUP": "1",
+    "Redev_Key": 1,
+    "EDIST": "GARRISONVILLE",
+    "PARTS": " ",
+    "EXDU": 1,
+    "DUTYPE": "SF",
+    "EXEMPT": "",
+    "STSUB": " ",
+    "PARCEL_ID_NSP": "2916",
+    "INSPAREA": "4",
+    "Locality": "Stafford",
+    "GEAC_ADDRE": "455 COURTHOUSE RD",
+    "created_user": null,
+    "created_date": null,
+    "last_edited_user": null,
+    "last_edited_date": null,
+    "Shape_STArea_1": 0,
+    "Shape_STLength_1": 0,
+    "Shape__Area": 69863.1640625,
+    "Shape__Length": 1341.6533430892352
+   }
+  }
+ ]
+}

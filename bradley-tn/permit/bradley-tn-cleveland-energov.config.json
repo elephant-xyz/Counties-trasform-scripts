@@ -1,0 +1,17 @@
+{
+  "key": "bradley-tn-cleveland-energov",
+  "name": "City of Cleveland EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "TN",
+  "county": "bradley",
+  "countyName": "Bradley",
+  "fips": "47011",
+  "endpoint": "https://selfservice.clevelandtn.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 bradley-tn/permit/bradley-tn-cleveland-energov.js",
+  "parcelPattern": "^[1-9]\\d{0,9}$",
+  "parcelLookup": {
+    "layer": "https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Parcel_Query/FeatureServer/0/query",
+    "idField": "AccountNum",
+    "situs": "FullAddr"
+  }
+}

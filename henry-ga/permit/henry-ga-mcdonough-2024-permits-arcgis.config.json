@@ -1,0 +1,27 @@
+{
+  "key": "henry-ga-mcdonough-2024-permits-arcgis",
+  "name": "City of McDonough 2024 Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "GA",
+  "county": "henry",
+  "countyName": "Henry",
+  "fips": "13151",
+  "endpoint": "https://services2.arcgis.com/dgx32BVRbJalzueU/arcgis/rest/services/2024_ALL_BUILDING_PERMITS_WFL1_view/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#141 henry-ga/permit/henry-ga-mcdonough-2024-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PROJECT",
+    "parcel": "PARCEL_NO",
+    "address": "FULL_ADDRESS",
+    "city": "PostalCity",
+    "zip": "Zip",
+    "issued": "ISSUE_DATE",
+    "type": [
+      "PermitType",
+      "BUILDING_CODE_DESC_"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ]
+  },
+  "parcelPattern": "^[0-9A-Z][0-9A-Z-]{8,15}$"
+}

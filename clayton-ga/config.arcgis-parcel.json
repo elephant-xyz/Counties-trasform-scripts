@@ -1,0 +1,33 @@
+{
+  "countyName": "Clayton",
+  "state": "GA",
+  "fips": "13063",
+  "layer": "https://services5.arcgis.com/m528W8U8YDYeMPrQ/arcgis/rest/services/Basemap/FeatureServer/15/query",
+  "idField": "parcelid",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "subdname",
+    "zoning": "zone",
+    "use_code": "landusec",
+    "use_desc": "landused",
+    "year_built": "yearbuilt",
+    "living_area": "sqrft",
+    "acres": "acerage",
+    "land_value": "landfmv",
+    "building_value": "improvemnt",
+    "market_value": "apprval",
+    "assessed_value": "assessval",
+    "sale_date": "saledate",
+    "sale_price": "saleprice",
+    "deed_book": "currentdee",
+    "deed_page": "currentd_1",
+    "owner": ["ownernme"],
+    "mail_street": ["pstladdres"],
+    "mail_city": "pstlcity",
+    "mail_state": "pstlstate",
+    "mail_zip": "pstlzip5",
+    "situs": "siteaddres",
+    "situs_city": "sitecity",
+    "situs_zip": "sitezip5"
+  }
+}

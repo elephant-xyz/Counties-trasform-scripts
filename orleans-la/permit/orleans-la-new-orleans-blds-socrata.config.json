@@ -1,0 +1,38 @@
+{
+  "key": "orleans-la-new-orleans-blds-socrata",
+  "name": "New Orleans Permits - BLDS",
+  "vendor": "socrata",
+  "state": "LA",
+  "county": "orleans",
+  "countyName": "Orleans",
+  "fips": "22071",
+  "endpoint": "https://data.nola.gov/resource/72f9-bi28.json",
+  "script": "elephant-xyz/county-scripts#107 orleans-la/permit/orleans-la-new-orleans-blds-socrata.js",
+  "fields": {
+    "permit_number": "permitnum",
+    "parcel": "pin",
+    "address": "originaladdress1",
+    "city": "originalcity",
+    "state": "originalstate",
+    "zip": "originalzip",
+    "status": "statuscurrent",
+    "applied": "applieddate",
+    "issued": "issuedate",
+    "fee": "fee",
+    "type": [
+      "permittypedesc",
+      "permittypemapped",
+      "permitclassmapped"
+    ],
+    "action": [
+      "workclass",
+      "workclassmapped"
+    ],
+    "description": [
+      "description"
+    ],
+    "contractor": [
+      "contractorcompanyname"
+    ]
+  }
+}

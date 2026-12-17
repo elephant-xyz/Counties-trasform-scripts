@@ -1,0 +1,49 @@
+{
+  "key": "new-hanover-nc-county-gis-permits",
+  "name": "New Hanover County Building Permits map service",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "new-hanover",
+  "countyName": "New Hanover",
+  "fips": "37129",
+  "endpoint": "https://gisport.nhcgov.com/server/rest/services/Thematic/BuildingPermits/MapServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#104 new-hanover-nc/permit/new-hanover-nc-county-gis-permits.js",
+  "fields": {
+    "permit_number": "PERMIT_NUMBER",
+    "address_number": "NUMBER",
+    "address_predir": "DIR",
+    "address_street": "STREET",
+    "address_suffix": "TYPE",
+    "address_unit": "UNIT",
+    "state": "STATE",
+    "zip": "ZIPCODE",
+    "status": "PERMIT_STATUS",
+    "applied": "APPLICATION_DATE",
+    "issued": "ISSUE_DATE",
+    "finaled": "FINALED_DATE",
+    "fee": "TOTAL_FEE_AMOUNT",
+    "type": [
+      "PERMIT_TYPE",
+      "RTYPE"
+    ],
+    "action": [
+      "WORK_CLASS"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ],
+    "contractor": [
+      "GENERAL_CONTRACTOR"
+    ],
+    "parcel": "PID"
+  },
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='New Hanover'",
+    "source": "county-scripts new-hanover-nc/county.js (NC OneMap parcels, idField parno, cntyname='New Hanover')",
+    "byParcel": "altparno"
+  },
+  "parcelPattern": "^[0-9.-]{13,19}$"
+}

@@ -1,0 +1,203 @@
+{
+ "displayFieldName": "SubName",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "DXF_TEXT": "DXF_TEXT",
+  "ACCOUNT": "ACCOUNT",
+  "PIN": "PIN",
+  "ACRES": "ACRES",
+  "SiteAddress": "SiteAddress",
+  "SiteNum": "SiteNum",
+  "SiteStreet": "SiteStreet",
+  "SiteCity": "SiteCity",
+  "SubName": "SubName",
+  "Legal": "Legal",
+  "Sec": "Sec",
+  "Twp": "Twp",
+  "Rng": "Rng",
+  "Quarter": "Quarter",
+  "FCVLand": "FCVLand",
+  "FCVImp": "FCVImp",
+  "FCVTotal": "FCVTotal",
+  "TaxCode": "TaxCode",
+  "UrbanRenewalDist": "UrbanRenewalDist",
+  "InCity": "InCity",
+  "ObjectID": "ObjectID",
+  "lrsn": "lrsn",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "DXF_TEXT",
+   "type": "esriFieldTypeString",
+   "alias": "DXF_TEXT",
+   "length": 40
+  },
+  {
+   "name": "ACCOUNT",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT",
+   "length": 11
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 13
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES"
+  },
+  {
+   "name": "SiteAddress",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddress",
+   "length": 106
+  },
+  {
+   "name": "SiteNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "SiteNum"
+  },
+  {
+   "name": "SiteStreet",
+   "type": "esriFieldTypeString",
+   "alias": "SiteStreet",
+   "length": 64
+  },
+  {
+   "name": "SiteCity",
+   "type": "esriFieldTypeString",
+   "alias": "SiteCity",
+   "length": 32
+  },
+  {
+   "name": "SubName",
+   "type": "esriFieldTypeString",
+   "alias": "SubName",
+   "length": 20
+  },
+  {
+   "name": "Legal",
+   "type": "esriFieldTypeString",
+   "alias": "Legal",
+   "length": 400
+  },
+  {
+   "name": "Sec",
+   "type": "esriFieldTypeString",
+   "alias": "Sec",
+   "length": 2
+  },
+  {
+   "name": "Twp",
+   "type": "esriFieldTypeString",
+   "alias": "Twp",
+   "length": 2
+  },
+  {
+   "name": "Rng",
+   "type": "esriFieldTypeString",
+   "alias": "Rng",
+   "length": 2
+  },
+  {
+   "name": "Quarter",
+   "type": "esriFieldTypeString",
+   "alias": "Quarter",
+   "length": 2
+  },
+  {
+   "name": "FCVLand",
+   "type": "esriFieldTypeInteger",
+   "alias": "FCVLand"
+  },
+  {
+   "name": "FCVImp",
+   "type": "esriFieldTypeInteger",
+   "alias": "FCVImp"
+  },
+  {
+   "name": "FCVTotal",
+   "type": "esriFieldTypeInteger",
+   "alias": "FCVTotal"
+  },
+  {
+   "name": "TaxCode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxCode",
+   "length": 7
+  },
+  {
+   "name": "UrbanRenewalDist",
+   "type": "esriFieldTypeString",
+   "alias": "UrbanRenewalDist",
+   "length": 64
+  },
+  {
+   "name": "InCity",
+   "type": "esriFieldTypeString",
+   "alias": "InCity",
+   "length": 64
+  },
+  {
+   "name": "ObjectID",
+   "type": "esriFieldTypeInteger",
+   "alias": "ObjectID"
+  },
+  {
+   "name": "lrsn",
+   "type": "esriFieldTypeInteger",
+   "alias": "lrsn"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 1,
+    "DXF_TEXT": "R16545",
+    "ACCOUNT": "R1654500000",
+    "PIN": "16545000 0",
+    "ACRES": 0.269,
+    "SiteAddress": "222 DAVIS AVE",
+    "SiteNum": 222,
+    "SiteStreet": "DAVIS",
+    "SiteCity": "NA",
+    "SubName": "WINTHER BLVD ADD",
+    "Legal": "21-3N-2W NE  WINTHER BLVD ADD     LT 9 BLK 2",
+    "Sec": "21",
+    "Twp": "3N",
+    "Rng": "2W",
+    "Quarter": "NE",
+    "FCVLand": 114000,
+    "FCVImp": 231200,
+    "FCVTotal": 345200,
+    "TaxCode": "0020000",
+    "UrbanRenewalDist": null,
+    "InCity": "676 CITY OF NAMPA",
+    "ObjectID": 26397,
+    "lrsn": 25168,
+    "Shape.STArea()": 11733.07745288023,
+    "Shape.STLength()": 490.1325028008277
+   }
+  }
+ ]
+}

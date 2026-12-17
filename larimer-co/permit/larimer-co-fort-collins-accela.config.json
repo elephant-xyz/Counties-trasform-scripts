@@ -1,0 +1,12 @@
+{
+  "key": "larimer-co-fort-collins-accela",
+  "name": "City of Fort Collins Citizen Portal (Accela)",
+  "vendor": "accela",
+  "state": "CO",
+  "county": "larimer",
+  "fips": "08069",
+  "endpoint": "https://accela-aca.fcgov.com/CitizenAccess",
+  "script": "elephant-xyz/county-scripts#107 larimer-co/permit/larimer-co-fort-collins-accela.js",
+  "status": "recorded",
+  "reason": "A one-day list window needed more than the 14 list requests the test allows; not tested further."
+}

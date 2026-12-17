@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "hall",
+ "sourceKey": "hall-ga-flowery-branch-energov",
+ "permitNumber": "1042",
+ "requestIdentifier": "hall-ga-flowery-branch-energov:1042",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofflowerybranchga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"1042\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:15.892Z"
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "countyName": "Galveston",
+  "state": "TX",
+  "fips": "48167",
+  "layer": "https://services2.arcgis.com/uGo7PKALPg93ZiO2/arcgis/rest/services/Galveston_County_Appraisal_District_Parcels_and_Lot_Lines/FeatureServer/2/query",
+  "idField": "ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL"
+    ],
+    "use_code": "LANDUSE",
+    "acres": "ACRES",
+    "land_value": "VAL_LAND",
+    "building_value": "VAL_IMP",
+    "market_value": "VAL_TOT",
+    "owner": [
+      "NAME"
+    ],
+    "mail_street": [
+      "ADDRESS2"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "ST",
+    "mail_zip": "ZIP",
+    "situs": "SITUS"
+  }
+}

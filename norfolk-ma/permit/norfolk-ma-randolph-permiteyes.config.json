@@ -1,0 +1,33 @@
+{
+  "key": "norfolk-ma-randolph-permiteyes",
+  "name": "Town of Randolph PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "norfolk",
+  "countyName": "Norfolk",
+  "fips": "25021",
+  "endpoint": "https://permiteyes.us/randolph/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 norfolk-ma/permit/norfolk-ma-randolph-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status"
+  ],
+  "city": "RANDOLPH",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=244",
+    "source": "county-scripts norfolk-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 244"
+  }
+}

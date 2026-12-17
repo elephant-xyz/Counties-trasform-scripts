@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OR",
+ "county": "yamhill",
+ "sourceKey": "yamhill-or-newberg-opengov-arcgis",
+ "permitNumber": "FIRE-26-49",
+ "requestIdentifier": "yamhill-or-newberg-opengov-arcgis:FIRE-26-49",
+ "recordDate": "2026-12-11",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services.arcgis.com/LJLnwUl0uTPWJE9B/arcgis/rest/services/Address_and_OpenGOV_Permit_Join/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "Record_Number='FIRE-26-49'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:02:37.740Z"
+ }
+}

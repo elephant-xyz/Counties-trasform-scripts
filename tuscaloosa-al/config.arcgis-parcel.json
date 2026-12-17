@@ -1,0 +1,31 @@
+{
+  "countyName": "Tuscaloosa",
+  "state": "AL",
+  "fips": "01125",
+  "layer": "https://services.arcgis.com/AWzSDaKZ41uuVges/arcgis/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "pclnum",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "subdDESC",
+    "acres": [
+      "rtDEED_ACR",
+      "rtMAP_ACRE"
+    ],
+    "tax_year": "tyYEAR",
+    "market_value": "appraised",
+    "sale_date": "deedDATE",
+    "deed_book": "deedBOOK",
+    "deed_page": "deedPAGE",
+    "owner": [
+      "pcloNAME"
+    ],
+    "mail_street": [
+      "addSTRT1",
+      "addSTRT2"
+    ],
+    "mail_city": "addCITY",
+    "mail_state": "stABBR",
+    "mail_zip": "addZIP",
+    "situs": "pcliLocati"
+  }
+}

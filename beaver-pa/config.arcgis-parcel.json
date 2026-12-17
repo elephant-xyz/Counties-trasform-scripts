@@ -1,0 +1,40 @@
+{
+  "countyName": "Beaver",
+  "state": "PA",
+  "fips": "42007",
+  "layer": "https://gis.beavercountypa.gov/server/rest/services/InfoAtlas/Parcels_with_Owner/MapServer/22/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Property_Description1",
+      "Property_Description2"
+    ],
+    "use_desc": "Landuse",
+    "year_built": "Year_Built",
+    "acres": [
+      "Total_Acres",
+      "GIS_Ac"
+    ],
+    "land_value": "Land_Mark_Value",
+    "building_value": "Building_Mark_Value",
+    "market_value": "Total_Mark_Value",
+    "assessed_value": "Total_Value",
+    "sale_date": "Sale_Date",
+    "sale_price": "Sale_Amount",
+    "deed_book": "Book",
+    "deed_page": "Page",
+    "owner": [
+      "Owner_Name1",
+      "Owner_Name2"
+    ],
+    "mail_street": [
+      "Mail_Address"
+    ],
+    "mail_city": "Mail_City",
+    "mail_state": "Mail_State",
+    "mail_zip": "Mail_Zipcode",
+    "situs_number": "Location_Number",
+    "situs_street": "Location_Street"
+  }
+}

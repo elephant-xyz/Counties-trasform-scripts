@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "forsyth",
+ "sourceKey": "forsyth-ga-county-energov",
+ "permitNumber": "BLDGRES-26-5108",
+ "requestIdentifier": "forsyth-ga-county-energov:BLDGRES-26-5108",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://css.forsythco.com/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDGRES-26-5108\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:07.046Z"
+ }
+}

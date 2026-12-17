@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NM",
+ "county": "santa-fe",
+ "sourceKey": "santa-fe-nm-santa-fe-energov",
+ "permitNumber": "2026-54381-CERT",
+ "requestIdentifier": "santa-fe-nm-santa-fe-energov:2026-54381-CERT",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://santafenm-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"2026-54381-CERT\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:02:19.214Z"
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "displayFieldName": "TMS",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TMS": "TMS",
+  "TAX_DIST": "TAX_DIST",
+  "DBOOK": "DBOOK",
+  "DPAGE": "DPAGE",
+  "PARENT": "PARENT",
+  "DIMENSIONS": "DIMENSIONS",
+  "PHYS_ADDR": "PHYS_ADDR",
+  "SALE_PRICE": "SALE_PRICE",
+  "MRKT_VALUE": "MRKT_VALUE",
+  "SALE_YEAR": "SALE_YEAR",
+  "JOINFLD": "JOINFLD",
+  "DESCRIPTIO": "DESCRIPTIO",
+  "TAXOWNSTR": "TAXOWNSTR",
+  "CPLAT": "CPLAT",
+  "SHAPE.STArea()": "Shape.STArea()",
+  "SHAPE.STLength()": "Shape.STLength()",
+  "RATIO": "RATIO",
+  "ACPASS_LOOKUP": "ACPASS_LOOKUP"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TMS",
+   "type": "esriFieldTypeString",
+   "alias": "TMS",
+   "length": 11
+  },
+  {
+   "name": "TAX_DIST",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_DIST",
+   "length": 4
+  },
+  {
+   "name": "DBOOK",
+   "type": "esriFieldTypeString",
+   "alias": "DBOOK",
+   "length": 6
+  },
+  {
+   "name": "DPAGE",
+   "type": "esriFieldTypeString",
+   "alias": "DPAGE",
+   "length": 6
+  },
+  {
+   "name": "PARENT",
+   "type": "esriFieldTypeString",
+   "alias": "PARENT",
+   "length": 10
+  },
+  {
+   "name": "DIMENSIONS",
+   "type": "esriFieldTypeString",
+   "alias": "DIMENSIONS",
+   "length": 30
+  },
+  {
+   "name": "PHYS_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "PHYS_ADDR",
+   "length": 43
+  },
+  {
+   "name": "SALE_PRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALE_PRICE"
+  },
+  {
+   "name": "MRKT_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "MRKT_VALUE"
+  },
+  {
+   "name": "SALE_YEAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "SALE_YEAR"
+  },
+  {
+   "name": "JOINFLD",
+   "type": "esriFieldTypeString",
+   "alias": "JOINFLD",
+   "length": 20
+  },
+  {
+   "name": "DESCRIPTIO",
+   "type": "esriFieldTypeString",
+   "alias": "DESCRIPTIO",
+   "length": 30
+  },
+  {
+   "name": "TAXOWNSTR",
+   "type": "esriFieldTypeString",
+   "alias": "TAXOWNSTR",
+   "length": 3
+  },
+  {
+   "name": "CPLAT",
+   "type": "esriFieldTypeString",
+   "alias": "CPLAT",
+   "length": 30
+  },
+  {
+   "name": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "RATIO",
+   "type": "esriFieldTypeString",
+   "alias": "RATIO",
+   "length": 5
+  },
+  {
+   "name": "ACPASS_LOOKUP",
+   "type": "esriFieldTypeString",
+   "alias": "ACPASS_LOOKUP",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 36867,
+    "TMS": "2451402001",
+    "TAX_DIST": "120",
+    "DBOOK": "9538  ",
+    "DPAGE": "292",
+    "PARENT": "0",
+    "DIMENSIONS": "F080 D109                     ",
+    "PHYS_ADDR": "16 E FIRST ST            ",
+    "SALE_PRICE": 10,
+    "MRKT_VALUE": 8610,
+    "SALE_YEAR": 2010,
+    "JOINFLD": "2451402001",
+    "DESCRIPTIO": "LT 23  E FIRST ST             ",
+    "TAXOWNSTR": null,
+    "CPLAT": "CP 023/109                    ",
+    "SHAPE.STArea()": 7915.601098844559,
+    "SHAPE.STLength()": 359.6621240932956,
+    "RATIO": "C",
+    "ACPASS_LOOKUP": "0245140200100000"
+   }
+  }
+ ]
+}

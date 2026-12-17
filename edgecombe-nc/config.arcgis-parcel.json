@@ -1,0 +1,43 @@
+{
+  "countyName": "Edgecombe",
+  "state": "NC",
+  "fips": "37065",
+  "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+  "idField": "parno",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legdecfull"
+    ],
+    "subdivision": "subdivisio",
+    "use_code": "parusecode",
+    "use_desc": "parusedesc",
+    "year_built": "structyear",
+    "acres": [
+      "recareano",
+      "gisacres"
+    ],
+    "land_value": "landval",
+    "building_value": "improvval",
+    "ag_value": "presentval",
+    "sale_date": [
+      "saledate",
+      "sourcedate"
+    ],
+    "owner": [
+      "ownname",
+      "ownname2"
+    ],
+    "mail_street": [
+      "mailadd",
+      "munit"
+    ],
+    "mail_city": "mcity",
+    "mail_state": "mstate",
+    "mail_zip": "mzip",
+    "situs": "siteadd",
+    "situs_zip": "szip",
+    "deed_ref": "sourceref",
+    "taxable_value": "parval"
+  }
+}

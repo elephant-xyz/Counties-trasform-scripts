@@ -1,0 +1,36 @@
+{
+  "countyName": "Montgomery",
+  "state": "AL",
+  "fips": "01101",
+  "layer": "https://mgmgis.montgomeryal.gov/arcgis/rest/services/Parcels/MapServer/0/query",
+  "idField": "PID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": [
+      "SubDiv1",
+      "SubDiv2"
+    ],
+    "use_code": "LANDUSECODE",
+    "acres": "Calc_Acre",
+    "tax_year": "RecordYear",
+    "land_value": "TotalLandValue",
+    "building_value": "TotalImpValue",
+    "market_value": "TotalValue",
+    "sale_date": "InstDate",
+    "instrument": "InstNbr",
+    "owner": [
+      "OwnerName",
+      "OwnerName2"
+    ],
+    "mail_street": [
+      "MailAddress1",
+      "MailAddress2"
+    ],
+    "mail_city": "MailCity",
+    "mail_state": "MailState",
+    "mail_zip": "MailZip",
+    "situs": "PropertyAddr1",
+    "situs_city": "PropertyCity",
+    "situs_zip": "PropertyZip"
+  }
+}

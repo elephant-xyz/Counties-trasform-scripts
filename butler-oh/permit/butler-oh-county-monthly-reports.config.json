@@ -1,0 +1,12 @@
+{
+  "key": "butler-oh-county-monthly-reports",
+  "name": "Butler County Building Monthly Reports",
+  "vendor": "files",
+  "state": "OH",
+  "county": "butler",
+  "fips": "39017",
+  "endpoint": "https://www.bcohio.gov/board_of_commissioners/commissioner_departments/development/building_monthly_reports.php",
+  "script": "elephant-xyz/county-scripts#107 butler-oh/permit/butler-oh-county-monthly-reports.js",
+  "status": "recorded",
+  "reason": "The listing named the 3 newest XLSX reports but every report download failed (fetch failed) on two attempts."
+}

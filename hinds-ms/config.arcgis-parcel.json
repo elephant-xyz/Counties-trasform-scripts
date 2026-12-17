@@ -1,0 +1,26 @@
+{
+  "countyName": "Hinds",
+  "state": "MS",
+  "fips": "28049",
+  "layer": "https://services3.arcgis.com/vv3YkTdKe8qzmf0Z/arcgis/rest/services/Hinds_Service/FeatureServer/1/query",
+  "idField": "PARCEL_F",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "lv_use_code1",
+    "year_built": "bm_year",
+    "living_area": "bm_adj_area",
+    "acres": "acres_gis",
+    "land_value": "tv_land",
+    "building_value": "tv_imp",
+    "sale_date": "sales_date",
+    "sale_price": "sales_amt",
+    "owner": [
+      "name1",
+      "name2"
+    ],
+    "situs_number": "loc_num",
+    "situs_predir": "loc_ns",
+    "situs_street": "loc_alpha",
+    "situs_unit": "loc_apt"
+  }
+}

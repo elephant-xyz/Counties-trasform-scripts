@@ -1,0 +1,11 @@
+{
+  "key": "iredell-nc-county-energov",
+  "name": "Iredell County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "iredell",
+  "countyName": "Iredell",
+  "fips": "37097",
+  "endpoint": "https://selfservice.iredellcountync.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 iredell-nc/permit/iredell-nc-county-energov.js"
+}

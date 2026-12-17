@@ -1,0 +1,105 @@
+{
+  "countyName": "Escambia",
+  "state": "FL",
+  "fips": "12033",
+  "layer": "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "S_LEGAL"
+    ],
+    "use_code": "DOR_UC",
+    "year_built": "ACT_YR_BLT",
+    "living_area": "TOT_LVG_AR",
+    "units": "NO_RES_UNT",
+    "lot_sqft": "LND_SQFOOT",
+    "tax_year": "ASMNT_YR",
+    "land_value": "LND_VAL",
+    "market_value": "JV",
+    "assessed_value": "AV_NSD",
+    "taxable_value": "TV_NSD",
+    "owner": [
+      "OWN_NAME"
+    ],
+    "mail_street": [
+      "OWN_ADDR1",
+      "OWN_ADDR2"
+    ],
+    "mail_city": "OWN_CITY",
+    "mail_state": "OWN_STATE",
+    "mail_zip": "OWN_ZIPCD",
+    "situs": "PHY_ADDR1",
+    "situs_unit": "PHY_ADDR2",
+    "situs_city": "PHY_CITY",
+    "situs_zip": "PHY_ZIPCD"
+  },
+  "useCodes": {
+    "000": {
+      "property_type": "VacantLand",
+      "property_usage_type": "Residential"
+    },
+    "001": {
+      "property_type": "SingleFamily",
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "002": {
+      "property_type": "MobileHome",
+      "property_usage_type": "Residential",
+      "structure_form": "MobileHome"
+    },
+    "003": {
+      "property_type": "MultiFamilyMoreThan10",
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamilyMoreThan10"
+    },
+    "004": {
+      "property_type": "Condominium",
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "ownership_estate_type": "Condominium"
+    },
+    "005": {
+      "property_type": "Cooperative",
+      "property_usage_type": "Residential",
+      "ownership_estate_type": "Cooperative"
+    },
+    "008": {
+      "property_type": "MultiFamilyLessThan10",
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamilyLessThan10"
+    },
+    "010": {
+      "property_type": "VacantLand",
+      "property_usage_type": "Commercial"
+    },
+    "011": {
+      "property_type": "Building",
+      "property_usage_type": "RetailStore"
+    },
+    "017": {
+      "property_type": "Building",
+      "property_usage_type": "OfficeBuilding"
+    },
+    "021": {
+      "property_type": "Building",
+      "property_usage_type": "Restaurant"
+    },
+    "040": {
+      "property_type": "VacantLand",
+      "property_usage_type": "Industrial"
+    },
+    "048": {
+      "property_type": "Building",
+      "property_usage_type": "Warehouse"
+    },
+    "071": {
+      "property_type": "Building",
+      "property_usage_type": "Church"
+    },
+    "086": {
+      "property_usage_type": "GovernmentProperty"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "key": "lubbock-tx-lubbock-energov",
+  "name": "City of Lubbock EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "lubbock",
+  "countyName": "Lubbock",
+  "fips": "48303",
+  "endpoint": "https://egovaccess.ci.lubbock.tx.us/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 lubbock-tx/permit/lubbock-tx-lubbock-energov.js",
+  "parcelPattern": "^[0-9A-Z]{7,9}$",
+  "parcelLookup": {
+    "layer": "https://gis.lubbockcad.org/arcgis/rest/services/LubbockCADWebService/MapServer/129/query",
+    "idField": "PROP_ID",
+    "situs": "Situs",
+    "source": "county-scripts lubbock-tx/county.js (LubbockCADWebService layer 129, idField PROP_ID)"
+  }
+}

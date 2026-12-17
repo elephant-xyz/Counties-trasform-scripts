@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MA",
+ "county": "middlesex",
+ "sourceKey": "middlesex-ma-cambridge-new-construction-socrata",
+ "permitNumber": "1185584",
+ "requestIdentifier": "middlesex-ma-cambridge-new-construction-socrata:1185584",
+ "recordDate": "2026-12-07",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.cambridgema.gov/resource/9qm7-wbdc.json",
+  "multiValueQueryString": {
+   "$where": [
+    "id='1185584'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T08:28:03.681Z"
+ }
+}

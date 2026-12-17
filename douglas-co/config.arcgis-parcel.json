@@ -1,0 +1,33 @@
+{
+  "countyName": "Douglas",
+  "state": "CO",
+  "fips": "08035",
+  "layer": "https://apps.douglas.co.us/gisod/rest/services/DerivedData/MapServer/9/query",
+  "idField": "STATE_PARCEL_NO",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "CAMA_LEGAL_DESC"
+    ],
+    "use_desc": "ACCOUNT_TYPE_CODE",
+    "acres": "TOTAL_NET_ACRES",
+    "market_value": "TOTAL_ACTUAL_VALUE",
+    "assessed_value": "TOTAL_ASSESSED_VALUE",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "mail_street": [
+      "MAILING_ADDRESS_LINE_1",
+      "MAILING_ADDRESS_LINE_2",
+      "MAILING_ADDRESS_LINE_3"
+    ],
+    "mail_city": "MAILING_CITY_NAME",
+    "mail_state": "MAILING_STATE",
+    "mail_zip": "MAILING_ZIP_CODE",
+    "situs": "LOCATION_ADDRESS",
+    "situs_city": "CITY_NAME",
+    "situs_zip": "LOCATION_ZIP_CODE",
+    "latitude": "LATITUDE",
+    "longitude": "LONGITUDE"
+  }
+}

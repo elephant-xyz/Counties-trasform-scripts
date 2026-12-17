@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "iredell",
+ "sourceKey": "iredell-nc-county-energov",
+ "permitNumber": "ELEC-2026-18654",
+ "requestIdentifier": "iredell-nc-county-energov:ELEC-2026-18654",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://selfservice.iredellcountync.gov/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELEC-2026-18654\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:27:59.550Z"
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "countyName": "Yuba",
+  "state": "CA",
+  "fips": "06115",
+  "layer": "https://gis.yuba.org/arcgis/rest/services/Public/Parcels_Public/MapServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "Situs1",
+    "legal": [
+      "AsmtDescription"
+    ],
+    "zoning": "Zoning1",
+    "use_code": "UseCode",
+    "units": "DwellingUnits",
+    "acres": "Acres_Asmt",
+    "tax_year": "TaxYear"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "countyName": "Cuyahoga",
+  "state": "OH",
+  "fips": "39035",
+  "layer": "https://gis.cuyahogacounty.gov/server/rest/services/CCFO/Parcel_Fabric_Taxparcels/FeatureServer/0/query",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "parcel_addr",
+    "situs_predir": "parcel_predir",
+    "situs_street": "parcel_street",
+    "situs_suffix": "parcel_suffix",
+    "situs_unit": "parcel_unit",
+    "situs_zip": "parcel_zip",
+    "owner": [
+      "parcel_owner",
+      "second_owner"
+    ],
+    "mail_street": [
+      "mail_addr_street",
+      "mail_unit_no"
+    ],
+    "mail_city": "mail_city",
+    "mail_state": "mail_state",
+    "mail_zip": "mail_zip",
+    "legal": [
+      "legal_description"
+    ],
+    "zoning": "zoning_code",
+    "use_code": "tax_luc",
+    "use_desc": "tax_luc_description",
+    "year_built": "min_age",
+    "living_area": "total_res_liv_area",
+    "acres": "parcel_acreage",
+    "lot_sqft": "parcel_lot_size",
+    "tax_year": "cur_tax_year",
+    "land_value": "certified_tax_land",
+    "building_value": "certified_tax_building",
+    "market_value": "certified_tax_total",
+    "assessed_value": "tax_assessed_total",
+    "exemption_value": "certified_exempt_total",
+    "tax_amount": "net_tax_total",
+    "sale_date": "last_transfer_date",
+    "sale_price": "last_sales_amount",
+    "situs_city": "parcel_city"
+  },
+  "useCodes": {
+    "5100": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "5200": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "5300": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "5500": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    }
+  }
+}

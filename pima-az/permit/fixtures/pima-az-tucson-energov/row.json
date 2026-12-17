@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "AZ",
+ "county": "pima",
+ "sourceKey": "pima-az-tucson-energov",
+ "permitNumber": "TC-RES-1226-06705",
+ "requestIdentifier": "pima-az-tucson-energov:TC-RES-1226-06705",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityoftucsonaz-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"TC-RES-1226-06705\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:02:18.823Z"
+ }
+}

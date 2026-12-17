@@ -1,0 +1,250 @@
+{
+ "displayFieldName": "NeighborhoodName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TaxYear": "TaxYear",
+  "PIN": "PIN",
+  "PropertyAddress": "PropertyAddress",
+  "ParcelNum": "ParcelNum",
+  "PropertyOwner": "PropertyOwner",
+  "PreviousOwners": "PreviousOwners",
+  "AccountOwner": "AccountOwner",
+  "MailingAddress": "MailingAddress",
+  "TaxDistrict": "TaxDistrict",
+  "Abstract": "Abstract",
+  "ExemptCode": "ExemptCode",
+  "TotalLandValue": "TotalLandValue",
+  "TotalUseValue": "TotalUseValue",
+  "TotalBuildingValue": "TotalBuildingValue",
+  "TotalAppraisedValue": "TotalAppraisedValue",
+  "TotalAssessedValue": "TotalAssessedValue",
+  "Acres": "Acres",
+  "NeighborhoodName": "NeighborhoodName",
+  "SubdivisionCode": "SubdivisionCode",
+  "Subdivision": "Subdivision",
+  "SubLot": "SubLot",
+  "SubBlock": "SubBlock",
+  "DeedType": "DeedType",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "DeedDate": "DeedDate",
+  "PropertyDescription": "PropertyDescription",
+  "OBJECTID_1": "OBJECTID",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TaxYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "TaxYear"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 15
+  },
+  {
+   "name": "PropertyAddress",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyAddress",
+   "length": 61
+  },
+  {
+   "name": "ParcelNum",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNum",
+   "length": 256
+  },
+  {
+   "name": "PropertyOwner",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyOwner",
+   "length": 256
+  },
+  {
+   "name": "PreviousOwners",
+   "type": "esriFieldTypeString",
+   "alias": "PreviousOwners",
+   "length": 1073741822
+  },
+  {
+   "name": "AccountOwner",
+   "type": "esriFieldTypeString",
+   "alias": "AccountOwner",
+   "length": 1073741822
+  },
+  {
+   "name": "MailingAddress",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAddress",
+   "length": 256
+  },
+  {
+   "name": "TaxDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TaxDistrict",
+   "length": 213
+  },
+  {
+   "name": "Abstract",
+   "type": "esriFieldTypeString",
+   "alias": "Abstract",
+   "length": 3
+  },
+  {
+   "name": "ExemptCode",
+   "type": "esriFieldTypeString",
+   "alias": "ExemptCode",
+   "length": 1073741822
+  },
+  {
+   "name": "TotalLandValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalLandValue"
+  },
+  {
+   "name": "TotalUseValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalUseValue"
+  },
+  {
+   "name": "TotalBuildingValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalBuildingValue"
+  },
+  {
+   "name": "TotalAppraisedValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAppraisedValue"
+  },
+  {
+   "name": "TotalAssessedValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAssessedValue"
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "NeighborhoodName",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodName",
+   "length": 161
+  },
+  {
+   "name": "SubdivisionCode",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionCode",
+   "length": 200
+  },
+  {
+   "name": "Subdivision",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "length": 255
+  },
+  {
+   "name": "SubLot",
+   "type": "esriFieldTypeString",
+   "alias": "SubLot",
+   "length": 50
+  },
+  {
+   "name": "SubBlock",
+   "type": "esriFieldTypeString",
+   "alias": "SubBlock",
+   "length": 20
+  },
+  {
+   "name": "DeedType",
+   "type": "esriFieldTypeString",
+   "alias": "DeedType",
+   "length": 20
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 25
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 25
+  },
+  {
+   "name": "DeedDate",
+   "type": "esriFieldTypeDate",
+   "alias": "DeedDate",
+   "length": 8
+  },
+  {
+   "name": "PropertyDescription",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyDescription",
+   "length": 1073741822
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 6,
+    "TaxYear": 2026,
+    "PIN": "10000",
+    "PropertyAddress": "3212 SEARCY DR NW",
+    "ParcelNum": "14-05-22-1-003-024.000",
+    "PropertyOwner": "HEREFORD VERONIQUE ANJELESHA",
+    "PreviousOwners": "NEWTON INVESTMENT PROPERTIES LLC; VINCENT, BILLY G & LAWANA FAY",
+    "AccountOwner": "HEREFORD VERONIQUE ANJELESHA",
+    "MailingAddress": "3212 SEARCY DR NW, HUNTSVILLE, AL 35810",
+    "TaxDistrict": "02 - HUNTSVILLE",
+    "Abstract": "G",
+    "ExemptCode": "H1",
+    "TotalLandValue": 35000.0,
+    "TotalUseValue": 0.0,
+    "TotalBuildingValue": 121200.0,
+    "TotalAppraisedValue": 156200.0,
+    "TotalAssessedValue": 15620.0,
+    "Acres": 0.0,
+    "NeighborhoodName": "ORANGEWH-07",
+    "SubdivisionCode": "711",
+    "Subdivision": "DAVIS HILLS 2ND ADD",
+    "SubLot": "2",
+    "SubBlock": "8",
+    "DeedType": "WARR",
+    "DeedBook": "2020",
+    "DeedPage": "102085",
+    "DeedDate": 1608508800000,
+    "PropertyDescription": "LOT 2 BLK 8 DAVIS HILLS 2ND ADD\r\nPB 2 PG 161\r\n\r\n",
+    "OBJECTID_1": null,
+    "Shape.STArea()": 14577.355163574219,
+    "Shape.STLength()": 495.12152983726753
+   }
+  }
+ ]
+}

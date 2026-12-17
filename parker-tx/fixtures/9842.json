@@ -1,0 +1,600 @@
+{
+ "objectIdFieldName": "ObjectID_1",
+ "uniqueIdField": {
+  "name": "ObjectID_1",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102738,
+  "latestWkid": 2276
+ },
+ "fields": [
+  {
+   "name": "prop_id_text",
+   "type": "esriFieldTypeString",
+   "alias": "prop_id_text",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeString",
+   "alias": "created_date",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_date",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prop_id",
+   "type": "esriFieldTypeInteger",
+   "alias": "prop_id",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "owner_tax_yr",
+   "type": "esriFieldTypeInteger",
+   "alias": "owner_tax_yr",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "file_as_name",
+   "type": "esriFieldTypeString",
+   "alias": "file_as_name",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal_acreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "legal_acreage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "hood_cd",
+   "type": "esriFieldTypeString",
+   "alias": "hood_cd",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "school",
+   "type": "esriFieldTypeString",
+   "alias": "school",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "city",
+   "type": "esriFieldTypeString",
+   "alias": "city",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "county",
+   "type": "esriFieldTypeString",
+   "alias": "county",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "next_appraisal_dt",
+   "type": "esriFieldTypeString",
+   "alias": "next_appraisal_dt",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal_desc",
+   "type": "esriFieldTypeString",
+   "alias": "legal_desc",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal_desc2",
+   "type": "esriFieldTypeString",
+   "alias": "legal_desc2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal_desc3",
+   "type": "esriFieldTypeString",
+   "alias": "legal_desc3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tract_or_lot",
+   "type": "esriFieldTypeString",
+   "alias": "tract_or_lot",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "abs_subdv_cd",
+   "type": "esriFieldTypeString",
+   "alias": "abs_subdv_cd",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "land_val",
+   "type": "esriFieldTypeDouble",
+   "alias": "land_val",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "imprv_val",
+   "type": "esriFieldTypeDouble",
+   "alias": "imprv_val",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "market",
+   "type": "esriFieldTypeDouble",
+   "alias": "market",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "map_id",
+   "type": "esriFieldTypeString",
+   "alias": "map_id",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "geo_id",
+   "type": "esriFieldTypeString",
+   "alias": "geo_id",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_num",
+   "type": "esriFieldTypeString",
+   "alias": "situs_num",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_street_prefx",
+   "type": "esriFieldTypeString",
+   "alias": "situs_street_prefx",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_street",
+   "type": "esriFieldTypeString",
+   "alias": "situs_street",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_street_sufix",
+   "type": "esriFieldTypeString",
+   "alias": "situs_street_sufix",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_city",
+   "type": "esriFieldTypeString",
+   "alias": "situs_city",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_state",
+   "type": "esriFieldTypeString",
+   "alias": "situs_state",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_zip",
+   "type": "esriFieldTypeString",
+   "alias": "situs_zip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addr_line1",
+   "type": "esriFieldTypeString",
+   "alias": "addr_line1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addr_line2",
+   "type": "esriFieldTypeString",
+   "alias": "addr_line2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addr_line3",
+   "type": "esriFieldTypeString",
+   "alias": "addr_line3",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addr_city",
+   "type": "esriFieldTypeString",
+   "alias": "addr_city",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "addr_state",
+   "type": "esriFieldTypeString",
+   "alias": "addr_state",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "zip",
+   "type": "esriFieldTypeString",
+   "alias": "zip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Deed_Seq",
+   "type": "esriFieldTypeInteger",
+   "alias": "Deed_Seq",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Deed_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Deed_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Volume",
+   "type": "esriFieldTypeString",
+   "alias": "Volume",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Page",
+   "type": "esriFieldTypeString",
+   "alias": "Page",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number",
+   "type": "esriFieldTypeString",
+   "alias": "Number",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ObjectID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "ObjectID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CreationDate",
+   "type": "esriFieldTypeDate",
+   "alias": "CreationDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Creator",
+   "type": "esriFieldTypeString",
+   "alias": "Creator",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EditDate",
+   "type": "esriFieldTypeDate",
+   "alias": "EditDate",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "prop_id_text": "13350.002.012.00",
+    "created_date": "2026-12-04 20:16:12.00000",
+    "last_edited_date": "2026-12-04 20:16:12.00000",
+    "prop_id": 9842,
+    "owner_tax_yr": 2027,
+    "file_as_name": "BIRON GILBERT & LINDA",
+    "legal_acreage": 1,
+    "hood_cd": null,
+    "school": "AZ",
+    "city": null,
+    "county": "PAR",
+    "next_appraisal_dt": "Jan  1 1900 12:00AM",
+    "legal_desc": "",
+    "legal_desc2": "",
+    "legal_desc3": "",
+    "tract_or_lot": "12",
+    "abs_subdv_cd": "HIGH VIEW OAKS PH II",
+    "land_val": 54290,
+    "imprv_val": 0,
+    "market": 54290,
+    "Block": "2",
+    "map_id": "R000009842",
+    "geo_id": "13350.002.012.00",
+    "situs_num": "111",
+    "situs_street_prefx": "",
+    "situs_street": "NEWSOM MOUND RD",
+    "situs_street_sufix": "",
+    "situs_city": "",
+    "situs_state": "TX",
+    "situs_zip": "",
+    "addr_line1": "111 NEWSOM MOUND RD",
+    "addr_line2": "",
+    "addr_line3": " ",
+    "addr_city": "WEATHERFORD",
+    "addr_state": "TX",
+    "zip": "76085-8036",
+    "Deed_Seq": null,
+    "Deed_Date": "06/12/2003",
+    "Volume": "2236",
+    "Page": "66",
+    "Number": "",
+    "ObjectID_1": 536,
+    "CreationDate": 1797335442889,
+    "Creator": "bis_parkercad",
+    "EditDate": 1797335442889,
+    "Editor": "bis_parkercad",
+    "Shape__Area": 17.4453125,
+    "Shape__Length": 91.69776422224736
+   }
+  },
+  {
+   "attributes": {
+    "prop_id_text": "13350.002.012.00",
+    "created_date": "2026-12-04 20:17:31.00000",
+    "last_edited_date": "2026-12-04 20:17:58.00000",
+    "prop_id": 9842,
+    "owner_tax_yr": 2027,
+    "file_as_name": "BIRON GILBERT & LINDA",
+    "legal_acreage": 1,
+    "hood_cd": null,
+    "school": "AZ",
+    "city": null,
+    "county": "PAR",
+    "next_appraisal_dt": "Jan  1 1900 12:00AM",
+    "legal_desc": "",
+    "legal_desc2": "",
+    "legal_desc3": "",
+    "tract_or_lot": "12",
+    "abs_subdv_cd": "HIGH VIEW OAKS PH II",
+    "land_val": 54290,
+    "imprv_val": 0,
+    "market": 54290,
+    "Block": "2",
+    "map_id": "R000009842",
+    "geo_id": "13350.002.012.00",
+    "situs_num": "111",
+    "situs_street_prefx": "",
+    "situs_street": "NEWSOM MOUND RD",
+    "situs_street_sufix": "",
+    "situs_city": "",
+    "situs_state": "TX",
+    "situs_zip": "",
+    "addr_line1": "111 NEWSOM MOUND RD",
+    "addr_line2": "",
+    "addr_line3": " ",
+    "addr_city": "WEATHERFORD",
+    "addr_state": "TX",
+    "zip": "76085-8036",
+    "Deed_Seq": null,
+    "Deed_Date": "06/12/2003",
+    "Volume": "2236",
+    "Page": "66",
+    "Number": "",
+    "ObjectID_1": 542,
+    "CreationDate": 1797335442889,
+    "Creator": "bis_parkercad",
+    "EditDate": 1797335442889,
+    "Editor": "bis_parkercad",
+    "Shape__Area": 253.6630859375,
+    "Shape__Length": 77.37396177659008
+   }
+  },
+  {
+   "attributes": {
+    "prop_id_text": "13350.002.012.00",
+    "created_date": "2024-06-20 00:00:00.00000",
+    "last_edited_date": "2026-12-04 20:16:26.00000",
+    "prop_id": 9842,
+    "owner_tax_yr": 2027,
+    "file_as_name": "BIRON GILBERT & LINDA",
+    "legal_acreage": 1,
+    "hood_cd": null,
+    "school": "AZ",
+    "city": null,
+    "county": "PAR",
+    "next_appraisal_dt": "Jan  1 1900 12:00AM",
+    "legal_desc": "",
+    "legal_desc2": "",
+    "legal_desc3": "",
+    "tract_or_lot": "12",
+    "abs_subdv_cd": "HIGH VIEW OAKS PH II",
+    "land_val": 54290,
+    "imprv_val": 0,
+    "market": 54290,
+    "Block": "2",
+    "map_id": "R000009842",
+    "geo_id": "13350.002.012.00",
+    "situs_num": "111",
+    "situs_street_prefx": "",
+    "situs_street": "NEWSOM MOUND RD",
+    "situs_street_sufix": "",
+    "situs_city": "",
+    "situs_state": "TX",
+    "situs_zip": "",
+    "addr_line1": "111 NEWSOM MOUND RD",
+    "addr_line2": "",
+    "addr_line3": " ",
+    "addr_city": "WEATHERFORD",
+    "addr_state": "TX",
+    "zip": "76085-8036",
+    "Deed_Seq": null,
+    "Deed_Date": "06/12/2003",
+    "Volume": "2236",
+    "Page": "66",
+    "Number": "",
+    "ObjectID_1": 23400,
+    "CreationDate": 1797335442889,
+    "Creator": "bis_parkercad",
+    "EditDate": 1797335442889,
+    "Editor": "bis_parkercad",
+    "Shape__Area": 31860.232421875,
+    "Shape__Length": 685.0914035103091
+   }
+  }
+ ]
+}

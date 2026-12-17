@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "SC",
+ "county": "lexington",
+ "sourceKey": "lexington-sc-west-columbia-energov",
+ "permitNumber": "BLDC26-1439",
+ "requestIdentifier": "lexington-sc-west-columbia-energov:BLDC26-1439",
+ "recordDate": "2026-12-04",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://westcolumbiasc-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDC26-1439\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:08:08.275Z"
+ }
+}

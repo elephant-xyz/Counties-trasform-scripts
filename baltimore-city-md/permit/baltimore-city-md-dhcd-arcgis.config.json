@@ -1,0 +1,23 @@
+{
+  "key": "baltimore-city-md-dhcd-arcgis",
+  "name": "Baltimore City Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "MD",
+  "county": "baltimore-city",
+  "countyName": "Baltimore city",
+  "fips": "24510",
+  "endpoint": "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/DHCD_Open_Baltimore_Datasets/FeatureServer/3/query",
+  "script": "elephant-xyz/county-scripts#100 baltimore-city-md/permit/baltimore-city-md-dhcd-arcgis.js",
+  "fields": {
+    "permit_number": "CaseNumber",
+    "parcel": "BLOCKLOT",
+    "address": "Address",
+    "issued": "IssuedDate",
+    "type": [
+      "PermitName"
+    ],
+    "description": [
+      "Description"
+    ]
+  }
+}

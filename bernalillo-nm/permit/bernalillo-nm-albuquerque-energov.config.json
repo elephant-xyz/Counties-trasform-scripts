@@ -1,0 +1,11 @@
+{
+  "key": "bernalillo-nm-albuquerque-energov",
+  "name": "City of Albuquerque ABQ-PLAN (EnerGov)",
+  "vendor": "energov",
+  "state": "NM",
+  "county": "bernalillo",
+  "countyName": "Bernalillo",
+  "fips": "35001",
+  "endpoint": "https://cityofalbuquerquenm-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 bernalillo-nm/permit/bernalillo-nm-albuquerque-energov.js"
+}

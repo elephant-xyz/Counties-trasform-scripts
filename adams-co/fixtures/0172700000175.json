@@ -1,0 +1,323 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102654,
+  "latestWkid": 2232
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELNB",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELNB",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBNAME",
+   "type": "esriFieldTypeString",
+   "alias": "subname",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNO",
+   "type": "esriFieldTypeString",
+   "alias": "streetno",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETDIR",
+   "type": "esriFieldTypeString",
+   "alias": "streetdir",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNAME",
+   "type": "esriFieldTypeString",
+   "alias": "streetname",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETSUF",
+   "type": "esriFieldTypeString",
+   "alias": "streetsuf",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETPOSTDIR",
+   "type": "esriFieldTypeString",
+   "alias": "streetpostdir",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETALP",
+   "type": "esriFieldTypeString",
+   "alias": "streetalp",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCCITY",
+   "type": "esriFieldTypeString",
+   "alias": "loccity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCZIP",
+   "type": "esriFieldTypeString",
+   "alias": "loczip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONCATADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "concataddr1",
+   "sqlType": "sqlTypeOther",
+   "length": 85,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONCATADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "concataddr2",
+   "sqlType": "sqlTypeOther",
+   "length": 65,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAME1",
+   "type": "esriFieldTypeString",
+   "alias": "ownername1",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAME2",
+   "type": "esriFieldTypeString",
+   "alias": "ownername2",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAMEFULL",
+   "type": "esriFieldTypeString",
+   "alias": "ownernamefull",
+   "sqlType": "sqlTypeOther",
+   "length": 121,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "owneraddress",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERADDRESSFULL",
+   "type": "esriFieldTypeString",
+   "alias": "owneraddressfull",
+   "sqlType": "sqlTypeOther",
+   "length": 101,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERCITY",
+   "type": "esriFieldTypeString",
+   "alias": "ownercity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "ownerstate",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ownerzip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERCSZ",
+   "type": "esriFieldTypeString",
+   "alias": "ownercsz",
+   "sqlType": "sqlTypeOther",
+   "length": 65,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERPROVINCE",
+   "type": "esriFieldTypeString",
+   "alias": "ownerprovince",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERPOSTALCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ownerpostalcode",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERCOUNTRY",
+   "type": "esriFieldTypeString",
+   "alias": "ownercountry",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERCPP",
+   "type": "esriFieldTypeString",
+   "alias": "ownercpp",
+   "sqlType": "sqlTypeOther",
+   "length": 122,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "legal",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 2,
+    "PIN": "172700000175",
+    "PARCELNB": "0172700000175",
+    "SUBNAME": null,
+    "STREETNO": "35100",
+    "STREETDIR": "E",
+    "STREETNAME": "88TH",
+    "STREETSUF": "AVE",
+    "STREETPOSTDIR": " ",
+    "STREETALP": " ",
+    "LOCCITY": " ",
+    "LOCZIP": " ",
+    "CONCATADDR1": "35100 E 88TH AVE ",
+    "CONCATADDR2": null,
+    "OWNERNAME1": "KELLEY MARK",
+    "OWNERNAME2": " ",
+    "OWNERNAMEFULL": "KELLEY MARK  ",
+    "OWNERADDRESS": "35100 E 88TH AVE",
+    "OWNERADDRESSFULL": "35100 E 88TH AVE  ",
+    "OWNERCITY": "WATKINS",
+    "OWNERSTATE": "CO",
+    "OWNERZIP": "801376709",
+    "OWNERCSZ": "WATKINS CO 80137-6709",
+    "OWNERPROVINCE": " ",
+    "OWNERPOSTALCODE": " ",
+    "OWNERCOUNTRY": " ",
+    "OWNERCPP": null,
+    "LEGAL": "SECT,TWN,RNG:29-2-64 DESC: PT OF THE NW4 OF SEC 29 DESC AS BEG AT THE SW COR SD  SEC TH N 00D 05M 55S W 2643/12 FT TH N 00D 05M 15S W 1443/82 FT TH S 89D 08M 20S E 1357/40 FT TO THE TRUE POB TH N 00D 08M 26S E // WITH THE C/L OF SD SEC 29 A DIST OF 1204/49 FT TH S 89D 17M 22S E 1299/98 FT TH S 00D 08M 26S E 1207/90 FT TH N 89D 08M 20S W 1300/02 FT TO THE TRUE POB  35/102A",
+    "Shape__Area": 1529512.3515625,
+    "Shape__Length": 4953.289044258224
+   }
+  }
+ ]
+}

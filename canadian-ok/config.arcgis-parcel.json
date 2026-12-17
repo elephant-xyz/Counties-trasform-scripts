@@ -1,0 +1,31 @@
+{
+  "countyName": "Canadian",
+  "state": "OK",
+  "fips": "40017",
+  "layer": "https://services2.arcgis.com/0NjdXxmJp53hZWPd/arcgis/rest/services/ParcelDataService_2_view/FeatureServer/3/query",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal"
+    ],
+    "subdivision": "subdiv_name",
+    "use_code": "prop_class",
+    "land_value": "land_val",
+    "building_value": "bldg_val",
+    "market_value": "total_val",
+    "assessed_value": "total_assess",
+    "taxable_value": "taxable_val",
+    "owner": [
+      "owners_name"
+    ],
+    "mail_street": [
+      "mail_address"
+    ],
+    "mail_city": "mail_city",
+    "mail_state": "mail_state",
+    "mail_zip": "mail_zip",
+    "situs": "situs",
+    "situs_city": "situs_city"
+  }
+}

@@ -1,0 +1,286 @@
+{
+ "displayFieldName": "OwnerName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "CreatedDate": "CreatedDate",
+  "AccountNo": "AccountNo",
+  "ParcelNo": "ParcelNo",
+  "StrNum": "StrNum",
+  "Street": "Street",
+  "StrPrx": "StrPrx",
+  "StrSuf": "StrSuf",
+  "StrUnit": "StrUnit",
+  "StrCity": "StrCity",
+  "SubCode": "SubCode",
+  "SubDscr": "SubDscr",
+  "Section": "Section",
+  "Township": "Township",
+  "Range": "Range",
+  "Block": "Block",
+  "Lot": "Lot",
+  "OwnerName": "OwnerName",
+  "CareOf": "CareOf",
+  "MailAddr1": "MailAddr1",
+  "MailAddr2": "MailAddr2",
+  "MailCity": "MailCity",
+  "MailState": "MailState",
+  "MailZip": "MailZip",
+  "MailCountry": "MailCountry",
+  "RoleCode": "RoleCode",
+  "PctOwn": "PctOwn",
+  "TaxArea": "TaxArea",
+  "Nbhd": "Nbhd",
+  "MillLevy": "MillLevy",
+  "Legal": "Legal",
+  "AcctType": "AcctType",
+  "assessor_ASR_PARCELS_PARCEL_NO": "assessor.ASR.PARCELS.PARCEL_NO",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "CreatedDate",
+   "type": "esriFieldTypeDate",
+   "alias": "CreatedDate",
+   "length": 8
+  },
+  {
+   "name": "AccountNo",
+   "type": "esriFieldTypeString",
+   "alias": "AccountNo",
+   "length": 25
+  },
+  {
+   "name": "ParcelNo",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNo",
+   "length": 23
+  },
+  {
+   "name": "StrNum",
+   "type": "esriFieldTypeInteger",
+   "alias": "StrNum"
+  },
+  {
+   "name": "Street",
+   "type": "esriFieldTypeString",
+   "alias": "Street",
+   "length": 50
+  },
+  {
+   "name": "StrPrx",
+   "type": "esriFieldTypeString",
+   "alias": "StrPrx",
+   "length": 1073741822
+  },
+  {
+   "name": "StrSuf",
+   "type": "esriFieldTypeString",
+   "alias": "StrSuf",
+   "length": 4
+  },
+  {
+   "name": "StrUnit",
+   "type": "esriFieldTypeString",
+   "alias": "StrUnit",
+   "length": 15
+  },
+  {
+   "name": "StrCity",
+   "type": "esriFieldTypeString",
+   "alias": "StrCity",
+   "length": 50
+  },
+  {
+   "name": "SubCode",
+   "type": "esriFieldTypeString",
+   "alias": "SubCode",
+   "length": 15
+  },
+  {
+   "name": "SubDscr",
+   "type": "esriFieldTypeString",
+   "alias": "SubDscr",
+   "length": 255
+  },
+  {
+   "name": "Section",
+   "type": "esriFieldTypeString",
+   "alias": "Section",
+   "length": 3
+  },
+  {
+   "name": "Township",
+   "type": "esriFieldTypeString",
+   "alias": "Township",
+   "length": 3
+  },
+  {
+   "name": "Range",
+   "type": "esriFieldTypeString",
+   "alias": "Range",
+   "length": 3
+  },
+  {
+   "name": "Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 6
+  },
+  {
+   "name": "Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 6
+  },
+  {
+   "name": "OwnerName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName",
+   "length": 100
+  },
+  {
+   "name": "CareOf",
+   "type": "esriFieldTypeString",
+   "alias": "CareOf",
+   "length": 50
+  },
+  {
+   "name": "MailAddr1",
+   "type": "esriFieldTypeString",
+   "alias": "MailAddr1",
+   "length": 50
+  },
+  {
+   "name": "MailAddr2",
+   "type": "esriFieldTypeString",
+   "alias": "MailAddr2",
+   "length": 50
+  },
+  {
+   "name": "MailCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailCity",
+   "length": 50
+  },
+  {
+   "name": "MailState",
+   "type": "esriFieldTypeString",
+   "alias": "MailState",
+   "length": 2
+  },
+  {
+   "name": "MailZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailZip",
+   "length": 10
+  },
+  {
+   "name": "MailCountry",
+   "type": "esriFieldTypeString",
+   "alias": "MailCountry",
+   "length": 50
+  },
+  {
+   "name": "RoleCode",
+   "type": "esriFieldTypeString",
+   "alias": "RoleCode",
+   "length": 16
+  },
+  {
+   "name": "PctOwn",
+   "type": "esriFieldTypeSingle",
+   "alias": "PctOwn"
+  },
+  {
+   "name": "TaxArea",
+   "type": "esriFieldTypeString",
+   "alias": "TaxArea",
+   "length": 16
+  },
+  {
+   "name": "Nbhd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Nbhd"
+  },
+  {
+   "name": "MillLevy",
+   "type": "esriFieldTypeDouble",
+   "alias": "MillLevy"
+  },
+  {
+   "name": "Legal",
+   "type": "esriFieldTypeString",
+   "alias": "Legal",
+   "length": 1073741822
+  },
+  {
+   "name": "AcctType",
+   "type": "esriFieldTypeString",
+   "alias": "AcctType",
+   "length": 100
+  },
+  {
+   "name": "assessor_ASR_PARCELS_PARCEL_NO",
+   "type": "esriFieldTypeString",
+   "alias": "assessor.ASR.PARCELS.PARCEL_NO",
+   "length": 12
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 102084485,
+    "CreatedDate": 1797358715000,
+    "AccountNo": "R0000100",
+    "ParcelNo": "146330100014",
+    "StrNum": 2541,
+    "Street": "BLUFF",
+    "StrPrx": null,
+    "StrSuf": "ST",
+    "StrUnit": null,
+    "StrCity": "BOULDER",
+    "SubCode": "9901",
+    "SubDscr": "TR, NBR 101-103,105,107,109,170",
+    "Section": "30",
+    "Township": "1N",
+    "Range": "70",
+    "Block": "      ",
+    "Lot": "      ",
+    "OwnerName": "CARLSON LAWRENCE E & POPPY C COPELAND",
+    "CareOf": null,
+    "MailAddr1": "2541 BLUFF ST",
+    "MailAddr2": null,
+    "MailCity": "BOULDER",
+    "MailState": "CO",
+    "MailZip": "80304-3721",
+    "MailCountry": null,
+    "RoleCode": "P",
+    "PctOwn": 1.0,
+    "TaxArea": "000010",
+    "Nbhd": null,
+    "MillLevy": 89.2,
+    "Legal": "TRACT 573 LESS A & VAC ST ADJ BO 30-1N-70 & SMALL  SLY STRIP IN LOT 12 BLK 1 PANORAMA VIEW ID 72110  COMB HERE PER OWNER 1983            ",
+    "AcctType": "RESIDENTIAL",
+    "assessor_ASR_PARCELS_PARCEL_NO": null,
+    "Shape.STArea()": 11053.384031938553,
+    "Shape.STLength()": 437.136244863252
+   }
+  }
+ ]
+}

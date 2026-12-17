@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "craven",
+ "sourceKey": "craven-nc-new-bern-2025-residential-permits",
+ "permitNumber": "040441-2025",
+ "requestIdentifier": "craven-nc-new-bern-2025-residential-permits:040441-2025",
+ "recordDate": "2025-12-18",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services.arcgis.com/dgTfTbo7vv4DUTMz/arcgis/rest/services/2025_Residential_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMIT_NO='040441-2025'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:26:26.572Z"
+ }
+}

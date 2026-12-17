@@ -1,0 +1,19 @@
+{
+  "countyName": "Troup",
+  "state": "GA",
+  "fips": "13285",
+  "layer": "https://services.arcgis.com/V4Y8xIvXuYJiVZwF/arcgis/rest/services/Address_Parcels/FeatureServer/0/query",
+  "idField": "Tax_Number",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "zoning": "ZONINGCODE",
+    "situs_number": "HOUSE_NO",
+    "situs_predir": "PRE",
+    "situs_street": "STREET_NAM",
+    "situs_suffix": "STTYPE",
+    "situs_postdir": "POST",
+    "situs_unit": "Unit_Number",
+    "situs_city": "TOWN",
+    "situs_zip": "ZIP"
+  }
+}

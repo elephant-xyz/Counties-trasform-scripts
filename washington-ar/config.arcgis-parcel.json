@@ -1,0 +1,23 @@
+{
+  "countyName": "Washington",
+  "state": "AR",
+  "fips": "05143",
+  "layer": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6/query",
+  "idField": "parcelid",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "parcellgl"
+    ],
+    "subdivision": "subdivision",
+    "land_value": "landvalue",
+    "building_value": "impvalue",
+    "market_value": "totalvalue",
+    "assessed_value": "assessvalue",
+    "owner": [
+      "ownername"
+    ],
+    "situs": "adrlabel",
+    "situs_city": "adrcity"
+  }
+}

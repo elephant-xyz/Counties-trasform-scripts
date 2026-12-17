@@ -1,0 +1,11 @@
+{
+  "key": "muscogee-ga-columbus-energov",
+  "name": "Columbus Consolidated Government EnerGov Civic Access",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "muscogee",
+  "countyName": "Muscogee",
+  "fips": "13215",
+  "endpoint": "https://columbusga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 muscogee-ga/permit/muscogee-ga-columbus-energov.js"
+}

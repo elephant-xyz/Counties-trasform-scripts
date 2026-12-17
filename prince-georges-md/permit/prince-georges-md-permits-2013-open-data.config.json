@@ -1,0 +1,33 @@
+{
+  "key": "prince-georges-md-permits-2013-open-data",
+  "name": "Prince George's County Permits (Socrata, 2013 on)",
+  "vendor": "socrata",
+  "state": "MD",
+  "county": "prince-georges",
+  "countyName": "Prince George's",
+  "fips": "24033",
+  "endpoint": "https://data.princegeorgescountymd.gov/resource/weik-ttee.json",
+  "script": "elephant-xyz/county-scripts#137 prince-georges-md/permit/prince-georges-md-permits-2013-open-data.js",
+  "fields": {
+    "permit_number": "permit_case_id",
+    "address": "street_address",
+    "city": "city",
+    "zip": "zip_code",
+    "issued": "permit_issuance_date",
+    "type": [
+      "permit_category",
+      "permit_type"
+    ],
+    "description": [
+      "case_name"
+    ]
+  },
+  "parcelPattern": "^[0-9][0-9]{7,14}$",
+  "parcelLookup": {
+    "layer": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer/0/query",
+    "idField": "ACCTID",
+    "situs": "ADDRESS",
+    "zip": "ZIPCODE",
+    "where": "JURSCODE = 'PRIN'"
+  }
+}

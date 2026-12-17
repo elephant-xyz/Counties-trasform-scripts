@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CO",
+ "county": "boulder",
+ "sourceKey": "boulder-co-boulder-county-gis",
+ "permitNumber": "26TMP-018061",
+ "requestIdentifier": "boulder-co-boulder-county-gis:26TMP-018061",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://maps.bouldercounty.org/arcgis/rest/services/PLANNING/OP_Accela_Point/MapServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "CAPID='26TMP-018061'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:00:50.210Z"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MI",
+ "county": "wayne",
+ "sourceKey": "wayne-mi-detroit-open-data",
+ "permitNumber": "BLD2026-01479",
+ "requestIdentifier": "wayne-mi-detroit-open-data:BLD2026-01479",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "record_id='BLD2026-01479'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:56:58.940Z"
+ }
+}

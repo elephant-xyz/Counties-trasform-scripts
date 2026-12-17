@@ -1,0 +1,16 @@
+{
+  "countyName": "Tippecanoe",
+  "state": "IN",
+  "fips": "18157",
+  "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "dlgf_prop_address",
+    "situs_zip": "dlgf_prop_address_zip",
+    "use_code": "dlgf_prop_class_code",
+    "latitude": "latitude",
+    "longitude": "longitude",
+    "situs_city": "dlgf_prop_address_city"
+  }
+}

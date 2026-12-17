@@ -1,0 +1,33 @@
+{
+  "key": "baltimore-md-county-cityworks-arcgis",
+  "name": "Baltimore County Cityworks Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "MD",
+  "county": "baltimore",
+  "countyName": "Baltimore",
+  "fips": "24005",
+  "endpoint": "https://bcgisdata.baltimorecountymd.gov/arcgis/rest/services/DevelopmentManagement/ActiveDevelopment/MapServer/4/query",
+  "script": "elephant-xyz/county-scripts#100 baltimore-md/permit/baltimore-md-county-cityworks-arcgis.js",
+  "fields": {
+    "permit_number": "PERMITNO",
+    "zip": "ZIP",
+    "status": "STATUS",
+    "applied": "APPL_DATE",
+    "issued": "ISSDATE",
+    "type": [
+      "DESCRIPTION_TYPE",
+      "TYPEDESCRIPTION"
+    ],
+    "description": [
+      "DESC_WORK"
+    ],
+    "contractor": [
+      "CONTRACTOR"
+    ],
+    "parcel": "TAX_ASSMT_NUMBER",
+    "address": "P_ADDRESS",
+    "action": [
+      "DESCRIPTION_TYPE"
+    ]
+  }
+}

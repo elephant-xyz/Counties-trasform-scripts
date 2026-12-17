@@ -1,0 +1,33 @@
+{
+  "key": "ada-id-boise-high-impact-permits-arcgis",
+  "name": "Boise High Impact Building Permits",
+  "vendor": "arcgis",
+  "state": "ID",
+  "county": "ada",
+  "countyName": "Ada",
+  "fips": "16001",
+  "endpoint": "https://services1.arcgis.com/WHM6qC35aMtyAAlN/arcgis/rest/services/PDS_BuildingPermits_HighImpact/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 ada-id/permit/ada-id-boise-high-impact-permits-arcgis.js",
+  "fields": {
+    "permit_number": "RecordID",
+    "parcel": "ParcelNumber",
+    "address": "PropertyAddress",
+    "city": "City",
+    "state": "State",
+    "status": "PermitStatus",
+    "applied": "ReceiveDate",
+    "issued": "IssuedDate",
+    "finaled": "FinaledDate",
+    "type": [
+      "RecordTypeAlias",
+      "TypeOfPermit",
+      "TypeOfUse"
+    ],
+    "action": [
+      "TypeOfWork"
+    ],
+    "description": [
+      "Description"
+    ]
+  }
+}

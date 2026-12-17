@@ -1,0 +1,922 @@
+{
+ "displayFieldName": "mlocStrName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PIN": "PIN",
+  "ROUTING": "ROUTING",
+  "PARCEL_ID": "PARCEL_ID",
+  "INSTRUMENT_NUM": "INSTRUMENT_NUM",
+  "PARCEL_FIXED": "PARCEL_FIXED",
+  "OWNERSHIP_OID": "OWNERSHIP_OID",
+  "OWNERSHIP_COUNT": "OWNERSHIP_COUNT",
+  "EditedBy": "EditedBy",
+  "CreatedBy": "CreatedBy",
+  "EditedByDate": "EditedByDate",
+  "CreatedByDate": "CreatedByDate",
+  "mpropertyNumber": "mpropertyNumber",
+  "mmapNumber": "mmapNumber",
+  "mcamaId": "mcamaId",
+  "CardCount": "CardCount",
+  "NeighborhoodCode": "NeighborhoodCode",
+  "mlegalDescription": "mlegalDescription",
+  "mlocStrDir": "mlocStrDir",
+  "mlocStrNo": "mlocStrNo",
+  "mlocStrNo2": "mlocStrNo2",
+  "mlocStrName": "mlocStrName",
+  "mlocStrSuffix": "mlocStrSuffix",
+  "mlocStrSuffixDir": "mlocStrSuffixDir",
+  "msecondaryAddress": "msecondaryAddress",
+  "mlocCity": "mlocCity",
+  "mlocState": "mlocState",
+  "mlocZipCode": "mlocZipCode",
+  "mlocDescription": "mlocDescription",
+  "mClassificationId": "mClassificationId",
+  "macres": "macres",
+  "mfrontfootage": "mfrontfootage",
+  "mdeedVolume": "mdeedVolume",
+  "mdeedPage": "mdeedPage",
+  "Par_Deleted": "Par_Deleted",
+  "DeededOwner": "DeededOwner",
+  "mlot": "mlot",
+  "msublot": "msublot",
+  "OwnName": "OwnName",
+  "OwnFirstName": "OwnFirstName",
+  "OwnMiddleInitial": "OwnMiddleInitial",
+  "OwnLastName": "OwnLastName",
+  "OwnNameSuffix": "OwnNameSuffix",
+  "OwnBusiness": "OwnBusiness",
+  "OwnStreetName": "OwnStreetName",
+  "OwnStreetNumber": "OwnStreetNumber",
+  "OwnStreetDirection": "OwnStreetDirection",
+  "OwnStreetSuffix": "OwnStreetSuffix",
+  "OwnSufDir": "OwnSufDir",
+  "OwnSecondaryAddress": "OwnSecondaryAddress",
+  "OwnCity": "OwnCity",
+  "OwnState": "OwnState",
+  "OwnZipcode": "OwnZipcode",
+  "OwnCountry": "OwnCountry",
+  "OwnAttentionline": "OwnAttentionline",
+  "TaxpName": "TaxpName",
+  "TaxpFirstName": "TaxpFirstName",
+  "TaxpMiddleInitial": "TaxpMiddleInitial",
+  "TaxpLastName": "TaxpLastName",
+  "TaxpNameSuffix": "TaxpNameSuffix",
+  "TaxpBusiness": "TaxpBusiness",
+  "TaxpStreetName": "TaxpStreetName",
+  "TaxpStreetNumber": "TaxpStreetNumber",
+  "TaxpStreetDirection": "TaxpStreetDirection",
+  "TaxpStreetSuffix": "TaxpStreetSuffix",
+  "TaxpStreetSuffixDir": "TaxpStreetSuffixDir",
+  "TaxpSecondaryAddress": "TaxpSecondaryAddress",
+  "TaxpCity": "TaxpCity",
+  "TaxpState": "TaxpState",
+  "TaxpZipcode": "TaxpZipcode",
+  "TaxpCountry": "TaxpCountry",
+  "TaxpAttentionline": "TaxpAttentionline",
+  "Spec_Flag": "Spec_Flag",
+  "mtaxsetCode": "mtaxsetCode",
+  "mstateSchoolcode": "mstateSchoolcode",
+  "mvaluedBy": "mvaluedBy",
+  "MKT_Land_Value": "MKT_Land_Value",
+  "MKT_Impr_Value": "MKT_Impr_Value",
+  "CAUV_Value": "CAUV_Value",
+  "MKT_Total_Value": "MKT_Total_Value",
+  "MKT_Tot_Total": "MKT_Tot_Total",
+  "ValidSale": "ValidSale",
+  "SaleAmount": "SaleAmount",
+  "NumberOfPropertiesInSale": "NumberOfPropertiesInSale",
+  "InstumentType": "InstumentType",
+  "InstumentDate": "InstumentDate",
+  "Conveyance": "Conveyance",
+  "DeedNumber": "DeedNumber",
+  "Hmstd_Flag": "Hmstd_Flag",
+  "Foreclosed": "Foreclosed",
+  "NewConstruction": "NewConstruction",
+  "Reduction25": "Reduction25",
+  "BORflag": "BORflag",
+  "DividedProperty": "DividedProperty",
+  "LandVal": "LandVal",
+  "ImproveVal": "ImproveVal",
+  "SpecAssessment": "SpecAssessment",
+  "AnnualTax": "AnnualTax",
+  "TaxesPaid": "TaxesPaid",
+  "Delinquent": "Delinquent",
+  "mroutingNumber": "mroutingNumber",
+  "Zoning": "Zoning",
+  "Parcel_Type": "Parcel_Type",
+  "ForeclosureStep": "ForeclosureStep",
+  "TresCode": "TresCode",
+  "BC": "BC",
+  "activeYear": "activeYear",
+  "LenderId": "LenderId",
+  "TaxLienStatus": "TaxLienStatus",
+  "OwnOtherInfo": "OwnOtherInfo",
+  "mFORCmessageid": "mFORCmessageid",
+  "msubdivision": "msubdivision",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "SaleDate": "SaleDate",
+  "GlobalID": "GlobalID"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 20
+  },
+  {
+   "name": "ROUTING",
+   "type": "esriFieldTypeString",
+   "alias": "ROUTING",
+   "length": 20
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "length": 20
+  },
+  {
+   "name": "INSTRUMENT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "INSTRUMENT_NUM",
+   "length": 15
+  },
+  {
+   "name": "PARCEL_FIXED",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCEL_FIXED"
+  },
+  {
+   "name": "OWNERSHIP_OID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OWNERSHIP_OID"
+  },
+  {
+   "name": "OWNERSHIP_COUNT",
+   "type": "esriFieldTypeInteger",
+   "alias": "OWNERSHIP_COUNT"
+  },
+  {
+   "name": "EditedBy",
+   "type": "esriFieldTypeString",
+   "alias": "EditedBy",
+   "length": 30
+  },
+  {
+   "name": "CreatedBy",
+   "type": "esriFieldTypeString",
+   "alias": "CreatedBy",
+   "length": 30
+  },
+  {
+   "name": "EditedByDate",
+   "type": "esriFieldTypeDate",
+   "alias": "EditedByDate",
+   "length": 8
+  },
+  {
+   "name": "CreatedByDate",
+   "type": "esriFieldTypeDate",
+   "alias": "CreatedByDate",
+   "length": 8
+  },
+  {
+   "name": "mpropertyNumber",
+   "type": "esriFieldTypeString",
+   "alias": "mpropertyNumber",
+   "length": 255
+  },
+  {
+   "name": "mmapNumber",
+   "type": "esriFieldTypeString",
+   "alias": "mmapNumber",
+   "length": 255
+  },
+  {
+   "name": "mcamaId",
+   "type": "esriFieldTypeString",
+   "alias": "mcamaId",
+   "length": 255
+  },
+  {
+   "name": "CardCount",
+   "type": "esriFieldTypeString",
+   "alias": "CardCount",
+   "length": 255
+  },
+  {
+   "name": "NeighborhoodCode",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodCode",
+   "length": 255
+  },
+  {
+   "name": "mlegalDescription",
+   "type": "esriFieldTypeString",
+   "alias": "mlegalDescription",
+   "length": 1200
+  },
+  {
+   "name": "mlocStrDir",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrDir",
+   "length": 255
+  },
+  {
+   "name": "mlocStrNo",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrNo",
+   "length": 255
+  },
+  {
+   "name": "mlocStrNo2",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrNo2",
+   "length": 255
+  },
+  {
+   "name": "mlocStrName",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrName",
+   "length": 255
+  },
+  {
+   "name": "mlocStrSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrSuffix",
+   "length": 255
+  },
+  {
+   "name": "mlocStrSuffixDir",
+   "type": "esriFieldTypeString",
+   "alias": "mlocStrSuffixDir",
+   "length": 255
+  },
+  {
+   "name": "msecondaryAddress",
+   "type": "esriFieldTypeString",
+   "alias": "msecondaryAddress",
+   "length": 255
+  },
+  {
+   "name": "mlocCity",
+   "type": "esriFieldTypeString",
+   "alias": "mlocCity",
+   "length": 255
+  },
+  {
+   "name": "mlocState",
+   "type": "esriFieldTypeString",
+   "alias": "mlocState",
+   "length": 255
+  },
+  {
+   "name": "mlocZipCode",
+   "type": "esriFieldTypeString",
+   "alias": "mlocZipCode",
+   "length": 255
+  },
+  {
+   "name": "mlocDescription",
+   "type": "esriFieldTypeString",
+   "alias": "mlocDescription",
+   "length": 255
+  },
+  {
+   "name": "mClassificationId",
+   "type": "esriFieldTypeString",
+   "alias": "mClassificationId",
+   "length": 255
+  },
+  {
+   "name": "macres",
+   "type": "esriFieldTypeDouble",
+   "alias": "macres"
+  },
+  {
+   "name": "mfrontfootage",
+   "type": "esriFieldTypeString",
+   "alias": "mfrontfootage",
+   "length": 255
+  },
+  {
+   "name": "mdeedVolume",
+   "type": "esriFieldTypeString",
+   "alias": "mdeedVolume",
+   "length": 255
+  },
+  {
+   "name": "mdeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "mdeedPage",
+   "length": 255
+  },
+  {
+   "name": "Par_Deleted",
+   "type": "esriFieldTypeString",
+   "alias": "Par_Deleted",
+   "length": 255
+  },
+  {
+   "name": "DeededOwner",
+   "type": "esriFieldTypeString",
+   "alias": "DeededOwner",
+   "length": 255
+  },
+  {
+   "name": "mlot",
+   "type": "esriFieldTypeString",
+   "alias": "mlot",
+   "length": 255
+  },
+  {
+   "name": "msublot",
+   "type": "esriFieldTypeString",
+   "alias": "msublot",
+   "length": 255
+  },
+  {
+   "name": "OwnName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnName",
+   "length": 255
+  },
+  {
+   "name": "OwnFirstName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnFirstName",
+   "length": 255
+  },
+  {
+   "name": "OwnMiddleInitial",
+   "type": "esriFieldTypeString",
+   "alias": "OwnMiddleInitial",
+   "length": 255
+  },
+  {
+   "name": "OwnLastName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnLastName",
+   "length": 255
+  },
+  {
+   "name": "OwnNameSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "OwnNameSuffix",
+   "length": 255
+  },
+  {
+   "name": "OwnBusiness",
+   "type": "esriFieldTypeString",
+   "alias": "OwnBusiness",
+   "length": 255
+  },
+  {
+   "name": "OwnStreetName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnStreetName",
+   "length": 255
+  },
+  {
+   "name": "OwnStreetNumber",
+   "type": "esriFieldTypeString",
+   "alias": "OwnStreetNumber",
+   "length": 255
+  },
+  {
+   "name": "OwnStreetDirection",
+   "type": "esriFieldTypeString",
+   "alias": "OwnStreetDirection",
+   "length": 255
+  },
+  {
+   "name": "OwnStreetSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "OwnStreetSuffix",
+   "length": 255
+  },
+  {
+   "name": "OwnSufDir",
+   "type": "esriFieldTypeString",
+   "alias": "OwnSufDir",
+   "length": 255
+  },
+  {
+   "name": "OwnSecondaryAddress",
+   "type": "esriFieldTypeString",
+   "alias": "OwnSecondaryAddress",
+   "length": 255
+  },
+  {
+   "name": "OwnCity",
+   "type": "esriFieldTypeString",
+   "alias": "OwnCity",
+   "length": 255
+  },
+  {
+   "name": "OwnState",
+   "type": "esriFieldTypeString",
+   "alias": "OwnState",
+   "length": 255
+  },
+  {
+   "name": "OwnZipcode",
+   "type": "esriFieldTypeString",
+   "alias": "OwnZipcode",
+   "length": 255
+  },
+  {
+   "name": "OwnCountry",
+   "type": "esriFieldTypeString",
+   "alias": "OwnCountry",
+   "length": 255
+  },
+  {
+   "name": "OwnAttentionline",
+   "type": "esriFieldTypeString",
+   "alias": "OwnAttentionline",
+   "length": 255
+  },
+  {
+   "name": "TaxpName",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpName",
+   "length": 255
+  },
+  {
+   "name": "TaxpFirstName",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpFirstName",
+   "length": 255
+  },
+  {
+   "name": "TaxpMiddleInitial",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpMiddleInitial",
+   "length": 255
+  },
+  {
+   "name": "TaxpLastName",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpLastName",
+   "length": 255
+  },
+  {
+   "name": "TaxpNameSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpNameSuffix",
+   "length": 255
+  },
+  {
+   "name": "TaxpBusiness",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpBusiness",
+   "length": 255
+  },
+  {
+   "name": "TaxpStreetName",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpStreetName",
+   "length": 255
+  },
+  {
+   "name": "TaxpStreetNumber",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpStreetNumber",
+   "length": 255
+  },
+  {
+   "name": "TaxpStreetDirection",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpStreetDirection",
+   "length": 255
+  },
+  {
+   "name": "TaxpStreetSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpStreetSuffix",
+   "length": 255
+  },
+  {
+   "name": "TaxpStreetSuffixDir",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpStreetSuffixDir",
+   "length": 255
+  },
+  {
+   "name": "TaxpSecondaryAddress",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpSecondaryAddress",
+   "length": 255
+  },
+  {
+   "name": "TaxpCity",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpCity",
+   "length": 255
+  },
+  {
+   "name": "TaxpState",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpState",
+   "length": 255
+  },
+  {
+   "name": "TaxpZipcode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpZipcode",
+   "length": 255
+  },
+  {
+   "name": "TaxpCountry",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpCountry",
+   "length": 255
+  },
+  {
+   "name": "TaxpAttentionline",
+   "type": "esriFieldTypeString",
+   "alias": "TaxpAttentionline",
+   "length": 255
+  },
+  {
+   "name": "Spec_Flag",
+   "type": "esriFieldTypeString",
+   "alias": "Spec_Flag",
+   "length": 255
+  },
+  {
+   "name": "mtaxsetCode",
+   "type": "esriFieldTypeString",
+   "alias": "mtaxsetCode",
+   "length": 255
+  },
+  {
+   "name": "mstateSchoolcode",
+   "type": "esriFieldTypeString",
+   "alias": "mstateSchoolcode",
+   "length": 255
+  },
+  {
+   "name": "mvaluedBy",
+   "type": "esriFieldTypeString",
+   "alias": "mvaluedBy",
+   "length": 255
+  },
+  {
+   "name": "MKT_Land_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "MKT_Land_Value"
+  },
+  {
+   "name": "MKT_Impr_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "MKT_Impr_Value"
+  },
+  {
+   "name": "CAUV_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "CAUV_Value"
+  },
+  {
+   "name": "MKT_Total_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "MKT_Total_Value"
+  },
+  {
+   "name": "MKT_Tot_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "MKT_Tot_Total"
+  },
+  {
+   "name": "ValidSale",
+   "type": "esriFieldTypeString",
+   "alias": "ValidSale",
+   "length": 255
+  },
+  {
+   "name": "SaleAmount",
+   "type": "esriFieldTypeDouble",
+   "alias": "SaleAmount"
+  },
+  {
+   "name": "NumberOfPropertiesInSale",
+   "type": "esriFieldTypeInteger",
+   "alias": "NumberOfPropertiesInSale"
+  },
+  {
+   "name": "InstumentType",
+   "type": "esriFieldTypeString",
+   "alias": "InstumentType",
+   "length": 255
+  },
+  {
+   "name": "InstumentDate",
+   "type": "esriFieldTypeString",
+   "alias": "InstumentDate",
+   "length": 255
+  },
+  {
+   "name": "Conveyance",
+   "type": "esriFieldTypeString",
+   "alias": "Conveyance",
+   "length": 255
+  },
+  {
+   "name": "DeedNumber",
+   "type": "esriFieldTypeString",
+   "alias": "DeedNumber",
+   "length": 255
+  },
+  {
+   "name": "Hmstd_Flag",
+   "type": "esriFieldTypeString",
+   "alias": "Hmstd_Flag",
+   "length": 255
+  },
+  {
+   "name": "Foreclosed",
+   "type": "esriFieldTypeString",
+   "alias": "Foreclosed",
+   "length": 255
+  },
+  {
+   "name": "NewConstruction",
+   "type": "esriFieldTypeString",
+   "alias": "NewConstruction",
+   "length": 255
+  },
+  {
+   "name": "Reduction25",
+   "type": "esriFieldTypeString",
+   "alias": "Reduction25",
+   "length": 255
+  },
+  {
+   "name": "BORflag",
+   "type": "esriFieldTypeString",
+   "alias": "BORflag",
+   "length": 255
+  },
+  {
+   "name": "DividedProperty",
+   "type": "esriFieldTypeString",
+   "alias": "DividedProperty",
+   "length": 255
+  },
+  {
+   "name": "LandVal",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandVal"
+  },
+  {
+   "name": "ImproveVal",
+   "type": "esriFieldTypeDouble",
+   "alias": "ImproveVal"
+  },
+  {
+   "name": "SpecAssessment",
+   "type": "esriFieldTypeString",
+   "alias": "SpecAssessment",
+   "length": 255
+  },
+  {
+   "name": "AnnualTax",
+   "type": "esriFieldTypeDouble",
+   "alias": "AnnualTax"
+  },
+  {
+   "name": "TaxesPaid",
+   "type": "esriFieldTypeDouble",
+   "alias": "TaxesPaid"
+  },
+  {
+   "name": "Delinquent",
+   "type": "esriFieldTypeDouble",
+   "alias": "Delinquent"
+  },
+  {
+   "name": "mroutingNumber",
+   "type": "esriFieldTypeString",
+   "alias": "mroutingNumber",
+   "length": 255
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 255
+  },
+  {
+   "name": "Parcel_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_Type",
+   "length": 255
+  },
+  {
+   "name": "ForeclosureStep",
+   "type": "esriFieldTypeString",
+   "alias": "ForeclosureStep",
+   "length": 255
+  },
+  {
+   "name": "TresCode",
+   "type": "esriFieldTypeString",
+   "alias": "TresCode",
+   "length": 255
+  },
+  {
+   "name": "BC",
+   "type": "esriFieldTypeString",
+   "alias": "BC",
+   "length": 255
+  },
+  {
+   "name": "activeYear",
+   "type": "esriFieldTypeString",
+   "alias": "activeYear",
+   "length": 255
+  },
+  {
+   "name": "LenderId",
+   "type": "esriFieldTypeString",
+   "alias": "LenderId",
+   "length": 255
+  },
+  {
+   "name": "TaxLienStatus",
+   "type": "esriFieldTypeString",
+   "alias": "TaxLienStatus",
+   "length": 255
+  },
+  {
+   "name": "OwnOtherInfo",
+   "type": "esriFieldTypeString",
+   "alias": "OwnOtherInfo",
+   "length": 255
+  },
+  {
+   "name": "mFORCmessageid",
+   "type": "esriFieldTypeString",
+   "alias": "mFORCmessageid",
+   "length": 255
+  },
+  {
+   "name": "msubdivision",
+   "type": "esriFieldTypeString",
+   "alias": "msubdivision",
+   "length": 255
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "SaleDate",
+   "length": 8
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PIN": "39-427949-573357",
+    "ROUTING": "39-063 -37200",
+    "PARCEL_ID": "39-429694",
+    "INSTRUMENT_NUM": "201504160006485",
+    "PARCEL_FIXED": 1,
+    "OWNERSHIP_OID": 1,
+    "OWNERSHIP_COUNT": 1,
+    "EditedBy": "ADRAGER",
+    "CreatedBy": null,
+    "EditedByDate": 1429704060000,
+    "CreatedByDate": null,
+    "mpropertyNumber": "39-429694",
+    "mmapNumber": "063 37200",
+    "mcamaId": null,
+    "CardCount": ".00000",
+    "NeighborhoodCode": "40600     ",
+    "mlegalDescription": "      89     92F.123A    ^WARREN S TOD AVE PT      ^                         ^                         ",
+    "mlocStrDir": null,
+    "mlocStrNo": "750",
+    "mlocStrNo2": null,
+    "mlocStrName": "S TOD                    ",
+    "mlocStrSuffix": null,
+    "mlocStrSuffixDir": null,
+    "msecondaryAddress": null,
+    "mlocCity": null,
+    "mlocState": null,
+    "mlocZipCode": null,
+    "mlocDescription": null,
+    "mClassificationId": "501",
+    "macres": 0.16,
+    "mfrontfootage": ".0000",
+    "mdeedVolume": null,
+    "mdeedPage": null,
+    "Par_Deleted": "N",
+    "DeededOwner": "BRYANA E HALL",
+    "mlot": null,
+    "msublot": null,
+    "OwnName": "BRYANA E HALL",
+    "OwnFirstName": "BRYANA",
+    "OwnMiddleInitial": "E",
+    "OwnLastName": "HALL",
+    "OwnNameSuffix": null,
+    "OwnBusiness": "0",
+    "OwnStreetName": null,
+    "OwnStreetNumber": null,
+    "OwnStreetDirection": null,
+    "OwnStreetSuffix": null,
+    "OwnSufDir": null,
+    "OwnSecondaryAddress": null,
+    "OwnCity": null,
+    "OwnState": null,
+    "OwnZipcode": null,
+    "OwnCountry": null,
+    "OwnAttentionline": null,
+    "TaxpName": "BRYANA E HALL",
+    "TaxpFirstName": "BRYANA",
+    "TaxpMiddleInitial": "E",
+    "TaxpLastName": "HALL",
+    "TaxpNameSuffix": null,
+    "TaxpBusiness": "0",
+    "TaxpStreetName": "TOD",
+    "TaxpStreetNumber": "760",
+    "TaxpStreetDirection": null,
+    "TaxpStreetSuffix": "AVE",
+    "TaxpStreetSuffixDir": "SW",
+    "TaxpSecondaryAddress": null,
+    "TaxpCity": "WARREN",
+    "TaxpState": "OH",
+    "TaxpZipcode": "44485",
+    "TaxpCountry": "USA",
+    "TaxpAttentionline": null,
+    "Spec_Flag": "N",
+    "mtaxsetCode": "39",
+    "mstateSchoolcode": "7820",
+    "mvaluedBy": "INT",
+    "MKT_Land_Value": 500.0,
+    "MKT_Impr_Value": 0.0,
+    "CAUV_Value": 0.0,
+    "MKT_Total_Value": 500.0,
+    "MKT_Tot_Total": 500.0,
+    "ValidSale": "N",
+    "SaleAmount": 0.0,
+    "NumberOfPropertiesInSale": 1,
+    "InstumentType": "10305",
+    "InstumentDate": "4/16/2015 9:17:00 AM",
+    "Conveyance": null,
+    "DeedNumber": "1265",
+    "Hmstd_Flag": "N",
+    "Foreclosed": "N",
+    "NewConstruction": "N",
+    "Reduction25": "N",
+    "BORflag": "N",
+    "DividedProperty": "N",
+    "LandVal": 180.0,
+    "ImproveVal": 0.0,
+    "SpecAssessment": "0",
+    "AnnualTax": 11.7,
+    "TaxesPaid": 0.0,
+    "Delinquent": 0.0,
+    "mroutingNumber": "063 37200",
+    "Zoning": null,
+    "Parcel_Type": "0",
+    "ForeclosureStep": null,
+    "TresCode": null,
+    "BC": null,
+    "activeYear": "1990",
+    "LenderId": "0",
+    "TaxLienStatus": null,
+    "OwnOtherInfo": null,
+    "mFORCmessageid": "0",
+    "msubdivision": null,
+    "Shape.STArea()": 7457.543212890625,
+    "Shape.STLength()": 353.0459885450898,
+    "SaleDate": null,
+    "GlobalID": "{BBC5449E-46CB-4D72-8827-E782645A45CD}"
+   }
+  }
+ ]
+}

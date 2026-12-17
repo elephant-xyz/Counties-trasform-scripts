@@ -1,0 +1,44 @@
+{
+  "key": "whitfield-county-permit-reports",
+  "name": "Whitfield County Monthly Permit Report (PDF)",
+  "vendor": "report",
+  "state": "GA",
+  "county": "whitfield",
+  "countyName": "Whitfield",
+  "fips": "13313",
+  "endpoint": "https://whitfieldcountyga.com/government/departments/building_inspection/index.php",
+  "script": null,
+  "capture": "pdf",
+  "addressClass": "normalized_address",
+  "parcelPattern": "^\\d{2}-\\d{3}-\\d{2}-\\d{3}$",
+  "report": {
+    "start": "^\\d{6}\\s+\\S",
+    "drop": [
+      "^Page: \\d+ of",
+      "^Group:",
+      "^Permit # Fee",
+      "^Date Amount",
+      "^MONTHLY PERMIT REPORT",
+      "^\\d{2}/\\d{2}/\\d{4} - "
+    ],
+    "fields": {
+      "PERMIT": "^(\\d{6})\\s",
+      "ISSUED": "^\\d{6}\\s.*?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "PARCEL": "^\\d{6}\\s.*?\\d{1,2}/\\d{1,2}/\\d{4}\\s+(\\d{2}-\\d{3}-\\d{2}-\\d{3})\\b",
+      "TYPE": "^\\d{6}\\s+(\\S+)",
+      "FEE": "(\\$[\\d,]+\\.\\d{2})\\s*$"
+    },
+    "pages": 2,
+    "take": 3
+  },
+  "fields": {
+    "permit_number": "PERMIT",
+    "parcel": "PARCEL",
+    "issued": "ISSUED",
+    "type": [
+      "TYPE"
+    ],
+    "fee": "FEE"
+  },
+  "note": "Site address is printed in a column that wraps into the owner/description columns (OCR reads them interleaved), so it is not read. The county parcel layer (Parcels_and_Development) is secured, so no addressLookup. No county-scripts prepare script yet; lane V2 saved the November 2026 report through the permit test host (test only)."
+}

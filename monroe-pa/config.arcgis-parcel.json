@@ -1,0 +1,15 @@
+{
+  "countyName": "Monroe",
+  "state": "PA",
+  "fips": "42089",
+  "layer": "https://www.monroegis.org/webadaptor/rest/services/public/MapServer/3/query",
+  "idField": "MAPNUMBER",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "tax_year": "IAS_TAXYEAR",
+    "owner": [
+      "OWNER"
+    ],
+    "situs": "LOCATION"
+  }
+}

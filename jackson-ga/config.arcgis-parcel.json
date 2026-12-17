@@ -1,0 +1,26 @@
+{
+  "countyName": "Jackson",
+  "state": "GA",
+  "fips": "13157",
+  "layer": "https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/jackson_baselayers/FeatureServer/9/query",
+  "idField": "PARCEL_NO",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "use_code": "DIGCLASS",
+    "acres": "TOTALACRES",
+    "owner": [
+      "LASTNAME"
+    ],
+    "mail_street": [
+      "ADDRESS2"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs_number": "HOUSE_NO",
+    "situs_street": "STREET_NAM"
+  }
+}
