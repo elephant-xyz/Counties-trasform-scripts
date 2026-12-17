@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+R1281170870,R1281170870,GET,https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='R1281170870'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","100 N 8TH ST STE 808, ID",Ada,16001
+O1425840200,O1425840200,GET,https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='O1425840200'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","374 E FRONT ST, ID",Ada,16001
+R1232130140,R1232130140,GET,https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Parcels/FeatureServer/5/query,"{""where"":[""PARCEL='R1232130140'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","200 W MYRTLE ST, ID",Ada,16001
