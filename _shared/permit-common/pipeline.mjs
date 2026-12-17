@@ -31,6 +31,17 @@ const sh = (args, cwd) => {
 }
 const zipDir = (dir, zip) => execFileSync('zip', ['-qr', zip, '.'], { cwd: dir })
 
+// A permit's own parcel number is used only when it is in the county's format (cfg.parcelPattern: the idPattern of
+// the county's county.js). A number in another format (a city's internal parcel key, a map-lot) makes a Seed that
+// validates but never joins the county data, so it is dropped and the permit falls back to the exact-address lookup.
+export function countyParcel(parcel, pattern) {
+  if (parcel == null || parcel === '') return { parcel: null }
+  if (!pattern) return { parcel: String(parcel) }
+  return new RegExp(pattern).test(String(parcel))
+    ? { parcel: String(parcel) }
+    : { parcel: null, dropped: String(parcel), reason: `source parcel ${parcel} is not in the county format /${pattern}/` }
+}
+
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
 // in the county parcel layer (`parcelLookup`: { layer, idField, situs, zip?, where? }): one read-only query per permit,
 // through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
@@ -61,6 +72,25 @@ async function lookupParcel(L, address, saveTo) {
   }
 }
 
+// Seed-driven sources: the seed values (parcel numbers or street addresses) and the parcel id + site address each was
+// built from live in <prepDir>/seeds.json ({ "<seed value>": { "parcel": "...", "address": "STREET, CITY, ST ZIP" } }).
+// cfg.seed: { layer: <parcel layer the seeds came from>, addressPrefix?: true (keep only rows whose site address starts with the seed address),
+//             skipTypes?: [..] (record types that are not improvements, e.g. rental registrations), max?: 5 }
+function seedUnits(mod, text, row, cfg, prepDir) {
+  const seeds = JSON.parse(fs.readFileSync(path.join(prepDir, 'seeds.json'), 'utf8'))
+  const info = seeds[row.parcelId]
+  if (!info) throw new Error('seeds.json has no entry for ' + row.parcelId)
+  const up = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
+  let all = mod.extractAll(text)
+  if (cfg.seed.addressPrefix) all = all.filter((n) => { const a = up(n.address && n.address.line); const s = up(row.parcelId); return a === s || a.startsWith(s + ' ') })
+  if (cfg.seed.skipTypes) all = all.filter((n) => !n.types.some((t) => cfg.seed.skipTypes.includes(up(t))))
+  const seen = new Set()
+  all = all.filter((n) => n.permit_number && !seen.has(n.permit_number) && seen.add(n.permit_number))
+  const when = (n) => String(n.issued || n.applied || n.finaled || '')
+  all.sort((x, y) => when(y).localeCompare(when(x)))
+  return all.slice(0, cfg.seed.max || 5).map((n) => ({ id: n.permit_number, select: n.permit_number, norm: { ...n, parcel: n.parcel || info.parcel, address: n.address && n.address.line ? n.address : info.address ? { line: info.address } : null } }))
+}
+
 export async function runPipeline(countyDir, key, prepDir, work) {
   const cdir = path.resolve(repo, countyDir)
   const cfg = JSON.parse(fs.readFileSync(path.join(cdir, 'permit', key + '.config.json'), 'utf8'))
@@ -78,31 +108,45 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     const pdir = path.join(prepDir, d)
     const row = JSON.parse(fs.readFileSync(path.join(pdir, 'row.json'), 'utf8'))
     const capName = fs.readdirSync(pdir).find((f) => /^input\.(json|html)$/.test(f))
-    const p = { permit: row.permitNumber, capture: capName }
-    res.permits.push(p)
     if (!capName) {
-      p.status = 'no_capture'
+      res.permits.push({ permit: row.permitNumber, status: 'no_capture' })
       continue
     }
     res.prepared++
     const text = fs.readFileSync(path.join(pdir, capName), 'utf8')
-    let norm
+    // One unit per permit. A list-driven source saved one permit per capture; a seed-driven source (cfg.seed) saved
+    // one page per parcel or address listing all its permits: each becomes its own group, named in captures.json
+    // (`permit`), on the seed's parcel and site address (taken from the county parcel layer the seed was built from).
+    let units
     try {
-      norm = mod.extract(text, row.request)
+      units = cfg.seed ? seedUnits(mod, text, row, cfg, prepDir) : [{ id: row.permitNumber, norm: mod.extract(text, row.request), select: null }]
     } catch (e) {
-      p.status = 'extract_failed'
-      p.error = String(e.message)
+      res.permits.push({ permit: row.permitNumber, capture: capName, status: 'extract_failed', error: String(e.message) })
       continue
     }
+    if (!units.length) res.permits.push({ permit: row.permitNumber, capture: capName, status: 'no_permits', reason: 'the page lists no permit for this seed' })
+    for (const unit of units) {
+    const norm = unit.norm
+    const p = { permit: unit.id, capture: capName, seed: cfg.seed ? row.parcelId : undefined }
+    res.permits.push(p)
     const g = mod.group(norm)
     p.classify = g.notes.classify
     p.addressParse = g.notes.address
     const address = mod.seedAddress(norm)
     p.address = address
     p.parcel = norm.parcel
-    p.link = norm.parcel ? 'source parcel number' : null
+    if (!cfg.seed && norm.parcel) {
+      const c = countyParcel(norm.parcel, cfg.parcelPattern)
+      if (c.dropped) {
+        p.sourceParcel = c.dropped
+        p.parcelFormat = c.reason
+        norm.parcel = null
+        p.parcel = null
+      }
+    }
+    p.link = cfg.seed ? 'seed: ' + cfg.seed.layer : norm.parcel ? 'source parcel number' : null
     if (!norm.parcel && address && cfg.parcelLookup) {
-      const found = await lookupParcel(cfg.parcelLookup, address, path.join(work, 'lookup-' + d.replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
+      const found = await lookupParcel(cfg.parcelLookup, address, path.join(work, 'lookup-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
       p.lookup = found
       if (found.parcel) {
         norm.parcel = found.parcel
@@ -112,7 +156,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     }
     if (!norm.parcel) {
       p.status = 'unlinked'
-      p.reason = 'the permit names no parcel number' + (address ? ` (address ${address})` : ' and no address')
+      p.reason = (p.parcelFormat || 'the permit names no parcel number') + (address ? ` (address ${address}${p.lookup ? ': ' + (p.lookup.reason || 'no match') : ''})` : ' and no address')
       continue
     }
     if (!address) {
@@ -120,7 +164,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       p.reason = `parcel ${norm.parcel} but no site address for the Seed`
       continue
     }
-    const pd = path.join(work, 'p', d.replace(/[^A-Za-z0-9_-]/g, '_'))
+    const pd = path.join(work, 'p', (cfg.seed ? d + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
     fs.mkdirSync(path.join(pd, 'seed'), { recursive: true })
     const req = row.request
     // a JSON POST body is the lexicon's `json` (an object); any other body stays `body` and needs its form content-type
@@ -139,7 +183,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     const u = new URL(req.url)
     const url = u.pathname === '/' && !u.search ? u.origin : req.url
     const hdr = ['parcel_id', 'source_identifier', 'method', 'url', 'multiValueQueryString', 'json', 'body', 'headers', 'address', 'county', 'county_fips']
-    const line = [norm.parcel, row.permitNumber, req.method, url, req.multiValueQueryString ? JSON.stringify(req.multiValueQueryString) : '', json, body, headers, address, cfg.countyName, cfg.fips]
+    const line = [norm.parcel, unit.id, req.method, url, req.multiValueQueryString ? JSON.stringify(req.multiValueQueryString) : '', json, body, headers, address, cfg.countyName, cfg.fips]
     fs.writeFileSync(path.join(pd, 'seed', 'seed.csv'), hdr.join(',') + '\n' + line.map(csvCell).join(',') + '\n')
     zipDir(path.join(pd, 'seed'), path.join(pd, 'seed-in.zip'))
     let r = sh(['transform', '--input-zip', 'seed-in.zip', '--output-zip', 'seed.zip'], pd)
@@ -155,7 +199,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     for (const f of fs.readdirSync(path.join(pd, 'seedout', 'data'))) fs.copyFileSync(path.join(pd, 'seedout', 'data', f), path.join(inDir, f))
     const sourceUrl = url + (req.multiValueQueryString ? '?' + new URLSearchParams(Object.entries(req.multiValueQueryString).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString() : '')
     fs.copyFileSync(path.join(pdir, capName), path.join(inDir, 'captures', capName))
-    fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [{ name: capName, path: 'captures/' + capName, sourceUrl }] }))
+    fs.writeFileSync(path.join(inDir, 'captures.json'), JSON.stringify({ captures: [{ name: capName, path: 'captures/' + capName, sourceUrl, ...(unit.select ? { permit: unit.select } : {}) }] }))
     zipDir(inDir, path.join(pd, 'input.zip'))
     const tArgs = ['transform', '--input-zip', 'input.zip', '--transform-zip', path.join(work, 'handler.zip'), '--data-group', 'Property Improvement', '--embed-captures', '--output-zip', 'out.zip']
     r = sh(tArgs, pd)
@@ -173,6 +217,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     p.status = 'transformed'
     p.log = (r.stderr || '').split('\n').filter((l) => l.includes('{')).slice(-2)
     res.transformed++
+    }
   }
   if (res.transformed) {
     let v = sh(['validate', 'props', '--output-csv', 'errors.csv'], work)
@@ -192,7 +237,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
   const linked = res.permits.filter((p) => p.status === 'transformed').length
   res.validated = res.validate_rc === 0 ? linked : 0
   res.status =
-    res.validate_rc === 0 && res.hash_rc === 0 && res.car_validate_rc === 0 && res.validated === 3 && res.prepared >= 3
+    res.validate_rc === 0 && res.hash_rc === 0 && res.car_validate_rc === 0 && res.validated >= 3 && res.validated === res.permits.length && res.prepared >= 3
       ? 'passed'
       : res.validate_rc === 0 && res.hash_rc === 0 && res.car_validate_rc === 0 && res.validated > 0
         ? 'passed_partial'
