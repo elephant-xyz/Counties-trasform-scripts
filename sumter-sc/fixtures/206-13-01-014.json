@@ -1,0 +1,184 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "hasZ": false,
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "parid",
+   "alias": "Parcel No",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "JURISDICTION",
+   "alias": "Jurisdiction",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "parcel_number",
+   "alias": "Parcel No (Dash)",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "lot_no",
+   "alias": "Lot Number",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "deedacre",
+   "alias": "Deed Acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Calculated_ACREAGE",
+   "alias": "Acreage (Calculated)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "parcel_address_one",
+   "alias": "Parcel Street",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_name",
+   "alias": "Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_address_one",
+   "alias": "Owner Address",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_address_two",
+   "alias": "Owner Address",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_city",
+   "alias": "Owner City",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_state",
+   "alias": "Owner State",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "owner_zip",
+   "alias": "Owner Zipcode",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "assessed_value_land",
+   "alias": "Assessed Value - Land",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "assessed_value_building",
+   "alias": "Assessed Value - Building",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "deed_book",
+   "alias": "Deed Book",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "deed_page",
+   "alias": "Deed Book Page",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "legal_description",
+   "alias": "Plat Information",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "WebURL",
+   "alias": "Property Card Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "ExtractDate",
+   "alias": "Extract Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "market_value_land",
+   "alias": "market_value_land",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "market_value_sfyi",
+   "alias": "market_value_sfyi",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "market_value_building",
+   "alias": "market_value_building",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "market_value_total",
+   "alias": "market_value_total",
+   "type": "esriFieldTypeInteger"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 34968214,
+    "parid": "2061301014",
+    "JURISDICTION": "COUNTY",
+    "parcel_number": "206-13-01-014",
+    "lot_no": "-",
+    "deedacre": 0.4467654,
+    "Calculated_ACREAGE": 0.44694738,
+    "parcel_address_one": "509 LAURENS AVE",
+    "owner_name": "HEARRELL DAVID L JR",
+    "owner_address_one": "509 LAURENS AVE",
+    "owner_address_two": null,
+    "owner_city": "SUMTER",
+    "owner_state": "SC",
+    "owner_zip": "29154",
+    "assessed_value_land": 950,
+    "assessed_value_building": 6960,
+    "deed_book": "1340",
+    "deed_page": "3242",
+    "legal_description": "LOT 29  Z34-49 93 FT AV  -",
+    "WebURL": "https://qpublic.schneidercorp.com/Application.aspx?AppID=1154&LayerID=30904&PageTypeID=4&PageID=12534&Q=398823987&KeyValue=206-13-01-014",
+    "ExtractDate": 1797477077000,
+    "market_value_land": 15840,
+    "market_value_sfyi": 1000,
+    "market_value_building": 115991,
+    "market_value_total": 132831
+   }
+  }
+ ]
+}

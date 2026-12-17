@@ -1,0 +1,197 @@
+{
+ "displayFieldName": "OwnerName",
+ "fieldAliases": {
+  "O_TMS": "O_TMS",
+  "ParcelID": "ParcelID",
+  "OwnerName": "OwnerName",
+  "StreetAddress1": "StreetAddress1",
+  "StreetAddress2": "StreetAddress2",
+  "City": "City",
+  "StateProvince": "StateProvince",
+  "Zip": "Zip",
+  "SalePrice": "SalePrice",
+  "Plat": "Plat",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "TotalAcres": "TotalAcres",
+  "TotalLots": "TotalLots",
+  "TotalTaxValue": "TotalTaxValue",
+  "SaleDate": "SaleDate",
+  "GIS_Address": "GIS_Address",
+  "DevAgreement": "DevAgreement",
+  "WindDebrisArea": "WindDebrisArea",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "OBJECTID_1": "OBJECTID_1",
+  "Section_": "Section_",
+  "O_TMS_NODASH": "O_TMS_NODASH"
+ },
+ "fields": [
+  {
+   "name": "O_TMS",
+   "type": "esriFieldTypeString",
+   "alias": "O_TMS",
+   "length": 10
+  },
+  {
+   "name": "ParcelID",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelID",
+   "length": 100
+  },
+  {
+   "name": "OwnerName",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerName",
+   "length": 255
+  },
+  {
+   "name": "StreetAddress1",
+   "type": "esriFieldTypeString",
+   "alias": "StreetAddress1",
+   "length": 255
+  },
+  {
+   "name": "StreetAddress2",
+   "type": "esriFieldTypeString",
+   "alias": "StreetAddress2",
+   "length": 255
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 50
+  },
+  {
+   "name": "StateProvince",
+   "type": "esriFieldTypeString",
+   "alias": "StateProvince",
+   "length": 50
+  },
+  {
+   "name": "Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Zip",
+   "length": 20
+  },
+  {
+   "name": "SalePrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "SalePrice"
+  },
+  {
+   "name": "Plat",
+   "type": "esriFieldTypeString",
+   "alias": "Plat",
+   "length": 50
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 20
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 20
+  },
+  {
+   "name": "TotalAcres",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalAcres"
+  },
+  {
+   "name": "TotalLots",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalLots"
+  },
+  {
+   "name": "TotalTaxValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalTaxValue"
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "SaleDate",
+   "length": 8
+  },
+  {
+   "name": "GIS_Address",
+   "type": "esriFieldTypeString",
+   "alias": "GIS_Address",
+   "length": 100
+  },
+  {
+   "name": "DevAgreement",
+   "type": "esriFieldTypeString",
+   "alias": "DevAgreement",
+   "length": 3
+  },
+  {
+   "name": "WindDebrisArea",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "WindDebrisArea"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "Section_",
+   "type": "esriFieldTypeString",
+   "alias": "Section_",
+   "length": 20
+  },
+  {
+   "name": "O_TMS_NODASH",
+   "type": "esriFieldTypeString",
+   "alias": "O_TMS_NODASH",
+   "length": 4000
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "O_TMS": "0100000002",
+    "ParcelID": "010-00-00-002",
+    "OwnerName": "CONGAREE RIVER LLC",
+    "StreetAddress1": "53 W JACKSON BLVD STE 530 ",
+    "StreetAddress2": "",
+    "City": "CHICAGO",
+    "StateProvince": "IL",
+    "Zip": "60604-3422",
+    "SalePrice": 10.0,
+    "Plat": "",
+    "DeedBook": "9921",
+    "DeedPage": "114",
+    "TotalAcres": 6230.25,
+    "TotalLots": 0.0,
+    "TotalTaxValue": 473500.0,
+    "SaleDate": 1358467200000,
+    "GIS_Address": "",
+    "DevAgreement": "",
+    "WindDebrisArea": 0,
+    "Shape.STArea()": 266768910.72067523,
+    "Shape.STLength()": 74676.4447874771,
+    "OBJECTID_1": 12,
+    "Section_": "",
+    "O_TMS_NODASH": null
+   }
+  }
+ ]
+}

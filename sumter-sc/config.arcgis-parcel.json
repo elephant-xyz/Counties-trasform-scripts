@@ -1,0 +1,33 @@
+{
+  "countyName": "Sumter",
+  "state": "SC",
+  "fips": "45085",
+  "layer": "https://gis.sumter-sc.com/server/rest/services/BaseMaps/Sumter_City_County/FeatureServer/7/query",
+  "idField": "parcel_number",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal_description"
+    ],
+    "acres": [
+      "deedacre",
+      "Calculated_ACREAGE"
+    ],
+    "land_value": "market_value_land",
+    "building_value": "market_value_building",
+    "market_value": "market_value_total",
+    "deed_book": "deed_book",
+    "deed_page": "deed_page",
+    "owner": [
+      "owner_name"
+    ],
+    "mail_street": [
+      "owner_address_one",
+      "owner_address_two"
+    ],
+    "mail_city": "owner_city",
+    "mail_state": "owner_state",
+    "mail_zip": "owner_zip",
+    "situs": "parcel_address_one"
+  }
+}
