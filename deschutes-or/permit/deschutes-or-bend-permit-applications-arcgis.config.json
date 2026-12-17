@@ -1,0 +1,29 @@
+{
+  "key": "deschutes-or-bend-permit-applications-arcgis",
+  "name": "City of Bend Permit Applications (ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "OR",
+  "county": "deschutes",
+  "countyName": "Deschutes",
+  "fips": "41017",
+  "endpoint": "https://services5.arcgis.com/JisFYcK2mIVg9ueP/arcgis/rest/services/Permit_Applications_Point/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#137 deschutes-or/permit/deschutes-or-bend-permit-applications-arcgis.js",
+  "fields": {
+    "permit_number": "ApplicationNumber",
+    "parcel": "TAXLOT",
+    "address": "Address",
+    "status": "StatusDesc",
+    "applied": "ApplicationDate",
+    "issued": "IssueDate",
+    "finaled": "DateFinaled",
+    "type": [
+      "TypeDesc",
+      "UseDesc",
+      "BuildingCategory"
+    ],
+    "description": [
+      "ApplicationDescription"
+    ]
+  },
+  "parcelPattern": "^[0-9A-Z]{13}$"
+}
