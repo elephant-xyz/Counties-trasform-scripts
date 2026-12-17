@@ -131,7 +131,11 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   const idKey = (v) => (CONFIG.idDigitsOnly ? String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+(?=.)/, "") : norm(v));
   const hit = feats.filter((a) => idKey(a[idField]) === idKey(seedId));
   if (hit.length === 0) throw new Error(`answer has no feature with ${idField} = ${seedId} (${feats.length} features)`);
-  const A = hit[0];
+  // A parcel drawn as several polygons answers one feature per piece, and a piece can carry only the id and its shape
+  // (Fayette GA 0403  034: OBJECTID 7 empty, OBJECTID 50 with owner and site address). Read the fullest piece; on a
+  // tie the first, as before.
+  const filled = (a) => Object.values(a).filter((v) => v != null && !(typeof v === "string" && v.trim() === "")).length;
+  const A = hit.reduce((b, a) => (filled(a) > filled(b) ? a : b), hit[0]);
   const types = {};
   for (const f of answer.fields || []) types[f.name] = f.type;
 

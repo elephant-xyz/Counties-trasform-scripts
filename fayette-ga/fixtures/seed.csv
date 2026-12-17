@@ -1,3 +1,4 @@
 parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
 061130015,061130015,GET,https://services5.arcgis.com/Hg5aLg4LtSINzVWa/arcgis/rest/services/TaxParcels_public/FeatureServer/0/query,"{""where"":[""PARCELID='061130015'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2049 VILLAGE PARK, GA",Fayette,13113
 0408  068,0408  068,GET,https://services5.arcgis.com/Hg5aLg4LtSINzVWa/arcgis/rest/services/TaxParcels_public/FeatureServer/0/query,"{""where"":[""PARCELID='0408  068'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","232 BROOKS RD, GA",Fayette,13113
+0402  021,0402  021,GET,https://services5.arcgis.com/Hg5aLg4LtSINzVWa/arcgis/rest/services/TaxParcels_public/FeatureServer/0/query,"{""where"":[""PARCELID='0402  021'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","717 MASK RD, GA",Fayette,13113
