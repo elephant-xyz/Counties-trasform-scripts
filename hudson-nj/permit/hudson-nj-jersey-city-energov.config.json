@@ -1,0 +1,11 @@
+{
+  "key": "hudson-nj-jersey-city-energov",
+  "name": "Jersey City HEDC EnerGov permit portal",
+  "vendor": "energov",
+  "state": "NJ",
+  "county": "hudson",
+  "countyName": "Hudson",
+  "fips": "34017",
+  "endpoint": "https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 hudson-nj/permit/hudson-nj-jersey-city-energov.js"
+}
