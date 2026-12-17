@@ -33,3 +33,18 @@ test('requestedId reads a form-body field in a sandbox without URLSearchParams',
   assert.equal(rid({ body: 'a=1&PermitNo=BLD%2D2026+001&b=2' }, { idParam: 'PermitNo' }), 'BLD-2026 001')
   assert.equal(rid({ body: 'a=1' }, { idParam: 'PermitNo', fields: {} }), null)
 })
+
+import { addressFromFeatures } from '../pipeline.mjs'
+
+test('parcel -> its one site address (parts, city, zip); repeats count once', () => {
+  const L = { idField: 'PIN', situs: ['HouseNumber', 'StreetName'], city: 'CommunityName', zip: 'Zip' }
+  const a = { PIN: '1', HouseNumber: '30648', StreetName: 'IRON BRANCH RD', CommunityName: 'Dagsboro', Zip: 19939 }
+  assert.deepEqual(addressFromFeatures([feat(a), feat(a)], L, 'DE'), { address: '30648 IRON BRANCH RD, DAGSBORO, DE 19939' })
+})
+
+test('two different addresses, or none with a house number, give no address', () => {
+  const L = { idField: 'PIN', situs: 'SITE' }
+  assert.match(addressFromFeatures([feat({ SITE: '1 A ST' }), feat({ SITE: '3 A ST' })], L, 'WA').reason, /2 different/)
+  assert.match(addressFromFeatures([feat({ SITE: 'A ST' })], L, 'WA').reason, /no site address/)
+  assert.deepEqual(addressFromFeatures([feat({ SITE: '12  oak st' })], L, 'WA'), { address: '12 OAK ST, WA' })
+})
