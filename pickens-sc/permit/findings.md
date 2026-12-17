@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - ELR-26-0448: linked to parcel 4055-09-27-3243 (source parcel number)
   - ELR-26-0453: linked to parcel 4048-08-78-8767 (source parcel number)
   - MR-26-0140: linked to parcel 4197-00-82-3670 (source parcel number)
+- Parcel id format: linked ids match county.js PIN /^[0-9-]{15}$/ (port/county-lane-4-6)
 - Fixture: `fixtures/pickens-sc-county-energov/`

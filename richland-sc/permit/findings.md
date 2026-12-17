@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - CE-2026-0486: unlinked: the permit names no parcel number (address 7600 Richard UNIT B, COLUMBIA, SC 29209)
   - RB-2026-1712: unlinked: the permit names no parcel number (address 333 Old Slater Dr, COLUMBIA, SC 29209)
   - ZSTR-2026-0297: unlinked: the permit names no parcel number (address 821 Pembroke Ave, COLUMBIA, SC 29205)
+- Link: No county parcel script (richland-sc/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked.
 - Fixture: `fixtures/richland-sc-columbia-energov/`

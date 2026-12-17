@@ -11,6 +11,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - 12585e8c-d21a-4dc0-b855-d1f35393db0f: linked to parcel R610 030 000 1603 0000 (source parcel number)
   - 2cc59b1e-76f1-40cd-88ed-73a7dd12df11: linked to parcel R610 039 00A 0123 0000 (source parcel number)
   - 31fac095-8f66-4db1-8bbe-d12833ac8088: linked to parcel R614 039 00A 0314 0000 (source parcel number)
+- Parcel id format: linked ids match county.js GisFile_PIN /^[0-9A-Z ]{22}$/ (port/county-lane-4-6)
 - Fixture: `fixtures/beaufort-sc-bluffton-arcgis/`
 
 ## beaufort-sc-county-energov
@@ -22,6 +23,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - DP-00000319-2026: linked to parcel R600 031 000 0031 0000 (source parcel number)
   - DP-00000320-2026: linked to parcel R200 010 000 0307 0000 (source parcel number)
   - ZONE-009597-2026: linked to parcel R300 017 000 0011 0000 (source parcel number)
+- Parcel id format: linked ids match county.js GisFile_PIN /^[0-9A-Z ]{22}$/ (port/county-lane-4-6)
 - Fixture: `fixtures/beaufort-sc-county-energov/`
 
 ## beaufort-sc-hilton-head-energov
@@ -33,4 +35,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLDC-004856-2026: linked to parcel R510 009 000 0899 0000 (source parcel number)
   - BLDMF-004876-2026: linked to parcel R510 009 000 0899 147B (source parcel number)
   - BLDR-004888-2026: linked to parcel R550 015 00A 0495 0000 (source parcel number)
+- Parcel id format: linked ids match county.js GisFile_PIN /^[0-9A-Z ]{22}$/ (port/county-lane-4-6)
 - Fixture: `fixtures/beaufort-sc-hilton-head-energov/`

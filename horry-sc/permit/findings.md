@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - ELEC-11-26-228763: linked to parcel 46000000004 (source parcel number)
   - ELEC-11-26-228779: linked to parcel 46000000004 (source parcel number)
   - SWP-12-26-229322: linked to parcel 17704030002 (source parcel number)
+- Parcel id format: linked ids match county.js PIN /^[0-9]{1,12}$/ (port/county-lane-4-2)
 - Fixture: `fixtures/horry-sc-county-energov/`

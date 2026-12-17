@@ -11,4 +11,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - BLDC26-1439: linked to parcel 005742-01-014 (source parcel number)
   - BLDC26-1499: linked to parcel 004657-11-003 (source parcel number)
   - BLDC26-1515: linked to parcel 004632-07-001 (source parcel number)
+- Parcel id format: no county.js parcel script found in county-scripts; id format not checked
 - Fixture: `fixtures/lexington-sc-west-columbia-energov/`
