@@ -63,6 +63,5 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - G-26-0687: linked to parcel F_768972_2871518 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
   - P-26-0686: linked to parcel F_759181_2869195 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
 - Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=285); layer and id from county-scripts norfolk-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 285
-- Source parcel: The source's own map-block-lot is not the county parcel id (county-scripts norfolk-ma/county.js: MassGIS LOC_ID, /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/), so it is not used for the link; the permit is linked only by a single exact site-address match (parcelLookup).
 - Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/norfolk-ma-stoughton-permiteyes/`

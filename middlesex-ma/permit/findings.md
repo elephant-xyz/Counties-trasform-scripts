@@ -33,11 +33,12 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: City of Malden Permit Portal (EnerGov) (energov), endpoint `https://maldenma-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search`
 - Script: `elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-malden-energov.js`
 - Prepare: prepared, 3/3 saved, 13 requests; last list window 2026-12-09 to 2026-12-09: 8 rows
-- Result: linked_noncounty_id: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - ELEC-079652-2026: linked to parcel 097-421-123 (source parcel number)
-  - ELEC-079655-2026: linked to parcel 050-280-001 (source parcel number)
-  - SHMT-079512-2026: linked to parcel 084-403-328 (source parcel number)
-- Parcel id format: linked ids 097-421-123, 050-280-001, 084-403-328 do NOT match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1): the Seed will not join the county group until the id is mapped
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - ELEC-079652-2026: linked to parcel F_775857_2980904 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - ELEC-079655-2026: linked to parcel F_772401_2981374 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - SHMT-079512-2026: linked to parcel F_775978_2979048 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+- Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=165); layer and id from county-scripts middlesex-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 165
+- Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/middlesex-ma-malden-energov/`
 
 ## middlesex-ma-somerville-socrata
@@ -48,8 +49,7 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Result: passed_partial: 2/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
   - B26-001807: linked to parcel F_757805_2970076 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
   - DP26-000180: linked to parcel F_761344_2970176 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
-  - DP26-000181: unlinked: the permit names no parcel number (address 42 HUDSON ST, SOMERVILLE MASSACHUSETTS, MA 02143)
+  - DP26-000181: unlinked: source parcel 042-F-00015-000002 is not in the county format /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (address 42 HUDSON ST, SOMERVILLE MASSACHUSETTS, MA 02143: address matches no parcel); source parcel 042-F-00015-000002 is not in the county format /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/
 - Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=274); layer and id from county-scripts middlesex-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 274
-- Source parcel: The source's own map-block-lot is not the county parcel id (county-scripts middlesex-ma/county.js: MassGIS LOC_ID, /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/), so it is not used for the link; the permit is linked only by a single exact site-address match (parcelLookup).
 - Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/middlesex-ma-somerville-socrata/`

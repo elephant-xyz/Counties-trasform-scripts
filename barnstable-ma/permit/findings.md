@@ -12,7 +12,6 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
   - G-26-2746: linked to parcel F_913768_2671723 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
   - P-26-2748: linked to parcel F_918166_2689226 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
 - Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=96); layer and id from county-scripts barnstable-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 96
-- Source parcel: The source's own map-block-lot is not the county parcel id (county-scripts barnstable-ma/county.js: MassGIS LOC_ID, /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/), so it is not used for the link; the permit is linked only by a single exact site-address match (parcelLookup).
 - Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-2)
 - Fixture: `fixtures/barnstable-ma-falmouth-permiteyes/`
 

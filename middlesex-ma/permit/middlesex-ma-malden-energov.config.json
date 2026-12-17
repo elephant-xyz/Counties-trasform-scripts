@@ -7,5 +7,13 @@
   "countyName": "Middlesex",
   "fips": "25017",
   "endpoint": "https://maldenma-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-malden-energov.js"
+  "script": "elephant-xyz/county-scripts#104 middlesex-ma/permit/middlesex-ma-malden-energov.js",
+  "parcelPattern": "^[FM]_[0-9]{4,7}_[0-9]{5,8}$",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=165",
+    "source": "county-scripts middlesex-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 165"
+  }
 }
