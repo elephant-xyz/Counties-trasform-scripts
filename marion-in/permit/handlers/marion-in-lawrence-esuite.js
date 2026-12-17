@@ -785,10 +785,14 @@ function requestedId(req, CONFIG) {
   if (idField) {
     const esc = idField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = new RegExp("\\b" + esc + "\\s*=\\s*'((?:[^']|'')*)'", "i");
+    // a numeric id field (ArcGIS idType 'number', e.g. OBJECTID) is compared unquoted
+    const num = new RegExp("\\b" + esc + "\\s*=\\s*(\\d+)\\b", "i");
     for (const vals of Object.values(mv))
       for (const v of vals) {
         const m = re.exec(String(v));
         if (m) return lit(m);
+        const n = num.exec(String(v));
+        if (n) return n[1];
       }
   }
   for (const vals of Object.values(mv))
@@ -893,13 +897,19 @@ function byId(html, id) {
   const end = String(html).indexOf("</" + m[1] + ">", m.index + tag.length);
   return cleanText(pageLines(String(html).slice(m.index + tag.length, end < 0 ? undefined : end)).join(" "));
 }
+// Field labels of the eSuite permit detail page (an empty field is followed directly by the next label).
+const LABELS = new Set(["Permit Summary", "Permit Type", "Permit #", "Application #", "Status", "Issued To", "Contractor",
+  "Payment Summary", "Total Charges", "Amount Collected", "Total Due", "Paid On", "Location", "Primary Owner", "Address",
+  "Parcel", "Description", "Location Description", "Lot Number", "Subdivision", "Comments", "Permit Details",
+  "Current Property Value", "Est. Improvement Value", "Improvement Sq. Ft.", "Printed", "Expires"]);
 const VENDOR = {
   name: "esuite",
   rows(text) {
     const L = pageLines(text);
     const i0 = L.indexOf("Permit Summary");
     if (i0 < 0) throw new Error("page has no Permit Summary");
-    const after = (label, from = i0) => { const i = L.indexOf(label, from); return i >= 0 && i + 1 < L.length ? L[i + 1] : null; };
+    // the value line after a label; an empty field shows the next label instead, which is no value
+    const after = (label, from = i0) => { const i = L.indexOf(label, from); return i >= 0 && i + 1 < L.length && !LABELS.has(L[i + 1]) ? L[i + 1] : null; };
     const iLoc = L.indexOf("Location", i0);
     const iAddr = L.indexOf("Address", iLoc);
     const a1 = iAddr >= 0 ? L[iAddr + 1] : null;
