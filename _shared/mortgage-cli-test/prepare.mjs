@@ -1,18 +1,23 @@
 // Test tooling, not product code: turn the documents host.mjs saved (<run>/docs/<n>/row.json and
 // document.pdf) into prepared inputs for the county-scripts mortgage package, the way its
-// transform.ts header describes, using the receipt's `pages` variant (text captures the host
-// OCR'd), because elephant-cli builds without ocr()/readCaptureBytes cannot OCR inside the handler:
-//
+// transform.ts header describes. Two receipt variants (--variant):
+//   document (default, elephant-cli >= 2.4.0): each loan's PDF is a capture and the package OCRs it
+//            itself with the CLI's readCaptureBytes() + ocr(), as the node does:
+//     captures/receipt.json   {fips, loans: [{instrumentNumber, ..., sourceUrl, document: "<loan>-document"}]}
+//     captures/<loan>-document.pdf
+//   pages    (CLI builds without ocr(), e.g. 230def2): text captures the host OCR'd:
+//     captures/receipt.json   {fips, loans: [{..., pages: [{vision: "<capture name>"}]}]}
+//     captures/<name>.txt     one page's Vision text in the package's own reading order (orderPage)
 //   captures.json           {"sourceUrl", "captures": [{"name", "path"}]}
-//   captures/receipt.json   {fips, loans: [{instrumentNumber, requestIdentifier, recordDate, state,
-//                            county, sourceUrl, pages: [{vision: "<capture name>"}]}]}
-//   captures/<name>.txt     one page's Vision text in the package's own reading order (orderPage)
 //   parcel.json + address.json   only with a Seed (see --seed)
+// One prepared input per seeded loan (property) and, as the package header says, one per loan with no
+// parcel (a Seedless Mortgage group keyed by its own root CID; elephant-cli >= 2.5.0, #312).
+// The host OCR (ocr.swift) still runs here, for the Seed decision and the prepare.json report only.
 //
 // OCR: ocr.swift (Apple Vision) on the first `pagesToRead` pages; the package's exported
 // `orderPage` turns each page's boxes into text, and `record` + `seed` decide the Seed exactly as
 // the node does. No county handler exports a parcelIdentifier yet, so `seed` holds every loan.
-//   --seed none      (default) every loan held (no rule) -> one Seedless input (needs elephant-cli#299)
+//   --seed none      (default) every loan held (no rule) -> Seedless input(s) (elephant-cli >= 2.5.0)
 //   --seed county    the county handler's parcelIdentifier (--county-handler <handler.js>), as the
 //                    node does: a loan with a parcel + address gets its own seeded input
 //   --seed document  TEST ONLY: a loan whose document prints a parcel number and a property address
@@ -25,7 +30,7 @@
 //
 //   node prepare.mjs --run run/ --package dist/mortgage/handler.js --fips 12345 --source-url https://host/ [--seed document]
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -85,11 +90,16 @@ for (const d of docs) {
   writeFileSync(join(dir, 'record.json'), JSON.stringify({ ...rec, seed: decided }, null, 2))
 }
 
-// One prepared input per seeded loan (one per property), and one for all the Seedless loans.
+// One prepared input per seeded loan (one per property). Seedless loans: one input per loan with the
+// document variant (the package header: "per loan with no parcel"), one input for all of them with the
+// pages variant (as before).
+const variant = a.variant ?? 'document'
+if (variant !== 'document' && variant !== 'pages') throw Error('--variant is document or pages')
 const groups = []
 for (const l of loans) if ('parcel' in l.seed) groups.push({ name: `loan-${l.n}`, seed: l.seed, loans: [l] })
 const seedless = loans.filter((l) => !('parcel' in l.seed))
-if (seedless.length) groups.push({ name: 'seedless', seed: null, loans: seedless })
+if (variant === 'document') for (const l of seedless) groups.push({ name: `seedless-loan-${l.n}`, seed: null, loans: [l] })
+else if (seedless.length) groups.push({ name: 'seedless', seed: null, loans: seedless })
 
 const prepared = join(run, 'prepared')
 rmSync(prepared, { recursive: true, force: true })
@@ -101,12 +111,18 @@ for (const g of groups) {
   const receipt = { fips: a.fips, loans: [] }
   for (const l of g.loans) {
     const pages = []
-    l.texts.forEach((text, p) => {
-      const name = `loan-${l.n}-page-${p + 1}-vision`
-      writeFileSync(join(dir, 'captures', name + '.txt'), text)
-      captures.push({ name, path: `captures/${name}.txt` })
-      pages.push({ vision: name })
-    })
+    let document
+    if (variant === 'document') {
+      document = `loan-${l.n}-document`
+      copyFileSync(join(docsDir, String(l.n), 'document.pdf'), join(dir, 'captures', document + '.pdf'))
+      captures.push({ name: document, path: `captures/${document}.pdf` })
+    } else
+      l.texts.forEach((text, p) => {
+        const name = `loan-${l.n}-page-${p + 1}-vision`
+        writeFileSync(join(dir, 'captures', name + '.txt'), text)
+        captures.push({ name, path: `captures/${name}.txt` })
+        pages.push({ vision: name })
+      })
     const { instrumentNumber, requestIdentifier, recordDate, state, county } = l.row
     receipt.loans.push({
       instrumentNumber,
@@ -115,7 +131,7 @@ for (const g of groups) {
       state,
       county,
       sourceUrl: l.row.source?.detailUrl ?? l.row.sourceUrl ?? a['source-url'],
-      pages,
+      ...(document ? { document } : { pages }),
     })
   }
   writeFileSync(join(dir, 'captures', 'receipt.json'), JSON.stringify(receipt, null, 2))
@@ -138,5 +154,5 @@ const report = loans.map((l) => ({
   checks: l.record.checks,
   seed: l.seed,
 }))
-writeFileSync(join(run, 'prepare.json'), JSON.stringify({ package: pkg.version, inputs: summary, loans: report }, null, 2))
+writeFileSync(join(run, 'prepare.json'), JSON.stringify({ package: pkg.version, variant, inputs: summary, loans: report }, null, 2))
 console.log(JSON.stringify(summary))
