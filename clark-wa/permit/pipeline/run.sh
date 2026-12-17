@@ -4,7 +4,6 @@
 # validate the CAR. Nothing is uploaded.
 #   COUNTY_SCRIPTS  a checkout of the county-scripts branch that carries the script (read only):
 #   clark-wa-battle-ground-energov: clark-wa/permit/clark-wa-battle-ground-energov.js on county-scripts branch scripts/lane-1-permit-1 (PR 100)
-#   clark-wa-county-gis-arcgis: clark-wa/permit/clark-wa-county-gis-arcgis.js on county-scripts branch scripts/lane-1-permit-1 (PR 100)
 #   ELEPHANT_CLI    Elephant CLI 2 (build 230def2); ELEPHANT_SCHEMA_CACHE_DIR + PERMIT_PIN_SCHEMAS=1 pin the lexicon
 #   OUT             work directory (default ./permit-test)
 #   KEYS            sources to run (default: all of this county's tested sources)
@@ -13,7 +12,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$here/../.." && pwd)
 : "${COUNTY_SCRIPTS:?checkout of the county-scripts branch named above}"
 OUT=${OUT:-./permit-test}
-for key in ${KEYS:-clark-wa-battle-ground-energov clark-wa-county-gis-arcgis}; do
+for key in ${KEYS:-clark-wa-battle-ground-energov}; do
   script=$(node -e 'const c=require(process.argv[1]); console.log(c.script.split(" ")[1])' "$here/$key.config.json")
   node "$repo/_shared/permit-common/test-host.mjs" "$COUNTY_SCRIPTS/$script" "$OUT/$key/prep" > "$OUT/$key.prep.json"
   node "$repo/_shared/permit-common/pipeline.mjs" clark-wa "$key" "$OUT/$key/prep" "$OUT/$key/run"
