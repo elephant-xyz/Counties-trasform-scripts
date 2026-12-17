@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+308-7124-4,308-7124-4,GET,https://data.brla.gov/resource/ei2c-krsr.json,"{""assessment_num"":[""308-7124-4""]}","21325 FIELD GLEN DR, LA",East Baton Rouge,22033
+308-7130-0,308-7130-0,GET,https://data.brla.gov/resource/ei2c-krsr.json,"{""assessment_num"":[""308-7130-0""]}","14127 CAMILLA DR, LA",East Baton Rouge,22033
+308-7132-2,308-7132-2,GET,https://data.brla.gov/resource/ei2c-krsr.json,"{""assessment_num"":[""308-7132-2""]}","21360 FIELD GLEN DR, LA",East Baton Rouge,22033

@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "id": "114872",
+    "assessment_num": "308-7124-4",
+    "owner": "PIERCE, SHELTON LAMONE",
+    "owner_address": "21325 FIELD GLEN DR",
+    "owner_city_state_zip": "ZACHARY, LA 70791",
+    "physical_address": "21325 FIELD GLEN DR",
+    "subdivision": "MEADOW VIEW",
+    "ward_section": "2-3",
+    "lot": "167",
+    "legal_description": "PHASE 3, PART 2\nLOT 167, CONT 0.215 ACRES. RESUB OF TRACT F-4 OF THE E D ANNISON PROPERTY, LOCATED IN SECS 61 & 68, T4S, \nR1W RESUB  2002-10-2018-19(2-MAPS) (135-12982)",
+    "flood_zone": "A / X / 0.2 PCT ANNUAL CHANCE FLOOD HAZARD",
+    "sale_year": "2020",
+    "status": "AC",
+    "sum_homestead_exemption": "7500",
+    "sum_lot_value": "0",
+    "sum_land_value": "4500",
+    "sum_fair_market_value": "0",
+    "sum_assessed_value": "27209",
+    "the_geom": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         -91.199726624209,
+         30.668149220465
+        ],
+        [
+         -91.200071423713,
+         30.667964190898
+        ],
+        [
+         -91.200093324817,
+         30.667996422054
+        ],
+        [
+         -91.2001133736,
+         30.668029540731
+        ],
+        [
+         -91.200131522166,
+         30.668063469309
+        ],
+        [
+         -91.200147727841,
+         30.668098124759
+        ],
+        [
+         -91.20016195004,
+         30.668133424056
+        ],
+        [
+         -91.200174156525,
+         30.668169283282
+        ],
+        [
+         -91.200184317149,
+         30.668205616715
+        ],
+        [
+         -91.199787623716,
+         30.668279669047
+        ],
+        [
+         -91.199782105721,
+         30.668260347747
+        ],
+        [
+         -91.19977553556,
+         30.668241273441
+        ],
+        [
+         -91.199767927785,
+         30.668222490342
+        ],
+        [
+         -91.199759299035,
+         30.668204039056
+        ],
+        [
+         -91.199749670125,
+         30.668185961098
+        ],
+        [
+         -91.19973906187,
+         30.668168297981
+        ],
+        [
+         -91.199727498216,
+         30.668151089418
+        ],
+        [
+         -91.199726624209,
+         30.668149220465
+        ]
+       ]
+      ]
+     ]
+    },
+    "prono": "30837124"
+   }
+  },
+  {
+   "attributes": {
+    "id": "100001",
+    "assessment_num": "308-7124-4",
+    "owner": "BABAZADEH, SALEH",
+    "owner_address": "14129 WHITE HERON CT",
+    "owner_city_state_zip": "BATON ROUGE, LA 70817",
+    "physical_address": "14129 WHITE HERON CT",
+    "subdivision": "AUDUBON PARC",
+    "ward_section": "3-3",
+    "lot": "30",
+    "legal_description": "FINAL FLAT. RESUB. OF TRACT B-1 OF THE BESSIE HARELSON PHILLIPS PROPERTY, IN SEC. 60, T7S, R2E.\nRESUB. 1986-2014 (MAP WORKED IN 2017)-18.",
+    "flood_zone": "X PROTECTED BY LEVEE",
+    "sale_year": "2023",
+    "status": "AC",
+    "sum_homestead_exemption": "7500",
+    "sum_lot_value": "0",
+    "sum_land_value": "7560",
+    "sum_fair_market_value": "0",
+    "sum_assessed_value": "42280",
+    "the_geom": {
+     "type": "MultiPolygon",
+     "coordinates": [
+      [
+       [
+        [
+         -91.025039129549,
+         30.393527901275
+        ],
+        [
+         -91.025043310826,
+         30.393502040739
+        ],
+        [
+         -91.025411814284,
+         30.393549446906
+        ],
+        [
+         -91.025386720294,
+         30.393699101072
+        ],
+        [
+         -91.025019097345,
+         30.393651804242
+        ],
+        [
+         -91.025039129549,
+         30.393527901275
+        ]
+       ]
+      ]
+     ]
+    },
+    "prono": "30827124"
+   }
+  }
+ ]
+}
