@@ -33,3 +33,13 @@ test('requestedId reads a form-body field in a sandbox without URLSearchParams',
   assert.equal(rid({ body: 'a=1&PermitNo=BLD%2D2026+001&b=2' }, { idParam: 'PermitNo' }), 'BLD-2026 001')
   assert.equal(rid({ body: 'a=1' }, { idParam: 'PermitNo', fields: {} }), null)
 })
+
+test('a numeric id field compared unquoted is the requested id, before a scoping literal', () => {
+  const src = fs.readFileSync(new URL('../common.js', import.meta.url), 'utf8')
+  const ctx = vm.createContext({ module: { exports: {} }, exports: {}, console })
+  vm.runInContext(src + '\n;globalThis.__rid = requestedId;', ctx)
+  const req = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (OBJECTID=175)"] } }
+  assert.equal(ctx.__rid(req, { fields: { permit_number: 'OBJECTID' } }), '175')
+  const q = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (PERMIT='B-1')"] } }
+  assert.equal(ctx.__rid(q, { fields: { permit_number: 'PERMIT' } }), 'B-1')
+})
