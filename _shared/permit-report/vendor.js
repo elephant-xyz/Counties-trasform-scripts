@@ -5,7 +5,8 @@
 // CONFIG.report: {
 //   start: "<regex>"         a line that begins a permit's block (e.g. "^APNO:")
 //   drop:  ["<regex>", ..]   page header/footer lines removed before blocks are cut (they repeat on every page)
-//   fields: { NAME: "<regex with one group>" }  read from the block's text (flags "m"); the first group, trimmed
+//   fields: { NAME: "<regex with one group>" | ["<regex>", ..] }  read from the block's text (flags "m"); the first
+//            group, trimmed; a list joins the first groups of all its regexes
 //   pages: 2                 pages the list pass reads (the pipeline picks permits from them)
 // }
 // Each row is { NAME: value, .., __page: <page the block starts on> }; CONFIG.fields maps NAMEs to roles as for any
@@ -37,9 +38,17 @@ const VENDOR = {
     return blocks.map((b) => {
       const body = b.lines.join("\n");
       const row = { __page: b.page };
-      for (const [name, re] of Object.entries(R.fields)) {
+      // a field is one regex, or a list whose first groups are joined (a value OCR splits over two lines:
+      // Woodstock's "PBAN-000007-" and, on the next line, "2026"); a list gives null unless every part matched
+      const one = (re) => {
         const m = new RegExp(re, "m").exec(body);
-        row[name] = m && m[1] != null ? m[1].replace(/\s+/g, " ").trim() || null : null;
+        return m && m[1] != null ? m[1].replace(/\s+/g, " ").trim() || null : null;
+      };
+      for (const [name, re] of Object.entries(R.fields)) {
+        if (Array.isArray(re)) {
+          const parts = re.map(one);
+          row[name] = parts.every((v) => v != null) ? parts.join("") : null;
+        } else row[name] = one(re);
       }
       return row;
     });
