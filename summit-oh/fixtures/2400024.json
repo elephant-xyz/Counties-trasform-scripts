@@ -1,0 +1,590 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriDecimalDegrees"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 4326,
+  "latestWkid": 4326
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lowparcelid",
+   "type": "esriFieldTypeString",
+   "alias": "lowparcelid",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcelid",
+   "type": "esriFieldTypeString",
+   "alias": "parcelid",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "building",
+   "type": "esriFieldTypeString",
+   "alias": "building",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "unit",
+   "type": "esriFieldTypeString",
+   "alias": "unit",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "statedarea",
+   "type": "esriFieldTypeString",
+   "alias": "statedarea",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lglstartdt",
+   "type": "esriFieldTypeDate",
+   "alias": "lglstartdt",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cvttxcd",
+   "type": "esriFieldTypeString",
+   "alias": "cvttxcd",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cvttxdscrp",
+   "type": "esriFieldTypeString",
+   "alias": "cvttxdscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "schltxcd",
+   "type": "esriFieldTypeString",
+   "alias": "schltxcd",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "schldscrp",
+   "type": "esriFieldTypeString",
+   "alias": "schldscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "usecd",
+   "type": "esriFieldTypeString",
+   "alias": "usecd",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "usedscrp",
+   "type": "esriFieldTypeString",
+   "alias": "usedscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NGHBRHDCD",
+   "type": "esriFieldTypeString",
+   "alias": "NGHBRHDCD",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "classcd",
+   "type": "esriFieldTypeString",
+   "alias": "classcd",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "classdscrp",
+   "type": "esriFieldTypeString",
+   "alias": "classdscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "siteaddress",
+   "type": "esriFieldTypeString",
+   "alias": "siteaddress",
+   "sqlType": "sqlTypeOther",
+   "length": 99,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prprtydscrp",
+   "type": "esriFieldTypeString",
+   "alias": "prprtydscrp",
+   "sqlType": "sqlTypeOther",
+   "length": 120,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cnvyname",
+   "type": "esriFieldTypeString",
+   "alias": "cnvyname",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownernme1",
+   "type": "esriFieldTypeString",
+   "alias": "ownernme1",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownernme2",
+   "type": "esriFieldTypeString",
+   "alias": "ownernme2",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstladdress",
+   "type": "esriFieldTypeString",
+   "alias": "pstladdress",
+   "sqlType": "sqlTypeOther",
+   "length": 242,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlcity",
+   "type": "esriFieldTypeString",
+   "alias": "pstlcity",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlstate",
+   "type": "esriFieldTypeString",
+   "alias": "pstlstate",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlzip5",
+   "type": "esriFieldTypeString",
+   "alias": "pstlzip5",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pstlzip4",
+   "type": "esriFieldTypeString",
+   "alias": "pstlzip4",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "floorcount",
+   "type": "esriFieldTypeSingle",
+   "alias": "floorcount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgarea",
+   "type": "esriFieldTypeInteger",
+   "alias": "bldgarea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "resflrarea",
+   "type": "esriFieldTypeInteger",
+   "alias": "resflrarea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "resyrblt",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "resyrblt",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "resstrtyp",
+   "type": "esriFieldTypeString",
+   "alias": "resstrtyp",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "resstrtypval",
+   "type": "esriFieldTypeString",
+   "alias": "resstrtypval",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "strclass",
+   "type": "esriFieldTypeString",
+   "alias": "strclass",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "classmod",
+   "type": "esriFieldTypeString",
+   "alias": "classmod",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lndvalue",
+   "type": "esriFieldTypeDouble",
+   "alias": "lndvalue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldgvalue",
+   "type": "esriFieldTypeDouble",
+   "alias": "bldgvalue",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cntmarval",
+   "type": "esriFieldTypeDouble",
+   "alias": "cntmarval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvassdval",
+   "type": "esriFieldTypeInteger",
+   "alias": "prvassdval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cntassdval",
+   "type": "esriFieldTypeDouble",
+   "alias": "cntassdval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "assdvalyrcg",
+   "type": "esriFieldTypeInteger",
+   "alias": "assdvalyrcg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "assdpcntcg",
+   "type": "esriFieldTypeInteger",
+   "alias": "assdpcntcg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvtxblval",
+   "type": "esriFieldTypeInteger",
+   "alias": "prvtxblval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cnttxblval",
+   "type": "esriFieldTypeDouble",
+   "alias": "cnttxblval",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "txblvalyrchg",
+   "type": "esriFieldTypeInteger",
+   "alias": "txblvalyrchg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "txblpcntchg",
+   "type": "esriFieldTypeInteger",
+   "alias": "txblpcntchg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvwnttxod",
+   "type": "esriFieldTypeInteger",
+   "alias": "prvwnttxod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prvsmrtxod",
+   "type": "esriFieldTypeInteger",
+   "alias": "prvsmrtxod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "totprvttxtod",
+   "type": "esriFieldTypeInteger",
+   "alias": "totprvttxtod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cntwnttxod",
+   "type": "esriFieldTypeInteger",
+   "alias": "cntwnttxod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cntsmrtxod",
+   "type": "esriFieldTypeInteger",
+   "alias": "cntsmrtxod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "totcnttxod",
+   "type": "esriFieldTypeInteger",
+   "alias": "totcnttxod",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "txodyrchg",
+   "type": "esriFieldTypeInteger",
+   "alias": "txodyrchg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "txodpcntchg",
+   "type": "esriFieldTypeInteger",
+   "alias": "txodpcntchg",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "waterserv",
+   "type": "esriFieldTypeString",
+   "alias": "waterserv",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "sewerserv",
+   "type": "esriFieldTypeString",
+   "alias": "sewerserv",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "altid",
+   "type": "esriFieldTypeString",
+   "alias": "altid",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "oldtaxmap",
+   "type": "esriFieldTypeString",
+   "alias": "oldtaxmap",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 26794261,
+    "lowparcelid": "2400024",
+    "parcelid": "2400024",
+    "building": "",
+    "unit": null,
+    "statedarea": "19.63 a",
+    "lglstartdt": null,
+    "cvttxcd": "24",
+    "cvttxdscrp": "NEW FRANKLIN CITY ",
+    "schltxcd": null,
+    "schldscrp": "",
+    "usecd": "499",
+    "usedscrp": "",
+    "NGHBRHDCD": "30590404",
+    "classcd": "C",
+    "classdscrp": "",
+    "siteaddress": "2170  VANDERHOOF RD ",
+    "prprtydscrp": "TR 9 SW OF VANDERHOOF RD LESS PT FOR RD 1WDV",
+    "cnvyname": "",
+    "ownernme1": "BUTCHER C & D LLC",
+    "ownernme2": null,
+    "pstladdress": "2057 MCCOY RD  ",
+    "pstlcity": "AKRON",
+    "pstlstate": "OH",
+    "pstlzip5": "44320",
+    "pstlzip4": null,
+    "floorcount": 2,
+    "bldgarea": null,
+    "resflrarea": 2142,
+    "resyrblt": 1897,
+    "resstrtyp": "25",
+    "resstrtypval": "RES USED AS COMMERCIAL",
+    "strclass": "",
+    "classmod": "",
+    "lndvalue": 91810,
+    "bldgvalue": 38160,
+    "cntmarval": 129970,
+    "prvassdval": null,
+    "cntassdval": 45490,
+    "assdvalyrcg": null,
+    "assdpcntcg": null,
+    "prvtxblval": null,
+    "cnttxblval": 45490,
+    "txblvalyrchg": null,
+    "txblpcntchg": null,
+    "prvwnttxod": null,
+    "prvsmrtxod": null,
+    "totprvttxtod": null,
+    "cntwnttxod": null,
+    "cntsmrtxod": null,
+    "totcnttxod": null,
+    "txodyrchg": null,
+    "txodpcntchg": null,
+    "waterserv": "",
+    "sewerserv": "",
+    "altid": "FR0000903001000",
+    "oldtaxmap": "FR-00009",
+    "Shape__Area": 8.499686600771383e-06,
+    "Shape__Length": 0.01481592507761173
+   }
+  }
+ ]
+}

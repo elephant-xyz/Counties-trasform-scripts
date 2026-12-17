@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+10000019,10000019,GET,https://scgisa.starkcountyohio.gov/arcgis/rest/services/Auditor/StarkCountyParcels/FeatureServer/0/query,"{""where"":[""PIN='10000019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6552 RAVENNA AVE, OH",Stark,39151
+10000031,10000031,GET,https://scgisa.starkcountyohio.gov/arcgis/rest/services/Auditor/StarkCountyParcels/FeatureServer/0/query,"{""where"":[""PIN='10000031'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","622 WALNUT AVE NE, OH",Stark,39151
+10000054,10000054,GET,https://scgisa.starkcountyohio.gov/arcgis/rest/services/Auditor/StarkCountyParcels/FeatureServer/0/query,"{""where"":[""PIN='10000054'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1617 3RD ST NE, OH",Stark,39151

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+570230.088.,570230.088.,GET,https://maps.clermontauditor.org/arcgis/rest/services/Parcels/ParcelsWMAS/MapServer/0/query,"{""where"":[""PIN='570230.088.'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4353 BAUMAN LN, OH",Clermont,39025
+570230.035.,570230.035.,GET,https://maps.clermontauditor.org/arcgis/rest/services/Parcels/ParcelsWMAS/MapServer/0/query,"{""where"":[""PIN='570230.035.'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4120 TAYLOR RD, OH",Clermont,39025
+560617.044.,560617.044.,GET,https://maps.clermontauditor.org/arcgis/rest/services/Parcels/ParcelsWMAS/MapServer/0/query,"{""where"":[""PIN='560617.044.'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","930 OBANNONVILLE RD, OH",Clermont,39025

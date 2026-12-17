@@ -1,0 +1,68 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkt": "PROJCS[\"NAD_1983_StatePlane_Ohio_South_FIPS_3402\",GEOGCS[\"GCS_North_American_1983\",DATUM[\"D_North_American_1983\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Lambert_Conformal_Conic\"],PARAMETER[\"False_Easting\",1968500.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-82.5],PARAMETER[\"Standard_Parallel_1\",38.73333333333333],PARAMETER[\"Standard_Parallel_2\",40.03333333333333],PARAMETER[\"Latitude_Of_Origin\",38.0],UNIT[\"Foot_US\",0.3048006096012192]]"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PIN",
+   "alias": "PIN",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "OWNER",
+   "alias": "OWNER",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "LOCATION",
+   "alias": "LOCATION",
+   "type": "esriFieldTypeString",
+   "length": 45
+  },
+  {
+   "name": "ACRES",
+   "alias": "ACRES",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "GlobalID",
+   "alias": "GlobalID",
+   "type": "esriFieldTypeGUID",
+   "length": 38
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "SHAPE_Length",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "SHAPE_Area",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 213224882,
+    "PIN": "A0200001000003",
+    "OWNER": "GROH PATRICIA B SUC TR THE PATRICIA B & CHARLES E GROH TRUST",
+    "LOCATION": "6790 RIVER RD ",
+    "ACRES": 21.385,
+    "GlobalID": "{C877D485-E428-4FDB-8139-57B6B9EEAFE8}",
+    "Shape__Length": 4218.776181545085,
+    "Shape__Area": 897360.6138532308
+   }
+  }
+ ]
+}

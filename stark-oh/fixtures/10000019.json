@@ -1,0 +1,445 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PIN",
+   "alias": "PARID",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "TAXYR",
+   "alias": "Tax Year",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "SITE_ADDRESS",
+   "alias": "Site Address",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "ROUTING_NUMBER",
+   "alias": "Routing Number",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "CLASSIFICATION",
+   "alias": "Classification",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "LAND_USE_CODE",
+   "alias": "Land Use Code",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "LAND_USE_DESCRIPTION",
+   "alias": "Land Use Description",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "NBHD",
+   "alias": "Neighborhood ID",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "ACRES",
+   "alias": "Acres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TAX_DIXTRICT_CODE",
+   "alias": "Tax District Code",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "TAX_DISTRICT_NAME",
+   "alias": "Tax District name",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "GROSS_TAX_RATE",
+   "alias": "Griss Tax Rate",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "EFFECTIVE_TAX_RATE",
+   "alias": "Effective Tax Rate",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "OWNER_OCCUPANCY_CREDIT",
+   "alias": "Owner Occupancy Credit",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "OWNER",
+   "alias": "Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "OWNER_ADDRESS",
+   "alias": "Owner Address",
+   "type": "esriFieldTypeString",
+   "length": 532
+  },
+  {
+   "name": "MAILING_NAME",
+   "alias": "Mailing Name",
+   "type": "esriFieldTypeString",
+   "length": 410
+  },
+  {
+   "name": "MAILING_ADDRESS",
+   "alias": "Mailing Address",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "MORTGAGE_COMPANY",
+   "alias": "Mortgage Company",
+   "type": "esriFieldTypeString",
+   "length": 615
+  },
+  {
+   "name": "LEGAL_DESCRIPTION",
+   "alias": "Legal Description",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "HOMESTEAD_EXEMPTION",
+   "alias": "Homestead Exemption",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "DISABLED_VETERAN_BENEFIT",
+   "alias": "Disabled Veteran Benefit",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "LAST_PROPERTY_INSPECTION_DATE",
+   "alias": "Property Inspection Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "LAST_PROPERTY_INSPECTION_ENTRAN",
+   "alias": "Property Inspection Entrance",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "LAST_PROPERTY_INSPECTION_INFO",
+   "alias": "Property Inspection Info",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "LAST_PROEPRTY_INSPECTION_REVIEW",
+   "alias": "Property Inspection Reviewer",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "APPRAISED_LAND_VALUE",
+   "alias": "Appraised Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "APPRAISED_BUILDING_VALUE",
+   "alias": "Appraised Building Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "APPRAISED_TOTAL_VALUE",
+   "alias": "Appraised Total Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ASSESSED_TOTAL_VALUE",
+   "alias": "Assessed Total Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MOST_RECENT_SALE_DATE",
+   "alias": "Recent Sale Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "MOST_RECENT_SALE_PRICE",
+   "alias": "Recent Sale Price",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PREVIOUS_OWNER",
+   "alias": "Recent Sale Previous Owner",
+   "type": "esriFieldTypeString",
+   "length": 205
+  },
+  {
+   "name": "UpdatedDate",
+   "alias": "Updated Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ROLL_TYPE",
+   "alias": "ROLL_TYPE",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "SITE_ADDRESS1",
+   "alias": "SITE_ADDRESS1",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "SITE_ADDRESS2",
+   "alias": "SITE_ADDRESS2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "SITE_ADDRESS3",
+   "alias": "SITE_ADDRESS3",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "OWNER_ADDR1",
+   "alias": "OWNER_ADDR1",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "OWNER_ADDR2",
+   "alias": "OWNER_ADDR2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "OWNER_ADDR3",
+   "alias": "OWNER_ADDR3",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "MAILING_ADDRESS1",
+   "alias": "MAILING_ADDRESS1",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "MAILING_ADDRESS2",
+   "alias": "MAILING_ADDRESS2",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "MAILING_ADDRESS3",
+   "alias": "MAILING_ADDRESS3",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "BILLING_ADDRESS1",
+   "alias": "BILLING_ADDRESS1",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "BILLING_ADDRESS2",
+   "alias": "BILLING_ADDRESS2",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "BILLING_ADDRESS3",
+   "alias": "BILLING_ADDRESS3",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "BILLING_ADDRESS4",
+   "alias": "BILLING_ADDRESS4",
+   "type": "esriFieldTypeString",
+   "length": 500
+  },
+  {
+   "name": "RESIDENTIAL_DISCOUNT",
+   "alias": "RESIDENTIAL_DISCOUNT",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "LAST_REVIEWED",
+   "alias": "LAST_REVIEWED",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "ASSESSED_LAND_VALUE",
+   "alias": "ASSESSED_LAND_VALUE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ASSESSED_BUILDING_VALUE",
+   "alias": "ASSESSED_BUILDING_VALUE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CAUV_MARKET_VALUE_DEFERRED",
+   "alias": "CAUV_MARKET_VALUE_DEFERRED",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CAUV_ASSESSED_VALUE_DEFERRED",
+   "alias": "CAUV_ASSESSED_VALUE_DEFERRED",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TOTAL_BILLED",
+   "alias": "TOTAL_BILLED",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TOTAL_PAID",
+   "alias": "TOTAL_PAID",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "FINAL_BALANCE",
+   "alias": "FINAL_BALANCE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CERTIFIED_DELINQUENT_YEAR",
+   "alias": "CERTIFIED_DELINQUENT_YEAR",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "CERTIFIED_DELINQUENT_DATE",
+   "alias": "CERTIFIED_DELINQUENT_DATE",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ALLOTMENT",
+   "alias": "ALLOTMENT",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "LOT",
+   "alias": "LOT",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 17,
+    "PIN": "10000019",
+    "TAXYR": 2027,
+    "SITE_ADDRESS": " 6552 RAVENNA AVE LOUISVILLE OH 44641 9220",
+    "ROUTING_NUMBER": "33016NE010410",
+    "CLASSIFICATION": "AGRICULTURAL",
+    "LAND_USE_CODE": "111",
+    "LAND_USE_DESCRIPTION": "A - CAUV, CASH - GRAIN FARM",
+    "NBHD": "AG2",
+    "ACRES": 4.01,
+    "TAX_DIXTRICT_CODE": "00300",
+    "TAX_DISTRICT_NAME": "NIMISHILLEN TOWNSHIP - LOUISVILLE CSD",
+    "GROSS_TAX_RATE": 88.4,
+    "EFFECTIVE_TAX_RATE": 52,
+    "OWNER_OCCUPANCY_CREDIT": "Yes",
+    "OWNER": "TRUITT WESLEY K",
+    "OWNER_ADDRESS": "6552 RAVENNA AVE NE  LOUISVILLE OH 44641 ",
+    "MAILING_NAME": "TRUITT WESLEY K",
+    "MAILING_ADDRESS": "6552 RAVENNA AVE NE LOUISVILLE, OH  44641",
+    "MORTGAGE_COMPANY": null,
+    "LEGAL_DESCRIPTION": "16NE 4.01A ",
+    "HOMESTEAD_EXEMPTION": "No",
+    "DISABLED_VETERAN_BENEFIT": "No",
+    "LAST_PROPERTY_INSPECTION_DATE": 1731560400000,
+    "LAST_PROPERTY_INSPECTION_ENTRAN": "EXTERIOR (NO ACCESS)",
+    "LAST_PROPERTY_INSPECTION_INFO": "APPRAISER",
+    "LAST_PROEPRTY_INSPECTION_REVIEW": "KLM",
+    "APPRAISED_LAND_VALUE": 35900.0,
+    "APPRAISED_BUILDING_VALUE": 159400.0,
+    "APPRAISED_TOTAL_VALUE": 195300.0,
+    "ASSESSED_TOTAL_VALUE": 68360.0,
+    "MOST_RECENT_SALE_DATE": 1275969600000,
+    "MOST_RECENT_SALE_PRICE": 117500,
+    "PREVIOUS_OWNER": "A & R ENTERPISES",
+    "UpdatedDate": 1797409882000,
+    "ROLL_TYPE": "RP_OH",
+    "SITE_ADDRESS1": "6552 RAVENNA AVE",
+    "SITE_ADDRESS2": "",
+    "SITE_ADDRESS3": "LOUISVILLE,  OH 44641-9220",
+    "OWNER_ADDR1": "6552 RAVENNA AVE NE ",
+    "OWNER_ADDR2": null,
+    "OWNER_ADDR3": "LOUISVILLE OH 44641 ",
+    "MAILING_ADDRESS1": "6552 RAVENNA AVE NE",
+    "MAILING_ADDRESS2": "",
+    "MAILING_ADDRESS3": "LOUISVILLE, OH 44641",
+    "BILLING_ADDRESS1": "TRUITT WESLEY K",
+    "BILLING_ADDRESS2": "6552 RAVENNA AVE NE ",
+    "BILLING_ADDRESS3": null,
+    "BILLING_ADDRESS4": "LOUISVILLE OH 44641 ",
+    "RESIDENTIAL_DISCOUNT": "Yes",
+    "LAST_REVIEWED": "2024-11-14 00:00:00.0000000",
+    "ASSESSED_LAND_VALUE": 12570.0,
+    "ASSESSED_BUILDING_VALUE": 55790.0,
+    "CAUV_MARKET_VALUE_DEFERRED": 36700.0,
+    "CAUV_ASSESSED_VALUE_DEFERRED": 12845.0,
+    "TOTAL_BILLED": 0.0,
+    "TOTAL_PAID": 0.0,
+    "FINAL_BALANCE": 0.0,
+    "CERTIFIED_DELINQUENT_YEAR": null,
+    "CERTIFIED_DELINQUENT_DATE": null,
+    "ALLOTMENT": null,
+    "LOT": null,
+    "Shape__Area": 174807.04053449913,
+    "Shape__Length": 1699.0500809049638
+   }
+  }
+ ]
+}

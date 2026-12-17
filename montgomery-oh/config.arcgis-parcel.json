@@ -1,0 +1,13 @@
+{
+  "countyName": "Montgomery",
+  "state": "OH",
+  "fips": "39113",
+  "layer": "https://services2.arcgis.com/MlJ0G8iWUyC7jAmu/arcgis/rest/services/OhioStatewidePacels_full_view/FeatureServer/0/query",
+  "idField": "LocalParcelID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SitusAddressAll",
+    "use_desc": "StateLUC",
+    "acres": "LandArea"
+  }
+}

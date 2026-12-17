@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+01-0002001.0000,01-0002001.0000,GET,https://www7.co.union.oh.us/unioncountyohio/rest/services/parcel/MapServer/0/query,"{""where"":[""ACCOUNT='01-0002001.0000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","26057 STOKES RD, EAST LIBERTY, OH",Union,39159
+01-0002002.1000,01-0002002.1000,GET,https://www7.co.union.oh.us/unioncountyohio/rest/services/parcel/MapServer/0/query,"{""where"":[""ACCOUNT='01-0002002.1000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","19085 W DARBY RD, MARYSVILLE, OH",Union,39159
+02-0013006.0000,02-0013006.0000,GET,https://www7.co.union.oh.us/unioncountyohio/rest/services/parcel/MapServer/0/query,"{""where"":[""ACCOUNT='02-0013006.0000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","23577 NORTH DARBY COE RD, MILFORD CENTER, OH",Union,39159

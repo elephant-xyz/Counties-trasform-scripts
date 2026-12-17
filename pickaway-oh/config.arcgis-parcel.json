@@ -1,0 +1,19 @@
+{
+  "countyName": "Pickaway",
+  "state": "OH",
+  "fips": "39129",
+  "layer": "https://services6.arcgis.com/FhJ42byMw3LmPYCN/arcgis/rest/services/Parcels_Search/FeatureServer/1/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "PPAcres",
+    "owner": [
+      "OWNER"
+    ],
+    "mail_street": [
+      "PPOwnerAdd"
+    ],
+    "situs": "ADDRESS",
+    "mail_city": "PPOwnerA_2"
+  }
+}

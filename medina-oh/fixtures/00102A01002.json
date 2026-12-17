@@ -1,0 +1,368 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "ParcelPIN",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IdentificationNumber",
+   "type": "esriFieldTypeString",
+   "alias": " Full Parcel Number",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Address",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ClassCode",
+   "type": "esriFieldTypeString",
+   "alias": "Class Code",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Classification",
+   "type": "esriFieldTypeString",
+   "alias": "Classification",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Market_Land_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Market Land Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Market_Improve_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Market Improvement Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Total_Market_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Market Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "Transfer Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SaleAmount",
+   "type": "esriFieldTypeDouble",
+   "alias": "Transfer Amount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentAssessLand",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Assessed Land Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentAssessBuild",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Assessed Building Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalCurrentAssess",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Current Assessed Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CertDelqYear",
+   "type": "esriFieldTypeString",
+   "alias": "Certified Delinquent Year",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Contract",
+   "type": "esriFieldTypeString",
+   "alias": "Contract",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Delinquent",
+   "type": "esriFieldTypeString",
+   "alias": "Delinquent",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentFirstHalfCharge",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current First Half Charge",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentSecondHalfCharge",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Second Half Charge",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PaidThisYear",
+   "type": "esriFieldTypeDouble",
+   "alias": "Paid This Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentOwedTaxes",
+   "type": "esriFieldTypeDouble",
+   "alias": "Current Owed Taxes",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalPaidLastYear",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Paid Last Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TotalOwedLastYear",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Owed Last Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RecordersURL",
+   "type": "esriFieldTypeString",
+   "alias": "Recorder URL",
+   "sqlType": "sqlTypeOther",
+   "length": 1000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HealthURL",
+   "type": "esriFieldTypeString",
+   "alias": "Health URL",
+   "sqlType": "sqlTypeOther",
+   "length": 1000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GoogleURL",
+   "type": "esriFieldTypeString",
+   "alias": "Google URL",
+   "sqlType": "sqlTypeOther",
+   "length": 1000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetViewURL",
+   "type": "esriFieldTypeString",
+   "alias": "Street View URL",
+   "sqlType": "sqlTypeOther",
+   "length": 1000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Longitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Latitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailingAdd",
+   "type": "esriFieldTypeString",
+   "alias": "MailingAdd",
+   "sqlType": "sqlTypeOther",
+   "length": 1000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "ParcelPIN": "00102A01002",
+    "IdentificationNumber": "001-02A-01-002",
+    "Address": "33 MARKS RD",
+    "City": "BRUNSWICK",
+    "ZIP": "44212",
+    "Owner": "PARENTE JOSEPH A & WENDY L",
+    "ClassCode": "510",
+    "Classification": null,
+    "Acres": 0.5014,
+    "Market_Land_Value": 73000,
+    "Market_Improve_Value": 229060,
+    "Total_Market_Value": 302060,
+    "SaleDate": 1185494400000,
+    "SaleAmount": 200000,
+    "CurrentAssessLand": 25550,
+    "CurrentAssessBuild": 80170,
+    "TotalCurrentAssess": 105720,
+    "CertDelqYear": "0",
+    "Contract": "N",
+    "Delinquent": "0",
+    "CurrentFirstHalfCharge": 2713.64,
+    "CurrentSecondHalfCharge": 2581.84,
+    "PaidThisYear": 5295.48,
+    "CurrentOwedTaxes": 5295.48,
+    "TotalPaidLastYear": 4778.66,
+    "TotalOwedLastYear": 4778.66,
+    "RecordersURL": "https://engineer.medinaco.org/cgi-bin/recorder.cgi?&ppn=00102A01002",
+    "HealthURL": "https://engineer.medinaco.org/cgi-bin/mchd/mchd.cgi?&ppn=00102A01002&address=33+MARKS+RD",
+    "GoogleURL": "https://www.google.com/maps/search/?api=1&query=41.27405323,-81.87745542",
+    "StreetViewURL": "http://maps.google.com/maps?q=&layer=c&cbll=41.27394086,-81.8779517",
+    "Longitude": -81.87745542,
+    "Latitude": 41.27405323,
+    "MailingAdd": "33 MARKS RD , BRUNSWICK, OH 44212 USA",
+    "Shape__Area": 3582.41796875,
+    "Shape__Length": 285.830929314724
+   }
+  }
+ ]
+}
