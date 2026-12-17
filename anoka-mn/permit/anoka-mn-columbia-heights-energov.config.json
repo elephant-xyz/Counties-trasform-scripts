@@ -1,0 +1,13 @@
+{
+  "key": "anoka-mn-columbia-heights-energov",
+  "name": "City of Columbia Heights EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "MN",
+  "county": "anoka",
+  "countyName": "Anoka",
+  "fips": "27003",
+  "endpoint": "https://cityofcolumbiaheightsmn-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#137 anoka-mn/permit/anoka-mn-columbia-heights-energov.js",
+  "parcelPattern": "^\\d{12}$",
+  "linkNote": "parcelPattern: Anoka county_pin in the MnGeo open parcels layer county.js reads is 12 characters for 140,175 of 140,221 rows (co_code 27003, counted 2026-12-17); county.js idPattern is generic."
+}

@@ -4,4 +4,4 @@ Tested with the local test host (3 newest permits) and `_shared/permit-common/pi
 
 | source_key | vendor | result | transformed | note |
 |---|---|---|---|---|
-| olmsted-mn-county-planning-records-arcgis | arcgis | unlinked | 0/3 | Unlinked: the 3 newest records (by RECORD_ID) are address-assignment and planning records with no PARCEL and no or unmatched address; building records do carry PARCEL in county_pin format (e.g. 631531038253). The arcgis reader has no record-type filter, so this needs a where option (or a different order) before it links. |
+| olmsted-mn-county-planning-records-arcgis | arcgis | passed_partial | 2/3 | Partial 2/3 after adding where RECORD_TYPE_GP = 'Building' (shared arcgis where, county-scripts #137) and the real parcel format (^\d{12}$, MnGeo county_pin). One well permit (O26-0004WD) prints a parcel but no site address for the Seed. |
