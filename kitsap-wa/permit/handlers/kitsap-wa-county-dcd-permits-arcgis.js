@@ -803,10 +803,14 @@ function requestedId(req, CONFIG) {
   if (idField) {
     const esc = idField.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = new RegExp("\\b" + esc + "\\s*=\\s*'((?:[^']|'')*)'", "i");
+    // a numeric id field (ArcGIS idType 'number', e.g. OBJECTID) is compared unquoted
+    const num = new RegExp("\\b" + esc + "\\s*=\\s*(\\d+)\\b", "i");
     for (const vals of Object.values(mv))
       for (const v of vals) {
         const m = re.exec(String(v));
         if (m) return lit(m);
+        const n = num.exec(String(v));
+        if (n) return n[1];
       }
   }
   for (const vals of Object.values(mv))
