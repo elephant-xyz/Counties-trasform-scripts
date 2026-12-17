@@ -1,0 +1,8 @@
+run/data/
+run/logs/
+run/state/
+run/archive/
+run/chunks/
+publish/*/
+!publish/scripts/
+*.car
