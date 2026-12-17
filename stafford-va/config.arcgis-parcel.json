@@ -1,0 +1,18 @@
+{
+  "countyName": "Stafford",
+  "state": "VA",
+  "fips": "51179",
+  "layer": "https://services1.arcgis.com/qKiA6JuCrE2l72iL/arcgis/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "PRCLID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "units": "EXDU",
+    "situs": "FULLADD",
+    "situs_number": "STNO",
+    "situs_street": "STNAME",
+    "situs_suffix": "SUFFIX",
+    "situs_postdir": "POSTDIR",
+    "situs_city": "CITY",
+    "situs_zip": "ZIP"
+  }
+}

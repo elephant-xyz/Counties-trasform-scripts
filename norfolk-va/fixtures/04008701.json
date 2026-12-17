@@ -1,0 +1,29 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "lrsn": "87344",
+    "parcel_id": "4008701",
+    "extension": "R01",
+    "gpin": "1438349058",
+    "legal_description": "Lots 401 & 402",
+    "owner": "Pershadsingh, Carey O Jr",
+    "property_street_number": "2549",
+    "property_street_name": "Hale",
+    "property_street_type": "ST",
+    "property_city": "Norfolk",
+    "property_zip": "23513",
+    "acreage": "0.1334",
+    "land_square_footage": "5810",
+    "property_class_description": "513 S/F Detached =2 but <3 Sty",
+    "property_use": "Single Family - Detached",
+    "residential_finished_living": "1844",
+    "improvement_year_built": "2007",
+    "current_improvement_value": "253900",
+    "current_land_value": "69000",
+    "current_total_value": "322900",
+    "effective_year": "2026-07-01T00:00:00.000"
+   }
+  }
+ ]
+}

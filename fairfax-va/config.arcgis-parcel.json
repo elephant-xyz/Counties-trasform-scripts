@@ -1,0 +1,24 @@
+{
+  "countyName": "Fairfax",
+  "state": "VA",
+  "fips": "51059",
+  "layer": "https://services1.arcgis.com/ioennV6PpG5Xodq0/arcgis/rest/services/Tax_Administration_Real_Estate_Legal_Data/FeatureServer/0/query",
+  "idField": "PARID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3"
+    ],
+    "acres": "ACRES",
+    "lot_sqft": "SQFT",
+    "situs_number": "ADRNO",
+    "situs_predir": "ADRDIR",
+    "situs_street": "ADRSTR",
+    "situs_suffix": "ADRSUF",
+    "situs_postdir": "ADRSUF2",
+    "situs_city": "CITYNAME",
+    "situs_zip": "ZIP1"
+  }
+}
