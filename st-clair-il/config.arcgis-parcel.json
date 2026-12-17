@@ -1,0 +1,33 @@
+{
+  "countyName": "St. Clair",
+  "state": "IL",
+  "fips": "17163",
+  "layer": "https://arcgispublicmap.co.st-clair.il.us/server/rest/services/SCC_parcel_map_data/MapServer/29/query",
+  "idField": "parcel_number",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal1",
+      "legal2",
+      "legal3",
+      "legal4",
+      "legaltmp"
+    ],
+    "subdivision": "subdiv",
+    "use_code": "class",
+    "acres": "acreage",
+    "land_value": "landval",
+    "building_value": "bldgval",
+    "instrument": "document_number1",
+    "owner": [
+      "owner"
+    ],
+    "situs": "address",
+    "situs_number": "sitenum",
+    "situs_street": "sitename",
+    "situs_suffix": "sitetype",
+    "situs_unit": "siteunit",
+    "situs_city": "sitecity",
+    "situs_zip": "sitezip"
+  }
+}

@@ -1,0 +1,261 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "legdesc1",
+   "type": "esriFieldTypeString",
+   "alias": "legdesc1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legdesc2",
+   "type": "esriFieldTypeString",
+   "alias": "legdesc2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legdesc3",
+   "type": "esriFieldTypeString",
+   "alias": "legdesc3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_city_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_city_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_line_1_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_line_1_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_line_2_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_line_2_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_line_3_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_line_3_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_state_legdat_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_state_legdat_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_addr_zip_legdat_First",
+   "type": "esriFieldTypeString",
+   "alias": "situs_addr_zip_legdat_First",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_city",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_city",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_country",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_country",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_line_1",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_line_1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_line_2",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_line_2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_line_3",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_line_3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_line_care_of",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_line_care_of",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_state",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_state",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_addr_zip",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_addr_zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxpayer_name",
+   "type": "esriFieldTypeString",
+   "alias": "taxpayer_name",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSIDE_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "INSIDE_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSIDE_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "INSIDE_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "legdesc1": "PT N1/2 W1/2 W1/2 1-46-9 BEG NW COR SYLVAN WOODS, W60', S AL",
+    "legdesc2": "G LN 60' W & PARL TO W LN SD SUB TO WATERS EDGE, E ALG WATER",
+    "legdesc3": "S EDGE 60' MOL TO W LN SD SUB, N TO POB SECTION 1 TOWNSHIP 4",
+    "situs_addr_city_First": "ANTIOCH",
+    "situs_addr_line_1_First": "25750 W COOK AVE",
+    "situs_addr_line_2_First": null,
+    "situs_addr_line_3_First": "ANTIOCH IL 60002",
+    "situs_addr_state_legdat_First": "IL",
+    "situs_addr_zip_legdat_First": "60002",
+    "taxpayer_addr_city": "ANTIOCH",
+    "taxpayer_addr_country": null,
+    "taxpayer_addr_line_1": "25750 W COOK AVE",
+    "taxpayer_addr_line_2": null,
+    "taxpayer_addr_line_3": "ANTIOCH IL 60002-7406",
+    "taxpayer_addr_line_care_of": null,
+    "taxpayer_addr_state": "IL",
+    "taxpayer_addr_zip": "60002 7406",
+    "taxpayer_name": "PASCHALL, JAMES & MARY",
+    "OBJECTID": 8,
+    "PIN": "0101300009",
+    "INSIDE_X": -88.13610268,
+    "INSIDE_Y": 42.49322339,
+    "Shape__Area": 4747.1015625,
+    "Shape__Length": 433.6288507992269
+   }
+  }
+ ]
+}
