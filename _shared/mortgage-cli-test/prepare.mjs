@@ -18,6 +18,10 @@
 //   --seed document  TEST ONLY: a loan whose document prints a parcel number and a property address
 //                    gets its own input with that printed parcel (no county normalization) and
 //                    address as its Seed, so a CLI that requires parcel.json/address.json can run.
+//   --seed index     TEST ONLY: the parcel comes from the county index, not the page text: the county
+//                    handler's indexParcel(row) (--county-handler) reads the serials its fetch saved on
+//                    the row; the package's own seed() still requires the document's property address.
+//                    The node does not do this today (its seed() sees only the printed parcel).
 //
 //   node prepare.mjs --run run/ --package dist/mortgage/handler.js --fips 12345 --source-url https://host/ [--seed document]
 import { execFileSync } from 'node:child_process'
@@ -32,12 +36,21 @@ const run = resolve(a.run ?? 'run')
 const pkg = await import(pathToFileURL(resolve(a.package)).href)
 const seedMode = a.seed ?? 'none'
 // --seed county: the county handler's own parcelIdentifier (--county-handler <handler.js>), as the node does.
-const countyRule =
-  seedMode === 'county'
-    ? (await import(pathToFileURL(resolve(a['county-handler'])).href)).parcelIdentifier
+const countyHandler =
+  seedMode === 'county' || seedMode === 'index'
+    ? await import(pathToFileURL(resolve(a['county-handler'])).href)
     : undefined
+const countyRule = seedMode === 'county' ? countyHandler.parcelIdentifier : undefined
 if (seedMode === 'county' && typeof countyRule !== 'function')
   throw Error('--seed county needs --county-handler exporting parcelIdentifier')
+if (seedMode === 'index' && typeof countyHandler.indexParcel !== 'function')
+  throw Error('--seed index needs --county-handler exporting indexParcel')
+/** --seed index: the index parcel, then the package's own seed() for the address. */
+function indexSeed(row, extraction) {
+  const ip = countyHandler.indexParcel(row)
+  if ('held' in ip) return { held: ip.held }
+  return pkg.seed({ ...extraction, parcel_id: ip.parcel }, (p) => p)
+}
 
 // OCR once per document; keep the box items so a rerun does not OCR again.
 const docsDir = join(run, 'docs')
@@ -65,7 +78,9 @@ for (const d of docs) {
   const decided =
     seedMode === 'document'
       ? pkg.seed(extraction, (printed) => printed.trim() || null)
-      : pkg.seed(extraction, countyRule)
+      : seedMode === 'index'
+        ? indexSeed(row, extraction)
+        : pkg.seed(extraction, countyRule)
   loans.push({ n: Number(d), row, texts, record: rec, seed: decided })
   writeFileSync(join(dir, 'record.json'), JSON.stringify({ ...rec, seed: decided }, null, 2))
 }
@@ -111,7 +126,7 @@ for (const g of groups) {
   }
   rmSync(dir + '.zip', { force: true })
   execFileSync('zip', ['-qrX', dir + '.zip', '.'], { cwd: dir })
-  summary.push({ input: g.name, seed: g.seed ? (seedMode === 'county' ? 'county parcelIdentifier' : 'document (test)') : 'none', loans: g.loans.map((l) => l.row.instrumentNumber) })
+  summary.push({ input: g.name, seed: g.seed ? ({ county: 'county parcelIdentifier', index: 'county index (test)' }[seedMode] ?? 'document (test)') : 'none', loans: g.loans.map((l) => l.row.instrumentNumber) })
 }
 const report = loans.map((l) => ({
   instrumentNumber: l.row.instrumentNumber,
