@@ -1,0 +1,743 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COUNTY_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "COUNTY_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MUNI_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "MUNI_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SWIS",
+   "type": "esriFieldTypeString",
+   "alias": "SWIS",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRINT_KEY",
+   "type": "esriFieldTypeString",
+   "alias": "PRINT_KEY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SBL",
+   "type": "esriFieldTypeString",
+   "alias": "SBL",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITYTOWN_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "CITYTOWN_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITYTOWN_SWIS",
+   "type": "esriFieldTypeString",
+   "alias": "CITYTOWN_SWIS",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOC_ST_NBR",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ST_NBR",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOC_STREET",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_STREET",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOC_UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_UNIT",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOC_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_CLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLL_SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "ROLL_SECTION",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_AV",
+   "type": "esriFieldTypeDouble",
+   "alias": "LAND_AV",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTAL_AV",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL_AV",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FULL_MARKET_VAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "FULL_MARKET_VAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YR_BLT",
+   "type": "esriFieldTypeInteger",
+   "alias": "YR_BLT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FRONT",
+   "type": "esriFieldTypeInteger",
+   "alias": "FRONT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEPTH",
+   "type": "esriFieldTypeInteger",
+   "alias": "DEPTH",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQ_FT",
+   "type": "esriFieldTypeDouble",
+   "alias": "SQ_FT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOL_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "SCHOOL_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOL_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "SCHOOL_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SEWER_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SEWER_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SEWER_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "SEWER_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "WATER_SUPPLY",
+   "type": "esriFieldTypeString",
+   "alias": "WATER_SUPP",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "WATER_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "WATER_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UTILITIES",
+   "type": "esriFieldTypeString",
+   "alias": "UTILITIES",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UTILITIES_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "UTILITIES_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_STYLE",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_STYLE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_STYLE_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_STYLE_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HEAT_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "HEAT_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HEAT_TYPE_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "HEAT_TYPE_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FUEL_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "FUEL_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FUEL_TYPE_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "FUEL_TYPE_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQFT_LIVING",
+   "type": "esriFieldTypeDouble",
+   "alias": "SQFT_LIVING",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBR_KITCHENS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NBR_KITCHENS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBR_FULL_BATHS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NBR_FULL_BATHS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBR_BEDROOMS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NBR_BEDROOMS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "USED_AS_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "USED_AS_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "USED_AS_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "USED_AS_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AG_DIST_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "AG_DIST_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AG_DIST_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "AG_DIST_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRIMARY_OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "PRIMARY_OWNER",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAIL_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL_ADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PO_BOX",
+   "type": "esriFieldTypeString",
+   "alias": "PO_BOX",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAIL_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL_CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAIL_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL_STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAIL_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL_ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_OWNER",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_MAIL_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_MAIL_ADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_MAIL_PO_BOX",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_MAIL_PO_BOX",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_MAIL_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_MAIL_CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_MAIL_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_MAIL_STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_MAIL_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_MAIL_ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeInteger",
+   "alias": "BOOK",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeInteger",
+   "alias": "PAGE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GRID_EAST",
+   "type": "esriFieldTypeDouble",
+   "alias": "GRID_EAST",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GRID_NORTH",
+   "type": "esriFieldTypeDouble",
+   "alias": "GRID_NORTH",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MUNI_PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "MUNI_PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SWIS_SBL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "SWIS_SBL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SWIS_PRINT_KEY_ID",
+   "type": "esriFieldTypeString",
+   "alias": "SWIS_PRINT_KEY_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROLL_YR",
+   "type": "esriFieldTypeInteger",
+   "alias": "ROLL_YR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SPATIAL_YR",
+   "type": "esriFieldTypeInteger",
+   "alias": "SPATIAL_YR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NYS_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "NYS_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NYS_NAME_SOURCE",
+   "type": "esriFieldTypeString",
+   "alias": "NYS_NAME_SOURCE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DUP_GEO",
+   "type": "esriFieldTypeString",
+   "alias": "DUP_GEO",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CALC_ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALC_ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GFA",
+   "type": "esriFieldTypeInteger",
+   "alias": "GFA",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 2652535,
+    "COUNTY_NAME": "Suffolk",
+    "MUNI_NAME": "Amityville",
+    "SWIS": "472001",
+    "PARCEL_ADDR": "15 SUNSET AV",
+    "PRINT_KEY": "2.-1-16",
+    "SBL": "00200000010160000000",
+    "CITYTOWN_NAME": "Babylon",
+    "CITYTOWN_SWIS": "472000",
+    "LOC_ST_NBR": "15",
+    "LOC_STREET": "SUNSET AV",
+    "LOC_UNIT": null,
+    "LOC_ZIP": null,
+    "PROP_CLASS": "210",
+    "ROLL_SECTION": "1",
+    "LAND_AV": 310,
+    "TOTAL_AV": 2360,
+    "FULL_MARKET_VAL": 0,
+    "YR_BLT": null,
+    "FRONT": 0,
+    "DEPTH": 0,
+    "SQ_FT": 0,
+    "ACRES": 0,
+    "SCHOOL_CODE": "472006",
+    "SCHOOL_NAME": "Amityville",
+    "SEWER_TYPE": null,
+    "SEWER_DESC": null,
+    "WATER_SUPPLY": null,
+    "WATER_DESC": null,
+    "UTILITIES": null,
+    "UTILITIES_DESC": null,
+    "BLDG_STYLE": null,
+    "BLDG_STYLE_DESC": null,
+    "HEAT_TYPE": null,
+    "HEAT_TYPE_DESC": null,
+    "FUEL_TYPE": null,
+    "FUEL_TYPE_DESC": null,
+    "SQFT_LIVING": null,
+    "NBR_KITCHENS": null,
+    "NBR_FULL_BATHS": null,
+    "NBR_BEDROOMS": null,
+    "USED_AS_CODE": null,
+    "USED_AS_DESC": null,
+    "AG_DIST_CODE": null,
+    "AG_DIST_NAME": null,
+    "PRIMARY_OWNER": "CORBIN, FITZROY & ANNIKA &",
+    "MAIL_ADDR": "15 SUNSET AV",
+    "PO_BOX": null,
+    "MAIL_CITY": "AMITYVILLE",
+    "MAIL_STATE": "NY",
+    "MAIL_ZIP": "11701",
+    "ADD_OWNER": null,
+    "ADD_MAIL_ADDR": null,
+    "ADD_MAIL_PO_BOX": null,
+    "ADD_MAIL_CITY": null,
+    "ADD_MAIL_STATE": null,
+    "ADD_MAIL_ZIP": null,
+    "BOOK": 12908,
+    "PAGE": 296,
+    "GRID_EAST": 2159827,
+    "GRID_NORTH": 168924,
+    "MUNI_PARCEL_ID": "4720001950",
+    "SWIS_SBL_ID": "47200100200000010160000000",
+    "SWIS_PRINT_KEY_ID": "4720012.-1-16",
+    "ROLL_YR": 2025,
+    "SPATIAL_YR": 2025,
+    "OWNER_TYPE": "8",
+    "NYS_NAME": null,
+    "NYS_NAME_SOURCE": null,
+    "DUP_GEO": null,
+    "CALC_ACRES": 0.1582167138260522,
+    "GFA": null,
+    "Shape__Area": 1114.7109375,
+    "Shape__Length": 135.90763219916963
+   }
+  }
+ ]
+}
