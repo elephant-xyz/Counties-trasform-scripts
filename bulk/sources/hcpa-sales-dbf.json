@@ -1,0 +1,26 @@
+{
+  "type": "hcpa-sales-dbf",
+  "about": "Hillsborough County Property Appraiser (HCPA) allsales.dbf in a zip. Keyed by FOLIO (mapped to STRAP via hcpa-parcels).",
+  "container": { "kind": "zip-member", "member": "allsales\\.dbf$" },
+  "format": { "kind": "dbf" },
+  "parcel": { "kind": "field", "name": "FOLIO" },
+  "rows": {},
+  "fields": {
+    "hcpa_sale": {
+      "request": {
+        "method": "POST",
+        "url": "https://downloads.hcpafl.org",
+        "headers": { "content-type": "application/x-www-form-urlencoded" },
+        "body": "__EVENTTARGET=grdFiles%24ctl00%24ctl04%24ctl00&__EVENTARGUMENT="
+      },
+      "deed_type": {
+        "WD": "Warranty Deed", "QC": "Quitclaim Deed", "SD": "Sheriff's Deed", "TD": "Tax Deed",
+        "TR": "Trustee's Deed", "PR": "Personal Representative Deed", "ED": "Personal Representative Deed",
+        "AD": "Administrator's Deed", "GD": "Guardian's Deed", "AG": "Contract for Deed",
+        "AS": "Assignment of Contract", "AA": "Assignment of Contract", "MD": "Special Master’s Deed",
+        "CT": "Miscellaneous", "DD": "Miscellaneous", "CD": "Miscellaneous", "FD": "Miscellaneous",
+        "FS": "Miscellaneous", "QD": "Miscellaneous"
+      }
+    }
+  }
+}

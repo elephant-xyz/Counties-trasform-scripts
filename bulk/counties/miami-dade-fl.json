@@ -1,0 +1,38 @@
+{
+  "county": "miami-dade-fl",
+  "about": "Miami-Dade County, FL. Florida Statewide Parcels layer (CO_NO 23) with DOR NAL Final CSV fallback for condominium units lacking polygons, applying the ROLL_RECORD_WITHHELD rule (CO_NO 0 PARCELNO suppresses owner/situs on NAL rows). Owner names are FIRST LAST (measured).",
+  "anchor": "fl-statewide-parcels",
+  "fallback_anchor": "dor-nal",
+  "track_withheld": true,
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 23
+        }
+      },
+      "prepare": "prepare/fl/miami-dade/fl-statewide-parcels/bulk/<captureId>/"
+    },
+    "dor-nal": {
+      "type": "fl-dor-nal-csv",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": "23"
+        }
+      },
+      "prepare": "prepare/fl/miami-dade/dor-nal/bulk/<captureId>/"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "fallback_source": "dor-nal",
+      "county_name": "Miami Dade",
+      "owner_name_style": "measure",
+      "nal_withheld": true
+    },
+    "overlays": []
+  }
+}

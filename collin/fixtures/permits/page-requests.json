@@ -1,0 +1,431 @@
+{
+ "1": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ]
+  }
+ },
+ "2": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-fat5-pdya_rdyz'"
+   ]
+  }
+ },
+ "3": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-n4x5-dt73-d7su'"
+   ]
+  }
+ },
+ "4": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-xgmc-fnks_hgic'"
+   ]
+  }
+ },
+ "5": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-nue6-ictn-fxsu'"
+   ]
+  }
+ },
+ "6": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-ryya-pgfu.wiqg'"
+   ]
+  }
+ },
+ "7": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-m8r6_aqar.7k7w'"
+   ]
+  }
+ },
+ "8": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-baa6-qdri~8kea'"
+   ]
+  }
+ },
+ "9": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-i4v3_2hap~pkgi'"
+   ]
+  }
+ },
+ "10": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-pr4s_zu8i~mjy2'"
+   ]
+  }
+ },
+ "11": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-n9av-p3s3~zwfk'"
+   ]
+  }
+ },
+ "12": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-yc54-8suw~mqvr'"
+   ]
+  }
+ },
+ "13": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-6xb8-bqx4.zpiy'"
+   ]
+  }
+ },
+ "14": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-tws8~2t2p_wcbj'"
+   ]
+  }
+ },
+ "15": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-ernh-2pgm.yr74'"
+   ]
+  }
+ },
+ "16": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-74ze_q6ff~mytc'"
+   ]
+  }
+ },
+ "17": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-57yf-u7kj-bdzg'"
+   ]
+  }
+ },
+ "18": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-r6jr~p3dm~d5rx'"
+   ]
+  }
+ },
+ "19": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-tkcv.hn68_dbxs'"
+   ]
+  }
+ },
+ "20": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-cuiu_wefi.fx4t'"
+   ]
+  }
+ },
+ "21": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-qfn3_t9mk.yewi'"
+   ]
+  }
+ },
+ "22": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-kuf5.qvyp~btv2'"
+   ]
+  }
+ },
+ "23": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-k5ki_pm8v_hssd'"
+   ]
+  }
+ },
+ "24": {
+  "method": "GET",
+  "url": "https://data.texas.gov/resource/82ee-gbj5.json",
+  "multiValueQueryString": {
+   "$select": [
+    ":*,*"
+   ],
+   "$order": [
+    ":id"
+   ],
+   "$limit": [
+    "5000"
+   ],
+   "$where": [
+    ":id > 'row-thmr~7rqx.4sng'"
+   ]
+  }
+ }
+}

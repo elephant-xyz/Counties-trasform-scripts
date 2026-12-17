@@ -1,0 +1,49 @@
+{
+  "county": "duval-fl",
+  "about": "Duval County, FL. Rebuilds the County group published on Atlas 4c04533 (2026-11-26): the Florida Statewide Parcels conversion of Atlas #167 (CO_NO 26), with the Property Appraiser's sales file and certified rolls laid over it, as duval/transform/rebuild_county.py did.",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 26
+        }
+      },
+      "prepare": "prepare/fl/duval/fl-statewide-parcels/bulk/<captureId>/ (not archived yet: the rows of Atlas #167 are on the machine that converted it; the windows it cites can be fetched again, see bulk/README.md)"
+    },
+    "appraiser-sales": {
+      "type": "dcpao-sales-fixed",
+      "prepare": "prepare/fl/duval/appraiser-sales/bulk/413ca953add170212b1a5f0b32b029c3c6cd7c33c02adc5bbb10cd4510139c68/"
+    },
+    "appraiser-roll-2026": {
+      "type": "dcpao-roll-pipe",
+      "prepare": "prepare/fl/duval/appraiser-roll/bulk/c77f588b7e8f11fd8d8efd72059ab2aff67cac2836bd70f52fc40eaa2a66242c/"
+    },
+    "appraiser-roll-2025": {
+      "type": "dcpao-roll-pipe",
+      "prepare": "prepare/fl/duval/appraiser-roll/bulk/53dc3db10959afe178b92ddd85a537b857ab7a3efe0688b63488bd3e2743f796/"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Duval",
+      "owner_name_style": "measure"
+    },
+    "overlays": [
+      {
+        "step": "appraiser-sales",
+        "source": "appraiser-sales"
+      },
+      {
+        "step": "certified-roll",
+        "sources": [
+          "appraiser-roll-2025",
+          "appraiser-roll-2026"
+        ]
+      }
+    ]
+  }
+}

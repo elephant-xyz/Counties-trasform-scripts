@@ -1,0 +1,8 @@
+{
+ "url": "https://data.texas.gov/resource/6jr2-fr7b.json?year=2026&%24limit=1000",
+ "method": "GET",
+ "fetched_at": "2026-11-25T21:14:35.898Z",
+ "status": 200,
+ "bytes": 44792,
+ "sha256": "a0e766313b9a74a9c541ae467a1ea84eaabbcad4692b3b726a64212d92b53c78"
+}
