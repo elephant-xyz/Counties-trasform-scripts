@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "barrow",
+ "sourceKey": "barrow-ga-county-energov",
+ "permitNumber": "PLB1226-01165",
+ "requestIdentifier": "barrow-ga-county-energov:PLB1226-01165",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://barrowcountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"PLB1226-01165\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:57:18.761Z"
+ }
+}

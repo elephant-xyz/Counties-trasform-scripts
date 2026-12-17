@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "houston",
+ "sourceKey": "houston-ga-county-energov",
+ "permitNumber": "BLDR-2026-03735",
+ "requestIdentifier": "houston-ga-county-energov:BLDR-2026-03735",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://houstoncountyga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDR-2026-03735\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:15.826Z"
+ }
+}

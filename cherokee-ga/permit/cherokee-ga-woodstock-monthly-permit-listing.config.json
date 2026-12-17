@@ -1,0 +1,12 @@
+{
+  "key": "cherokee-ga-woodstock-monthly-permit-listing",
+  "name": "City of Woodstock Monthly Permit Listing",
+  "vendor": "files",
+  "state": "GA",
+  "county": "cherokee",
+  "fips": "13057",
+  "endpoint": "https://www.woodstockga.gov/your_government/departments/community_development/monthly_permit_listing.php",
+  "script": "elephant-xyz/county-scripts#100 cherokee-ga/permit/cherokee-ga-woodstock-monthly-permit-listing.js",
+  "status": "recorded",
+  "reason": "The report listing page answered HTTP 503 (twice). Not tested further."
+}

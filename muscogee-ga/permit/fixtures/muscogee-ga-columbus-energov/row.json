@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "muscogee",
+ "sourceKey": "muscogee-ga-columbus-energov",
+ "permitNumber": "ELEC-12-26-9049",
+ "requestIdentifier": "muscogee-ga-columbus-energov:ELEC-12-26-9049",
+ "recordDate": "2026-12-17",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://columbusga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELEC-12-26-9049\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:59:04.643Z"
+ }
+}

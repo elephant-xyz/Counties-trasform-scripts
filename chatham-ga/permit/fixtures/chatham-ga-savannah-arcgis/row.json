@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "chatham",
+ "sourceKey": "chatham-ga-savannah-arcgis",
+ "permitNumber": "25-12057-BC",
+ "requestIdentifier": "chatham-ga-savannah-arcgis:25-12057-BC",
+ "recordDate": "2026-12-08",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://pub.sagis.org/arcgis/rest/services/Savannah/BuildingPermit_FC/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNumber='25-12057-BC'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:57:25.098Z"
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "dekalb-ga-county-permits-issued-pdf",
+  "name": "DeKalb County Permits Issued Reports",
+  "vendor": "files",
+  "state": "GA",
+  "county": "dekalb",
+  "fips": "13089",
+  "endpoint": "https://dekalbcountyga.gov/departments/planning-and-sustainability/permits-plan-review-and-inspections",
+  "script": "elephant-xyz/county-scripts#100 dekalb-ga/permit/dekalb-ga-county-permits-issued-pdf.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). The 3 newest reports were downloaded, but no handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit."
+}
