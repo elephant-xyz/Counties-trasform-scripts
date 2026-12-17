@@ -1,0 +1,922 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102698,
+  "latestWkid": 102698,
+  "vcsWkid": 105703,
+  "latestVcsWkid": 6360
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Name",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "ParcelSubtype",
+   "type": "esriFieldTypeInteger",
+   "alias": "Parcel Subtype",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "PF_TaxParcelSubTypes",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Subtypes for Tax Parcels",
+    "codedValues": [
+     {
+      "name": "Tax",
+      "code": 1
+     },
+     {
+      "name": "Condominium",
+      "code": 2
+     },
+     {
+      "name": "Railroad",
+      "code": 3
+     },
+     {
+      "name": "Common Area",
+      "code": 4
+     },
+     {
+      "name": "Other",
+      "code": 5
+     }
+    ]
+   },
+   "defaultValue": 1
+  },
+  {
+   "name": "CreatedByRecord",
+   "type": "esriFieldTypeGUID",
+   "alias": "Created By Record",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "RetiredByRecord",
+   "type": "esriFieldTypeGUID",
+   "alias": "Retired By Record",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "StatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Stated Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "StatedAreaUnit",
+   "type": "esriFieldTypeInteger",
+   "alias": "Stated Area Unit",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "AreaUnits",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Shortened Area Units Options",
+    "codedValues": [
+     {
+      "name": "Square Foot",
+      "code": 1
+     },
+     {
+      "name": "Acre",
+      "code": 2
+     }
+    ]
+   },
+   "defaultValue": 1,
+   "required": true
+  },
+  {
+   "name": "CalculatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Calculated Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "MiscloseRatio",
+   "type": "esriFieldTypeDouble",
+   "alias": "Misclose Ratio",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "MiscloseDistance",
+   "type": "esriFieldTypeDouble",
+   "alias": "Misclose Distance",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "IsSeed",
+   "type": "esriFieldTypeInteger",
+   "alias": "Is Seed",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "PF_YesNo",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Parcel Fabric Yes No",
+    "codedValues": [
+     {
+      "name": "No",
+      "code": 0
+     },
+     {
+      "name": "Yes",
+      "code": 1
+     }
+    ]
+   },
+   "defaultValue": 0,
+   "required": true
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "Created By",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "create_date",
+   "type": "esriFieldTypeDate",
+   "alias": "Created Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "Modified Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PropertyID",
+   "type": "esriFieldTypeInteger",
+   "alias": "PropertyID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_id",
+   "type": "esriFieldTypeString",
+   "alias": "parcel_id",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FloorDesignator",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Floor Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZDesignator",
+   "type": "esriFieldTypeDouble",
+   "alias": "ZDesignator",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FloorName",
+   "type": "esriFieldTypeString",
+   "alias": "FloorName",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "InstrumentNo",
+   "type": "esriFieldTypeString",
+   "alias": "InstrumentNo",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CartogNote",
+   "type": "esriFieldTypeString",
+   "alias": "CartographerNotes",
+   "sqlType": "sqlTypeOther",
+   "length": 1500,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "Modified By",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "CloakedParcel",
+   "type": "esriFieldTypeInteger",
+   "alias": "CloakedParcel",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "PF_YesNoBool",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Parcel Fabric Yes No",
+    "codedValues": [
+     {
+      "name": "No",
+      "code": 0
+     },
+     {
+      "name": "Yes",
+      "code": 1
+     }
+    ]
+   },
+   "defaultValue": 0
+  },
+  {
+   "name": "Counter",
+   "type": "esriFieldTypeInteger",
+   "alias": "Counter",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": 1
+  },
+  {
+   "name": "VALIDATIONSTATUS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Validation status",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "Validation Status",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "The current record's validation status.",
+    "codedValues": [
+     {
+      "name": "No calculation required, no validation required, no error",
+      "code": 0
+     },
+     {
+      "name": "No calculation required, no validation required, has error(s)",
+      "code": 1
+     },
+     {
+      "name": "No calculation required, validation required, no error",
+      "code": 2
+     },
+     {
+      "name": "No calculation required, validation required, has error(s)",
+      "code": 3
+     },
+     {
+      "name": "Calculation required, no validation required, no error",
+      "code": 4
+     },
+     {
+      "name": "Calculation required, no validation required, has error(s)",
+      "code": 5
+     },
+     {
+      "name": "Calculation required, validation required, no error",
+      "code": 6
+     },
+     {
+      "name": "Calculation required, validation required, has error(s)",
+      "code": 7
+     }
+    ]
+   },
+   "defaultValue": 6,
+   "required": true
+  },
+  {
+   "name": "CID",
+   "type": "esriFieldTypeString",
+   "alias": "CID",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TDD",
+   "type": "esriFieldTypeString",
+   "alias": "TDD",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TIFproject",
+   "type": "esriFieldTypeString",
+   "alias": "TIFproject",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TIFdistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TIFdistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "School",
+   "type": "esriFieldTypeString",
+   "alias": "School",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TCA",
+   "type": "esriFieldTypeString",
+   "alias": "TCA",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RecordName",
+   "type": "esriFieldTypeString",
+   "alias": "RecordName",
+   "sqlType": "sqlTypeOther",
+   "length": 512,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SquareFootage",
+   "type": "esriFieldTypeDouble",
+   "alias": "SquareFootage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Fire",
+   "type": "esriFieldTypeString",
+   "alias": "Fire",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Water",
+   "type": "esriFieldTypeString",
+   "alias": "Water",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "Status",
+   "type": "esriFieldTypeString",
+   "alias": "Status",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": {
+    "type": "codedValue",
+    "name": "RecordStatus",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Status for Records, Subdivisions, Parcels, Surveys, and Lots",
+    "codedValues": [
+     {
+      "name": "Pending",
+      "code": "Pending"
+     },
+     {
+      "name": "Active",
+      "code": "Active"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acreage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LIBRARY",
+   "type": "esriFieldTypeString",
+   "alias": "LIBRARY",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PID",
+   "type": "esriFieldTypeString",
+   "alias": "PID",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NID",
+   "type": "esriFieldTypeString",
+   "alias": "NID",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "X",
+   "type": "esriFieldTypeDouble",
+   "alias": "X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RetiredRecord",
+   "type": "esriFieldTypeString",
+   "alias": "RetiredRecord",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Direction",
+   "type": "esriFieldTypeString",
+   "alias": "Direction",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": {
+    "type": "codedValue",
+    "name": "Cardinal Direction",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Cardinal direction of exterior wall for condos",
+    "codedValues": [
+     {
+      "name": "N",
+      "code": "N"
+     },
+     {
+      "name": "S",
+      "code": "S"
+     },
+     {
+      "name": "E",
+      "code": "E"
+     },
+     {
+      "name": "W",
+      "code": "W"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARID",
+   "type": "esriFieldTypeString",
+   "alias": "PARID",
+   "sqlType": "sqlTypeOther",
+   "length": 27,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 84,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXYR",
+   "type": "esriFieldTypeInteger",
+   "alias": "TAXYR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_NAMES",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAMES",
+   "sqlType": "sqlTypeOther",
+   "length": 394,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HIDENAME",
+   "type": "esriFieldTypeString",
+   "alias": "HIDENAME",
+   "sqlType": "sqlTypeOther",
+   "length": 11,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "LUC",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LUC_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LUC_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDIST",
+   "sqlType": "sqlTypeOther",
+   "length": 13,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 4010,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RMBED",
+   "type": "esriFieldTypeString",
+   "alias": "RMBED",
+   "sqlType": "sqlTypeOther",
+   "length": 51,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SFLA",
+   "type": "esriFieldTypeString",
+   "alias": "SFLA",
+   "sqlType": "sqlTypeOther",
+   "length": 92,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FULL_BATH",
+   "type": "esriFieldTypeString",
+   "alias": "FULL_BATH",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HALF_BATH",
+   "type": "esriFieldTypeString",
+   "alias": "HALF_BATH",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CDU",
+   "type": "esriFieldTypeString",
+   "alias": "CDU",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GRADE",
+   "type": "esriFieldTypeString",
+   "alias": "GRADE",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YRBLT",
+   "type": "esriFieldTypeString",
+   "alias": "YRBLT",
+   "sqlType": "sqlTypeOther",
+   "length": 92,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EFFYR",
+   "type": "esriFieldTypeString",
+   "alias": "EFFYR",
+   "sqlType": "sqlTypeOther",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YRREMOD",
+   "type": "esriFieldTypeString",
+   "alias": "YRREMOD",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MKTVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "MKTVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "TAXVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASDVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASDVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOT_RES",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOT_RES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXCODES",
+   "type": "esriFieldTypeString",
+   "alias": "EXCODES",
+   "sqlType": "sqlTypeOther",
+   "length": 24,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_HASH",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_HASH",
+   "sqlType": "sqlTypeOther",
+   "length": 74,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 18,
+    "Name": "30-210-24-23-03-0-00-000",
+    "ParcelSubtype": 1,
+    "CreatedByRecord": "cbbb5664-fa35-41f0-88c3-9221d513ef53",
+    "RetiredByRecord": null,
+    "StatedArea": 19974.18,
+    "StatedAreaUnit": 1,
+    "CalculatedArea": null,
+    "MiscloseRatio": 100000,
+    "MiscloseDistance": 0,
+    "IsSeed": 0,
+    "created_user": "GISADMIN",
+    "create_date": 1583420485000,
+    "last_edited_date": 1780466015000,
+    "GlobalID": "b556fba3-4bba-4773-8b04-05eae064ba86",
+    "PropertyID": 1663708,
+    "parcel_id": "30210242303000000",
+    "FloorDesignator": null,
+    "ZDesignator": null,
+    "FloorName": null,
+    "InstrumentNo": null,
+    "CartogNote": "WOODS WALLER & HOLTZ'S 1ST ADD",
+    "last_edited_user": "Lester.Carver@JACKSONGOV.ORG",
+    "CloakedParcel": 0,
+    "Counter": 1,
+    "VALIDATIONSTATUS": 2,
+    "CID": "",
+    "TDD": "",
+    "TIFproject": "",
+    "TIFdistrict": "Midtown Redevelopment TIF 09",
+    "School": "KC",
+    "TCA": "001",
+    "RecordName": "WOODS WALLER & HOLTZ'S 1ST ADD",
+    "SquareFootage": null,
+    "Fire": "Kansas City",
+    "Water": "KCPWSD 4",
+    "created_date": null,
+    "Status": null,
+    "Acres": null,
+    "LIBRARY": "Kansas City",
+    "PID": null,
+    "NID": null,
+    "X": null,
+    "Y": null,
+    "RetiredRecord": null,
+    "Direction": null,
+    "OBJECTID_1": 287944,
+    "PARID": "30210242303000000",
+    "PARCEL_ADDRESS": "3838  TROOST AVE  KANSAS CITY, MO 64109",
+    "TAXYR": 2026,
+    "OWNER_NAMES": "GERSHON INVESTMENTS LP, , ",
+    "HIDENAME": "N",
+    "OWNER_ADDRESS": "3838  TROOST   KANSAS CITY, MO 64109",
+    "LUC": "2235",
+    "LUC_DESC": "MISC. SERVICE",
+    "TAXDIST": "001",
+    "LEGDESC": "WOOD'S WALLER & HOLTZ'S 1ST ADD---LOTS 4-6",
+    "ACRES_1": 0.46,
+    "RMBED": null,
+    "SFLA": null,
+    "FULL_BATH": null,
+    "HALF_BATH": null,
+    "CDU": null,
+    "GRADE": null,
+    "YRBLT": null,
+    "EFFYR": null,
+    "YRREMOD": null,
+    "MKTVAL": 560625,
+    "TAXVAL": 179400,
+    "ASDVAL": 179400,
+    "TOT_RES": 560625,
+    "EXCODES": null,
+    "PARCEL_HASH": "C14EA8D61D0B74A9CCA63C212455A194E6CDC8291A0A28E66C064B1F16C6C206",
+    "Shape__Area": 19974.094970703125,
+    "Shape__Length": 567.562399146548
+   }
+  }
+ ]
+}
