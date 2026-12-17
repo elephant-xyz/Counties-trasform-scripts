@@ -1,0 +1,27 @@
+{
+  "key": "montgomery-al-city-construction-permits-arcgis",
+  "name": "City of Montgomery Construction Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "AL",
+  "county": "montgomery",
+  "countyName": "Montgomery",
+  "fips": "01101",
+  "endpoint": "https://gis.montgomeryal.gov/server/rest/services/HostedDatasets/Construction_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#141 montgomery-al/permit/montgomery-al-city-construction-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNo",
+    "parcel": "ParcelNo",
+    "address": "PhysicalAddress",
+    "status": "PermitStatus",
+    "issued": "IssuedDate",
+    "type": [
+      "PermitDescription",
+      "ProjectType",
+      "UseType"
+    ],
+    "description": [
+      "JobDescription"
+    ]
+  },
+  "parcelPattern": "^[0-9][0-9]{12,19}$"
+}
