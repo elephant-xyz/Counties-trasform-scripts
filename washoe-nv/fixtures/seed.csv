@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+106103,106103,GET,https://services.arcgis.com/iCGWaR7ZHc5saRIl/arcgis/rest/services/Nightly_OpenData_Update/FeatureServer/1/query,"{""where"":[""APN='106103'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3210 CORONADO WAY, NV 89503",Washoe,32031
+8583003,8583003,GET,https://services.arcgis.com/iCGWaR7ZHc5saRIl/arcgis/rest/services/Nightly_OpenData_Update/FeatureServer/1/query,"{""where"":[""APN='8583003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5530 SUN VALLEY BLVD, NV 89433",Washoe,32031
+55410407,55410407,GET,https://services.arcgis.com/iCGWaR7ZHc5saRIl/arcgis/rest/services/Nightly_OpenData_Update/FeatureServer/1/query,"{""where"":[""APN='55410407'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7165 PEPPERMINT DR, NV 89506",Washoe,32031

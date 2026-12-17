@@ -1,0 +1,29 @@
+{
+  "countyName": "Washoe",
+  "state": "NV",
+  "fips": "32031",
+  "layer": "https://services.arcgis.com/iCGWaR7ZHc5saRIl/arcgis/rest/services/Nightly_OpenData_Update/FeatureServer/1/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "zoning": "Zoning",
+    "use_code": "LAND_USE",
+    "year_built": "YEARBLT",
+    "units": "UNITS",
+    "acres": "ACREAGE",
+    "tax_year": "TAXYEAR",
+    "land_value": "LANDAPR",
+    "building_value": "BUILDAPR",
+    "market_value": "TOTALAPR",
+    "assessed_value": "TOTALASS",
+    "sale_date": "SALEDATE",
+    "sale_price": "SALEPRICE",
+    "owner": ["LASTNAME"],
+    "mail_street": ["MAILING1", "MAILING2"],
+    "mail_city": "MAILCITY",
+    "mail_state": "MAILSTATE",
+    "mail_zip": "MAILZIP",
+    "situs": "FullAddress",
+    "situs_zip": "SITUSZIP"
+  }
+}
