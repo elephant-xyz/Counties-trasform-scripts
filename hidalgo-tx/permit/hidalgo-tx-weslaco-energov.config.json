@@ -1,0 +1,11 @@
+{
+  "key": "hidalgo-tx-weslaco-energov",
+  "name": "City of Weslaco EnerGov Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "hidalgo",
+  "countyName": "Hidalgo",
+  "fips": "48215",
+  "endpoint": "https://permitting.weslacotx.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 hidalgo-tx/permit/hidalgo-tx-weslaco-energov.js"
+}

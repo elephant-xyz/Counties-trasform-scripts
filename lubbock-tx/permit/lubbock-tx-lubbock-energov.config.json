@@ -1,0 +1,11 @@
+{
+  "key": "lubbock-tx-lubbock-energov",
+  "name": "City of Lubbock EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "lubbock",
+  "countyName": "Lubbock",
+  "fips": "48303",
+  "endpoint": "https://egovaccess.ci.lubbock.tx.us/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 lubbock-tx/permit/lubbock-tx-lubbock-energov.js"
+}

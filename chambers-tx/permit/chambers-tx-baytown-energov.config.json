@@ -1,0 +1,11 @@
+{
+  "key": "chambers-tx-baytown-energov",
+  "name": "City of Baytown EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "chambers",
+  "countyName": "Chambers",
+  "fips": "48071",
+  "endpoint": "https://css.baytown.org/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 chambers-tx/permit/chambers-tx-baytown-energov.js"
+}

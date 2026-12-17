@@ -1,0 +1,11 @@
+{
+  "key": "ellis-tx-waxahachie-energov",
+  "name": "City of Waxahachie Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "ellis",
+  "countyName": "Ellis",
+  "fips": "48139",
+  "endpoint": "https://waxahachietx-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 ellis-tx/permit/ellis-tx-waxahachie-energov.js"
+}

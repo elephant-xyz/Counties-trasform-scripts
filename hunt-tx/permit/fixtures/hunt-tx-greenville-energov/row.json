@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "hunt",
+ "sourceKey": "hunt-tx-greenville-energov",
+ "permitNumber": "RES-26-0371",
+ "requestIdentifier": "hunt-tx-greenville-energov:RES-26-0371",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofgreenvilletx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"RES-26-0371\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:27:40.672Z"
+ }
+}

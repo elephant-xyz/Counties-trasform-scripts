@@ -1,0 +1,13 @@
+{
+  "key": "navarro-tx-corsicana-energov",
+  "name": "City of Corsicana EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "navarro",
+  "countyName": "Navarro",
+  "fips": "48349",
+  "endpoint": "https://cityofcorsicanatx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 navarro-tx/permit/navarro-tx-corsicana-energov.js",
+  "status": "recorded",
+  "reason": "No permit in the year to 2026-12-09 (windows of 1, 7, 30 and 365 days). No rows."
+}

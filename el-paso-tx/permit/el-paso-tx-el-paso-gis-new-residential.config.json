@@ -1,0 +1,25 @@
+{
+  "key": "el-paso-tx-el-paso-gis-new-residential",
+  "name": "City of El Paso NewResidential permits layer",
+  "vendor": "arcgis",
+  "state": "TX",
+  "county": "el-paso",
+  "countyName": "El Paso",
+  "fips": "48141",
+  "endpoint": "https://gis.elpasotexas.gov/arcgis/rest/services/Planning/NewResidential/FeatureServer/1/query/query",
+  "script": "elephant-xyz/county-scripts#104 el-paso-tx/permit/el-paso-tx-el-paso-gis-new-residential.js",
+  "fields": {
+    "permit_number": "B1_ALT_ID",
+    "parcel": "PID",
+    "address": "Street_Add",
+    "address_unit": "Unit_Suite",
+    "issued": "Issued_Dat",
+    "type": [
+      "Record_Typ",
+      "CENSUSCATE"
+    ],
+    "description": [
+      "Descriptio"
+    ]
+  }
+}

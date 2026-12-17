@@ -1,0 +1,11 @@
+{
+  "key": "jefferson-tx-port-arthur-energov",
+  "name": "City of Port Arthur EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "jefferson",
+  "countyName": "Jefferson",
+  "fips": "48245",
+  "endpoint": "https://portarthurtx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 jefferson-tx/permit/jefferson-tx-port-arthur-energov.js"
+}

@@ -1,0 +1,13 @@
+{
+  "key": "kaufman-tx-forney-permit-reports",
+  "name": "City of Forney building permit reports",
+  "vendor": "files",
+  "state": "TX",
+  "county": "kaufman",
+  "countyName": "Kaufman",
+  "fips": "48257",
+  "endpoint": "https://www.forneytx.gov/620/Building-Permit-Reports",
+  "script": "elephant-xyz/county-scripts#104 kaufman-tx/permit/kaufman-tx-forney-permit-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Prepare: No report in the year to 2026-12-09."
+}

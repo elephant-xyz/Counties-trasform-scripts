@@ -1,0 +1,11 @@
+{
+  "key": "hidalgo-tx-mcallen-accela",
+  "name": "City of McAllen Online Permit Portal (Accela)",
+  "vendor": "accela",
+  "state": "TX",
+  "county": "hidalgo",
+  "countyName": "Hidalgo",
+  "fips": "48215",
+  "endpoint": "https://onlinepermits.mcallen.net/portal/Cap/CapDetail.aspx",
+  "script": "elephant-xyz/county-scripts#104 hidalgo-tx/permit/hidalgo-tx-mcallen-accela.js"
+}
