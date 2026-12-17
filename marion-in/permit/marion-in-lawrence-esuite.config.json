@@ -1,0 +1,19 @@
+{
+  "key": "marion-in-lawrence-esuite",
+  "name": "City of Lawrence eSuite Permits",
+  "vendor": "esuite",
+  "state": "IN",
+  "county": "marion",
+  "countyName": "Marion",
+  "fips": "18097",
+  "endpoint": "https://cityoflawrencein.nwerp.tylerapp.com/nwprod/eSuite.Permits",
+  "script": "elephant-xyz/county-scripts#137 marion-in/permit/marion-in-lawrence-esuite.js",
+  "parcelPattern": "^49-\\d{2}-\\d{2}-\\d{3}-\\d{3}\\.\\d{3}-\\d{3}$",
+  "parcelLookup": {
+    "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "prop_add",
+    "where": "county_fips = '18097'"
+  },
+  "linkNote": "parcelPattern is the Marion parcel_id format of the statewide layer county.js reads (49-NN-NN-NNN-NNN.NNN-NNN); county.js idPattern is generic and would accept the eSuite page's label text."
+}
