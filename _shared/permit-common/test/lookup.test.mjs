@@ -42,6 +42,7 @@ test('a numeric id field compared unquoted is the requested id, before a scoping
   assert.equal(ctx.__rid(req, { fields: { permit_number: 'OBJECTID' } }), '175')
   const q = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (PERMIT='B-1')"] } }
   assert.equal(ctx.__rid(q, { fields: { permit_number: 'PERMIT' } }), 'B-1')
+})
 
 import { addressFromFeatures } from '../pipeline.mjs'
 

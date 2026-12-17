@@ -33,5 +33,13 @@
     "idField": "PARCEL_ID_NR",
     "situs": "SITUS_ADDRESS",
     "where": "FIPS_NR = '035'"
+  },
+  "addressLookup": {
+    "layer": "https://services.arcgis.com/jsIt88o09Q0r1j8h/ArcGIS/rest/services/Current_Parcels/FeatureServer/0/query",
+    "idField": "PARCEL_ID_NR",
+    "situs": "SITUS_ADDRESS",
+    "city": "SITUS_CITY_NM",
+    "zip": "SITUS_ZIP_NR",
+    "where": "FIPS_NR = '035'"
   }
 }
