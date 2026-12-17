@@ -1,0 +1,25 @@
+{
+  "county": "leon-fl",
+  "about": "Leon County, FL. The County group published on Atlas from the Florida Statewide Parcels layer (CO_NO 47).",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 47
+        }
+      },
+      "prepare": "prepare/fl/leon/fl-statewide-parcels/bulk/<captureId>/ (not archived yet)"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Leon",
+      "owner_name_style": "measure"
+    },
+    "overlays": []
+  }
+}

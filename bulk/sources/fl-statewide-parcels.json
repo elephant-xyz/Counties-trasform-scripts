@@ -1,0 +1,9 @@
+{
+  "type": "fl-statewide-parcels",
+  "about": "Florida Statewide Parcels layer (FloridaGIO Florida_Statewide_Cadastral: county appraiser polygons joined by the Department of Revenue to the NAL roll), archived as ArcGIS query pages. A parcel on several rows is one parcel drawn as several polygons; rows keep OBJECTID order.",
+  "container": { "kind": "arcgis-pages" },
+  "format": { "kind": "arcgis-features" },
+  "parcel": { "kind": "attribute", "name": "PARCEL_ID", "otherwise": "OID{OBJECTID}" },
+  "rows": { "attribute_truthy": "CO_NO" },
+  "seed": "fl-statewide-parcels"
+}

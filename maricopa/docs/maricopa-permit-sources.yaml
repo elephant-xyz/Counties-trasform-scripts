@@ -1,0 +1,522 @@
+# Maricopa County, AZ (FIPS 04013): readiness permits catalog, v3 (Oracle team kit 0.203.0).
+# Saved as recorded during the run; see maricopa-sources.yaml (status_2026_12_02) for what changed afterwards.
+# `repair/<slug>/...` paths are folders of the retired county-repair-job checkout (README, "Settings").
+# Written 2026-11-26 PT. One row per issuing jurisdiction. Rows/years are from the published v2 group
+# (repair/maricopa-az-permits-v2/convert-full.json) unless "probed 2026-11-26".
+# parcel_count: 2025 Assessor Abstract (FCV for Bond Purposes) per-city count where known
+# (share_basis: abstract-2025); otherwise Secured Master situs-city count, a postal-city figure that can
+# include unincorporated land (share_basis: situs-city-approx). County total 1,740,754.
+# Peer median rate (permit rows per 1,000 parcels) over the seven harvested issuers = 874 (Mesa);
+# weak threshold = below 437. weak_flag lists the spec rule hit.
+county: Maricopa
+state: AZ
+slug: maricopa-az
+fips: "04013"
+snapshot_time: "2026-11-27T07:30:00Z"
+parcel:
+  canonical_source: tax_roll
+  gis_feature_count: 1742671
+  assessed_parcel_count: 1740754
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "0.11% gap; the live Parcel_Data_View (2025-12) postdates the 2025 Abstract count (new splits); Secured Master is canonical"
+  identifier_proven: true
+permits:
+  expected_jurisdiction_count: 29
+  assumes_unified_countywide_history: false
+  peer_median_rows_per_1000_parcels: 874
+  jurisdictions:
+    - jurisdiction: Phoenix
+      probe_2026_11_29: "Probed for older/extra history: the PDD export's -ALL- permit type (PermitType blank) adds only plan-review and revision records (LPR*, RV*, RPR*) to PERS; a 1998-03 test month gave 308 extra rows and 0 new Secured Master parcels, so not pursued. The export has almost nothing before 1993 (1991-1992 files hold a handful of rows); no older Phoenix permit dataset exists on phoenixopendata.com (only SOCDS aggregate counts). Extra free source found: maps.phoenix.gov Public/Planning_Permit/MapServer/1 'Permits' (62,233 permits, issued 2015-01 to 2026-11, point geometry and street address, no APN), downloaded to maricopa-az-permits-v4/source/phoenix-planning-permit-layer; joins 61,560 (address 40,956, point-in-parcel 20,604) but adds only 694 new parcels (492 Phoenix). Pre-1993 history: records request only (Phoenix PDD microfilm)."
+      status: supported
+      vendor: custom
+      platform: custom (PDD Issued Permit Data Search CSV export)
+      portal_url: https://apps-secure.phoenix.gov/PDD/Search/IssuedPermit
+      portal_kind: issuer-export
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 1153408
+      earliest_record_year: 1991
+      harvested_from_year: 1991
+      parcel_count: 522007
+      share_basis: abstract-2025
+      parcel_share_pct: 30.0
+      rows_per_1000_parcels: 2210
+      weak_flag: none
+      note: "Days 2002-06-25, 2002-07-19 and 2002-10-11 refused by the export (server error)"
+    - jurisdiction: Mesa
+      probe_2026_11_29: "Correction: dzpk-hxfb holds issued dates 2003-2026 only (one stray 1987 row and one 2002 row), so the effective history start is 2003, not 1987. Probed citydata.mesaaz.gov catalog (305 datasets): 2gkz-7z4f 'Building Permits (RETIRED)' is a 54,868-row 2016-2026 subset; sqxq-7rdw 'Inspections' requires login (not used); kg7m-y6f3 'Permit Submittals and Resubmittals Logged In' (Accela record log 2017-2026, 70,425 records, 18,995 not in dzpk) downloaded to maricopa-az-permits-v4/source/mesa-submittals-kg7m and adds 1,132 new parcels (address + point join). No Mesa permit lists found in Internet Archive copies of cityofmesa.org / mesaaz.gov (only forms and brochures); gis.mesaaz.gov Accela folder holds address/parcel layers only. Pre-2003 Mesa permits (and the 1990-2001 subdivisions, 33k parcels built then and still uncovered): records request to Mesa Development Services."
+      status: supported
+      vendor: socrata
+      platform: Socrata (data.mesaaz.gov dzpk-hxfb)
+      portal_url: https://data.mesaaz.gov/resource/dzpk-hxfb.json
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 156934
+      earliest_record_year: 1987
+      harvested_from_year: 1987
+      parcel_count: 179555
+      share_basis: abstract-2025
+      parcel_share_pct: 10.3
+      rows_per_1000_parcels: 874
+      weak_flag: none
+    - jurisdiction: Scottsdale
+      probe_2026_11_29: "Two more tables in the same OpenData_Tabular service downloaded to maricopa-az-permits-v4/source: layer 15 'Certificate Of Occupancies' (219,860 rows 1998-2026, address, subdivision, MCR, lot; no APN) adds 1,116 new parcels by full-line address; layer 19 'Plans' (244,371 plan-check records 1998-2026, Location address) adds 4,131 new parcels (address join). Union of the two about 5,400 new Scottsdale parcels."
+      status: supported
+      vendor: arcgis
+      platform: ArcGIS MapServer (OpenData_Tabular/12)
+      portal_url: https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 288211
+      earliest_record_year: 1998
+      harvested_from_year: 1998
+      parcel_count: 130398
+      share_basis: abstract-2025
+      parcel_share_pct: 7.5
+      rows_per_1000_parcels: 2210
+      weak_flag: none
+    - jurisdiction: Gilbert
+      status: supported
+      vendor: energov
+      platform: EnerGov (Tyler) table on ArcGIS, OD/Growth_Development_Tables_1/MapServer/3
+      portal_url: https://maps.gilbertaz.gov/arcgis/rest/services/OD/Growth_Development_Tables_1/MapServer/3
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 217666
+      earliest_record_year: 2001
+      harvested_from_year: 2001
+      parcel_count: 100417
+      share_basis: abstract-2025
+      parcel_share_pct: 5.8
+      rows_per_1000_parcels: 2168
+      weak_flag: none
+    - jurisdiction: Maricopa County (unincorporated)
+      probe_2026_11_29: "Probed 2026-11-29: the county's own LIVE archive of Weekly Permit Activity Reports (https://www.maricopa.gov/Archive.aspx?AMID=128, linked from maricopa.gov/1629; robots.txt allows /Archive.aspx, Crawl-delay 10 honoured) holds 784 files: yearly XLS 2008, 2009 (+ a 2009 Permits Plus file), 2010, 2011 and weekly XLS/XLSX 2012-01 to 2026-11. All 784 downloaded to maricopa-az-permits-v4/source/county-weekly-archive (manifest.ndjson: url, time, status, bytes, sha256) and parsed by maricopa-az-permits-v4/scripts/parse-county-archive.py: 180,242 rows, 171,585 distinct tracking numbers, issue dates 2008-2026, every row with PARCEL NO and job address. Only 30,534 of those numbers are in the Building_Permits_(view) layer we hold: the layer's 106,967 rows are workflow-step rows of just 39,325 distinct permits, so the layer misses most county permits, not only pre-2012 ones. Join: 161,238 by APN, 3,884 by full-line address; 82,763 parcels, 61,323 NEW (Sun City 11,265, Sun City West 7,896, county islands with Phoenix 5,545 / Mesa 3,861 postal city, Litchfield Park 4,986, Waddell 3,881, Sun Lakes 2,778, Rio Verde 1,755). Pre-2008 history is not in the archive (records request still needed for Accela-era 1990s-2007)."
+      status: supported
+      vendor: arcgis
+      platform: ArcGIS FeatureServer (Planning & Development Building_Permits_(view)); Permit Center is Tyler EnerGov
+      portal_url: https://services.arcgis.com/ykpntM6e3tHvzKRJ/arcgis/rest/services/Building_Permits_(view)/FeatureServer/0
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 106967
+      earliest_record_year: 2009
+      harvested_from_year: 2012
+      parcel_count: 160000
+      share_basis: remainder-estimate
+      parcel_share_pct: 9.2
+      rows_per_1000_parcels: 669
+      weak_flag: "history starts 2012; Permit Center lists projects from 2009-05-18 (EnerGov portal search, page-by-page only)"
+      blocker: "Probed 2026-11-27 for pre-2012 history: BuildingPermitsAndAllCases (services.arcgis.com/ykpntM6e3tHvzKRJ, 38,246 rows) is a subset of the same EnerGov data (37,147 permits, IssuedDate 2012-11-16 to 2026-09, ApplicationDate from 2009-10-27); Permit_Cases_(View) is code cases; gis.maricopa.gov PND holds only planning/zoning cases (PlanNet). The Permit Center (https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice) answers HTTP 403 (AWS load balancer) to the descriptive user agent on every path including robots.txt and the tenants API; not worked around. Older Accela-era permits: county EDMS (https://edms.maricopa.gov/eplpav/) is document search, not data. Decision 2026-11-27 (user): do NOT use the Node default user agent; pre-2012 route = records request to Planning & Development (permits 2009-2012 and Accela-era history, CSV with APN)."
+      pre_2012_route: records-request
+    - jurisdiction: Chandler
+      status: supported
+      vendor: accela
+      platform: Accela Citizen Access (agency CHANDLER, module DevServices); open data portal data.chandleraz.gov
+      portal_url: https://aca-prod.accela.com/CHANDLER/Cap/CapHome.aspx?module=DevServices
+      portal_kind: issuer-portal
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: partial
+      rows: 597
+      earliest_record_year: 1995
+      parcel_count: 97651
+      share_basis: abstract-2025
+      parcel_share_pct: 5.6
+      blocker: "Harvest in progress, newest month first, with repair/maricopa-az-permits-v3/scripts/fetch-aca.mjs (grid mode: the CSV export has no address). aca-prod.accela.com answers HTTP 429 with Retry-After about 300 s at a 2 s gap; run at 6 s. Paused 2026-11-26 23:45 PT for the 72 GB disk floor. Export receipts show 76,870 records for 1995-2004 alone; full history about 250k records, about 40 h at 6 s per page. data.chandleraz.gov is behind a Cloudflare challenge (not bypassed). No robots.txt on aca-prod.accela.com (404) and no terms link on the portal."
+      records_request:
+        recipient_office: City of Chandler City Clerk (public records) / Development Services
+        system_scope: Accela DevServices building permits, all years, CSV with parcel number
+        route: records-first
+        request_portal_url: null
+      harvested_from_year: 2026
+    - jurisdiction: Glendale
+      probe_2026_11_29: "Probed 2026-11-29: the city's former domain glendaleaz.com (not covered by the v3 CDX searches) has Internet Archive id_ copies of 259 more Hansen reports not already held (89 HNBP120 monthly combined, 170 HNBP160 weekly; 2005-2016), downloaded to maricopa-az-permits-v4/source/glendale-wayback-com (manifest.ndjson / manifest.json receipts) and parsed with v3 scripts/parse-glendale-hansen.py: 41,807 rows, 37,386 permit numbers not in v3 glendale-wayback; full-line address join in GLENDALE / PEORIA / PHOENIX postal cities joins 27,439 and adds 9,957 new parcels (Glendale 9,709). The live site was not contacted."
+      status: blocked
+      vendor: smartgov
+      platform: Granicus SmartGov (permits); ArcGIS Enterprise gismaps.glendaleaz.com/gisserver; ArcGIS Hub opendata.glendaleaz.com
+      portal_url: https://opendata.glendaleaz.com/
+      portal_kind: issuer-portal
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      harvested: false
+      rows: 0
+      earliest_record_year: null
+      parcel_count: 74024
+      share_basis: abstract-2025
+      parcel_share_pct: 4.3
+      blocker: "No permit dataset on the open data hub (search 'permit' returns only a DMV point) and no permit service in any gisserver folder (Building_Safety folder empty; SmartGov folder holds address points only). The monthly 'Combined Building Permits Report' PDFs on www.glendaleaz.gov return Akamai 'Access Denied' 403 to scripts, robots.txt included (not bypassed). SmartGov public portal is per-record search only. Probed 2026-11-26. Probed 2026-11-27: SmartGov hosts ci-glendale-az.smartgovcommunity.com and glendaleaz.smartgovcommunity.com robots.txt disallow /PermittingPublic/, /Public/Report and /Parcels/ (not crawled); no Glendale permit item on ArcGIS Online. Unblock options: records request; ask the city to unblock the permit-report PDFs (www.glendaleaz.gov/files/assets/city/v/1/development-services/documents/permit-reports/)."
+      archived_copy:
+        source_role: secondary (byte-for-byte Internet Archive copy of the issuer own file; issuer site not minable)
+        dir: repair/maricopa-az-permits-v3/source/glendale-wayback
+        note: "Internet Archive id_ copies of the city own Hansen permit reports (HNBP120 monthly combined, HNBP160 weekly; one row per permit with address), 106 PDFs, manifest.json receipts; 9,956 permits (2007, 2014-2016, 2025-2026), 4,959 joined by address. Partial years only. Added 2026-11-27."
+      records_request:
+        recipient_office: City of Glendale Development Services / City Clerk public records
+        system_scope: SmartGov building permits, all years, CSV with APN
+        route: records-first
+        request_portal_url: null
+    - jurisdiction: Peoria
+      status: supported
+      vendor: accela
+      platform: Accela, published to ArcGIS (gis.peoriaaz.gov Accela/Peoria_Building_Permit_All/FeatureServer/3)
+      portal_url: https://gis.peoriaaz.gov/arcgis/rest/services/Accela/Peoria_Building_Permit_All/FeatureServer/3
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: true
+      harvested: partial
+      rows: 3852
+      earliest_record_year: null
+      harvested_from_year: 2025
+      parcel_count: 79125
+      share_basis: abstract-2025
+      parcel_share_pct: 4.5
+      rows_per_1000_parcels: 49
+      weak_flag: "rate 49 per 1,000 parcels, 94% below peer median; history starts 2025-11 (a rolling 12-month window)"
+      blocker: "GIS layer is a 12-month window. Full history from the city own Accela Citizen Access (devservices.peoriaaz.gov/devservices, module Building, anonymous search): harvest in progress newest first (2025-10: 430 rows); the host answers HTTP 429 with Retry-After about 260-300 s, run at 8 s. Paused for the disk floor. No robots.txt (redirect)."
+    - jurisdiction: Tempe
+      probe_2026_11_29: "Probed 2026-11-29 for pre-2019: Internet Archive copies of tempe.gov 'Building Construction Activity Reports' (monthly 2010-2017, home/showdocument ids listed on the archived page) are scanned PDFs (CCITT images) holding aggregate counts plus a few 'major projects' per month, not a permit list; not worth OCR. No other free pre-2019 Tempe source; epermits.tempe.gov (Cloudflare rate limit) or a records request remain."
+      status: supported
+      vendor: arcgis
+      platform: ArcGIS FeatureServer (Permits Issued by Building Safety), Tempe open data hub
+      portal_url: https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0
+      portal_kind: issuer-open-data
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: true
+      rows: 20887
+      earliest_record_year: null
+      harvested_from_year: 2019
+      parcel_count: 50415
+      share_basis: abstract-2025
+      parcel_share_pct: 2.9
+      rows_per_1000_parcels: 414
+      weak_flag: "rate 414 per 1,000 parcels, 53% below peer median; history starts 2019-01-02 (the published dataset's window)"
+      blocker: "Full history: the hub dataset itself starts 2019-01-02 (20,906 rows, probed 2026-11-26); no older permit layer on data.tempe.gov or the TempeData org (ADUPermits is a 155-row subset). No parcel field: joined by exact situs address. Probed 2026-11-27: older permits are in the city own Accela Citizen Access at https://epermits.tempe.gov/CitizenAccess (self-hosted, separate from aca-prod; Default.aspx loads anonymously with a Building module), but it sits behind a Cloudflare rate limit: the third request in 5 s got HTTP 429 and two retries 4-6 min apart still got 429 with Retry-After rising 108 -> 216 s, so a grid harvest is not feasible today. Unblock options: retry tomorrow with one request every few minutes (export mode first, which lists every record per window but has no address); records request for pre-2019 permits with address/APN."
+      archived_copy:
+        source_role: secondary (byte-for-byte Internet Archive copy of the issuer own file; issuer site not minable)
+        dir: repair/maricopa-az-permits-v3/source/tempe-wayback
+        note: "Internet Archive id_ copies of the Building Permits Issued fiscal-year / monthly spreadsheets (with Parcel), 41 files (26 permit sheets), manifest.json receipts; 3,269 permits not in the hub layer (mostly FY 2017-18 / 2018-19), 2,933 joined (APN + address fallback). Added 2026-11-27."
+    - jurisdiction: Surprise
+      probe_2026_11_29: "Probed 2026-11-29: CDX searches of the older domains surpriseaz.com and ci.surprise.az.us found only fee schedules and forms; surpriseaz.gov domain-wide CDX search timed out (504) and the v3 DocumentCenter set already holds the permit lists found. Nothing new."
+      status: blocked
+      vendor: custom
+      platform: "LIS Online / Community Development System (PermitTracker)"
+      portal_url: https://cdweb.surpriseaz.gov/PermitTracker/sPermitLogin.aspx
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      harvested: false
+      rows: 0
+      parcel_count: 81973
+      share_basis: abstract-2025
+      parcel_share_pct: 4.7
+      blocker: "Portal needs a login and sits behind a Cloudflare challenge (robots.txt too); no permit layer on the city ArcGIS org (services.arcgis.com/rAkRDX3xCHZjZTGW) or the open data hub (0 items for permit). Probed 2026-11-26. Probed 2026-11-27: org service list rechecked (ActiveDevelopments, subdivisions, developments only; no permits); no ArcGIS Online item, no monthly permit report found; MAG publishes only aggregate counts. Unblock options: records request to Surprise Community Development (PermitTracker export with APN)."
+      archived_copy:
+        source_role: secondary (byte-for-byte Internet Archive copy of the issuer own file; issuer site not minable)
+        dir: repair/maricopa-az-permits-v3/source/surprise-wayback
+        note: "Internet Archive id_ copies of the city DocumentCenter permit lists (Permits Issued For Construction, Permits Completed; PDF + Excel versions 2014-2021; section heading = permit kind, incl. single family), 69 files, manifest.json receipts; 12,512 permits, 9,913 joined by address. Partial (snapshot versions only). Added 2026-11-27."
+    - jurisdiction: Buckeye
+      status: supported
+      vendor: energov
+      platform: "Tyler EnerGov Citizen Self Service, anonymous search API (POST /api/energov/search/search, tenant EnerGovProd)"
+      portal_url: https://egselfservice.buckeyeaz.gov/EnerGov_Prod/SelfService
+      portal_kind: issuer-portal
+      source_role: primary
+      historical_records: true
+      issuer_portal_minable: true
+      harvested: partial
+      rows: 63118
+      earliest_record_year: 2019
+      harvested_from_year: 2019
+      fields: "CaseNumber, CaseType, CaseWorkclass, CaseStatus, ProjectName, Description, IssueDate, ApplyDate, ExpireDate, FinalDate, structured Address (house no, street, ZIP), MainParcel (APN, no dashes)"
+      parcel_field: MainParcel
+      parcel_count: 57769
+      share_basis: abstract-2025
+      parcel_share_pct: 3.3
+      blocker: "Harvest in progress (started 2026-11-27 09:14 PT) with scripts/fetch-energov-streets.mjs into source/buckeye: one keyword per street name (864 street names from the city Energov_AGOL AddressPoints layer, plus case-number prefixes; 879 keywords at a 2 s gap, measured about 9 keywords a minute, ETA about 11:00 PT 2026-11-27; 39,603 unique permits after the first 128 keywords). Probed 2026-11-27: robots.txt is 404 (no rules); anonymous search API answers; a blank search reports 63,118 permits (EnerGov go-live 2019-03-03; older paper/legacy permits not in the system); the API serves only the first 10,000 hits of any query and ignores the PermitCriteria date filters, so keywords are needed; dedupe by CaseNumber. Rows here = the portal total, not yet the harvested count. Older history (before 2019): records request to Buckeye Development Services."
+    - jurisdiction: Goodyear
+      status: blocked
+      vendor: accela
+      platform: "Accela Citizen Access (agency GOODYEAR, module Building); 2021-2024 extract on ArcGIS (maps.goodyearaz.gov Accela/Construction_Permits/MapServer/0)"
+      portal_url: https://maps.goodyearaz.gov/server/rest/services/Accela/Construction_Permits/MapServer/0
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      harvested: false
+      rows: 0
+      parcel_count: 51194
+      share_basis: abstract-2025
+      parcel_share_pct: 2.9
+      blocker: "Construction_Permits layer: 245 rows, PermitDate 2021-11-15 to 2024-11-20 (frozen export, not history); no other permit service on maps.goodyearaz.gov or the city ArcGIS org (services5.arcgis.com/89INMfS7IDCndmLF has development projects only). Probed 2026-11-27: Accela Citizen Access agency GOODYEAR on aca-prod.accela.com (https://aca-prod.accela.com/GOODYEAR/Cap/CapHome.aspx?module=Building) shows the anonymous General Search form (date range, permit type) with no CAPTCHA, so scripts/fetch-aca.mjs grid mode applies. Not started: aca-prod.accela.com is shared with the Chandler harvest (one connection per host) and rate limits at the IP level (HTTP 429, Retry-After about 300 s). Decision: queue after Chandler, or interleave. Alternative: records request to Goodyear Development Services."
+      aca_host: https://aca-prod.accela.com/GOODYEAR
+      aca_queue: "Decision 2026-11-27 (user: interleave ACA now): harvested in one queue with Chandler, one fetch-aca.mjs at a time on aca-prod.accela.com, 12 s gap, newest first (scripts/aca-queue.sh, module Building, source/<city>/grid); queue start pending"
+    - jurisdiction: Avondale
+      status: blocked
+      vendor: accela
+      portal_url: https://www.avondaleaz.gov/government/departments/city-clerk/records-management/building-permit-report
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      harvested: false
+      rows: 0
+      parcel_count: 33110
+      share_basis: abstract-2025
+      parcel_share_pct: 1.9
+      blocker: "Monthly report page returns a Cloudflare Attention Required 403 to scripts (not bypassed); robots.txt disallows AI crawlers; maps.avondaleaz.gov Accela service has only owner/parcel/address layers and states access is restricted. Probed 2026-11-26. Probed 2026-11-27: no permit item on ArcGIS Online for the city; the only remaining route is Accela Citizen Access agency AVONDALE on aca-prod.accela.com (https://aca-prod.accela.com/AVONDALE/Default.aspx), shared with the Chandler harvest, so not probed further today. Unblock options: queue the ACA harvest (fetch-aca.mjs) after Chandler; records request to Avondale Development Services."
+      archived_copy:
+        source_role: secondary (byte-for-byte Internet Archive copy of the issuer own file; issuer site not minable)
+        dir: repair/maricopa-az-permits-v3/source/avondale-wayback
+        note: "Internet Archive id_ copies of the monthly Building Permit Report spreadsheets (avondaleaz.gov/home/showpublisheddocument/*), 75 files (72 permit reports), manifest.json receipts; 11,012 permits 2020-02 to 2026-03, 9,393 joined by address. Added 2026-11-27."
+      aca_host: https://aca-prod.accela.com/AVONDALE
+      aca_queue: "Decision 2026-11-27 (user: interleave ACA now): harvested in one queue with Chandler, one fetch-aca.mjs at a time on aca-prod.accela.com, 12 s gap, newest first (scripts/aca-queue.sh, module Building, source/<city>/grid); queue start pending"
+      platform: "Accela Citizen Access (agency AVONDALE); monthly Building Permit Reports (PDF/Excel) on avondaleaz.gov"
+    - jurisdiction: Queen Creek
+      status: blocked
+      vendor: accela
+      portal_url: https://aca-prod.accela.com/QC/Default.aspx
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      harvested: false
+      rows: 0
+      parcel_count: 27995
+      share_basis: abstract-2025
+      parcel_share_pct: 1.6
+      blocker: "No permit layer on the town ArcGIS org or qcmaps.queencreek.org (Accela service is reference layers only; OpenData folders empty); queencreekaz.gov returns 403 to scripts. Accela ACA is the only route (same harvester as Chandler could apply; not run yet). Probed 2026-11-26. Probed 2026-11-27: town ArcGIS org (services1.arcgis.com/t16ZiY9Utsg4bsyA) has only DevelopmentProjects, no permits; https://aca-prod.accela.com/QC/Default.aspx redirects to Login.aspx (anonymous search not confirmed; the CapHome probe got HTTP 429 because aca-prod.accela.com is shared with the Chandler harvest). Unblock options: one CapHome probe after Chandler finishes, then fetch-aca.mjs if anonymous; records request to Queen Creek Development Services."
+      aca_host: https://aca-prod.accela.com/QC
+      aca_queue: "Decision 2026-11-27 (user: interleave ACA now): harvested in one queue with Chandler, one fetch-aca.mjs at a time on aca-prod.accela.com, 12 s gap, newest first (scripts/aca-queue.sh, module Building, source/<city>/grid); queue start pending"
+      platform: "Accela Citizen Access Development Nexus (agency QC)"
+    - jurisdiction: Fountain Hills
+      status: blocked
+      vendor: citizenserve
+      portal_url: https://www.citizenserve.com/Portal/PortalController?Action=showHomePage&ctzPagePrefix=Portal_&installationID=382
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 15441
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.9
+      blocker: "Citizenserve portal is per-record search only; no town GIS REST server; no permit layer on ArcGIS Online. Probed 2026-11-26. Probed 2026-11-27: the portal page loads Google reCAPTCHA (not bypassed); citizenserve.com robots.txt allows all; MAG org has Fountain_Hills_Buildings/Parcels only (no permits). Unblock: records request."
+      platform: Citizenserve (TOPPS)
+    - jurisdiction: Cave Creek
+      status: blocked
+      vendor: smartgov
+      portal_url: https://twn-cavecreek-az.smartgovcommunity.com/Public/Home
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 16463
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.9
+      blocker: "SmartGov robots.txt disallows /PermittingPublic/, /Public/Report, /Parcels/ and /ApplicationPublic/; no permit layer on ArcGIS Online. Records request: https://cavecreekaz.justfoia.com/publicportal/home/newrequest. Probed 2026-11-26."
+      platform: "Granicus SmartGov (since 2025-09-01)"
+    - jurisdiction: Litchfield Park
+      status: blocked
+      vendor: govwell
+      portal_url: https://app.govwell.com/litchfield-park-az/public-records/9e8f9e63-d739-4850-a988-96c90141a903
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 17176
+      share_basis: situs-city-approx
+      parcel_share_pct: 1.0
+      blocker: "Only a public GovWell dashboard of 42 rows (a filtered recent slice, columns not checked); no GIS permit layer. Probed 2026-11-26. Probed 2026-11-27: app.govwell.com robots.txt allows all; the dashboard is a GraphQL single-page app showing only the slice the town publishes (not harvested; too small to matter). Unblock: records request."
+      platform: GovWell
+    - jurisdiction: Tolleson
+      status: blocked
+      vendor: energov
+      portal_url: https://cityoftollesonaz-energovweb.tylerhost.net/apps/selfservice
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 15630
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.9
+      blocker: "EnerGov Civic Access is per-record search only and robots.txt returned 403; no city REST server; ArcGIS layers hold parcels/addresses/zoning only. Probed 2026-11-26. Probed 2026-11-27: the tylerhost.net load balancer (awselb) answers 403 to the descriptive user agent on every path (portal, robots.txt), so the anonymous EnerGov search API that works for Buckeye cannot be reached; not worked around. Decision 2026-11-27 (user): do NOT use the Node default user agent; route = records request to Tolleson Development Services (EnerGov permits, all years, CSV with APN and site address)."
+      route: records-request
+      platform: "Tyler EnerGov Civic Access"
+    - jurisdiction: El Mirage
+      status: blocked
+      vendor: smartgov
+      portal_url: https://ci-elmirage-az.smartgovcommunity.com/Public/Home
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 11825
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.7
+      blocker: "SmartGov robots.txt disallows the permit pages; city ArcGIS org has development activity (44 projects) and civil plan sets frozen 2021, no building permits. Probed 2026-11-26."
+      platform: Granicus SmartGov
+    - jurisdiction: Paradise Valley
+      status: blocked
+      vendor: accela
+      portal_url: https://aca-prod.accela.com/PARADISEVLY/Login.aspx
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 9415
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.5
+      blocker: "gis.paradisevalleyaz.gov Accela and Community_Development folders are secured (no anonymous services); ACA per-record only (Chandler harvester could apply; not run). Probed 2026-11-26. Probed 2026-11-27: https://aca-prod.accela.com/PARADISEVLY/Default.aspx loads anonymously and lists a Building module; the CapHome search probe got HTTP 429 (aca-prod.accela.com is shared with the Chandler harvest). Unblock options: fetch-aca.mjs grid run after Chandler; records request."
+      aca_host: https://aca-prod.accela.com/PARADISEVLY
+      aca_queue: "Decision 2026-11-27 (user: interleave ACA now): harvested in one queue with Chandler, one fetch-aca.mjs at a time on aca-prod.accela.com, 12 s gap, newest first (scripts/aca-queue.sh, module Building, source/<city>/grid); queue start pending"
+      platform: "Accela Citizen Access (agency PARADISEVLY)"
+    - jurisdiction: Wickenburg
+      status: blocked
+      vendor: iworq
+      portal_url: https://portal.iworq.net/WICKENBURG/permits/600
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 4532
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.3
+      blocker: "iWorQ shows one record at a time (contractor ID needed); town ArcGIS org has parcels and water only. Probed 2026-11-26. Probed 2026-11-27: portal.iworq.net returns 403 to scripts on robots.txt. Unblock: records request."
+      platform: iWorQ
+    - jurisdiction: Carefree
+      status: blocked
+      vendor: smartgov
+      portal_url: https://twn-carefree-az.smartgovcommunity.com/Public/Home
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 2735
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.2
+      blocker: "SmartGov robots.txt disallows the permit pages; no town GIS server; no permit layer. Probed 2026-11-26."
+      platform: "Granicus SmartGov (since 2025-09-04)"
+    - jurisdiction: Youngtown
+      status: blocked
+      vendor: none
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 2428
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.1
+      blocker: "No online permit system or GIS; records request only (Town Hall). Probed 2026-11-26."
+      platform: paper applications
+    - jurisdiction: Guadalupe
+      status: blocked
+      vendor: none
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 1507
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.1
+      blocker: "No online permit system; only a MAG-hosted zoning viewer; records request only. Probed 2026-11-26."
+      platform: PDF/email applications
+    - jurisdiction: Gila Bend
+      status: blocked
+      vendor: willdan
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: false
+      parcel_count: 1105
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.1
+      blocker: "No public permit system or GIS; records request to the Town or Willdan. Probed 2026-11-26."
+      platform: "Building & Safety contracted to Willdan; no public portal found"
+    - jurisdiction: Apache Junction (Maricopa County part)
+      status: needs-review
+      vendor: unknown
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: null
+      parcel_count: 1135
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.1
+      blocker: "Not probed (deferred); city is mostly in Pinal County"
+    - jurisdiction: Salt River Pima-Maricopa Indian Community
+      status: needs-review
+      vendor: unknown
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: null
+      parcel_count: null
+      share_basis: tribal
+      parcel_share_pct: null
+      blocker: "Tribal permitting authority; not probed (deferred)"
+    - jurisdiction: Fort McDowell Yavapai Nation
+      status: needs-review
+      vendor: unknown
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: null
+      parcel_count: 183
+      share_basis: situs-city-approx
+      parcel_share_pct: 0.0
+      blocker: "Tribal permitting authority; not probed (deferred)"
+    - jurisdiction: Gila River Indian Community (Maricopa County part)
+      status: needs-review
+      vendor: unknown
+      portal_url: null
+      source_role: primary
+      historical_records: false
+      issuer_portal_minable: null
+      parcel_count: null
+      share_basis: tribal
+      parcel_share_pct: null
+      blocker: "Tribal permitting authority; not probed (deferred)"
+join_recovery:
+  measured_at: "2026-11-27T17:45:00Z"
+  method: "transforms/maricopa-az-permits-v3/transform.mjs --join-only on source/ (full v2 rows): permits of APN cities whose APN is blank, not a parcel number or not in the Secured Master are joined by exact normalised full site line (unit included) to exactly one Secured Master SitusAddress in the issuer's postal cities (ZIP agreeing); 'address_building' = permit unit/suite not on any parcel and the unit-less line is exactly one unit-less parcel. Log: join-only/joined-by-address.ndjson.gz."
+  apn_lineage: "No free retired-APN / parcel-lineage table found: Assessor data downloads (Secured Master, Parcels shapefile) hold active parcels only; gis.mcassessor.maricopa.gov has no historical parcel layer (MineralRightsParcels description mentions history but holds mineral rights only). Retired-APN permits are therefore recovered by address only."
+  permits_recovered: 124344
+  new_properties_by_city: {Phoenix: 3489, Scottsdale: 1853, Mesa: 1820, Gilbert: 1189, Maricopa County (unincorporated): 208}
+  new_properties_total: 8559
+  not_recoverable: "Phoenix 45,485 blank-parcel rows have no address, subdivision or lot in the export; the rest are addresses absent from the Secured Master situs (mostly commercial / arterial addresses) or shared by several parcels."
+stack:
+  orchestrator: restate
+  restate_admin_url: null
+  services_registered: false
+  verified_at: null
+  publication:
+    in_scope: false
+    upload_node: null
+approved_exceptions: []
+# ---- v4 probe 2026-11-29 (maricopa-az-permits-v4): sources outside the issuer list, and summary of new parcels ----
+supplementary_sources_2026_11_29:
+  - name: ADWR Well Registry (Wells 55)
+    url: https://services.arcgis.com/C34zQ7veRS0V1t04/arcgis/rest/services/Well_Registry_2024/FeatureServer/0
+    owner: Arizona Department of Water Resources (ArcGIS Online org; copyright ADWR, ADWR data disclaimer)
+    dir: repair/maricopa-az-permits-v4/source/adwr-wells55
+    rows: 51010
+    note: "COUNTY='MARICOPA'. Well registration (notice of intent / drilling authority): APPROVED, INSTALLED, APPLICATION_DATE, well type and use. No APN and no well-site address: ADDRESS1/CITY/ZIP is the owner's mailing address and the point is the cadastral (10/40/160-acre) centroid. The gisweb3.azwater.gov copy sits behind a Cloudflare challenge (not used). Join used: owner address equals exactly one Secured Master situs line (ZIP agreeing) AND the parcel centroid is within 1,000 m of the well point: 5,989 wells, 4,652 parcels, 3,564 NEW (join/adwr-wells55.joined.csv). A looser point-in-parcel join on parcels of 10+ acres would add about 3,700 more but is low confidence (not recommended)."
+  - name: Arizona Department of Housing, Office of Manufactured Housing installation permits
+    status: blocked
+    note: "No public bulk download; permits are filed through the Homeowner Portal (per-applicant). Counties with an Inspection Service Agreement issue installs locally. Route: records request to OMH (1110 W Washington St, Suite 280, Phoenix)."
+  - name: Maricopa County Assessor
+    status: none
+    note: "No permit data published: Data Downloads (free) cover residential/commercial/apartment characteristics, sales affidavits, BPP and rental registrations; gis.mcassessor.maricopa.gov services (Parcels, MaricopaDynamicQueryService) carry no permit fields. The Assessor API needs a registered token (not used)."
+  - name: Maricopa County other ArcGIS permit items
+    note: "Building_Permits_(Residential) (93,711 rows) and Building_Permits_(Commercial_and_Residential (9,053) are subsets of Building_Permits_(view) (same schema, IssuedDate from 2012-11-16). No septic/onsite permit layer is public."
+new_parcels_summary_2026_11_29:
+  method: "repair/maricopa-az-permits-v4/scripts/evaljoin.mjs: exact APN in the Secured Master, else full-line address (transform.mjs fullAddrKey, issuer postal cities, ZIP agreeing; address_building), else point inside exactly one Secured Master parcel polygon (where the source has coordinates). NEW = not in repair/maricopa-az-permits-v3/convert-full/tables/parcel. Per-source stats in repair/maricopa-az-permits-v4/join/*.join-stats.json."
+  by_source: {county-weekly-archive: 61323, glendale-wayback-com: 9957, scottsdale-plans: 4131, adwr-wells55: 3564, mesa-submittals-kg7m: 1132, scottsdale-certificates-of-occupancy: 1116, phoenix-planning-permit-layer: 694}
+  union_new_parcels: 80075
+  coverage_points: 4.54

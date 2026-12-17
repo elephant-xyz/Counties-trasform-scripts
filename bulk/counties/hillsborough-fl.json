@@ -1,0 +1,50 @@
+{
+  "county": "hillsborough-fl",
+  "about": "Hillsborough County, FL. Florida Statewide Parcels layer (CO_NO 39) base with HCPA allsales.dbf and HCPA layer 3 exemptions overlays (matching hillsborough/transform/county_additions.py).",
+  "anchor": "fl-statewide-parcels",
+  "sources": {
+    "fl-statewide-parcels": {
+      "type": "fl-statewide-parcels",
+      "where": {
+        "attribute_equals": {
+          "CO_NO": 39
+        }
+      },
+      "prepare": "prepare/fl/hillsborough/fl-statewide-parcels/bulk/<captureId>/"
+    },
+    "hcpa-parcels": {
+      "type": "hcpa-parcels-arcgis",
+      "role": "key-map",
+      "from_field": "FOLIO",
+      "to_field": "STRAP",
+      "prepare": "prepare/fl/hillsborough/gis-parcels/bulk/0ea63959add0c7d7b19a9f90d7a6824a67641fc5fb80e0ab8c4cbf43f86405f4/"
+    },
+    "hcpa-sales": {
+      "type": "hcpa-sales-dbf",
+      "map_from": "hcpa-parcels",
+      "prepare": "prepare/fl/hillsborough/hcpa-sales/bulk/faf08e81b495be273be85171c7c9eab41f2e6b7db1b262c6926126589d080d68/"
+    },
+    "hcpa-exemptions": {
+      "type": "hcpa-exemptions-arcgis",
+      "prepare": "prepare/fl/hillsborough/hcpa-exemptions/bulk/3daa79c2f54fb53bbc21eb0e8971b440c1a0d9479ea92d2f290a7e993a2a7cf0/"
+    }
+  },
+  "handler": {
+    "base": {
+      "step": "fl-statewide-parcels",
+      "source": "fl-statewide-parcels",
+      "county_name": "Hillsborough",
+      "owner_name_style": "measure"
+    },
+    "overlays": [
+      {
+        "step": "hcpa-sales",
+        "source": "hcpa-sales"
+      },
+      {
+        "step": "hcpa-exemptions",
+        "source": "hcpa-exemptions"
+      }
+    ]
+  }
+}

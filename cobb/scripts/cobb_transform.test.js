@@ -16,11 +16,6 @@ const { execFileSync } = require("child_process");
 
 const SCRIPTS = ["ownerMapping.js", "structureMapping.js", "layoutMapping.js", "utilityMapping.js", "data_extractor.js"];
 const PARID = "99000000010";
-const REQ = {
-  method: "GET",
-  url: "https://qpublic.schneidercorp.com/Application.aspx",
-  multiValueQueryString: { AppID: ["1051"], LayerID: ["23951"], PageTypeID: ["4"], PageID: ["9969"], KeyValue: [PARID] },
-};
 
 const section = (n, title, body) =>
   `<section id="ctlBodyPane_ctl${n}_mSection"><header><div class="title">${title}</div></header><div class="module-content">${body}</div></section>`;
@@ -31,9 +26,9 @@ const gridT = (id, headers, rows) =>
     .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`)
     .join("")}</tbody></table>`;
 
-function page({ luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
+function page({ situs = "100 TEST ST", luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
   return `<html><body>
-${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", "100 TEST ST"], ["Class", `${cls} - ${desc}`], ["Acres", "0.5"], ["LandSquareFootage", "21780"], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
+${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", situs], ["Class", `${cls} - ${desc}`], ["Acres", "0.5"], ["LandSquareFootage", "21780"], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
 ${section("07", "Owner", `<span id="ctlBodyPane_ctl07_ctl01_sprLnkOwnerName1_lnkUpmSearchLinkSuppressed_lblSearch">${owner1}</span><span id="ctlBodyPane_ctl07_ctl01_sprLblOwnerName2_lblSuppressed">${owner2 ? `<br>${owner2}` : ""}</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress1"><br>100 TEST ST</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress2"></span><span id="ctlBodyPane_ctl07_ctl01_lblCityStZip"><br>MARIETTA GA 30060 1234</span><span id="ctlBodyPane_ctl07_ctl01_lblUpdated"><br>Owner Info Last Updated 1/2/2026</span>`)}
 ${section("08", "Appraised Values - Fair Market Values", gridT("ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], [["2026", cls, luc, "$100,000", "$200,000", "$300,000"], ["2025", cls, luc, "$90,000", "$190,000", "$280,000"]]))}
 ${section("10", "Assessed Values - 40% of Fair Market Values", gridT("ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], [["2026", "$40,000", "$80,000", "$120,000"], ["2025", "$36,000", "$76,000", "$112,000"]]))}
@@ -45,15 +40,23 @@ ${sales.length ? section("18", "Sales Information", gridT("ctlBodyPane_ctl18_ctl
 </body></html>`;
 }
 
-function run(html) {
+// withMap: run with the elephant-map test double (test/elephant-map) on NODE_PATH, as the glued handler offers
+// elephant-cli's map; its calls come back as out.mapCalls.
+function run(html, { withMap = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cobb-test-"));
+  const env = withMap
+    ? { ...process.env, NODE_PATH: [path.join(__dirname, "test"), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) }
+    : process.env;
   fs.writeFileSync(path.join(dir, "input.html"), html);
-  fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, parcel_id: PARID }));
-  fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ source_http_request: REQ, request_identifier: PARID, full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
-  for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe" });
+  // lexicon #225: the Seed has no request fields (its request is the input's source_http_request.json)
+  fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ parcel_id: PARID }));
+  fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
+  for (const s of SCRIPTS) execFileSync(process.execPath, [path.join(__dirname, s)], { cwd: dir, stdio: "pipe", env });
   const data = path.join(dir, "data");
   const out = {};
   for (const f of fs.readdirSync(data)) out[f] = f.endsWith(".json") ? JSON.parse(fs.readFileSync(path.join(data, f), "utf8")) : fs.readFileSync(path.join(data, f), "utf8");
+  const calls = path.join(dir, "map-calls.ndjson");
+  if (withMap) out.mapCalls = fs.existsSync(calls) ? fs.readFileSync(calls, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   return out;
 }
 
@@ -99,7 +102,6 @@ test("single-family report maps classes, values, layouts and provenance", () => 
   assert.equal(out["property.json"].property_type, "SingleFamily");
   assert.equal(out["property.json"].property_usage_type, "Residential");
   assert.equal(out["property.json"].parcel_identifier, PARID);
-  assert.deepEqual(out["property.json"].source_http_request, REQ);
   assert.equal(out["address.json"].county_name, undefined, "Cobb is not in the lexicon county enum");
   assert.equal(out["tax_2026.json"].property_market_value_amount, 300000);
   assert.equal(out["tax_2026.json"].property_assessed_value_amount, 120000);
@@ -120,8 +122,8 @@ test("single-family report maps classes, values, layouts and provenance", () => 
   assert.equal(out["lot.json"].paving_type, "Asphalt");
   for (const [k, v] of Object.entries(out)) {
     if (!k.endsWith(".json") || k.startsWith("relationship_")) continue;
-    assert.deepEqual(v.source_http_request, REQ, `${k} carries the report request`);
-    assert.ok(!("headers" in v.source_http_request), `${k} has no headers`);
+    // lexicon #225: no entity carries its request (scripts mode files no <class>_has_source_http_request yet)
+    assert.ok(!("source_http_request" in v) && !("request_identifier" in v), `${k} has no request fields`);
   }
 });
 
@@ -255,4 +257,166 @@ test("accessories, block wall, joint tenancy deed and new permit purposes", () =
   assert.equal(out["property_improvement_3.json"].improvement_type, "Demolition");
   const warned = JSON.parse(out["source_payload.ndjson"]).warnings.map((w) => w.raw);
   assert.ok(!warned.includes("CELL TOWER"), "known no-space accessory is raw-kept, not warned");
+});
+
+test("trailing & / AND owner continuation joins into full_name for sale matching; independent line 2 stays separate", () => {
+  for (const [owner1, grantee] of [
+    ["SMITH JOHN &", "SMITH JOHN & JONES MARY ELIZABETH ALEXAN"],
+    ["SMITH JOHN AND", "SMITH JOHN AND JONES MARY ELIZABETH ALEX"],
+  ]) {
+    assert.equal(grantee.length, 40);
+    const out = run(page({ owner1, owner2: "JONES MARY ELIZABETH ALEXANDRA", sales: [["2/2/2021", "$1", "WD", "3", "4", "", "X Y", grantee]] }));
+    const people = Object.entries(out).filter(([k]) => /^person_\d+\.json$/.test(k)).map(([, v]) => `${v.first_name} ${v.last_name}`);
+    assert.deepEqual(people.sort(), ["John Smith", "Mary Jones"], owner1);
+    const buyerRels = Object.keys(out).filter((k) => /^relationship_sales_history_1_has_person_\d+\.json$/.test(k));
+    assert.equal(buyerRels.length, 2, `${owner1}: both owners linked as buyers`);
+    const mailRels = Object.keys(out).filter((k) => /^relationship_person_\d+_has_mailing_address_1\.json$/.test(k));
+    assert.equal(mailRels.length, 2, `${owner1}: both owners linked to mailing address`);
+  }
+
+  // Independent second owner line is not joined into full_name or added as a sale buyer, but still gets the mailing address.
+  const sep = run(page({ owner1: "SMITH JOHN", owner2: "JONES MARY", sales: [["2/2/2021", "$1", "WD", "3", "4", "", "X Y", "SMITH JOHN"]] }));
+  const sepBuyers = Object.entries(sep)
+    .filter(([k]) => /^relationship_sales_history_1_has_person_\d+\.json$/.test(k))
+    .map(([, rel]) => sep[rel.to["/"].replace(/^\.\//, "")])
+    .map((p) => `${p.first_name} ${p.last_name}`);
+  assert.deepEqual(sepBuyers, ["John Smith"]);
+  const sepMail = Object.keys(sep).filter((k) => /^relationship_person_\d+_has_mailing_address_1\.json$/.test(k));
+  assert.equal(sepMail.length, 2);
+});
+
+test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County property_has_address", () => {
+  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit.
+  const condo = run(page({ style: "CONDOMINIUM" }));
+  assert.equal(condo["property.json"].ownership_estate_type, "Condominium");
+  assert.ok(!condo["address_1.json"], "no structured site address without its unit");
+  assert.ok(!condo["relationship_property_address_1.json"], "no County property_has_address");
+  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked either");
+  // A whole apartment complex has no unit and keeps its structured site address.
+  const apt = run(page({ luc: "211", cls: "R5", desc: "Apartments" }));
+  assert.equal(apt["property.json"].property_type, "Apartment");
+  assert.equal(apt["address_1.json"].street_name, "TEST");
+  assert.ok(apt["relationship_property_address_1.json"]);
+  // A single-family home keeps its structured site address.
+  const sf = run(page());
+  assert.equal(sf["address_1.json"].street_number, "100");
+  assert.ok(sf["relationship_property_address_1.json"]);
+});
+
+test("class 106 condo: no County property_has_address without a unit, kept with one; single-family unchanged", () => {
+  // 1.0.4 (#809) lost this guard and wrote property_has_address with unit_identifier null for class 106 parcels.
+  const condo = { luc: "106", cls: "R3", desc: "Residential Condominium" };
+  const noUnit = run(page(condo));
+  assert.equal(noUnit["property.json"].property_type, "Condominium");
+  assert.equal(noUnit["property.json"].ownership_estate_type, "Condominium");
+  assert.ok(!noUnit["address_1.json"], "no structured site address without its unit");
+  assert.ok(!noUnit["relationship_property_address_1.json"], "no County property_has_address");
+  assert.ok(!noUnit["address.json"], "the unnormalized Seed address is not linked either");
+  assert.ok(!Object.values(noUnit).some((v) => v && typeof v === "object" && "unit_identifier" in v && v.unit_identifier === null && "street_name" in v), "no address with unit_identifier null");
+  const withUnit = run(page({ ...condo, situs: "100 TEST ST UNIT 5" }));
+  assert.equal(withUnit["address_1.json"].unit_identifier, "5");
+  assert.equal(withUnit["address_1.json"].street_number, "100");
+  assert.ok(withUnit["relationship_property_address_1.json"], "property_has_address kept when the situs has a unit");
+  assert.ok(withUnit["address.json"]);
+  const sf = run(page());
+  assert.equal(sf["property.json"].property_type, "SingleFamily");
+  assert.equal(sf["address_1.json"].street_number, "100");
+  assert.equal(sf["address_1.json"].unit_identifier, null);
+  assert.ok(sf["relationship_property_address_1.json"]);
+  assert.ok(sf["address.json"]);
+});
+
+test("a deed link with a stray backslash in the book is kept as a valid URI", () => {
+  const out = run(page({ sales: [["2/2/2021", "$100,000", "WD", "\\2054", "362", "VALID SALE", "X Y", "DOE JANE Q"]] }));
+  assert.equal(out["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5C2054/362");
+  const br = run(page({ sales: [["2/2/2021", "$100,000", "WD", "]1242", "155", "VALID SALE", "X Y", "DOE JANE Q"]] }));
+  assert.equal(br["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/%5D1242/155");
+  const ok = run(page({ sales: [["2/2/2021", "$100,000", "WD", "14899", "2037", "VALID SALE", "X Y", "DOE JANE Q"]] }));
+  assert.equal(ok["file_1.json"].original_url, "https://research.cobbsuperiorcourtclerk.com/Document/DE/14899/2037");
+});
+
+test("with elephant-cli map, every written value read from the page is mapped from its cell; output unchanged", () => {
+  const opts = {
+    owner1: "DOE JANE Q &",
+    owner2: "DOE JOHN",
+    sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "DOE JANE Q & DOE JOHN"]],
+    permits: [["01/02/2020", "P-1", "$0", "NEW BLDG"]],
+    acc: [["WOOD DECK", "2015", "200"], ["PAVING ASP", "1990", "5,000"], ["FENCE CHLK", "1990", "100"]],
+  };
+  const plain = run(page(opts));
+  const { mapCalls, ...mapped } = run(page(opts), { withMap: true });
+  sameData(mapped, plain);
+  const from = (entity, field) => mapCalls.filter((c) => c.target.entity === entity && c.target.field === field).map((c) => c.text);
+  assert.deepEqual(from("property", "parcel_identifier"), [PARID]);
+  assert.deepEqual(from("property", "property_type"), ["101", "R3"], "the LUC and the year's class");
+  assert.deepEqual(from("property", "livable_floor_area"), ["2000"]);
+  assert.deepEqual(from("address_1", "street_name"), ["100 TEST ST"]);
+  assert.deepEqual(from("address_1", "municipality_name"), ["(4) MARIETTA"]);
+  assert.deepEqual(from("lot", "lot_size_acre"), ["0.5"]);
+  assert.deepEqual(from("lot", "paving_type"), ["PAVING ASP"]);
+  assert.deepEqual(from("lot", "paving_area_sqft"), ["5,000"]);
+  assert.deepEqual(from("lot", "fencing_type"), ["FENCE CHLK"]);
+  assert.deepEqual(from("tax_2026", "tax_year"), ["2026", "2026"], "the Appraised and the Assessed row");
+  assert.deepEqual(from("tax_2026", "property_market_value_amount"), ["$300,000"]);
+  assert.deepEqual(from("tax_2025", "property_assessed_value_amount"), ["$112,000"]);
+  assert.deepEqual(from("tax_jurisdiction", "jurisdiction_name"), ["(4) MARIETTA"]);
+  assert.deepEqual(from("sales_history_1", "purchase_price_amount"), ["$500,000"]);
+  assert.deepEqual(from("deed_1", "book"), ["16000"]);
+  assert.deepEqual(from("file_1", "original_url"), ["Click Here"], "the deed link (its href is a unit under it)");
+  assert.deepEqual(from("person_1", "first_name"), ["DOE JANE Q &", "DOE JOHN", "DOE JANE Q & DOE JOHN"], "the owner name lines the buyer was parsed from, and the grantee they complete");
+  assert.deepEqual(from("mailing_address_1", "postal_code"), ["MARIETTA GA 30060 1234"]);
+  assert.ok(mapCalls.filter((c) => c.target.entity === "mailing_address_1").every((c) => c.target.class === "address"));
+  assert.deepEqual(from("structure_1", "foundation_type"), ["FULL"]);
+  assert.deepEqual(from("structure_1", "number_of_stories"), ["2"]);
+  const layoutsFrom = (field) => mapCalls.filter((c) => /^layout_\d+$/.test(c.target.entity) && c.target.field === field).map((c) => c.text);
+  assert.deepEqual(layoutsFrom("space_type").filter((t) => t === "3").length, 3, "each of the 3 bedrooms from the Bedrooms count");
+  assert.ok(layoutsFrom("space_type").includes("31 - WDDCK WOOD DECKS"));
+  assert.ok(layoutsFrom("space_type").includes("WOOD DECK"));
+  assert.ok(layoutsFrom("size_square_feet").includes("400"), "the attached garage from Att Garage Sq Ft");
+  assert.ok(["150", "250"].every((a) => layoutsFrom("size_square_feet").includes(a)), "and from the garage sections that add up to it");
+  assert.deepEqual(from("property_improvement_1", "improvement_type"), ["NEW BLDG", "101", "R3"], "NEW BLDG reads the class too");
+  assert.deepEqual(from("property_improvement_1", "permit_number"), ["P-1"]);
+  // fixed values are not read from the page; the Seed's address and parcel are not the script's to map
+  assert.deepEqual(from("property_improvement_1", "improvement_status"), []);
+  assert.deepEqual(from("address_1", "country_code"), []);
+  assert.ok(!mapCalls.some((c) => ["address", "parcel"].includes(c.target.entity)));
+  // every mapped entity is written, and every field mapped has a value
+  for (const c of mapCalls) {
+    const written = mapped[`${c.target.entity}.json`];
+    assert.ok(written, `${c.target.entity} is written`);
+    assert.ok(written[c.target.field] != null, `${c.target.entity}.${c.target.field} has a value`);
+  }
+});
+
+test("with elephant-cli map, rows written without <tbody> are selected in the tbody HTML5 implies", () => {
+  const opts = { permits: [["01/02/2020", "P-1", "$0", "REMODEL"], ["02/02/2021", "P-2", "$9", "DECK"]] };
+  const { mapCalls } = run(page(opts).replace(/<\/?tbody>/g, ""), { withMap: true });
+  const permit2 = mapCalls.find((c) => c.target.entity === "property_improvement_2" && c.target.field === "permit_number");
+  assert.equal(permit2.text, "P-2");
+  assert.match(permit2.selector, /> tbody > tr:nth-of-type\(2\) >/);
+});
+
+test("with elephant-cli map, a value the page shows twice is mapped from both places only when they agree", () => {
+  // The current-year tables repeat the newest history row; one cell here disagrees (Appraised Land).
+  const current = (id, headers, row) => gridT(id, headers, [row]);
+  const html = page({ sales: [["3/8/2022", "$500,000", "WD", "16000", "0001", "VALID SALE", "SELLER ONE", "ROE RICHARD"]] })
+    .replace('<table class="tabular-data" id="ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr"', `${current("ctlBodyPane_ctl08_ctl01_gvValuationAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], ["2026", "R3", "101", "$99,999", "$200,000", "$300,000"])}<table class="tabular-data" id="ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr"`)
+    .replace('<table class="tabular-data" id="ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt"', `${current("ctlBodyPane_ctl10_ctl01_gvValuationAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], ["2026", "$40,000", "$80,000", "$120,000"])}<table class="tabular-data" id="ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt"`)
+    .replace('["Att Garage Sq Ft", "400"]', '["Att Garage Sq Ft", "500"]')
+    .replace("<td><span>400</span></td>", "<td><span>500</span></td>");
+  const plain = run(html);
+  const { mapCalls, ...mapped } = run(html, { withMap: true });
+  sameData(mapped, plain);
+  const sel = (entity, field) => mapCalls.filter((c) => c.target.entity === entity && c.target.field === field).map((c) => c.selector);
+  const inCurrent = (s) => s.startsWith("#ctlBodyPane_ctl08_ctl01_gvValuationAppr ") || s.startsWith("#ctlBodyPane_ctl10_ctl01_gvValuationAsmt ");
+  assert.equal(sel("tax_2026", "property_market_value_amount").filter(inCurrent).length, 1, "the same total in both tables");
+  assert.equal(sel("tax_2026", "property_assessed_value_amount").filter(inCurrent).length, 1);
+  assert.equal(sel("tax_2026", "property_land_amount").filter(inCurrent).length, 0, "a disagreeing cell is not a source");
+  assert.equal(sel("tax_2025", "property_market_value_amount").filter(inCurrent).length, 0, "no current row for 2025");
+  assert.equal(sel("property", "property_type").filter(inCurrent).length, 2, "the year's LUC and class, shown twice");
+  // the card's garage (500) is not the sum of its sections (150 + 250): only the card is a source
+  const garage = mapCalls.filter((c) => /^layout_\d+$/.test(c.target.entity) && c.target.field === "size_square_feet").map((c) => c.text);
+  assert.ok(garage.includes("500") && !garage.includes("150") && !garage.includes("250"));
+  // a buyer who is not the owner is read from the grantee alone
+  assert.deepEqual(mapCalls.filter((c) => c.target.entity === "person_1" && c.target.field === "last_name").map((c) => c.text), ["ROE RICHARD"]);
 });
