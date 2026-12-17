@@ -1,0 +1,11 @@
+{
+  "key": "union-nc-monroe-cityview",
+  "name": "City of Monroe CityView Permit Locator",
+  "vendor": "cityview",
+  "state": "NC",
+  "county": "union",
+  "fips": "37179",
+  "endpoint": "https://cvportal.monroenc.org/Portal/Permit/Locator",
+  "status": "recorded",
+  "reason": "Recorded: the shared CityView reader (permit/cityview.js) lists by the year inside the application number (letters + 4-digit year, e.g. PRBD2025003177). Monroe's numbers are PR + 2-digit year + sequence (PR17202608 = application of 2017-06-02, type 'LEGACY RESIDENTIAL ADD AND ALTER'), so the locator search '2026' returned only legacy numbers that merely contain '2026' and the reader kept none (prepare: 0 rows, 3 requests). Searches 'PR26', 'BP26', '2026-' returned no rows: no current-year application was found in the portal. Needs a Monroe-specific number rule or another listing (no date search in CityView). No script committed."
+}

@@ -1,0 +1,11 @@
+{
+  "key": "brunswick-nc-county-bcms",
+  "name": "Brunswick County Public Permit Portal (BCMS)",
+  "vendor": "custom",
+  "state": "NC",
+  "county": "brunswick",
+  "fips": "37019",
+  "endpoint": "http://apps.brunsco.net/bcms/dashboard/#/permitSearch",
+  "status": "recorded",
+  "reason": "Recorded: apps.brunsco.net/bcms is the county's AngularJS staff app (BCMS: payments, refunds, inspections). Its production config (bcms/components/config/config.js, read 2026-12-17) sends every data call to intranet hosts (https://apps.brunswick.int/api/BCMS_API/api/, lfapp.brunswick.int, bc-sql.brunswick.int) and sets withCredentials; no public permit API answers from the public host. Not scriptable without the internal API (5 requests: robots 404, dashboard page, two config files)."
+}

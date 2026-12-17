@@ -1,0 +1,11 @@
+{
+  "key": "henderson-nc-county-pnipwa",
+  "name": "Henderson County Permits and Inspections search",
+  "vendor": "custom",
+  "state": "NC",
+  "county": "henderson",
+  "fips": "37089",
+  "endpoint": "https://taxinfo.hendersoncountync.gov/pnipwa/",
+  "status": "recorded",
+  "reason": "Recorded: the date-range search works up to its redirect (default.aspx postback -> CmdHandler.ashx?searchtype=daterange -> Search/SearchResults.aspx?cmd=search&permittype=1501&startdate=..&enddate=..), but the results page never answered: 90 s client timeouts on 2026-12-01..09 and 2026-12-09, then Cloudflare HTTP 524 (origin timeout) on the one-day search 2026-12-08 (2026-12-17). An owner search (CmdHandler.ashx?searchtype=owner) hung the same way, so SearchResults.aspx does not answer any search. No permit could be listed; not scripted. Worth one retry on another day."
+}
