@@ -47,11 +47,44 @@ export function countyParcel(parcel, pattern) {
 
 // The parcel ids whose site address (one field, or the listed parts joined with spaces) equals the street line,
 // ignoring case and repeated spaces.
-export function matchingParcels(features, L, street) {
-  const norm = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
+// Street types and directions are compared in their USPS Publication 28 abbreviation ("SEACLUSION LOOP" is the layer's
+// "SEACLUSION LP"); both sides map the same way, so a street name is never changed, only spelled one way.
+const USPS = {
+  ALLEY: 'ALY', AVENUE: 'AVE', AV: 'AVE', BOULEVARD: 'BLVD', BLV: 'BLVD', CIRCLE: 'CIR', CIRCL: 'CIR', COURT: 'CT', COVE: 'CV',
+  CROSSING: 'XING', DRIVE: 'DR', DRV: 'DR', EXPRESSWAY: 'EXPY', HIGHWAY: 'HWY', HWAY: 'HWY', LANE: 'LN', LOOP: 'LP', PARKWAY: 'PKWY',
+  PKY: 'PKWY', PLACE: 'PL', PLAZA: 'PLZ', POINT: 'PT', ROAD: 'RD', RIDGE: 'RDG', SQUARE: 'SQ', STREET: 'ST', STR: 'ST', TERRACE: 'TER',
+  TERR: 'TER', TRAIL: 'TRL', TRL: 'TRL', TRAILS: 'TRLS', WAY: 'WAY', RUN: 'RUN', PIKE: 'PIKE', PASS: 'PASS', PATH: 'PATH', BEND: 'BND',
+  CREEK: 'CRK', CRESCENT: 'CRES', GLEN: 'GLN', GROVE: 'GRV', HEIGHTS: 'HTS', HOLLOW: 'HOLW', LANDING: 'LNDG', MEADOWS: 'MDWS',
+  ORCHARD: 'ORCH', PARK: 'PARK', TRACE: 'TRCE', VIEW: 'VW', VILLAGE: 'VLG', VISTA: 'VIS', WALK: 'WALK',
+  NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW',
+}
+export const streetKey = (v) => String(v == null ? '' : v).toUpperCase().replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean).map((w) => USPS[w] || w).join(' ')
+
+// A unit printed after the street line ("11725 FOX RD #C", "3500 OLEANDER DR UNIT E22"): { street, unit } or null.
+export function splitUnit(street) {
+  const m = /^(.*?\d.*?\S)\s*(?:#\s*|\b(?:UNIT|APT|APARTMENT|STE|SUITE|BLDG|BUILDING|LOT|SPC|SPACE|RM|ROOM)\b\.?\s*#?\s*)([A-Z0-9][A-Z0-9 -]*)$/i.exec(String(street).trim())
+  return m ? { street: m[1].trim(), unit: m[2].trim() } : null
+}
+
+const situsLine = (a, L) => {
   const parts = Array.isArray(L.situs) ? L.situs : null
-  const line = (a) => (parts ? parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' ') : a[L.situs])
-  return [...new Set(features.filter((f) => norm(line(f.attributes)) === norm(street)).map((f) => String(f.attributes[L.idField]).trim()))]
+  return parts ? parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' ') : a[L.situs]
+}
+
+// The parcel ids whose site address equals the street line, ignoring case, repeated spaces and the spelling of street
+// types and directions. A street line with a unit that no parcel carries is matched on its building address only when
+// exactly one parcel has that address and no parcel at that number carries a unit there (a building on one parcel,
+// not per-unit condominium parcels); otherwise it matches nothing.
+export function matchingParcels(features, L, street) {
+  const ids = (key) => [...new Set(features.filter((f) => streetKey(situsLine(f.attributes, L)) === key).map((f) => String(f.attributes[L.idField]).trim()))]
+  const exact = ids(streetKey(street))
+  if (exact.length) return exact
+  const u = splitUnit(street)
+  if (!u) return exact
+  const bare = streetKey(u.street)
+  const unitParcels = features.filter((f) => { const k = streetKey(situsLine(f.attributes, L)); return k !== bare && k.startsWith(bare + ' ') })
+  const one = ids(bare)
+  return one.length === 1 && !unitParcels.length ? one : []
 }
 
 // The one site address the county parcel layer gives a parcel (`addressLookup`: { layer, idField, situs (a field, or
@@ -64,7 +97,8 @@ export function addressFromFeatures(features, L, state) {
   for (const f of features) {
     const a = f.attributes || {}
     const line = norm(parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' '))
-    if (!/^\d+[A-Z]?\s+\S/.test(line)) continue
+    // a house number and a street; a grid road name alone (Indiana '600 N' is County Road 600 North) is no site address
+    if (!/^\d+[A-Z]?\s+\S/.test(line) || /^\d+[A-Z]?\s+(N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)$/.test(line)) continue
     const city = L.city ? norm(a[L.city]) : ''
     const zip = L.zip ? (String(a[L.zip] == null ? '' : a[L.zip]).match(/\d{5}/) || [''])[0] : ''
     found.add([line, city, [L.state || state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))
@@ -93,6 +127,59 @@ async function lookupAddress(L, parcel, state, saveTo) {
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
 // in the county parcel layer (`parcelLookup`: { layer, idField, situs (a field, or a list of address-part fields), zip?, where? }): one read-only query per permit,
 // through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
+// The longest word of the street name: not the house number, a unit, a direction or a street type.
+export function nameWord(street) {
+  const u = splitUnit(street)
+  const words = (u ? u.street : String(street)).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).slice(1)
+  const skip = new Set([...Object.keys(USPS), ...Object.values(USPS)])
+  const w = words.filter((x) => /^[A-Z][A-Z0-9]{2,}$/.test(x) && !skip.has(x)).sort((a, b) => b.length - a.length)[0]
+  return w || null
+}
+
+// A permit parcel number in another format than the county's that the county layer itself carries in a second field
+// (`parcelLookup.byParcel`: NC OneMap altparno, the county's own PIN next to its parno): one read-only query, linked only
+// when exactly one county parcel id has that number.
+//
+// `byParcel` is either a field name of the lookup layer itself (NC altparno) or its own layer:
+// { layer, field, idField, where?, source } (St. Joseph IN: SJCGIS Parcel25 prints the key number PARCELID next to the
+// state parcel number PARCELSTAT). The county id found must also fit the source's parcelPattern.
+export function byParcelLayer(L) {
+  const b = L.byParcel
+  if (!b) return null
+  if (typeof b === 'string') return { layer: L.layer, idField: L.idField, byParcel: b, where: L.where }
+  if (!b.layer || !b.field || !b.idField) throw new Error('parcelLookup.byParcel needs layer, field and idField')
+  return { layer: b.layer, idField: b.idField, byParcel: b.field, where: b.where }
+}
+
+export function pickByParcel(features, L, printed, pattern) {
+  const ids = parcelsByNumber(features.filter((f) => String(f.attributes[L.byParcel]).trim() === String(printed).trim()), L)
+  if (ids.length !== 1) return { reason: ids.length ? `${L.byParcel} ${printed} is on ${ids.length} parcels` : `no parcel has ${L.byParcel} ${printed}` }
+  if (pattern && !new RegExp(pattern).test(ids[0])) return { reason: `${L.idField} ${ids[0]} for ${printed} is not in the county format` }
+  return { parcel: ids[0] }
+}
+
+export function parcelsByNumber(features, L) {
+  return [...new Set(features.map((f) => String(f.attributes[L.idField] == null ? '' : f.attributes[L.idField]).trim()).filter(Boolean))]
+}
+
+async function lookupByParcel(L, printed, saveTo, pattern) {
+  const conds = [`${L.byParcel} = '${String(printed).replace(/'/g, "''")}'`]
+  if (L.where) conds.push(L.where)
+  const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, L.byParcel].join(','), returnGeometry: 'false', resultRecordCount: '50', f: 'json' })
+  const host = makeHost({ outDir: path.dirname(saveTo) })
+  try {
+    const r = await host.tools.http.request({ url: L.layer + '?' + q, headers: { accept: 'application/json' } })
+    fs.writeFileSync(saveTo, r.body)
+    const j = JSON.parse(r.body.toString('utf8'))
+    if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
+    return pickByParcel(j.features, L, printed, pattern)
+  } catch (e) {
+    return { reason: 'lookup failed: ' + String(e.message).slice(0, 200) }
+  } finally {
+    host.cleanup()
+  }
+}
+
 async function lookupParcel(L, address, saveTo) {
   const street = address.split(',')[0].trim().toUpperCase().replace(/\s+/g, ' ')
   const zipM = /(\d{5})\s*$/.exec(address)
@@ -103,13 +190,22 @@ async function lookupParcel(L, address, saveTo) {
   const conds = [parts ? `${parts[0]} = ${L.numberNumeric ? num[1] : `'${num[1]}'`}` : `${L.situs} LIKE '${num[1]} %'`]
   if (L.where) conds.push(L.where)
   if (L.zip && zipM) conds.push(L.zipNumber ? `${L.zip} = ${zipM[1]}` : `${L.zip} LIKE '${zipM[1]}%'`)
-  const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, ...(parts || [L.situs])].join(','), returnGeometry: 'false', resultRecordCount: '500', f: 'json' })
+  const query = (cs) => new URLSearchParams({ where: cs.join(' AND '), outFields: [L.idField, ...(parts || [L.situs])].join(','), returnGeometry: 'false', resultRecordCount: '500', f: 'json' })
   const host = makeHost({ outDir: path.dirname(saveTo) })
   try {
-    const r = await host.tools.http.request({ url: L.layer + '?' + q, headers: { accept: 'application/json' } })
+    let r = await host.tools.http.request({ url: L.layer + '?' + query(conds), headers: { accept: 'application/json' } })
     fs.writeFileSync(saveTo, r.body)
-    const j = JSON.parse(r.body.toString('utf8'))
+    let j = JSON.parse(r.body.toString('utf8'))
     if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
+    // more than one page at this house number (a whole county's "60 ..." lines): ask again for the street's longest
+    // name word too. Only a narrower candidate list; the exact comparison below is unchanged.
+    const word = j.exceededTransferLimit && !parts ? nameWord(street) : null
+    if (word) {
+      r = await host.tools.http.request({ url: L.layer + '?' + query([...conds, `UPPER(${L.situs}) LIKE '%${word}%'`]), headers: { accept: 'application/json' } })
+      fs.writeFileSync(saveTo.replace(/\.json$/, '') + '-narrow.json', r.body)
+      j = JSON.parse(r.body.toString('utf8'))
+      if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
+    }
     const ids = matchingParcels(j.features, L, street)
     if (j.exceededTransferLimit) return { reason: 'too many candidates', candidates: j.features.length }
     if (ids.length === 1) return { parcel: ids[0], candidates: j.features.length }
@@ -198,6 +294,16 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       }
     }
     p.link = cfg.seed ? 'seed: ' + cfg.seed.layer : norm.parcel ? 'source parcel number' : null
+    if (!norm.parcel && p.sourceParcel && cfg.parcelLookup && cfg.parcelLookup.byParcel) {
+      const BL = byParcelLayer(cfg.parcelLookup)
+      const found = await lookupByParcel(BL, p.sourceParcel, path.join(work, 'byparcel-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'), cfg.parcelPattern)
+      p.byParcel = found
+      if (found.parcel) {
+        norm.parcel = found.parcel
+        p.parcel = found.parcel
+        p.link = `source parcel ${p.sourceParcel} = ${BL.byParcel} of county parcel ${found.parcel} in ${BL.layer}`
+      }
+    }
     if (!norm.parcel && address && cfg.parcelLookup) {
       const found = await lookupParcel(cfg.parcelLookup, address, path.join(work, 'lookup-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
       p.lookup = found
