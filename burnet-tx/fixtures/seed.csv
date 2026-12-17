@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-102985,102985,GET,https://services8.arcgis.com/WB9lDuPLSvoToaB9/arcgis/rest/services/BurnetCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=102985""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","611 CR 115, BURNET, TX 78611",Burnet,48053
-19146,19146,GET,https://services8.arcgis.com/WB9lDuPLSvoToaB9/arcgis/rest/services/BurnetCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=19146""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","105 ROBIN RD, HIGHLAND HAVEN, TX 78654",Burnet,48053
-5392,5392,GET,https://services8.arcgis.com/WB9lDuPLSvoToaB9/arcgis/rest/services/BurnetCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=5392""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2812 LAKEVIEW, GRANITE SHOALS, TX 78654",Burnet,48053

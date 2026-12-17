@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-050       014,050       014,GET,https://services3.arcgis.com/VVvJP2fdheq4kcpy/arcgis/rest/services/OpenGov/FeatureServer/1/query,"{""where"":[""CNTY_PIN='050       014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","835 FOG RD NE, RESACA, GA 30735",Gordon,13129
-050       002,050       002,GET,https://services3.arcgis.com/VVvJP2fdheq4kcpy/arcgis/rest/services/OpenGov/FeatureServer/1/query,"{""where"":[""CNTY_PIN='050       002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","160 BRYANT RD NE, RESACA, GA 30735",Gordon,13129
-050       012,050       012,GET,https://services3.arcgis.com/VVvJP2fdheq4kcpy/arcgis/rest/services/OpenGov/FeatureServer/1/query,"{""where"":[""CNTY_PIN='050       012'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","830 FOG RD NE, RESACA, GA 30735",Gordon,13129

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-3546-53-0698,3546-53-0698,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Gaston' AND parno='3546-53-0698'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","812 BOULWARE AVE, NC",Gaston,37071
-3546-74-2045,3546-74-2045,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Gaston' AND parno='3546-74-2045'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1518 N CHESTER ST, NC",Gaston,37071
-3546-53-1668,3546-53-1668,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Gaston' AND parno='3546-53-1668'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","806 BOULWARE AVE, NC",Gaston,37071

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-593700622987,593700622987,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Surry' AND parno='593700622987'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","159 SANDOLLAR LN, NC",Surry,37171
-496500972575,496500972575,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Surry' AND parno='496500972575'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2432 DOBBINS MILL RD, NC",Surry,37171
-590900163333701,590900163333701,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Surry' AND parno='590900163333701'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2130 RED BRUSH RD, NC",Surry,37171

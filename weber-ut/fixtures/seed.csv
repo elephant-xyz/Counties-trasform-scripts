@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-153040007,153040007,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Weber_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='153040007'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2494 S 4150 W, UT",Weber,49057
-093260004,093260004,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Weber_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='093260004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5107 S 3375 W, ROY, UT",Weber,49057
-140840011,140840011,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Weber_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='140840011'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1538 27TH ST, OGDEN, UT",Weber,49057

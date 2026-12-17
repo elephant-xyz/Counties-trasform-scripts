@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-9495-74-8224,9495-74-8224,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cumberland' AND parno='9495-74-8224'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3005 BANKHEAD DR, NC",Cumberland,37051
-0540-24-0749,0540-24-0749,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cumberland' AND parno='0540-24-0749'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5807 RAINSFORD DR, NC",Cumberland,37051
-0476-79-7880,0476-79-7880,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cumberland' AND parno='0476-79-7880'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4980 HIGH BRANCH CT, NC",Cumberland,37051

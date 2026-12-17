@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-R83560841739150,R83560841739150,GET,https://assessor.tulsacounty.org/Property/Info,"{""accountNo"":[""R83560841739150""]}","4216 W OAKRIDGE ST S, BROKEN ARROW, OK 74012",Tulsa,40143
-R83560841739160,R83560841739160,GET,https://assessor.tulsacounty.org/Property/Info,"{""accountNo"":[""R83560841739160""]}","4212 W OAKRIDGE ST S, BROKEN ARROW, OK 74012",Tulsa,40143
-R78705841553660,R78705841553660,GET,https://assessor.tulsacounty.org/Property/Info,"{""accountNo"":[""R78705841553660""]}","1013 W OAK RIDGE ST S, BROKEN ARROW, OK 74012",Tulsa,40143

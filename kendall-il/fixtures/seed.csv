@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-03-07-276-005,03-07-276-005,GET,https://maps.co.kendall.il.us/server/rest/services/Hosted/Current_Cadastral_Features/FeatureServer/1/query,"{""where"":[""pin='03-07-276-005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9 SHELL CT, IL",Kendall,17093
-02-11-251-007,02-11-251-007,GET,https://maps.co.kendall.il.us/server/rest/services/Hosted/Current_Cadastral_Features/FeatureServer/1/query,"{""where"":[""pin='02-11-251-007'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8 E HIGHLAND DR, IL",Kendall,17093
-05-08-476-002,05-08-476-002,GET,https://maps.co.kendall.il.us/server/rest/services/Hosted/Current_Cadastral_Features/FeatureServer/1/query,"{""where"":[""pin='05-08-476-002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10196 LEGION RD, IL",Kendall,17093

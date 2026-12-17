@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-2451402001,2451402001,GET,https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/36/query,"{""where"":[""TMS='2451402001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","16 E FIRST ST, SC",Anderson,45007
-2720011023,2720011023,GET,https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/36/query,"{""where"":[""TMS='2720011023'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","961 TODD RD, SC",Anderson,45007
-720010014,720010014,GET,https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/36/query,"{""where"":[""TMS='720010014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","317 GRAY DR, SC",Anderson,45007

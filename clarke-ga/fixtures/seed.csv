@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-172C1 J002,172C1 J002,GET,https://services2.arcgis.com/xSEULKvB31odt3XQ/arcgis/rest/services/Parcel/FeatureServer/0/query,"{""where"":[""PARCEL_NO='172C1 J002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","143 INGLEWOOD AVE, GA",Clarke,13059
-114D4 C001,114D4 C001,GET,https://services2.arcgis.com/xSEULKvB31odt3XQ/arcgis/rest/services/Parcel/FeatureServer/0/query,"{""where"":[""PARCEL_NO='114D4 C001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","195 LYNDON AVE, GA",Clarke,13059
-163A2 B004,163A2 B004,GET,https://services2.arcgis.com/xSEULKvB31odt3XQ/arcgis/rest/services/Parcel/FeatureServer/0/query,"{""where"":[""PARCEL_NO='163A2 B004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","155 MANDY DR, GA",Clarke,13059

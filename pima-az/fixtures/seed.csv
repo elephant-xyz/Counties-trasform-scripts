@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-10101003E,10101003E,GET,https://gisdata.pima.gov/arcgis1/rest/services/GISOpenData/LandRecords/MapServer/12/query,"{""where"":[""PARCEL='10101003E'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2150 W ORANGE GROVE RD, AZ",Pima,04019
-101013770,101013770,GET,https://gisdata.pima.gov/arcgis1/rest/services/GISOpenData/LandRecords/MapServer/12/query,"{""where"":[""PARCEL='101013770'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7040 N MONA LISA RD, AZ",Pima,04019
-101013780,101013780,GET,https://gisdata.pima.gov/arcgis1/rest/services/GISOpenData/LandRecords/MapServer/12/query,"{""where"":[""PARCEL='101013780'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2474 W DONATELLO WY, AZ",Pima,04019

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-2400024,2400024,GET,https://services3.arcgis.com/3Ukh5HzAdI6WZ3KP/arcgis/rest/services/Parcels_07162026/FeatureServer/0/query,"{""where"":[""parcelid='2400024'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2170 VANDERHOOF RD, OH",Summit,39153
-2305602,2305602,GET,https://services3.arcgis.com/3Ukh5HzAdI6WZ3KP/arcgis/rest/services/Parcels_07162026/FeatureServer/0/query,"{""where"":[""parcelid='2305602'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2328 MINERAL RIGHTS, OH",Summit,39153
-2305178,2305178,GET,https://services3.arcgis.com/3Ukh5HzAdI6WZ3KP/arcgis/rest/services/Parcels_07162026/FeatureServer/0/query,"{""where"":[""parcelid='2305178'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1462& 1542 MC TWEED LN, OH",Summit,39153

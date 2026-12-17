@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-196091,196091,GET,https://services8.arcgis.com/hkhKI6Qq7rjvBjZU/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""LRSN=196091""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7115 GLENHAVEN DR, TN",Williamson,47187
-228451,228451,GET,https://services8.arcgis.com/hkhKI6Qq7rjvBjZU/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""LRSN=228451""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","225 LIGHTHOUSE TER, TN",Williamson,47187
-215645,215645,GET,https://services8.arcgis.com/hkhKI6Qq7rjvBjZU/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""LRSN=215645""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1112 CLAIRMONTE DR, TN",Williamson,47187

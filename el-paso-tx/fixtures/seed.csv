@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-197215,197215,GET,https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query,"{""where"":[""PropID=197215""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5799 W VALLEY CIR, TX",El Paso,48141
-379197,379197,GET,https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query,"{""where"":[""PropID=379197""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","718 JACKSON ST, TX",El Paso,48141
-282532,282532,GET,https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query,"{""where"":[""PropID=282532""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","376 JARDIN BELLO AVE, TX",El Paso,48141

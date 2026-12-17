@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-04049030000,04049030000,GET,https://maps8.stlouis-mo.gov/arcgis/rest/services/ASSESSOR/Assessor_Public_Parcels/MapServer/11/query,"{""where"":[""ParcelId='04049030000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1720 S TUCKER BLVD, MO 63104",St. Louis city,29510
-04639120000,04639120000,GET,https://maps8.stlouis-mo.gov/arcgis/rest/services/ASSESSOR/Assessor_Public_Parcels/MapServer/11/query,"{""where"":[""ParcelId='04639120000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","815 RUTGER ST, MO 63104",St. Louis city,29510
-02669010000,02669010000,GET,https://maps8.stlouis-mo.gov/arcgis/rest/services/ASSESSOR/Assessor_Public_Parcels/MapServer/11/query,"{""where"":[""ParcelId='02669010000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","900 N TUCKER BLVD, MO 63101",St. Louis city,29510

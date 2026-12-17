@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-0172700000175,0172700000175,GET,https://services3.arcgis.com/4PNQOtAivErR7nbT/ArcGIS/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PARCELNB='0172700000175'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","35100 E 88TH AVE, CO",Adams,08001
-0182100000072,0182100000072,GET,https://services3.arcgis.com/4PNQOtAivErR7nbT/ArcGIS/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PARCELNB='0182100000072'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","21861 E 26TH AVE, AURORA, CO",Adams,08001
-0182100000073,0182100000073,GET,https://services3.arcgis.com/4PNQOtAivErR7nbT/ArcGIS/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PARCELNB='0182100000073'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","22031 E 26TH AVE, CO",Adams,08001

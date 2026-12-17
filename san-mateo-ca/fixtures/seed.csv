@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-134092980,134092980,GET,https://services.arcgis.com/yq3FgOI44hYHAFVZ/arcgis/rest/services/Active__Parcels_2/FeatureServer/32/query,"{""where"":[""APN='134092980'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","103 LIGHTHOUSE LN, CA",San Mateo,06081
-048383080,048383080,GET,https://services.arcgis.com/yq3FgOI44hYHAFVZ/arcgis/rest/services/Active__Parcels_2/FeatureServer/32/query,"{""where"":[""APN='048383080'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2029 BORDEAUX LN, CA",San Mateo,06081
-117170750,117170750,GET,https://services.arcgis.com/yq3FgOI44hYHAFVZ/arcgis/rest/services/Active__Parcels_2/FeatureServer/32/query,"{""where"":[""APN='117170750'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","400 MARINERS ISLAND BLVD 325, CA",San Mateo,06081

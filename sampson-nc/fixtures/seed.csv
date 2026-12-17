@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-14015888301,14015888301,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Sampson' AND parno='14015888301'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","795 JADA ALLEN RD, NC",Sampson,37163
-14014005401,14014005401,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Sampson' AND parno='14014005401'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10130 GREENPATH RD, NC",Sampson,37163
-14020913106,14020913106,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Sampson' AND parno='14020913106'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1065 JADA ALLEN RD, NC",Sampson,37163

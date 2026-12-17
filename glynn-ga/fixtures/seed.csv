@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-01-03384,01-03384,GET,https://services.arcgis.com/5iWzb1srkjPDXmpL/arcgis/rest/services/CAMA_Data_2026/FeatureServer/0/query,"{""where"":[""PARCEL_ID='01-03384'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2319 WOLFE ST, GA 31520",Glynn,13127
-04-04046,04-04046,GET,https://services.arcgis.com/5iWzb1srkjPDXmpL/arcgis/rest/services/CAMA_Data_2026/FeatureServer/0/query,"{""where"":[""PARCEL_ID='04-04046'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","308 SEVENTH ST, SAINT SIMONS ISLAND, GA 31522",Glynn,13127
-03-15160,03-15160,GET,https://services.arcgis.com/5iWzb1srkjPDXmpL/arcgis/rest/services/CAMA_Data_2026/FeatureServer/0/query,"{""where"":[""PARCEL_ID='03-15160'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","103 NORTHWIND DR, BRUNSWICK, GA 31523",Glynn,13127

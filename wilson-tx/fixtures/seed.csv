@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-11966,11966,GET,https://services6.arcgis.com/k8X7ZqKHDjdLxW50/arcgis/rest/services/WilsonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=11966""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10106 FM 1344, FLORESVILLE, TX 78114",Wilson,48493
-20753,20753,GET,https://services6.arcgis.com/k8X7ZqKHDjdLxW50/arcgis/rest/services/WilsonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=20753""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","220 LAKE VIEW CIR, LA VERNIA, TX 78121",Wilson,48493
-22901,22901,GET,https://services6.arcgis.com/k8X7ZqKHDjdLxW50/arcgis/rest/services/WilsonCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=22901""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","102 SHADY OAKS DR, FLORESVILLE, TX 78114",Wilson,48493

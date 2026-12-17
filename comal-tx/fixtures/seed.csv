@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-19557,19557,GET,https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=19557""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","547 COYOTE RIDGE, SPRING BRANCH, TX 78070",Comal,48091
-19259,19259,GET,https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=19259""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8834 GARDEN RIDGE, SAN ANTONIO, TX 78266",Comal,48091
-16997,16997,GET,https://services7.arcgis.com/Yz6eib2o8WvEgWq8/arcgis/rest/services/ComalCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=16997""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2630 PONDEROSA, NEW BRAUNFELS, TX 78132",Comal,48091

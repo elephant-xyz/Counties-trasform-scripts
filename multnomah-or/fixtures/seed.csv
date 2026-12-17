@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-R262892,R262892,GET,https://www3.multco.us/gisagspublic/rest/services/DART/Taxlots_Orion_Public/MapServer/0/query,"{""where"":[""PROPID='R262892'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10718 NE 5TH AVE, PORTLAND, OR 97211",Multnomah,41051
-R262891,R262891,GET,https://www3.multco.us/gisagspublic/rest/services/DART/Taxlots_Orion_Public/MapServer/0/query,"{""where"":[""PROPID='R262891'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10714 NE 5TH AVE, PORTLAND, OR 97211",Multnomah,41051
-R262890,R262890,GET,https://www3.multco.us/gisagspublic/rest/services/DART/Taxlots_Orion_Public/MapServer/0/query,"{""where"":[""PROPID='R262890'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10710 NE 5TH AVE, PORTLAND, OR 97211",Multnomah,41051

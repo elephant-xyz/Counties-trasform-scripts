@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-966087281900,966087281900,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lee' AND parno='966087281900'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","169 WOOD WEDGE WAY, NC",Lee,37105
-964279303600,964279303600,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lee' AND parno='964279303600'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","325 STEELE ST, NC",Lee,37105
-964295627300,964295627300,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lee' AND parno='964295627300'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1014 WOODLAND AVE, NC",Lee,37105

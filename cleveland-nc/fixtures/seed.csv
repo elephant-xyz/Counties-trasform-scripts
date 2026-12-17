@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-10009,10009,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cleveland' AND parno='10009'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","304 CAMPBELL CIR, NC",Cleveland,37045
-44716,44716,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cleveland' AND parno='44716'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","146 YARBRO RD, NC",Cleveland,37045
-30526,30526,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Cleveland' AND parno='30526'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","506 FROST PL, NC",Cleveland,37045

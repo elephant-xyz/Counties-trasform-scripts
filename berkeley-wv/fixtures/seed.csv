@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-02050001002800000000,02050001002800000000,GET,https://mapwv.gov/Assessment/Detail,"{""PID"":[""02050001002800000000""]}","108 & 110 E MAIN ST, WV",Berkeley,54003
-0206004D011400000000,0206004D011400000000,GET,https://mapwv.gov/Assessment/Detail,"{""PID"":[""0206004D011400000000""]}","1004 SUSHRUTA DR, WV",Berkeley,54003
-02070013002900210000,02070013002900210000,GET,https://mapwv.gov/Assessment/Detail,"{""PID"":[""02070013002900210000""]}","428 TORYTOWN RD, WV",Berkeley,54003

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-R080085,R080085,GET,https://services5.arcgis.com/KgTmADyzXWOLUPKd/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PIN='R080085'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","18266 Highmeadow Cir, FLINT, TX 75762",Smith,48423
-R225429,R225429,GET,https://services5.arcgis.com/KgTmADyzXWOLUPKd/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PIN='R225429'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3611 Mineola Hwy, TYLER, TX 75702",Smith,48423
-R108964,R108964,GET,https://services5.arcgis.com/KgTmADyzXWOLUPKd/arcgis/rest/services/Parcels/FeatureServer/0/query,"{""where"":[""PIN='R108964'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1520 W Northwest Loop 323, TYLER, TX 75702",Smith,48423

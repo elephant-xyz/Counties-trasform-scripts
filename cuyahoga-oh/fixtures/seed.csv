@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-00101014,00101014,GET,https://gis.cuyahogacounty.gov/server/rest/services/CCFO/Parcel_Fabric_Taxparcels/FeatureServer/0/query,"{""where"":[""parcel_id='00101014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","11616 EDGEWATER DR, CLEVELAND, OH 44102",Cuyahoga,39035
-00107004,00107004,GET,https://gis.cuyahogacounty.gov/server/rest/services/CCFO/Parcel_Fabric_Taxparcels/FeatureServer/0/query,"{""where"":[""parcel_id='00107004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1315 W 95 ST, CLEVELAND, OH 44102",Cuyahoga,39035
-00117025,00117025,GET,https://gis.cuyahogacounty.gov/server/rest/services/CCFO/Parcel_Fabric_Taxparcels/FeatureServer/0/query,"{""where"":[""parcel_id='00117025'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10512 CLIFTON RD, CLEVELAND, OH 44102",Cuyahoga,39035

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-0670266500,0670266500,GET,https://gis.co.fairfield.oh.us/arcgis/rest/services/OpenData/ParcelBoundaries/MapServer/0/query,"{""where"":[""PIN='0670266500'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","570 BALTIMORE-SOMERSET RD NE, OH",Fairfield,39045
-0670266400,0670266400,GET,https://gis.co.fairfield.oh.us/arcgis/rest/services/OpenData/ParcelBoundaries/MapServer/0/query,"{""where"":[""PIN='0670266400'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","570 BALTIMORE-SOMERSET RD NE, OH",Fairfield,39045
-0670000600,0670000600,GET,https://gis.co.fairfield.oh.us/arcgis/rest/services/OpenData/ParcelBoundaries/MapServer/0/query,"{""where"":[""PIN='0670000600'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","36 BALTIMORE-SOMERSET RD NE, OH",Fairfield,39045

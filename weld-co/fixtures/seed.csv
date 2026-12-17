@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-002933000002,002933000002,GET,https://services.arcgis.com/ewjSqmSyHJnkfBLL/ArcGIS/rest/services/Parcels_open_data/FeatureServer/0/query,"{""where"":[""PARCEL='002933000002'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","540 CR 134, CO",Weld,08123
-003120000004,003120000004,GET,https://services.arcgis.com/ewjSqmSyHJnkfBLL/ArcGIS/rest/services/Parcels_open_data/FeatureServer/0/query,"{""where"":[""PARCEL='003120000004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","67823 CR 138, CO",Weld,08123
-003132300011,003132300011,GET,https://services.arcgis.com/ewjSqmSyHJnkfBLL/ArcGIS/rest/services/Parcels_open_data/FeatureServer/0/query,"{""where"":[""PARCEL='003132300011'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","65299 CR 135, CO",Weld,08123

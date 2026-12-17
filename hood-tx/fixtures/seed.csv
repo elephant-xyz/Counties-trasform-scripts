@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-112161,112161,GET,https://services.arcgis.com/n4964dyKb7h58xBo/arcgis/rest/services/HoodCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=112161""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","550 INDIAN MOUNTAIN CT, TX",Hood,48221
-7931,7931,GET,https://services.arcgis.com/n4964dyKb7h58xBo/arcgis/rest/services/HoodCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=7931""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3102 OHIO RIVER TRL, TX",Hood,48221
-14776,14776,GET,https://services.arcgis.com/n4964dyKb7h58xBo/arcgis/rest/services/HoodCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=14776""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3808 PICA TRL, TX",Hood,48221

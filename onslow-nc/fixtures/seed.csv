@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-1115J-75,1115J-75,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Onslow' AND parno='1115J-75'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","173 BAYTREE DR, JACKSONVILLE, NC 28546",Onslow,37133
-1307B-95,1307B-95,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Onslow' AND parno='1307B-95'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","126 INVERNESS DR, HUBERT, NC 28539",Onslow,37133
-325-98,325-98,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Onslow' AND parno='325-98'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1235 MURRILL HILL RD, JACKSONVILLE, NC 28540",Onslow,37133

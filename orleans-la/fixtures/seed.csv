@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-41071531,41071531,GET,https://maps.nola.gov/server/rest/services/Assessor/Landbase_Layers/MapServer/0/query,"{""where"":[""GEOPIN=41071531""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2222 FELICIANA ST, LA",Orleans,22071
-41071532,41071532,GET,https://maps.nola.gov/server/rest/services/Assessor/Landbase_Layers/MapServer/0/query,"{""where"":[""GEOPIN=41071532""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2218 FELICIANA ST, LA",Orleans,22071
-41071533,41071533,GET,https://maps.nola.gov/server/rest/services/Assessor/Landbase_Layers/MapServer/0/query,"{""where"":[""GEOPIN=41071533""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2241 MONTEGUT ST, LA",Orleans,22071

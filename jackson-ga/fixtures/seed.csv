@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-001    001A,001    001A,GET,https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/jackson_baselayers/FeatureServer/9/query,"{""where"":[""PARCEL_NO='001    001A'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2318 ILA ROAD, GA",Jackson,13157
-001A   013A,001A   013A,GET,https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/jackson_baselayers/FeatureServer/9/query,"{""where"":[""PARCEL_NO='001A   013A'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","49 ADAMS DRIVE, GA",Jackson,13157
-001    011B,001    011B,GET,https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/jackson_baselayers/FeatureServer/9/query,"{""where"":[""PARCEL_NO='001    011B'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2564 ILA ROAD, GA",Jackson,13157

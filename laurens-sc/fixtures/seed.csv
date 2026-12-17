@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-906-01-04-208,906-01-04-208,GET,https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/5/query,"{""where"":[""TMS='906-01-04-208'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1115 SIPSEY CIR, SC",Laurens,45059
-148-00-00-027,148-00-00-027,GET,https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/5/query,"{""where"":[""TMS='148-00-00-027'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","312 STEWART ROAD, SC",Laurens,45059
-181-00-00-147,181-00-00-147,GET,https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/5/query,"{""where"":[""TMS='181-00-00-147'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","106 BIRDIE LANE, SC",Laurens,45059

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-236256,236256,GET,https://services9.arcgis.com/1l4hbpt78hjlsIcl/arcgis/rest/services/GuadalupeCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=236256""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8302 FM 1979, TX",Guadalupe,48187
-126930,126930,GET,https://services9.arcgis.com/1l4hbpt78hjlsIcl/arcgis/rest/services/GuadalupeCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=126930""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","317 TOWN CREEK WAY, TX",Guadalupe,48187
-130572,130572,GET,https://services9.arcgis.com/1l4hbpt78hjlsIcl/arcgis/rest/services/GuadalupeCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=130572""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2109 HAZELWOOD, TX",Guadalupe,48187

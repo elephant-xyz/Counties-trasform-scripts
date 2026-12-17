@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-056190012000,056190012000,GET,https://gis.yuba.org/arcgis/rest/services/Public/Parcels_Public/MapServer/0/query,"{""where"":[""APN='056190012000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","16373 FRENCHTOWN RD, CA",Yuba,06115
-015780009000,015780009000,GET,https://gis.yuba.org/arcgis/rest/services/Public/Parcels_Public/MapServer/0/query,"{""where"":[""APN='015780009000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","724 SPRUCE AVE, CA",Yuba,06115
-014944008000,014944008000,GET,https://gis.yuba.org/arcgis/rest/services/Public/Parcels_Public/MapServer/0/query,"{""where"":[""APN='014944008000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1352 EIFFEL DR, CA",Yuba,06115

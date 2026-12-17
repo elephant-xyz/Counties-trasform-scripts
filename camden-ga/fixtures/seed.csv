@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-127A   017B,127A   017B,GET,https://services3.arcgis.com/feUM6sTOP0Mfde8s/arcgis/rest/services/Juvare_Parcels/FeatureServer/0/query,"{""where"":[""Name='127A   017B'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","42 PHOENIX, GA",Camden,13039
-133M   028,133M   028,GET,https://services3.arcgis.com/feUM6sTOP0Mfde8s/arcgis/rest/services/Juvare_Parcels/FeatureServer/0/query,"{""where"":[""Name='133M   028'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","76 AVONDALE, GA",Camden,13039
-135I   032,135I   032,GET,https://services3.arcgis.com/feUM6sTOP0Mfde8s/arcgis/rest/services/Juvare_Parcels/FeatureServer/0/query,"{""where"":[""Name='135I   032'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","110 PELICAN POINT, GA",Camden,13039

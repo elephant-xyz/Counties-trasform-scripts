@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-510105,510105,GET,https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query,"{""where"":[""TAXACCT='510105'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24495 BUTTEVILLE RD NE, OR",Marion,41047
-510104,510104,GET,https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query,"{""where"":[""TAXACCT='510104'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24485 BUTTEVILLE RD NE, OR",Marion,41047
-510097,510097,GET,https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query,"{""where"":[""TAXACCT='510097'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24405 BUTTEVILLE RD NE, OR",Marion,41047

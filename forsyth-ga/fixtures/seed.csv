@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-184   270,184   270,GET,https://geo.forsythco.com/gis/rest/services/Public/Tax_Parcel/FeatureServer/0/query,"{""where"":[""PARCELID='184   270'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7960 SHAKERAG TRCE, GA",Forsyth,13117
-184   435,184   435,GET,https://geo.forsythco.com/gis/rest/services/Public/Tax_Parcel/FeatureServer/0/query,"{""where"":[""PARCELID='184   435'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8370 GRENADIER TRL, GA",Forsyth,13117
-163   066,163   066,GET,https://geo.forsythco.com/gis/rest/services/Public/Tax_Parcel/FeatureServer/0/query,"{""where"":[""PARCELID='163   066'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7415 GLENMAURA WAY, GA",Forsyth,13117

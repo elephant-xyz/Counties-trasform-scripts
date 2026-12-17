@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-317000628,317000628,GET,https://maps.nnva.gov/gis/rest/services/Operational/Parcel/MapServer/0/query,"{""where"":[""PARCELID='317000628'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","928 IVY AVE, VA",Newport News city,51700
-301020457,301020457,GET,https://maps.nnva.gov/gis/rest/services/Operational/Parcel/MapServer/0/query,"{""where"":[""PARCELID='301020457'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1308 30TH ST, VA",Newport News city,51700
-292030303,292030303,GET,https://maps.nnva.gov/gis/rest/services/Operational/Parcel/MapServer/0/query,"{""where"":[""PARCELID='292030303'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","230 53RD ST, VA",Newport News city,51700

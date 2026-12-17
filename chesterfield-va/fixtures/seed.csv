@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-6746659697,6746659697,GET,https://services3.arcgis.com/TsynfzBSE6sXfoLq/ArcGIS/rest/services/Cadastral/FeatureServer/3/query,"{""where"":[""GPIN='6746659697'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","23731 PEAR ORCHARD RD, VA 23120",Chesterfield,51041
-6666618934,6666618934,GET,https://services3.arcgis.com/TsynfzBSE6sXfoLq/ArcGIS/rest/services/Cadastral/FeatureServer/3/query,"{""where"":[""GPIN='6666618934'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24917 PEAR ORCHARD RD, VA 23120",Chesterfield,51041
-6686622458,6686622458,GET,https://services3.arcgis.com/TsynfzBSE6sXfoLq/ArcGIS/rest/services/Cadastral/FeatureServer/3/query,"{""where"":[""GPIN='6686622458'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","24819 PEAR ORCHARD RD, VA 23120",Chesterfield,51041

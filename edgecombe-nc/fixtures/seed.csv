@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-3747-72-7271,3747-72-7271,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Edgecombe' AND parno='3747-72-7271'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","204 E MAIN ST, NC",Edgecombe,37065
-4716-97-6757,4716-97-6757,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Edgecombe' AND parno='4716-97-6757'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","56 DAISEY CARNEY RD, NC",Edgecombe,37065
-4727-05-1931,4727-05-1931,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Edgecombe' AND parno='4727-05-1931'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","310 SPENCER DR, NC",Edgecombe,37065

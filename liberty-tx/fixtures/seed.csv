@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-141227,141227,GET,https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=141227""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1919 COUNTY ROAD 602, DAYTON, TX 77535",Liberty,48291
-298946,298946,GET,https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=298946""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2281 E GEMINI DR, SPLENDORA, TX 77372",Liberty,48291
-298925,298925,GET,https://services3.arcgis.com/LbQai106UcFy2LlR/arcgis/rest/services/LibertyCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=298925""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2197 E GEMINI DR, SPLENDORA, TX 77372",Liberty,48291

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-2654851355,2654851355,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lincoln' AND parno='2654851355'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1042 ROCKDALE RD, NC",Lincoln,37109
-2672772486,2672772486,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lincoln' AND parno='2672772486'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2481 NC 274 HWY, NC",Lincoln,37109
-2647903491,2647903491,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Lincoln' AND parno='2647903491'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1330 CROWS RD, NC",Lincoln,37109

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-04211B B009,04211B B009,GET,https://services5.arcgis.com/m528W8U8YDYeMPrQ/arcgis/rest/services/Basemap/FeatureServer/15/query,"{""where"":[""parcelid='04211B B009'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","479 CHASTLETON DR, HAMPTON, GA 30228",Clayton,13063
-04236 244004,04236 244004,GET,https://services5.arcgis.com/m528W8U8YDYeMPrQ/arcgis/rest/services/Basemap/FeatureServer/15/query,"{""where"":[""parcelid='04236 244004'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","248 INMAN RD, HAMPTON, GA 30228",Clayton,13063
-04204 211014,04204 211014,GET,https://services5.arcgis.com/m528W8U8YDYeMPrQ/arcgis/rest/services/Basemap/FeatureServer/15/query,"{""where"":[""parcelid='04204 211014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","14360 WOOLSEY RD, HAMPTON, GA 30228",Clayton,13063

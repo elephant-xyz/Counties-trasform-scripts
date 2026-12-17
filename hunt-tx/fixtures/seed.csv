@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-109925,109925,GET,https://services3.arcgis.com/GIIiqmeq0npieHV9/arcgis/rest/services/HuntCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=109925""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","296 SLAUGHTER LN, CADDO MILLS, TX 75135",Hunt,48231
-115104,115104,GET,https://services3.arcgis.com/GIIiqmeq0npieHV9/arcgis/rest/services/HuntCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=115104""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","108 E ELM ST, CAMPBELL, TX 75422",Hunt,48231
-75479,75479,GET,https://services3.arcgis.com/GIIiqmeq0npieHV9/arcgis/rest/services/HuntCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=75479""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","200 E PEARL ST, CELESTE, TX 75423",Hunt,48231

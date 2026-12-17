@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-03310005,03310005,GET,https://services.arcgis.com/9scQWTgPOi3GxJRr/arcgis/rest/services/ParcelUpdate/FeatureServer/0/query,"{""where"":[""PARCEL_NO='03310005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","135 VAN RD, GA",Effingham,13103
-03040025,03040025,GET,https://services.arcgis.com/9scQWTgPOi3GxJRr/arcgis/rest/services/ParcelUpdate/FeatureServer/0/query,"{""where"":[""PARCEL_NO='03040025'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","270 INTERSTATE CIR, GA",Effingham,13103
-0330A084B00,0330A084B00,GET,https://services.arcgis.com/9scQWTgPOi3GxJRr/arcgis/rest/services/ParcelUpdate/FeatureServer/0/query,"{""where"":[""PARCEL_NO='0330A084B00'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","137 FOURTH ST, GA",Effingham,13103

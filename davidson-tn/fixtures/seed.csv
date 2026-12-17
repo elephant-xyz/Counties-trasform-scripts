@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-00300000800,00300000800,GET,https://maps.nashville.gov/arcgis/rest/services/Cadastral/Parcels/MapServer/0/query,"{""where"":[""STANPAR='00300000800'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2628 TINNIN RD, GOODLETTSVILLE, TN 37072",Davidson,47037
-00300005300,00300005300,GET,https://maps.nashville.gov/arcgis/rest/services/Cadastral/Parcels/MapServer/0/query,"{""where"":[""STANPAR='00300005300'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2592 TINNIN RD, GOODLETTSVILLE, TN 37072",Davidson,47037
-00300000900,00300000900,GET,https://maps.nashville.gov/arcgis/rest/services/Cadastral/Parcels/MapServer/0/query,"{""where"":[""STANPAR='00300000900'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2566 TINNIN RD, GOODLETTSVILLE, TN 37072",Davidson,47037

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-071-254-30,071-254-30,GET,https://www.ocgis.com/arcpub/rest/services/Map_Layers/Parcels/MapServer/0/query,"{""where"":[""ASSESSMENT_NO='071-254-30'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1115 N VENTURA ST ANAHEIM, CA",Orange,06059
-408-295-29,408-295-29,GET,https://www.ocgis.com/arcpub/rest/services/Map_Layers/Parcels/MapServer/0/query,"{""where"":[""ASSESSMENT_NO='408-295-29'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1626 W OCCIDENTAL ST SANTA ANA, CA",Orange,06059
-142-391-20,142-391-20,GET,https://www.ocgis.com/arcpub/rest/services/Map_Layers/Parcels/MapServer/0/query,"{""where"":[""ASSESSMENT_NO='142-391-20'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","15218 VERMONT ST WESTMINSTER, CA",Orange,06059

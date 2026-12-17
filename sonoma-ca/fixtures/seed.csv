@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-001-042-010,001-042-010,GET,https://socogis.sonomacounty.ca.gov/map/rest/services/CRAPublic/ParcelsPublic/FeatureServer/0/query,"{""where"":[""APN='001-042-010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","620 ANTONIO ST, CLOVERDALE, CA",Sonoma,06097
-071-080-065,071-080-065,GET,https://socogis.sonomacounty.ca.gov/map/rest/services/CRAPublic/ParcelsPublic/FeatureServer/0/query,"{""where"":[""APN='071-080-065'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","15220 DRAKE RD, GUERNEVILLE, CA",Sonoma,06097
-181-100-008,181-100-008,GET,https://socogis.sonomacounty.ca.gov/map/rest/services/CRAPublic/ParcelsPublic/FeatureServer/0/query,"{""where"":[""APN='181-100-008'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1055 BLUE OAK PL, SANTA ROSA, CA",Sonoma,06097

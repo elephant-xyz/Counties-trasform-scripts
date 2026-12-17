@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-206-13-01-014,206-13-01-014,GET,https://gis.sumter-sc.com/server/rest/services/BaseMaps/Sumter_City_County/FeatureServer/7/query,"{""where"":[""parcel_number='206-13-01-014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","509 LAURENS AVE, SC",Sumter,45085
-185-12-03-026,185-12-03-026,GET,https://gis.sumter-sc.com/server/rest/services/BaseMaps/Sumter_City_County/FeatureServer/7/query,"{""where"":[""parcel_number='185-12-03-026'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","60 SHEM CV, SC",Sumter,45085
-144-00-02-011,144-00-02-011,GET,https://gis.sumter-sc.com/server/rest/services/BaseMaps/Sumter_City_County/FeatureServer/7/query,"{""where"":[""parcel_number='144-00-02-011'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8400 ST JOHNS RD, SC",Sumter,45085

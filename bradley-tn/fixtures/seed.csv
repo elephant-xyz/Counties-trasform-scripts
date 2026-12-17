@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-47378,47378,GET,https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Parcel_Query/FeatureServer/0/query,"{""where"":[""AccountNum=47378""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5761 MOUSE CREEK RD NW, TN",Bradley,47011
-50367,50367,GET,https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Parcel_Query/FeatureServer/0/query,"{""where"":[""AccountNum=50367""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6000 FRONTAGE RD NW, TN",Bradley,47011
-49998,49998,GET,https://services1.arcgis.com/Ev0M319ggvf3XvKr/arcgis/rest/services/Parcel_Query/FeatureServer/0/query,"{""where"":[""AccountNum=49998""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","925 OLD TASSO PL NE, TN",Bradley,47011

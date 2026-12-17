@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-2605161002085000,2605161002085000,GET,https://map.stclairco.com/arcgis/rest/services/PublicParcelViewerStPln/MapServer/57/query,"{""where"":[""PARCELID='2605161002085000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8529 DOVER DR, AL",St. Clair,01115
-2605161002091000,2605161002091000,GET,https://map.stclairco.com/arcgis/rest/services/PublicParcelViewerStPln/MapServer/57/query,"{""where"":[""PARCELID='2605161002091000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8553 DOVER DR, AL",St. Clair,01115
-2605161002090000,2605161002090000,GET,https://map.stclairco.com/arcgis/rest/services/PublicParcelViewerStPln/MapServer/57/query,"{""where"":[""PARCELID='2605161002090000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","8549 DOVER DR, AL",St. Clair,01115

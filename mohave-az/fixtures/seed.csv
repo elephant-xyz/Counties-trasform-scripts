@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-10207024A,10207024A,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/8/query,"{""where"":[""COUNTY='MOHAVE' AND APN='10207024A'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","25685 S SIGNAL RD, AZ",Mohave,04015
-10268016K,10268016K,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/8/query,"{""where"":[""COUNTY='MOHAVE' AND APN='10268016K'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","13095 S HIGHLAND RD, AZ",Mohave,04015
-10111018,10111018,GET,https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/8/query,"{""where"":[""COUNTY='MOHAVE' AND APN='10111018'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","31502 S LOVES CAMP RD, AZ",Mohave,04015

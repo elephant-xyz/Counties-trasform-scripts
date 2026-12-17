@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-334852,334852,GET,https://services1.arcgis.com/PRoAPGnMSUqvTrzq/arcgis/rest/services/Tax_Parcel_view/FeatureServer/0/query,"{""where"":[""pid=334852""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","26030 MILLS RIDGE CT, KINGWOOD TX 77339, TX",Montgomery,48339
-334900,334900,GET,https://services1.arcgis.com/PRoAPGnMSUqvTrzq/arcgis/rest/services/Tax_Parcel_view/FeatureServer/0/query,"{""where"":[""pid=334900""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","26027 LAVENDER JADE CT, KINGWOOD TX 77339, TX",Montgomery,48339
-334905,334905,GET,https://services1.arcgis.com/PRoAPGnMSUqvTrzq/arcgis/rest/services/Tax_Parcel_view/FeatureServer/0/query,"{""where"":[""pid=334905""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","26014 LAVENDER JADE CT, KINGWOOD TX 77339, TX",Montgomery,48339

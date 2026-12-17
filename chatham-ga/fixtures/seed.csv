@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-20743 03046,20743 03046,GET,https://pub.sagis.org/arcgis/rest/services/OpenData/Parcels/MapServer/27/query,"{""where"":[""PIN='20743 03046'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3718 OGEECHEE RD, SAVANNAH, GA 31405",Chatham,13051
-10012 01014L,10012 01014L,GET,https://pub.sagis.org/arcgis/rest/services/OpenData/Parcels/MapServer/27/query,"{""where"":[""PIN='10012 01014L'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","30 D A V ISLAND RD, TYBEE ISLAND, GA 31328",Chatham,13051
-10014 01033,10014 01033,GET,https://pub.sagis.org/arcgis/rest/services/OpenData/Parcels/MapServer/27/query,"{""where"":[""PIN='10014 01033'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","106 PELICAN CT, TYBEE ISLAND, GA 31328",Chatham,13051

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-001005009,001005009,GET,https://maps.ventura.org/arcgis/rest/services/SDs/Parcels/MapServer/0/query,"{""where"":[""APN='001005009'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","6789 QUATAL CANYON RD, CA",Ventura,06111
-001006005,001006005,GET,https://maps.ventura.org/arcgis/rest/services/SDs/Parcels/MapServer/0/query,"{""where"":[""APN='001006005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4288 QUATAL CYN RD, CA",Ventura,06111
-001011005,001011005,GET,https://maps.ventura.org/arcgis/rest/services/SDs/Parcels/MapServer/0/query,"{""where"":[""APN='001011005'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4110 W QUATAL CANYON RD, CA",Ventura,06111

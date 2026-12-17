@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-122009,122009,GET,https://services7.arcgis.com/Ju7oGiDpMOkcpqOt/arcgis/rest/services/FanninCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=122009""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3502 CR 2610, TX 75418",Fannin,48147
-95255,95255,GET,https://services7.arcgis.com/Ju7oGiDpMOkcpqOt/arcgis/rest/services/FanninCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=95255""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","700 N 13TH, TX 75446",Fannin,48147
-94409,94409,GET,https://services7.arcgis.com/Ju7oGiDpMOkcpqOt/arcgis/rest/services/FanninCADWebService1/FeatureServer/0/query,"{""where"":[""prop_id=94409""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","405 E SAUNDERS, TX 75490",Fannin,48147

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-8736979535,8736979535,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Alamance' AND parno='8736979535'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3520 STALEY STORE RD, NC",Alamance,37001
-8875175863,8875175863,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Alamance' AND parno='8875175863'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","805 RAY ST, NC",Alamance,37001
-8875529824,8875529824,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Alamance' AND parno='8875529824'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1111 N MEBANE ST, NC",Alamance,37001

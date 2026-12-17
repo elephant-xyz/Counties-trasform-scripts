@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-012560329,012560329,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Davis_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='012560329'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","534 S HIDDEN CIR, NORTH SALT LAKE, UT",Davis,49011
-013541601,013541601,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Davis_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='013541601'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","881 W SOUTHAMPTON DR, NORTH SALT LAKE, UT",Davis,49011
-012440114,012440114,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Davis_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='012440114'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","426 E SUMMERWOOD CIR, BOUNTIFUL, UT",Davis,49011

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-04008701,04008701,GET,https://data.norfolk.gov/resource/qva7-tzrf.json,"{""parcel_id"":[""04008701""]}","2549 Hale ST, NORFOLK, VA 23513",Norfolk city,51710
-00001405,00001405,GET,https://data.norfolk.gov/resource/qva7-tzrf.json,"{""parcel_id"":[""00001405""]}","3211 Omohundro AV, NORFOLK, VA 23504",Norfolk city,51710
-00002306,00002306,GET,https://data.norfolk.gov/resource/qva7-tzrf.json,"{""parcel_id"":[""00002306""]}","3745 Nottaway ST, NORFOLK, VA 23513",Norfolk city,51710

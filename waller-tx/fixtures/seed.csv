@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-282235,282235,GET,https://services3.arcgis.com/KKhSlBnH1Rm0YK62/arcgis/rest/services/WallerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=282235""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2028 PEDERNALES, MAGNOLIA, TX 77355",Waller,48473
-22755,22755,GET,https://services3.arcgis.com/KKhSlBnH1Rm0YK62/arcgis/rest/services/WallerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=22755""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1602 DOVE RUN, BROOKSHIRE, TX 77423",Waller,48473
-14411,14411,GET,https://services3.arcgis.com/KKhSlBnH1Rm0YK62/arcgis/rest/services/WallerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=14411""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","506 SHORE ST, BROOKSHIRE, TX 77423",Waller,48473

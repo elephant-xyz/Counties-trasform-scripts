@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-R118741,R118741,GET,https://gis.lubbockcad.org/arcgis/rest/services/LubbockCADWebService/MapServer/129/query,"{""where"":[""PROP_ID='R118741'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2817 22ND ST, LUBBOCK, TX 79410",Lubbock,48303
-R120455,R120455,GET,https://gis.lubbockcad.org/arcgis/rest/services/LubbockCADWebService/MapServer/129/query,"{""where"":[""PROP_ID='R120455'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","9604 UTICA DR, LUBBOCK, TX 79424",Lubbock,48303
-R353145,R353145,GET,https://gis.lubbockcad.org/arcgis/rest/services/LubbockCADWebService/MapServer/129/query,"{""where"":[""PROP_ID='R353145'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2219 133RD ST, LUBBOCK, TX 79423",Lubbock,48303

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-650301076679,650301076679,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stanly' AND parno='650301076679'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","10106 LIGHTHOUSE RD, NC",Stanly,37167
-657204611041,657204611041,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stanly' AND parno='657204611041'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","50005 GUY LN, NC",Stanly,37167
-657101454941,657101454941,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Stanly' AND parno='657101454941'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3521 SHANKLE RD EXT, NC",Stanly,37167

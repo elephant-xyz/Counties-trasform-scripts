@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-049054071,049054071,GET,https://services.arcgis.com/EeYBJFxLdUojipYa/arcgis/rest/services/Public_Parcels/FeatureServer/0/query,"{""where"":[""APN='049054071'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","941 HAYCASTLE CT, CA 95360",Stanislaus,06099
-050008007,050008007,GET,https://services.arcgis.com/EeYBJFxLdUojipYa/arcgis/rest/services/Public_Parcels/FeatureServer/0/query,"{""where"":[""APN='050008007'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1101 S WEST AVE, CA 95380",Stanislaus,06099
-049054034,049054034,GET,https://services.arcgis.com/EeYBJFxLdUojipYa/arcgis/rest/services/Public_Parcels/FeatureServer/0/query,"{""where"":[""APN='049054034'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","701 WHITECHURCH WAY, CA 95360",Stanislaus,06099

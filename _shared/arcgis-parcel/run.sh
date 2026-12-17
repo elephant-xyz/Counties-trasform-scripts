@@ -5,6 +5,8 @@
 # request exactly as county-scripts <county>/county.js seedRequest builds it and the site address the layer prints.
 # One request at a time, 1.5 s between parcels. Publishes nothing.
 set -euo pipefail
+# Seed files are not committed (fixtures/seed.csv). Without one, skip cleanly: there is nothing to run.
+if [ ! -f "${2:-}" ]; then echo "skip: no seed file at ${2:-<none>} (seeds are not committed; pass your own seed.csv)"; exit 0; fi
 C="$(cd "$1" && pwd)"; SEED="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; W="$3"; E="${ELEPHANT_CLI:-elephant-cli}"
 mkdir -p "$W/p" "$W/out"
 ( cd "$C/scripts" && rm -f "$W/scripts.zip" && zip -qj "$W/scripts.zip" \

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-78415,78415,GET,https://services5.arcgis.com/p65BQlkv8na0Y5l9/arcgis/rest/services/PARCELS/FeatureServer/0/query,"{""where"":[""PROP_ID>0 AND PROP_ID=78415""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","509 ORANGE HEIGHTS DR, TX",Cameron,48061
-82365,82365,GET,https://services5.arcgis.com/p65BQlkv8na0Y5l9/arcgis/rest/services/PARCELS/FeatureServer/0/query,"{""where"":[""PROP_ID>0 AND PROP_ID=82365""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","210 E FLYNN, HARLINGEN, TX",Cameron,48061
-73829,73829,GET,https://services5.arcgis.com/p65BQlkv8na0Y5l9/arcgis/rest/services/PARCELS/FeatureServer/0/query,"{""where"":[""PROP_ID>0 AND PROP_ID=73829""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2001 S ARDEN ST, HARLINGEN, TX",Cameron,48061

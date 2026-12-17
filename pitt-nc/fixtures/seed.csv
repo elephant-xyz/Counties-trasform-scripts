@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-4687100427,4687100427,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Pitt' AND parno='4687100427'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","312 LINDELL DR, NC",Pitt,37147
-4674487010,4674487010,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Pitt' AND parno='4674487010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2783 GAYLORD ST, NC",Pitt,37147
-4679347968,4679347968,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Pitt' AND parno='4679347968'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1703 BROWN PLACE DR, NC",Pitt,37147

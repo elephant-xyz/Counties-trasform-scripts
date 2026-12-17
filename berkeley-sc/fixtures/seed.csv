@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-012-00-00-062,012-00-00-062,GET,https://gis.berkeleycountysc.gov/arcgis/rest/services/desktop/internet_map/MapServer/4/query,"{""where"":[""ParcelID='012-00-00-062'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","341 PLEASANT LN, SC",Berkeley,45015
-013-00-01-029,013-00-01-029,GET,https://gis.berkeleycountysc.gov/arcgis/rest/services/desktop/internet_map/MapServer/4/query,"{""where"":[""ParcelID='013-00-01-029'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","519 POND BLUFF LN, SC",Berkeley,45015
-012-00-00-010,012-00-00-010,GET,https://gis.berkeleycountysc.gov/arcgis/rest/services/desktop/internet_map/MapServer/4/query,"{""where"":[""ParcelID='012-00-00-010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","479 OAKRIDGE LN, SC",Berkeley,45015

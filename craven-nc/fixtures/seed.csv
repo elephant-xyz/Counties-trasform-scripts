@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-2-055   -072,2-055   -072,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Craven' AND parno='2-055   -072'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5311 TRADE WINDS RD, NC",Craven,37049
-5-006-3 -039,5-006-3 -039,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Craven' AND parno='5-006-3 -039'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","207 SEA BISQUIT DR, NC",Craven,37049
-8-207-1 -006,8-207-1 -006,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Craven' AND parno='8-207-1 -006'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5105 MORTON RD, NC",Craven,37049

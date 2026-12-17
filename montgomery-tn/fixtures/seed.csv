@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-1767998,1767998,GET,https://gis.mcgtn.org/arcgis/rest/services/ParcelMapForWebApplication/MapServer/0/query,"{""where"":[""ParcelID=1767998""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","150 STATE LINE RD, CLARKSVILLE, TN",Montgomery,47125
-1790924,1790924,GET,https://gis.mcgtn.org/arcgis/rest/services/ParcelMapForWebApplication/MapServer/0/query,"{""where"":[""ParcelID=1790924""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3425 & 3439-3449 FT CAMPBELL BLVD, CLARKSVILLE, TN",Montgomery,47125
-1805244,1805244,GET,https://gis.mcgtn.org/arcgis/rest/services/ParcelMapForWebApplication/MapServer/0/query,"{""where"":[""ParcelID=1805244""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3410 DURRETT DR, CLARKSVILLE, TN",Montgomery,47125

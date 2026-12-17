@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-796600216199,796600216199,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rockingham' AND parno='796600216199'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","166 SEEDLING RD, NC",Rockingham,37157
-699500853385,699500853385,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rockingham' AND parno='699500853385'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2883 US 311 HW, NC",Rockingham,37157
-705003447242,705003447242,GET,https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query,"{""where"":[""cntyname='Rockingham' AND parno='705003447242'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2984 PRICE RD, NC",Rockingham,37157

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-733037,733037,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/BrazoriaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=733037""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5530 FOREST GREEN, PEARLAND, TX 77584",Brazoria,48039
-157971,157971,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/BrazoriaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=157971""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3962 COUNTY ROAD 461, TX 77422",Brazoria,48039
-255229,255229,GET,https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/BrazoriaCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=255229""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","403 ELM, SWEENY, TX 77480",Brazoria,48039

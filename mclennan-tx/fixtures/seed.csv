@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-143696,143696,GET,https://gis.wacotx.gov/server/rest/services/PublicMap/PublicMap_Property/FeatureServer/2/query,"{""where"":[""PROP_ID=143696""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","311 BLUEBONNET CIR MCGREGOR, 76657, TX",McLennan,48309
-147338,147338,GET,https://gis.wacotx.gov/server/rest/services/PublicMap/PublicMap_Property/FeatureServer/2/query,"{""where"":[""PROP_ID=147338""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","1056 DENDRON DR HEWITT, 76643, TX",McLennan,48309
-127969,127969,GET,https://gis.wacotx.gov/server/rest/services/PublicMap/PublicMap_Property/FeatureServer/2/query,"{""where"":[""PROP_ID=127969""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","301 S MCBRAYER LORENA, 76655, TX",McLennan,48309

@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-146330100014,146330100014,GET,https://maps.bouldercounty.org/arcgis/rest/services/PARCELS/PARCELS_OWNER/MapServer/0/query,"{""where"":[""ParcelNo='146330100014'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2541 BLUFF ST, CO",Boulder,08013
-146331200038,146331200038,GET,https://maps.bouldercounty.org/arcgis/rest/services/PARCELS/PARCELS_OWNER/MapServer/0/query,"{""where"":[""ParcelNo='146331200038'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","950 GRANDVIEW AVE, CO",Boulder,08013
-119726411003,119726411003,GET,https://maps.bouldercounty.org/arcgis/rest/services/PARCELS/PARCELS_OWNER/MapServer/0/query,"{""where"":[""ParcelNo='119726411003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","287 PEAK TO PEAK HWY, CO",Boulder,08013

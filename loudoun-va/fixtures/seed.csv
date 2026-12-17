@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-023177435000,023177435000,GET,https://logis.loudoun.gov/gis/rest/services/COL/LMIS_ParcelsPlatfile/MapServer/0/query,"{""where"":[""VPC_PARCEL_KEY='023177435000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","157 APPLEGATE DR, VA",Loudoun,51107
-211283316000,211283316000,GET,https://logis.loudoun.gov/gis/rest/services/COL/LMIS_ParcelsPlatfile/MapServer/0/query,"{""where"":[""VPC_PARCEL_KEY='211283316000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","27630 GUM SPRING RD, VA",Loudoun,51107
-001154444000,001154444000,GET,https://logis.loudoun.gov/gis/rest/services/COL/LMIS_ParcelsPlatfile/MapServer/0/query,"{""where"":[""VPC_PARCEL_KEY='001154444000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","20195 WATER MARK PL, VA",Loudoun,51107

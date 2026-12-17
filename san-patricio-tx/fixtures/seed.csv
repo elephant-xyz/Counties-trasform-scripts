@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-42501,42501,GET,https://services8.arcgis.com/EPyTHdGc5BhnbNty/arcgis/rest/services/SanPatricioCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=42501""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2300 TIMBER RIDGE, PORTLAND, TX 78374",San Patricio,48409
-68990,68990,GET,https://services8.arcgis.com/EPyTHdGc5BhnbNty/arcgis/rest/services/SanPatricioCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=68990""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","123 CARMEL, PORTLAND, TX 78374",San Patricio,48409
-44801,44801,GET,https://services8.arcgis.com/EPyTHdGc5BhnbNty/arcgis/rest/services/SanPatricioCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=44801""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","500 SHORT, SINTON, TX 78387",San Patricio,48409

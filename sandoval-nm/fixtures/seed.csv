@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-1034067348272,1034067348272,GET,https://services3.arcgis.com/CkhxOCyQmitz4nLa/arcgis/rest/services/Sandoval_County_Parcels/FeatureServer/0/query,"{""where"":[""Parcel_ID='1034067348272'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","12 TURQUOISE DR, NM",Sandoval,35043
-1034070340185,1034070340185,GET,https://services3.arcgis.com/CkhxOCyQmitz4nLa/arcgis/rest/services/Sandoval_County_Parcels/FeatureServer/0/query,"{""where"":[""Parcel_ID='1034070340185'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","998 LUPE, NM",Sandoval,35043
-1034067481207,1034067481207,GET,https://services3.arcgis.com/CkhxOCyQmitz4nLa/arcgis/rest/services/Sandoval_County_Parcels/FeatureServer/0/query,"{""where"":[""Parcel_ID='1034067481207'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","47 STAGECOACH, NM",Sandoval,35043

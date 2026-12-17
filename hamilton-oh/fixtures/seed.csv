@@ -1,4 +1,0 @@
-parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
-050003200066,050003200066,GET,https://cagisonline.hamilton-co.org/arcgis/rest/services/HCE/Cadastral/MapServer/0/query,"{""where"":[""PARCELID='050003200066'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","307 BISHOPSBRIDGE DR, OH",Hamilton,39061
-050003200062,050003200062,GET,https://cagisonline.hamilton-co.org/arcgis/rest/services/HCE/Cadastral/MapServer/0/query,"{""where"":[""PARCELID='050003200062'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","320 BISHOPSBRIDGE DR, OH",Hamilton,39061
-050002510018,050002510018,GET,https://cagisonline.hamilton-co.org/arcgis/rest/services/HCE/Cadastral/MapServer/0/query,"{""where"":[""PARCELID='050002510018'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","7405 BAYSWATER PL, OH",Hamilton,39061
