@@ -1,0 +1,12 @@
+{
+  "key": "district-of-columbia-dc-dob-arcgis",
+  "name": "DC Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "DC",
+  "county": "district-of-columbia",
+  "fips": "11001",
+  "endpoint": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/MapServer/12/query",
+  "script": "elephant-xyz/county-scripts#100 district-of-columbia-dc/permit/district-of-columbia-dc-dob-arcgis.js",
+  "status": "recorded",
+  "reason": "A one-day list window needed more than the 14 list requests the test allows; not tested further."
+}
