@@ -5,9 +5,14 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 ## orange-nc-carrboro-piper-energov
 
 - Source: Town of Carrboro PIPER permit portal (energov), endpoint `https://piper.carrboronc.gov/energov_prod/selfservice/api/energov/search/search`
-- Script: `elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-carrboro-piper-energov.js`
-- Prepare: error, 0/3 saved, 3 requests; last list window no list window answered
-- Result: recorded. The EnerGov search answered HTTP 500 on two attempts. Not tested further.
+- Script: `elephant-xyz/county-scripts#148 orange-nc/permit/orange-nc-carrboro-piper-energov.js` (branch `scripts/r1-energov-tenantid-l3`: the search now sends the portal's TenantID from api/tenants/gettenantslist; with tenantId 1 it answered HTTP 500)
+- Prepare (R1 retry 2026-12-17): prepared, 3/3 saved, 9 requests; last list window 2026-12-09 to 2026-12-09: 4 rows
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated)
+  - COMM-013044-2026: linked to parcel 9778185680 (source parcel number)
+  - MRES-013580-2026: linked to parcel 9778407746 (source parcel number)
+  - RESI-013607-2026: linked to parcel 9860813304 (source parcel number)
+- Parcel id format: config parcelPattern = county.js PARCEL_ID /^[0-9.]{10,16}$/ (port/county-lane-3-1)
+- Fixture: `fixtures/orange-nc-carrboro-piper-energov/`
 
 ## orange-nc-chapel-hill-permits-2013-2016
 
