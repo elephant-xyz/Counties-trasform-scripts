@@ -13,7 +13,7 @@ every county uses the same `dist/mortgage.zip`.
 | Part | Version |
 | --- | --- |
 | Mortgage package | county-scripts `origin/main` 9fee3de (`mortgage/`, `version` `mortgage-1`, `pagesToRead` 4), built with `npm ci --ignore-scripts && npm run build` in a separate worktree (`~/oracle-jobs/tx/wt/cs-mortgage`) -> `dist/mortgage.zip`, `dist/mortgage/handler.js` |
-| Elephant CLI | 2.0.0-alpha.0, build 230def2 (`~/oracle-jobs/elephant-cli-2-230def2/elephant-cli`) |
+| Elephant CLI | 2.6.0 (`~/oracle-jobs/elephant-cli-2-v2.6.0/elephant-cli`, default of `pipeline.sh`); 230def2 still works with `prepare.mjs --variant pages` and the old pipeline (git history) |
 | OCR | Apple Vision `VNRecognizeTextRequest` (accurate, language correction), page rendered at ~200 dpi |
 
 ## Files
@@ -71,3 +71,14 @@ named branches either needs the operator's browser, a disclaimer approval, or a 
 implement `fetch` (index only), or there is no handler. The per-county reasons are in the PR
 description and the lane log. No per-county folders were added, because no county produced three
 documents to transform.
+
+## Elephant CLI 2.6.0 (lane V2, 2026-12-17)
+
+- `prepare.mjs --variant document` (default): each loan's PDF is a capture and the package OCRs it with the
+  CLI's `readCaptureBytes()` + `ocr()`; one prepared input per Seedless loan. `--variant pages` keeps the old
+  text-capture input for CLI builds without `ocr()`.
+- `pipeline.sh`: `package` is gone (elephant-cli#312), so transform -> validate -> hash (`--output-car`) ->
+  validate the CAR, seeded or Seedless. `SCHEMA_CACHE=<dir>` and `OFFLINE=1` pass `--schema-cache`/`--offline`
+  as flags (v2.6.0 `prepare` ignores `ELEPHANT_OFFLINE`; this pipeline never runs `prepare`).
+- Seedless loan with no borrower and no property address read: the package writes `loan_1` with no
+  relationship and `validate` fails ("Unused data JSON file"). Package behaviour, recorded, not changed here.
