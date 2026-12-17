@@ -42,4 +42,18 @@ test('a numeric id field compared unquoted is the requested id, before a scoping
   assert.equal(ctx.__rid(req, { fields: { permit_number: 'OBJECTID' } }), '175')
   const q = { multiValueQueryString: { where: ["(COUNTY = 'Kent County') AND (PERMIT='B-1')"] } }
   assert.equal(ctx.__rid(q, { fields: { permit_number: 'PERMIT' } }), 'B-1')
+
+import { addressFromFeatures } from '../pipeline.mjs'
+
+test('parcel -> its one site address (parts, city, zip); repeats count once', () => {
+  const L = { idField: 'PIN', situs: ['HouseNumber', 'StreetName'], city: 'CommunityName', zip: 'Zip' }
+  const a = { PIN: '1', HouseNumber: '30648', StreetName: 'IRON BRANCH RD', CommunityName: 'Dagsboro', Zip: 19939 }
+  assert.deepEqual(addressFromFeatures([feat(a), feat(a)], L, 'DE'), { address: '30648 IRON BRANCH RD, DAGSBORO, DE 19939' })
+})
+
+test('two different addresses, or none with a house number, give no address', () => {
+  const L = { idField: 'PIN', situs: 'SITE' }
+  assert.match(addressFromFeatures([feat({ SITE: '1 A ST' }), feat({ SITE: '3 A ST' })], L, 'WA').reason, /2 different/)
+  assert.match(addressFromFeatures([feat({ SITE: 'A ST' })], L, 'WA').reason, /no site address/)
+  assert.deepEqual(addressFromFeatures([feat({ SITE: '12  oak st' })], L, 'WA'), { address: '12 OAK ST, WA' })
 })
