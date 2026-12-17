@@ -510,7 +510,8 @@ const CONFIG = {
   "countyName": "Hidalgo",
   "fips": "48215",
   "endpoint": "https://permitting.weslacotx.gov/EnerGov_Prod/SelfService/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 hidalgo-tx/permit/hidalgo-tx-weslaco-energov.js"
+  "script": "elephant-xyz/county-scripts#104 hidalgo-tx/permit/hidalgo-tx-weslaco-energov.js",
+  "linkNote": "No county parcel script (hidalgo-tx/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked."
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

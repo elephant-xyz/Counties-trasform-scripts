@@ -510,7 +510,8 @@ const CONFIG = {
   "countyName": "Hunt",
   "fips": "48231",
   "endpoint": "https://cityofgreenvilletx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 hunt-tx/permit/hunt-tx-greenville-energov.js"
+  "script": "elephant-xyz/county-scripts#104 hunt-tx/permit/hunt-tx-greenville-energov.js",
+  "linkNote": "The county parcel layer county-scripts hunt-tx/county.js reads (HuntCADWebService, idField prop_id) has no single site-address field (situs_num, situs_street, situs_street_sufix are separate), so the exact-address lookup cannot run; permits without a parcel number stay unlinked."
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

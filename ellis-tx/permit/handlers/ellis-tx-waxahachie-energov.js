@@ -510,7 +510,8 @@ const CONFIG = {
   "countyName": "Ellis",
   "fips": "48139",
   "endpoint": "https://waxahachietx-energovpub.tylerhost.net/Apps/SelfService/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#104 ellis-tx/permit/ellis-tx-waxahachie-energov.js"
+  "script": "elephant-xyz/county-scripts#104 ellis-tx/permit/ellis-tx-waxahachie-energov.js",
+  "linkNote": "No county parcel script (ellis-tx/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked."
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
