@@ -1,0 +1,34 @@
+{
+  "countyName": "Norfolk city",
+  "state": "VA",
+  "fips": "51710",
+  "layer": "https://data.norfolk.gov/resource/qva7-tzrf.json",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs_number": "property_street_number",
+    "situs_street": "property_street_name",
+    "situs_suffix": "property_street_type",
+    "situs_city": "property_city",
+    "situs_zip": "property_zip",
+    "owner": [
+      "owner"
+    ],
+    "legal": [
+      "legal_description"
+    ],
+    "acres": "acreage",
+    "lot_sqft": "land_square_footage",
+    "use_desc": [
+      "property_class_description",
+      "property_use"
+    ],
+    "year_built": "improvement_year_built",
+    "land_value": "current_land_value",
+    "building_value": "current_improvement_value",
+    "assessed_value": "current_total_value",
+    "sale_date": "transfer_date",
+    "sale_price": "consideration",
+    "living_area": "residential_finished_living"
+  }
+}
