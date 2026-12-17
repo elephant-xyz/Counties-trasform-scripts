@@ -1,0 +1,12 @@
+{
+  "key": "richland-sc-columbia-energov",
+  "name": "City of Columbia SC Access Portal (Tyler EnerGov CSS)",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "richland",
+  "countyName": "Richland",
+  "fips": "45079",
+  "endpoint": "https://cityofcolumbiasc-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 richland-sc/permit/richland-sc-columbia-energov.js",
+  "linkNote": "No county parcel script (richland-sc/county.js) exists on any county-scripts branch, so the county's parcel id format and parcel layer are not known here; no address lookup is configured and permits without a parcel number stay unlinked."
+}

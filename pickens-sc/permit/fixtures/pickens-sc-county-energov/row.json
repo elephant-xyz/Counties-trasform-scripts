@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "SC",
+ "county": "pickens",
+ "sourceKey": "pickens-sc-county-energov",
+ "permitNumber": "ELR-26-0448",
+ "requestIdentifier": "pickens-sc-county-energov:ELR-26-0448",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovweb.pickenscountysc.us/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELR-26-0448\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:15:37.885Z"
+ }
+}
