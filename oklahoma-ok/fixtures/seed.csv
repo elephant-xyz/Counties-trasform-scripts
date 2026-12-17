@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+R199154260,R199154260,GET,https://services8.arcgis.com/euhkr1dAJeQBIjV0/arcgis/rest/services/TaxParcelsPublics_view/FeatureServer/0/query,"{""where"":[""accountno='R199154260'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}",3512 N DOUGLAS BLVD SPENCER,Oklahoma,40109
+R063341000,R063341000,GET,https://services8.arcgis.com/euhkr1dAJeQBIjV0/arcgis/rest/services/TaxParcelsPublics_view/FeatureServer/0/query,"{""where"":[""accountno='R063341000'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}",2324 W PARK PL OKLAHOMA CITY,Oklahoma,40109
+R064146530,R064146530,GET,https://services8.arcgis.com/euhkr1dAJeQBIjV0/arcgis/rest/services/TaxParcelsPublics_view/FeatureServer/0/query,"{""where"":[""accountno='R064146530'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}",2821 NW 13TH ST OKLAHOMA CITY,Oklahoma,40109
