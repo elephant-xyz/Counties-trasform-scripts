@@ -1,0 +1,11 @@
+{
+  "key": "harford-md-county-energov",
+  "name": "Harford County ePermit Center (EnerGov)",
+  "vendor": "energov",
+  "state": "MD",
+  "county": "harford",
+  "countyName": "Harford",
+  "fips": "24025",
+  "endpoint": "https://epermitcenter.harfordcountymd.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 harford-md/permit/harford-md-county-energov.js"
+}

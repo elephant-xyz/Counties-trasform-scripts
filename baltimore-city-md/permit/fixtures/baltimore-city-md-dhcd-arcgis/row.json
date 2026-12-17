@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MD",
+ "county": "baltimore-city",
+ "sourceKey": "baltimore-city-md-dhcd-arcgis",
+ "permitNumber": "BCCM-25-004158",
+ "requestIdentifier": "baltimore-city-md-dhcd-arcgis:BCCM-25-004158",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/DHCD_Open_Baltimore_Datasets/FeatureServer/3/query",
+  "multiValueQueryString": {
+   "where": [
+    "CaseNumber='BCCM-25-004158'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:57:03.709Z"
+ }
+}

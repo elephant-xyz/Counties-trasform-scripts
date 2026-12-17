@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MD",
+ "county": "harford",
+ "sourceKey": "harford-md-county-energov",
+ "permitNumber": "BR-H-010656-2026",
+ "requestIdentifier": "harford-md-county-energov:BR-H-010656-2026",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://epermitcenter.harfordcountymd.gov/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BR-H-010656-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:14.774Z"
+ }
+}
