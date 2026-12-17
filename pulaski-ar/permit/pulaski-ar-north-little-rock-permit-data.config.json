@@ -1,0 +1,12 @@
+{
+  "key": "pulaski-ar-north-little-rock-permit-data",
+  "name": "City of North Little Rock Permit Data",
+  "vendor": "files",
+  "state": "AR",
+  "county": "pulaski",
+  "fips": "05119",
+  "endpoint": "https://nlr.ar.gov/wp-admin/admin-ajax.php",
+  "script": "elephant-xyz/county-scripts#107 pulaski-ar/permit/pulaski-ar-north-little-rock-permit-data.js",
+  "status": "recorded",
+  "reason": "The source publishes one CSV per month laid out as a printed report (grouped columns, no per-permit request). The 3 newest were saved; no handler was built."
+}
