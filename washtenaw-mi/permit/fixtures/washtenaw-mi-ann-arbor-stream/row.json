@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MI",
+ "county": "washtenaw",
+ "sourceKey": "washtenaw-mi-ann-arbor-stream",
+ "permitNumber": "PLUMR26-1986",
+ "requestIdentifier": "washtenaw-mi-ann-arbor-stream:PLUMR26-1986",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://stream.a2gov.org/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"PLUMR26-1986\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:56:58.978Z"
+ }
+}

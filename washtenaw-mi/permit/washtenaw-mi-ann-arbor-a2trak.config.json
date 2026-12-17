@@ -1,0 +1,12 @@
+{
+  "key": "washtenaw-mi-ann-arbor-a2trak",
+  "name": "City of Ann Arbor A2Trak permit archive",
+  "vendor": "a2trak",
+  "state": "MI",
+  "county": "washtenaw",
+  "fips": "26161",
+  "endpoint": "https://secure.a2gov.org/A2Trak/api/Permit/GetPermits",
+  "script": "elephant-xyz/county-scripts#97 washtenaw-mi/permit/washtenaw-mi-ann-arbor-a2trak.js",
+  "status": "recorded",
+  "reason": "Seed-driven script: list() throws by design (permits are read per street address from the seed). Not tested in this lane: it needs an address seed row."
+}
