@@ -277,9 +277,10 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
         ok = addPerson(lastName, tokens[0], tokens.slice(1, -1).join(" ") || null, suffix); // "SMITH JOHN & MARY A SMITH"
       else if (i > 0 && !comma && tokens.length === 3 && tokens[1].length === 1 && tokens[2].length > 1)
         ok = addPerson(tokens[2], tokens[0], tokens[1], suffix); // "BUSSEY, ANGELA D & COLIN J BRENNAN": FIRST M LAST
-      else if (i > 0 && lastName && !comma && (tokens.length === 1 || (tokens.length === 2 && tokens[1].length === 1)))
-        ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix); // "SMITH JOHN & MARY A"
-      else if (i > 0 && lastName && !comma && tokens.length === 2) ok = false; // "CURLEY JACQUELINE & SEARLE STEPHEN" vs "& MARY ANN": ambiguous, not written
+      else if (i > 0 && lastName && !comma && tokens.length >= 2 && tokens[0] === lastName)
+        ok = addPerson(lastName, tokens[1], tokens.slice(2).join(" ") || null, suffix); // "HORNE ELLEN J & HORNE JEDRICK"
+      else if (i > 0 && lastName && !comma && tokens.length <= 2)
+        ok = addPerson(lastName, tokens[0], tokens[1] || null, suffix); // "BROWN CHAD WILLIAM & LESA RENEE"
       else if (tokens.length >= 2) { ok = addPerson(tokens[0], tokens[1], tokens.slice(2).join(" ") || null, suffix); if (ok && i === 0) lastName = tokens[0]; }
       if (!ok) console.error("owner name not parsed as a person, not written: " + part);
     });
