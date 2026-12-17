@@ -1,0 +1,40 @@
+{
+  "countyName": "Mesa",
+  "state": "CO",
+  "fips": "08077",
+  "layer": "https://mcgis.mesacounty.us/arcgis/rest/services/maps/ParcelOnly4Query/MapServer/0/query",
+  "idField": "PARCEL_NUM",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL"
+    ],
+    "zoning": "ZONING",
+    "use_code": "LNDUSE",
+    "use_desc": "PROPTYPE",
+    "year_built": "AYB1ST",
+    "living_area": "TOTHTSQF",
+    "units": "TOTNOUNITS",
+    "acres": "Acres",
+    "land_value": "LNDVALCUR",
+    "building_value": "IMPVALCUR",
+    "market_value": "TOTVALCUR",
+    "assessed_value": "TOTNONSCHASSCUR",
+    "sale_date": "SDATE",
+    "sale_price": "SPRICE",
+    "instrument": "SRECPT",
+    "owner": [
+      "OWNER",
+      "JTOWNER"
+    ],
+    "mail_street": [
+      "MAILING"
+    ],
+    "mail_city": "MAILING_CITY",
+    "mail_state": "MAILING_ST",
+    "mail_zip": "MAILING_ZIP",
+    "situs": "LOCATION",
+    "situs_city": "SITUS_CITY",
+    "situs_zip": "SITUS_ZIP"
+  }
+}

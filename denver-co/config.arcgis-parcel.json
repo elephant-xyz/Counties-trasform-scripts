@@ -1,0 +1,44 @@
+{
+  "countyName": "Denver",
+  "state": "CO",
+  "fips": "08031",
+  "layer": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_PROP_PARCELS_A/FeatureServer/245/query",
+  "idField": "SCHEDNUM",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "zoning": "ZONE_10",
+    "use_code": "PROP_CLASS",
+    "use_desc": "D_CLASS_CN",
+    "year_built": [
+      "RES_ORIG_YEAR_BUILT",
+      "COM_ORIG_YEAR_BUILT"
+    ],
+    "units": "TOT_UNITS",
+    "lot_sqft": "LAND_AREA",
+    "land_value": "APPRAISED_LAND_VALUE",
+    "building_value": "APPRAISED_IMP_VALUE",
+    "market_value": "APPRAISED_TOTAL_VALUE",
+    "assessed_value": "ASSESSED_TOTAL_VALUE_LOCAL",
+    "taxable_value": "TAXABLE_AMT_LOCAL",
+    "exemption_value": "EXEMPT_AMT_LOCAL",
+    "sale_date": "SALE_DATE",
+    "sale_price": "SALE_PRICE",
+    "instrument": "RECEPTION_NUM",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "mail_street": [
+      "OWNER_ADDRESS_LINE1",
+      "OWNER_ADDRESS_LINE2"
+    ],
+    "mail_city": "OWNER_CITY",
+    "mail_state": "OWNER_STATE",
+    "mail_zip": "OWNER_ZIP",
+    "situs": "SITUS_ADDRESS_LINE1",
+    "situs_city": "SITUS_CITY",
+    "situs_zip": "SITUS_ZIP"
+  }
+}

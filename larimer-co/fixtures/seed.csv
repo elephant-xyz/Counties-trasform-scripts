@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+8811307001,8811307001,GET,https://maps1.larimer.org/arcgis/rest/services/MapServices/Parcels/MapServer/3/query,"{""where"":[""PARCELNUM='8811307001'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","5111 INSPIRATION DR FORT COLLINS, CO 80524",Larimer,08069
+1929000019,1929000019,GET,https://maps1.larimer.org/arcgis/rest/services/MapServices/Parcels/MapServer/3/query,"{""where"":[""PARCELNUM='1929000019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","287 STAR VIEW DR LIVERMORE, CO 80536",Larimer,08069
+3028376010,3028376010,GET,https://maps1.larimer.org/arcgis/rest/services/MapServices/Parcels/MapServer/3/query,"{""where"":[""PARCELNUM='3028376010'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","506 PIPSISSEWA LN RED FEATHER LAKES, CO 80545",Larimer,08069

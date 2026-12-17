@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+2433-214-00-003,2433-214-00-003,GET,https://mcgis.mesacounty.us/arcgis/rest/services/maps/ParcelOnly4Query/MapServer/0/query,"{""where"":[""PARCEL_NUM='2433-214-00-003'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2348 6 1/2 RD, MACK, CO 81525",Mesa,08077
+7002-051-59-811,7002-051-59-811,GET,https://mcgis.mesacounty.us/arcgis/rest/services/maps/ParcelOnly4Query/MapServer/0/query,"{""where"":[""PARCEL_NUM='7002-051-59-811'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2837 NORTH AVE #B20, GRAND JUNCTION, CO 81501",Mesa,08077
+7003-055-46-711,7003-055-46-711,GET,https://mcgis.mesacounty.us/arcgis/rest/services/maps/ParcelOnly4Query/MapServer/0/query,"{""where"":[""PARCEL_NUM='7003-055-46-711'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","825 E OTTLEY AVE #D10, FRUITA, CO 81521",Mesa,08077

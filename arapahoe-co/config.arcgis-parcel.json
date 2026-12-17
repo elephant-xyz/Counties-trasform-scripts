@@ -1,0 +1,36 @@
+{
+  "countyName": "Arapahoe",
+  "state": "CO",
+  "fips": "08005",
+  "layer": "https://gis.colorado.gov/public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/FeatureServer/0/query",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legalDesc"
+    ],
+    "subdivision": "subName",
+    "zoning": "zoningCode",
+    "use_code": "landUseCde",
+    "use_desc": "landUseDsc",
+    "acres": "landAcres",
+    "lot_sqft": "landSqft",
+    "market_value": "apprValTot",
+    "assessed_value": "asedValTot",
+    "sale_date": "saleDate",
+    "sale_price": "salePrice",
+    "owner": [
+      "owner",
+      "owner2"
+    ],
+    "mail_street": [
+      "ownerAdd"
+    ],
+    "mail_city": "ownAddCty",
+    "mail_state": "ownAddStt",
+    "mail_zip": "ownAddZip",
+    "situs": "situsAdd",
+    "situs_city": "sitAddCty",
+    "situs_zip": "sitAddZip"
+  }
+}
