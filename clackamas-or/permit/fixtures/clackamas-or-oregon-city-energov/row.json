@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OR",
+ "county": "clackamas",
+ "sourceKey": "clackamas-or-oregon-city-energov",
+ "permitNumber": "PST-26-00102",
+ "requestIdentifier": "clackamas-or-oregon-city-energov:PST-26-00102",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityoforegoncityor-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"PST-26-00102\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:01:17.180Z"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OR",
+ "county": "marion",
+ "sourceKey": "marion-or-salem-structure-permits-arcgis",
+ "permitNumber": "26-115926-BP",
+ "requestIdentifier": "marion-or-salem-structure-permits-arcgis:26-115926-BP",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services.arcgis.com/kIA6yS9KDGqZL7U3/arcgis/rest/services/Structure_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "FOLDERNUMBER='26-115926-BP'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:01:41.030Z"
+ }
+}

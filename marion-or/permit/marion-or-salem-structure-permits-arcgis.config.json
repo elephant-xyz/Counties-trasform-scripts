@@ -1,0 +1,33 @@
+{
+  "key": "marion-or-salem-structure-permits-arcgis",
+  "name": "Salem Structure Permits (rolling)",
+  "vendor": "arcgis",
+  "state": "OR",
+  "county": "marion",
+  "countyName": "Marion",
+  "fips": "41047",
+  "endpoint": "https://services.arcgis.com/kIA6yS9KDGqZL7U3/arcgis/rest/services/Structure_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 marion-or/permit/marion-or-salem-structure-permits-arcgis.js",
+  "fields": {
+    "permit_number": "FOLDERNUMBER",
+    "address": "PROPERTYADDRESS",
+    "status": "STATUS",
+    "applied": "CREATEDDATE",
+    "issued": "ISSUEDDATE",
+    "description": [
+      "FOLDERDESCRIPTION"
+    ],
+    "type": [
+      "SUBDESCRIPTION",
+      "MAPDESCRIPTION"
+    ],
+    "action": [
+      "WORKDESCRIPTION"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query",
+    "idField": "TAXACCT",
+    "situs": "SITUS"
+  }
+}
