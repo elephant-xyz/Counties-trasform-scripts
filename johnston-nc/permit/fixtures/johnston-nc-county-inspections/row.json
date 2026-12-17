@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "johnston",
+ "sourceKey": "johnston-nc-county-inspections",
+ "permitNumber": "236324",
+ "requestIdentifier": "johnston-nc-county-inspections:236324",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://www.johnstonnc.gov/insp/permit_by_apno.cfm",
+  "body": "PermitNum=236324&PermitSearch=Search+for+Building+Permits"
+ },
+ "source": {
+  "vendor": "custom",
+  "capturedAt": "2026-12-17T09:42:42.372Z"
+ }
+}
