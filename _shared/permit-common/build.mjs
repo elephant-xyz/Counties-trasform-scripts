@@ -80,7 +80,8 @@ export async function handler(ctx) {
   // every entity this handler writes cites the permit's request
   for (const e of g.entities) {
     const cls = e.name.replace(/_[0-9]+$/, "");
-    const type = (cls === "company" ? "company" : cls) + "_has_source_http_request";
+    // the lexicon names the relationship after \`address\` for both address classes (address_has_source_http_request)
+    const type = (cls === "normalized_address" ? "address" : cls) + "_has_source_http_request";
     await ctx.writeRelationship({ type, name: "relationship_" + type + "_" + e.name, from: e.name, to: "source_http_request" });
   }
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ permit: norm.permit_number, ...g.notes }));
