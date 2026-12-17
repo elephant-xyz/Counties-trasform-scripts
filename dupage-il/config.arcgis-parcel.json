@@ -31,6 +31,7 @@
     "land_value": "REA017_FCV_LAND",
     "building_value": "REA017_FCV_IMP",
     "assessed_value": "REA017_FCV_TOTAL",
-    "taxable_value": "BILLVALUE"
+    "taxable_value": "BILLVALUE",
+    "situs_city": "PROPCITY"
   }
 }

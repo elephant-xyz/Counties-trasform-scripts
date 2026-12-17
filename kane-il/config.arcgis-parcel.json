@@ -25,6 +25,7 @@
     "use_desc": "UseCodeDescription",
     "acres": "RecordedAcreage",
     "sale_date": "DocDate",
-    "instrument": "DocNumber"
+    "instrument": "DocNumber",
+    "situs_city": "SiteCity"
   }
 }

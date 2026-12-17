@@ -30,7 +30,8 @@ const CONFIG = {
     "use_desc": "UseCodeDescription",
     "acres": "RecordedAcreage",
     "sale_date": "DocDate",
-    "instrument": "DocNumber"
+    "instrument": "DocNumber",
+    "situs_city": "SiteCity"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's

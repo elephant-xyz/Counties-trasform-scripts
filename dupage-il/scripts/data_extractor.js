@@ -36,7 +36,8 @@ const CONFIG = {
     "land_value": "REA017_FCV_LAND",
     "building_value": "REA017_FCV_IMP",
     "assessed_value": "REA017_FCV_TOTAL",
-    "taxable_value": "BILLVALUE"
+    "taxable_value": "BILLVALUE",
+    "situs_city": "PROPCITY"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's

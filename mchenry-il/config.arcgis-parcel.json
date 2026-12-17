@@ -22,6 +22,7 @@
     ],
     "use_code": "PropertyClass",
     "latitude": "Latitude",
-    "longitude": "Longitude"
+    "longitude": "Longitude",
+    "situs_city": "SiteCity"
   }
 }

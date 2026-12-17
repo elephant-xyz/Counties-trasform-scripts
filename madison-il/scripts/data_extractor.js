@@ -15,7 +15,8 @@ const CONFIG = {
     "situs_street": "ST_NAME",
     "situs_suffix": "ST_TYPE",
     "situs_zip": "ZIP",
-    "acres": "ACRES"
+    "acres": "ACRES",
+    "situs_city": "CITY"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's

@@ -27,7 +27,8 @@ const CONFIG = {
       "legdesc3"
     ],
     "latitude": "INSIDE_Y",
-    "longitude": "INSIDE_X"
+    "longitude": "INSIDE_X",
+    "situs_city": "situs_addr_city_First"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's

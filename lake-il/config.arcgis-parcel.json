@@ -22,6 +22,7 @@
       "legdesc3"
     ],
     "latitude": "INSIDE_Y",
-    "longitude": "INSIDE_X"
+    "longitude": "INSIDE_X",
+    "situs_city": "situs_addr_city_First"
   }
 }

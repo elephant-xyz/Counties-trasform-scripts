@@ -27,7 +27,8 @@ const CONFIG = {
     ],
     "use_code": "PropertyClass",
     "latitude": "Latitude",
-    "longitude": "Longitude"
+    "longitude": "Longitude",
+    "situs_city": "SiteCity"
   }
 };
 // ---- Shared ArcGIS parcel-layer engine (_shared/arcgis-parcel/engine.js). Generated into each county's
