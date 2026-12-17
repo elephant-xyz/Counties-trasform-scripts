@@ -21,3 +21,10 @@ test('no pattern keeps the number as printed; no number stays none', () => {
   assert.deepEqual(countyParcel('', '^x$'), { parcel: null })
   assert.deepEqual(countyParcel(null, '^x$'), { parcel: null })
 })
+
+test('the same number printed with separators is kept in the county format', () => {
+  assert.deepEqual(countyParcel('502-201-11-00', '^\\d{10}$'), { parcel: '5022011100', reformatted: '502-201-11-00' })
+  assert.deepEqual(countyParcel('34-1S-24-0597-000B-0300', '^[0-9A-Z]{18}$'), { parcel: '341S240597000B0300', reformatted: '34-1S-24-0597-000B-0300' })
+  // a longer number is not cut down to fit: Naperville's 14-digit PIN against a 10-12 digit county id is dropped
+  assert.equal(countyParcel('08183240270000', '^[0-9]{10,12}$').parcel, null)
+})

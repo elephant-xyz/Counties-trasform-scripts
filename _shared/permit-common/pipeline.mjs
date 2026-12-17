@@ -37,9 +37,12 @@ const zipDir = (dir, zip) => execFileSync('zip', ['-qr', zip, '.'], { cwd: dir }
 export function countyParcel(parcel, pattern) {
   if (parcel == null || parcel === '') return { parcel: null }
   if (!pattern) return { parcel: String(parcel) }
-  return new RegExp(pattern).test(String(parcel))
-    ? { parcel: String(parcel) }
-    : { parcel: null, dropped: String(parcel), reason: `source parcel ${parcel} is not in the county format /${pattern}/` }
+  const re = new RegExp(pattern)
+  if (re.test(String(parcel))) return { parcel: String(parcel) }
+  // the same number printed with separators (San Diego's 502-201-11-00 is APN 5022011100)
+  const compact = String(parcel).replace(/[\s.-]/g, '')
+  if (re.test(compact)) return { parcel: compact, reformatted: String(parcel) }
+  return { parcel: null, dropped: String(parcel), reason: `source parcel ${parcel} is not in the county format /${pattern}/` }
 }
 
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
@@ -137,7 +140,10 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     p.parcel = norm.parcel
     if (!cfg.seed && norm.parcel) {
       const c = countyParcel(norm.parcel, cfg.parcelPattern)
-      if (c.dropped) {
+      if (c.reformatted) {
+        p.sourceParcel = c.reformatted
+        norm.parcel = c.parcel
+      } else if (c.dropped) {
         p.sourceParcel = c.dropped
         p.parcelFormat = c.reason
         norm.parcel = null
