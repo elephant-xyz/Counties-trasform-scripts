@@ -513,7 +513,6 @@ const CONFIG = {
   "script": "elephant-xyz/county-scripts#104 worcester-ma/permit/worcester-ma-worcester-arcgis.js",
   "fields": {
     "permit_number": "Record__",
-    "parcel": "MBL",
     "address": "Address",
     "status": "Record_Status",
     "applied": "Date_Submitted",
@@ -526,6 +525,15 @@ const CONFIG = {
     "contractor": [
       "Contractor_Name"
     ]
+  },
+  "sourceParcelField": "MBL",
+  "sourceParcelNote": "The source's own map-block-lot is not the county parcel id (county-scripts worcester-ma/county.js: MassGIS LOC_ID, /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/), so it is not used for the link; the permit is linked only by a single exact site-address match (parcelLookup).",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=348",
+    "source": "county-scripts worcester-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 348"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

@@ -524,6 +524,13 @@ const CONFIG = {
     "description": [
       "description_of_work"
     ]
+  },
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=49",
+    "source": "county-scripts middlesex-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 49"
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by

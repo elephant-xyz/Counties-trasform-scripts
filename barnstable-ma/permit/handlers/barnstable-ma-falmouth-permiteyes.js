@@ -532,7 +532,16 @@ const CONFIG = {
     "Att."
   ],
   "city": "FALMOUTH",
-  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "sourceParcel": false,
+  "sourceParcelNote": "The source's own map-block-lot is not the county parcel id (county-scripts barnstable-ma/county.js: MassGIS LOC_ID, /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/), so it is not used for the link; the permit is linked only by a single exact site-address match (parcelLookup).",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=96",
+    "source": "county-scripts barnstable-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 96"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -895,7 +904,8 @@ const VENDOR = {
       finaled: null, completed: null, closed: null, fee: null,
       contractor: get(/^Contractor( Name)?$/i),
       owner_builder: null,
-      parcel: get(/^(Parcel (No\.?|Id|Number)|MapBlockLot|Map\/?Lot)$/i),
+      // sourceParcel: false when the town's map-lot is not the county parcel id (then the pipeline's parcelLookup links by address)
+      parcel: (C || CONFIG).sourceParcel === false ? null : get(/^(Parcel (No\.?|Id|Number)|MapBlockLot|Map\/?Lot)$/i),
       address: line ? { line: line.toUpperCase(), unit: get(/^Unit No\.?$/i), city: (C || CONFIG).city || null, state: (C || CONFIG).state, zip: null } : null,
     };
   },

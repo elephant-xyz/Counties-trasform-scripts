@@ -530,7 +530,14 @@ const CONFIG = {
     "Att."
   ],
   "city": "ATTLEBORO",
-  "columns_from": "the town's publicview.php table headers (read 2026-12-16)"
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=16",
+    "source": "county-scripts bristol-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 16"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.

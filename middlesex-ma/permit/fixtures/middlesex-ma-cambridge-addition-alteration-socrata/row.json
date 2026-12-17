@@ -3,8 +3,8 @@
  "state": "MA",
  "county": "middlesex",
  "sourceKey": "middlesex-ma-cambridge-addition-alteration-socrata",
- "permitNumber": "1234864",
- "requestIdentifier": "middlesex-ma-cambridge-addition-alteration-socrata:1234864",
+ "permitNumber": "1236265",
+ "requestIdentifier": "middlesex-ma-cambridge-addition-alteration-socrata:1236265",
  "recordDate": "2026-12-09",
  "dataGroup": "permit",
  "request": {
@@ -12,7 +12,7 @@
   "url": "https://data.cambridgema.gov/resource/qu2z-8suj.json",
   "multiValueQueryString": {
    "$where": [
-    "id='1234864'"
+    "id='1236265'"
    ]
   }
  },

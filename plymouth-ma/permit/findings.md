@@ -7,10 +7,12 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Town of Hingham PermitEyes public portal (permiteyes), endpoint `https://permiteyes.us/hingham/ajax/getbuildingpublichome.php`
 - Script: `elephant-xyz/county-scripts#104 plymouth-ma/permit/plymouth-ma-hingham-permiteyes.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 23 rows
-- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - G-26-0415: unlinked: the permit names no parcel number (address 156 KILBY STREET, HINGHAM, MA)
-  - P-26-0579: unlinked: the permit names no parcel number (address 156 KILBY STREET, HINGHAM, MA)
-  - SH-26-0136: unlinked: the permit names no parcel number (address 47 JONES STREET, HINGHAM, MA)
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - G-26-0415: linked to parcel F_829061_2917207 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - P-26-0579: linked to parcel F_829061_2917207 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - SH-26-0136: linked to parcel F_827485_2911609 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+- Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=131); layer and id from county-scripts plymouth-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 131
+- Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/plymouth-ma-hingham-permiteyes/`
 
 ## plymouth-ma-rockland-permiteyes
@@ -18,8 +20,10 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: Town of Rockland PermitEyes public portal (permiteyes), endpoint `https://permiteyes.us/rockland/ajax/getbuildingpublichome.php`
 - Script: `elephant-xyz/county-scripts#104 plymouth-ma/permit/plymouth-ma-rockland-permiteyes.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 7 rows
-- Result: unlinked: 0/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - E-26-0398: unlinked: the permit names no parcel number (address 48 NEVENS CIR, ROCKLAND, MA)
-  - E-26-0401: unlinked: the permit names no parcel number (address 30 EMERSON ST, ROCKLAND, MA)
-  - REP-26-0755: unlinked: the permit names no parcel number (address 48 NEVENS CIR, ROCKLAND, MA)
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - E-26-0398: linked to parcel M_246964_875247 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - E-26-0401: linked to parcel M_247769_874988 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+  - REP-26-0755: linked to parcel M_246964_875247 (unique exact address in https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query)
+- Address link: `parcelLookup` https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query (LOC_ID by exact SITE_ADDR, where TOWN_ID=251); layer and id from county-scripts plymouth-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 251
+- Parcel id format: linked ids match county.js LOC_ID /^[FM]_[0-9]{4,7}_[0-9]{5,8}$/ (port/county-lane-3-1)
 - Fixture: `fixtures/plymouth-ma-rockland-permiteyes/`
