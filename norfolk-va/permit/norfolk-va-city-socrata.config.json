@@ -1,0 +1,28 @@
+{
+  "key": "norfolk-va-city-socrata",
+  "name": "City of Norfolk Permits (Socrata)",
+  "vendor": "socrata",
+  "state": "VA",
+  "county": "norfolk",
+  "countyName": "Norfolk city",
+  "fips": "51710",
+  "endpoint": "https://data.norfolk.gov/resource/fahm-yuh4.json",
+  "script": "elephant-xyz/county-scripts#100 norfolk-va/permit/norfolk-va-city-socrata.js",
+  "fields": {
+    "permit_number": "permit_number",
+    "address": "address",
+    "status": "status",
+    "applied": "application_date",
+    "issued": "issue_date",
+    "fee": "total_fee",
+    "type": [
+      "type",
+      "structure",
+      "use_class"
+    ],
+    "action": [
+      "work_type"
+    ],
+    "parcel": "tax_account"
+  }
+}
