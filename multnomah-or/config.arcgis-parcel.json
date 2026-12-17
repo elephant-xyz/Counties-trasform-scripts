@@ -1,0 +1,50 @@
+{
+  "countyName": "Multnomah",
+  "state": "OR",
+  "fips": "41051",
+  "layer": "https://www3.multco.us/gisagspublic/rest/services/DART/Taxlots_Orion_Public/MapServer/0/query",
+  "idField": "PROPID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL",
+      "ADDLEGAL"
+    ],
+    "zoning": "ZONING",
+    "use_code": "PROPCLASS",
+    "use_desc": "PROPERTY_TYPE",
+    "year_built": "ACTYEARBUILT",
+    "units": "UNITS",
+    "acres": "SIZEACRES",
+    "lot_sqft": "SIZESQFT",
+    "tax_year": "ROLLYEAR",
+    "land_value": "ROLLLAND",
+    "building_value": "ROLLIMP",
+    "assessed_value": "ROLLM50",
+    "sale_date": "SALE_DATE",
+    "sale_price": "SALE_PRICE",
+    "instrument": "INST_NUM",
+    "owner": [
+      "NAME",
+      "NAME2"
+    ],
+    "mail_street": [
+      "ADDR1",
+      "ADDR2"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs": "SITUSADDR",
+    "situs_city": "SITUSCITY",
+    "situs_zip": "SITUSZIP",
+    "latitude": "yCentroid",
+    "longitude": "xCentroid"
+  },
+  "useCodes": {
+    "121": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    }
+  }
+}

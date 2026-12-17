@@ -1,0 +1,363 @@
+{
+ "displayFieldName": "TAXLOT",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TAXLOT": "Taxlot Number",
+  "TAXACCT": "Property ID",
+  "OTHERACCTS": "Other Accounts",
+  "ALT_TAXLOT": "ALT_TAXLOT",
+  "ALT_TAXACCT": "ALT_TAXACCT",
+  "STREETNUM": "Street Number",
+  "PRE_DIR": "PRE_DIR",
+  "STREETNAME": "STREETNAME",
+  "STREETTYPE": "STREETTYPE",
+  "POST_DIR": "POST_DIR",
+  "UNITNUM": "UNITNUM",
+  "SITUS": "Site Address",
+  "SITUSCSZ": "SITUSCSZ",
+  "PLATNAME": "Plat Name",
+  "BLOCK": "Block",
+  "LOT": "Lot",
+  "ACRES": "Acres",
+  "LASTUPDATE": "Last Update",
+  "INSTNUM": "INSTNUM",
+  "INSTTYPE": "INSTTYPE",
+  "INSTDATE": "INSTDATE",
+  "SALEPRICE": "SALEPRICE",
+  "OWNERNAME": "Owner Name",
+  "OWNERADDR": "Owner Address",
+  "OWNERCSZ": "Owner CSZ",
+  "ZONECODE": "Zoning Code",
+  "ZONEAUTH": "Zoning Authority",
+  "ZONEWEB": "Zoning Website",
+  "YEARBUILT": "Year Built",
+  "BLDGAREA": "Building Area",
+  "LIVINGAREA": "LIVINGAREA",
+  "PROPCLASS": "Property Class",
+  "PRPCLSDESC": "PRPCLSDESC",
+  "RMVLND": "RMV Land",
+  "RMVIMP": "RMV Imprvmnt",
+  "RMVTOTAL": "RMV Total",
+  "ASSDVAL": "Assessed Value",
+  "TAXCODE": "Tax Codes",
+  "CITY": "City",
+  "SCHLDIST": "School District",
+  "FIREDIST": "Fire District",
+  "REFLINK": "Property Info",
+  "MAPLINK": "Tax Map Image",
+  "TAXLOTNS": "Taxlot Number NS"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TAXLOT",
+   "type": "esriFieldTypeString",
+   "alias": "Taxlot Number",
+   "length": 30
+  },
+  {
+   "name": "TAXACCT",
+   "type": "esriFieldTypeString",
+   "alias": "Property ID",
+   "length": 10
+  },
+  {
+   "name": "OTHERACCTS",
+   "type": "esriFieldTypeString",
+   "alias": "Other Accounts",
+   "length": 255
+  },
+  {
+   "name": "ALT_TAXLOT",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_TAXLOT",
+   "length": 30
+  },
+  {
+   "name": "ALT_TAXACCT",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_TAXACCT",
+   "length": 10
+  },
+  {
+   "name": "STREETNUM",
+   "type": "esriFieldTypeString",
+   "alias": "Street Number",
+   "length": 30
+  },
+  {
+   "name": "PRE_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "PRE_DIR",
+   "length": 2
+  },
+  {
+   "name": "STREETNAME",
+   "type": "esriFieldTypeString",
+   "alias": "STREETNAME",
+   "length": 30
+  },
+  {
+   "name": "STREETTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "STREETTYPE",
+   "length": 30
+  },
+  {
+   "name": "POST_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "POST_DIR",
+   "length": 2
+  },
+  {
+   "name": "UNITNUM",
+   "type": "esriFieldTypeString",
+   "alias": "UNITNUM",
+   "length": 30
+  },
+  {
+   "name": "SITUS",
+   "type": "esriFieldTypeString",
+   "alias": "Site Address",
+   "length": 255
+  },
+  {
+   "name": "SITUSCSZ",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSCSZ",
+   "length": 50
+  },
+  {
+   "name": "PLATNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Name",
+   "length": 255
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 50
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 255
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "LASTUPDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Update",
+   "length": 8
+  },
+  {
+   "name": "INSTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "INSTNUM",
+   "length": 30
+  },
+  {
+   "name": "INSTTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "INSTTYPE",
+   "length": 20
+  },
+  {
+   "name": "INSTDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "INSTDATE",
+   "length": 8
+  },
+  {
+   "name": "SALEPRICE",
+   "type": "esriFieldTypeInteger",
+   "alias": "SALEPRICE"
+  },
+  {
+   "name": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name",
+   "length": 255
+  },
+  {
+   "name": "OWNERADDR",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address",
+   "length": 100
+  },
+  {
+   "name": "OWNERCSZ",
+   "type": "esriFieldTypeString",
+   "alias": "Owner CSZ",
+   "length": 50
+  },
+  {
+   "name": "ZONECODE",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning Code",
+   "length": 30
+  },
+  {
+   "name": "ZONEAUTH",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning Authority",
+   "length": 50
+  },
+  {
+   "name": "ZONEWEB",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning Website",
+   "length": 100
+  },
+  {
+   "name": "YEARBUILT",
+   "type": "esriFieldTypeInteger",
+   "alias": "Year Built"
+  },
+  {
+   "name": "BLDGAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "Building Area"
+  },
+  {
+   "name": "LIVINGAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "LIVINGAREA"
+  },
+  {
+   "name": "PROPCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Property Class",
+   "length": 10
+  },
+  {
+   "name": "PRPCLSDESC",
+   "type": "esriFieldTypeString",
+   "alias": "PRPCLSDESC",
+   "length": 255
+  },
+  {
+   "name": "RMVLND",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMV Land"
+  },
+  {
+   "name": "RMVIMP",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMV Imprvmnt"
+  },
+  {
+   "name": "RMVTOTAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "RMV Total"
+  },
+  {
+   "name": "ASSDVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "Assessed Value"
+  },
+  {
+   "name": "TAXCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Codes",
+   "length": 100
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 30
+  },
+  {
+   "name": "SCHLDIST",
+   "type": "esriFieldTypeString",
+   "alias": "School District",
+   "length": 50
+  },
+  {
+   "name": "FIREDIST",
+   "type": "esriFieldTypeString",
+   "alias": "Fire District",
+   "length": 50
+  },
+  {
+   "name": "REFLINK",
+   "type": "esriFieldTypeString",
+   "alias": "Property Info",
+   "length": 100
+  },
+  {
+   "name": "MAPLINK",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Map Image",
+   "length": 75
+  },
+  {
+   "name": "TAXLOTNS",
+   "type": "esriFieldTypeString",
+   "alias": "Taxlot Number NS",
+   "length": 20
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 3,
+    "TAXLOT": "031W32A000300",
+    "TAXACCT": "510105",
+    "OTHERACCTS": null,
+    "ALT_TAXLOT": "031W32A 00300",
+    "ALT_TAXACCT": "R10105",
+    "STREETNUM": "24495",
+    "PRE_DIR": "",
+    "STREETNAME": "BUTTEVILLE",
+    "STREETTYPE": "RD",
+    "POST_DIR": "NE",
+    "UNITNUM": "",
+    "SITUS": "24495 BUTTEVILLE RD NE",
+    "SITUSCSZ": "AURORA, OR, 97002",
+    "PLATNAME": "",
+    "BLOCK": "",
+    "LOT": "",
+    "ACRES": 0.8,
+    "LASTUPDATE": 1739744155000,
+    "INSTNUM": "",
+    "INSTTYPE": "DEED",
+    "INSTDATE": 1719187200000,
+    "SALEPRICE": 0,
+    "OWNERNAME": "JACK EARL SULLIVAN TR MARIE L SULLIVAN TR SULLIVAN, JACK EARL & MARIE L",
+    "OWNERADDR": "13625 STEVEN CT",
+    "OWNERCSZ": "TIGARD, OR, 97223",
+    "ZONECODE": "AR",
+    "ZONEAUTH": "MARION COUNTY",
+    "ZONEWEB": "http://www.codepublishing.com/OR/MarionCounty/html/MarionCounty17/MarionCounty17128.html",
+    "YEARBUILT": 1977,
+    "BLDGAREA": 4678,
+    "LIVINGAREA": 2557,
+    "PROPCLASS": "401",
+    "PRPCLSDESC": "RURAL LAND, IMPROVED, OUTSIDE UGB, 20 ACRES & UNDER",
+    "RMVLND": 741530,
+    "RMVIMP": 711230,
+    "RMVTOTAL": 1452760,
+    "ASSDVAL": 694880,
+    "TAXCODE": "15560",
+    "CITY": "",
+    "SCHLDIST": "NORTH MARION",
+    "FIREDIST": "AURORA",
+    "REFLINK": "https://mcasr.co.marion.or.us/PropertySummary.aspx?pid=510105&da=true",
+    "MAPLINK": "https://gis.co.marion.or.us/images/assessor/031W32A.pdf",
+    "TAXLOTNS": "031W32A00300"
+   }
+  }
+ ]
+}
