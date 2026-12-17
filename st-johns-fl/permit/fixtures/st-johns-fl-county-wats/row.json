@@ -3,16 +3,16 @@
  "state": "FL",
  "county": "st-johns",
  "sourceKey": "st-johns-fl-county-wats",
- "permitNumber": "32605005",
- "requestIdentifier": "st-johns-fl-county-wats:32605005",
+ "permitNumber": "22607827",
+ "requestIdentifier": "st-johns-fl-county-wats:22607827",
  "recordDate": "2026-12-09",
  "dataGroup": "permit",
  "request": {
   "method": "GET",
-  "url": "https://webapp.sjcfl.us/WATSWebX/Permit/APermitPL.aspx",
+  "url": "https://webapp.sjcfl.us/WATSWebX/Permit/APermitEL.aspx",
   "multiValueQueryString": {
    "PermitNo": [
-    "32605005"
+    "22607827"
    ],
    "PopUp": [
     "1"

@@ -7,5 +7,13 @@
   "countyName": "Okaloosa",
   "fips": "12091",
   "endpoint": "https://energovweb.myokaloosa.com/EnerGov_Prod/SelfService/api/energov/search/search",
-  "script": "elephant-xyz/county-scripts#103 okaloosa-fl/permit/okaloosa-fl-county-energov.js"
+  "script": "elephant-xyz/county-scripts#103 okaloosa-fl/permit/okaloosa-fl-county-energov.js",
+  "parcelPattern": "^[0-9A-Z]{18}$",
+  "parcelLookup": {
+    "layer": "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query",
+    "idField": "PARCEL_ID",
+    "situs": "PHY_ADDR1",
+    "where": "CO_NO=56",
+    "source": "county-scripts okaloosa-fl/county.js (Florida statewide cadastral, CO_NO=56, idField PARCEL_ID)"
+  }
 }

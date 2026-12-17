@@ -7,11 +7,10 @@ Test (lane P2): up to 3 newest permits per source (list windows of 1, 7, 30 and 
 - Source: St. Johns County WATS Permit Search (wats), endpoint `https://webapp.sjcfl.us/WATSWebX/Permit/APermitEL.aspx`
 - Script: `elephant-xyz/county-scripts#108 st-johns-fl/permit/st-johns-fl-county-wats.js`
 - Prepare: prepared, 3/3 saved, 5 requests; last list window 2026-12-09 to 2026-12-09: 199 rows
-- Result: passed_partial: 1/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
-  - 22607827: unlinked: the permit names no parcel number (address 124 RIVER PLANTATION RD N, SAINT AUGUSTINE, FL 32092)
-  - 32605005: linked to parcel 0103621990 (unique exact address in https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query)
-  - 42612195: unlinked: the permit names no parcel number (address 832 PUTTERS GREEN WAY N, SAINT JOHNS, FL 32259)
+- Result: passed: 3/3 permits validated (whole Property Improvement group + Seed; hash and CAR validated when > 0)
+  - 22607827: linked to parcel 0169410090 (source parcel number (printed 016941-0090, county format via parcelPattern))
+  - 32605005: linked to parcel 0103621990 (source parcel number (printed 010362-1990, county format via parcelPattern))
+  - 42612195: linked to parcel 2491000160 (source parcel number (printed 249100-0160, county format via parcelPattern))
 - Address link: `parcelLookup` https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0/query (PARCEL_ID by exact PHY_ADDR1, where CO_NO=65); layer and id from county-scripts st-johns-fl/county.js (Florida statewide cadastral, CO_NO=65, idField PARCEL_ID)
-- Source parcel: The printed parcel number (e.g. 016941-0090) is not in the format county-scripts st-johns-fl/county.js reads (PARCEL_ID, /^[0-9]{10}$/); no id is composed from it, so it is not used for the link.
 - Parcel id format: linked ids match county.js PARCEL_ID /^[0-9]{10}$/ (oracle/lane5-county-source-ventura-ca)
 - Fixture: `fixtures/st-johns-fl-county-wats/`
