@@ -42,8 +42,11 @@ ${vendor}
 export const config = { timeoutMs: 60000 };
 
 // The normalized permit the request asked for (also used by the pipeline to build the Seed).
-export function extract(text, request) {
-  return theRecord(VENDOR, text, request, CONFIG);
+export function extract(text, request, select) {
+  return theRecord(VENDOR, text, request, CONFIG, select);
+}
+export function extractAll(text) {
+  return VENDOR.rows(text, CONFIG).map((r) => VENDOR.normalize(r, CONFIG));
 }
 export function seedAddress(norm) {
   return addressLine(norm.address, CONFIG.state);
@@ -54,10 +57,20 @@ export function group(norm) {
 
 export async function handler(ctx) {
   const listed = (ctx.input.captures && ctx.input.captures.captures) || [];
-  const cap = listed.find((c) => /^input\\.(json|html)$/.test(c.name)) || listed[0];
+  const pdf = CONFIG.capture === "pdf";
+  const cap = (pdf ? listed.find((c) => /\\.pdf$/i.test(c.path || "")) : listed.find((c) => /^input\\.(json|html)$/.test(c.name))) || listed[0];
   if (!cap) throw new Error("captures.json lists no capture");
-  const text = await ctx.readCapture(cap.name);
-  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG);
+  // a PDF report (Elephant CLI >= 2.4.0): OCR the first pages (captures.json \`pages\`: the page the permit is on)
+  const text = pdf
+    ? reportText(ctx.ocr(ctx.readCaptureBytes(cap.name), { pages: Number(cap.pages) || (CONFIG.report && CONFIG.report.pages) || 2 }))
+    : await ctx.readCapture(cap.name);
+  // the list pass (no Seed): print every permit row the pages hold, one "@@ROW <json>" line each, and write nothing;
+  // the pipeline picks permits from them and runs the handler again per permit, on its Seed
+  if (pdf && !ctx.input.parcel) {
+    for (const n of extractAll(text)) console.log("@@ROW " + JSON.stringify(n));
+    return;
+  }
+  const norm = theRecord(VENDOR, text, ctx.input.source_http_request, CONFIG, cap.permit);
   const g = permitGroup(norm, CONFIG, SKELETONS, parseAddress);
   await ctx.writeJson("parcel", ctx.input.parcel);
   await ctx.writeJson("source_http_request", ctx.input.source_http_request);
@@ -67,7 +80,11 @@ export async function handler(ctx) {
   // every entity this handler writes cites the permit's request
   for (const e of g.entities) {
     const cls = e.name.replace(/_[0-9]+$/, "");
-    const type = (cls === "company" ? "company" : cls) + "_has_source_http_request";
+    // a normalized_address (CONFIG.addressClass) does not cite the request: Elephant CLI 2.6.0 and the live
+    // Property Improvement group accept neither normalized_address_has_source_http_request nor
+    // address_has_source_http_request for it; the permit it belongs to cites the request
+    if (cls === "normalized_address") continue;
+    const type = cls + "_has_source_http_request";
     await ctx.writeRelationship({ type, name: "relationship_" + type + "_" + e.name, from: e.name, to: "source_http_request" });
   }
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ permit: norm.permit_number, ...g.notes }));
