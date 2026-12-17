@@ -521,12 +521,18 @@ const CONFIG = {
     "issued": "PermitDate"
   },
   "parcelPattern": "^71-\\d{2}-\\d{2}-\\d{3}-\\d{3}\\.\\d{3}-\\d{3}$",
-  "linkNote": "parcelPattern: the St. Joseph County transform (CTS oracle/in-county-arcgis-parcel, county.js on county-scripts port/county-lane-6-1) keys parcels by the state parcel number parcel_id (71-03-34-480-009.000-026) in the Indiana statewide parcel layer; county.js idPattern is generic. The permit table prints PIN in the county key-number format (018-2153-5666), which is not that id, so it is not used; the permit falls back to the exact-address lookup.",
+  "linkNote": "parcelPattern: the St. Joseph County transform keys parcels by the state parcel number (71-03-34-480-009.000-026). The permit table prints PIN as the county key number (018-2153-5666); it is linked through SJCGIS Parcel25 (PARCELID key number -> PARCELSTAT state number) only when exactly one parcel has that key number, else by the exact-address lookup in the Indiana statewide layer.",
   "parcelLookup": {
     "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
     "idField": "parcel_id",
     "situs": "prop_add",
-    "where": "county_fips='18141'"
+    "where": "county_fips='18141'",
+    "byParcel": {
+      "layer": "https://services.arcgis.com/OjftlhRHkAABcyiF/arcgis/rest/services/Parcel25/FeatureServer/0/query",
+      "field": "PARCELID",
+      "idField": "PARCELSTAT",
+      "source": "St. Joseph County GIS (SJCGIS) Parcel25, the county's own parcel layer: PARCELID is the key number the permit table prints (018-1030-1340), PARCELSTAT the state parcel number (71-08-02-460-009.000-026) the county transform keys on"
+    }
   }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
