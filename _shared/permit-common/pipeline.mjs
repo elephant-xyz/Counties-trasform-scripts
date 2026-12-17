@@ -54,6 +54,42 @@ export function matchingParcels(features, L, street) {
   return [...new Set(features.filter((f) => norm(line(f.attributes)) === norm(street)).map((f) => String(f.attributes[L.idField]).trim()))]
 }
 
+// The one site address the county parcel layer gives a parcel (`addressLookup`: { layer, idField, situs (a field, or
+// a list of address-part fields), city?, zip?, state?, idNumeric? }). Rows that repeat the same address count once;
+// no address, or two different ones, gives none rather than a guess.
+export function addressFromFeatures(features, L, state) {
+  const norm = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
+  const parts = Array.isArray(L.situs) ? L.situs : [L.situs]
+  const found = new Set()
+  for (const f of features) {
+    const a = f.attributes || {}
+    const line = norm(parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' '))
+    if (!/^\d+[A-Z]?\s+\S/.test(line)) continue
+    const city = L.city ? norm(a[L.city]) : ''
+    const zip = L.zip ? (String(a[L.zip] == null ? '' : a[L.zip]).match(/\d{5}/) || [''])[0] : ''
+    found.add([line, city, [L.state || state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))
+  }
+  return found.size === 1 ? { address: [...found][0] } : { reason: found.size ? `parcel has ${found.size} different site addresses` : 'parcel has no site address in the layer' }
+}
+
+async function lookupAddress(L, parcel, state, saveTo) {
+  const id = String(parcel).replace(/'/g, "''")
+  const parts = Array.isArray(L.situs) ? L.situs : [L.situs]
+  const q = new URLSearchParams({ where: `${L.idField} = ${L.idNumeric ? Number(parcel) : `'${id}'`}` + (L.where ? ` AND ${L.where}` : ''), outFields: [L.idField, ...parts, L.city, L.zip].filter(Boolean).join(','), returnGeometry: 'false', f: 'json' })
+  const host = makeHost({ outDir: path.dirname(saveTo) })
+  try {
+    const r = await host.tools.http.request({ url: L.layer + '?' + q, headers: { accept: 'application/json' } })
+    fs.writeFileSync(saveTo, r.body)
+    const j = JSON.parse(r.body.toString('utf8'))
+    if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
+    return addressFromFeatures(j.features, L, state)
+  } catch (e) {
+    return { reason: 'address lookup failed: ' + String(e.message).slice(0, 200) }
+  } finally {
+    host.cleanup()
+  }
+}
+
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
 // in the county parcel layer (`parcelLookup`: { layer, idField, situs (a field, or a list of address-part fields), zip?, where? }): one read-only query per permit,
 // through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
@@ -156,7 +192,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     const g = mod.group(norm)
     p.classify = g.notes.classify
     p.addressParse = g.notes.address
-    const address = mod.seedAddress(norm)
+    let address = mod.seedAddress(norm)
     p.address = address
     p.parcel = norm.parcel
     if (!cfg.seed && norm.parcel) {
@@ -187,9 +223,20 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       p.reason = (p.parcelFormat || 'the permit names no parcel number') + (address ? ` (address ${address}${p.lookup ? ': ' + (p.lookup.reason || 'no match') : ''})` : ' and no address')
       continue
     }
+    // a permit with a county-format parcel number but no printed address: the parcel's own site address from the
+    // county parcel layer (one read-only query), never a guess
+    if (!address && cfg.addressLookup) {
+      const found = await lookupAddress(cfg.addressLookup, norm.parcel, cfg.state, path.join(work, 'addr-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
+      p.addressLookup = found
+      if (found.address) {
+        address = found.address
+        p.address = address
+        p.addressFrom = 'site address of parcel ' + norm.parcel + ' in ' + cfg.addressLookup.layer
+      }
+    }
     if (!address) {
       p.status = 'unlinked'
-      p.reason = `parcel ${norm.parcel} but no site address for the Seed`
+      p.reason = `parcel ${norm.parcel} but no site address for the Seed` + (p.addressLookup ? ` (${p.addressLookup.reason})` : '')
       continue
     }
     const pd = path.join(work, 'p', (cfg.seed ? d + '__' + unit.id : d).replace(/[^A-Za-z0-9_-]/g, '_'))
