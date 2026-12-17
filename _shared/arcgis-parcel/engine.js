@@ -238,6 +238,7 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     // care-of, attention and agency lines name who receives the mail, not an owner
     if (/^(C\/O|ATTN:?|%)\s/.test(t) || /^\(.*\)$/.test(t) || /^(TAX|MORTGAGE|ESCROW) DEP(ARTMEN)?T\b/.test(t)) continue;
     const prev = ownerTexts[ownerTexts.length - 1];
+    if (prev && /\b(OF|THE|FOR|DE|LA|DEL|AT)$/.test(prev)) { ownerTexts[ownerTexts.length - 1] = prev + " " + t; continue; } // "CONSERVANCY OF" + "NORTH CAROLINA INC"
     if (prev && (/^&/.test(t) || /&$/.test(prev))) ownerTexts[ownerTexts.length - 1] = (prev.replace(/\s*&$/, "") + " & " + t.replace(/^&\s*/, "")).trim();
     else ownerTexts.push(t);
   }
