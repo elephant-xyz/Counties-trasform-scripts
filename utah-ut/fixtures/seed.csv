@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+020110081,020110081,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Utah_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='020110081'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","305 N MAIN ST, ALPINE, UT",Utah,49049
+020100031,020100031,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Utah_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='020100031'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","181 E 200 N, ALPINE, UT",Utah,49049
+020160019,020160019,GET,https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Utah_LIR/FeatureServer/0/query,"{""where"":[""PARCEL_ID='020160019'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","68 W 200 S, AMERICAN FORK, UT",Utah,49049
