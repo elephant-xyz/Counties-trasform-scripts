@@ -1,0 +1,20 @@
+{
+  "key": "lafayette-la-lcg-permits-2007-2017-arcgis",
+  "name": "Lafayette Consolidated Government Permits 2007-2017 (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "LA",
+  "county": "lafayette",
+  "countyName": "Lafayette",
+  "fips": "22055",
+  "endpoint": "https://services.arcgis.com/fOr4AY8t0ujnJsua/arcgis/rest/services/Permits010107_12312017/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#141 lafayette-la/permit/lafayette-la-lcg-permits-2007-2017-arcgis.js",
+  "fields": {
+    "permit_number": "PERMIT_NO",
+    "address": "SITE_ADDR",
+    "issued": "ISSUED",
+    "type": [
+      "PermitType",
+      "PermitSubType"
+    ]
+  }
+}
