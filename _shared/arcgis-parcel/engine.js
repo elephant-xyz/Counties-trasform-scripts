@@ -355,14 +355,19 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     const tail = [city, [st, zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     return (tail ? `${street}, ${tail}` : street).replace(/\s+/g, " ").trim();
   })();
+  // the mailing address is a normalized_address since lexicon #238: written only when its text parses into
+  // street parts; a mailing address that does not parse (PO boxes, foreign) is left out, never stored as free text
+  const mailParsed = mailText && parseAddress ? parseAddress(mailText) : null;
+  const mailOk = !!(mailParsed && mailParsed.status === "parsed");
+  if (mailText && !mailOk) console.error("mailing address not written (does not parse into street parts): " + mailText);
   const saleDate = date("sale_date");
-  const writeOwners = people.length + companies.length > 0 && (saleDate || mailText);
+  const writeOwners = people.length + companies.length > 0 && (saleDate || mailOk);
   if (writeOwners) {
     people.forEach((p, i) => out(`person_${i + 1}`, whole("person", p)));
     companies.forEach((c, i) => out(`company_${i + 1}`, whole("company", { name: c })));
   } else if (people.length + companies.length) console.error("owners not written: no sale and no mailing address to link them to");
-  if (writeOwners && mailText) {
-    out("mailing_address", { unnormalized_address: mailText });
+  if (writeOwners && mailOk) {
+    out("mailing_address", normAddr(mailParsed.fields, undefined));
     people.forEach((_, i) => rel(`relationship_person_has_mailing_address_${i + 1}`, `person_${i + 1}`, "mailing_address"));
     companies.forEach((_, i) => rel(`relationship_company_has_mailing_address_${i + 1}`, `company_${i + 1}`, "mailing_address"));
   }
@@ -388,6 +393,18 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
     }
   }
 
+  // normalized_address, whole: every street part the parser returns, null where it has none
+  function normAddr(f, county) {
+    const keys = ["street_number", "street_name", "street_suffix_type", "street_pre_directional_text", "street_post_directional_text",
+      "unit_identifier", "city_name", "state_code", "postal_code", "plus_four_postal_code", "municipality_name"];
+    const o = {};
+    keys.forEach((k) => (o[k] = f[k] == null || f[k] === "" ? null : f[k]));
+    o.route_number = null;
+    o.country_code = "US";
+    if (county) o.county_name = county;
+    return o;
+  }
+
   // ---- structured site address (the Seed's address stays exactly as published)
   const readMaybe = (f) => (fs.existsSync(f) ? readJson(f) : null);
   const ua = readMaybe("unnormalized_address.json") || {};
@@ -398,22 +415,21 @@ function arcgisParcel(CONFIG, SKELETONS, parseAddress) {
   if (parsed.status === "parsed" && /^\d{5}(-\d{4})?$/.test(String(parsed.fields.unit_identifier || "")) && !parsed.fields.postal_code)
     parsed = { status: "reason", reason: "ZIP_READ_AS_UNIT" };
   if (parsed.status === "parsed") {
-    out("address_1", {
-      ...parsed.fields,
-      county_name: CONFIG.countyName,
-      country_code: "US",
-      route_number: null,
-      township: null,
-      range: null,
-      section: null,
-      block: null,
-    });
+    out("address_1", normAddr(parsed.fields, CONFIG.countyName));
     rel("relationship_property_has_address", "property", "address_1");
     const lat = num("latitude"), lon = num("longitude");
-    if (lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && lat !== 0) {
+    const geo = lat != null && lon != null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && lat !== 0;
+    if (geo) {
       out("geometry_1", whole("geometry", { latitude: lat, longitude: lon }));
-      rel("relationship_address_has_geometry", "address_1", "geometry_1");
+      rel("relationship_normalized_address_has_geometry", "address_1", "geometry_1");
     }
+    // location (lexicon #238): the parcel's point and its public land survey / plat references, whole record
+    out("location_1", {
+      latitude: geo ? lat : null, longitude: geo ? lon : null,
+      township: str("township") || null, range: str("range") || null, section: str("section") || null,
+      block: str("block") || null, lot: str("lot_number") || null,
+    });
+    rel("relationship_property_has_location", "property", "location_1");
   } else console.error("site address not linked: " + (parsed.reason || parsed.status));
 }
 
