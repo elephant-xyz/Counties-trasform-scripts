@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "LA",
+ "county": "east-baton-rouge",
+ "sourceKey": "east-baton-rouge-la-ebr-open-data",
+ "permitNumber": "180923",
+ "requestIdentifier": "east-baton-rouge-la-ebr-open-data:180923",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.brla.gov/resource/7fq7-8j7r.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permitnumber='180923'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T08:01:29.807Z"
+ }
+}

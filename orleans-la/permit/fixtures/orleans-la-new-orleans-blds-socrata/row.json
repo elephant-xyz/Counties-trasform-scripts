@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "LA",
+ "county": "orleans",
+ "sourceKey": "orleans-la-new-orleans-blds-socrata",
+ "permitNumber": "26-02827-RNVS",
+ "requestIdentifier": "orleans-la-new-orleans-blds-socrata:26-02827-RNVS",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.nola.gov/resource/72f9-bi28.json",
+  "multiValueQueryString": {
+   "$where": [
+    "permitnum='26-02827-RNVS'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T08:02:10.177Z"
+ }
+}
