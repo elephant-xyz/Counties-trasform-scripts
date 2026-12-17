@@ -1,0 +1,19 @@
+{
+  "countyName": "East Baton Rouge",
+  "state": "LA",
+  "fips": "22033",
+  "layer": "https://data.brla.gov/resource/ei2c-krsr.json",
+  "idField": "assessment_num",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "physical_address",
+    "owner": ["owner"],
+    "mail_street": "owner_address",
+    "mail_city": "owner_city_state_zip",
+    "subdivision": "subdivision",
+    "legal": ["legal_description"],
+    "land_value": "sum_land_value",
+    "assessed_value": "sum_assessed_value",
+    "exemption_value": "sum_homestead_exemption"
+  }
+}

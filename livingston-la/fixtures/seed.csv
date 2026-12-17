@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+0054841,0054841,GET,https://services6.arcgis.com/mSEzdNclc2tW7uJE/arcgis/rest/services/Livingston_Parish_Parcels/FeatureServer/0/query,"{""where"":[""ParcelNumb='0054841'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","30686 BAKER DR, LA",Livingston,22063
+0249110,0249110,GET,https://services6.arcgis.com/mSEzdNclc2tW7uJE/arcgis/rest/services/Livingston_Parish_Parcels/FeatureServer/0/query,"{""where"":[""ParcelNumb='0249110'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","28080 POCHE RD, LA",Livingston,22063
+0465849,0465849,GET,https://services6.arcgis.com/mSEzdNclc2tW7uJE/arcgis/rest/services/Livingston_Parish_Parcels/FeatureServer/0/query,"{""where"":[""ParcelNumb='0465849'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","36001 HOUMAS HOUSE AVE, LA",Livingston,22063
