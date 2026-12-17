@@ -31,6 +31,17 @@ const sh = (args, cwd) => {
 }
 const zipDir = (dir, zip) => execFileSync('zip', ['-qr', zip, '.'], { cwd: dir })
 
+// A permit's own parcel number is used only when it is in the county's format (cfg.parcelPattern: the idPattern of
+// the county's county.js). A number in another format (a city's internal parcel key, a map-lot) makes a Seed that
+// validates but never joins the county data, so it is dropped and the permit falls back to the exact-address lookup.
+export function countyParcel(parcel, pattern) {
+  if (parcel == null || parcel === '') return { parcel: null }
+  if (!pattern) return { parcel: String(parcel) }
+  return new RegExp(pattern).test(String(parcel))
+    ? { parcel: String(parcel) }
+    : { parcel: null, dropped: String(parcel), reason: `source parcel ${parcel} is not in the county format /${pattern}/` }
+}
+
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
 // in the county parcel layer (`parcelLookup`: { layer, idField, situs, zip?, where? }): one read-only query per permit,
 // through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
@@ -124,6 +135,15 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     const address = mod.seedAddress(norm)
     p.address = address
     p.parcel = norm.parcel
+    if (!cfg.seed && norm.parcel) {
+      const c = countyParcel(norm.parcel, cfg.parcelPattern)
+      if (c.dropped) {
+        p.sourceParcel = c.dropped
+        p.parcelFormat = c.reason
+        norm.parcel = null
+        p.parcel = null
+      }
+    }
     p.link = cfg.seed ? 'seed: ' + cfg.seed.layer : norm.parcel ? 'source parcel number' : null
     if (!norm.parcel && address && cfg.parcelLookup) {
       const found = await lookupParcel(cfg.parcelLookup, address, path.join(work, 'lookup-' + String(unit.id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'))
@@ -136,7 +156,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
     }
     if (!norm.parcel) {
       p.status = 'unlinked'
-      p.reason = 'the permit names no parcel number' + (address ? ` (address ${address})` : ' and no address')
+      p.reason = (p.parcelFormat || 'the permit names no parcel number') + (address ? ` (address ${address}${p.lookup ? ': ' + (p.lookup.reason || 'no match') : ''})` : ' and no address')
       continue
     }
     if (!address) {
