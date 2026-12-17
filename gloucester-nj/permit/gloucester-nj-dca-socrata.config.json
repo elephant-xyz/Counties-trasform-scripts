@@ -1,0 +1,13 @@
+{
+  "key": "gloucester-nj-dca-socrata",
+  "name": "NJ DCA Construction Permit Data (statewide, Gloucester County rows)",
+  "vendor": "socrata",
+  "state": "NJ",
+  "county": "gloucester",
+  "countyName": "Gloucester",
+  "fips": "34015",
+  "endpoint": "https://data.nj.gov/resource/w9se-dmra.json",
+  "script": "elephant-xyz/county-scripts#102 gloucester-nj/permit/gloucester-nj-dca-socrata.js",
+  "status": "recorded",
+  "reason": "Recorded, not transformed. The NJ DCA construction permit dataset (data.nj.gov w9se-dmra) gives municipality, block and lot but no parcel number and no site address, so no permit can be linked to a parcel (a parcel id is not composed here). Also, the script names a record by `recordid`, which is not unique within a county: the record request `(county=...) AND recordid=...` answered up to 8 permits of different municipalities (`pk` is unique). Script defect reported, county-scripts not edited."
+}

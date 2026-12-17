@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NJ",
+ "county": "hudson",
+ "sourceKey": "hudson-nj-jersey-city-energov",
+ "permitNumber": "CO-2026-000582",
+ "requestIdentifier": "hudson-nj-jersey-city-energov:CO-2026-000582",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"CO-2026-000582\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:03:13.714Z"
+ }
+}
