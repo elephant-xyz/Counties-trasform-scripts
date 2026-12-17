@@ -10,7 +10,7 @@
 //   - store.saveDocument writes the parts the script saves, as they are, under <out>/<permit>/.
 // Usage: node test-host.mjs <script.mjs> <out-dir> [--to YYYY-MM-DD] [--want 3] [--budget 14 list requests per window]
 //        [--seeds seeds.json: a JSON array of seed values, for a seed-driven script]
-// It lists growing windows that end at --to (default: the script's config `to`, else today) until it has --want rows,
+// It lists growing windows that end at --to (default: the script's config `to`, else yesterday, the last whole day) until it has --want rows,
 // then fetches --want of them. Writes <out>/result.json. Publishes nothing.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -208,6 +208,9 @@ export function makeHost({ outDir, crawlDelaySeconds = 0, log = () => {} }) {
 }
 
 const addDays = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 86400000).toISOString().slice(0, 10)
+// The default window end is yesterday (UTC): today's UTC date is still under way, or not begun, in US time zones
+// (Loudoun VA at 23:29 AKST listed 2026-12-17, three hours into the day: 1 permit, then the 7-day window ran out of budget).
+export const defaultEnd = (now = new Date()) => addDays(now.toISOString().slice(0, 10), -1)
 
 export async function runSource(scriptPath, outDir, { to, want = 3, budget = 14, seeds = null, log = console.error } = {}) {
   fs.mkdirSync(outDir, { recursive: true })
@@ -215,7 +218,7 @@ export async function runSource(scriptPath, outDir, { to, want = 3, budget = 14,
   const source = mod.source
   const cfgPath = scriptPath.replace(/\.m?js$/, '.json')
   const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {}
-  const end = to || cfg.to || new Date().toISOString().slice(0, 10)
+  const end = to || cfg.to || defaultEnd()
   const host = makeHost({ outDir, crawlDelaySeconds: source.crawlDelaySeconds, log })
   const result = { key: source.key, kind: source.kind, county: source.county, state: source.state, config: cfg, windows: [], fetched: [], status: 'running' }
   const params = { disclaimerApproved: false, county: source.county }

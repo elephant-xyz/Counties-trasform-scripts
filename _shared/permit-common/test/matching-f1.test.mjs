@@ -53,3 +53,9 @@ test('a grid road name alone is no site address', async () => {
   assert.equal(r.address, undefined)
   assert.equal(addressFromFeatures([feat({ parcel_id: '1', prop_add: '5250 N 625 W', prop_city: 'BARGERSVILLE', prop_zip: '46106' })], L, 'IN').address, '5250 N 625 W, BARGERSVILLE, IN 46106')
 })
+
+test('the default list window ends yesterday (UTC), the last whole day', async () => {
+  const { defaultEnd } = await import('../test-host.mjs')
+  assert.equal(defaultEnd(new Date('2026-12-17T08:29:00Z')), '2026-12-16')
+  assert.equal(defaultEnd(new Date('2027-01-01T00:00:00Z')), '2026-12-31')
+})
