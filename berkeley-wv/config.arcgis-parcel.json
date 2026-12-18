@@ -1,0 +1,28 @@
+{
+  "countyName": "Berkeley",
+  "state": "WV",
+  "fips": "54003",
+  "layer": "https://mapwv.gov/Assessment/Detail",
+  "answer": "html",
+  "idField": "Root PID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "Physical Address",
+    "owner": [
+      "Owner(s)"
+    ],
+    "mail_street": "Mailing Address",
+    "land_value": "Land Appraisal",
+    "building_value": "Building Appraisal",
+    "market_value": "Total Appraisal",
+    "use_desc": [
+      "Land Use"
+    ],
+    "year_built": "row:Year Built",
+    "living_area": "row:Square Footage (SFLA)",
+    "acres": "row:Deeded Acres",
+    "legal": [
+      "row:Legal Description"
+    ]
+  }
+}
