@@ -45,26 +45,36 @@ export function countyParcel(parcel, pattern) {
   return { parcel: null, dropped: String(parcel), reason: `source parcel ${parcel} is not in the county format /${pattern}/` }
 }
 
+// The parcel ids whose site address (one field, or the listed parts joined with spaces) equals the street line,
+// ignoring case and repeated spaces.
+export function matchingParcels(features, L, street) {
+  const norm = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
+  const parts = Array.isArray(L.situs) ? L.situs : null
+  const line = (a) => (parts ? parts.map((k) => a[k]).filter((v) => v != null && String(v).trim() !== '').join(' ') : a[L.situs])
+  return [...new Set(features.filter((f) => norm(line(f.attributes)) === norm(street)).map((f) => String(f.attributes[L.idField]).trim()))]
+}
+
 // A permit that prints no parcel number is linked only when its street line matches exactly one parcel's site address
-// in the county parcel layer (`parcelLookup`: { layer, idField, situs, zip?, where? }): one read-only query per permit,
+// in the county parcel layer (`parcelLookup`: { layer, idField, situs (a field, or a list of address-part fields), zip?, where? }): one read-only query per permit,
 // through the test host (host lock, pacing, robots.txt). The comparison ignores case and repeated spaces only.
 async function lookupParcel(L, address, saveTo) {
   const street = address.split(',')[0].trim().toUpperCase().replace(/\s+/g, ' ')
   const zipM = /(\d{5})\s*$/.exec(address)
   const num = /^(\d+)\s/.exec(street)
   if (!num) return { reason: 'no house number' }
-  const conds = [`${L.situs} LIKE '${num[1]} %'`]
+  // situs: one field with the whole street line, or a list of parts ([number, predir, name, type, ...]) joined with spaces
+  const parts = Array.isArray(L.situs) ? L.situs : null
+  const conds = [parts ? `${parts[0]} = ${L.numberNumeric ? num[1] : `'${num[1]}'`}` : `${L.situs} LIKE '${num[1]} %'`]
   if (L.where) conds.push(L.where)
   if (L.zip && zipM) conds.push(L.zipNumber ? `${L.zip} = ${zipM[1]}` : `${L.zip} LIKE '${zipM[1]}%'`)
-  const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, L.situs].join(','), returnGeometry: 'false', resultRecordCount: '500', f: 'json' })
+  const q = new URLSearchParams({ where: conds.join(' AND '), outFields: [L.idField, ...(parts || [L.situs])].join(','), returnGeometry: 'false', resultRecordCount: '500', f: 'json' })
   const host = makeHost({ outDir: path.dirname(saveTo) })
   try {
     const r = await host.tools.http.request({ url: L.layer + '?' + q, headers: { accept: 'application/json' } })
     fs.writeFileSync(saveTo, r.body)
     const j = JSON.parse(r.body.toString('utf8'))
     if (j.error || !Array.isArray(j.features)) return { reason: 'layer answered no features ' + JSON.stringify(j.error || '').slice(0, 120) }
-    const norm = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim()
-    const ids = [...new Set(j.features.filter((f) => norm(f.attributes[L.situs]) === street).map((f) => String(f.attributes[L.idField]).trim()))]
+    const ids = matchingParcels(j.features, L, street)
     if (j.exceededTransferLimit) return { reason: 'too many candidates', candidates: j.features.length }
     if (ids.length === 1) return { parcel: ids[0], candidates: j.features.length }
     return { reason: ids.length ? `address matches ${ids.length} parcels` : 'address matches no parcel', candidates: j.features.length }
@@ -143,6 +153,7 @@ export async function runPipeline(countyDir, key, prepDir, work) {
       if (c.reformatted) {
         p.sourceParcel = c.reformatted
         norm.parcel = c.parcel
+        p.parcel = c.parcel
       } else if (c.dropped) {
         p.sourceParcel = c.dropped
         p.parcelFormat = c.reason

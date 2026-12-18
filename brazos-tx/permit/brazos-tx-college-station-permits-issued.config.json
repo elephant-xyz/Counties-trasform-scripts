@@ -1,0 +1,11 @@
+{
+  "key": "brazos-tx-college-station-permits-issued",
+  "name": "City of College Station building permits issued (weekly)",
+  "vendor": "files",
+  "state": "TX",
+  "county": "brazos",
+  "fips": "48041",
+  "endpoint": "https://www.cstx.gov/your-government/departments/planning-development-services-department/building-permits-issued/",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). Not scripted or transformed, as P1 and P2 did for every report-file source: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. College Station: weekly file of the previous week's permits plus past years."
+}
