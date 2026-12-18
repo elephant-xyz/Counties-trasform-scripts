@@ -818,10 +818,12 @@ export function transfersOf(rows, id, today, stats = {}) {
 // Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
 // property_has_address; the Seed's address is never rewritten. An address the rules cannot repair leaves no
 // property_has_address link. address_1 cites the Seed's request (`req`).
-// Since lexicon #238 the County group requires property_has_address, with a street name and number (and a unit for
-// condo-like properties): an account whose situs the rules cannot repair (no situs number, unparseable, condo without a
-// unit) has no address that satisfies it, so its County group does not validate. That is left to the lexicon; no
-// address is invented here.
+// Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
+// street name on every address, a street number unless the property is a LandParcel, and a unit for condo-like
+// properties (Unit, condo/co-op/timeshare estates, ApartmentUnit/Loft). A LandParcel with a street name but no situs
+// number gets its address with street_number null (landParcelAddress, decision of 18 Dec: publish, option A). Any
+// other account the rules cannot repair still gets no property_has_address, so its County group does not validate;
+// no value is invented here.
 export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
@@ -840,6 +842,32 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
     country_code: seedAddr.country_code || 'US',
     route_number: null,
   };
+}
+
+/**
+ * Option A for a LandParcel whose situs has no house number (HCAD writes `0 STREET` or a bare street): the street parts
+ * split by the shared rules, street_number null, city / ZIP from site_addr_2 / site_addr_3 as in seedFiles. To split
+ * the street with the shared parser, which needs a house number, a placeholder number is put before it and then
+ * dropped: no part of it reaches the record. Returns null (no link) when there is no street name, the rules cannot
+ * split it, or the property needs a unit it does not have.
+ */
+export function landParcelAddress(a, prop, stats, req) {
+  if (prop.property_type !== 'LandParcel') return null;
+  const site1 = str(a.site_addr_1), city = str(a.site_addr_2), zip = str(a.site_addr_3);
+  const street = site1 ? site1.replace(/^0+(\s+|$)/, '').trim() : '';
+  if (!street || /^\d/.test(street)) { bump(stats, 'address_land_parcel_no_street_name'); return null; }
+  const zip5 = zip && /^\d{5}$/.test(zip) ? zip : null;
+  const cityName = city && /^[A-Z\s\-']+$/.test(city) ? city : null;
+  const parsed = parseAddress(`1 ${street}`, { city: cityName, state: 'TX' });
+  if (parsed.status !== 'parsed') { bump(stats, `address_land_parcel_${parsed.reason}`); return null; }
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+    && !parsed.fields.unit_identifier) { bump(stats, 'address_land_parcel_UNIT_REQUIRED_NOT_FOUND'); return null; }
+  const f = { ...parsed.fields, street_number: null };
+  if (!f.city_name && cityName) f.city_name = cityName;
+  if (!f.state_code) f.state_code = 'TX';
+  if (!f.postal_code && zip5) f.postal_code = zip5;
+  bump(stats, 'address_repaired_land_parcel_no_street_number');
+  return { source_http_request: req, ...f, country_code: 'US', route_number: null };
 }
 
 // lexicon #238 moved township, range, section and block from the address to the location class, and the County group
@@ -964,7 +992,8 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
       property_structure_built_year: [[a, 'yr_impr']], area_under_air: [[a, 'bld_ar']], livable_floor_area: [[a, 'bld_ar'], ...cls] };
   })());
   rel('property_has_parcel', prop, 'parcel');
-  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
+  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request)
+    || (seed.hasStreet ? null : landParcelAddress(a, entities[0].obj, stats, seed.request));
   if (site) rel('property_has_address', prop, ent('address_1', site));
   rel('property_has_location', prop, ent('location', locationRecord(req)));
 

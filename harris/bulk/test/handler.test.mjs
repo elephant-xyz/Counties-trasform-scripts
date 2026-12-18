@@ -125,6 +125,26 @@ test('vacant land: no building fields, no address text, new account without prio
   assert.ok(!types(g).includes('property_has_address'));
 });
 
+test('option A: a LandParcel with a street but no situs number gets its address with street_number null; others no link', () => {
+  const land = (over) => acct({ acct: '0999990000009', state_class: 'D2', str_num: '0', site_addr_1: '0 FM 1960 RD E', yr_impr: '0', bld_ar: '0', bld_val: '0', ...over });
+  const stats = {};
+  const g = buildGroup(cap(land()), '0999990000009', stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.deepEqual(e.address_1, { street_number: null, street_pre_directional_text: null,
+    street_name: 'FM 1960', street_suffix_type: 'Rd', street_post_directional_text: 'E', unit_identifier: null, city_name: 'HOUSTON',
+    state_code: 'TX', postal_code: '77002', plus_four_postal_code: null, country_code: 'US', route_number: null });
+  assert.ok(types(g).includes('property_has_address'));
+  assert.equal(stats.address_repaired_land_parcel_no_street_number, 1);
+  // no street name at all ("0"): nothing to write
+  const s2 = {};
+  assert.ok(!types(buildGroup(cap(land({ site_addr_1: '0' })), '0999990000009', s2)).includes('property_has_address'));
+  assert.equal(s2.address_land_parcel_no_street_name, 1);
+  // VacantLand needs a street number in the live schema: still no link
+  const g3 = buildGroup(cap(land({ state_class: 'C1' })), '0999990000009');
+  assert.ok(!types(g3).includes('property_has_address'));
+});
+
 test('commercial with several permits: every permit written, field checks and non-permit categories not', () => {
   const row = acct({ acct: '0999990000001', state_class: 'F1', site_addr_1: '200 SAMPLE AVE', str_num: '200' });
   const permits = [
