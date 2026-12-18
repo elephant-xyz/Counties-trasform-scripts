@@ -55,7 +55,11 @@ layer get one as well.
 Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
 property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
 linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
-distinct request, the Seed's `parcel` and `address` included).
+distinct request, the Seed's `parcel` included).
+
+Lexicon #238 (17 Dec 2026) replaced the County group's `address` class with `normalized_address` and moved township,
+range, section and block into a new `location` class (`property_has_location`, required). The Seed's `address.json`
+(an `unnormalized_address`) is no class of the County group any more, so it is not linked; the Seed's `parcel` is.
 
 ## Mapping (rules of the published group, read back from its tables)
 
@@ -71,9 +75,10 @@ Every CAMA-derived entity is linked (`<class>_has_source_http_request`) to the C
 | `sales_history` | CAMA Sales | one per distinct (date, price), `purchase_price_amount` = `Price` (0 kept: the county records it), `ownership_transfer_date` = `SaleDate`, null when it is not a calendar date between 1800 and the file date |
 | `deed` | CAMA Sales | one per distinct (Book, Page, deed type) within a sale, linked by `sales_history_has_deed`; `deed_type` from `InstrType` where the name is a lexicon type (Warranty, Quit Claim→Quitclaim, Special Warranty, Executor/Executrix→Personal Representative, Tax, Corrective Warranty→Correction, Administrators→Administrator's, Sheriff's, Deed in Lieu of Foreclosure, Guardianship→Guardian's); other instruments: book and page only |
 | `tax` | Tax_Parcels_2026 + Tax_HistoricParcelInfo | one record per row of the parcel in either layer (2026 from `Tax_Parcels_2026`, 2000–2025 from the history layer), `tax_year` = `TaxYear`; 2026: `property_market_value_amount` = `TotAppr`, `property_land_amount` = `LandAppr`, `property_building_amount` = `ImprAppr`, `property_assessed_value_amount` = `TotAssess`; history: `ApprValue`, `ApprLand`, `ApprImpr`, `Assessed` in the same order. One record a tax year: the history layer repeats 2,146 (parcel, year) pairs of 2013–2014 (always with the same values), and the last row in layer order is kept, as published. Values as served (0 kept); a null or negative value is not written (`property_building_amount`, required, stays null; one negative assessed value in the county). No exemption, taxable value or bill: neither layer has them. Each record is linked to the request of the page its row came from. Records `tax_1…n` oldest year first |
-| `address_1` | Seed text + address points + boundary | the Seed's `unnormalized_address` split by the generated `_shared/address-repair` block (`parseAddress`); `city_name` (USPS `PrefCity`), `postal_code`, `municipality_name` (`City`) when the parcel's active in-county address points agree on one value; `latitude`/`longitude` when it has exactly one; `county_name` from the boundary. Linked by `property_has_address`; an address the rules cannot split gets no link (reason code in the log). The Seed's `address.json` is never rewritten |
+| `address_1` (`normalized_address`) | Seed text + address points + boundary | the Seed's `unnormalized_address` split by the generated `_shared/address-repair` block (`parseAddress`); `city_name` (USPS `PrefCity`), `postal_code`, `municipality_name` (`City`) when the parcel's active in-county address points agree on one value; `county_name` from the boundary. Linked by `property_has_address` and `normalized_address_has_source_http_request` (the Seed's request). An address the rules cannot split (reason code in the log): decision of 18 Dec (option A) as far as the live schema allows. `property_to_normalized_address` needs a street name on every address and a street number unless the property is a `LandParcel`, so a `LandParcel` whose street is known without its number (`0 SAMPLE RD`) is written with `street_number` null (`address_partial`); any other gets no address and no link (`address_not_written_<reason>`). Nothing is invented. The Seed's `address.json` is never rewritten |
+| `location` | address points | `township`, `range`, `section`, `block` null (no Fulton source gives them); `latitude`/`longitude` of the parcel's address point when it has exactly one active in-county point. Linked by `property_has_location` and `location_has_source_http_request` (the Seed's request) on every parcel |
 
-Relationships: `property_has_parcel` (to the Seed parcel), `property_has_address`, `property_has_structure`,
+Relationships: `property_has_parcel` (to the Seed parcel), `property_has_address`, `property_has_location`, `property_has_structure`,
 `property_has_utility`, `property_has_layout`, `property_has_sales_history`, `sales_history_has_deed`, `property_has_tax`.
 
 Seller names (`OldOwner`) are not written: they are the previous owner, not a buyer, and the published group did
@@ -116,7 +121,7 @@ source value, as `elephant-cli units` lists it, `to` the field), linked from its
   sewer from the supplement's `Water` and `Sewer`, a sale's date and price from every Sales row it groups, a deed from
   its rows' `Book`, `Page`, `InstrType`.
 - The site address's city, ZIP and municipality are recorded from every active address point holding them (the
-  handler takes a value only when they all agree), its point from `_y`/`_x`, its county from the boundary's `NAME`.
+  handler takes a value only when they all agree), its county from the boundary's `NAME`; the location's point from `_y`/`_x`.
 - Not mapped: the Seed (parcel ID, the street parts split from its address text, `state_code`, `country_code`), fixed
   values (`is_finished`, `is_exterior`) and counters (`space_type_index`).
 - Tax: each written value from its layer row (`TaxYear`, `TotAppr`/`ApprValue`, …); tax records come last, so a
@@ -210,3 +215,22 @@ The live-schema failures are the County schema change of 17 Dec (`address` → `
 not tax; that move is a separate change (Harris PR 970). With the site address left out (an experiment only, not in
 this branch), v2.10.0 `validate` finds only `property_has_address` and `property_has_location` missing on all 200: no
 finding on any `tax`, `property_has_tax` or `tax_has_source_http_request`.
+
+## Lexicon #238 schema (18 Dec 2026)
+
+`address_1` is a `normalized_address` and every parcel has a `location` (see Mapping). **Not registered in Transform**:
+Transform still runs the pre-#238 schema, where `property_has_location` and `normalized_address` are not valid.
+
+The same 200 parcels, elephant-cli v2.10.0 `transform --embed-captures` + `validate`, live schema (the test harness
+writes the Seed's `parcel`, which v2.10 `transform` does not):
+
+| | valid |
+|---|---|
+| main | 0/200 (transform stops on `address_has_source_http_request`) |
+| the tax branch (PR 972) | 0/200 (same) |
+| this branch | 192/200 |
+
+Address results on the 200: 167 repaired, 25 written with `street_number` null (`LandParcel`, `0 <street>`), 8 not
+written, the only findings (`missing required property 'property_has_address'`): 4 UNPARSEABLE (buildings with a
+unit the rules do not split, e.g. `… NE B 209`, `… CONDO 123`), 3 `LandParcel` `0 <street> REAR` (no street the
+rules can split), 1 building with house number 0.
