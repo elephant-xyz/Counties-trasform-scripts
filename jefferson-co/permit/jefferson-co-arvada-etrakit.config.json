@@ -1,0 +1,21 @@
+{
+  "key": "jefferson-co-arvada-etrakit",
+  "name": "City of Arvada eTRAKiT permit search",
+  "vendor": "etrakit",
+  "state": "CO",
+  "county": "jefferson",
+  "countyName": "Jefferson",
+  "fips": "08059",
+  "endpoint": "https://arvadapermits.org/eTRAKiT3/Search/permit.aspx",
+  "script": "elephant-xyz/county-scripts#144 jefferson-co/permit/jefferson-co-arvada-etrakit.js",
+  "idParam": "ctl00$cplMain$txtSearchString",
+  "city": "ARVADA",
+  "parcelPattern": "^\\d{2}-\\d{3}-\\d{2}-\\d{3}$",
+  "parcelLookup": {
+    "layer": "https://gisportal.jeffco.us/server2/rest/services/Parcel/MapServer/20/query",
+    "idField": "PIN",
+    "situs": "PRPADDRESS",
+    "where": "PRPCTYNAM = 'ARVADA'",
+    "source": "county-scripts jefferson-co/county.js (Jefferson County Parcel MapServer layer 20, idField PIN, idPattern ^\\d{2}-\\d{3}-\\d{2}-\\d{3}$); situs PRPADDRESS"
+  }
+}
