@@ -21,7 +21,8 @@
 // transform.mjs harrisOwner / readOwners / readDeeds, and fl-statewide owner / isMask).
 // Not in the capture, so not written: parcel polygons (GIS Parcels.zip); see harris/bulk/README.md.
 // Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
-// address_1 linked from property_has_address (the Seed itself is never rewritten).
+// normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the
+// property gets its location (property_has_location), both required by the County group since lexicon #238.
 
 export const config = { timeoutMs: 60000 };
 
@@ -814,9 +815,13 @@ export function transfersOf(rows, id, today, stats = {}) {
 }
 
 // ===================================== address repair =====================================
-// Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address; the
-// Seed's address is never rewritten. An address the rules cannot repair leaves no property_has_address link. address_1
-// cites the Seed's request (`req`).
+// Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
+// property_has_address; the Seed's address is never rewritten. An address the rules cannot repair leaves no
+// property_has_address link. address_1 cites the Seed's request (`req`).
+// Since lexicon #238 the County group requires property_has_address, with a street name and number (and a unit for
+// condo-like properties): an account whose situs the rules cannot repair (no situs number, unparseable, condo without a
+// unit) has no address that satisfies it, so its County group does not validate. That is left to the lexicon; no
+// address is invented here.
 export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
@@ -828,25 +833,32 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
     if (!f[k] && seedAddr[k] && !schemaProblem({ ...f, [k]: seedAddr[k] })) f[k] = seedAddr[k];
   }
   bump(stats, 'address_repaired');
+  // normalized_address has no township, range, section or block (they moved to location)
   return {
     source_http_request: req,
     ...f,
     country_code: seedAddr.country_code || 'US',
-    route_number: null, township: null, range: null, section: null, block: null,
+    route_number: null,
   };
 }
+
+// lexicon #238 moved township, range, section and block from the address to the location class, and the County group
+// requires property_has_location. HCAD's real_acct gives none of them (nor coordinates): they stay null, as they were
+// on the address.
+export const locationRecord = (req) => ({ source_http_request: req, township: null, range: null, section: null, block: null });
 
 // ============================ lexicon #225: source_http_request entities ============================
 // source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
 // request is written once as source_http_request_<n> and linked from every entity that cited it with
 // <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
-// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// source_http_request.json: seedLink = {names: ['parcel', ...], request, requests?: {<name>: request}}
 // (`requests`: a Seed entity whose own request is known and is not the input's).
-const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+const REQUEST_CLASSES = ['company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'location', 'lot',
   'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
   'tax_jurisdiction', 'utility', 'work'];
 export function requestClassOf(name) {
-  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  // address_1, mailing_address_2: lexicon #238 replaced the address class with normalized_address
+  if (/(^|_)address(_|$)/.test(name)) return 'normalized_address';
   let best = null;
   for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
   if (!best) throw new Error(`no lexicon class for entity ${name}`);
@@ -954,6 +966,7 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
   rel('property_has_parcel', prop, 'parcel');
   const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
   if (site) rel('property_has_address', prop, ent('address_1', site));
+  rel('property_has_location', prop, ent('location', locationRecord(req)));
 
   // lot: total land area (sq ft) and acreage
   const sqft = num(a.land_ar), acres = num(a.acreage);
@@ -1075,7 +1088,9 @@ export async function handler(ctx) {
   if (!listed.includes(SOURCE)) throw new Error(`captures.json lists no ${SOURCE}`);
   const cap = JSON.parse(await ctx.readCapture(SOURCE));
   if (cap.parcel_identifier !== pid) throw new Error(`capture ${SOURCE} is for ${cap.parcel_identifier}, not ${pid}`);
-  const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
+  // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
+  // group since lexicon #238: it stays in the Seed only.
+  const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
   const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
