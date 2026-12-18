@@ -4,7 +4,7 @@ Permit sources for this county, prepared by the county-scripts permit prepare sc
 
 | Source | Vendor | Script | Config | Result |
 |---|---|---|---|---|
-| Town of Carrboro PIPER permit portal | energov | `elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-carrboro-piper-energov.js` | `orange-nc-carrboro-piper-energov.config.json` | recorded |
+| Town of Carrboro PIPER permit portal | energov | `elephant-xyz/county-scripts#148 orange-nc/permit/orange-nc-carrboro-piper-energov.js` | `orange-nc-carrboro-piper-energov.config.json` | passed (3/3 validated) |
 | Chapel Hill Permits Issued 2013 to 2016 (ArcGIS) | arcgis | `elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-chapel-hill-permits-2013-2016.js` | `orange-nc-chapel-hill-permits-2013-2016.config.json` | recorded |
 | Orange County Permitting Information Portal (PIP) | energov | `elephant-xyz/county-scripts#104 orange-nc/permit/orange-nc-county-energov.js` | `orange-nc-county-energov.config.json` | passed (3/3 validated) |
 

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "orange",
+ "sourceKey": "orange-nc-carrboro-piper-energov",
+ "permitNumber": "COMM-013044-2026",
+ "requestIdentifier": "orange-nc-carrboro-piper-energov:COMM-013044-2026",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://piper.carrboronc.gov/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"COMM-013044-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T11:23:02.703Z"
+ }
+}
