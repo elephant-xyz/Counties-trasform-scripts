@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NY",
+ "county": "erie",
+ "sourceKey": "erie-ny-buffalo-socrata",
+ "permitNumber": "ELEC26-9716550",
+ "requestIdentifier": "erie-ny-buffalo-socrata:ELEC26-9716550",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://data.buffalony.gov/resource/9p2d-f3yt.json",
+  "multiValueQueryString": {
+   "$where": [
+    "apno='ELEC26-9716550'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "socrata",
+  "capturedAt": "2026-12-17T08:20:57.329Z"
+ }
+}
