@@ -14,7 +14,8 @@
 // (archived, not read here); its field mappings were measured against 735 published parcels and are kept where the
 // published data is consistent (see mecklenburg/bulk/README.md, "Differences from the published group").
 // Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
-// address_1 linked from property_has_address (the Seed itself is never rewritten).
+// normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the property
+// gets its location (property_has_location), both required by the County group since lexicon #238.
 
 export const config = { timeoutMs: 60000 };
 
@@ -856,8 +857,11 @@ function ownershipBlock(caps) {
 // Seed's address is never rewritten. The text carries the city (or UNINC) and NC with no commas: the city is the
 // parse hint. "UNINC" is no city: the postal city and the ZIP come from the county master address point of this
 // parcel with the same house number and street, when all such points agree. A LandParcel's street with no house number
-// is linked with no street_number (the lexicon allows that only for a LandParcel). An address the rules cannot repair
-// leaves no property_has_address link.
+// (or with a zero house number) is linked with no street_number: the lexicon's property_has_address rule allows that
+// only for a LandParcel (Mykyta, 18 Dec: such parcels are published with the parts that are known, option A). An
+// address the rules cannot repair leaves no property_has_address link: lexicon #238 makes property_has_address
+// required, so that County group does not validate, and the reason is counted (address_repair_reason_*). No address
+// part is invented.
 // The Seed's site address text in the county's forms: "<street> <city> NC", or "<street>, <unit> <city> NC" (a unit
 // after the comma: "17811 HALF MOON LN, A CORNELIUS NC"), either sometimes ending " -<zip>"; <city> is the Seed's
 // city_name or UNINC. Given to the shared rules as "<street> UNIT <unit> <city> NC <zip>" with <city> as the hint.
@@ -902,13 +906,15 @@ export function repairSiteAddress(seed, prop, points, stats, from = {}) {
   let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
   // A LandParcel whose site text names only the street ("NANTZ RD UNINC NC", "8TH ST CHARLOTTE NC"): the lexicon's
   // property_has_address rule needs no street_number for a LandParcel, so it is linked to the street with no number.
-  // The rules parse a house number first, so the text is parsed behind a stand-in "1" that is then removed again; a
-  // text whose first word is a zero house number ("0 CHERYL CR") is not a street name and stays unlinked.
+  // The rules parse a house number first, so the text is parsed behind a stand-in "1" that is then removed again. A
+  // zero house number ("0 CHERYL CR") is no house number: the street is linked the same way, without the zero.
   let streetOnly = false;
-  if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel' && !/^0+\s/.test(st.text)) {
-    const p = parseAddress(`1 ${st.text}`, { city: st.city, state: 'NC' });
+  if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel') {
+    const text = st.text.replace(/^0+\s+/, '');
+    const p = parseAddress(`1 ${text}`, { city: st.city, state: 'NC' });
     if (p.status !== 'parsed' || p.fields.street_number !== '1') { bump(stats, `address_repair_reason_${p.status === 'parsed' ? 'NO_HOUSE_NUMBER' : p.reason}`); return null; }
-    if (!streetOnlyShape(st.text, p.fields.street_name)) { bump(stats, 'address_land_street_only_unclear'); bump(stats, 'address_repair_reason_NO_HOUSE_NUMBER'); return null; }
+    if (!streetOnlyShape(text, p.fields.street_name)) { bump(stats, 'address_land_street_only_unclear'); bump(stats, 'address_repair_reason_NO_HOUSE_NUMBER'); return null; }
+    if (text !== st.text) bump(stats, 'address_zero_house_number_dropped');
     parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true;
   }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
@@ -940,25 +946,59 @@ export function repairSiteAddress(seed, prop, points, stats, from = {}) {
   if (!f.state_code) f.state_code = 'NC';
   bump(stats, 'address_repaired');
   if (streetOnly) bump(stats, 'address_repaired_land_street_only');
+  // normalized_address has no township, range, section or block (lexicon #238 moved them to location)
   return {
     source_http_request: seed.request,
     ...f,
     country_code: 'US',
-    route_number: null, township: null, range: null, section: null, block: null,
+    route_number: null,
   };
+}
+
+// lexicon #238 moved township, range, section and block from the address to the location class, and the County group
+// requires property_has_location. Mecklenburg's layers give none of them: they stay null, as they were on the address.
+export const locationRecord = (req) => ({ source_http_request: req, township: null, range: null, section: null, block: null });
+
+// The owners' mailing address as a lexicon normalized_address (lexicon #238: the County group has no unnormalized
+// address class). The street line is split by the synced _shared/address-repair rules (with the mailing city and state
+// as hints); a line they cannot split (a PO box, a care-of line, a foreign address) keeps its street parts null. The
+// city, state and ZIP columns fill what the line did not give, each only when it passes the lexicon pattern. Nothing
+// is invented; an address with no part known (no line split, no city, state or ZIP) is not written.
+export function mailingAddress({ lines, city, state, zip }, stats = {}) {
+  const C = str(city) ? str(city).toUpperCase() : null, S = str(state) ? str(state).toUpperCase() : null;
+  const Z = str(zip) && /^\d{5}/.test(str(zip)) ? str(zip).slice(0, 5) : null;
+  const ls = lines.map(str).filter(Boolean);
+  const tail = [C, [S, Z].filter(Boolean).join(' ') || null].filter(Boolean).join(' ');
+  let f = null;
+  for (const l of [ls.join(' '), ...ls]) {
+    if (!l || f) continue;
+    const p = parseAddress([l, tail].filter(Boolean).join(' '), { city: C, state: S });
+    if (p.status === 'parsed') f = { ...p.fields };
+  }
+  bump(stats, f ? 'mailing_address_street_split' : 'mailing_address_street_not_split');
+  const out = {
+    street_number: null, street_pre_directional_text: null, street_name: null, street_suffix_type: null,
+    street_post_directional_text: null, unit_identifier: null, city_name: null, state_code: null, postal_code: null,
+    plus_four_postal_code: null, ...(f || {}),
+  };
+  for (const [k, v] of [['city_name', C], ['state_code', S], ['postal_code', Z]]) if (!out[k] && v && !schemaProblem({ ...out, [k]: v })) out[k] = v;
+  if (!Object.values(out).some((v) => v != null)) { bump(stats, 'mailing_address_not_written_nothing_known'); return null; }
+  return { ...out, country_code: null, route_number: null }; // no country column: not assumed
 }
 
 // ===================================== County group =====================================
 /**
  * One parcel's County group from its raw rows. caps: { <source>: captures/<source>.json }.
- * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
- * "parcel" and "address" (written by the split, linked here, never rewritten).
+ * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entity "parcel"
+ * (written by the split, linked here, never rewritten). The Seed's "address" (unnormalized_address) is no class of
+ * the County group since lexicon #238: it is read for the site address and stays in the Seed only.
  * An entity's source_http_request is not one of its fields (lexicon #225): ent() writes it once per distinct request
  * as source_http_request_<n> and links the entity to it with <class>_has_source_http_request; the Seed's entities are
  * linked to the Seed's request (seed.request, the input's source_http_request.json).
  */
-// The lexicon class of an entity name: tax_1 -> tax, geometry_1 -> geometry, mailing_address_1 -> address, person_owner_1 -> person
-const classOf = (name) => (/address/.test(name) ? 'address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
+// The lexicon class of an entity name: tax_1 -> tax, geometry_1 -> geometry, mailing_address_1 -> normalized_address
+// (lexicon #238 replaced the address class with normalized_address), person_owner_1 -> person
+const classOf = (name) => (/address/.test(name) ? 'normalized_address' : name.replace(/(_\d+)+$/, '').replace(/^(geometry|company|person)_.*$/, '$1'));
 // map: ctx.map of elephant-cli (or null). Every value is computed as before; ent() also takes, per field, the
 // [object, key] pairs of the parsed captures it was read from, and recordMapped() records them for the filled fields.
 export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
@@ -1062,7 +1102,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   // the Seed in the input zip (the handler passes ctx.input's); only a direct call without one builds it
   if (seed && (!seed.parcel || !seed.address || seed.parcel.parcel_identifier !== pid)) throw new Error(`the input Seed is not the Seed of ${pid}`);
   const theSeed = seed || seedFiles(caps, pid);
-  if (theSeed.request) for (const n of ['parcel', 'address']) linkRequest(n, theSeed.request);
+  if (theSeed.request) linkRequest('parcel', theSeed.request);
   // The Seed's site text is recorded from the row column it is made of (seedFiles) only when the Seed in the zip
   // (registered or built) has exactly that text and city: a published Seed that differs is not credited to today's rows.
   const built = map ? (() => { try { return seedFiles(caps, pid); } catch { return null; } })() : null;
@@ -1083,6 +1123,8 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
     if (!siteFrom.plus_four_postal_code && tail && tail[2]) siteFrom.plus_four_postal_code = textAt;
   }
   if (site) rel('property_has_address', propName, ent('address_1', site, siteFrom));
+  else bump(stats, 'property_has_address_not_linked');
+  rel('property_has_location', propName, ent('location', locationRecord(pBase.source_http_request)));
 
   // lot: ACRE -> acres as given; SQUARE FEET -> square feet as given; lot-style units (LOT, WATERFRONT, ...) carry a
   // count, not an area: the GIS polygon area (gisacres) is used
@@ -1148,9 +1190,14 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   if (ob) {
     const ob_ = baseOf(ob.s, ob.page);
     const [m1, m2, mc, ms, mz] = ob.mail.map(str);
-    const mailText = m1 ? [m1, m2, mc, [ms, mz].filter(Boolean).join(' ') || null].filter(Boolean).join(', ') : null;
+    const [k1, k2, kc, ks, kz] = ob.keys.mail.map((k) => [ob.at, k]);
+    const mailRec = m1 ? mailingAddress({ lines: [m1, m2], city: mc, state: ms, zip: mz }, stats) : null;
+    const street = [k1, k2];
+    const mailFrom = { street_number: street, street_pre_directional_text: street, street_name: street, street_suffix_type: street,
+      street_post_directional_text: street, unit_identifier: street, city_name: [...street, kc], state_code: [...street, ks],
+      postal_code: [...street, kz], plus_four_postal_code: street };
     let mail = null; // written with the first owner it belongs to
-    const mailOf = () => (mail ||= mailText ? ent('mailing_address_1', { ...ob_, unnormalized_address: mailText }, { unnormalized_address: ob.keys.mail.map((k) => [ob.at, k]) }) : null);
+    const mailOf = () => (mail ||= mailRec ? ent('mailing_address_1', { ...ob_, ...mailRec }, mailFrom) : null);
     let pn = 0, cn = 0;
     for (const [i, [l, f]] of ob.owners.entries()) {
       const o = ownerOf(l, f);
