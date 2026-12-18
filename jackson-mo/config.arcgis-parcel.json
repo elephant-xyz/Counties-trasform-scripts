@@ -1,0 +1,30 @@
+{
+  "countyName": "Jackson",
+  "state": "MO",
+  "fips": "29095",
+  "layer": "https://services3.arcgis.com/4LOAHoFXfea6Y3Et/arcgis/rest/services/Parcel_Information/FeatureServer/1/query",
+  "idField": "PARID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "PARCEL_ADDRESS",
+    "owner": [
+      "OWNER_NAMES"
+    ],
+    "mail_street": [
+      "OWNER_ADDRESS"
+    ],
+    "legal": [
+      "LEGDESC"
+    ],
+    "subdivision": "RecordName",
+    "use_code": "LUC",
+    "use_desc": "LUC_DESC",
+    "year_built": "YRBLT",
+    "living_area": "SFLA",
+    "acres": "ACRES_1",
+    "tax_year": "TAXYR",
+    "market_value": "MKTVAL",
+    "assessed_value": "ASDVAL",
+    "taxable_value": "TAXVAL"
+  }
+}
