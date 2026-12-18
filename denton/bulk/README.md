@@ -76,11 +76,22 @@ confidential, 964 are builder plans. Of the 379,847, 5,693 have no situs (rule 3
 Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class. The
 Seed's request is the input's `source_http_request.json`; every County entity is linked to the request it came from
 by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per distinct request, the Seed's
-`parcel` / `address` / `property` included).
+`parcel` / `property` included). Since lexicon #238 the Seed's `address` is not linked from the County group (the
+County schema has no class for it); it stays in the Seed.
 
 The Seed is never rewritten; the handler parses its `unnormalized_address` with the synced `_shared/address-repair`
 rules into a structured `address_1` linked from `property_has_address` (the block between the `GENERATED` markers in
 `handler.js` is `_shared/address-repair/sync.mjs` `buildEmbedded()` output, checked by the tests).
+
+**Lexicon #238 (17 Dec 2026).** `address_1` and the owner mailing addresses are `normalized_address` (street parts,
+city, state, ZIP; no unnormalized text, no township/range/section/block). The County group requires
+`property_has_address` and `property_has_location`; `location_1` has township, range, section and block null (DCAD
+gives none; the record's point stays the group's `geometry_point`). Option A (18 Dec 2026): a `LandParcel` situs
+with a street but no house number keeps `address_1` with `street_number` null. The lexicon accepts no other
+incomplete address (it needs a street name, a number unless the property is a `LandParcel`, and a unit for condos),
+so every other account without a repairable address (no situs, no house number, unparseable, condo without a unit)
+gets no `property_has_address`, its reason is counted in the stats (`address_repair_reason_*`), and its group does
+not validate.
 
 ## Mapping
 
@@ -99,7 +110,7 @@ From `denton/transform/denton-dcad-transform.py` (v0.4.1, Atlas's base) and `den
 | `tax_jurisdiction`, `tax_exemption` (2026) | each taxing unit but the appraisal district; per unit and exemption code the exemption amount (calculation types summed) with the unit's taxable value |
 | `tax`, `tax_jurisdiction`, `tax_exemption` (2015–2025) | each roll: owner rows summed; per unit its name, taxable value and HS / OV65 / DP / DV / DVHS amounts |
 | `sales_history`, `deed` | one per dated deed (DATE-Q: real dates 1800–2030 only), price from its non-confidential sale; a dated sale that names no deed of the record is its own sale |
-| `person`, `company`, mailing `address` | the current owners (v0.4.1 name rules; unclear names not written), linked to the latest conveyance, each with DCAD's mailing address |
+| `person`, `company`, mailing `normalized_address` | the current owners (v0.4.1 name rules; unclear names not written), linked to the latest conveyance, each with DCAD's mailing address: the free-form lines (else the delivery line with addrCity / addrState / addrZip) split by the shared rules; a PO box, a foreign address or a line the rules cannot parse is not written (`mailing_address_not_written_*`) |
 
 Differences from Atlas, on purpose:
 
