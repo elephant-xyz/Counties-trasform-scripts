@@ -8,8 +8,9 @@
 //   - browser steps, logins, a redirect to a sign-in page and any bot check / CAPTCHA / challenge answer are refused:
 //     the run stops and says why; params.disclaimerApproved stays false;
 //   - store.saveDocument writes the parts the script saves, as they are, under <out>/<permit>/.
-// Usage: node test-host.mjs <script.mjs> <out-dir> [--to YYYY-MM-DD] [--want 3]
-// It lists growing windows that end at --to (default: the script's config `to`, else today) until it has --want rows,
+// Usage: node test-host.mjs <script.mjs> <out-dir> [--to YYYY-MM-DD] [--want 3] [--budget 14 list requests per window]
+//        [--seeds seeds.json: a JSON array of seed values, for a seed-driven script]
+// It lists growing windows that end at --to (default: the script's config `to`, else yesterday, the last whole day) until it has --want rows,
 // then fetches --want of them. Writes <out>/result.json. Publishes nothing.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -76,6 +77,9 @@ export function makeHost({ outDir, crawlDelaySeconds = 0, log = () => {} }) {
   fs.mkdirSync(LOCKS, { recursive: true })
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'permit-host-'))
   const robots = new Map()
+  // The host contract (county-scripts README) is a persistent cookie jar: anonymous cookies a site sets (an ASP.NET
+  // session, a load-balancer pin) go back to that host only. Scripts never send cookies themselves.
+  const jar = new Map()
   const stats = { requests: 0, byHost: {}, refused: null, robots: {} }
   let n = 0
 
@@ -92,7 +96,7 @@ export function makeHost({ outDir, crawlDelaySeconds = 0, log = () => {} }) {
     stats.requests++
     stats.byHost[host] = (stats.byHost[host] || 0) + 1
     if (r.error) throw new Error('request failed: ' + r.error)
-    return { status: r.status, headers: r.headers, body: Buffer.from(r.body, 'base64') }
+    return { status: r.status, headers: r.headers, setCookies: r.setCookies || [], body: Buffer.from(r.body, 'base64') }
   }
 
   async function checkRobots(u) {
@@ -131,9 +135,25 @@ export function makeHost({ outDir, crawlDelaySeconds = 0, log = () => {} }) {
       await checkRobots(u)
       const headers = { 'user-agent': UA, ...(spec.headers || {}) }
       for (const k of Object.keys(headers)) if (/^cookie$/i.test(k)) throw new Refused('session', 'script sent a cookie')
+      const kept = jar.get(u.host.toLowerCase())
+      if (kept && kept.size) headers.cookie = [...kept].map(([k, v]) => k + '=' + v).join('; ')
       log(`${method} ${url.slice(0, 220)}`)
       const r = live({ url, method, headers, body })
+      for (const c of r.setCookies) {
+        const m = /^([^=;\s]+)=([^;]*)/.exec(c)
+        if (!m) continue
+        const h = u.host.toLowerCase()
+        if (!jar.has(h)) jar.set(h, new Map())
+        if (/;\s*expires=Thu, 01 Jan 1970/i.test(c) || /;\s*max-age=0/i.test(c)) jar.get(h).delete(m[1])
+        else jar.get(h).set(m[1], m[2])
+      }
       const loc = r.headers.location
+      if ([301, 302, 303, 307, 308].includes(r.status) && loc && method === 'POST' && spec.followPost !== true) {
+        // a form POST's redirect goes back to the script as is (county-scripts README: the host exposes redirects
+        // and location headers); the script decides where to go next. A sign-in target is still refused.
+        if (LOGIN.test(new URL(loc, url).pathname)) throw new Refused('login', 'redirect to a sign-in page: ' + loc)
+        return { status: r.status, body: r.body, headers: r.headers }
+      }
       if ([301, 302, 303, 307, 308].includes(r.status) && loc) {
         url = new URL(loc, url).toString()
         if (r.status === 303 || ((r.status === 301 || r.status === 302) && method === 'POST')) {
@@ -188,25 +208,35 @@ export function makeHost({ outDir, crawlDelaySeconds = 0, log = () => {} }) {
 }
 
 const addDays = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 86400000).toISOString().slice(0, 10)
+// The default window end is yesterday (UTC): today's UTC date is still under way, or not begun, in US time zones
+// (Loudoun VA at 23:29 AKST listed 2026-12-17, three hours into the day: 1 permit, then the 7-day window ran out of budget).
+export const defaultEnd = (now = new Date()) => addDays(now.toISOString().slice(0, 10), -1)
 
-export async function runSource(scriptPath, outDir, { to, want = 3, log = console.error } = {}) {
+export async function runSource(scriptPath, outDir, { to, want = 3, budget = 14, seeds = null, log = console.error } = {}) {
   fs.mkdirSync(outDir, { recursive: true })
   const mod = await import(pathToFileURL(path.resolve(scriptPath)).href)
   const source = mod.source
   const cfgPath = scriptPath.replace(/\.m?js$/, '.json')
   const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {}
-  const end = to || cfg.to || new Date().toISOString().slice(0, 10)
+  const end = to || cfg.to || defaultEnd()
   const host = makeHost({ outDir, crawlDelaySeconds: source.crawlDelaySeconds, log })
   const result = { key: source.key, kind: source.kind, county: source.county, state: source.state, config: cfg, windows: [], fetched: [], status: 'running' }
   const params = { disclaimerApproved: false, county: source.county }
   if (source.kind === 'energov') params.pageSize = 50
   try {
     let rows = []
+    if (seeds) {
+      // a seed-driven script (list throws by design): one row per seed value (parcel number or street address),
+      // built with the script's own seedRequest, fetched in the given order
+      const capturedAt = new Date().toISOString()
+      rows = seeds.map((v) => ({ schemaVersion: 'elephant.permit-index.v1', state: source.state, county: source.county, sourceKey: source.key, parcelId: v, permitNumber: v, requestIdentifier: source.key + ':' + v, recordDate: null, dataGroup: 'permit', request: mod.seedRequest(v), source: { vendor: source.kind, capturedAt } }))
+      result.windows.push({ seeds: seeds.length })
+    }
     const spans = source.kind === 'files' ? [31, 92, 366] : [1, 7, 31, 92, 366]
-    for (const span of spans) {
+    for (const span of seeds ? [] : spans) {
       const from = cfg.from && addDays(end, -(span - 1)) < cfg.from ? cfg.from : addDays(end, -(span - 1))
       const before = host.stats.requests
-      host.budget = 14
+      host.budget = budget
       let ans
       try {
         ans = await mod.list({ tools: host.tools, window: { from, to: end }, params })
@@ -224,7 +254,7 @@ export async function runSource(scriptPath, outDir, { to, want = 3, log = consol
     }
     host.budget = null
     // newest first, distinct permits
-    rows = [...rows].sort((a, b) => String(b.recordDate || '').localeCompare(String(a.recordDate || '')))
+    if (!seeds) rows = [...rows].sort((a, b) => String(b.recordDate || '').localeCompare(String(a.recordDate || '')))
     for (const row of rows) {
       if (result.fetched.filter((f) => f.ok).length >= want) break
       if (result.fetched.length >= want + 3) break
@@ -250,6 +280,6 @@ export async function runSource(scriptPath, outDir, { to, want = 3, log = consol
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2)
   const opt = (k) => (a.includes(k) ? a[a.indexOf(k) + 1] : undefined)
-  const r = await runSource(a[0], a[1], { to: opt('--to'), want: Number(opt('--want') || 3) })
+  const r = await runSource(a[0], a[1], { to: opt('--to'), want: Number(opt('--want') || 3), budget: Number(opt('--budget') || 14), seeds: opt('--seeds') ? JSON.parse(fs.readFileSync(opt('--seeds'), 'utf8')) : null })
   console.log(JSON.stringify({ key: r.key, status: r.status, reason: r.reason, windows: r.windows, fetched: r.fetched.map((f) => [f.permit, f.ok, f.reason]), requests: r.requests }))
 }
