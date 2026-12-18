@@ -19,8 +19,9 @@
 // bathroom fixture count (utility), carports, patios and pools (layouts); one Building layout per commercial
 // improvement with floor area (and, without a residential row, one structure with the number of buildings); every
 // parcel polygon of the shapefile (all features of the APN, identical rings once), and the structured
-// site address (address_1: synced _shared/address-repair rules, plus the county address point's coordinates,
-// section/township/range from the parcel layer, lot and block). The Seed itself is never rewritten.
+// site address (address_1, a lexicon normalized_address: synced _shared/address-repair rules) and the location
+// (property_has_location, required since lexicon #238: the county address point's coordinates, section/township/range
+// from the parcel layer, lot and block). The Seed itself is never rewritten.
 
 export const config = { timeoutMs: 60000 };
 
@@ -745,12 +746,23 @@ export function patios(v) {
 }
 
 // ===================================== address repair =====================================
-// Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address. An
-// address the rules cannot repair leaves no property_has_address link (the Seed address has no street fields).
-// address_1 cites the Seed's request (`req`).
-export function repairSiteAddress(seedAddr, prop, extra, stats, req) {
+// Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
+// property_has_address. address_1 cites the Seed's request (`req`).
+// Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
+// street name on every address, a street number unless the property is a LandParcel, and a unit for condo-like
+// properties. A LandParcel whose situs has a street but no house number gets its address with street_number null
+// (decision of 18 Dec: publish, option A): the street is split by the same shared rules, with a placeholder number put
+// before it and then dropped, so no part of the placeholder reaches the record. Any other address the rules cannot
+// repair leaves no property_has_address link, so that group does not validate; no value is invented.
+export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
-  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  let parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  let noNumber = false;
+  if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel') {
+    const street = seedAddr.unnormalized_address.replace(/^0+\s+/, '');
+    const again = /^\d/.test(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
+    if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
+  }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
   if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
@@ -758,16 +770,29 @@ export function repairSiteAddress(seedAddr, prop, extra, stats, req) {
   for (const k of ['city_name', 'state_code', 'postal_code']) {
     if (!f[k] && seedAddr[k] && !schemaProblem({ ...f, [k]: seedAddr[k] })) f[k] = seedAddr[k];
   }
-  bump(stats, 'address_repaired');
+  if (noNumber) f.street_number = null;
+  bump(stats, noNumber ? 'address_repaired_land_parcel_no_street_number' : 'address_repaired');
+  // normalized_address has no township, range, section, block, lot or coordinates (they moved to location)
   return {
     source_http_request: req,
     ...f,
     country_code: seedAddr.country_code || 'US',
     county_name: 'Maricopa',
     route_number: null,
+  };
+}
+
+/**
+ * The property's location (lexicon #238): section/township/range from the parcel layer, lot and block from the
+ * Secured Master (as the Seed has them), the county address point's coordinates. Written for every parcel; a part the
+ * county does not give is null. Cites the Seed's request (`req`), as address_1 did when these were on it.
+ */
+export function locationRecord(seedAddr, extra, req) {
+  return {
+    source_http_request: req,
     township: extra.township ?? null, range: extra.range ?? null, section: extra.section ?? null,
-    block: seedAddr.block ?? null,
-    ...(seedAddr.lot ? { lot: seedAddr.lot } : {}),
+    block: (seedAddr && seedAddr.block) ?? null,
+    ...(seedAddr && seedAddr.lot ? { lot: seedAddr.lot } : {}),
     ...(extra.latitude != null ? { latitude: extra.latitude, longitude: extra.longitude } : {}),
   };
 }
@@ -782,13 +807,14 @@ export function parseSTR(v) {
 // source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
 // request is written once as source_http_request_<n> and linked from every entity that cited it with
 // <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
-// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// source_http_request.json: seedLink = {names: ['parcel', ...], request, requests?: {<name>: request}}
 // (`requests`: a Seed entity whose own request is known and is not the input's).
-const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+const REQUEST_CLASSES = ['company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'location', 'lot',
   'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
   'tax_jurisdiction', 'utility', 'work'];
 export function requestClassOf(name) {
-  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  // address_1, mailing_address_2: lexicon #238 replaced the address class with normalized_address
+  if (/(^|_)address(_|$)/.test(name)) return 'normalized_address';
   let best = null;
   for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
   if (!best) throw new Error(`no lexicon class for entity ${name}`);
@@ -859,8 +885,8 @@ const one = (cap, key) => (cap && cap.records && Array.isArray(cap.records[key])
 /**
  * One parcel's County group from its raw rows. caps: { cama, 'sales-affidavits', 'gis-parcels', 'gis-parcel-values',
  * 'gis-address-points' } as written by split.mjs (each { parcel_identifier, source, records }).
- * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; "parcel" and "address" are the
- * Seed's entities (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
+ * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; "parcel" is the
+ * Seed's entity (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests).
  */
 // map: ctx.map of elephant-cli (`package --record-work`), or null. Every filled field read from a capture is recorded
@@ -942,13 +968,13 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
     if (coords.size === 1) { const [la, lo] = [...coords][0].split(',').map(Number); extra.latitude = la; extra.longitude = lo; bump(stats, 'address_point_located'); }
     else bump(stats, coords.size ? 'address_point_ambiguous' : 'address_point_without_geometry');
   }
-  const site = repairSiteAddress(seed.address, entities[0].obj, extra, stats, seed.request);
-  if (site) {
-    const strRefs = feats.filter((f) => f.attributes && str(f.attributes.STR)).map((f) => [f.attributes, 'STR']);
-    const xy = pts.filter((p) => p.geometry && Number.isFinite(p.geometry.x) && Number.isFinite(p.geometry.y));
-    rel('property_has_address', prop, ent('address_1', site, { section: strRefs, township: strRefs, range: strRefs,
-      latitude: xy.map((p) => [p.geometry, 'y']), longitude: xy.map((p) => [p.geometry, 'x']) }));
-  }
+  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
+  if (site) rel('property_has_address', prop, ent('address_1', site));
+  const strRefs = feats.filter((f) => f.attributes && str(f.attributes.STR)).map((f) => [f.attributes, 'STR']);
+  const xy = pts.filter((p) => p.geometry && Number.isFinite(p.geometry.x) && Number.isFinite(p.geometry.y));
+  rel('property_has_location', prop, ent('location', locationRecord(seed.address, extra, seed.request), {
+    section: strRefs, township: strRefs, range: strRefs, block: [[s, 'Parcel_Block']], lot: [[s, 'Lot']],
+    latitude: xy.map((p) => [p.geometry, 'y']), longitude: xy.map((p) => [p.geometry, 'x']) }));
 
   // ---------- tax ----------
   const land = money(s.LandValue), fcv = money(s.FCV), alpv = money(s.AssessedLPV);
@@ -1146,7 +1172,9 @@ export async function handler(ctx) {
     if (cap.parcel_identifier !== pid) throw new Error(`capture ${name} is for ${cap.parcel_identifier}, not ${pid}`);
     caps[name] = cap;
   }
-  const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
+  // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
+  // group since lexicon #238: it stays in the Seed only.
+  const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
   const { entities, relationships, stats } = buildGroup(caps, pid, {}, seedLink, typeof ctx.map === 'function' ? ctx.map : null);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
