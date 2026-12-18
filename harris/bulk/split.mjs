@@ -14,9 +14,11 @@
 // property ID is the one the published conversion gave), captures.json (each capture's name, path and provenance:
 // request, capture time, prepare key, sha256 of the archived members) and captures/hcad-real-acct-owner.json:
 //   { parcel_identifier, source, records: { real_acct: [row], permits: [rows], parcel_tieback: [rows],
-//     jurisdictions: [rows of desc_r_12 for the codes the account's jurs and permits name] } }
+//     jurisdictions: [rows of desc_r_12 for the codes the account's jurs and permits name],
+//     owners: [rows of owners.txt], deeds: [rows of deeds.txt] } }
 // with every row exactly as in the file (header -> field text, untrimmed). parcel_tieback rows are listed for both
-// of the accounts they tie (`acct` and `related_acct`).
+// of the accounts they tie (`acct` and `related_acct`). owners.txt and deeds.txt are in captures from 18 Dec 2026 on
+// (9703b77b...); a capture without them (01fc4b0c..., 13 Nov) still splits, with no owners/deeds key, and says so.
 //
 // Memory stays bounded: each file is streamed once (gunzip + lines) into hash buckets on disk, then the zips are
 // written bucket by bucket; only one bucket is held in memory. No dependencies beyond Node 22.
@@ -31,6 +33,9 @@ import { seedFiles, sourceRequest, str, SOURCE } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 const MEMBERS = { real_acct: 'real_acct.txt.gz', permits: 'hcad-permits.txt.gz', parcel_tieback: 'parcel_tieback.txt.gz', jurisdictions: 'desc_r_12_real_jurisdictions.txt' };
+// Not in every capture: split without them when the receipt does not list them.
+const OPTIONAL = { owners: 'owners.txt.gz', deeds: 'deeds.txt.gz' };
+const HEADERS = { owners: 'acct,ln_num,name,aka,pct_own', deeds: 'acct,dos,clerk_yr,clerk_id,deed_id' };
 
 function sha256File(file) {
   return new Promise((resolve, reject) => {
@@ -59,6 +64,9 @@ export async function openCapture(dir0) {
     files[f.name] = { bytes: f.bytes, sha256: f.sha256 };
   }
   for (const m of Object.values(MEMBERS)) if (!files[m]) throw new Error(`${dir}: the receipt lists no ${m}`);
+  const members = { ...MEMBERS };
+  const missing = [];
+  for (const [k, m] of Object.entries(OPTIONAL)) if (files[m]) members[k] = m; else missing.push(m);
   let zipReceipt = null;
   if (files['Real_acct_owner.zip.receipt.json']) zipReceipt = JSON.parse(readFileSync(path.join(dir, 'Real_acct_owner.zip.receipt.json'), 'utf8'));
   const provenance = {
@@ -67,9 +75,9 @@ export async function openCapture(dir0) {
     archived_at: receipt.archivedAt,
     prepare_key: `prepare/${receipt.state}/${receipt.county}/${receipt.source}/${receipt.kind}/${receipt.captureId}/`,
     ...(zipReceipt ? { download: { sha256: zipReceipt.sha256, bytes: zipReceipt.bytes, last_modified: zipReceipt.headers?.['last-modified'] ?? null, fetched_at: zipReceipt.fetched_at } } : {}),
-    members: Object.fromEntries(Object.entries(MEMBERS).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
+    members: Object.fromEntries(Object.entries(members).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
   };
-  return { dir, receipt, provenance };
+  return { dir, receipt, provenance, members, missing };
 }
 
 /** Tab-separated lines with a header (latin1) -> { header, rows: async iterable of [lineNo, fields[]] }. */
@@ -100,11 +108,15 @@ export async function* realAcctRows(file) {
   }
 }
 
-async function* plainRows(file, name, check) {
+async function* plainRows(file, name, check, header = null) {
   let head = null;
   for await (const [n, l] of tsv(file)) {
     const line = l.replace(/\r$/, '');
-    if (!head) { head = line.split('\t').map((s) => s.trim()); continue; }
+    if (!head) {
+      head = line.split('\t').map((s) => s.trim());
+      if (header && head.join() !== header) throw new Error(`${name} header ${head.join()}, expected ${header}`);
+      continue;
+    }
     if (!line) continue;
     const r = line.split('\t');
     if (r.length !== head.length) throw new Error(`${name} line ${n}: ${r.length} fields, expected ${head.length}`);
@@ -136,12 +148,16 @@ const bucketOf = (k, n) => createHash('md5').update(k).digest().readUInt32BE(0) 
 
 export async function split(opts) {
   const started = Date.now();
-  const { dir, provenance } = await openCapture(opts.sources[SOURCE]);
-  const file = (k) => path.join(dir, MEMBERS[k]);
+  const { dir, provenance, members, missing } = await openCapture(opts.sources[SOURCE]);
+  const file = (k) => path.join(dir, members[k]);
+  const optional = Object.keys(OPTIONAL).filter((k) => members[k]);
+  for (const m of missing) console.error(`split: ${m} is not in capture ${provenance.prepare_key}: no ${m.replace(/\.txt\.gz$/, '')} rows in the zips`);
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
   mkdirSync(opts.out, { recursive: true });
   const tmp = mkdtempSync(path.join(opts.tmp || os.tmpdir(), 'harris-split-'));
   const stats = { real_acct_rows: 0, accounts_selected: 0, permit_rows: 0, permit_rows_kept: 0, tieback_rows: 0, tieback_rows_kept: 0, parcels_written: 0, bytes_written: 0, orphan_permit_accounts: 0, orphan_tieback_accounts: 0 };
+  for (const k of optional) Object.assign(stats, { [`${k}_rows`]: 0, [`${k}_rows_kept`]: 0, [`orphan_${k}_accounts`]: 0 });
+  if (missing.length) stats.missing_members = missing;
   try {
     const outs = Array.from({ length: opts.buckets }, (_, i) => createWriteStream(path.join(tmp, `b${i}`)));
     const put = async (k, kind, row) => {
@@ -176,6 +192,18 @@ export async function split(opts) {
         await put(k, 'parcel_tieback', o);
       }
     }
+    // owners and deeds of those accounts (captures that have them)
+    for (const k of optional) {
+      const name = members[k].replace(/\.gz$/, '');
+      const check = (r, n) => { if (!/^\d{13}$/.test(r.acct.trim())) throw new Error(`${name} line ${n}: bad acct`); };
+      for await (const o of plainRows(file(k), name, check, HEADERS[k])) {
+        stats[`${k}_rows`]++;
+        const key = o.acct.trim();
+        if (selected && !selected.has(key)) continue;
+        stats[`${k}_rows_kept`]++;
+        await put(key, k, o);
+      }
+    }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
     // 3. the jurisdiction code table (small)
     const jur = new Map();
@@ -189,12 +217,17 @@ export async function split(opts) {
         if (!line) continue;
         const [k, kind, row] = JSON.parse(line);
         let g = per.get(k);
-        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [] }));
+        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
         g[kind].push(row);
       }
       for (const pid of [...per.keys()].sort()) {
         const g = per.get(pid);
-        if (!g.real_acct.length) { if (g.permits.length) stats.orphan_permit_accounts++; if (g.parcel_tieback.length) stats.orphan_tieback_accounts++; continue; }
+        if (!g.real_acct.length) {
+          if (g.permits.length) stats.orphan_permit_accounts++;
+          if (g.parcel_tieback.length) stats.orphan_tieback_accounts++;
+          for (const o of optional) if (g[o].length) stats[`orphan_${o}_accounts`]++;
+          continue;
+        }
         if (g.real_acct.length > 1) throw new Error(`account ${pid} has ${g.real_acct.length} real_acct rows`);
         found.add(pid);
         const a = g.real_acct[0];

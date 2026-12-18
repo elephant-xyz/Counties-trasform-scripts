@@ -5,6 +5,8 @@
 //     hcad-permits.txt.gz               permits.txt of Real_acct_owner.zip: permits and HCAD field checks per account
 //     parcel_tieback.txt.gz             parcel_tieback.txt of Real_acct_owner.zip: account-to-account ties
 //     desc_r_12_real_jurisdictions.txt  HCAD's jurisdiction code table (the codes in real_acct `jurs`)
+//     owners.txt.gz                     owners.txt of Real_acct_owner.zip: owner lines per account (since capture 9703b77b...)
+//     deeds.txt.gz                      deeds.txt of Real_acct_owner.zip: recorded transfers per account (same)
 // harris/bulk/split.mjs writes one input zip per account: the Seed (parcel.json, address.json, built by seedFiles
 // below, so the split and the handler always agree), captures.json and captures/hcad-real-acct-owner.json holding
 // that account's verbatim rows of every file above. No network, no filesystem: the sandbox gives the handler its
@@ -14,9 +16,10 @@
 // Atlas, PRs 161 and 189; branch harris-oracle-code) and harris/transform/harris-tx-permits/transform.mjs (Permits
 // v1, Atlas 165): Seed, property, lot and tax exactly as published; permits as property_improvement with the v1
 // rules. Added from the same files: the 2025 values (prior_* columns) as a second tax row, and the account's taxing
-// jurisdictions (jurs + desc_r_12) as tax_jurisdiction linked from the 2026 tax row.
-// Not in the archived capture, so not written: owners (owners.txt), dated sales and deeds (deeds.txt) and parcel
-// polygons (GIS Parcels.zip); see harris/bulk/README.md.
+// jurisdictions (jurs + desc_r_12) as tax_jurisdiction linked from the 2026 tax row. Owners (owners.txt) as person /
+// company and transfers (deeds.txt) as dated sales_history + deed, with the published converter's rules (harris-tx
+// transform.mjs harrisOwner / readOwners / readDeeds, and fl-statewide owner / isMask).
+// Not in the capture, so not written: parcel polygons (GIS Parcels.zip); see harris/bulk/README.md.
 // Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
 // address_1 linked from property_has_address (the Seed itself is never rewritten).
 
@@ -683,6 +686,133 @@ export function permitRecord(p, req) {
   };
 }
 
+// ===================================== owners =====================================
+// owner() and isMask() of harris/transform/fl-statewide/transform.mjs, inlined (the handler imports nothing), and
+// harrisOwner() of harris/transform/harris-tx/transform.mjs, which the published County group used. Only the
+// "LAST FIRST" order without a comma is reachable from harrisOwner, so owner()'s "FIRST LAST" branch is left out.
+const titleCase = (s) => s.toLowerCase().replace(/(^|[ \-',.])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+const MASK_WORD = /\b(CONFIDENTIAL|PROTECTED|REDACTED|WITHHELD)\b/i;
+const MASK_ALLOW = /\b(L ?L ?C|INC|CORP|CORPORATION|CO|COMPANY|LTD|L ?P|LLP|TRUST|HOLDINGS?|PROPERT(Y|IES|IE)|STORAGE|HARBOR|ACCOUNTING|ASSOC|ASSOCIATES?|ASSOCIATION|ASSN|SERVICES?|GROUP|PARTNERS|SERIES|BANK|CHURCH|FUND|FOUNDATION)\b|\bA PROTECTED$/i;
+export const isMask = (v) => { const t = str(v); return !!t && MASK_WORD.test(t) && !MASK_ALLOW.test(t); };
+const OWNER_ORG = /(^\d)|(^THE\b)|\b(L ?L ?C|L ?L ?L ?P|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|L ?P|LLP|LTD|LIMITED|TRUST|TRUSTEES?|TR|TRS|TRE|TTEE|TTEES|BANK|BANCORP|ASSN|ASSOC|ASSOCIATES?|ASSOCIATION|REALTY|HOLDINGS?|PROPERTIES|PROPERTY|PROP|PROPS|DEVELOPMENT|DEV|DEVELOPERS?|MANAGEMENT|MGMT|GROUP|ENTERPRISES?|PARTNERS|PARTNERSHIP|PTNRSHP|CHURCH|TEMPLE|SYNAGOGUE|CONGREGATION|SOCIETY|FOUNDATION|AUTHORITY|DISTRICT|DIST|TOWN|VILLAGE|CITY|COUNTY|CNTY|STATE|SCHOOL|UNIVERSITY|COLLEGE|HOSPITAL|CLUB|FUND|INSTITUTE|CENTER|CENTRE|RAILROAD|RAILWAY|DEPT|DEPARTMENT|ELECTRIC|GAS|WATER|TELEPHONE|CONDO|CONDOMINIUM|HOMEOWNERS|HOA|POA|ESTATE|ESTATES|EST|SERVICES?|SYSTEMS?|NATIONAL|AMERICA|AMERICAN|UNITED|USA|INTERNATIONAL|INTL|MAINTENANCE|CIVIC|COMMUNITY|HOMES|BUILDERS|CONSTRUCTION|INVESTMENTS?|INVESTORS?|CAPITAL|VENTURES?|FUNDING|MINISTRIES|MINISTRY|HEIRS|RENTALS?|LEASING|DST|UNKNOWN|FLORIDA|FL|TIITF|BOARD|BD|COMMISSION|COMMISSIONERS|PLLC|PC|PA|FAMILY|LIVING|REVOCABLE|REV|IRREVOCABLE|IRREV|BAPTIST|METHODIST|CATHOLIC|LUTHERAN|PRESBYTERIAN|EPISCOPAL|ARCHDIOCESE|DIOCESE|CEMETERY|PARK|OWNERS|REAL|LAND|LANDS|RANCH|FARMS?|GROVES?|NURSERY|AUTO|MOTORS|STORAGE|APARTMENTS?|APTS|HUD|SECRETARY|FEDERAL|MORTGAGE|FINANCIAL|FINANCE|CREDIT|UNION|LOAN|SAVINGS|INSURANCE|N ?A|FSB|PLAZA|MALL|SHOPPES?|CENTERS?|RESORT|HOTEL|MOTEL|INN|MARINA|YACHT|GOLF|COUNTRY|VILLAS?|TOWNHOMES?|ASSO|ASSC|SUBDIVISION|UTILITIES|UTILITY|COOPERATIVE|CO-?OP|TRANSPORTATION|HIGHWAY|AIRPORT|PORT|HOUSING|REDEVELOPMENT|AGENCY|GOVERNMENT|GOVT|US|U S A?|STATES|ARMY|NAVY|VETERANS|LODGE|POST|LEGION|ELKS|MOOSE|VFW|FRATERNAL|ORDER|SOLUTIONS|ENERGY|POWER|LIGHT|COMMUNICATIONS|TELECOM|WIRELESS|TOWERS?|PIPELINE|MINING|MATERIALS|INDUSTRIES|INDUSTRIAL|MANUFACTURING|MFG|PRODUCTS|SUPPLY|DISTRIBUTORS?|WHOLESALE|RETAIL|STORES?|MARKETS?|RESTAURANTS?|FOODS?|MEDICAL|HEALTH|HEALTHCARE|CLINIC|DENTAL|PHARMACY|LABORATORIES|LABS|ACADEMY|LEARNING|DAYCARE|CHILDCARE|STUDIOS?|GALLERY|MUSEUM|LIBRARY|THEATRE|THEATER|CINEMA|BROADCASTING|MEDIA|PUBLISHING|PRESS|AIRLINES|AVIATION|MARINE|SHIPPING|LOGISTICS|TRUCKING|FREIGHT|TOWING|PARKING|GARAGE|CAR WASH|LAUNDRY|CLEANERS|SALON|SPA|FITNESS|GYM|ORTHODOX|CHRISTIAN|ASSEMBLY|CHAPEL|FELLOWSHIP|MISSION|TABERNACLE|PENTECOSTAL|ADVENTIST|MOSQUE|ISLAMIC|JEWISH|HEBREW|GOD|CHRIST|PUBLIC)\b/;
+const NAME_TOKEN = /^[A-Z]+(['\-][A-Z]+)*$/;
+const NAME_SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
+const PARTICLES = ['DE LA', 'DE LOS', 'DE LAS', 'DEL', 'DE', 'VAN DER', 'VAN DEN', 'VAN', 'VON', 'MC', 'ST', 'MAC', 'LA', 'LE', 'DI', 'DA', 'DOS', 'SAN'];
+const NOISE = /\b(ET ?AL|ET ?UX|ET ?VIR|H ?\/ ?W|H ?& ?W|W ?\/ ?H|JT ?RS|JTWROS|JTRS|T ?\/ ?E|TBE|TIC|L ?\/ ?E|H ?\/ ?E|LIFE EST(ATE)?)\b\.?|\(.*?\)/g;
+const last = (arr) => arr[arr.length - 1];
+
+/** fl-statewide owner() with style { comma: false, order: 'LAST FIRST' }: a person, a company or null. */
+export function owner(raw) {
+  const name = str(raw);
+  if (!name) return null;
+  const up = name.toUpperCase();
+  if (/^(UNKNOWN|UNKNOWN OWNER|OWNER UNKNOWN|NONE|N\/A|NA)$/.test(up) || isMask(up)) return null; // a placeholder or a confidentiality mask, not a name
+  if (OWNER_ORG.test(up)) return { kind: 'company', name };
+  const parts = up.split(/\s*[&;+]\s*|\s+AND\s+/);
+  const first = parts[0].replace(NOISE, ' ').replace(/[.]/g, ' ').replace(/\s+/g, ' ').trim();
+  const cut = String(raw).length >= 33 && parts.length === 1; // the field is full and the first owner runs to its end
+  let lastName = null, rest;
+  if (first.includes(',')) {
+    const [l, ...r] = first.split(',');
+    if (r.length !== 1) return null;
+    lastName = l.trim(); rest = r[0].trim().split(' ').filter(Boolean);
+    if (cut && rest.length > 1) rest.pop(); else if (cut) return null;
+    if (rest.length > 1 && last(rest) === 'LE') rest.pop();
+  } else {
+    let toks = first.split(' ').filter(Boolean);
+    if (cut) toks.pop();
+    if (toks.length > 2 && last(toks) === 'LE') toks.pop();
+    if (toks.length < 2) return null;
+    for (const p of PARTICLES) {
+      const pt = p.split(' ');
+      if (toks.length > pt.length + 1 && pt.every((x, i) => toks[i] === x)) { lastName = toks.slice(0, pt.length + 1).join(' '); toks = toks.slice(pt.length + 1); break; }
+    }
+    if (!lastName) { lastName = toks[0]; toks = toks.slice(1); }
+    rest = toks;
+  }
+  let suffix = null;
+  rest = rest.filter((t) => (NAME_SUFFIX[t] && !suffix ? ((suffix = NAME_SUFFIX[t]), false) : true));
+  if (!lastName || !lastName.split(' ').every((x) => NAME_TOKEN.test(x))) return null;
+  if (!rest.length || rest.length > 4 || !rest.every((x) => NAME_TOKEN.test(x)) || rest[0].length < 2) return null;
+  return { kind: 'person', last_name: titleCase(lastName), first_name: titleCase(rest[0]), middle_name: rest.length > 1 ? titleCase(rest.slice(1).join(' ')) : null, suffix_name: suffix };
+}
+
+// HCAD writes people "LAST FIRST MIDDLE" with no comma, up to 50 characters (no 33-character cut as in the Florida
+// roll), so the cut-word rule must not fire: a trailing " &" makes the name look like several owners, which leaves
+// the first owner's text unchanged. Texas organisation words the Florida list lacks make a company, kept as written.
+const TX_ORG = /\b(MUD|M U D|WCID|FWSD|ISD|PUD|LID|BROTHERS|BROS|PRTSP|PTNSH|PTSHP|PTNRS|PRTNRS|PARTNERSHIP|ASSOCS?|HMOWNRS|HOMEOWNER|CORPORATIO?N?|CORP|SUPPLY|INVESTMENT|LLLP)\b/;
+/** An owners.txt name -> { o: person | company } or { why: 'blank' | 'mask' | 'unparsed' } (harris-tx harrisOwner). */
+export function harrisOwner(name) {
+  const n = str(name);
+  if (!n) return { why: 'blank' };
+  if (isMask(n)) return { why: 'mask' };
+  if (/^(CURRENT OWNER|UNKNOWN OWNERS?|OWNER UNKNOWN|NO OWNER|OWNER|UNKNOWN)$/i.test(n)) return { why: 'unparsed' }; // a placeholder, not a name
+  if (TX_ORG.test(n.toUpperCase())) return { o: { kind: 'company', name: n } };
+  const o = owner(n.length >= 33 ? `${n} &` : n);
+  if (o && o.kind === 'company') o.name = n; // never the " &" added above
+  return o ? { o } : { why: 'unparsed' };
+}
+
+/**
+ * owners.txt rows of the account (acct ln_num name aka pct_own) -> [{ o, row }]: every line in ln_num order through
+ * harrisOwner, the same parsed owner written once; masks, placeholders and non-names are not written. pct_own and
+ * aka have no lexicon home.
+ */
+export function ownersOf(rows, id, stats = {}) {
+  const lines = rows.map((row, i) => {
+    if (str(row.acct) !== id) throw new Error(`${id}: owner row for account ${str(row.acct)}`);
+    if (!/^\d+$/.test(str(row.ln_num) || '')) throw new Error(`${id}: owner row with ln_num ${row.ln_num}`);
+    return { row, ln: Number(str(row.ln_num)), i };
+  }).sort((x, y) => x.ln - y.ln || x.i - y.i);
+  const kept = []; const seen = new Set();
+  for (const { row } of lines) {
+    const r = harrisOwner(row.name);
+    if (!r.o) { bump(stats, `owner_not_written_${r.why}`); continue; }
+    const key = JSON.stringify(r.o);
+    if (seen.has(key)) { bump(stats, 'owner_not_written_duplicate'); continue; }
+    seen.add(key); kept.push({ o: r.o, row });
+  }
+  return kept;
+}
+
+// ===================================== deeds =====================================
+// deeds.txt dos (MM/DD/YYYY) -> YYYY-MM-DD, or null when it is not a real date from 1800 on (harris-tx readDeeds).
+export function deedDay(s) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s == null ? '' : s).trim());
+  if (!m) return null;
+  const date = `${m[3]}-${m[1]}-${m[2]}`;
+  const ok = +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31 && +m[3] >= 1800 && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+  return ok ? date : null;
+}
+
+// The day the capture was taken: a deed dated after it is a future date. The transform used the day it ran; the
+// capture day keeps the output the same whenever the handler runs.
+export function captureDay(cap) {
+  const t = cap && cap.source && cap.source.captured_at;
+  return t && /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null;
+}
+
+/**
+ * deeds.txt rows of the account (acct dos clerk_yr clerk_id deed_id) -> [{ date, clerk_id, row }] oldest first (then
+ * by deed_id): one per distinct (dos, clerk_id). Not written: unparseable dates, dates after the capture day, exact
+ * duplicates. clerk_id is the Harris County Clerk's instrument / film code. Texas is a non-disclosure state: no price.
+ */
+export function transfersOf(rows, id, today, stats = {}) {
+  if (rows.length && !today) throw new Error(`${id}: deeds without the capture's captured_at`);
+  const out = [];
+  rows.forEach((row, i) => {
+    if (str(row.acct) !== id) throw new Error(`${id}: deed row for account ${str(row.acct)}`);
+    const date = deedDay(row.dos);
+    if (!date) { bump(stats, 'deed_not_written_bad_date'); return; }
+    if (date > today) { bump(stats, 'deed_not_written_future_date'); return; }
+    const clerk_id = str(row.clerk_id);
+    if (out.some((d) => d.date === date && d.clerk_id === clerk_id)) { bump(stats, 'deed_not_written_duplicate'); return; }
+    out.push({ date, clerk_id, seq: Number(row.deed_id) || 0, i, row });
+  });
+  return out.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.seq - y.seq || x.i - y.i))
+    .map(({ date, clerk_id, row }) => ({ date, clerk_id, row }));
+}
+
 // ===================================== address repair =====================================
 // Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address; the
 // Seed's address is never rewritten. An address the rules cannot repair leaves no property_has_address link. address_1
@@ -777,8 +907,9 @@ export function recorder(map, capture, name = SOURCE) {
 // ===================================== County group =====================================
 /**
  * One account's County group from its raw HCAD rows.
- * cap: captures/hcad-real-acct-owner.json { parcel_identifier, source: { request, ... }, records: { real_acct: [row],
- *   permits: [row...], parcel_tieback: [row...], jurisdictions: [row...] } }.
+ * cap: captures/hcad-real-acct-owner.json { parcel_identifier, source: { request, captured_at, ... }, records:
+ *   { real_acct: [row], permits: [row...], parcel_tieback: [row...], jurisdictions: [row...], owners: [row...],
+ *   deeds: [row...] } } (owners / deeds absent in a capture without those files).
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
@@ -904,6 +1035,36 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
   };
   permits.forEach((p, i) => rel('property_has_property_improvement', prop, ent(`property_improvement_${i + 1}`, permitRecord(p, req), permitFrom(p))));
   if (permits.length) bump(stats, 'permits_written', permits.length);
+
+  // owners of record (owners.txt) and dated transfers (deeds.txt); absent from a capture without those files
+  const kept = ownersOf(recs.owners || [], id, stats);
+  const transfers = transfersOf(recs.deeds || [], id, captureDay(cap), stats);
+  const sales = [];
+  transfers.forEach((d, i) => {
+    const sh = ent(`sales_history_${i + 1}`, { ...base, ownership_transfer_date: d.date }, { ownership_transfer_date: [[d.row, 'dos']] });
+    rel('property_has_sales_history', prop, sh);
+    sales.push(sh);
+    if (d.clerk_id) rel('sales_history_has_deed', sh, ent(`deed_${i + 1}`, { ...base, instrument_number: d.clerk_id }, { instrument_number: [[d.row, 'clerk_id']] }));
+  });
+  if (!transfers.length && kept.length) {
+    const sh = ent('sales_history_1', { ...base, ownership_transfer_date: null });
+    rel('property_has_sales_history', prop, sh);
+    sales.push(sh);
+    bump(stats, 'sales_history_undated');
+  }
+  if (transfers.length) bump(stats, 'sales_history_dated', transfers.length);
+  // the owners hang on the latest dated transfer (the deed that vested them), or on the one undated sales_history
+  const n = { person: 0, company: 0 };
+  for (const { o, row } of kept) {
+    const name = `${o.kind}_${++n[o.kind]}`;
+    const who = o.kind === 'company'
+      ? ent(name, { ...base, name: o.name, sunbiz_document_number: null }, { name: [[row, 'name']] })
+      : ent(name, { ...base, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null,
+        suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null },
+      { first_name: [[row, 'name']], last_name: [[row, 'name']], middle_name: [[row, 'name']], suffix_name: [[row, 'name']] });
+    rel(`sales_history_has_${o.kind}`, sales[sales.length - 1], who);
+    bump(stats, `owner_written_${o.kind}`);
+  }
 
   return { ...linkRequests(entities, relationships, seedLink), stats };
 }
