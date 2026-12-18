@@ -1,0 +1,12 @@
+{
+  "city_name": "JACKSONVILLE",
+  "country_code": "US",
+  "county_name": "Duval",
+  "postal_code": "00000",
+  "request_identifier": "fixture-9900010900R",
+  "source_http_request": {
+    "method": "GET",
+    "url": "https://example.invalid/fixture"
+  },
+  "unnormalized_address": "1 FIXTURE WAY I"
+}
