@@ -1,0 +1,244 @@
+{
+ "displayFieldName": "FULLNAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "BOOK": "Book",
+  "PAGE": "Page",
+  "FULLNAME": "Owner Name",
+  "Second_Owner_Name": "Second Owner Name",
+  "MAILINGADDRESS": "Mailing Address",
+  "CITY": "City",
+  "STATE": "State",
+  "ZIPCODE": "Zipcode",
+  "a_account": "Sewer Account",
+  "DESCRIPTION": "Description",
+  "DESCRIPTION2": "Description 2",
+  "DESCRIPTION3": "Description 3",
+  "LUC": "Land Code",
+  "SCHOOL": "School",
+  "MUNI": "Town Code",
+  "CAP": "CAP",
+  "APRBLDG": "BLDG Improvement",
+  "APRLAND": "LND Improvement",
+  "PINWASSEMENTUNIT": "PIN with Unit",
+  "DISTRICT": "District",
+  "MAP": "Map",
+  "ASSESSMENT_UNIT": "Assessment Unit",
+  "PARCEL": "Parcel",
+  "PIN": "PIN",
+  "FRONTFOOT": "Frontage",
+  "DEPTH": "Depth",
+  "IRREGULAR": "Irregular",
+  "FIRE": "Fire District"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "Book",
+   "length": 255
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "Page",
+   "length": 255
+  },
+  {
+   "name": "FULLNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name",
+   "length": 255
+  },
+  {
+   "name": "Second_Owner_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Second Owner Name",
+   "length": 255
+  },
+  {
+   "name": "MAILINGADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 255
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 255
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "length": 255
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Zipcode",
+   "length": 255
+  },
+  {
+   "name": "a_account",
+   "type": "esriFieldTypeString",
+   "alias": "Sewer Account",
+   "length": 30
+  },
+  {
+   "name": "DESCRIPTION",
+   "type": "esriFieldTypeString",
+   "alias": "Description",
+   "length": 255
+  },
+  {
+   "name": "DESCRIPTION2",
+   "type": "esriFieldTypeString",
+   "alias": "Description 2",
+   "length": 255
+  },
+  {
+   "name": "DESCRIPTION3",
+   "type": "esriFieldTypeString",
+   "alias": "Description 3",
+   "length": 255
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "Land Code",
+   "length": 255
+  },
+  {
+   "name": "SCHOOL",
+   "type": "esriFieldTypeString",
+   "alias": "School",
+   "length": 255
+  },
+  {
+   "name": "MUNI",
+   "type": "esriFieldTypeString",
+   "alias": "Town Code",
+   "length": 255
+  },
+  {
+   "name": "CAP",
+   "type": "esriFieldTypeString",
+   "alias": "CAP",
+   "length": 50
+  },
+  {
+   "name": "APRBLDG",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG Improvement",
+   "length": 255
+  },
+  {
+   "name": "APRLAND",
+   "type": "esriFieldTypeString",
+   "alias": "LND Improvement",
+   "length": 255
+  },
+  {
+   "name": "PINWASSEMENTUNIT",
+   "type": "esriFieldTypeString",
+   "alias": "PIN with Unit",
+   "length": 255
+  },
+  {
+   "name": "DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "District",
+   "length": 255
+  },
+  {
+   "name": "MAP",
+   "type": "esriFieldTypeString",
+   "alias": "Map",
+   "length": 255
+  },
+  {
+   "name": "ASSESSMENT_UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "Assessment Unit",
+   "length": 255
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel",
+   "length": 255
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 255
+  },
+  {
+   "name": "FRONTFOOT",
+   "type": "esriFieldTypeString",
+   "alias": "Frontage",
+   "length": 255
+  },
+  {
+   "name": "DEPTH",
+   "type": "esriFieldTypeString",
+   "alias": "Depth",
+   "length": 255
+  },
+  {
+   "name": "IRREGULAR",
+   "type": "esriFieldTypeString",
+   "alias": "Irregular",
+   "length": 255
+  },
+  {
+   "name": "FIRE",
+   "type": "esriFieldTypeString",
+   "alias": "Fire District",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 105971,
+    "BOOK": "6347",
+    "PAGE": "186",
+    "FULLNAME": "KING LAURA M",
+    "Second_Owner_Name": null,
+    "MAILINGADDRESS": "227 WEST STREET",
+    "CITY": "BERLIN",
+    "STATE": "MD",
+    "ZIPCODE": "21811",
+    "a_account": null,
+    "DESCRIPTION": "SW/RD DAGSBORO",
+    "DESCRIPTION2": "MILLSBORO",
+    "DESCRIPTION3": "SPEC COMM LIEN",
+    "LUC": "103",
+    "SCHOOL": "1",
+    "MUNI": "00",
+    "CAP": "0",
+    "APRBLDG": "135400",
+    "APRLAND": "62900",
+    "PINWASSEMENTUNIT": "233-6.00-75.00",
+    "DISTRICT": "233",
+    "MAP": "6.00",
+    "ASSESSMENT_UNIT": "",
+    "PARCEL": "75.00",
+    "PIN": "233-6.00-75.00",
+    "FRONTFOOT": "200",
+    "DEPTH": "200",
+    "IRREGULAR": null,
+    "FIRE": "73"
+   }
+  }
+ ]
+}

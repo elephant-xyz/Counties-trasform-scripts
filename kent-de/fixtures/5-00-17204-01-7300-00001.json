@@ -1,0 +1,317 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "hasZ": false,
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "Name",
+   "alias": "PARCELID",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Pride",
+   "alias": "Pride",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "Lot_Number",
+   "alias": "Lot_Number",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "Plat_Book",
+   "alias": "Plat_Book",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "Parent",
+   "alias": "Parent",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "LOCATION",
+   "alias": "LOCATION",
+   "type": "esriFieldTypeString",
+   "length": 76
+  },
+  {
+   "name": "OWNERNAME",
+   "alias": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "length": 142
+  },
+  {
+   "name": "SECONDARYOWNER",
+   "alias": "SECONDARYOWNER",
+   "type": "esriFieldTypeString",
+   "length": 98
+  },
+  {
+   "name": "MAILINGADDRESS",
+   "alias": "MAILINGADDRESS",
+   "type": "esriFieldTypeString",
+   "length": 102
+  },
+  {
+   "name": "MAILINGADDRESS2",
+   "alias": "MAILINGADDRESS2",
+   "type": "esriFieldTypeString",
+   "length": 76
+  },
+  {
+   "name": "OWNERCITY",
+   "alias": "OWNERCITY",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "OWNERSTATE",
+   "alias": "OWNERSTATE",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "OWNERZIP",
+   "alias": "OWNERZIP",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "DEEDREFERENCE",
+   "alias": "DEEDREFERENCE",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "DEEDACREAGE",
+   "alias": "DEEDACREAGE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LANDASSESSMENT",
+   "alias": "LANDASSESSMENT",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "IMPROVE",
+   "alias": "IMPROVE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TOTALASSESSMENT",
+   "alias": "TOTALASSESSMENT",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LOCATIONID",
+   "alias": "LOCATIONID",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "YearBuilt",
+   "alias": "YearBuilt",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "PropertyUse",
+   "alias": "PropertyUse",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "StructureType",
+   "alias": "StructureType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "PermitStatus",
+   "alias": "PermitStatus",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "IssueDate",
+   "alias": "IssueDate",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "PermitYear",
+   "alias": "PermitYear",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "PermitNumber",
+   "alias": "PermitNumber",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "StructureDesc",
+   "alias": "StructureDesc",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "VIOLATIONTYPE",
+   "alias": "VIOLATIONTYPE",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "VIOLATIONSTATUS",
+   "alias": "VIOLATIONSTATUS",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "VIOLATIONDESC",
+   "alias": "VIOLATIONDESC",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "Description",
+   "alias": "Description",
+   "type": "esriFieldTypeString",
+   "length": 1024
+  },
+  {
+   "name": "Surveyor",
+   "alias": "Surveyor",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Company",
+   "alias": "Company",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SurveyDate",
+   "alias": "SurveyDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "LegalDate",
+   "alias": "LegalDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "Combine",
+   "alias": "Combine",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "POLY_AREA",
+   "alias": "POLY_AREA",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CENTROID_X",
+   "alias": "CENTROID_X",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CENTROID_Y",
+   "alias": "CENTROID_Y",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CENTROID_Z",
+   "alias": "CENTROID_Z",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CAMA",
+   "alias": "CAMA",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "fileid",
+   "alias": "fileid",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 104,
+    "Name": "5-00-17204-01-7300-00001",
+    "Pride": "https://pride.kentcountyde.gov/propertyinfo/general/5 00 17204 01 7300 000",
+    "Lot_Number": "75",
+    "Plat_Book": "PB 127-66",
+    "Parent": null,
+    "LOCATION": "845 ABAGAIL CIR",
+    "OWNERNAME": "ROTHBART LOUIS F",
+    "SECONDARYOWNER": "TJADEN CAROL A",
+    "MAILINGADDRESS": "845 ABAGAIL CIR",
+    "MAILINGADDRESS2": "",
+    "OWNERCITY": "HARRINGTON",
+    "OWNERSTATE": "DE",
+    "OWNERZIP": "19952",
+    "DEEDREFERENCE": "D13908/52",
+    "DEEDACREAGE": 0.5,
+    "LANDASSESSMENT": 84000.0,
+    "IMPROVE": 315600.0,
+    "TOTALASSESSMENT": 399600.0,
+    "LOCATIONID": 83758,
+    "YearBuilt": 2015,
+    "PropertyUse": "Single Family Dwelling",
+    "StructureType": "",
+    "PermitStatus": "",
+    "IssueDate": null,
+    "PermitYear": null,
+    "PermitNumber": null,
+    "StructureDesc": null,
+    "VIOLATIONTYPE": null,
+    "VIOLATIONSTATUS": null,
+    "VIOLATIONDESC": null,
+    "Description": "Southfield Subdivision",
+    "Surveyor": "Lardner, Ring W",
+    "Company": "DBF",
+    "SurveyDate": 1406851200000,
+    "LegalDate": null,
+    "Combine": "5-00-17204",
+    "POLY_AREA": 0.50319283,
+    "CENTROID_X": 193151.8489,
+    "CENTROID_Y": 102913.14105,
+    "CENTROID_Z": null,
+    "CAMA": "50017204017300000",
+    "fileid": 712299,
+    "Shape__Area": 2036.34912109375,
+    "Shape__Length": 194.3485652341613
+   }
+  }
+ ]
+}
