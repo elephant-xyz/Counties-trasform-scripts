@@ -79,6 +79,23 @@ test('residential: property, lot, both tax years, jurisdictions, structured addr
   assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_parcel'), { type: 'property_has_parcel', name: 'relationship_property_has_parcel_1', from: 'property', to: 'parcel' });
 });
 
+test('lexicon #238: address_1 is a normalized_address; township/range/section/block are on the location', () => {
+  const g = buildGroup(cap(acct()), '0999990000001', {}, { names: ['parcel'], request: REQ });
+  const e = byName(g);
+  for (const k of ['township', 'range', 'section', 'block', 'unnormalized_address']) assert.ok(!(k in e.address_1), k);
+  assert.deepEqual(Object.keys(e.address_1).sort(), ['city_name', 'country_code', 'plus_four_postal_code', 'postal_code', 'route_number',
+    'state_code', 'street_name', 'street_number', 'street_post_directional_text', 'street_pre_directional_text', 'street_suffix_type', 'unit_identifier']);
+  assert.deepEqual(e.location, { township: null, range: null, section: null, block: null });
+  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_location'), { type: 'property_has_location', name: 'relationship_property_has_location_1', from: 'property', to: 'location' });
+  const src = (from) => g.relationships.find((r) => r.from === from && r.to === 'source_http_request_1').type;
+  assert.equal(src('address_1'), 'normalized_address_has_source_http_request');
+  assert.equal(src('location'), 'location_has_source_http_request');
+  assert.ok(!g.relationships.some((r) => r.type.startsWith('address_')));
+  // every account gets a location, with or without a repairable address
+  const vacant = buildGroup(cap(acct({ str_num: '0', site_addr_1: '0 SAMPLE ST' })), '0999990000001');
+  assert.ok(types(vacant).includes('property_has_location') && !types(vacant).includes('property_has_address'));
+});
+
 test('condo unit: unit kept from the situs text; a condo without a unit gets no address link', () => {
   const unit = acct({ acct: '0999990000002', state_class: 'Z4', str_unit: '305', site_addr_1: '100 SAMPLE ST 305' });
   const g = buildGroup(cap(unit), '0999990000002');
@@ -108,6 +125,26 @@ test('vacant land: no building fields, no address text, new account without prio
   assert.ok(!types(g).includes('property_has_address'));
 });
 
+test('option A: a LandParcel with a street but no situs number gets its address with street_number null; others no link', () => {
+  const land = (over) => acct({ acct: '0999990000009', state_class: 'D2', str_num: '0', site_addr_1: '0 FM 1960 RD E', yr_impr: '0', bld_ar: '0', bld_val: '0', ...over });
+  const stats = {};
+  const g = buildGroup(cap(land()), '0999990000009', stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.deepEqual(e.address_1, { street_number: null, street_pre_directional_text: null,
+    street_name: 'FM 1960', street_suffix_type: 'Rd', street_post_directional_text: 'E', unit_identifier: null, city_name: 'HOUSTON',
+    state_code: 'TX', postal_code: '77002', plus_four_postal_code: null, country_code: 'US', route_number: null });
+  assert.ok(types(g).includes('property_has_address'));
+  assert.equal(stats.address_repaired_land_parcel_no_street_number, 1);
+  // no street name at all ("0"): nothing to write
+  const s2 = {};
+  assert.ok(!types(buildGroup(cap(land({ site_addr_1: '0' })), '0999990000009', s2)).includes('property_has_address'));
+  assert.equal(s2.address_land_parcel_no_street_name, 1);
+  // VacantLand needs a street number in the live schema: still no link
+  const g3 = buildGroup(cap(land({ state_class: 'C1' })), '0999990000009');
+  assert.ok(!types(g3).includes('property_has_address'));
+});
+
 test('commercial with several permits: every permit written, field checks and non-permit categories not', () => {
   const row = acct({ acct: '0999990000001', state_class: 'F1', site_addr_1: '200 SAMPLE AVE', str_num: '200' });
   const permits = [
@@ -133,14 +170,15 @@ test('commercial with several permits: every permit written, field checks and no
 });
 
 test('lexicon #225: no entity carries the request fields; one source_http_request entity, linked from each entity', () => {
-  const g = buildGroup(cap(acct(), { permits: [permit()] }), '0999990000001', {}, { names: ['parcel', 'address'], request: REQ });
+  const g = buildGroup(cap(acct(), { permits: [permit()] }), '0999990000001', {}, { names: ['parcel'], request: REQ });
   for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
   const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
   assert.deepEqual(reqs, [{ name: 'source_http_request_1', obj: REQ }]);
   const linked = g.relationships.filter((r) => r.type.endsWith('_has_source_http_request'));
   const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
-  assert.deepEqual(linked.map((r) => r.from).sort(), ['parcel', 'address', ...others].sort());
-  assert.ok(linked.every((r) => r.to === 'source_http_request_1' && r.type === `${r.from.replace(/_\d+$/, '')}_has_source_http_request`), JSON.stringify(linked));
+  assert.deepEqual(linked.map((r) => r.from).sort(), ['parcel', ...others].sort());
+  const cls = (n) => (n === 'address_1' ? 'normalized_address' : n.replace(/_\d+$/, ''));
+  assert.ok(linked.every((r) => r.to === 'source_http_request_1' && r.type === `${cls(r.from)}_has_source_http_request`), JSON.stringify(linked));
   // without the Seed's request, the Seed is not linked
   assert.ok(!buildGroup(cap(acct()), '0999990000001').relationships.some((r) => r.from === 'parcel' || r.from === 'address'));
 });
@@ -167,10 +205,11 @@ test('handler: reads the capture through ctx and writes entities then relationsh
     writeRelationship: async (r) => { rels.push(r); },
   };
   await handler(ctx);
-  assert.ok(written.includes('property') && written.includes('address_1') && written.includes('property_improvement_1') && written.includes('source_http_request_1'));
+  assert.ok(written.includes('property') && written.includes('address_1') && written.includes('location') && written.includes('property_improvement_1') && written.includes('source_http_request_1'));
   assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && r.to === 'source_http_request_1'));
-  assert.ok(rels.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
-  for (const r of rels) for (const end of [r.from, r.to]) assert.ok(written.includes(end) || end === 'parcel' || end === 'address', end);
+  // the Seed's address (unnormalized_address) is no class of the County group since lexicon #238: not linked
+  assert.ok(!rels.some((r) => r.from === 'address' || r.to === 'address'));
+  for (const r of rels) for (const end of [r.from, r.to]) assert.ok(written.includes(end) || end === 'parcel', end);
   await assert.rejects(handler({ ...ctx, input: { ...ctx.input, parcel: { parcel_identifier: '0999990000009' } } }));
 });
 
@@ -179,8 +218,8 @@ test('mapped work: every written field read from the capture is recorded from wh
   const c = cap(acct(), { permits });
   const calls = [];
   const map = (capture, keys, opts) => { calls.push({ capture, keys, ...opts }); };
-  const plain = buildGroup(cap(acct(), { permits }), '0999990000001', {}, { names: ['parcel', 'address'], request: REQ });
-  const g = buildGroup(c, '0999990000001', {}, { names: ['parcel', 'address'], request: REQ }, map);
+  const plain = buildGroup(cap(acct(), { permits }), '0999990000001', {}, { names: ['parcel'], request: REQ });
+  const g = buildGroup(c, '0999990000001', {}, { names: ['parcel'], request: REQ }, map);
   assert.deepEqual(g, plain);
   const at = (keys) => keys.reduce((o, k) => o[k], c);
   for (const x of calls) {
