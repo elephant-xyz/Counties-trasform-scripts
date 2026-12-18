@@ -1,0 +1,11 @@
+{
+  "key": "anne-arundel-md-annapolis-energov",
+  "name": "City of Annapolis EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "MD",
+  "county": "anne-arundel",
+  "countyName": "Anne Arundel",
+  "fips": "24003",
+  "endpoint": "https://selfserve.annapolis.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 anne-arundel-md/permit/anne-arundel-md-annapolis-energov.js"
+}

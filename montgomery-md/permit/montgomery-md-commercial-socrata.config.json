@@ -1,0 +1,40 @@
+{
+  "key": "montgomery-md-commercial-socrata",
+  "name": "Montgomery County Commercial Building Permits (Socrata)",
+  "vendor": "socrata",
+  "state": "MD",
+  "county": "montgomery",
+  "countyName": "Montgomery",
+  "fips": "24031",
+  "endpoint": "https://data.montgomerycountymd.gov/resource/i26v-w6bd.json",
+  "script": "elephant-xyz/county-scripts#100 montgomery-md/permit/montgomery-md-commercial-socrata.js",
+  "fields": {
+    "permit_number": "permitno",
+    "address_number": "stno",
+    "address_street": "stname",
+    "address_suffix": "suffix",
+    "city": "city",
+    "state": "state",
+    "zip": "zip",
+    "status": "status",
+    "applied": "addeddate",
+    "issued": "issueddate",
+    "type": [
+      "applicationtype",
+      "usecode"
+    ],
+    "action": [
+      "worktype"
+    ],
+    "description": [
+      "description"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer/0/query",
+    "idField": "ACCTID",
+    "situs": "ADDRESS",
+    "zip": "ZIPCODE",
+    "where": "ACCTID LIKE '16%'"
+  }
+}
