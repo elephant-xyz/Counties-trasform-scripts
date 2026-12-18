@@ -1,0 +1,481 @@
+{
+ "displayFieldName": "Owner_Name1",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "STF": "State FIPS",
+  "COF": "County FIPS",
+  "MCF": "Municipality FIPS",
+  "MCN": "Municipality",
+  "PIN": "PIN",
+  "GIS_Ac": "GIS Acres",
+  "IN_DATE": "IN_DATE",
+  "Current_Owner_ID": "Current Owner ID",
+  "Parcel_ID": "Parcel ID",
+  "Owner_Name1": "Owner Name 1",
+  "Owner_Name2": "Owner Name 2",
+  "Book": "Book",
+  "Page": "Page",
+  "Sale_Date": "Sale Date",
+  "Sale_Amount": "Sale Amount",
+  "Total_Acres": "Total Acres",
+  "Note1": "Note",
+  "Location_Number": "Location Number",
+  "Location_Street": "Location Street",
+  "Mail_Address": "Mailing Address",
+  "Mail_City": "Mailing City",
+  "Mail_Zipcode": "Mailing Zip",
+  "Property_Description1": "Property Description 1",
+  "Property_Description2": "Property Description 2",
+  "Land_Value": "Land Value",
+  "Building_Value": "Building Value",
+  "Total_Value": "Total Value",
+  "Land_Mark_Value": "Land Market Value",
+  "Building_Mark_Value": "Building Market Value",
+  "Total_Mark_Value": "Total Market Value",
+  "Year_Built": "Year Built",
+  "Landuse": "Land Use",
+  "Neighborhood_Name": "Neighborhood",
+  "School_District": "School District",
+  "CleanGreen": "Clean and Green",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "Mail_State": "Mail_State"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "STF",
+   "type": "esriFieldTypeString",
+   "alias": "State FIPS",
+   "length": 2
+  },
+  {
+   "name": "COF",
+   "type": "esriFieldTypeString",
+   "alias": "County FIPS",
+   "length": 3
+  },
+  {
+   "name": "MCF",
+   "type": "esriFieldTypeString",
+   "alias": "Municipality FIPS",
+   "length": 5
+  },
+  {
+   "name": "MCN",
+   "type": "esriFieldTypeString",
+   "alias": "Municipality",
+   "length": 35
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 12
+  },
+  {
+   "name": "GIS_Ac",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS Acres"
+  },
+  {
+   "name": "IN_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "IN_DATE",
+   "length": 8
+  },
+  {
+   "name": "Current_Owner_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Current Owner ID",
+   "length": 12
+  },
+  {
+   "name": "Parcel_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "length": 15
+  },
+  {
+   "name": "Owner_Name1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 1",
+   "length": 50
+  },
+  {
+   "name": "Owner_Name2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 2",
+   "length": 50
+  },
+  {
+   "name": "Book",
+   "type": "esriFieldTypeInteger",
+   "alias": "Book"
+  },
+  {
+   "name": "Page",
+   "type": "esriFieldTypeInteger",
+   "alias": "Page"
+  },
+  {
+   "name": "Sale_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "length": 8
+  },
+  {
+   "name": "Sale_Amount",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Amount"
+  },
+  {
+   "name": "Total_Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Acres"
+  },
+  {
+   "name": "Note1",
+   "type": "esriFieldTypeString",
+   "alias": "Note",
+   "length": 254
+  },
+  {
+   "name": "Location_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Location Number",
+   "length": 4000
+  },
+  {
+   "name": "Location_Street",
+   "type": "esriFieldTypeString",
+   "alias": "Location Street",
+   "length": 75
+  },
+  {
+   "name": "Mail_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 65
+  },
+  {
+   "name": "Mail_City",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "length": 35
+  },
+  {
+   "name": "Mail_Zipcode",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zip",
+   "length": 9
+  },
+  {
+   "name": "Property_Description1",
+   "type": "esriFieldTypeString",
+   "alias": "Property Description 1",
+   "length": 50
+  },
+  {
+   "name": "Property_Description2",
+   "type": "esriFieldTypeString",
+   "alias": "Property Description 2",
+   "length": 50
+  },
+  {
+   "name": "Land_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Value"
+  },
+  {
+   "name": "Building_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Building Value"
+  },
+  {
+   "name": "Total_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Value"
+  },
+  {
+   "name": "Land_Mark_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Market Value"
+  },
+  {
+   "name": "Building_Mark_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Building Market Value"
+  },
+  {
+   "name": "Total_Mark_Value",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Market Value"
+  },
+  {
+   "name": "Year_Built",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Year Built"
+  },
+  {
+   "name": "Landuse",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use",
+   "length": 400
+  },
+  {
+   "name": "Neighborhood_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 75
+  },
+  {
+   "name": "School_District",
+   "type": "esriFieldTypeString",
+   "alias": "School District",
+   "length": 35
+  },
+  {
+   "name": "CleanGreen",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Clean and Green"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "Mail_State",
+   "type": "esriFieldTypeString",
+   "alias": "Mail_State",
+   "length": 35
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 368915,
+    "STF": "42",
+    "COF": "007",
+    "MCF": "18200",
+    "MCN": "DARLINGTON TOWNSHIP",
+    "PIN": "581010139P00",
+    "GIS_Ac": 32.59530934,
+    "IN_DATE": 1221436800000,
+    "Current_Owner_ID": "581010139P00",
+    "Parcel_ID": "58-101-0139.P00",
+    "Owner_Name1": "HAFFEY,DAVID G",
+    "Owner_Name2": null,
+    "Book": 3342,
+    "Page": 124,
+    "Sale_Date": 1237507200000,
+    "Sale_Amount": 1.0,
+    "Total_Acres": 138.8,
+    "Note1": null,
+    "Location_Number": "521",
+    "Location_Street": "ANDERSON RD",
+    "Mail_Address": "521 ANDERSON ROAD",
+    "Mail_City": "ENON VALLEY",
+    "Mail_Zipcode": "16120",
+    "Property_Description1": "138.8 AC HS BN OBS",
+    "Property_Description2": null,
+    "Land_Value": 156210.0,
+    "Building_Value": 153300.0,
+    "Total_Value": 309510.0,
+    "Land_Mark_Value": 366900.0,
+    "Building_Mark_Value": 153300.0,
+    "Total_Mark_Value": 520200.0,
+    "Year_Built": 1800,
+    "Landuse": "AGRICULTURAL",
+    "Neighborhood_Name": "DARLINGTON TWP",
+    "School_District": "BLACKHAWK",
+    "CleanGreen": 1,
+    "Shape.STArea()": 1419851.4117845553,
+    "Shape.STLength()": 5508.798349601095,
+    "Mail_State": "PA"
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 368920,
+    "STF": "42",
+    "COF": "007",
+    "MCF": "18200",
+    "MCN": "DARLINGTON TOWNSHIP",
+    "PIN": "581010139P00",
+    "GIS_Ac": 4.51765828,
+    "IN_DATE": 1221436800000,
+    "Current_Owner_ID": "581010139P00",
+    "Parcel_ID": "58-101-0139.P00",
+    "Owner_Name1": "HAFFEY,DAVID G",
+    "Owner_Name2": null,
+    "Book": 3342,
+    "Page": 124,
+    "Sale_Date": 1237507200000,
+    "Sale_Amount": 1.0,
+    "Total_Acres": 138.8,
+    "Note1": null,
+    "Location_Number": "521",
+    "Location_Street": "ANDERSON RD",
+    "Mail_Address": "521 ANDERSON ROAD",
+    "Mail_City": "ENON VALLEY",
+    "Mail_Zipcode": "16120",
+    "Property_Description1": "138.8 AC HS BN OBS",
+    "Property_Description2": null,
+    "Land_Value": 156210.0,
+    "Building_Value": 153300.0,
+    "Total_Value": 309510.0,
+    "Land_Mark_Value": 366900.0,
+    "Building_Mark_Value": 153300.0,
+    "Total_Mark_Value": 520200.0,
+    "Year_Built": 1800,
+    "Landuse": "AGRICULTURAL",
+    "Neighborhood_Name": "DARLINGTON TWP",
+    "School_District": "BLACKHAWK",
+    "CleanGreen": 1,
+    "Shape.STArea()": 196789.07372937258,
+    "Shape.STLength()": 1860.7606049907324,
+    "Mail_State": "PA"
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 368943,
+    "STF": "42",
+    "COF": "007",
+    "MCF": "18200",
+    "MCN": "DARLINGTON TOWNSHIP",
+    "PIN": "581010139P00",
+    "GIS_Ac": 16.10009132,
+    "IN_DATE": 1221436800000,
+    "Current_Owner_ID": "581010139P00",
+    "Parcel_ID": "58-101-0139.P00",
+    "Owner_Name1": "HAFFEY,DAVID G",
+    "Owner_Name2": null,
+    "Book": 3342,
+    "Page": 124,
+    "Sale_Date": 1237507200000,
+    "Sale_Amount": 1.0,
+    "Total_Acres": 138.8,
+    "Note1": null,
+    "Location_Number": "521",
+    "Location_Street": "ANDERSON RD",
+    "Mail_Address": "521 ANDERSON ROAD",
+    "Mail_City": "ENON VALLEY",
+    "Mail_Zipcode": "16120",
+    "Property_Description1": "138.8 AC HS BN OBS",
+    "Property_Description2": null,
+    "Land_Value": 156210.0,
+    "Building_Value": 153300.0,
+    "Total_Value": 309510.0,
+    "Land_Mark_Value": 366900.0,
+    "Building_Mark_Value": 153300.0,
+    "Total_Mark_Value": 520200.0,
+    "Year_Built": 1800,
+    "Landuse": "AGRICULTURAL",
+    "Neighborhood_Name": "DARLINGTON TWP",
+    "School_District": "BLACKHAWK",
+    "CleanGreen": 1,
+    "Shape.STArea()": 701319.8924279338,
+    "Shape.STLength()": 3481.6124728309946,
+    "Mail_State": "PA"
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 368944,
+    "STF": "42",
+    "COF": "007",
+    "MCF": "18200",
+    "MCN": "DARLINGTON TOWNSHIP",
+    "PIN": "581010139P00",
+    "GIS_Ac": 28.91423752,
+    "IN_DATE": 1221436800000,
+    "Current_Owner_ID": "581010139P00",
+    "Parcel_ID": "58-101-0139.P00",
+    "Owner_Name1": "HAFFEY,DAVID G",
+    "Owner_Name2": null,
+    "Book": 3342,
+    "Page": 124,
+    "Sale_Date": 1237507200000,
+    "Sale_Amount": 1.0,
+    "Total_Acres": 138.8,
+    "Note1": null,
+    "Location_Number": "521",
+    "Location_Street": "ANDERSON RD",
+    "Mail_Address": "521 ANDERSON ROAD",
+    "Mail_City": "ENON VALLEY",
+    "Mail_Zipcode": "16120",
+    "Property_Description1": "138.8 AC HS BN OBS",
+    "Property_Description2": null,
+    "Land_Value": 156210.0,
+    "Building_Value": 153300.0,
+    "Total_Value": 309510.0,
+    "Land_Mark_Value": 366900.0,
+    "Building_Mark_Value": 153300.0,
+    "Total_Mark_Value": 520200.0,
+    "Year_Built": 1800,
+    "Landuse": "AGRICULTURAL",
+    "Neighborhood_Name": "DARLINGTON TWP",
+    "School_District": "BLACKHAWK",
+    "CleanGreen": 1,
+    "Shape.STArea()": 1259504.0502662791,
+    "Shape.STLength()": 4845.797196579662,
+    "Mail_State": "PA"
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 369056,
+    "STF": "42",
+    "COF": "007",
+    "MCF": "18200",
+    "MCN": "DARLINGTON TOWNSHIP",
+    "PIN": "581010139P00",
+    "GIS_Ac": 53.72043955,
+    "IN_DATE": 1221436800000,
+    "Current_Owner_ID": "581010139P00",
+    "Parcel_ID": "58-101-0139.P00",
+    "Owner_Name1": "HAFFEY,DAVID G",
+    "Owner_Name2": null,
+    "Book": 3342,
+    "Page": 124,
+    "Sale_Date": 1237507200000,
+    "Sale_Amount": 1.0,
+    "Total_Acres": 138.8,
+    "Note1": null,
+    "Location_Number": "521",
+    "Location_Street": "ANDERSON RD",
+    "Mail_Address": "521 ANDERSON ROAD",
+    "Mail_City": "ENON VALLEY",
+    "Mail_Zipcode": "16120",
+    "Property_Description1": "138.8 AC HS BN OBS",
+    "Property_Description2": null,
+    "Land_Value": 156210.0,
+    "Building_Value": 153300.0,
+    "Total_Value": 309510.0,
+    "Land_Mark_Value": 366900.0,
+    "Building_Mark_Value": 153300.0,
+    "Total_Mark_Value": 520200.0,
+    "Year_Built": 1800,
+    "Landuse": "AGRICULTURAL",
+    "Neighborhood_Name": "DARLINGTON TWP",
+    "School_District": "BLACKHAWK",
+    "CleanGreen": 1,
+    "Shape.STArea()": 2340062.4231194104,
+    "Shape.STLength()": 7040.089426035599,
+    "Mail_State": "PA"
+   }
+  }
+ ]
+}

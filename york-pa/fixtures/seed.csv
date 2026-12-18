@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+58000020219F0,58000020219F0,GET,https://arcweb1.ycpc.org/server/rest/services/OPEN_DATA/Parcels/FeatureServer/0/query,"{""where"":[""PIDN='58000020219F0'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","503 HARRISBURG PIKE, PA",York,42133
+0100201002200,0100201002200,GET,https://arcweb1.ycpc.org/server/rest/services/OPEN_DATA/Parcels/FeatureServer/0/query,"{""where"":[""PIDN='0100201002200'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","41 E PRINCESS ST, PA",York,42133
+0100201002500,0100201002500,GET,https://arcweb1.ycpc.org/server/rest/services/OPEN_DATA/Parcels/FeatureServer/0/query,"{""where"":[""PIDN='0100201002500'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","45 E PRINCESS ST, PA",York,42133

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+06622502781646,06622502781646,GET,https://www.monroegis.org/webadaptor/rest/services/public/MapServer/3/query,"{""where"":[""MAPNUMBER='06622502781646'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","103 WOODRIDGE RD, PA",Monroe,42089
+06622502850321,06622502850321,GET,https://www.monroegis.org/webadaptor/rest/services/public/MapServer/3/query,"{""where"":[""MAPNUMBER='06622502850321'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3125 VALLEY VIEW DR, PA",Monroe,42089
+06622502850598,06622502850598,GET,https://www.monroegis.org/webadaptor/rest/services/public/MapServer/3/query,"{""where"":[""MAPNUMBER='06622502850598'""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","3117 VALLEY VIEW DR, PA",Monroe,42089

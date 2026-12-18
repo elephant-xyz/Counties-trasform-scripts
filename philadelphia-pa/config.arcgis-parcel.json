@@ -1,0 +1,30 @@
+{
+  "countyName": "Philadelphia",
+  "state": "PA",
+  "fips": "42101",
+  "layer": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0/query",
+  "idField": "brt_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "owner": [
+      "owner1",
+      "owner2"
+    ],
+    "use_code": "bldg_code",
+    "use_desc": "bldg_desc",
+    "lot_sqft": "gross_area",
+    "situs": "address"
+  },
+  "useCodes": {
+    "O30": {
+      "property_type": "Building",
+      "structure_form": "TownhouseRowhouse",
+      "property_usage_type": "Residential"
+    },
+    "R30": {
+      "property_type": "Building",
+      "structure_form": "TownhouseRowhouse",
+      "property_usage_type": "Residential"
+    }
+  }
+}
