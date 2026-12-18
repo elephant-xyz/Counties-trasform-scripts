@@ -518,7 +518,16 @@ const CONFIG = {
     "situs": "prop_add",
     "where": "county_fips = '18081'"
   },
-  "linkNote": "parcelPattern: parcel_id in the Indiana statewide parcel layer county.js reads is 41-NN-NN-NNN-NNN.NNN-NNN for 71,772 of 71,793 Johnson rows and 19 digits for 7 (counted 2026-12-17); county.js idPattern is generic."
+  "linkNote": "parcelPattern: parcel_id in the Indiana statewide parcel layer county.js reads is 41-NN-NN-NNN-NNN.NNN-NNN for 71,772 of 71,793 Johnson rows and 19 digits for 7 (counted 2026-12-17); county.js idPattern is generic.",
+  "addressLookup": {
+    "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "prop_add",
+    "city": "prop_city",
+    "zip": "prop_zip",
+    "where": "county_fips = '18081'",
+    "source": "county-scripts johnson-in/county.js (Indiana statewide parcels, idField parcel_id, county_fips='18081')"
+  }
 };
 // ---- Shared permit transform core (_shared/permit-common/common.js). Generated into each source's handler by
 // _shared/permit-common/build.mjs together with one vendor reader (_shared/permit-<vendor>/vendor.js); edit only here.
@@ -874,7 +883,13 @@ const VENDOR = {
     const t = (v) => cleanText(v);
     // AddressLine1 is the street line on most tenants; some put the number in AddressLine1 and the street in AddressLine2
     let line = t(a.AddressLine1);
-    if (line && /^\d+[A-Z]?$/i.test(line) && t(a.AddressLine2)) line = [line, t(a.PreDirection), t(a.AddressLine2), t(a.StreetTypeName), t(a.PostDirection)].filter(Boolean).join(" ");
+    // AddressLine2 can already end with the street type (Clarksville "CEDAR SPRINGS CIR" + StreetTypeName "CIR"): it is
+    // not written twice
+    if (line && /^\d+[A-Z]?$/i.test(line) && t(a.AddressLine2)) {
+      const street = t(a.AddressLine2), type = t(a.StreetTypeName);
+      const hasType = type && street.toUpperCase().split(/\s+/).pop() === type.toUpperCase();
+      line = [line, t(a.PreDirection), street, hasType ? null : type, t(a.PostDirection)].filter(Boolean).join(" ");
+    }
     if (!line && t(rec.AddressDisplay)) line = t(rec.AddressDisplay);
     const norm = {
       permit_number: t(rec.CaseNumber),
