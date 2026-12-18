@@ -1,0 +1,11 @@
+{
+  "key": "jefferson-al-homewood-energov",
+  "name": "City of Homewood EnerGov Civic Access",
+  "vendor": "energov",
+  "state": "AL",
+  "county": "jefferson",
+  "countyName": "Jefferson",
+  "fips": "01073",
+  "endpoint": "https://cityofhomewoodal-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 jefferson-al/permit/jefferson-al-homewood-energov.js"
+}

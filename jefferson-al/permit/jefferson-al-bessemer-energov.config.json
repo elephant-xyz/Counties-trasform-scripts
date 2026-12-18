@@ -1,0 +1,11 @@
+{
+  "key": "jefferson-al-bessemer-energov",
+  "name": "City of Bessemer EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "AL",
+  "county": "jefferson",
+  "countyName": "Jefferson",
+  "fips": "01073",
+  "endpoint": "https://cityofbessemeral-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 jefferson-al/permit/jefferson-al-bessemer-energov.js"
+}
