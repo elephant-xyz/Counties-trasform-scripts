@@ -1,0 +1,18 @@
+{
+  "countyName": "Ventura",
+  "state": "CA",
+  "fips": "06111",
+  "layer": "https://maps.ventura.org/arcgis/rest/services/SDs/Parcels/MapServer/0/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SITUS",
+    "zoning": "ZONE",
+    "acres": "ACREAGE",
+    "land_value": "L_V",
+    "building_value": "I_V",
+    "sale_date": "DT_V_TRF_Y",
+    "sale_price": "SP",
+    "instrument": "DOC_NR"
+  }
+}

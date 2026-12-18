@@ -1,0 +1,249 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102643,
+  "latestWkid": 2227
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Stated Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASMT",
+   "type": "esriFieldTypeString",
+   "alias": "MPTS_ASMT_NUMBER ",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Address",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_City",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Number",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Street",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Street",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Suffix",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Dir",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Dir",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Situs_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assembly",
+   "type": "esriFieldTypeString",
+   "alias": "Assembly",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Jurisdiction",
+   "type": "esriFieldTypeString",
+   "alias": "Jurisdiction",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Congressional",
+   "type": "esriFieldTypeString",
+   "alias": "Congressional",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Elementary_School",
+   "type": "esriFieldTypeString",
+   "alias": "Elementary_School",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "General_Plan",
+   "type": "esriFieldTypeString",
+   "alias": "General_Plan",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HighSchool",
+   "type": "esriFieldTypeString",
+   "alias": "HighSchool",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAC",
+   "type": "esriFieldTypeString",
+   "alias": "MAC",
+   "sqlType": "sqlTypeOther",
+   "length": 19,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Senatorial",
+   "type": "esriFieldTypeString",
+   "alias": "Senatorial",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sphere_Influence",
+   "type": "esriFieldTypeString",
+   "alias": "Sphere_Influence",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Supervisor",
+   "type": "esriFieldTypeString",
+   "alias": "Supervisor",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YCCD",
+   "type": "esriFieldTypeString",
+   "alias": "YCCD",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 334,
+    "APN": "049054071",
+    "StatedArea": 8014,
+    "ASMT": "049054071000",
+    "Situs_Address": "941 HAYCASTLE CT",
+    "Situs_City": "Newman CA 95360",
+    "Situs_Number": "941       ",
+    "Situs_Street": "HAYCASTLE",
+    "Situs_Suffix": "CT",
+    "Situs_Dir": null,
+    "Situs_Zip": "95360",
+    "Assembly": "21",
+    "Jurisdiction": "NEWMAN",
+    "Congressional": "10",
+    "Elementary_School": "Newman-Crows Landing Unified School District",
+    "General_Plan": "City",
+    "HighSchool": "Newman-Crows Landing Unified",
+    "MAC": null,
+    "Senatorial": "04",
+    "Sphere_Influence": "NEWMAN",
+    "Supervisor": "District 5",
+    "YCCD": "4",
+    "Zoning": "City of Newman"
+   }
+  }
+ ]
+}

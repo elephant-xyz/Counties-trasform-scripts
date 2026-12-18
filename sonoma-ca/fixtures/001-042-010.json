@@ -1,0 +1,643 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102642,
+  "latestWkid": 2226
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "APN",
+   "alias": "APN",
+   "type": "esriFieldTypeString",
+   "length": 11
+  },
+  {
+   "name": "LevelNum",
+   "alias": "LevelNum",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "Type",
+   "alias": "Type",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "POCity",
+   "alias": "POCity",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CityType",
+   "alias": "CityType",
+   "type": "esriFieldTypeString",
+   "length": 14
+  },
+  {
+   "name": "SOI",
+   "alias": "SOI",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "UGB",
+   "alias": "UGB",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "SupNum",
+   "alias": "SupNum",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "Supervisor",
+   "alias": "Supervisor",
+   "type": "esriFieldTypeString",
+   "length": 80
+  },
+  {
+   "name": "URL",
+   "alias": "URL",
+   "type": "esriFieldTypeString",
+   "length": 1073741822
+  },
+  {
+   "name": "Asmt",
+   "alias": "Asmt",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "Book",
+   "alias": "Book",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "SecuredAsmt",
+   "alias": "SecuredAsmt",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "LowValue",
+   "alias": "LowValue",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "AsmtStatus",
+   "alias": "AsmtStatus",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "AsmtDescription",
+   "alias": "AsmtDescription",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "UnsecAsmtDesc",
+   "alias": "UnsecAsmtDesc",
+   "type": "esriFieldTypeString",
+   "length": 75
+  },
+  {
+   "name": "CurrentDocNum",
+   "alias": "CurrentDocNum",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "CurrentDocDate",
+   "alias": "CurrentDocDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "Taxability",
+   "alias": "Taxability",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "TaxabilityFull",
+   "alias": "TaxabilityFull",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "TaxabilityDescription",
+   "alias": "TaxabilityDescription",
+   "type": "esriFieldTypeString",
+   "length": 75
+  },
+  {
+   "name": "TaxRateArea",
+   "alias": "TaxRateArea",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "TaxRateAreaDescription",
+   "alias": "TaxRateAreaDescription",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "UseCode",
+   "alias": "UseCode",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "UseCodeDescription",
+   "alias": "UseCodeDescription",
+   "type": "esriFieldTypeString",
+   "length": 105
+  },
+  {
+   "name": "UseCodeType",
+   "alias": "UseCodeType",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "LandSizeAcres",
+   "alias": "LandSizeAcres",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "LandSizeSqft",
+   "alias": "LandSizeSqft",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "HasPool",
+   "alias": "HasPool",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "SitusFormatted1",
+   "alias": "SitusFormatted1",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SitusFormatted2",
+   "alias": "SitusFormatted2",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SitusStreetNo",
+   "alias": "SitusStreetNo",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "SitusDirection",
+   "alias": "SitusDirection",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SitusStreetName",
+   "alias": "SitusStreetName",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SitusStreetType",
+   "alias": "SitusStreetType",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "SitusUnitNumber",
+   "alias": "SitusUnitNumber",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "SitusCity",
+   "alias": "SitusCity",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "Value601RollYear",
+   "alias": "Value601RollYear",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601Land",
+   "alias": "Value601Land",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601Structure",
+   "alias": "Value601Structure",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601Fixtures",
+   "alias": "Value601Fixtures",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601FixturesRP",
+   "alias": "Value601FixturesRP",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601Growing",
+   "alias": "Value601Growing",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601TotalLI",
+   "alias": "Value601TotalLI",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601PPBusiness",
+   "alias": "Value601PPBusiness",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601PPMobileHome",
+   "alias": "Value601PPMobileHome",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601ExemptionHomeowner",
+   "alias": "Value601ExemptionHomeowner",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601ExemptionOther",
+   "alias": "Value601ExemptionOther",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601NetValue",
+   "alias": "Value601NetValue",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "Value601ExemptionCodeOther",
+   "alias": "Value601ExemptionCodeOther",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "IsRestricted",
+   "alias": "IsRestricted",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "ContractNo",
+   "alias": "ContractNo",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "ContractEffDate",
+   "alias": "ContractEffDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ContractExpDate",
+   "alias": "ContractExpDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "NonRenewal",
+   "alias": "NonRenewal",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BuildingIsPrimary",
+   "alias": "BuildingIsPrimary",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BuildingPrimarySize",
+   "alias": "BuildingPrimarySize",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryCount",
+   "alias": "BuildingPrimaryCount",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryUnitCount",
+   "alias": "BuildingPrimaryUnitCount",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryGrgeAttached",
+   "alias": "BuildingPrimaryGrgeAttached",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryCarport",
+   "alias": "BuildingPrimaryCarport",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryStories",
+   "alias": "BuildingPrimaryStories",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryQualityClass",
+   "alias": "BuildingPrimaryQualityClass",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "BuildingPrimaryYearBuilt",
+   "alias": "BuildingPrimaryYearBuilt",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryEffectiveYear",
+   "alias": "BuildingPrimaryEffectiveYear",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryTotalRooms",
+   "alias": "BuildingPrimaryTotalRooms",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryBedRooms",
+   "alias": "BuildingPrimaryBedRooms",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryBaths",
+   "alias": "BuildingPrimaryBaths",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryHalfBaths",
+   "alias": "BuildingPrimaryHalfBaths",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingPrimaryFirePlaces",
+   "alias": "BuildingPrimaryFirePlaces",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingIsSecondary",
+   "alias": "BuildingIsSecondary",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BuildingSecondarySize",
+   "alias": "BuildingSecondarySize",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingSecondaryCount",
+   "alias": "BuildingSecondaryCount",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingSecondaryUnitCount",
+   "alias": "BuildingSecondaryUnitCount",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingSecondaryGrgeAttached",
+   "alias": "BuildingSecondaryGrgeAttached",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingSecondaryGrgeDetached",
+   "alias": "BuildingSecondaryGrgeDetached",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BuildingSecondaryCarport",
+   "alias": "BuildingSecondaryCarport",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SaleRecordingDate",
+   "alias": "SaleRecordingDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "SaleDocNum",
+   "alias": "SaleDocNum",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "SaleSalesPrice",
+   "alias": "SaleSalesPrice",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SaleTranserType",
+   "alias": "SaleTranserType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SaleMultiParcel",
+   "alias": "SaleMultiParcel",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "SalePriorRecordingDate",
+   "alias": "SalePriorRecordingDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "SalePriorDocNum",
+   "alias": "SalePriorDocNum",
+   "type": "esriFieldTypeString",
+   "length": 15
+  },
+  {
+   "name": "SalePriorSalesPrice",
+   "alias": "SalePriorSalesPrice",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SalePriorTransferType",
+   "alias": "SalePriorTransferType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "SalePriorMultiParcel",
+   "alias": "SalePriorMultiParcel",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "XCoord",
+   "alias": "XCoord",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "YCoord",
+   "alias": "YCoord",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Lat",
+   "alias": "Lat",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Long",
+   "alias": "Long",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "last_edited_date",
+   "alias": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "MegabyteUpdated",
+   "alias": "MegabyteUpdated",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 155,
+    "APN": "001-042-010",
+    "LevelNum": "1",
+    "Type": "PCL",
+    "POCity": "Cloverdale",
+    "CityType": "Incorporated",
+    "SOI": "Cloverdale",
+    "UGB": "Cloverdale",
+    "SupNum": 4,
+    "Supervisor": "James Gore",
+    "URL": "https://sonomacounty.ca.gov/Board-of-Supervisors/District-4/",
+    "Asmt": "001042010000",
+    "Book": "001",
+    "SecuredAsmt": 1,
+    "LowValue": 0,
+    "AsmtStatus": "A",
+    "AsmtDescription": "",
+    "UnsecAsmtDesc": null,
+    "CurrentDocNum": "2003R187608",
+    "CurrentDocDate": 1062745200000,
+    "Taxability": 1,
+    "TaxabilityFull": "000",
+    "TaxabilityDescription": "NORMAL OWNERSHIP",
+    "TaxRateArea": "001001",
+    "TaxRateAreaDescription": "Cloverdale",
+    "UseCode": "0010",
+    "UseCodeDescription": "SINGLE FAMILY DWELLING",
+    "UseCodeType": "Residential",
+    "LandSizeAcres": 0.0,
+    "LandSizeSqft": 7000,
+    "HasPool": 0,
+    "SitusFormatted1": "620 ANTONIO ST",
+    "SitusFormatted2": "CLOVERDALE CA",
+    "SitusStreetNo": "620",
+    "SitusDirection": "",
+    "SitusStreetName": "ANTONIO",
+    "SitusStreetType": "ST",
+    "SitusUnitNumber": "",
+    "SitusCity": "CL",
+    "Value601RollYear": 2026,
+    "Value601Land": 181269,
+    "Value601Structure": 346593,
+    "Value601Fixtures": 0,
+    "Value601FixturesRP": 0,
+    "Value601Growing": 0,
+    "Value601TotalLI": 527862,
+    "Value601PPBusiness": 0,
+    "Value601PPMobileHome": 0,
+    "Value601ExemptionHomeowner": 0,
+    "Value601ExemptionOther": 0,
+    "Value601NetValue": 527862,
+    "Value601ExemptionCodeOther": "",
+    "IsRestricted": 0,
+    "ContractNo": null,
+    "ContractEffDate": null,
+    "ContractExpDate": null,
+    "NonRenewal": 0,
+    "BuildingIsPrimary": 1,
+    "BuildingPrimarySize": 1300,
+    "BuildingPrimaryCount": 1,
+    "BuildingPrimaryUnitCount": 1,
+    "BuildingPrimaryGrgeAttached": 440,
+    "BuildingPrimaryCarport": null,
+    "BuildingPrimaryStories": 1,
+    "BuildingPrimaryQualityClass": "MD060A",
+    "BuildingPrimaryYearBuilt": 1964,
+    "BuildingPrimaryEffectiveYear": 1964,
+    "BuildingPrimaryTotalRooms": 3,
+    "BuildingPrimaryBedRooms": 3,
+    "BuildingPrimaryBaths": 2,
+    "BuildingPrimaryHalfBaths": 0,
+    "BuildingPrimaryFirePlaces": 1,
+    "BuildingIsSecondary": 0,
+    "BuildingSecondarySize": null,
+    "BuildingSecondaryCount": 0,
+    "BuildingSecondaryUnitCount": 0,
+    "BuildingSecondaryGrgeAttached": 0,
+    "BuildingSecondaryGrgeDetached": 0,
+    "BuildingSecondaryCarport": 0,
+    "SaleRecordingDate": null,
+    "SaleDocNum": null,
+    "SaleSalesPrice": null,
+    "SaleTranserType": null,
+    "SaleMultiParcel": 0,
+    "SalePriorRecordingDate": null,
+    "SalePriorDocNum": null,
+    "SalePriorSalesPrice": null,
+    "SalePriorTransferType": null,
+    "SalePriorMultiParcel": 0,
+    "XCoord": 6269655.96164715,
+    "YCoord": 2056793.52219383,
+    "Lat": 38.805442,
+    "Long": -123.02475598,
+    "last_edited_date": 1796651042000,
+    "MegabyteUpdated": 1797418955000,
+    "Shape__Area": 6377.383713273033,
+    "Shape__Length": 311.358078058759
+   }
+  }
+ ]
+}

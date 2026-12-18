@@ -1,0 +1,241 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102642,
+  "latestWkid": 2226
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT_SIZE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Lot Size",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIBRHC",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood Code",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "JURISDICTION",
+   "type": "esriFieldTypeString",
+   "alias": "Jurisdiction",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NBR",
+   "type": "esriFieldTypeString",
+   "alias": "Street Number",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET_NAM",
+   "type": "esriFieldTypeString",
+   "alias": "Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 4000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 32,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeDouble",
+   "alias": "Zip",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRA",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Rate Area",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBDIVISIO",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDUSE",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LU_GENERAL",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse General",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LU_SPECIF",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Specific",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LU_DETAIL",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Detail",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LU_USE",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Use",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LU_SEC_USE",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Secondary Use",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCL_KEY",
+   "type": "esriFieldTypeString",
+   "alias": "Level",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCL_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Type",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "APN": "00100110010000",
+    "LOT_SIZE": 20038,
+    "NEIBRHC": "T0000",
+    "JURISDICTION": "SACRAMENTO",
+    "STREET_NBR": "221",
+    "STREET_NAM": "JIBBOOM ST",
+    "CITY": "SACRAMENTO",
+    "ZIP": 95811,
+    "TRA": "03169",
+    "SUBDIVISIO": " ",
+    "LOT": null,
+    "LANDUSE": "AN028A",
+    "LU_GENERAL": "Residential",
+    "LU_SPECIF": "Motel",
+    "LU_DETAIL": "",
+    "LU_USE": "Most probable use",
+    "LU_SEC_USE": "",
+    "PRCL_KEY": "1",
+    "PRCL_TYPE": "LND",
+    "Shape__Area": 17825.4912109375,
+    "Shape__Length": 608.0649645012767
+   }
+  }
+ ]
+}
