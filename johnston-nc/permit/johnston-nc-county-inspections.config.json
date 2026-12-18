@@ -1,0 +1,19 @@
+{
+  "key": "johnston-nc-county-inspections",
+  "name": "Johnston County Building Inspections permit search",
+  "vendor": "johnston-inspections",
+  "state": "NC",
+  "county": "johnston",
+  "countyName": "Johnston",
+  "fips": "37101",
+  "endpoint": "https://www.johnstonnc.gov/insp/permit_by_apno.cfm",
+  "script": "elephant-xyz/county-scripts#136 johnston-nc/permit/johnston-nc-county-inspections.js",
+  "parcelPattern": "^[0-9-]{14,16}$",
+  "parcelLookup": {
+    "layer": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1/query",
+    "idField": "parno",
+    "situs": "siteadd",
+    "where": "cntyname='Johnston'",
+    "source": "county-scripts johnston-nc/county.js (NC OneMap parcels, idField parno, cntyname='Johnston')"
+  }
+}

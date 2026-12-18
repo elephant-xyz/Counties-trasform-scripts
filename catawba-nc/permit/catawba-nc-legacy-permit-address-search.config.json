@@ -1,0 +1,11 @@
+{
+  "key": "catawba-nc-legacy-permit-address-search",
+  "name": "Catawba County legacy permit address search",
+  "vendor": "custom",
+  "state": "NC",
+  "county": "catawba",
+  "fips": "37035",
+  "endpoint": "https://www.catawbacountync.gov/building/pc_cr_permitaddresssearch.asp",
+  "status": "recorded",
+  "reason": "Recorded: the legacy address search posts to the Tidemark Crystal Reports server (inspector.catawbacountync.gov/tidemark/crreports/CRReportPrint.asp?rptname=raddresssearch.rpt -> 302 -> CRReportsform1sec.aspx?crreport=raddresssearch.rpt&parm0=..&parm1=..&parm2=..). The report page answered HTTP 500 'The maximum report processing jobs limit configured by your system administrator has been reached' (2026-12-17, twice, 10 minutes apart, search 100 MAIN ST). The answer is a rendered Crystal report per address (permits issued before 2023-12-04 only, no date list); per-parcel by address. No permit could be read; not scripted (4 requests)."
+}
