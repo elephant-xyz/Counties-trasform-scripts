@@ -35,7 +35,16 @@ no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID
 distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
 `<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field; the split writes the Seed's request (the roll page
 GET) as `source_http_request.json` (the CLI passes it as `ctx.input.source_http_request`) and the handler links the
-Seed's `parcel` and `address` to it.
+Seed's `parcel` to it.
+
+## Lexicon #238: normalized_address and location
+
+Since lexicon #238 (17 Dec 2026) the County group's addresses are `normalized_address` (street parts only, no
+one-line text, no township/range/section/block) and every property needs a `location` (`property_has_location`). The
+Seed's `address` is no class of the County group, so it is no longer linked (it stays in the Seed). The site address is
+always `address_1`, linked with `normalized_address_has_source_http_request`; `location` holds the legal block and lot
+(`legalabssubblock`, `legalabssublot`; township, range and section null) and is linked with
+`location_has_source_http_request`. Owner mailing addresses are `normalized_address` too (see the table).
 Every property CID is new (the Seed changed), as intended.
 
 ## Seed and property CIDs
@@ -67,14 +76,15 @@ the entity-list GET filtered to the code and year, as published).
 | Class | From | Rule |
 |---|---|---|
 | property | `propcategorycode`, `propsubtype`, `udipropflag`, `currvalimprv`, `legaldescription`, `legalabssubname`, `imprvyearbuilt`, `imprvmainarea`, `imprvunits` | Published state-category table (A -> SingleFamily / Unit when UDI, B MultipleFamily, C VacantLand, D LandParcel Agricultural, F1/F2 Building or LandParcel, J Utility, M MobileHome, ...); `build_status` from improvement value; built year 1700..2100; `livable_floor_area` from main area >= 10 |
-| address | Seed | Structured Seed: linked as is. One-line Seed: split by the synced `_shared/address-repair` rules into `address_1`, written only when the split agrees with the roll's own number / street name / unit. See "Address" below |
+| address (`address_1`, normalized_address) | Seed | Structured Seed: its parts copied into `address_1`. One-line Seed: split by the synced `_shared/address-repair` rules into `address_1`, written only when the split agrees with the roll's own number / street name / unit. Option A: a LandParcel whose situs has a street but no house number keeps it with `street_number` null. See "Address" below |
+| location | `legalabssubblock`, `legalabssublot` | Block and lot of the legal description; township, range, section null (the roll has none) |
 | lot | `landsizesqft`, `landsizeacres` | As published |
 | geometry | GIS features | One per outer (clockwise) ring, closed, `{latitude, longitude}` points; holes counted, not written |
 | tax | `currval*`, `prevval*` | One per year (`tax_year`, land, building, market, assessed, homestead cap loss, calendar period) |
 | tax_jurisdiction | `entitycodes` x CCAD entity list | Current roll year; `jurisdiction_type` from the entity type (ISD / school, city, county, college, MUD, WCID, water, special) |
 | tax_exemption | `exemptcodes` | HS, OV65(S), DP, DV1-4, DVHS, linked to each jurisdiction whose entity-list `exemptionsoffered` names the code (as published) |
 | sales_history + deed | `deedeffdate` (else `deedfiledate`), `deedtypecd`, `deednum`, `deedbook`, `deedpage` | The latest recorded deed (the roll carries one); no price (Texas is a non-disclosure state) |
-| company / person (+ mailing address) | `ownername`, `owneraddr*` | Owner as the deed's buyer: company by name keywords, a person only when the name is one unambiguous `LAST FIRST [MIDDLE]`; mailing address unnormalized |
+| company / person (+ mailing address) | `ownername`, `owneraddr*` | Owner as the deed's buyer: company by name keywords, a person only when the name is one unambiguous `LAST FIRST [MIDDLE]`; mailing address: one street line (`owneraddrline1` or `owneraddrline2`) split by the shared rules with `owneraddrcity`/`state`/`zip`; a foreign country, two lines, a PO box or an unparseable line is not written (`mailing_address_not_written_<reason>`) |
 
 Compared with the published groups of the 72 sample accounts: every relationship count is equal (tax 129, jurisdiction
 282, exemption links 45, sales/deed 60, owners 45 + mailing, geometry 56, lot, parcel) except `property_has_address`
@@ -97,6 +107,12 @@ Whole county (463,809 accounts, `buildGroup` over the full roll, 0 errors):
 The published County groups linked every Seed address from `property_has_address`; the current County schema accepts
 only a structured address there (and a unit for condo-like properties), so the 44,719 accounts in the lower rows keep
 their Seed address (in the Seed group, unchanged) but have no `property_has_address`. Nothing is invented to fill them.
+(Counts before lexicon #238.) Since #238 `property_has_address` is required, and its schema takes an address without a
+house number on a LandParcel only: those (option A, `address_option_a_land_no_house_number`) are now written with
+`street_number` null; the other rows above still have no `property_has_address`, so their County group does not
+validate. On the 200 real-property accounts of `collin/fixtures/roll`: 179 valid, 16 of them by option A; 21 without
+an address (13 `NO_ADDRESS_TEXT`, 3 `NO_HOUSE_NUMBER` not a LandParcel, 3 `UNIT_REQUIRED_NOT_FOUND`, 2 split disagrees
+with the roll's parts).
 
 ### Recording what was mapped
 
@@ -109,15 +125,16 @@ columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for t
 - A field computed from several values is recorded from each: `property_type`, `property_usage_type` and
   `structure_form` from the columns the state-category table read (`proptype`, `propcategorycode`, and `udipropflag`,
   `propsubtype` or `currvalimprv` where the code uses them), a tax year's period dates from its year, a mailing
-  address's text from its address columns.
+  address's street parts from its street line.
 - A jurisdiction's name and type come from the embedded entity list: they are recorded from the roll's `entitycodes`
   that selected it; an exemption from `exemptcodes`.
 - A polygon is recorded from its GIS ring (every point). An account whose polygons have more than
   `MAP_POLYGON_POINTS` (200) points does not record them (`work_polygon_points_over_limit_not_recorded`): each point is
   two source values and elephant-cli writes one `work` record per value, about 30 ms CPU each (a 2,600-point parcel
   took 210 s).
-- `address_1` (the roll's one-line situs split by the shared rules) is recorded from `situsconcat`, a city or ZIP the
-  split lacks from `situscity`/`situszip`, block and lot from `legalabssubblock`/`legalabssublot`.
+- `address_1` is recorded from the roll's situs columns (`situsbldgnum`, `situsstreetname`, ...) when it is the
+  structured Seed's parts, and from `situsconcat` when it was split from it (a city or ZIP the split lacks from
+  `situscity`/`situszip`); `location`'s block and lot from `legalabssubblock`/`legalabssublot`.
 - Not mapped: the Seed's `parcel` and `address`, and fixed values (`county_name`, `country_code`).
 
 ## Known gaps (need a person)
