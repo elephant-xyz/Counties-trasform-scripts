@@ -73,12 +73,13 @@ exemptions follow the HCPA overlays of `bulk/handler.js`.
 | Class | From | Rule |
 |---|---|---|
 | property | layer 0 | DOR class of `DOR_C` (4 digits; the first 2 are the DOR code): `property_type`, `property_usage_type`, `ownership_estate_type`, `build_status`; `ACT` / `EFF` built years; `livable_floor_area` = `HEAT_AR`; `number_of_units` = `tUNITS`; legal = `LEGAL1`–`LEGAL4`; `subdivision` = `SUB_DSC`; `zoning` = `ZONING` |
-| address_1 | layer 0 | `SITE_ADDR` (a house number of 0 dropped) split by the shared address-repair rules with `SITE_CITY` / `SITE_ZIP`; written only when the split keeps the source's house number and street, and with a unit for a condo-like property or a street address shared by 2 or more homes (counted county-wide by the split) |
+| address_1 (lexicon `normalized_address`) | layer 0 | `SITE_ADDR` (a house number of 0 dropped) split by the shared address-repair rules with `SITE_CITY` / `SITE_ZIP`; written only when the split keeps the source's house number and street, and with a unit for a condo-like property or a street address shared by 2 or more homes (counted county-wide by the split). A `LandParcel` whose `SITE_ADDR` names a street but no house number is written with `street_number` null, which the lexicon allows only for a `LandParcel` (option A, 18 Dec; `address_repaired_land_street_only`). Otherwise an unrepairable address is not written (`address_repair_reason_*`, `property_has_address_not_linked`): since lexicon #238 `property_has_address` is required, so that County group does not validate. The Seed's address is not linked from the County group (lexicon #238 has no class for it) |
+| location | layer 0 | township / range / section from the `STRAP` (lexicon #238 moved them off the address); `block` null |
 | lot | layer 0 | `ACREAGE` -> `lot_area_sqft`, `lot_size_acre`, `lot_type` |
 | tax | layer 0 | tax year 2026 (`--tax-year`): market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, exemption `EXF` (`ASD_VAL - EXF = TAX_VAL` on every row), land `LAND`, building `BLDG` |
 | tax_jurisdiction + tax_exemption | layer 3 | one county jurisdiction on the tax row; one exemption per row (`EX_CODE` -> type as `bulk/sources/hcpa-exemptions-arcgis.json`, `EX_VALUE`) |
 | sales_history + deed | allsales.dbf, layer 0 | every dated record of the file (`S_DATE`, `S_AMT`, `QU` / `REA_CD` -> `sale_type`, `S_TYPE` -> `deed_type`, book / page / `DOC_NUM`), plus layer 0's `SALE1`–`SALE3` that the file (cut 18 Sep 2026) does not have; book `0` dropped |
-| person / company + mailing_address | layer 5, layer 0 | every owner name of layer 5 (`OWNER_NUM` order; layer 0 `OWNER` when layer 5 has none) through the statewide `owner()` with the county's measured name style; linked to the newest dated sale (or to one undated sale when there is none); mailing address from `ADDR_1`, `ADDR_2`, `CITY`, `STATE`, `ZIP`, `COUNTRY`. None for a masked (confidential) owner |
+| person / company + mailing_address | layer 5, layer 0 | every owner name of layer 5 (`OWNER_NUM` order; layer 0 `OWNER` when layer 5 has none) through the statewide `owner()` with the county's measured name style; linked to the newest dated sale (or to one undated sale when there is none); mailing address (a lexicon `normalized_address`) from `ADDR_1`, `ADDR_2`, `CITY`, `STATE`, `ZIP`, `COUNTRY`: the street line split by the shared address-repair rules (street parts null for a PO box, care-of line or foreign address), city / state / ZIP from their columns when they pass the lexicon patterns (a foreign address keeps only its city). None for a masked (confidential) owner |
 | structure | layer 0 | `number_of_buildings` = `tBLDGS`, `number_of_stories` = `tSTORIES` |
 | geometry | registered-seeds | the published boundaries, verbatim (see above) |
 
@@ -94,7 +95,7 @@ The handler tells elephant-cli where each written field was read (`ctx.map(captu
 Without `--record-work` nothing is recorded and the output is byte-identical.
 
 - Every field maps to the row columns it is computed from, e.g. `property_type` from `$.rows[0].DOR_C`, `address_1`
-  street parts from `SITE_ADDR`, its section / township / range from `STRAP`, a sale from the allsales.dbf row (or
+  street parts from `SITE_ADDR`, the location's section / township / range from `STRAP`, a sale from the allsales.dbf row (or
   the layer 0 `SALE<k>_*` columns for a sale only layer 0 has), an owner from layer 5 `OWNER_NAME` (or layer 0 `OWNER`).
 - Not mapped: fixed values (`county_name`, `state_code` of address_1, `country_code`, the tax jurisdiction), what
   comes from `captures.json` (the tax year, the registered boundaries), the Seed and the `source_http_request`

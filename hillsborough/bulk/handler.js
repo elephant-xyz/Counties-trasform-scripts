@@ -22,6 +22,8 @@
 // holds the appraiser's own copy of the same roll, so the statewide rules (property-use classes, owner names, lot,
 // tax) are applied to its columns; sales and exemptions follow the HCPA overlays of bulk/handler.js. The Seed and the
 // parcel boundaries are the published ones (registered Seeds lookup), so property and geometry CIDs do not change.
+// Lexicon #238: the site and mailing addresses are normalized_address; township / range / section (from the STRAP)
+// are on the property's location (property_has_location); the Seed's address is not linked from the County group.
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
@@ -747,32 +749,72 @@ const EXEMPTION_TYPE = {
 };
 
 /**
- * The structured site address (address_1) from the layer 0 site address, split by the shared address-repair rules.
- * Written only when the split gives back the row's own house number and street (nothing moved or dropped), and,
- * for a condo-like property or a street address shared by 2 or more homes, only with a unit.
+ * The structured site address (address_1, lexicon normalized_address) from the layer 0 site address, split by the
+ * shared address-repair rules. Written only when the split gives back the row's own house number and street (nothing
+ * moved or dropped), and, for a condo-like property or a street address shared by 2 or more homes, only with a unit.
+ * A LandParcel whose site address names a street but no house number (or house number 0: siteStreet drops it) is
+ * written with street_number null, which the lexicon's property_has_address rule allows only for a LandParcel
+ * (Mykyta, 18 Dec: such parcels are published with the parts that are known, option A). Anything else the rules
+ * cannot repair is not written (counted as address_repair_reason_*): lexicon #238 makes property_has_address
+ * required, so that County group does not validate. No address part is invented.
  */
 export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
   const street = siteStreet(a);
   if (!street) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const city = str(a.SITE_CITY); const zip = zip5(a.SITE_ZIP);
-  const parsed = parseAddress(street, { city, state: 'FL' });
+  let parsed = parseAddress(street, { city, state: 'FL' });
+  // the rules parse a house number first: a street-only text is parsed behind a stand-in "1" that is removed again
+  let streetOnly = false;
+  if (parsed.status === 'reason' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel') {
+    const p = parseAddress(`1 ${street}`, { city, state: 'FL' });
+    if (p.status === 'parsed' && p.fields.street_number === '1' && p.fields.street_name) { parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true; }
+  }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
   if (!reason && unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress }) && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   const f = { ...parsed.fields };
   const words = (s) => String(s ?? '').toUpperCase().replace(/[.,#]/g, ' ').split(/\s+/).filter(Boolean);
   const src = words(street);
-  if (String(f.street_number).toUpperCase() !== src[0] || !words(f.street_name).every((w) => src.includes(w))) {
+  if ((!streetOnly && String(f.street_number).toUpperCase() !== src[0]) || !words(f.street_name).every((w) => src.includes(w))) {
     bump(stats, 'address_repair_disagrees_with_source'); return null;
   }
   if (!f.postal_code && zip) f.postal_code = zip;
   for (const [k, v] of [['city_name', city ? city.toUpperCase() : null], ['state_code', 'FL']]) if (!f[k] && v && !schemaProblem({ ...f, [k]: v })) f[k] = v;
   if (schemaProblem(f)) { bump(stats, 'address_repair_reason_SCHEMA_PATTERN_FAIL'); return null; }
   bump(stats, 'address_repaired');
-  return {
-    source_http_request: req, ...f, county_name: 'Hillsborough', country_code: 'US',
-    route_number: null, block: null, ...trs(a.STRAP),
+  if (streetOnly) bump(stats, 'address_repaired_land_street_only');
+  // normalized_address has no township, range, section or block (lexicon #238 moved them to location)
+  return { source_http_request: req, ...f, county_name: 'Hillsborough', country_code: 'US', route_number: null };
+}
+
+/** The property's location (lexicon #238): township, range and section from the STRAP; HCPA gives no block. */
+export const locationRecord = (a, req) => ({ source_http_request: req, township: null, range: null, section: null, block: null, ...trs(a.STRAP) });
+
+// The owners' mailing address as a lexicon normalized_address (lexicon #238: the County group has no unnormalized
+// address class). The street line is split by the synced _shared/address-repair rules (with the mailing city and state
+// as hints); a line they cannot split (a PO box, a care-of line) and the street of a foreign address keep their street
+// parts null. The city, state and ZIP columns fill what the line did not give, each only when it passes the lexicon
+// pattern (a foreign address keeps only its city). Nothing is invented; with no part known nothing is written.
+export function mailingAddress({ lines, city, state, zip, foreign = false }, stats = {}) {
+  const C = str(city) ? str(city).toUpperCase() : null, S = !foreign && str(state) ? str(state).toUpperCase() : null;
+  const Z = !foreign ? zip5(zip) : null;
+  const ls = lines.map(str).filter(Boolean);
+  const tail = [C, [S, Z].filter(Boolean).join(' ') || null].filter(Boolean).join(' ');
+  let f = null;
+  if (!foreign) for (const l of [ls.join(' '), ...ls]) {
+    if (!l || f) continue;
+    const p = parseAddress([l, tail].filter(Boolean).join(' '), { city: C, state: S });
+    if (p.status === 'parsed') f = { ...p.fields };
+  }
+  bump(stats, f ? 'mailing_address_street_split' : foreign ? 'mailing_address_foreign_street_not_split' : 'mailing_address_street_not_split');
+  const out = {
+    street_number: null, street_pre_directional_text: null, street_name: null, street_suffix_type: null,
+    street_post_directional_text: null, unit_identifier: null, city_name: null, state_code: null, postal_code: null,
+    plus_four_postal_code: null, ...(f || {}),
   };
+  for (const [k, v] of [['city_name', C], ['state_code', S], ['postal_code', Z]]) if (!out[k] && v && !schemaProblem({ ...out, [k]: v })) out[k] = v;
+  if (!Object.values(out).some((v) => v != null)) { bump(stats, 'mailing_address_not_written_nothing_known'); return null; }
+  return { ...out, country_code: foreign ? null : 'US', route_number: null };
 }
 
 /**
@@ -782,8 +824,8 @@ export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
  *  meta      captures.json: settings { tax_year, owner_name_style }, property { homes_at_street_address },
  *            registered { geometry: [object], requests: { geometry: [request] } } | null
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }. Every entity carries the
- * source_http_request it was read from (linkRequests turns it into a link). The Seed's entities are "parcel" and
- * "address" (written by the split, linked here, never rewritten).
+ * source_http_request it was read from (linkRequests turns it into a link). The Seed's entity "parcel" (written by
+ * the split, linked here, never rewritten); the Seed's "address" is no class of the County group since lexicon #238.
  */
 export function buildGroup(caps, meta, stats = {}, names = new Map()) {
   const settings = meta.settings || {};
@@ -845,14 +887,16 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
   const site = siteAddress(a, property, req, stats, homes);
   if (site) {
     rel('property_has_address', 'property', ent('address_1', site));
-    // the street parts are split from SITE_ADDR; city and ZIP come from it or their own columns; the township, range
-    // and section from the STRAP. county_name, state_code and country_code are fixed values.
-    const fixed = ['county_name', 'state_code', 'country_code', 'section', 'township', 'range', 'city_name', 'postal_code'];
+    // the street parts are split from SITE_ADDR; city and ZIP come from it or their own columns. county_name,
+    // state_code and country_code are fixed values.
+    const fixed = ['county_name', 'state_code', 'country_code', 'city_name', 'postal_code'];
     noteA('address_1', Object.keys(site).filter((k) => !fixed.includes(k)), 'SITE_ADDR');
     noteA('address_1', ['city_name'], 'SITE_ADDR', 'SITE_CITY');
     noteA('address_1', ['postal_code'], 'SITE_ADDR', 'SITE_ZIP');
-    noteA('address_1', ['section', 'township', 'range'], 'STRAP');
-  }
+  } else bump(stats, 'property_has_address_not_linked');
+  // ---------- location (lexicon #238): township, range and section from the STRAP ----------
+  rel('property_has_location', 'property', ent('location', locationRecord(a, req)));
+  noteA('location', ['section', 'township', 'range'], 'STRAP');
 
   // ---------- lot (ACREAGE) ----------
   const acres = pos(a.ACREAGE);
@@ -984,18 +1028,16 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
       const mcText = str(a.CITY); const mcity = mcText ? mcText.toUpperCase() : null;
       const st = str(a.STATE); const mst = st && /^[A-Z]{2}$/.test(st.toUpperCase()) ? st.toUpperCase() : null;
       const country = str(a.COUNTRY);
-      const mzip = mst && !country ? zip5(a.ZIP) : null;
-      const text = [l1, l2, mcity, [mst || st, str(a.ZIP)].filter(Boolean).join(' ') || null, country].filter(Boolean).join(', ');
-      mailing = ent('mailing_address_1', {
-        source_http_request: req, unnormalized_address: text,
-        ...(mcity && CITY.test(mcity) ? { city_name: mcity } : {}),
-        ...(mst && !country ? { state_code: mst } : {}),
-        ...(mzip ? { postal_code: mzip } : {}),
-      });
-      noteA(mailing, ['unnormalized_address'], ...['ADDR_1', 'ADDR_2', 'CITY', 'STATE', 'ZIP', 'COUNTRY'].filter((k) => str(a[k])));
-      noteA(mailing, ['city_name'], 'CITY');
-      noteA(mailing, ['state_code'], 'STATE');
-      noteA(mailing, ['postal_code'], 'ZIP');
+      const rec = mailingAddress({ lines: [l1, l2], city: mcText, state: st, zip: a.ZIP, foreign: !!country && !/^(US|USA|UNITED STATES( OF AMERICA)?)$/i.test(country) }, stats);
+      if (rec) {
+        mailing = ent('mailing_address_1', { source_http_request: req, ...rec });
+        const lineCols = ['ADDR_1', 'ADDR_2'].filter((k) => str(a[k]));
+        noteA(mailing, ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier', 'plus_four_postal_code'], ...lineCols);
+        noteA(mailing, ['city_name'], ...lineCols, 'CITY');
+        noteA(mailing, ['state_code'], ...lineCols, 'STATE');
+        noteA(mailing, ['postal_code'], ...lineCols, 'ZIP');
+        noteA(mailing, ['country_code'], ...['COUNTRY', 'STATE'].filter((k) => str(a[k])));
+      }
     }
     for (const o of owners) {
       const n = ent(next(o.kind), o.obj);
@@ -1032,11 +1074,12 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
 // entities are linked to the input's source_http_request.json. Each request is then linked to the source_document of
 // the page it fetched (source_http_request_has_source_document): `docs` maps a request (canonical JSON) to the
 // source_document stems elephant-cli gives the captures (`source_document_<name as snake_case>`).
-const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'lot', 'parcel', 'person', 'property',
+// address_1, mailing_address_1: lexicon #238 replaced the address class with normalized_address
+const REQUEST_CLASSES = new Set(['company', 'deed', 'geometry', 'location', 'lot', 'normalized_address', 'parcel', 'person', 'property',
   'sales_history', 'structure', 'tax', 'tax_exemption', 'tax_jurisdiction']);
 export function requestClassOf(name) {
   const base = name.replace(/(_\d+)+$/, '');
-  const cls = /address/.test(base) ? 'address' : base;
+  const cls = /address/.test(base) ? 'normalized_address' : base;
   if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
   return cls;
 }
@@ -1046,7 +1089,9 @@ export const requestKey = (v) => (v === null || typeof v !== 'object' ? JSON.str
 /** elephant-cli's source_document stem for a capture name (src/capture.rs entity_stem, without collisions). */
 export const documentStem = (name) => `source_document_${String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'capture'}`;
 
-export function linkRequests({ entities, relationships }, seedRequest, docs = new Map(), seedNames = ['parcel', 'address']) {
+// seedNames: the Seed's entities linked from the County group; since lexicon #238 only its parcel (the Seed's
+// unnormalized address has no class in the County group and stays in the Seed only)
+export function linkRequests({ entities, relationships }, seedRequest, docs = new Map(), seedNames = ['parcel']) {
   const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
   const push = (type, from, to) => { rc[type] = (rc[type] || 0) + 1; rels.push({ type, name: `relationship_${type}_${rc[type]}`, from, to }); };
   const link = (name, req) => {
@@ -1071,7 +1116,7 @@ export function linkRequests({ entities, relationships }, seedRequest, docs = ne
 // units under the path as that field's mapped work (only with --record-work; otherwise it records nothing). The written
 // values never come from map. Fixed values, captures.json (tax year, registered boundaries), the Seed and the
 // source_http_request entities (the lexicon has no source_http_request_has_work) are not noted.
-export const classOfName = (name) => { const b = name.replace(/(_\d+)+$/, ''); return /(^|_)address$/.test(b) ? 'address' : b; };
+export const classOfName = (name) => { const b = name.replace(/(_\d+)+$/, ''); return /(^|_)address$/.test(b) ? 'normalized_address' : b; };
 export function mapNoted(map, entities, notes) {
   if (typeof map !== 'function' || !notes || !notes.length) return 0;
   const byName = new Map(entities.map((e) => [e.name, e.obj]));
