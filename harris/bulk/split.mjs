@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 // Harris County, TX (harris-tx): raw HCAD files -> one `elephant-cli package` input zip per real property account.
 //
-//   node harris/bulk/split.mjs --source hcad-real-acct-owner=<dir> --out <dir> [--parcels <file>] [--limit N] [--buckets N]
+//   node harris/bulk/split.mjs --source hcad-real-acct-owner=<dir> [--source hcad-parcels=<dir>] --out <dir>
+//     [--parcels <file>] [--limit N] [--buckets N]
 //
 // --source  a local copy of the Oracle prepare capture folder
 //           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-real-acct-owner/bulk/<captureId>/ (receipt.json and the
 //           files it lists), or a folder holding exactly one such capture folder. Every file is checked against the
 //           receipt's sha256 before it is read.
+// --source hcad-parcels=<dir>  optional: the parcel shapes capture
+//           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/<captureId>/ (receipt.json, Parcels.zip, and
+//           derived/parcels.ndjson.gz + derived/parcels.summary.json written from it by prepare_parcels.py). The
+//           receipt's files are checked against their sha256 and the summary must name the receipt's Parcels.zip.
 // --out     folder for <account>.zip (13-digit HCAD account number)
 // --parcels optional newline-delimited account allowlist; --limit N keeps the first N accounts (roll order) after it
 //
@@ -16,7 +21,9 @@
 //   { parcel_identifier, source, records: { real_acct: [row], permits: [rows], parcel_tieback: [rows],
 //     jurisdictions: [rows of desc_r_12 for the codes the account's jurs and permits name],
 //     owners: [rows of owners.txt], deeds: [rows of deeds.txt] } }
-// with every row exactly as in the file (header -> field text, untrimmed). parcel_tieback rows are listed for both
+// with every row exactly as in the file (header -> field text, untrimmed). With hcad-parcels, an account that has GIS
+// features also gets captures/hcad-parcels.json: { parcel_identifier, source, records: { parcels: [{fid, hcad_num,
+// polygons}] } }, each line of parcels.ndjson.gz whose hcad_num is the account, as written. parcel_tieback rows are listed for both
 // of the accounts they tie (`acct` and `related_acct`). owners.txt and deeds.txt are in captures from 18 Dec 2026 on
 // (9703b77b...); a capture without them (01fc4b0c..., 13 Nov) still splits, with no owners/deeds key, and says so.
 //
@@ -29,7 +36,7 @@ import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
-import { seedFiles, sourceRequest, str, SOURCE } from './handler.js';
+import { seedFiles, sourceRequest, str, SOURCE, PARCELS } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 const MEMBERS = { real_acct: 'real_acct.txt.gz', permits: 'hcad-permits.txt.gz', parcel_tieback: 'parcel_tieback.txt.gz', jurisdictions: 'desc_r_12_real_jurisdictions.txt' };
@@ -78,6 +85,47 @@ export async function openCapture(dir0) {
     members: Object.fromEntries(Object.entries(members).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
   };
   return { dir, receipt, provenance, members, missing };
+}
+
+const SHAPES = 'derived/parcels.ndjson.gz', SHAPES_SUMMARY = 'derived/parcels.summary.json';
+
+/** Verifies the parcel shapes capture (receipt files, and the prepared file names the receipt's Parcels.zip). */
+export async function openShapes(dir0) {
+  const dir = captureDir(dir0);
+  const receipt = JSON.parse(readFileSync(path.join(dir, 'receipt.json'), 'utf8'));
+  if (receipt.source !== PARCELS) throw new Error(`${dir}: receipt is for source ${receipt.source}, not ${PARCELS}`);
+  const files = {};
+  for (const f of receipt.files) {
+    const sha = await sha256File(path.join(dir, f.name));
+    if (sha !== f.sha256) throw new Error(`${path.join(dir, f.name)}: sha256 ${sha} is not the receipt's ${f.sha256}`);
+    files[f.name] = f;
+  }
+  if (!files['Parcels.zip']) throw new Error(`${dir}: the receipt lists no Parcels.zip`);
+  const summary = JSON.parse(readFileSync(path.join(dir, SHAPES_SUMMARY), 'utf8'));
+  if (summary.source_sha256 !== files['Parcels.zip'].sha256) throw new Error(`${SHAPES} was not prepared from the receipt's Parcels.zip (${summary.source_sha256})`);
+  if (summary.crs_out !== 'EPSG:4326') throw new Error(`${SHAPES} is in ${summary.crs_out}, not EPSG:4326`);
+  let zipReceipt = null;
+  if (files['Parcels.zip.receipt.json']) zipReceipt = JSON.parse(readFileSync(path.join(dir, 'Parcels.zip.receipt.json'), 'utf8'));
+  const provenance = {
+    request: sourceRequest(receipt.request.url),
+    captured_at: receipt.capturedAt,
+    archived_at: receipt.archivedAt,
+    prepare_key: `prepare/${receipt.state}/${receipt.county}/${receipt.source}/${receipt.kind}/${receipt.captureId}/`,
+    ...(zipReceipt ? { download: { sha256: zipReceipt.sha256, bytes: zipReceipt.bytes, last_modified: zipReceipt.headers?.['last-modified'] ?? null, fetched_at: zipReceipt.fetched_at } } : {}),
+    prepared: { file: SHAPES, sha256: await sha256File(path.join(dir, SHAPES)), layer: summary.layer, crs_in: summary.crs_in, crs_out: summary.crs_out,
+      features: summary.features, script: 'harris/bulk/prepare_parcels.py' },
+  };
+  return { dir, provenance, summary };
+}
+
+/** parcels.ndjson.gz: one GIS feature per line, {fid, hcad_num, polygons: [[[lon, lat], ...], ...]}. */
+export async function* shapeRows(file) {
+  for await (const [n, l] of tsv(file)) {
+    if (!l) continue;
+    const o = JSON.parse(l);
+    if (!Number.isInteger(o.fid) || typeof o.hcad_num !== 'string' || !Array.isArray(o.polygons)) throw new Error(`${SHAPES} line ${n}: not a feature`);
+    yield o;
+  }
 }
 
 /** Tab-separated lines with a header (latin1) -> { header, rows: async iterable of [lineNo, fields[]] }. */
@@ -138,8 +186,8 @@ function parseArgs(argv) {
     else if (k === '--tmp') { a.tmp = v; i++; }
     else throw new Error(`unknown option ${k}`);
   }
-  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> --out <dir> [--parcels <file>] [--limit N]`);
-  for (const n of Object.keys(a.sources)) if (n !== SOURCE) throw new Error(`unknown source ${n} (Harris has one: ${SOURCE})`);
+  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> [--source ${PARCELS}=<dir>] --out <dir> [--parcels <file>] [--limit N]`);
+  for (const n of Object.keys(a.sources)) if (n !== SOURCE && n !== PARCELS) throw new Error(`unknown source ${n} (Harris has ${SOURCE} and ${PARCELS})`);
   if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
   return a;
 }
@@ -151,6 +199,7 @@ export async function split(opts) {
   const { dir, provenance, members, missing } = await openCapture(opts.sources[SOURCE]);
   const file = (k) => path.join(dir, members[k]);
   const optional = Object.keys(OPTIONAL).filter((k) => members[k]);
+  const shapes = opts.sources[PARCELS] ? await openShapes(opts.sources[PARCELS]) : null;
   for (const m of missing) console.error(`split: ${m} is not in capture ${provenance.prepare_key}: no ${m.replace(/\.txt\.gz$/, '')} rows in the zips`);
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
   mkdirSync(opts.out, { recursive: true });
@@ -158,6 +207,7 @@ export async function split(opts) {
   const stats = { real_acct_rows: 0, accounts_selected: 0, permit_rows: 0, permit_rows_kept: 0, tieback_rows: 0, tieback_rows_kept: 0, parcels_written: 0, bytes_written: 0, orphan_permit_accounts: 0, orphan_tieback_accounts: 0 };
   for (const k of optional) Object.assign(stats, { [`${k}_rows`]: 0, [`${k}_rows_kept`]: 0, [`orphan_${k}_accounts`]: 0 });
   if (missing.length) stats.missing_members = missing;
+  if (shapes) Object.assign(stats, { gis_features: 0, gis_features_without_account: 0, gis_features_kept: 0, orphan_parcels_accounts: 0, accounts_with_shape: 0 });
   try {
     const outs = Array.from({ length: opts.buckets }, (_, i) => createWriteStream(path.join(tmp, `b${i}`)));
     const put = async (k, kind, row) => {
@@ -204,6 +254,18 @@ export async function split(opts) {
         await put(key, k, o);
       }
     }
+    // GIS features (parcel shapes) of those accounts; a feature with no HCAD number is no account's
+    if (shapes) {
+      for await (const o of shapeRows(path.join(shapes.dir, SHAPES))) {
+        stats.gis_features++;
+        const k = o.hcad_num.trim();
+        if (!/^\d{13}$/.test(k)) { stats.gis_features_without_account++; continue; }
+        if (selected && !selected.has(k)) continue;
+        stats.gis_features_kept++;
+        await put(k, 'parcels', o);
+      }
+      if (stats.gis_features !== shapes.summary.features) throw new Error(`${SHAPES}: ${stats.gis_features} features, the summary says ${shapes.summary.features}`);
+    }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
     // 3. the jurisdiction code table (small)
     const jur = new Map();
@@ -217,7 +279,7 @@ export async function split(opts) {
         if (!line) continue;
         const [k, kind, row] = JSON.parse(line);
         let g = per.get(k);
-        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
+        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], parcels: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
         g[kind].push(row);
       }
       for (const pid of [...per.keys()].sort()) {
@@ -226,21 +288,35 @@ export async function split(opts) {
           if (g.permits.length) stats.orphan_permit_accounts++;
           if (g.parcel_tieback.length) stats.orphan_tieback_accounts++;
           for (const o of optional) if (g[o].length) stats[`orphan_${o}_accounts`]++;
+          if (g.parcels.length) stats.orphan_parcels_accounts++;
           continue;
         }
         if (g.real_acct.length > 1) throw new Error(`account ${pid} has ${g.real_acct.length} real_acct rows`);
         found.add(pid);
         const a = g.real_acct[0];
         const codes = new Set([...(str(a.jurs) || '').split(' '), ...g.permits.map((p) => str(p.agency_id))].filter(Boolean));
-        const records = { ...g, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
+        const { parcels, ...rest } = g;
+        const records = { ...rest, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
         const { parcel, address, request } = seedFiles(a, provenance.request);
-        const captures = [{ name: SOURCE, path: `captures/${SOURCE}.json` }];
+        // each capture names its own request, so elephant-cli (--embed-captures) links each source_document to the
+        // request it was fetched with, not to every request the handler wrote
+        const captures = [{ name: SOURCE, path: `captures/${SOURCE}.json`, request: provenance.request }];
+        const prov = { [SOURCE]: provenance };
+        const extra = [];
+        if (shapes && parcels.length) {
+          captures.push({ name: PARCELS, path: `captures/${PARCELS}.json`, request: shapes.provenance.request });
+          prov[PARCELS] = shapes.provenance;
+          parcels.sort((x, y) => x.fid - y.fid);
+          extra.push([`captures/${PARCELS}.json`, JSON.stringify({ parcel_identifier: pid, source: shapes.provenance, records: { parcels } })]);
+          stats.accounts_with_shape++;
+        }
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
           ['source_http_request.json', JSON.stringify(request)],
-          ['captures.json', JSON.stringify({ captures, provenance: { [SOURCE]: provenance } })],
+          ['captures.json', JSON.stringify({ captures, provenance: prov })],
           [`captures/${SOURCE}.json`, JSON.stringify({ parcel_identifier: pid, source: provenance, records })],
+          ...extra,
         ]);
         writeFileSync(path.join(opts.out, `${pid}.zip`), zip);
         stats.parcels_written++; stats.bytes_written += zip.length;
@@ -251,7 +327,7 @@ export async function split(opts) {
     rmSync(tmp, { recursive: true, force: true });
   }
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
-  return { county: 'harris-tx', source: provenance, stats };
+  return { county: 'harris-tx', source: provenance, ...(shapes ? { shapes: shapes.provenance } : {}), stats };
 }
 
 if (process.argv[1] === import.meta.filename) {
