@@ -1,0 +1,11 @@
+{
+  "key": "polk-ia-des-moines-energov",
+  "name": "City of Des Moines EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "IA",
+  "county": "polk",
+  "countyName": "Polk",
+  "fips": "19153",
+  "endpoint": "https://css.dmgov.org/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#101 polk-ia/permit/polk-ia-des-moines-energov.js"
+}
