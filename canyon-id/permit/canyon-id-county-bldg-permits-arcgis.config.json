@@ -1,0 +1,28 @@
+{
+  "key": "canyon-id-county-bldg-permits-arcgis",
+  "name": "Canyon County DSD Building Permits (2021-2023)",
+  "vendor": "arcgis",
+  "state": "ID",
+  "county": "canyon",
+  "countyName": "Canyon",
+  "fips": "16027",
+  "endpoint": "https://maps.canyonco.org/arcgisserver/rest/services/DSD/DSD_BLDG_PERMITS/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 canyon-id/permit/canyon-id-county-bldg-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNum",
+    "parcel": "ACCOUNT",
+    "address": "Address",
+    "status": "Status",
+    "issued": "PermitIssued",
+    "contractor": [
+      "Contractor"
+    ],
+    "applied": "AppSubmitted",
+    "type": [
+      "Classification"
+    ],
+    "description": [
+      "ProjectInfo"
+    ]
+  }
+}
