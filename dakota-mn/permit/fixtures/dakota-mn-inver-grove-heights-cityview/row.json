@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MN",
+ "county": "dakota",
+ "sourceKey": "dakota-mn-inver-grove-heights-cityview",
+ "permitNumber": "PRMH2026002769",
+ "requestIdentifier": "dakota-mn-inver-grove-heights-cityview:PRMH2026002769",
+ "recordDate": null,
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://cv.ighmn.gov/CityViewPortal/Permit/Status",
+  "multiValueQueryString": {
+   "permitId": [
+    "97652"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "cityview",
+  "capturedAt": "2026-12-17T08:36:34.509Z"
+ }
+}
