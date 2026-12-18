@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, seedFor, handler, owners, instrument, mailing, classify, config } from '../handler.js';
+import { buildGroup, seedFor, handler, owners, instrument, mailingAddress, streetWithoutNumber, classify, config } from '../handler.js';
 import { caps, feature, square } from './fixtures.mjs';
 
 const ent = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => e.obj);
@@ -143,8 +143,16 @@ test('owner names, deed instruments, mailing address', () => {
   assert.equal(owners('SAMPLE FAMILY TRUST').kind, 'company');
   assert.deepEqual(instrument({ Instrument_No: '00000000000000', Deed_Book: '0012345', Deed_Page: '0000678' }), { book: '12345', page: '678' });
   assert.equal(instrument({ Instrument_No: '00000000000000', Deed_Book: '0000000', Deed_Page: '0000000' }), null);
-  assert.equal(mailing({ Owner_Address: '*100 TEST WAY', Owner_CityState: 'SAMPLE CITY ,  TX', Owner_Zip: '76000', Owner_Zip4: '1234' }), '100 TEST WAY, SAMPLE CITY, TX 76000-1234');
-  assert.equal(mailing({ Owner_Address: '100 TEST WAY', Owner_CityState: 'UNK' }), null);
+  // lexicon #238: a normalized_address, the street line split by the shared rules
+  assert.deepEqual(mailingAddress({ Owner_Address: '*100 TEST WAY', Owner_CityState: 'SAMPLE CITY ,  TX', Owner_Zip: '76000', Owner_Zip4: '1234' }),
+    { street_number: '100', street_pre_directional_text: null, street_name: 'TEST', street_suffix_type: 'Way', street_post_directional_text: null,
+      unit_identifier: null, city_name: 'SAMPLE CITY', state_code: 'TX', postal_code: '76000', plus_four_postal_code: '1234', country_code: 'US', route_number: null });
+  const st = {};
+  assert.equal(mailingAddress({ Owner_Address: '100 TEST WAY', Owner_CityState: 'UNK' }, st), null);
+  assert.equal(mailingAddress({ Owner_Address: 'PO BOX 9', Owner_CityState: 'SAMPLE CITY ,  TX', Owner_Zip: '76000' }, st), null);
+  assert.equal(mailingAddress({ Owner_Address: '1 MAIN ST', Owner_CityState: 'TORONTO ,  ON CANADA', Owner_Zip: '00000' }, st), null);
+  assert.deepEqual(st, { mailing_address_not_written_NO_ADDRESS_TEXT: 1, mailing_address_not_written_NO_HOUSE_NUMBER: 1, mailing_address_not_written_NOT_US_STATE: 1 });
+  assert.equal(streetWithoutNumber('FORT WORTH, TX 76101', { city: 'FORT WORTH', state: 'TX' }), null);
   assert.equal(classify({ Property_Class: 'X' }).ownership_estate_type, 'RightOfWay');
 });
 
@@ -155,11 +163,19 @@ test('lexicon #225: no entity carries the request fields; one entity per distinc
   const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
   assert.equal(new Set(reqs.map((e) => JSON.stringify(e.obj))).size, reqs.length);
   const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
-  for (const n of ['parcel', 'address', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
-  // the Seed address cites its own request (the situs file), the parcel the PropertyData file
-  assert.equal(reqOf(g, 'parcel').url, PD); assert.equal(reqOf(g, 'address').url, SITUS); assert.equal(reqOf(g, 'property_1').url, PD);
-  assert.equal(reqOf(buildGroup(c, '01234567', {}, { ...seedFor(c, '01234567'), addressRequest: null }), 'address').url, PD);
-  assert.equal(g.relationships.find((r) => r.from === 'mailing_address_1' && r.type.endsWith('_has_source_http_request')).type, 'address_has_source_http_request');
+  // lexicon #238: the Seed's address is no class of the County group, so it is not linked
+  assert.equal(g.relationships.some((r) => r.from === 'address' || r.to === 'address'), false);
+  for (const n of ['parcel', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
+  // the repaired site address cites the situs file, the parcel, property and location the PropertyData file
+  assert.equal(reqOf(g, 'parcel').url, PD); assert.equal(reqOf(g, 'address_1').url, SITUS); assert.equal(reqOf(g, 'property_1').url, PD);
+  assert.equal(reqOf(g, 'location_1').url, PD);
+  assert.equal(g.relationships.find((r) => r.from === 'mailing_address_1' && r.type.endsWith('_has_source_http_request')).type, 'normalized_address_has_source_http_request');
+  assert.equal(g.relationships.find((r) => r.from === 'address_1' && r.type.endsWith('_has_source_http_request')).type, 'normalized_address_has_source_http_request');
+  // lexicon #238: property_has_location, a location with township/range/section/block null; none of them on the address
+  assert.deepEqual(g.relationships.filter((r) => r.type === 'property_has_location').map((r) => [r.from, r.to]), [['property_1', 'location_1']]);
+  assert.deepEqual(g.entities.find((e) => e.name === 'location_1').obj, { township: null, range: null, section: null, block: null });
+  const site = g.entities.find((e) => e.name === 'address_1').obj;
+  for (const k of ['unnormalized_address', 'township', 'range', 'section', 'block']) assert.equal(k in site, false, k);
 });
 
 test('handler writes every entity and relationship through ctx', async () => {
@@ -175,7 +191,8 @@ test('handler writes every entity and relationship through ctx', async () => {
   for (const r of rs) for (const e of [r.from, r.to]) assert.ok(e === 'parcel' || e === 'address' || written[e], `${r.type} -> ${e}`);
   assert.ok(written.property_1 && written.tax_1 && written.lot_1 && written.address_1 && written.source_http_request_1);
   assert.ok(rs.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel'));
-  assert.ok(rs.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address' && written[r.to].url === SITUS));
+  assert.ok(rs.some((r) => r.type === 'normalized_address_has_source_http_request' && r.from === 'address_1' && written[r.to].url === SITUS));
+  assert.equal(rs.some((r) => r.from === 'address' || r.to === 'address'), false);
 });
 
 test('a registered Seed stays the Seed; address_1 is repaired from the current roll, not from the Seed', async () => {
@@ -257,7 +274,9 @@ test('mapped work: every field read from a capture is mapped to the row it came 
   assert.deepEqual(from('deed_2', 'instrument_number'), ['cama.records.property_data.rows.1']);
   assert.deepEqual(from('address_1', 'street_number'), ['cama.records.appraisal_info.rows.0']);
   assert.deepEqual(from('address_1', 'country_code'), []); // fixed value
-  assert.deepEqual(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class), ['address']);
+  const mail = calls.filter((m) => m.entity === 'mailing_address_1');
+  assert.ok(mail.length && mail.every((m) => m.class === 'normalized_address'));
+  assert.deepEqual(from('mailing_address_1', 'country_code'), []); // fixed value
   assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request')));
   // every value-bearing field of the County entities read from the cama rows is mapped
   for (const e of ['property_1', 'tax_1', 'lot_1', 'sales_history_1', 'deed_1']) {
@@ -273,4 +292,27 @@ test('mapped work: OD_Parcels polygons map to their rings; published boundaries 
   const r = await runWithMap(reg, '01234567');
   assert.ok(r.written.geometry_1);
   assert.deepEqual(r.calls.filter((m) => m.entity.startsWith('geometry')), []);
+});
+
+test('lexicon #238 option A: a LandParcel situs without a house number keeps its address, street_number null', () => {
+  const pid = '01234567';
+  const land = { ...RES, Property_Class: 'D1', State_Use_Code: 'D1', Situs_Address: 'EXAMPLE RD', Year_Built: '0', Living_Area: '0', Improvement_Value: '0' };
+  const tpNoNum = { ...TP_RES, situs_num: '', situs_street: 'EXAMPLE', situs_street_suffix: 'RD' };
+  let st = {};
+  let c = caps(pid, [land], [tpNoNum]);
+  let g = buildGroup(c, pid, st, seedFor(c, pid));
+  assert.equal(ent(g, 'property_1')[0].property_type, 'LandParcel');
+  assert.deepEqual(rels(g, 'property_has_address'), [['property_1', 'address_1']]);
+  const a = ent(g, 'address_1')[0];
+  assert.equal(a.street_number, null); assert.equal(a.street_name, 'EXAMPLE'); assert.equal(a.street_suffix_type, 'Rd');
+  assert.equal(a.city_name, 'FORT WORTH'); assert.equal(a.postal_code, '76100'); assert.equal(a.state_code, 'TX');
+  assert.equal(st.address_option_a_land_no_house_number, 1);
+  // not a LandParcel: the lexicon needs a street_number, so no address link (the reason is counted); never retyped
+  st = {};
+  c = caps(pid, [{ ...RES, Situs_Address: 'EXAMPLE DR' }], [{ ...TP_RES, situs_num: '' }]);
+  g = buildGroup(c, pid, st, seedFor(c, pid));
+  assert.equal(ent(g, 'property_1')[0].property_type, 'SingleFamily');
+  assert.deepEqual(rels(g, 'property_has_address'), []);
+  assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.deepEqual(rels(g, 'property_has_location'), [['property_1', 'location_1']]); // the location is always written
 });
