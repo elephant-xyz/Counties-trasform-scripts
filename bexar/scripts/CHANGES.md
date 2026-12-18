@@ -97,3 +97,19 @@
   `address_1` drop them too). Every other value is unchanged: on 196 BCAD sample parcels the old and new outputs are
   equal field for field once those two fields are removed. The request is not linked instead
   (`<class>_has_source_http_request`), because scripts mode files none of those relationships yet.
+
+- 2026-12-19: County group on the lexicon #238 schema (elephant-xyz/lexicon#238, merged 17 Dec).
+  - `data/address.json` (the Seed's unnormalized address) is no longer written: it is no class of the County group,
+    and the glued handler would link it as `property_has_address`. The Seed's `parcel.json` is still copied.
+  - `address_1` is a `normalized_address` (no township/range/section/block). Option A: a LandParcel whose situs has a
+    street but no house number keeps its address with `street_number` null (`address_option_a_land_no_house_number`
+    in the warnings); any other situs the shared rules cannot repair has no `property_has_address`
+    (`address_repair_reason_<reason>` in the warnings).
+  - New `location.json` (township, range, section, block null, as they were on the address), linked from
+    `property.json` by the glued handler once it files `relationship_property_location` under `property_has_location`
+    (county-pipeline-configuration `scripts/county-handler-runtime.js`; until then the County group does not validate).
+  - `mailing_address` is a `normalized_address`: the one street line (`AddressLine1..3`) split by the shared rules with
+    `AddressCity`, `AddressState`, `AddressZip` (`AddressZip4`). A foreign country, several street lines, a PO box or an
+    unparseable line is not written (`mailing_address_not_written_<reason>`), and an owner whose only edge it was is not
+    written either (`owner_not_written_no_mailing_address <n>`).
+  - Mapped work: `address_1` and `mailing_address` are recorded with class `normalized_address`.
