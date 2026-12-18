@@ -1,0 +1,170 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102694,
+  "latestWkid": 2254
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PPIN",
+   "alias": "PPIN",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "PARCELID",
+   "alias": "PARCELID",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "NAME",
+   "alias": "NAME",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "ADDRESS_1",
+   "alias": "ADDRESS_1",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "ADDRESS_2",
+   "alias": "ADDRESS_2",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "ADDRESS_3",
+   "alias": "ADDRESS_3",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "ADDRESS_4",
+   "alias": "ADDRESS_4",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "CITY",
+   "alias": "CITY",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "STATEABBR",
+   "alias": "STATEABBR",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "ZIP",
+   "alias": "ZIP",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "SECTTOWNRA",
+   "alias": "SECTTOWNRA",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "TOTALVALUE",
+   "alias": "TOTALVALUE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "QUALCLASS1",
+   "alias": "QUALCLASS1",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "TAXDISTRIC",
+   "alias": "TAXDISTRIC",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "HOMESTEADC",
+   "alias": "HOMESTEADC",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "LUCODECLAS",
+   "alias": "LUCODECLAS",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "SUBDCODE",
+   "alias": "SUBDCODE",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "PHYSADDR",
+   "alias": "PHYSADDR",
+   "type": "esriFieldTypeString",
+   "length": 254
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PARCEL_ID",
+   "alias": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "GlobalID",
+   "alias": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 215896,
+    "PPIN": 108432,
+    "PARCELID": "0601-36-015.029",
+    "NAME": "YANKOVICH PAUL & HELEN",
+    "ADDRESS_1": "18272 HUDSON LN",
+    "ADDRESS_2": null,
+    "ADDRESS_3": null,
+    "ADDRESS_4": null,
+    "CITY": "SAUCIER         ",
+    "STATEABBR": "MS",
+    "ZIP": "39574",
+    "SECTTOWNRA": "S36-T04-R12",
+    "TOTALVALUE": 18975,
+    "QUALCLASS1": "Y",
+    "TAXDISTRIC": "5M",
+    "HOMESTEADC": 2,
+    "LUCODECLAS": 8180,
+    "SUBDCODE": 1439,
+    "PHYSADDR": "18272  HUDSON LN",
+    "Shape__Area": 66071.61395263672,
+    "Shape__Length": 1051.061556769613,
+    "PARCEL_ID": "0601 -36-015.029",
+    "GlobalID": "{908491D7-72AC-4660-BF76-070F21234F17}"
+   }
+  }
+ ]
+}
