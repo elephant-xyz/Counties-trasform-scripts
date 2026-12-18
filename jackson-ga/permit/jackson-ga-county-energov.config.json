@@ -1,0 +1,11 @@
+{
+  "key": "jackson-ga-county-energov",
+  "name": "Jackson County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "jackson",
+  "countyName": "Jackson",
+  "fips": "13157",
+  "endpoint": "https://jacksoncountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 jackson-ga/permit/jackson-ga-county-energov.js"
+}
