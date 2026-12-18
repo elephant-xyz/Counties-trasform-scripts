@@ -1,0 +1,26 @@
+{
+  "countyName": "Do\u00f1a Ana",
+  "state": "NM",
+  "fips": "35013",
+  "layer": "https://services7.arcgis.com/JMIoqakAkedEx0oU/arcgis/rest/services/DAC_Parcels/FeatureServer/0/query",
+  "idField": "PARCELNUMBER",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "year_built": "RESIDENTIAL_YEAR_BUILT",
+    "acres": "TOTALACRES",
+    "lot_sqft": "TOTALSQFT",
+    "land_value": "LANDVALUE",
+    "building_value": "BLDGVALUE",
+    "owner": [
+      "OWNERNAME"
+    ],
+    "mail_street": [
+      "MAILADDR1"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs": "SITUSADDRS"
+  },
+  "taxYear": 2026
+}
