@@ -1,0 +1,393 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParcelNumb",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNumb",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeString",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Lot_Number",
+   "type": "esriFieldTypeString",
+   "alias": "Lot_Number",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Owner_Name",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner_Addr",
+   "type": "esriFieldTypeString",
+   "alias": "Owner_Addr",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner_City",
+   "type": "esriFieldTypeString",
+   "alias": "Owner_City",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParcelNu_1",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNu_1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Address_Nu",
+   "type": "esriFieldTypeString",
+   "alias": "Address_Nu",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Street_Nam",
+   "type": "esriFieldTypeString",
+   "alias": "Street_Nam",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Subdivisio",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivisio",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Section",
+   "type": "esriFieldTypeString",
+   "alias": "Section",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Township",
+   "type": "esriFieldTypeString",
+   "alias": "Township",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Range",
+   "type": "esriFieldTypeString",
+   "alias": "Range",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Township_D",
+   "type": "esriFieldTypeDouble",
+   "alias": "Township_D",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Range_D",
+   "type": "esriFieldTypeDouble",
+   "alias": "Range_D",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Legal_Desc",
+   "type": "esriFieldTypeString",
+   "alias": "Legal_Desc",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_V",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_V",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DeedNumber",
+   "type": "esriFieldTypeString",
+   "alias": "DeedNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeString",
+   "alias": "SaleDate",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Book",
+   "type": "esriFieldTypeString",
+   "alias": "Book",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Page",
+   "type": "esriFieldTypeString",
+   "alias": "Page",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SalesPrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "SalesPrice",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Qualified",
+   "type": "esriFieldTypeString",
+   "alias": "Qualified",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Ward",
+   "type": "esriFieldTypeString",
+   "alias": "Ward",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LTCStatus",
+   "type": "esriFieldTypeString",
+   "alias": "LTCStatus",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HomesteadV",
+   "type": "esriFieldTypeDouble",
+   "alias": "HomesteadV",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BEARING",
+   "type": "esriFieldTypeDouble",
+   "alias": "BEARING",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SV_LAT",
+   "type": "esriFieldTypeDouble",
+   "alias": "SV_LAT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SV_LON",
+   "type": "esriFieldTypeDouble",
+   "alias": "SV_LON",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "ParcelNumb": "0054841",
+    "GlobalID": "{3AB047D2-90B3-477F-B646-000304462268}",
+    "Lot_Number": " ",
+    "OBJECTID_1": 1345069,
+    "Owner_Name": "CRUZ, GERARD R SR & RUTH M",
+    "Owner_Addr": " 30686 BAKER STREET",
+    "Owner_City": "DENHAM SPRINGS, LA 70726",
+    "ParcelNu_1": "0054841",
+    "Address_Nu": "30686",
+    "Street_Nam": "BAKER DR",
+    "Subdivisio": "NORTHSIDE VILLAGE-RURAL PROPERTY & CITY",
+    "Lot": "80-A",
+    "Block": " ",
+    "Section": "19",
+    "Township": "06",
+    "Range": "3",
+    "Township_D": 0,
+    "Range_D": 0,
+    "Legal_Desc": "---LOT 80-A OF NORTHSIDE VILLAGE BEING A RESUBD OF LOTS 79 & 80 INTO LOTS 79-A & 80-A  & LOT 82 OF \r\nNORTHSIDE VILLAGE CONTAINS .50 ACRES MORE OR LESS\r\n",
+    "Assessed_V": 7220,
+    "DeedNumber": " ",
+    "SaleDate": " ",
+    "Book": " ",
+    "Page": " ",
+    "SalesPrice": 0,
+    "Qualified": " ",
+    "Ward": "002",
+    "LTCStatus": "AC",
+    "HomesteadV": 7220,
+    "Shape_Length": 402.18940654905765,
+    "Shape_Area": 8736.285446042417,
+    "BEARING": 92.33879866290792,
+    "SV_LAT": 30.50606377,
+    "SV_LON": -90.9407734
+   }
+  },
+  {
+   "attributes": {
+    "OBJECTID": 60327,
+    "ParcelNumb": "0054841",
+    "GlobalID": "{1650A7AB-5756-4DB7-9EEA-BA11FF45FA5D}",
+    "Lot_Number": " ",
+    "OBJECTID_1": 1345069,
+    "Owner_Name": "CRUZ, GERARD R SR & RUTH M",
+    "Owner_Addr": " 30686 BAKER STREET",
+    "Owner_City": "DENHAM SPRINGS, LA 70726",
+    "ParcelNu_1": "0054841",
+    "Address_Nu": "30686",
+    "Street_Nam": "BAKER DR",
+    "Subdivisio": "NORTHSIDE VILLAGE-RURAL PROPERTY & CITY",
+    "Lot": "80-A",
+    "Block": " ",
+    "Section": "19",
+    "Township": "06",
+    "Range": "3",
+    "Township_D": 0,
+    "Range_D": 0,
+    "Legal_Desc": "---LOT 80-A OF NORTHSIDE VILLAGE BEING A RESUBD OF LOTS 79 & 80 INTO LOTS 79-A & 80-A  & LOT 82 OF \r\nNORTHSIDE VILLAGE CONTAINS .50 ACRES MORE OR LESS\r\n",
+    "Assessed_V": 7220,
+    "DeedNumber": " ",
+    "SaleDate": " ",
+    "Book": " ",
+    "Page": " ",
+    "SalesPrice": 0,
+    "Qualified": " ",
+    "Ward": "002",
+    "LTCStatus": "AC",
+    "HomesteadV": 7220,
+    "Shape_Length": 385.25709366193655,
+    "Shape_Area": 7875.947327548177,
+    "BEARING": 92.33879866290792,
+    "SV_LAT": 30.50606377,
+    "SV_LON": -90.9407734
+   }
+  }
+ ]
+}
