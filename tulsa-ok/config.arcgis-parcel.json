@@ -1,0 +1,45 @@
+{
+  "countyName": "Tulsa",
+  "state": "OK",
+  "fips": "40143",
+  "layer": "https://assessor.tulsacounty.org/Property/Info",
+  "answer": "html",
+  "idField": "Parcel ID",
+  "idDigitsOnly": true,
+  "ownerNameOrder": "last-first",
+  "situsCities": [
+    "Tulsa",
+    "Broken Arrow",
+    "Bixby",
+    "Jenks",
+    "Owasso",
+    "Sand Springs",
+    "Sapulpa",
+    "Collinsville",
+    "Skiatook",
+    "Glenpool",
+    "Sperry",
+    "Catoosa",
+    "Coweta",
+    "Liberty",
+    "Mounds",
+    "Leonard",
+    "Lotsee",
+    "Kiefer"
+  ],
+  "fields": {
+    "situs": "Situs Address",
+    "owner": [
+      "Owner Name"
+    ],
+    "mail_street": "Owner Mailing Address",
+    "mail_city": "Owner Mailing Address#2",
+    "use_desc": [
+      "Account Type"
+    ],
+    "year_built": "row:Yr Blt",
+    "living_area": "row:Livable",
+    "sale_date": "row:Sale Date",
+    "sale_price": "row:Sale Price"
+  }
+}
