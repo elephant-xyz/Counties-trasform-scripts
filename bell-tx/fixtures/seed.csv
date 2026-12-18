@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+116636,116636,GET,https://services7.arcgis.com/EHW2HuuyZNO7DZct/arcgis/rest/services/BellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=116636""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2106 SCOTT, TX",Bell,48027
+12519,12519,GET,https://services7.arcgis.com/EHW2HuuyZNO7DZct/arcgis/rest/services/BellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=12519""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","4352 MISTLETOE, TX",Bell,48027
+335903,335903,GET,https://services7.arcgis.com/EHW2HuuyZNO7DZct/arcgis/rest/services/BellCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=335903""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","516 OLAF, TX",Bell,48027

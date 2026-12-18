@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+89457,89457,GET,https://services.arcgis.com/aS4XD9PgZha28y8P/arcgis/rest/services/BastropCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=89457""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","738 FM 969, TX",Bastrop,48021
+40764,40764,GET,https://services.arcgis.com/aS4XD9PgZha28y8P/arcgis/rest/services/BastropCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=40764""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","124 PARK, TX",Bastrop,48021
+28593,28593,GET,https://services.arcgis.com/aS4XD9PgZha28y8P/arcgis/rest/services/BastropCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=28593""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","180 ASH ST, TX",Bastrop,48021

@@ -1,0 +1,4 @@
+parcel_id,source_identifier,method,url,multiValueQueryString,address,county,county_fips
+9842,9842,GET,https://services.arcgis.com/79g1H99xInKSRRK3/arcgis/rest/services/ParkerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=9842""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","111 NEWSOM MOUND RD, TX",Parker,48367
+69535,69535,GET,https://services.arcgis.com/79g1H99xInKSRRK3/arcgis/rest/services/ParkerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=69535""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","111 CLAY CT SP, TX",Parker,48367
+37003,37003,GET,https://services.arcgis.com/79g1H99xInKSRRK3/arcgis/rest/services/ParkerCADWebService/FeatureServer/0/query,"{""where"":[""prop_id=37003""],""outFields"":[""*""],""returnGeometry"":[""false""],""f"":[""json""]}","2515 WHITE SETTLEMENT, TX",Parker,48367

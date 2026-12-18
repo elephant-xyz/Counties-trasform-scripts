@@ -1,0 +1,249 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "serverGens": {
+  "minServerGen": 3454446,
+  "serverGen": 3454446
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102739,
+  "latestWkid": 2277
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeInteger",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Block",
+   "type": "esriFieldTypeInteger",
+   "alias": "Block",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 1073741822,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tract",
+   "type": "esriFieldTypeString",
+   "alias": "Tract",
+   "sqlType": "sqlTypeOther",
+   "length": 1073741822,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pid",
+   "type": "esriFieldTypeInteger",
+   "alias": "pid",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "pYear",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pVersion",
+   "type": "esriFieldTypeInteger",
+   "alias": "pVersion",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pRollCorr",
+   "type": "esriFieldTypeInteger",
+   "alias": "pRollCorr",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "imprvActualYearBuilt",
+   "type": "esriFieldTypeInteger",
+   "alias": "imprvActualYearBuilt",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerName",
+   "type": "esriFieldTypeString",
+   "alias": "ownerName",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerAddress",
+   "type": "esriFieldTypeString",
+   "alias": "ownerAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxingUnits",
+   "type": "esriFieldTypeString",
+   "alias": "taxingUnits",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "exemptions",
+   "type": "esriFieldTypeString",
+   "alias": "exemptions",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "stateCd",
+   "type": "esriFieldTypeString",
+   "alias": "stateCd",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "imprvMainArea",
+   "type": "esriFieldTypeInteger",
+   "alias": "imprvMainArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "marketArea",
+   "type": "esriFieldTypeString",
+   "alias": "marketArea",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs",
+   "type": "esriFieldTypeString",
+   "alias": "situs",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legalDescription",
+   "type": "esriFieldTypeString",
+   "alias": "legalDescription",
+   "sqlType": "sqlTypeOther",
+   "length": 1486,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "asCode",
+   "type": "esriFieldTypeString",
+   "alias": "asCode",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": "NEWID() WITH VALUES"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 2043407,
+    "PIN": 334852,
+    "Block": 1,
+    "Lot": "12",
+    "Tract": null,
+    "pid": 334852,
+    "pYear": 2027,
+    "pVersion": 0,
+    "pRollCorr": 0,
+    "imprvActualYearBuilt": 2006,
+    "ownerName": "HURST, THYRUN LAMONT &",
+    "ownerAddress": "26030 MILLS RIDGE CT KINGWOOD TX 77339",
+    "taxingUnits": "CAD,F06,GMO,HM1,JNH,M98,SNC",
+    "exemptions": "HS",
+    "stateCd": "A1",
+    "imprvMainArea": 3301,
+    "marketArea": "43050.0",
+    "situs": "26030 MILLS RIDGE CT, KINGWOOD TX 77339",
+    "legalDescription": "S642400 - Kings Mill 01, BLOCK 1, Lot 12",
+    "asCode": "S642400",
+    "Shape__Area": 6900.875,
+    "Shape__Length": 350.02368570334227,
+    "GlobalID": "ad40b61f-0a12-4920-b4fc-3f1b8650b551"
+   }
+  }
+ ]
+}

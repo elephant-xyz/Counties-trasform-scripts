@@ -1,0 +1,798 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102738,
+  "latestWkid": 2276
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCOUNT",
+   "type": "esriFieldTypeString",
+   "alias": "SCAD Tax Account",
+   "sqlType": "sqlTypeOther",
+   "length": 18,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NUMBER",
+   "type": "esriFieldTypeInteger",
+   "alias": "Address Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRE_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "Street Predirectional",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": {
+    "type": "codedValue",
+    "name": "RoadPrefix",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "description": "The road name prefix direction",
+    "codedValues": [
+     {
+      "name": "N",
+      "code": "N"
+     },
+     {
+      "name": "S",
+      "code": "S"
+     },
+     {
+      "name": "E",
+      "code": "E"
+     },
+     {
+      "name": "W",
+      "code": "W"
+     },
+     {
+      "name": "NW",
+      "code": "NW"
+     },
+     {
+      "name": "NE",
+      "code": "NE"
+     },
+     {
+      "name": "SE",
+      "code": "SE"
+     },
+     {
+      "name": "SW",
+      "code": "SW"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "STREET",
+   "type": "esriFieldTypeString",
+   "alias": "Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "Street Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": {
+    "type": "codedValue",
+    "name": "RoadType",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "description": "The road name type as adapted from the USPS Publication 28",
+    "codedValues": [
+     {
+      "name": "AVE",
+      "code": "AVE"
+     },
+     {
+      "name": "BLF",
+      "code": "BLF"
+     },
+     {
+      "name": "BLVD",
+      "code": "BLVD"
+     },
+     {
+      "name": "BND",
+      "code": "BND"
+     },
+     {
+      "name": "CIR",
+      "code": "CIR"
+     },
+     {
+      "name": "COR",
+      "code": "COR"
+     },
+     {
+      "name": "CRK",
+      "code": "CRK"
+     },
+     {
+      "name": "CRST",
+      "code": "CRST"
+     },
+     {
+      "name": "CT",
+      "code": "CT"
+     },
+     {
+      "name": "CV",
+      "code": "CV"
+     },
+     {
+      "name": "DR",
+      "code": "DR"
+     },
+     {
+      "name": "EST",
+      "code": "EST"
+     },
+     {
+      "name": "ESTS",
+      "code": "ESTS"
+     },
+     {
+      "name": "FALL",
+      "code": "FALL"
+     },
+     {
+      "name": "FLS",
+      "code": "FLS"
+     },
+     {
+      "name": "GDN",
+      "code": "GDN"
+     },
+     {
+      "name": "GLN",
+      "code": "GLN"
+     },
+     {
+      "name": "GRV",
+      "code": "GRV"
+     },
+     {
+      "name": "HBR",
+      "code": "HBR"
+     },
+     {
+      "name": "HL",
+      "code": "HL"
+     },
+     {
+      "name": "HOLW",
+      "code": "HOLW"
+     },
+     {
+      "name": "HTS",
+      "code": "HTS"
+     },
+     {
+      "name": "HVN",
+      "code": "HVN"
+     },
+     {
+      "name": "HWY",
+      "code": "HWY"
+     },
+     {
+      "name": "LK",
+      "code": "LK"
+     },
+     {
+      "name": "LN",
+      "code": "LN"
+     },
+     {
+      "name": "LNDG",
+      "code": "LNDG"
+     },
+     {
+      "name": "LOOP",
+      "code": "LOOP"
+     },
+     {
+      "name": "MNR",
+      "code": "MNR"
+     },
+     {
+      "name": "PARK",
+      "code": "PARK"
+     },
+     {
+      "name": "PASS",
+      "code": "PASS"
+     },
+     {
+      "name": "PATH",
+      "code": "PATH"
+     },
+     {
+      "name": "PKWY",
+      "code": "PKWY"
+     },
+     {
+      "name": "PL",
+      "code": "PL"
+     },
+     {
+      "name": "PLZ",
+      "code": "PLZ"
+     },
+     {
+      "name": "PT",
+      "code": "PT"
+     },
+     {
+      "name": "RAMP",
+      "code": "RAMP"
+     },
+     {
+      "name": "RD",
+      "code": "RD"
+     },
+     {
+      "name": "RDG",
+      "code": "RDG"
+     },
+     {
+      "name": "ROW",
+      "code": "ROW"
+     },
+     {
+      "name": "RUN",
+      "code": "RUN"
+     },
+     {
+      "name": "SQ",
+      "code": "SQ"
+     },
+     {
+      "name": "ST",
+      "code": "ST"
+     },
+     {
+      "name": "TER",
+      "code": "TER"
+     },
+     {
+      "name": "TRCE",
+      "code": "TRCE"
+     },
+     {
+      "name": "TRL",
+      "code": "TRL"
+     },
+     {
+      "name": "VLG",
+      "code": "VLG"
+     },
+     {
+      "name": "VLY",
+      "code": "VLY"
+     },
+     {
+      "name": "VW",
+      "code": "VW"
+     },
+     {
+      "name": "WAY",
+      "code": "WAY"
+     },
+     {
+      "name": "XING",
+      "code": "XING"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "POST_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "Street Postdirectional",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": {
+    "type": "codedValue",
+    "name": "RoadPostDir",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "description": "The road name post direction",
+    "codedValues": [
+     {
+      "name": "N",
+      "code": "N"
+     },
+     {
+      "name": "S",
+      "code": "S"
+     },
+     {
+      "name": "E",
+      "code": "E"
+     },
+     {
+      "name": "W",
+      "code": "W"
+     },
+     {
+      "name": "NE",
+      "code": "NE"
+     },
+     {
+      "name": "NW",
+      "code": "NW"
+     },
+     {
+      "name": "SE",
+      "code": "SE"
+     },
+     {
+      "name": "SW",
+      "code": "SW"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "FULLNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Full Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Full Address",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY_COUNTY",
+   "type": "esriFieldTypeString",
+   "alias": "City/County",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": {
+    "type": "codedValue",
+    "name": "Community_2",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "description": "The name of the communties in the county",
+    "codedValues": [
+     {
+      "name": "ARP",
+      "code": "ARP"
+     },
+     {
+      "name": "BULLARD",
+      "code": "BULLARD"
+     },
+     {
+      "name": "HIDEAWAY",
+      "code": "HIDEAWAY"
+     },
+     {
+      "name": "LINDALE",
+      "code": "LINDALE"
+     },
+     {
+      "name": "NEW CHAPEL HILL",
+      "code": "NEW CHAPEL HILL"
+     },
+     {
+      "name": "NOONDAY",
+      "code": "NOONDAY"
+     },
+     {
+      "name": "OVERTON",
+      "code": "OVERTON"
+     },
+     {
+      "name": "SMITH COUNTY",
+      "code": "SMITH COUNTY"
+     },
+     {
+      "name": "TYLER",
+      "code": "TYLER"
+     },
+     {
+      "name": "WHITEHOUSE",
+      "code": "WHITEHOUSE"
+     },
+     {
+      "name": "WINONA",
+      "code": "WINONA"
+     },
+     {
+      "name": "TROUP",
+      "code": "TROUP"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "POSTAL_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "Postal City",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": {
+    "type": "codedValue",
+    "name": "Postal",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDuplicate",
+    "description": "List of valid postal cities in the county",
+    "codedValues": [
+     {
+      "name": "Arp",
+      "code": "Arp"
+     },
+     {
+      "name": "Bullard",
+      "code": "Bullard"
+     },
+     {
+      "name": "Flint",
+      "code": "Flint"
+     },
+     {
+      "name": "Gladewater",
+      "code": "Gladewater"
+     },
+     {
+      "name": "Grand Saline",
+      "code": "Grand Saline"
+     },
+     {
+      "name": "Kilgore",
+      "code": "Kilgore"
+     },
+     {
+      "name": "Lindale",
+      "code": "Lindale"
+     },
+     {
+      "name": "Mineola",
+      "code": "Mineola"
+     },
+     {
+      "name": "Overton",
+      "code": "Overton"
+     },
+     {
+      "name": "Troup",
+      "code": "Troup"
+     },
+     {
+      "name": "Tyler",
+      "code": "Tyler"
+     },
+     {
+      "name": "Van",
+      "code": "Van"
+     },
+     {
+      "name": "Whitehouse",
+      "code": "Whitehouse"
+     },
+     {
+      "name": "Winona",
+      "code": "Winona"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeInteger",
+   "alias": "Zipcode",
+   "sqlType": "sqlTypeOther",
+   "domain": {
+    "type": "codedValue",
+    "name": "ZipCode_Numeric",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Zip Codes",
+    "codedValues": [
+     {
+      "name": "75647",
+      "code": 75647
+     },
+     {
+      "name": "75662",
+      "code": 75662
+     },
+     {
+      "name": "75684",
+      "code": 75684
+     },
+     {
+      "name": "75701",
+      "code": 75701
+     },
+     {
+      "name": "75702",
+      "code": 75702
+     },
+     {
+      "name": "75703",
+      "code": 75703
+     },
+     {
+      "name": "75704",
+      "code": 75704
+     },
+     {
+      "name": "75705",
+      "code": 75705
+     },
+     {
+      "name": "75707",
+      "code": 75707
+     },
+     {
+      "name": "75708",
+      "code": 75708
+     },
+     {
+      "name": "75762",
+      "code": 75762
+     },
+     {
+      "name": "75771",
+      "code": 75771
+     },
+     {
+      "name": "75773",
+      "code": 75773
+     },
+     {
+      "name": "75789",
+      "code": 75789
+     },
+     {
+      "name": "75790",
+      "code": 75790
+     },
+     {
+      "name": "75791",
+      "code": 75791
+     },
+     {
+      "name": "75792",
+      "code": 75792
+     },
+     {
+      "name": "75706",
+      "code": 75706
+     },
+     {
+      "name": "75709",
+      "code": 75709
+     },
+     {
+      "name": "75750",
+      "code": 75750
+     },
+     {
+      "name": "75757",
+      "code": 75757
+     },
+     {
+      "name": "75140",
+      "code": 75140
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "CALC_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres (Approximate)",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTUPDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Last Update",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Created_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Creation Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "SCAD Account PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRNUMSUF",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_CHG_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Parcel Last Edit Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Type",
+   "type": "esriFieldTypeString",
+   "alias": "Type",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": {
+    "type": "codedValue",
+    "name": "PropertyType",
+    "mergePolicy": "esriMPTDefaultValue",
+    "splitPolicy": "esriSPTDefaultValue",
+    "description": "Property type classification for apprasial district",
+    "codedValues": [
+     {
+      "name": "Ag or Timber",
+      "code": "Ag or Timber"
+     },
+     {
+      "name": "Commercial",
+      "code": "Commercial"
+     },
+     {
+      "name": "Residential",
+      "code": "Residential"
+     }
+    ]
+   },
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 70196,
+    "ACCOUNT": "180160000400041000",
+    "BLOCK": " ",
+    "LOT": " ",
+    "NUMBER": 18266,
+    "PRE_DIR": null,
+    "STREET": "Highmeadow",
+    "SUFFIX": "Cir",
+    "POST_DIR": null,
+    "FULLNAME": "Highmeadow Cir",
+    "ADDRESS": "18266 Highmeadow Cir",
+    "CITY_COUNTY": "SMITH COUNTY",
+    "POSTAL_CITY": "Flint",
+    "ZIPCODE": 75762,
+    "CALC_ACRE": 0.2139,
+    "LASTUPDATE": 1768592450000,
+    "Created_Date": null,
+    "PIN": "R080085",
+    "PARCELID": "PID-84743",
+    "ADDRNUMSUF": null,
+    "PARCEL_CHG_DATE": null,
+    "GlobalID": "93f59489-c4d3-4fd9-8dc6-0713896a8143",
+    "Type": "Residential",
+    "Shape__Area": 9316.755859375,
+    "Shape__Length": 397.0097222296577
+   }
+  }
+ ]
+}
