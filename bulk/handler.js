@@ -14,8 +14,11 @@
 //              hcpa-sales            Hillsborough HCPA allsales DBF rows: adds sales/deeds not in base
 //              hcpa-exemptions       Hillsborough HCPA exemptions ArcGIS rows: adds tax_jurisdiction & tax_exemption
 // Then (unless handler.repair_address is false) the Seed's unnormalized site address is split by the synced
-// _shared/address-repair rules into a new structured address_1 linked from property_has_address (Seed stays unchanged).
-// Then every entity and relationship is written (the Seed's address and parcel are linked, never rewritten). Since
+// _shared/address-repair rules into a new structured address_1 (lexicon normalized_address) linked from
+// property_has_address (Seed stays unchanged), and the property gets its location (property_has_location: township,
+// range, section, block, lot and coordinates the Seed's address carries, null otherwise); both are required by the
+// County group since lexicon #238. The Seed's address is no class of the County group since #238: it is not linked.
+// Then every entity and relationship is written (the Seed's parcel is linked, never rewritten). Since
 // lexicon #225 no entity carries request_identifier or source_http_request: the steps build each entity with the
 // source_http_request it cites (and a published group's entities carry both fields), and linkRequests writes each distinct request once
 // as source_http_request_<n>, linked by <class>_has_source_http_request. The Seed (bare parcel.json/address.json) is
@@ -1138,8 +1141,14 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
   });
 }
 
-// Split the Seed's unnormalized site address into a new structured address entity linked from property_has_address,
-// keeping the Seed's address entity untouched so the property CID never changes.
+// Split the Seed's unnormalized site address into a new structured address entity (lexicon normalized_address) linked
+// from property_has_address, keeping the Seed's address entity untouched so the property CID never changes.
+// Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
+// street name on every address, a street number unless the property is a LandParcel, and a unit for condo-like
+// properties. A LandParcel whose situs has a street but no house number gets its address with street_number null
+// (decision of 18 Dec: publish, option A): the street is split by the same shared rules, with a placeholder number put
+// before it and then dropped, so no part of the placeholder reaches the record. Any other address the rules cannot
+// repair leaves no property_has_address link, so that group does not validate; no value is invented.
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
@@ -1154,7 +1163,13 @@ function repairSiteAddress(group, stats) {
   }
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
-  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  let parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  let noNumber = false;
+  if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop?.property_type === 'LandParcel') {
+    const street = seedAddr.unnormalized_address.replace(/^0+\s+/, '');
+    const again = /^\d/.test(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
+    if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
+  }
   if (parsed.status !== 'parsed') {
     delete group.relationships.property_has_address;
     bump(stats, `address_repair_reason_${parsed.reason}`);
@@ -1179,7 +1194,9 @@ function repairSiteAddress(group, stats) {
     const cand = { ...f, postal_code: seedAddr.postal_code };
     if (!schemaProblem(cand)) f.postal_code = seedAddr.postal_code;
   }
+  if (noNumber) f.street_number = null;
   const siteKey = '+site_address';
+  // normalized_address has no township, range, section or block (they moved to location)
   group.entities[siteKey] = {
     source_http_request: seedAddr.source_http_request,
     ...f,
@@ -1187,26 +1204,46 @@ function repairSiteAddress(group, stats) {
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
     country_code: seedAddr.country_code || 'US',
     route_number: seedAddr.route_number ?? null,
-    township: seedAddr.township ?? null,
-    range: seedAddr.range ?? null,
-    section: seedAddr.section ?? null,
-    block: seedAddr.block ?? null,
   };
   group.relationships.property_has_address = [propKey, siteKey];
-  bump(stats, 'address_repaired');
+  bump(stats, noNumber ? 'address_repaired_land_parcel_no_street_number' : 'address_repaired');
+}
+
+// lexicon #238: the property's location (township, range, section, block; lot and coordinates when known), required
+// by the County group. Taken from the Seed's address, where the base steps put them (null when the source gives none),
+// citing the Seed address's request. Then the Seed's address, no class of the County group since #238, is unlinked.
+const LOCATION_FIELDS = ['township', 'range', 'section', 'block', 'lot', 'latitude', 'longitude'];
+function addLocation(group, stats) {
+  const seedKey = group.seed.address;
+  const seedAddr = group.entities[seedKey] || {};
+  const propKey = propertyKey(group);
+  const loc = { ...(seedAddr.source_http_request ? { source_http_request: seedAddr.source_http_request } : {}),
+    township: null, range: null, section: null, block: null };
+  for (const k of LOCATION_FIELDS) if (seedAddr[k] != null) loc[k] = seedAddr[k];
+  group.entities['+location'] = loc;
+  group.relationships.property_has_location = [propKey, '+location'];
+  for (const [t, v] of Object.entries(group.relationships)) {
+    const pairs = pairsOf(v);
+    const kept = pairs.filter(([fr, to]) => fr !== seedKey && to !== seedKey);
+    if (kept.length === pairs.length) continue;
+    bump(stats, `seed_address_unlinked_${t}`);
+    if (!kept.length) delete group.relationships[t];
+    else group.relationships[t] = isList(v) ? kept : kept[0];
+  }
 }
 
 // ============================ lexicon #225: source_http_request entities ============================
 // source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
 // request is written once as source_http_request_<n> and linked from every entity that cited it with
 // <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
-// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// source_http_request.json: seedLink = {names: ['parcel', ...], request, requests?: {<name>: request}}
 // (`requests`: a Seed entity whose own request is known and is not the input's).
-const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+const REQUEST_CLASSES = ['company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'location', 'lot',
   'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
   'tax_jurisdiction', 'utility', 'work'];
 export function requestClassOf(name) {
-  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  // address_1, mailing_address_2: lexicon #238 replaced the address class with normalized_address
+  if (/(^|_)address(_|$)/.test(name)) return 'normalized_address';
   let best = null;
   for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
   if (!best) throw new Error(`no lexicon class for entity ${name}`);
@@ -1280,6 +1317,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null) {
     run(group, recipe, caps, step, pid, stats);
   }
   if (h.repair_address !== false) repairSiteAddress(group, stats);
+  addLocation(group, stats);
   const cls = { ...cls0, ...classes(group) };
   const name = {}; const counters = {};
   const entities = [];
@@ -1287,6 +1325,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null) {
     if (k === group.seed.parcel) { name[k] = 'parcel'; continue; }
     if (k === group.seed.address) { name[k] = 'address'; continue; }
     if (k === '+site_address') { name[k] = 'address_1'; entities.push({ name: 'address_1', obj: e }); continue; }
+    if (k === '+location') { name[k] = 'location'; entities.push({ name: 'location', obj: e }); continue; }
     counters[cls[k]] = (counters[cls[k]] || 0) + 1;
     const n = `${cls[k] === 'address' ? 'mailing_' : ''}${cls[k]}_${counters[cls[k]]}`;
     name[k] = n; entities.push({ name: n, obj: e });
@@ -1298,22 +1337,24 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null) {
       relationships.push({ type: t, name: `relationship_${t}_${rc[t]}`, from: name[fr], to: name[to] });
     }
   }
-  // the Seed address may cite another request than the parcel (a published group's Seed address, e.g. Clark's address
-  // points): its own request, as the base group has it, is kept rather than the input's (the parcel's)
-  const seedAddrReq = group.entities[group.seed.address] && group.entities[group.seed.address].source_http_request;
-  const link = seedLink && seedAddrReq ? { ...seedLink, requests: { address: seedAddrReq, ...(seedLink.requests || {}) } } : seedLink;
-  return { ...linkRequests(entities, relationships, link), stats };
+  return { ...linkRequests(entities, relationships, seedLink), stats };
 }
 
 export async function handler(ctx) {
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
+  // captures.json may carry the recipe and the JSON sources inline (`inline`: {name: value}). They are read here but
+  // are not captures, so `--embed-captures` publishes only the listed pages; listed captures are then left unparsed.
+  const inline = (ctx.input.captures && ctx.input.captures.inline) || null;
   const caps = {};
-  for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
+  if (inline) Object.assign(caps, inline);
+  else for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   const recipe = caps.recipe;
   if (!recipe) throw new Error('captures.json lists no recipe');
   for (const [n, c] of Object.entries(caps)) if (n !== 'recipe' && c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);
-  const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
+  // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
+  // group since lexicon #238: it stays in the Seed only.
+  const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
   const { entities, relationships, stats } = buildGroup(recipe, caps, pid, {}, seedLink);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
