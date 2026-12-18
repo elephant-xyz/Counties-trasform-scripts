@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CO",
+ "county": "boulder",
+ "sourceKey": "boulder-co-boulder-city-energov",
+ "permitNumber": "LIQ-LIC2026-00543",
+ "requestIdentifier": "boulder-co-boulder-city-energov:LIQ-LIC2026-00543",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energovcss.bouldercolorado.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"LIQ-LIC2026-00543\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:00:52.467Z"
+ }
+}
