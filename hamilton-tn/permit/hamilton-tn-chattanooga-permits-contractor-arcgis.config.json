@@ -1,0 +1,38 @@
+{
+  "key": "hamilton-tn-chattanooga-permits-contractor-arcgis",
+  "name": "Chattanooga Permits - Permitted to Contractor (feature layer)",
+  "vendor": "arcgis",
+  "state": "TN",
+  "county": "hamilton",
+  "countyName": "Hamilton",
+  "fips": "47065",
+  "endpoint": "https://services2.arcgis.com/OIAIimblRxPs0xxc/arcgis/rest/services/Permits_Permitted_to_Contractor/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 hamilton-tn/permit/hamilton-tn-chattanooga-permits-contractor-arcgis.js",
+  "fields": {
+    "permit_number": "permitnum",
+    "address": "originaladdress1",
+    "city": "originalcity",
+    "state": "originalstate",
+    "zip": "originalzip",
+    "status": "statuscurrent",
+    "applied": "applieddate",
+    "issued": "issueddate",
+    "completed": "completeddate",
+    "fee": "fee",
+    "type": [
+      "permitclass",
+      "permittype",
+      "permitsubtype"
+    ],
+    "action": [
+      "workclass",
+      "workclassmapped"
+    ],
+    "description": [
+      "description"
+    ],
+    "contractor": [
+      "contractorcompanyname"
+    ]
+  }
+}
