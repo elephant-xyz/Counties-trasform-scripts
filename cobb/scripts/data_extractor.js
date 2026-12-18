@@ -37,9 +37,8 @@ const { parseAddress, unitRequired } = require("./address-repair"); // generated
 
 const PARSER_VERSION = "cobb-qpublic-v1.0.0";
 const MAPPING_VERSION = "cobb-luc-class-2026-11-26";
-// The lexicon's address.county_name enum has no Georgia county yet. When the
-// enum gains "Cobb", set this to "Cobb"; every situs address then carries it.
-const COUNTY_NAME = null;
+// normalized_address.county_name (the enum has had "Cobb" since lexicon #238); the situs address carries it.
+const COUNTY_NAME = "Cobb";
 const DATA_DIR = path.join(process.cwd(), "data");
 
 const txt = (s) => (s == null ? "" : String(s)).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -79,7 +78,8 @@ try {
 // The glued handler writes the Seed's address and parcel, never the script's own address.json / parcel.json.
 const NOT_WRITTEN = new Set(["address", "parcel"]);
 // Lexicon class of an output name when it is not the name without its _<n> suffix.
-const CLASS_OF = { mailing_address: "address" };
+// Lexicon #238 replaced the address class with normalized_address (address_1 and mailing_address_1).
+const CLASS_OF = { address: "normalized_address", mailing_address: "normalized_address" };
 let mappedPage = null; // { $, selectorOf } of the parsed page
 
 const SOURCES = new WeakMap();
@@ -420,6 +420,27 @@ const CLASS_LETTER = {
 };
 // The lexicon's property_has_address rule (relationship schema, allOf "if"): the address must carry a
 // unit_identifier when the property is a Unit, has a condominium-like estate, or is an apartment unit or loft.
+// Every field normalized_address requires, null until known.
+const ADDRESS_NULLS = Object.fromEntries(["street_number", "street_pre_directional_text", "street_name", "street_suffix_type",
+  "street_post_directional_text", "unit_identifier", "city_name", "state_code", "postal_code", "plus_four_postal_code",
+  "route_number"].map((k) => [k, null]));
+// The street parts of an address text: parseAddress's fields when it parses ({ fields, reason: null }); otherwise
+// { fields, reason } with the parts still known. A street with no house number ("0 SAMPLE RD", or no number at all) is
+// split by the same rules after a stand-in number that is dropped again, so street_number stays null. Any other
+// reason keeps no street part.
+function streetParts(text, hint) {
+  const p = parseAddress(text, hint);
+  if (p.status === "parsed") return { fields: p.fields, reason: null };
+  let fields = {};
+  if (p.reason === "NO_HOUSE_NUMBER") {
+    const [street0, ...rest] = String(text).split(",");
+    const toks = street0.trim().split(/\s+/);
+    const street = /^0+$/.test(toks[0]) ? toks.slice(1) : /\d/.test(toks[0]) ? null : toks;
+    const q = street && street.length ? parseAddress([`1 ${street.join(" ")}`, ...rest].join(","), hint) : null;
+    if (q && q.status === "parsed") fields = { ...q.fields, street_number: null };
+  }
+  return { fields, reason: p.reason };
+}
 const LEXICON_NEEDS_UNIT = (p) =>
   p.property_type === "Unit" ||
   ["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(p.ownership_estate_type) ||
@@ -691,33 +712,33 @@ function main() {
   const dm = district.match(/^\(([^)]+)\)\s*(.*)$/);
   const districtCode = dm ? dm[1] : null;
   const districtName = dm ? txt(dm[2]) : district || null;
-  // The lexicon wants a structured site address (street number and name). The Seed's address.json stays
-  // unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only
-  // the County group links. When the situs gives a reason code (no house number, unparseable), omit
-  // data/address.json so the County group does not link the unnormalized Seed address as property_has_address.
-  // A condo-like property (shared rules' unitRequired, the parcel-local part) whose situs has no unit gets
-  // UNIT_REQUIRED_NOT_FOUND, where the lexicon also refuses property_has_address without unit_identifier
-  // (LEXICON_NEEDS_UNIT). A whole apartment complex (property_type Apartment, MultiFamily5Plus) keeps its valid
-  // link. The county-wide part (several homes at one street address) needs the whole county; not applied here.
-  let parsedSitus = parseAddress(situs);
+  // The lexicon wants a structured site address (lexicon #238: a normalized_address, linked by property_has_address).
+  // The Seed's address.json stays unnormalized and unchanged (it fixes the property CID) and is no class of the County
+  // group since #238, so data/address.json is never written (the glued handler would link the Seed address for it);
+  // the structured address is a new entity, address_1. A condo-like property (shared rules' unitRequired, the
+  // parcel-local part) whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND, where the lexicon also refuses
+  // property_has_address without unit_identifier (LEXICON_NEEDS_UNIT). A whole apartment complex (property_type
+  // Apartment, MultiFamily5Plus) keeps its valid link. The county-wide part (several homes at one street address) needs
+  // the whole county; not applied here.
+  // A situs the rules cannot repair: decision of 18 Dec (option A) as far as the live schema allows.
+  // property_to_normalized_address needs a street name on every address and a street number unless the property is a
+  // LandParcel, so a LandParcel whose street is known without its number ("0 SAMPLE RD") gets address_1 with
+  // street_number null; any other such parcel gets no address_1 and no property_has_address. Nothing is invented. The
+  // outcome is logged as one "[cobb] address <outcome>" line.
+  let { fields: situsFields, reason: situsReason } = streetParts(situs);
   if (
-    parsedSitus.status === "parsed" &&
-    !parsedSitus.fields.unit_identifier &&
+    !situsReason &&
+    !situsFields.unit_identifier &&
     unitRequired({ propertyType: property.property_type, ownershipEstateType: property.ownership_estate_type }) &&
     LEXICON_NEEDS_UNIT(property)
   ) {
-    parsedSitus = { status: "reason", reason: "UNIT_REQUIRED_NOT_FOUND" };
+    situsReason = "UNIT_REQUIRED_NOT_FOUND";
   }
-  if (parsedSitus.status === "parsed") {
-    writeJSON("address.json", {
-      ...prov(),
-      unnormalized_address: situs,
-      ...(COUNTY_NAME ? { county_name: COUNTY_NAME } : {}),
-      state_code: "GA",
-      country_code: "US",
-      municipality_name: districtCity(districtCode),
-    });
-    const f = parsedSitus.fields;
+  const partial = !!situsReason && situsReason !== "UNIT_REQUIRED_NOT_FOUND" && property.property_type === "LandParcel" &&
+    !!situsFields.street_name && !LEXICON_NEEDS_UNIT(property);
+  console.log(`[cobb] address ${!situsReason ? "repaired" : partial ? `partial ${situsReason}` : `not_written ${situsReason}`}`);
+  if (!situsReason || partial) {
+    const f = { ...ADDRESS_NULLS, ...situsFields };
     // The structured fields are parsed from the summary's PropertyAddress (when the situs came from the page).
     const situsFrom = txt(summary["PropertyAddress"]) ? at(summary, "PropertyAddress") : [];
     writeJSON("address_1.json", {
@@ -727,18 +748,16 @@ function main() {
       state_code: f.state_code || "GA",
       country_code: "US",
       municipality_name: districtCity(districtCode),
-      route_number: null,
-      township: null,
-      range: null,
-      section: null,
-      block: null,
     }, {
-      ...Object.fromEntries(Object.keys(f).map((k) => [k, situsFrom])),
+      ...Object.fromEntries(Object.keys(situsFields).map((k) => [k, situsFrom])),
       state_code: f.state_code ? situsFrom : [],
       municipality_name: at(summary, "TaxDistrict"),
     });
     writeRel("relationship_property_address_1.json", "property.json", "address_1.json");
   }
+  // ---- location (lexicon #238: township, range, section and block moved off the address; the report gives none) ----
+  writeJSON("location.json", { ...prov(), township: null, range: null, section: null, block: null });
+  writeRel("relationship_property_location.json", "property.json", "location.json");
 
   // ---- lot ----
   const acres = toNum(summary["Acres"]);
@@ -950,16 +969,21 @@ function main() {
   // ---- owner mailing address, linked to the owner parties written above ----
   if (owner && linkedOwnerFiles.length && owner.mailing_address && (owner.mailing_address.line_1 || owner.mailing_address.city_state_zip)) {
     const ma = owner.mailing_address;
-    const lines = [ma.line_1, ma.line_2, ma.city_state_zip].filter(Boolean).join(", ");
-    const mailing = { ...prov(), unnormalized_address: lines };
-    if (ma.city && /^[A-Z\s\-']+$/.test(ma.city)) mailing.city_name = ma.city;
-    if (ma.state) mailing.state_code = ma.state;
-    if (ma.zip) mailing.postal_code = ma.zip;
-    if (ma.zip4) mailing.plus_four_postal_code = ma.zip4;
-    if (ma.state) mailing.country_code = "US";
+    // lexicon #238: a normalized_address. The street line split by the shared rules when they parse it (a PO box or a
+    // line they cannot split keeps no street part; a second line is not read), city, state and ZIP from the city line.
+    const street = ma.line_1 ? parseAddress(ma.line_1, { city: null, state: null }) : { status: "reason" };
+    const streetFields = street.status === "parsed" ? street.fields : {};
+    const mailing = { ...prov(), ...ADDRESS_NULLS, ...streetFields };
+    const add = (k, v) => { if (!mailing[k] && v) mailing[k] = v; };
+    if (ma.city && /^[A-Z\s\-']+$/.test(ma.city)) add("city_name", ma.city);
+    if (ma.state && /^[A-Z]{2}$/.test(ma.state)) add("state_code", ma.state);
+    if (ma.zip && /^\d{5}$/.test(ma.zip)) add("postal_code", ma.zip);
+    if (ma.zip4 && /^\d{4}$/.test(ma.zip4)) add("plus_four_postal_code", ma.zip4);
+    mailing.country_code = ma.state ? "US" : null;
     const cityLine = at(ma, "city_state_zip");
+    const lineFrom = elementsOf([ma, "line_1"]);
     writeJSON("mailing_address_1.json", mailing, {
-      unnormalized_address: elementsOf([ma, "line_1"], [ma, "line_2"], [ma, "city_state_zip"]),
+      ...Object.fromEntries(Object.keys(streetFields).map((k) => [k, lineFrom])),
       city_name: cityLine,
       state_code: cityLine,
       postal_code: cityLine,
