@@ -1,0 +1,278 @@
+{
+ "objectIdFieldName": "objectid",
+ "globalIdFieldName": "globalid",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 26915,
+  "latestWkid": 26915
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "countyfips",
+   "alias": "CountyFips",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "countyid",
+   "alias": "CountyId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcelid",
+   "alias": "ParcelId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcellgl",
+   "alias": "ParcelLgl",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "sourceref",
+   "alias": "SourceRef",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "sourcedate",
+   "alias": "SourceDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ownername",
+   "alias": "OwnerName",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrnum",
+   "alias": "AdrNum",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "predir",
+   "alias": "PreDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "pstrnam",
+   "alias": "PstrNam",
+   "type": "esriFieldTypeString",
+   "length": 72
+  },
+  {
+   "name": "pstrtype",
+   "alias": "PstrType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "psufdir",
+   "alias": "PsufDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "adrcity",
+   "alias": "AdrCity",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrzip5",
+   "alias": "AdrZip5",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "adrlabel",
+   "alias": "AdrLabel",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "parceltype",
+   "alias": "ParcelType",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "assessvalue",
+   "alias": "AssessValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "impvalue",
+   "alias": "ImpValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "landvalue",
+   "alias": "LandValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "totalvalue",
+   "alias": "TotalValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "subdivision",
+   "alias": "Subdivision",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "nbhd",
+   "alias": "NBHD",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "section",
+   "alias": "Section",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "township",
+   "alias": "Townshio",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "range",
+   "alias": "Range",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "str",
+   "alias": "STR",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "taxcode",
+   "alias": "TaxCode",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "taxarea",
+   "alias": "TaxArea",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camakey",
+   "alias": "CAMA Key",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camaprov",
+   "alias": "CAMAProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "county",
+   "alias": "County",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "dataprov",
+   "alias": "DataProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "camadate",
+   "alias": "CAMADate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "pubdate",
+   "alias": "PubDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "natcoordsys",
+   "alias": "NatCoordSys",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "globalid",
+   "alias": "globalid",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "st_length(shape)",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 611922,
+    "countyfips": "143",
+    "countyid": "143-765-12322-000",
+    "parcelid": "765-12322-000",
+    "parcellgl": null,
+    "sourceref": "2020/13954",
+    "sourcedate": 637308000000,
+    "ownername": "STEINKRAUS FAMILY TRUST",
+    "adrnum": 828,
+    "predir": "N",
+    "pstrnam": "VANDEVENTER",
+    "pstrtype": "AVE",
+    "psufdir": null,
+    "adrcity": "FAYETTEVILLE",
+    "adrzip5": 0,
+    "adrlabel": "828 N VANDEVENTER AVE",
+    "parceltype": "RI",
+    "assessvalue": 35024.0,
+    "impvalue": 255050.0,
+    "landvalue": 232500.0,
+    "totalvalue": 487550.0,
+    "subdivision": "WILSON-ADAMS ADD",
+    "nbhd": "2",
+    "section": 9,
+    "township": "16",
+    "range": "30",
+    "str": "09-16-30",
+    "taxcode": "143011",
+    "taxarea": 0.0,
+    "camakey": 47256.0,
+    "camaprov": "ACT",
+    "county": "Washington",
+    "dataprov": "DataScout OneMap",
+    "camadate": 1787806800000,
+    "pubdate": 1790830800000,
+    "natcoordsys": "North",
+    "globalid": "{5C2C5B00-CA8F-4C48-9EFE-6010BC35BEE3}",
+    "Shape__Area": 1169.699247715,
+    "Shape__Length": 155.36280465047295
+   }
+  }
+ ]
+}
