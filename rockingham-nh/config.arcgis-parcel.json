@@ -1,0 +1,13 @@
+{
+  "countyName": "Rockingham",
+  "state": "NH",
+  "fips": "33015",
+  "layer": "https://nhgeodata.unh.edu/nhgeodata/rest/services/CAD/ParcelMosaic/MapServer/1/query",
+  "idField": "NH_GIS_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "SLU",
+    "situs": "StreetAddress",
+    "situs_city": "Town"
+  }
+}
