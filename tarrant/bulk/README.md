@@ -64,8 +64,8 @@ distinct request is written once as `source_http_request_<n>` and linked from ev
 `<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field (a registered Seed too, so every property CID is new;
 its address text, point and boundaries are still the registered ones); the split writes the parcel's request as
 `source_http_request.json` (`ctx.input.source_http_request`) and, when the Seed address cites another one (the True
-Prodigy GET), that one as `captures.json` `seed.address_request`. The handler links the Seed's `parcel` and `address`
-to them; a registered geometry object loses the two fields and is linked to its published request.
+Prodigy GET), that one as `captures.json` `seed.address_request`. The handler links the Seed's `parcel` to its request
+(since lexicon #238 the Seed's `address` is no class of the County group, so it is not linked; it stays in the Seed); a registered geometry object loses the two fields and is linked to its published request.
 Every property CID is new (the Seed changed), as intended.
 
 ## Seed and property CIDs
@@ -133,12 +133,22 @@ The 66 diverse accounts cover every class, condos, multi-instrument rows, shared
 
 ## County group
 
-`property`, `parcel` (Seed), `address` (Seed) plus the repaired `address_1`, `lot`, `tax` (2026 market, land,
+`property`, `parcel` (Seed), the repaired `address_1`, `location`, `lot`, `tax` (2026 market, land,
 improvement, appraised, ag), `sales_history` (the current owner's recorded deed date; Texas is non-disclosure, so
 there is no price), one `deed` per distinct instrument, the owners as `person` or `company`, the owner mailing
 address, and one `geometry` per outer polygon ring. Then the shared `_shared/address-repair` rules (the generated
 block, identical to `bulk/handler.js`'s; `test/split.test.mjs` fails if it goes stale) split the current
 roll's site address into `address_1`, linked by `property_has_address`. The Seed stays unchanged.
+
+**Lexicon #238 (17 Dec 2026).** `address_1` and the owner mailing address are `normalized_address` (street parts,
+city, state, ZIP; no unnormalized text, no township/range/section/block). The County group requires
+`property_has_address` and `property_has_location`: `location_1` has township, range, section and block null (TAD
+gives none). The mailing address is `Owner_Address` split by the shared rules, with the city and state of
+`Owner_CityState` and `Owner_Zip(+4)`; a PO box, a foreign or unusable city/state or a line the rules cannot parse
+is not written (counted as `mailing_address_not_written_*`). Option A (18 Dec 2026): a `LandParcel` situs with a
+street but no house number keeps `address_1` with `street_number` null. The lexicon accepts no other incomplete
+address (it needs a street name, a number unless the property is a `LandParcel`, and a unit for condos), so every
+other unrepairable address stays unlinked with its reason in the stats, and that group does not validate.
 
 Compared with the published groups (1,000 random accounts):
 
@@ -150,9 +160,9 @@ Compared with the published groups (1,000 random accounts):
     13 tax rows, 4 deed dates and 3 instruments.
   - Geometry `source_http_request`: the OD_Parcels re-download moved the OBJECTID page windows. The polygons are
     identical.
-- When the property address is not repaired, or no source has a site address, the property is not linked to the
-  Seed's unstructured address. The lexicon rejects a linked address with no street parts, and the Seed still links
-  the address to the parcel. Published groups linked it.
+- When the property address is not repaired (and option A does not apply), or no source has a site address, the
+  property is not linked to an address. The lexicon rejects a linked address with no street parts, and the Seed still
+  links the address to the parcel. Published groups linked it.
 
 ## Mapped work (`package --record-work`)
 
