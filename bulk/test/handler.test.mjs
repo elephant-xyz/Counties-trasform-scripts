@@ -77,7 +77,7 @@ test('statewide row -> the County files of county-repair-job transforms/fl-state
   assert.equal(transformRows([stateRow({ OWN_NAME: 'CONFIDENTIAL' })], PID, { name: 'Duval' }).files['person_1.json'], undefined);
 });
 
-test('the base group alone: repairs site address into address_1 while keeping Seed untouched (repair_address: false: no address link)', () => {
+test('the base group alone: repairs site address into address_1 while keeping Seed untouched (repair_address: false keeps Seed link)', () => {
   const recipe = { ...RECIPE, handler: { ...RECIPE.handler, overlays: [] } };
   const stats = {};
   const g = buildGroup(recipe, caps(), PID, stats);
@@ -94,21 +94,11 @@ test('the base group alone: repairs site address into address_1 while keeping Se
   assert.equal(stats.address_repaired, 1);
   assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address_1' });
   assert.equal(g.relationships.find((r) => r.type === 'person_has_mailing_address').to, 'mailing_address_1');
-  // lexicon #238: township/range/section/block are on the location, not on address_1
-  for (const k of ['township', 'range', 'section', 'block']) assert.equal(k in site.obj, false, k);
-  const loc = g.entities.find((e) => e.name === 'location');
-  assert.ok(loc, 'location emitted');
-  for (const k of ['township', 'range', 'section', 'block']) assert.ok(k in loc.obj, k);
-  assert.deepEqual(g.relationships.find((r) => r.type === 'property_has_location'), { type: 'property_has_location', name: 'relationship_property_has_location_1', from: 'property_1', to: 'location' });
-  assert.ok(!g.relationships.some((r) => r.from === 'address' || r.to === 'address'));
 
-  // repair_address: false: the Seed address is no County class since #238, so the property has no address link
-  const rawStats = {};
-  const raw = buildGroup({ ...RECIPE, handler: { ...RECIPE.handler, overlays: [], repair_address: false } }, caps(), PID, rawStats);
+  // Raw Atlas-parity mode (repair_address: false) keeps property_has_address on the Seed address.
+  const raw = buildGroup({ ...RECIPE, handler: { ...RECIPE.handler, overlays: [], repair_address: false } }, caps(), PID);
   assert.ok(!raw.entities.some((e) => e.name === 'address_1'));
-  assert.equal(raw.relationships.find((r) => r.type === 'property_has_address'), undefined);
-  assert.equal(rawStats.seed_address_unlinked_property_has_address, 1);
-  assert.ok(raw.relationships.some((r) => r.type === 'property_has_location'));
+  assert.deepEqual(raw.relationships.find((r) => r.type === 'property_has_address'), { type: 'property_has_address', name: 'relationship_property_has_address_1', from: 'property_1', to: 'address' });
 
   // Condo missing unit identifier omits property_has_address (keeping Seed untouched) and records UNIT_REQUIRED_NOT_FOUND.
   const condoStats = {};
@@ -123,30 +113,6 @@ test('the base group alone: repairs site address into address_1 while keeping Se
   const ng = buildGroup(recipe, noNumCaps, PID, noNumStats);
   assert.equal(noNumStats.address_repair_reason_NO_HOUSE_NUMBER, 1);
   assert.equal(ng.relationships.find((r) => r.type === 'property_has_address'), undefined);
-  assert.ok(ng.relationships.some((r) => r.type === 'property_has_location'));
-});
-
-test('option A: a LandParcel situs with a street but no house number gets its address with street_number null', () => {
-  const { recipe, caps: c } = atlasCaps({ unnormalized: 'RACE TRACK RD, ODESSA, FL 33556' });
-  const stats = {};
-  const g = buildGroup(recipe, c, PID, stats);
-  const site = g.entities.find((e) => e.name === 'address_1');
-  assert.ok(site, 'address_1 emitted');
-  assert.deepEqual([site.obj.street_number, site.obj.street_name, site.obj.street_suffix_type, site.obj.city_name, site.obj.postal_code],
-    [null, 'RACE TRACK', 'Rd', 'ODESSA', '33556']);
-  assert.equal(stats.address_repaired_land_parcel_no_street_number, 1);
-  assert.ok(g.relationships.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
-  // any other property type: no link, the reason counted
-  const c2 = atlasCaps({ unnormalized: 'RACE TRACK RD, ODESSA, FL 33556' });
-  c2.caps.atlas.records[0].entities.PR = { request_identifier: PID, property_type: 'VacantLand' };
-  const st2 = {};
-  const g2 = buildGroup(c2.recipe, c2.caps, PID, st2);
-  assert.equal(g2.relationships.find((r) => r.type === 'property_has_address'), undefined);
-  assert.equal(st2.address_repair_reason_NO_HOUSE_NUMBER, 1);
-  // a situs with no street at all ("0"): no link
-  const st3 = {};
-  const g3 = buildGroup(atlasCaps({ unnormalized: '0, ODESSA, FL 33556' }).recipe, atlasCaps({ unnormalized: '0, ODESSA, FL 33556' }).caps, PID, st3);
-  assert.equal(g3.relationships.find((r) => r.type === 'property_has_address'), undefined);
 });
 
 test('Duval polygon repeats: consecutive identical vertices are deduplicated in outerRings', () => {
@@ -290,20 +256,19 @@ test('roll overlay: replaces the base row only when it reproduces every base val
 test('lexicon #225: published entities lose the request fields; one entity per distinct request, every entity linked', () => {
   const { recipe, caps: c } = atlasCaps({ deedType: 'Warranty Deed', unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
   const req = { method: 'GET', url: 'https://example.test/FeatureServer/0/query' };
-  const g = buildGroup(recipe, c, PID, {}, { names: ['parcel'], request: req });
+  const g = buildGroup(recipe, c, PID, {}, { names: ['parcel', 'address'], request: req });
   for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
   assert.deepEqual(g.entities.filter((e) => e.name.startsWith('source_http_request_')), [{ name: 'source_http_request_1', obj: req }]);
   // the published property and sale had no request: they are not linked; the deed and the repaired address are
   assert.equal(reqOf(g, 'property_1'), undefined); assert.equal(reqOf(g, 'sales_history_1'), undefined);
   assert.deepEqual(reqOf(g, 'deed_1'), req); assert.deepEqual(reqOf(g, 'address_1'), req);
-  assert.deepEqual(reqOf(g, 'parcel'), req); assert.equal(reqOf(g, 'address'), undefined); // the Seed address: no County class since #238
-  assert.deepEqual(reqOf(g, 'location'), req);
-  // a published Seed address citing another request (Clark's address points): address_1 and location cite it; the parcel gets the input's
+  assert.deepEqual(reqOf(g, 'parcel'), req); assert.deepEqual(reqOf(g, 'address'), req);
+  // a published Seed address citing another request (Clark's address points) keeps it; the parcel gets the input's
   const other = { method: 'GET', url: 'https://example.test/AddressPoints/MapServer/0/query' };
   const c2 = atlasCaps({ deedType: 'Warranty Deed', unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
   c2.caps.atlas.records[0].entities.A = { ...c2.caps.atlas.records[0].entities.A, source_http_request: other };
-  const g2 = buildGroup(c2.recipe, c2.caps, PID, {}, { names: ['parcel'], request: req });
-  assert.deepEqual(reqOf(g2, 'parcel'), req); assert.deepEqual(reqOf(g2, 'address_1'), other); assert.deepEqual(reqOf(g2, 'location'), other);
+  const g2 = buildGroup(c2.recipe, c2.caps, PID, {}, { names: ['parcel', 'address'], request: req });
+  assert.deepEqual(reqOf(g2, 'address'), other); assert.deepEqual(reqOf(g2, 'parcel'), req); assert.deepEqual(reqOf(g2, 'address_1'), other);
   assert.equal(g.relationships.find((r) => r.from === 'deed_1' && r.type.endsWith('_has_source_http_request')).type, 'deed_has_source_http_request');
 });
 
@@ -326,23 +291,10 @@ test('handler: reads the captures, writes entities then relationships, never the
   assert.ok(firstRel > 0 && calls.slice(firstRel).every((x) => x[0] === 'rel'));
   assert.ok(!calls.some((x) => x[1] === 'parcel' || x[1] === 'address'));
   assert.ok(calls.some((x) => x[1] === 'source_http_request_1'));
-  assert.ok(calls.some((x) => x[1] === 'parcel_has_source_http_request') && !calls.some((x) => x[1] === 'address_has_source_http_request'));
-  assert.ok(calls.some((x) => x[1] === 'property_has_location') && calls.some((x) => x[1] === 'normalized_address_has_source_http_request'));
+  assert.ok(calls.some((x) => x[1] === 'parcel_has_source_http_request') && calls.some((x) => x[1] === 'address_has_source_http_request'));
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: 'OTHER' }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: PID }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
-});
-
-test('handler: recipe and sources inline in captures.json are used; listed pages are not parsed', async () => {
-  const { recipe, caps: c } = atlasCaps({ unnormalized: '1 MAIN ST, ODESSA, FL 33556' });
-  const calls = [];
-  await handler({
-    input: { parcel: { parcel_identifier: PID }, source_http_request: STATE_REQ, captures: { captures: [{ name: 'gis', path: 'captures/gis.html' }], inline: { recipe, atlas: c.atlas } } },
-    readCapture: async () => { throw new Error('an inline input reads no capture'); },
-    writeJson: async (n) => calls.push(['json', n]), writeRelationship: async (r) => calls.push(['rel', r.type]),
-  });
-  assert.ok(calls.some((x) => x[1] === 'address_1') && calls.some((x) => x[1] === 'location'));
-  assert.ok(calls.some((x) => x[1] === 'property_has_address') && calls.some((x) => x[1] === 'property_has_location'));
 });
 
 // An atlas-county-group base: one published County group re-emitted (bulk/published_base.py)

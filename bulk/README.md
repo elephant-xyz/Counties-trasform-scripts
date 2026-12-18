@@ -55,7 +55,7 @@ Sarasota). A recipe that asks for the first two is refused.
 |---|---|
 | `parcel.json`, `address.json` | The Seed, written by the anchor's base step, without `request_identifier` and `source_http_request` (lexicon #225) |
 | `source_http_request.json` | The Seed's request (its parcel's); the CLI passes it as `ctx.input.source_http_request` |
-| `captures.json` | `recipe` and one capture per source; or (Clark source-pages zips) the source pages as captures and `inline: {recipe, <source>: ...}`, read by the handler but not published as captures by `--embed-captures` |
+| `captures.json` | `recipe` and one capture per source |
 | `captures/recipe.json` | The county's handler steps and each source's `fields` |
 | `captures/<source>.json` | `{parcel_identifier, source, records}`: the parcel's records as they are in the file |
 
@@ -66,20 +66,9 @@ request of the page it came from.
 Since lexicon #225 no entity is written with `request_identifier` or `source_http_request`: the steps still build
 them (and a published group's entities carry them), and the handler writes each distinct request once as
 `source_http_request_<n>`, linked by `<class>_has_source_http_request`. The parcel ID comes from `ctx.input.parcel`
-(the CLI no longer passes `request_identifier`). The Seed's `parcel` links to the input's `source_http_request.json`.
-Every property CID is new.
-
-## Lexicon #238 (County schema)
-
-- The Seed's `address` is no class of the County group: it is never linked (any relationship to it is dropped and
-  counted as `seed_address_unlinked_<type>`). `address_1` is a `normalized_address`, linked by `property_has_address`
-  and cites the request the Seed address cites (Clark's published Seed addresses cite the address-point layer).
-- `location` (every parcel, `property_has_location`): township, range, section, block, lot and coordinates the
-  Seed's address carries, null where it has none; it cites the same request.
-- The live `property_to_normalized_address` rule needs a street name on every address, a street number unless the
-  property is a `LandParcel`, and a unit for condo estates. A `LandParcel` whose situs has a street but no house
-  number gets `address_1` with `street_number` null (option A, 18 Dec). Any other address the rules cannot repair
-  leaves no `property_has_address`, so that group does not validate; the reason is counted (`address_repair_reason_*`).
+(the CLI no longer passes `request_identifier`). The Seed's `parcel` links to the input's `source_http_request.json`;
+its `address` links to the request the base group's Seed address cites (Clark's published Seed addresses cite the
+address-point layer, not the parcel layer), else to the input's. Every property CID is new.
 
 ## Run
 
