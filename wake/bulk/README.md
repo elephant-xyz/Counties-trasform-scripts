@@ -123,8 +123,18 @@ whole lookup whatever `--shard` / `--parcels` select).
 every property ID changes (intended). The split writes the Seed (registered or built) without them and the Seed's
 request as `source_http_request.json`; published geometry objects lose them too (new geometry CIDs). Every County
 entity is linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>`
-entity per distinct request, the Seed's `parcel` and `address` included). `request_identifier` above is the published
+entity per distinct request, the Seed's `parcel` included). `request_identifier` above is the published
 Seed's (the lookup's key), not a field the split writes.
+
+**Lexicon #238** (17 Dec 2026): the County group's addresses are `normalized_address` (street parts only, no one-line
+text, no township/range/section/block) and every property needs a `location` (`property_has_location`). The Seed's
+`address` is no class of the County group, so it is no longer linked (it stays in the Seed). `address_1` is linked with
+`normalized_address_has_source_http_request`; `location` (township, range, section and block all null: Wake's sources
+give none) with `location_has_source_http_request`, both to the Seed's request. Option A: a LandParcel whose situs has
+a street but no house number (`0 SAMPLE RD`) keeps its address with `street_number` null
+(`address_option_a_land_no_house_number`). Any other address without a number still has no `property_has_address`,
+which #238 requires, so that property's County group does not validate. Owner mailing addresses are `normalized_address`
+too (see the table).
 
 **Built Seed** (a property the published group does not have):
 
@@ -150,12 +160,13 @@ covers every published property, is checked by CID, and is one archived file.
 | Class | From | Rule |
 |---|---|---|
 | property | Hub row (GIS parcel) or extract cards (account) | `transform.mjs classify` / `assessor.mjs`: land class + type-and-use + design style -> `property_type`, `property_usage_type`, `structure_form`, `number_of_units_type`. Also `build_status`, `property_structure_built_year` (1700-2100), `livable_floor_area` (≥ 10, summed over cards for accounts), `number_of_units`, life estate, historic, condo unit / leasehold estate |
-| address_1 | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts) |
+| address_1 (normalized_address) | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts). Option A: a LandParcel with a street but no house number, `street_number` null |
+| location | none | Township, range, section, block null (lexicon #238 requires one per property) |
 | lot | `DEED_ACRES`, `SHAPEAREA` / card acres | As published |
 | geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim but for the request fields, linked from `parcel` |
 | tax | Hub values (no year), 2023 and 2019 roll (card 01, building + land > 0), 2026 bills (`tax_year = year_for = 2026`; one per bill) | As published. Bills carry taxable value, yearly tax and the tax-relief amount as `property_exemption_amount` |
 | sales_history + deed | Hub sale/deed (or card sale/deed), qualified sales, card 1 land sale, 2023/2019 roll package and land sales | Published order and de-duplication: same date skipped; roll sales within 31 days of an earlier transfer skipped; deed only when book/page are present and the deed date is the sale date. An owner with no dated transfer gets one undated transfer (GIS rows only, as published) |
-| person / company (+ mailing) | `OWNER`, `ADDR1-3` (account: Owner 1, mailing 1-3; added parcels: today's GIS row) | `transform.mjs owner()`: company by keywords or no comma, else the first `LAST, FIRST [MIDDLE]`. Linked to the base transfer that carries the deed, else the newest one. Mailing address unnormalized |
+| person / company (+ mailing) | `OWNER`, `ADDR1-3` (account: Owner 1, mailing 1-3; added parcels: today's GIS row) | `transform.mjs owner()`: company by keywords or no comma, else the first `LAST, FIRST [MIDDLE]`. Linked to the base transfer that carries the deed, else the newest one. Mailing address: the last line `CITY ST ZIP`, the one line before it the street, split by the shared rules; a care-of line, a PO box, a foreign or unparseable address is not written (`mailing_address_not_written_<reason>`) |
 | structure | Design style | Ranch / Contemporary / Colonial / attached (townhouse), as published |
 
 **Compared with the published groups of the 459 sample properties** (values, ignoring `source_http_request` and key
