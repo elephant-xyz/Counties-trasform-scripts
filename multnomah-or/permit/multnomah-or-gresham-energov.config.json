@@ -1,0 +1,11 @@
+{
+  "key": "multnomah-or-gresham-energov",
+  "name": "Gresham EnerGov Self Service permit search",
+  "vendor": "energov",
+  "state": "OR",
+  "county": "multnomah",
+  "countyName": "Multnomah",
+  "fips": "41051",
+  "endpoint": "https://greshamor-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-gresham-energov.js"
+}
