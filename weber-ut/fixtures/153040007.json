@@ -1,0 +1,306 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COUNTY_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "County Name",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COUNTY_ID",
+   "type": "esriFieldTypeString",
+   "alias": "County ID",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASSESSOR_SRC",
+   "type": "esriFieldTypeString",
+   "alias": "County Assessor Info URL",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOUNDARY_SRC",
+   "type": "esriFieldTypeString",
+   "alias": "County Recorder Info URL",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DISCLAIMER",
+   "type": "esriFieldTypeString",
+   "alias": "Disclaimer URL",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CURRENT_ASOF",
+   "type": "esriFieldTypeDate",
+   "alias": "Current As Of",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SERIAL_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "Serial Number",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ADD",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Address",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel City",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXEXEMPT_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Exempt Type",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAX_DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTAL_MKT_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Market Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_MKT_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Market Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Property Class",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRIMARY_RES",
+   "type": "esriFieldTypeString",
+   "alias": "Primary Residence",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOUSE_CNT",
+   "type": "esriFieldTypeString",
+   "alias": "Number of Housing Units",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBDIV_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Name",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_SQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "Square Footage",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_SQFT_INFO",
+   "type": "esriFieldTypeString",
+   "alias": "Square Footage Note",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLOORS_CNT",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number of Floors",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLOORS_INFO",
+   "type": "esriFieldTypeString",
+   "alias": "Number of Floors Note",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BUILT_YR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Year Built",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EFFBUILT_YR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Effective Year Built",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONST_MATERIAL",
+   "type": "esriFieldTypeString",
+   "alias": "Construction Material",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "COUNTY_NAME": "Weber County",
+    "COUNTY_ID": "29",
+    "ASSESSOR_SRC": "https://www.webercountyutah.gov/Assessor/",
+    "BOUNDARY_SRC": "https://www.webercountyutah.gov/Recorder_Surveyor/",
+    "DISCLAIMER": "http://www.utah.gov/disclaimer.html",
+    "CURRENT_ASOF": 1790661600000,
+    "PARCEL_ID": "153040007",
+    "SERIAL_NUM": null,
+    "PARCEL_ADD": "2494 S 4150 W",
+    "PARCEL_CITY": "",
+    "TAXEXEMPT_TYPE": null,
+    "TAX_DISTRICT": "516",
+    "TOTAL_MKT_VALUE": 906073,
+    "LAND_MKT_VALUE": 138152,
+    "PARCEL_ACRES": 0.97,
+    "PROP_CLASS": "Residential",
+    "PRIMARY_RES": "Y",
+    "HOUSE_CNT": "1",
+    "SUBDIV_NAME": "Hunter Place",
+    "BLDG_SQFT": 1800,
+    "BLDG_SQFT_INFO": null,
+    "FLOORS_CNT": 1,
+    "FLOORS_INFO": "only above grade floors are counted",
+    "BUILT_YR": 2019,
+    "EFFBUILT_YR": 2023,
+    "CONST_MATERIAL": "Wood Framed",
+    "Shape__Area": 6751.9453125,
+    "Shape__Length": 347.96947405958707
+   }
+  }
+ ]
+}
