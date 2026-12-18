@@ -1,0 +1,43 @@
+{
+  "countyName": "Milwaukee",
+  "state": "WI",
+  "fips": "55079",
+  "layer": "https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SITEADRESS",
+    "situs_zip": "ZIPCODE",
+    "owner": [
+      "OWNERNME1",
+      "OWNERNME2"
+    ],
+    "mail_street": [
+      "PSTLADRESS"
+    ],
+    "use_code": "PROPCLASS",
+    "acres": "DEEDACRES",
+    "tax_year": "TAXROLLYEAR",
+    "land_value": "LNDVALUE",
+    "building_value": "IMPVALUE",
+    "market_value": "ESTFMKVALUE",
+    "assessed_value": "CNTASSDVALUE",
+    "tax_amount": "NETPRPTA",
+    "latitude": "LATITUDE",
+    "longitude": "LONGITUDE"
+  },
+  "useCodes": {
+    "1": {
+      "property_usage_type": "Residential"
+    },
+    "2": {
+      "property_usage_type": "Commercial"
+    },
+    "3": {
+      "property_usage_type": "Industrial"
+    },
+    "4": {
+      "property_usage_type": "Agricultural"
+    }
+  }
+}

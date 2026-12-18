@@ -1,0 +1,481 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATEID",
+   "type": "esriFieldTypeString",
+   "alias": "State ID",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXPARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELDATE",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Date",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXROLLYEAR",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Roll Year",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNME1",
+   "type": "esriFieldTypeString",
+   "alias": "Primary Owner Name",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNME2",
+   "type": "esriFieldTypeString",
+   "alias": "Secondary Owner Name",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PSTLADRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Full Mailing Address",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEADRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Full Physical Address",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDNUMPREFIX",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number Prefix",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDNUM",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDNUMSUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PREFIX",
+   "type": "esriFieldTypeString",
+   "alias": "Prefix",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Street Type",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDMARKNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Landmark Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNITTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Unit Type",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNITID",
+   "type": "esriFieldTypeString",
+   "alias": "Unit ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PLACENAME",
+   "type": "esriFieldTypeString",
+   "alias": "Place Name",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Zip Code",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "Zip Code Plus 4",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOLDIST",
+   "type": "esriFieldTypeString",
+   "alias": "School District",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOLDISTNO",
+   "type": "esriFieldTypeString",
+   "alias": "School District Number",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CNTASSDVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Assessed Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LNDVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Value of Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Value of Improvements",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MFLVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Value of MFL/FCL Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ESTFMKVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Estimated Fair Market Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NETPRPTA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Net Property Tax",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GRSPRPTA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Gross Property Tax",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Class of Property",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AUXCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Auxiliary Class of Property",
+   "sqlType": "sqlTypeOther",
+   "length": 150,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASSDACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Deeded Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONAME",
+   "type": "esriFieldTypeString",
+   "alias": "County Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOADDATE",
+   "type": "esriFieldTypeString",
+   "alias": "Load Date",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELFIPS",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Source FIPS",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELSRC",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Source",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LONGITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LONGITUDE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LATITUDE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LATITUDE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEADRESS_STAND",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADRESS_STAND",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 484649,
+    "STATEID": "025050603380003",
+    "PARCELID": "050603380003",
+    "TAXPARCELID": null,
+    "PARCELDATE": "06/13/1994",
+    "TAXROLLYEAR": "2025",
+    "OWNERNME1": "INGER J SCHULTZ",
+    "OWNERNME2": "WILLIAM W SCHULTZ",
+    "PSTLADRESS": "718 SOULE BLVD, ANN ARBOR MI  48103",
+    "SITEADRESS": "10175 SPRING VALLEY DR",
+    "ADDNUMPREFIX": null,
+    "ADDNUM": "10175",
+    "ADDNUMSUFFIX": null,
+    "PREFIX": null,
+    "STREETNAME": "SPRING VALLEY",
+    "STREETTYPE": "DRIVE",
+    "SUFFIX": null,
+    "LANDMARKNAME": null,
+    "UNITTYPE": null,
+    "UNITID": null,
+    "PLACENAME": "TOWN OF PERRY",
+    "ZIPCODE": "53572",
+    "ZIP4": null,
+    "STATE": "WI",
+    "SCHOOLDIST": "MOUNT HOREB AREA SCHOOL DISTRICT",
+    "SCHOOLDISTNO": "3794",
+    "CNTASSDVALUE": 359900,
+    "LNDVALUE": 90800,
+    "IMPVALUE": 269100,
+    "MFLVALUE": 99000,
+    "ESTFMKVALUE": null,
+    "NETPRPTA": 4566.54,
+    "GRSPRPTA": null,
+    "PROPCLASS": "1",
+    "AUXCLASS": "W6",
+    "ASSDACRES": 24.8,
+    "DEEDACRES": 24.8,
+    "GISACRES": null,
+    "CONAME": "DANE",
+    "LOADDATE": "3/09/2026",
+    "PARCELFIPS": "025",
+    "PARCELSRC": "DANE",
+    "LONGITUDE": -89.77170109856792,
+    "LATITUDE": 42.935573199535604,
+    "SITEADRESS_STAND": "10175 SPRING VALLEY DRIVE",
+    "Shape__Area": 185022.5546875,
+    "Shape__Length": 2047.2151047916443
+   }
+  }
+ ]
+}
