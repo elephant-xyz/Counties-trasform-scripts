@@ -1,0 +1,51 @@
+{
+  "countyName": "Baltimore city",
+  "state": "MD",
+  "fips": "24510",
+  "layer": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer/0/query",
+  "idField": "ACCTID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3"
+    ],
+    "subdivision": "DESCSUBD",
+    "zoning": "ZONING",
+    "use_code": "RESITYP",
+    "use_desc": "DESCLU",
+    "year_built": "YEARBLT",
+    "units": "BLDG_UNITS",
+    "acres": "ACRES",
+    "land_value": "NFMLNDVL",
+    "building_value": "NFMIMPVL",
+    "market_value": "NFMTTLVL",
+    "sale_date": "TRADATE",
+    "sale_price": "CONSIDR1",
+    "deed_book": "DR1LIBER",
+    "deed_page": "DR1FOLIO",
+    "mail_street": [
+      "OWNADD1",
+      "OWNADD2"
+    ],
+    "mail_city": "OWNCITY",
+    "mail_state": "OWNSTATE",
+    "mail_zip": "OWNERZIP",
+    "situs_city": "CITY",
+    "situs_zip": "ZIPCODE",
+    "situs_number": "STRTNUM",
+    "situs_predir": "STRTDIR",
+    "situs_street": "STRTNAM",
+    "situs_suffix": "STRTTYP",
+    "situs_postdir": "STRTSFX",
+    "situs_unit": "STRTUNT"
+  },
+  "useCodes": {
+    "TH": {
+      "property_usage_type": "Residential",
+      "property_type": "Building",
+      "structure_form": "TownhouseRowhouse"
+    }
+  }
+}

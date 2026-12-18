@@ -1,0 +1,897 @@
+{
+ "displayFieldName": "ACCTID",
+ "fieldAliases": {
+  "OBJECTID": "GIS Object ID",
+  "JURSCODE": "Jurisdiction Code",
+  "ACCTID": "Parcel Account Number",
+  "DIGXCORD": "X Coordinate",
+  "DIGYCORD": "Y Coordinate",
+  "CT2020": "Census 2020 Census Tract",
+  "BG2020": "Census 2020 Block Group",
+  "GEOGCODE": "Geographic Code",
+  "OOI": "Owner Occupied Indicator",
+  "RESITYP": "Residential Address Type Code",
+  "ADDRESS": "Address",
+  "STRTNUM": "Street Address Number",
+  "STRTDIR": "Address Prefix Directional",
+  "STRTNAM": "Street Address Name",
+  "STRTTYP": "Street Address Type",
+  "STRTSFX": "Address Suffix Directional",
+  "STRTUNT": "Street Address Unit",
+  "ADDRTYP": "Address Source Indicator",
+  "CITY": "City",
+  "ZIPCODE": "Zip Code",
+  "OWNADD1": "Owner Address 1",
+  "OWNADD2": "Owner Address 2",
+  "OWNCITY": "Owner City",
+  "OWNSTATE": "Owner State",
+  "OWNERZIP": "Owner Zip",
+  "OWNZIP2": "Owner Zip 2",
+  "PREMSNUM": "Premise Address Number",
+  "PREMSDIR": "Premise Address Prefix",
+  "PREMSNAM": "Premise Street Name",
+  "PREMSTYP": "Premise Address Street Type",
+  "PREMCITY": "Premise City",
+  "PREMZIP": "Premise Zip Code",
+  "PREMZIP2": "Premise Zip Code 2",
+  "LEGAL1": "Legal Description 1",
+  "LEGAL2": "Legal Description 2",
+  "LEGAL3": "Legal Description 3",
+  "DR1LIBER": "Deed Liber",
+  "DR1FOLIO": "Deed Folio",
+  "TOWNCODE": "Incorporated Town Code",
+  "DESCTOWN": "Town Code Description",
+  "SUBDIVSN": "Subdivision Code",
+  "DSUBCODE": "District Subdivision Code",
+  "DESCSUBD": "District Subdivision Description",
+  "PLAT": "Plat",
+  "PLTLIBER": "Liber",
+  "PLTFOLIO": "Folio",
+  "SECTION": "Section",
+  "BLOCK": "Block",
+  "LOT": "Lot",
+  "MAP": "Map",
+  "GRID": "Grid",
+  "PARCEL": "Parcel",
+  "ZONING": "Zoning Code",
+  "ZNCHGDAT": "Zoning Date",
+  "RZREALDAT": "Rezoned Reality Date",
+  "CIUSE": "Comm and Ind Property Use Code",
+  "DESCCIUSE": "Comm and Ind Property Desc",
+  "EXCLASS": "Exemption Class Code",
+  "DESCEXCL": "Exemption Class Desc",
+  "LU": "Land Use Code",
+  "DESCLU": "Land Use Description",
+  "ACRES": "Acres",
+  "LANDAREA": "Land Area",
+  "LUOM": "Land Area Unit",
+  "WIDTH": "Parcel Width",
+  "DEPTH": "Parcel Depth",
+  "PFUW": "Public Water",
+  "PFUS": "Public Sewer",
+  "PFLW": "Waterfront",
+  "PFSP": "Street Paved",
+  "PFSU": "Street Unpaved",
+  "PFIC": "Property Factor Influence  - Comm Ind",
+  "PFIH": "Property Factor Influence - Historical",
+  "RECIND": "Recreation Influence Indicator",
+  "PERMITTYP": "Building Permit Code",
+  "YEARBLT": "Year Built",
+  "SQFTSTRC": "Structure Square Footage",
+  "STRUGRAD": "Construction Grade Code",
+  "DESCGRAD": "Construction Grade Desc",
+  "STRUCNST": "Construction Code",
+  "DESCCNST": "Construction Desc",
+  "STRUSTYL": "Building Style Code",
+  "DESCSTYL": "Building Style Desc",
+  "STRUBLDG": "Building Type Code",
+  "DESCBLDG": "Building Type Desc",
+  "LASTINSP": "Last Date Inspected",
+  "LASTASSD": "Last Date Assessed",
+  "ASSESSOR": "Assessor Numeric Code",
+  "GR1LIBR1": "Grantor Liber",
+  "GR1FOLO1": "Grantor Folio",
+  "CONVEY1": "How Conveyed",
+  "TRADATE": "Transfer Date",
+  "CONSIDR1": "Consideration",
+  "NFMLNDVL": "New Appraised Land Value",
+  "NFMIMPVL": "New Appraised Improvement Value",
+  "NFMTTLVL": "New Appraised Full Value",
+  "CRTARCOD": "Critical Area Code",
+  "FCMACODE": "Forest Conservation Management Agreement Code",
+  "AGFNDAREA": "Ag Preservation Foundation Area",
+  "ENTZNDAT": "Enterprise Zone Date",
+  "ENTZNASSM": "Enterprise Zone Assessment",
+  "PLNDEVDAT": "PUD Date",
+  "NPRCTSTDAT": "Perc Test Date",
+  "NPRCAREA": "Perc Test Area",
+  "NPRCLUOM": "Perc Test Area Unit",
+  "HOMQLCOD": "Homestead Tax Credit Application",
+  "HOMQLDAT": "Homestead Tax Credit Date",
+  "BLDG_STORY": "Number of Stories",
+  "BLDG_UNITS": "Number of Building Units",
+  "PTYPE": "Type of Digitized Parcel",
+  "SDATWEBADR": "SDAT URL",
+  "MDPVDATE": "Date of Property Data",
+  "SDATDATE": "SDAT Date"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "GIS Object ID"
+  },
+  {
+   "name": "JURSCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Jurisdiction Code",
+   "length": 4
+  },
+  {
+   "name": "ACCTID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Account Number",
+   "length": 16
+  },
+  {
+   "name": "DIGXCORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "X Coordinate"
+  },
+  {
+   "name": "DIGYCORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "Y Coordinate"
+  },
+  {
+   "name": "CT2020",
+   "type": "esriFieldTypeString",
+   "alias": "Census 2020 Census Tract",
+   "length": 11
+  },
+  {
+   "name": "BG2020",
+   "type": "esriFieldTypeString",
+   "alias": "Census 2020 Block Group",
+   "length": 12
+  },
+  {
+   "name": "GEOGCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Geographic Code",
+   "length": 2
+  },
+  {
+   "name": "OOI",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Occupied Indicator",
+   "length": 1
+  },
+  {
+   "name": "RESITYP",
+   "type": "esriFieldTypeString",
+   "alias": "Residential Address Type Code",
+   "length": 3
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "length": 60
+  },
+  {
+   "name": "STRTNUM",
+   "type": "esriFieldTypeInteger",
+   "alias": "Street Address Number"
+  },
+  {
+   "name": "STRTDIR",
+   "type": "esriFieldTypeString",
+   "alias": "Address Prefix Directional",
+   "length": 2
+  },
+  {
+   "name": "STRTNAM",
+   "type": "esriFieldTypeString",
+   "alias": "Street Address Name",
+   "length": 40
+  },
+  {
+   "name": "STRTTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Street Address Type",
+   "length": 5
+  },
+  {
+   "name": "STRTSFX",
+   "type": "esriFieldTypeString",
+   "alias": "Address Suffix Directional",
+   "length": 10
+  },
+  {
+   "name": "STRTUNT",
+   "type": "esriFieldTypeString",
+   "alias": "Street Address Unit",
+   "length": 30
+  },
+  {
+   "name": "ADDRTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Address Source Indicator",
+   "length": 1
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 30
+  },
+  {
+   "name": "ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Zip Code",
+   "length": 5
+  },
+  {
+   "name": "OWNADD1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 1",
+   "length": 30
+  },
+  {
+   "name": "OWNADD2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 2",
+   "length": 30
+  },
+  {
+   "name": "OWNCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Owner City",
+   "length": 22
+  },
+  {
+   "name": "OWNSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "Owner State",
+   "length": 2
+  },
+  {
+   "name": "OWNERZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Zip",
+   "length": 5
+  },
+  {
+   "name": "OWNZIP2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Zip 2",
+   "length": 4
+  },
+  {
+   "name": "PREMSNUM",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Address Number",
+   "length": 5
+  },
+  {
+   "name": "PREMSDIR",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Address Prefix",
+   "length": 2
+  },
+  {
+   "name": "PREMSNAM",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Street Name",
+   "length": 22
+  },
+  {
+   "name": "PREMSTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Address Street Type",
+   "length": 5
+  },
+  {
+   "name": "PREMCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Premise City",
+   "length": 22
+  },
+  {
+   "name": "PREMZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Zip Code",
+   "length": 5
+  },
+  {
+   "name": "PREMZIP2",
+   "type": "esriFieldTypeString",
+   "alias": "Premise Zip Code 2",
+   "length": 4
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 1",
+   "length": 24
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 2",
+   "length": 24
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 3",
+   "length": 24
+  },
+  {
+   "name": "DR1LIBER",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Liber",
+   "length": 5
+  },
+  {
+   "name": "DR1FOLIO",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Folio",
+   "length": 4
+  },
+  {
+   "name": "TOWNCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Incorporated Town Code",
+   "length": 3
+  },
+  {
+   "name": "DESCTOWN",
+   "type": "esriFieldTypeString",
+   "alias": "Town Code Description",
+   "length": 25
+  },
+  {
+   "name": "SUBDIVSN",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Code",
+   "length": 4
+  },
+  {
+   "name": "DSUBCODE",
+   "type": "esriFieldTypeString",
+   "alias": "District Subdivision Code",
+   "length": 6
+  },
+  {
+   "name": "DESCSUBD",
+   "type": "esriFieldTypeString",
+   "alias": "District Subdivision Description",
+   "length": 75
+  },
+  {
+   "name": "PLAT",
+   "type": "esriFieldTypeString",
+   "alias": "Plat",
+   "length": 6
+  },
+  {
+   "name": "PLTLIBER",
+   "type": "esriFieldTypeString",
+   "alias": "Liber",
+   "length": 7
+  },
+  {
+   "name": "PLTFOLIO",
+   "type": "esriFieldTypeString",
+   "alias": "Folio",
+   "length": 4
+  },
+  {
+   "name": "SECTION",
+   "type": "esriFieldTypeString",
+   "alias": "Section",
+   "length": 3
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 5
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 5
+  },
+  {
+   "name": "MAP",
+   "type": "esriFieldTypeString",
+   "alias": "Map",
+   "length": 5
+  },
+  {
+   "name": "GRID",
+   "type": "esriFieldTypeString",
+   "alias": "Grid",
+   "length": 5
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel",
+   "length": 5
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning Code",
+   "length": 5
+  },
+  {
+   "name": "ZNCHGDAT",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning Date",
+   "length": 8
+  },
+  {
+   "name": "RZREALDAT",
+   "type": "esriFieldTypeString",
+   "alias": "Rezoned Reality Date",
+   "length": 8
+  },
+  {
+   "name": "CIUSE",
+   "type": "esriFieldTypeString",
+   "alias": "Comm and Ind Property Use Code",
+   "length": 5
+  },
+  {
+   "name": "DESCCIUSE",
+   "type": "esriFieldTypeString",
+   "alias": "Comm and Ind Property Desc",
+   "length": 60
+  },
+  {
+   "name": "EXCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "Exemption Class Code",
+   "length": 3
+  },
+  {
+   "name": "DESCEXCL",
+   "type": "esriFieldTypeString",
+   "alias": "Exemption Class Desc",
+   "length": 60
+  },
+  {
+   "name": "LU",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use Code",
+   "length": 2
+  },
+  {
+   "name": "DESCLU",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use Description",
+   "length": 23
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "LANDAREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Area"
+  },
+  {
+   "name": "LUOM",
+   "type": "esriFieldTypeString",
+   "alias": "Land Area Unit",
+   "length": 1
+  },
+  {
+   "name": "WIDTH",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel Width"
+  },
+  {
+   "name": "DEPTH",
+   "type": "esriFieldTypeDouble",
+   "alias": "Parcel Depth"
+  },
+  {
+   "name": "PFUW",
+   "type": "esriFieldTypeString",
+   "alias": "Public Water",
+   "length": 1
+  },
+  {
+   "name": "PFUS",
+   "type": "esriFieldTypeString",
+   "alias": "Public Sewer",
+   "length": 1
+  },
+  {
+   "name": "PFLW",
+   "type": "esriFieldTypeString",
+   "alias": "Waterfront",
+   "length": 1
+  },
+  {
+   "name": "PFSP",
+   "type": "esriFieldTypeString",
+   "alias": "Street Paved",
+   "length": 1
+  },
+  {
+   "name": "PFSU",
+   "type": "esriFieldTypeString",
+   "alias": "Street Unpaved",
+   "length": 1
+  },
+  {
+   "name": "PFIC",
+   "type": "esriFieldTypeString",
+   "alias": "Property Factor Influence  - Comm Ind",
+   "length": 1
+  },
+  {
+   "name": "PFIH",
+   "type": "esriFieldTypeString",
+   "alias": "Property Factor Influence - Historical",
+   "length": 1
+  },
+  {
+   "name": "RECIND",
+   "type": "esriFieldTypeString",
+   "alias": "Recreation Influence Indicator",
+   "length": 1
+  },
+  {
+   "name": "PERMITTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Building Permit Code",
+   "length": 3
+  },
+  {
+   "name": "YEARBLT",
+   "type": "esriFieldTypeString",
+   "alias": "Year Built",
+   "length": 4
+  },
+  {
+   "name": "SQFTSTRC",
+   "type": "esriFieldTypeInteger",
+   "alias": "Structure Square Footage"
+  },
+  {
+   "name": "STRUGRAD",
+   "type": "esriFieldTypeString",
+   "alias": "Construction Grade Code",
+   "length": 1
+  },
+  {
+   "name": "DESCGRAD",
+   "type": "esriFieldTypeString",
+   "alias": "Construction Grade Desc",
+   "length": 55
+  },
+  {
+   "name": "STRUCNST",
+   "type": "esriFieldTypeString",
+   "alias": "Construction Code",
+   "length": 4
+  },
+  {
+   "name": "DESCCNST",
+   "type": "esriFieldTypeString",
+   "alias": "Construction Desc",
+   "length": 25
+  },
+  {
+   "name": "STRUSTYL",
+   "type": "esriFieldTypeString",
+   "alias": "Building Style Code",
+   "length": 4
+  },
+  {
+   "name": "DESCSTYL",
+   "type": "esriFieldTypeString",
+   "alias": "Building Style Desc",
+   "length": 45
+  },
+  {
+   "name": "STRUBLDG",
+   "type": "esriFieldTypeString",
+   "alias": "Building Type Code",
+   "length": 4
+  },
+  {
+   "name": "DESCBLDG",
+   "type": "esriFieldTypeString",
+   "alias": "Building Type Desc",
+   "length": 50
+  },
+  {
+   "name": "LASTINSP",
+   "type": "esriFieldTypeString",
+   "alias": "Last Date Inspected",
+   "length": 6
+  },
+  {
+   "name": "LASTASSD",
+   "type": "esriFieldTypeString",
+   "alias": "Last Date Assessed",
+   "length": 6
+  },
+  {
+   "name": "ASSESSOR",
+   "type": "esriFieldTypeString",
+   "alias": "Assessor Numeric Code",
+   "length": 4
+  },
+  {
+   "name": "GR1LIBR1",
+   "type": "esriFieldTypeString",
+   "alias": "Grantor Liber",
+   "length": 5
+  },
+  {
+   "name": "GR1FOLO1",
+   "type": "esriFieldTypeString",
+   "alias": "Grantor Folio",
+   "length": 4
+  },
+  {
+   "name": "CONVEY1",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "How Conveyed"
+  },
+  {
+   "name": "TRADATE",
+   "type": "esriFieldTypeString",
+   "alias": "Transfer Date",
+   "length": 8
+  },
+  {
+   "name": "CONSIDR1",
+   "type": "esriFieldTypeInteger",
+   "alias": "Consideration"
+  },
+  {
+   "name": "NFMLNDVL",
+   "type": "esriFieldTypeInteger",
+   "alias": "New Appraised Land Value"
+  },
+  {
+   "name": "NFMIMPVL",
+   "type": "esriFieldTypeInteger",
+   "alias": "New Appraised Improvement Value"
+  },
+  {
+   "name": "NFMTTLVL",
+   "type": "esriFieldTypeInteger",
+   "alias": "New Appraised Full Value"
+  },
+  {
+   "name": "CRTARCOD",
+   "type": "esriFieldTypeString",
+   "alias": "Critical Area Code",
+   "length": 1
+  },
+  {
+   "name": "FCMACODE",
+   "type": "esriFieldTypeString",
+   "alias": "Forest Conservation Management Agreement Code",
+   "length": 1
+  },
+  {
+   "name": "AGFNDAREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Ag Preservation Foundation Area"
+  },
+  {
+   "name": "ENTZNDAT",
+   "type": "esriFieldTypeString",
+   "alias": "Enterprise Zone Date",
+   "length": 8
+  },
+  {
+   "name": "ENTZNASSM",
+   "type": "esriFieldTypeInteger",
+   "alias": "Enterprise Zone Assessment"
+  },
+  {
+   "name": "PLNDEVDAT",
+   "type": "esriFieldTypeString",
+   "alias": "PUD Date",
+   "length": 8
+  },
+  {
+   "name": "NPRCTSTDAT",
+   "type": "esriFieldTypeString",
+   "alias": "Perc Test Date",
+   "length": 8
+  },
+  {
+   "name": "NPRCAREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "Perc Test Area"
+  },
+  {
+   "name": "NPRCLUOM",
+   "type": "esriFieldTypeString",
+   "alias": "Perc Test Area Unit",
+   "length": 1
+  },
+  {
+   "name": "HOMQLCOD",
+   "type": "esriFieldTypeString",
+   "alias": "Homestead Tax Credit Application",
+   "length": 1
+  },
+  {
+   "name": "HOMQLDAT",
+   "type": "esriFieldTypeString",
+   "alias": "Homestead Tax Credit Date",
+   "length": 8
+  },
+  {
+   "name": "BLDG_STORY",
+   "type": "esriFieldTypeInteger",
+   "alias": "Number of Stories"
+  },
+  {
+   "name": "BLDG_UNITS",
+   "type": "esriFieldTypeInteger",
+   "alias": "Number of Building Units"
+  },
+  {
+   "name": "PTYPE",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Type of Digitized Parcel"
+  },
+  {
+   "name": "SDATWEBADR",
+   "type": "esriFieldTypeString",
+   "alias": "SDAT URL",
+   "length": 140
+  },
+  {
+   "name": "MDPVDATE",
+   "type": "esriFieldTypeString",
+   "alias": "Date of Property Data",
+   "length": 7
+  },
+  {
+   "name": "SDATDATE",
+   "type": "esriFieldTypeString",
+   "alias": "SDAT Date",
+   "length": 7
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 37535,
+    "JURSCODE": "ANNE",
+    "ACCTID": "020100000002453",
+    "DIGXCORD": 438217.7,
+    "DIGYCORD": 142002.9,
+    "CT2020": "24003701104",
+    "BG2020": "240037011042",
+    "GEOGCODE": "82",
+    "OOI": "N",
+    "RESITYP": null,
+    "ADDRESS": "2979 SOLOMONS ISLAND RD",
+    "STRTNUM": 2979,
+    "STRTDIR": null,
+    "STRTNAM": "SOLOMONS ISLAND",
+    "STRTTYP": "RD",
+    "STRTSFX": null,
+    "STRTUNT": "STE A1",
+    "ADDRTYP": "P",
+    "CITY": "EDGEWATER",
+    "ZIPCODE": "21037",
+    "OWNADD1": "220 WARDOUR DR.",
+    "OWNADD2": null,
+    "OWNCITY": "ANNAPOLIS",
+    "OWNSTATE": "MD",
+    "OWNERZIP": "21401",
+    "OWNZIP2": null,
+    "PREMSNUM": "2979",
+    "PREMSDIR": null,
+    "PREMSNAM": "SOLOMONS ISLAND",
+    "PREMSTYP": "RD",
+    "PREMCITY": "EDGEWATER",
+    "PREMZIP": "21037",
+    "PREMZIP2": "0000",
+    "LEGAL1": "IMPSUNIT A-1",
+    "LEGAL2": "2979 SOLOMONS ISLAND RD",
+    "LEGAL3": "S RVR MEDICAL PROF CTR",
+    "DR1LIBER": "24377",
+    "DR1FOLIO": "0039",
+    "TOWNCODE": null,
+    "DESCTOWN": null,
+    "SUBDIVSN": null,
+    "DSUBCODE": null,
+    "DESCSUBD": null,
+    "PLAT": null,
+    "PLTLIBER": null,
+    "PLTFOLIO": null,
+    "SECTION": null,
+    "BLOCK": null,
+    "LOT": null,
+    "MAP": "0055",
+    "GRID": "0006",
+    "PARCEL": "0303",
+    "ZONING": "C3",
+    "ZNCHGDAT": null,
+    "RZREALDAT": null,
+    "CIUSE": "41710",
+    "DESCCIUSE": "OFFICE Office: Medical Condominium",
+    "EXCLASS": null,
+    "DESCEXCL": null,
+    "LU": "CC",
+    "DESCLU": "Commercial Condominium",
+    "ACRES": null,
+    "LANDAREA": null,
+    "LUOM": null,
+    "WIDTH": null,
+    "DEPTH": null,
+    "PFUW": "2",
+    "PFUS": "2",
+    "PFLW": "0",
+    "PFSP": "0",
+    "PFSU": "0",
+    "PFIC": "1",
+    "PFIH": "0",
+    "RECIND": "0",
+    "PERMITTYP": null,
+    "YEARBLT": null,
+    "SQFTSTRC": 1204,
+    "STRUGRAD": null,
+    "DESCGRAD": null,
+    "STRUCNST": null,
+    "DESCCNST": null,
+    "STRUSTYL": "C301",
+    "DESCSTYL": "OFFICE Office Condominium",
+    "STRUBLDG": "C301",
+    "DESCBLDG": "OFFICE Office Condominium",
+    "LASTINSP": "202401",
+    "LASTASSD": "202401",
+    "ASSESSOR": "0219",
+    "GR1LIBR1": "03007",
+    "GR1FOLO1": "0397",
+    "CONVEY1": 1,
+    "TRADATE": "20120301",
+    "CONSIDR1": 235000,
+    "NFMLNDVL": 151600,
+    "NFMIMPVL": 101200,
+    "NFMTTLVL": 252800,
+    "CRTARCOD": null,
+    "FCMACODE": null,
+    "AGFNDAREA": null,
+    "ENTZNDAT": null,
+    "ENTZNASSM": null,
+    "PLNDEVDAT": null,
+    "NPRCTSTDAT": null,
+    "NPRCAREA": null,
+    "NPRCLUOM": null,
+    "HOMQLCOD": null,
+    "HOMQLDAT": "18991230",
+    "BLDG_STORY": null,
+    "BLDG_UNITS": 1,
+    "PTYPE": 21,
+    "SDATWEBADR": "https://sdat.dat.maryland.gov/RealPropertyAdmin/Pages/view.aspx?County=02&SearchType=ACCT&District=01&AccountNumber=00002453&subDiv=000",
+    "MDPVDATE": "2026FEB",
+    "SDATDATE": "2026AUG"
+   }
+  }
+ ]
+}
