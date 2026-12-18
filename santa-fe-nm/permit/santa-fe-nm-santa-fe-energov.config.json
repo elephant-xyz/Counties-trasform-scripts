@@ -1,0 +1,11 @@
+{
+  "key": "santa-fe-nm-santa-fe-energov",
+  "name": "City of Santa Fe Citizen Self Service (EnerGov)",
+  "vendor": "energov",
+  "state": "NM",
+  "county": "santa-fe",
+  "countyName": "Santa Fe",
+  "fips": "35049",
+  "endpoint": "https://santafenm-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#107 santa-fe-nm/permit/santa-fe-nm-santa-fe-energov.js"
+}

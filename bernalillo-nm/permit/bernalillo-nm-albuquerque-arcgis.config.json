@@ -1,0 +1,31 @@
+{
+  "key": "bernalillo-nm-albuquerque-arcgis",
+  "name": "City of Albuquerque Building Permits (AGIS)",
+  "vendor": "arcgis",
+  "state": "NM",
+  "county": "bernalillo",
+  "countyName": "Bernalillo",
+  "fips": "35001",
+  "endpoint": "https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Building_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 bernalillo-nm/permit/bernalillo-nm-albuquerque-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "applied": "DateEntered",
+    "issued": "DateIssued",
+    "type": [
+      "GeneralCategory",
+      "TypeofWork",
+      "TypeofStructure"
+    ],
+    "action": [
+      "TypeofWork"
+    ],
+    "description": [
+      "WorkDescription"
+    ],
+    "contractor": [
+      "Contractor"
+    ],
+    "address": "CalculatedAddress"
+  }
+}
