@@ -24,7 +24,7 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
-export const CDP_URL = process.env.RECORDER_CDP_URL ?? process.env.COBB_CDP_URL ?? "http://127.0.0.1:9333";
+export const CDP_URL = "http://127.0.0.1:9333";
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const nowIso = () => new Date().toISOString();
 export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
@@ -115,6 +115,14 @@ export class Pacer {
     this.lastOwnAt = this.now();
     this.since = 0;
     this.plannedGap = this.gap();
+  }
+  /**
+   * After `n` own requests were sent together in one paced slot (a concurrent
+   * burst), count them as ONE own request: otherwise the n-1 extra ones would
+   * look like background traffic and stretch the next gap to gap x min(3, n).
+   */
+  burst(n) {
+    if (n > 1) this.since = Math.max(1, this.since - (n - 1));
   }
   /** Returns "ok" | "backoff" | "pause". */
   outcome(kind, detail) {
