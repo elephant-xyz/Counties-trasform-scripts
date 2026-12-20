@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Human Verification</title>
+    <style>
+        body {
+            font-family: "Arial";
+        }
+    </style>
+    <script type="text/javascript">
+    window.awsWafCookieDomainList = [];
+    window.gokuProps = {
+"key":"AQIDAHjcYu/GjX+QlghicBgQ/7bFaQZ+m5FKCMDnO+vTbNg96AEc8b9ueV+EM6mN1xbJIBuIAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMyiHHExLfU6RzZBUQAgEQgDvTDSD7a6rnfW6RjCA52EQ/bzAj/ryrpS8cAx9K2s/u4EGAD0abkJjDhdGxVrIpGlguKFw198CVJBlX6g==",
+          "iv":"CgAFhjgCTwAABjh2",
+          "context":"PzSbUPGnrI/fk39L4IjTzTa+8B223OSFXSjRuJSB4AIDBcgBE1RzfJhMSd60PqySPVaU/3nvfli007TGAs24iwUuDiu97hKppM99B7RqJrwjnzECs+PyjdpM45iJIBEeJI+FfbJhZymuEESI21jkS9/BgmliUw16EjBPlB0/E2QjGHpdLsYP6/dEb1TpvUTqCwl4Dj6xBtSJY+9eOOoDJwrMlsMc87MDMJi2zmjBKDF+UCl4+PkR2gf8WkYuVaAjhcmpKKxRxr9a87t4bonKAUnBQZ45H5EPviDdIYs3QITrqvaPLUWvxCXDfgWzMaXH//tM5pVdEfzDUHkJh4ZHbvMvTT342Bx29vV1imU4F+WE5fVkDgr0a/iM/sFOluCrtA3YTGB7BItcdrlAQmnZpGx+70MP44jnUwKFbiIxHzxuf80XfnS7BJh/lJ2OuJQ0i+Pe5PBxCs4WBgnRzCFDbNE4eBPFbpRimjqHh6N85ulvCHLg9uH4p8I="
+};
+    </script>
+    <script src="https://8f0ac2662168.8046e829.us-west-2.token.awswaf.com/8f0ac2662168/dd6c8f6f5b07/9bbcdaa3c2d0/challenge.js"></script>
+    <script src="https://8f0ac2662168.8046e829.us-west-2.captcha.awswaf.com/8f0ac2662168/dd6c8f6f5b07/9bbcdaa3c2d0/captcha.js"></script>
+</head>
+<body>
+    <div id="captcha-container"></div>
+    <script type="text/javascript">
+        AwsWafIntegration.saveReferrer();
+        window.addEventListener("load", function() {
+          const container = document.querySelector("#captcha-container");
+          CaptchaScript.renderCaptcha(container, async (voucher) => {
+              await ChallengeScript.submitCaptcha(voucher);
+              window.location.reload(true);
+          }
+      );
+    });
+    </script>
+    <noscript>
+        <h1>JavaScript is disabled</h1>
+        In order to continue, you need to verify that you're not a robot by solving a CAPTCHA puzzle.
+         The CAPTCHA puzzle requires JavaScript. Enable JavaScript and then reload the page.
+    </noscript>
+</body>
+</html>

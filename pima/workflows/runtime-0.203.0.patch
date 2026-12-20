@@ -1,0 +1,1167 @@
+diff --git a/skills/use-oracle/runtime/bin/permit-backfill.mjs b/skills/use-oracle/runtime/bin/permit-backfill.mjs
+index 2073bc18..5f9e7437 100644
+--- a/skills/use-oracle/runtime/bin/permit-backfill.mjs
++++ b/skills/use-oracle/runtime/bin/permit-backfill.mjs
+@@ -29,6 +29,7 @@ function usage() {
+     "Initial tasks additionally require: --approve-initial-backfill",
+     "Optional planning scope: --jurisdiction <key> (repeatable)",
+     "Bounded execution tuning: --concurrency 1..4 --page-concurrency 1..4 --lease-seconds 30..900",
++    "Split one plan across machines: --shard <index>/<count> (each runs only its share of parcels)",
+   ].join("\n");
+ }
+ 
+@@ -62,6 +63,7 @@ function parseArguments(argv) {
+           "--concurrency",
+           "--page-concurrency",
+           "--lease-seconds",
++          "--shard",
+           "--approve-initial-backfill",
+         ]);
+   const values = new Map();
+@@ -117,6 +119,7 @@ function parseArguments(argv) {
+       values.get("--page-concurrency") ?? "1",
+     ),
+     leaseSeconds: Number(values.get("--lease-seconds") ?? "120"),
++    shard: values.get("--shard") ?? null,
+   };
+ }
+ 
+@@ -171,6 +174,13 @@ try {
+       leaseMs: args.leaseSeconds * 1_000,
+     });
+     await state.acquire();
++    // Slow, rate-limited sources can hold one parcel past the lease; keep it
++    // alive while this process runs.
++    const heartbeat = setInterval(
++      () => state.renew().catch(() => {}),
++      Math.max(10_000, Math.floor((args.leaseSeconds * 1_000) / 3)),
++    );
++    heartbeat.unref();
+     try {
+       const summary = await executePermitBackfillPlan({
+         rawPlan,
+@@ -183,6 +193,7 @@ try {
+         state,
+         concurrency: args.concurrency,
+         pageConcurrency: args.pageConcurrency,
++        shard: args.shard,
+       });
+       process.stdout.write(
+         `${JSON.stringify({
+@@ -197,6 +208,7 @@ try {
+         })}\n`,
+       );
+     } finally {
++      clearInterval(heartbeat);
+       await state.release();
+     }
+   }
+diff --git a/skills/use-oracle/runtime/src/counties/permit-profile.mjs b/skills/use-oracle/runtime/src/counties/permit-profile.mjs
+index e3c99007..d34681f1 100644
+--- a/skills/use-oracle/runtime/src/counties/permit-profile.mjs
++++ b/skills/use-oracle/runtime/src/counties/permit-profile.mjs
+@@ -9,10 +9,12 @@ export const PERMIT_ADAPTER_KEYS = Object.freeze([
+   "arcgis-feature-service",
+   "bcs-posse",
+   "citizenserve",
++  "cityview",
+   "click2gov",
+   "coconut-creek-status",
+   "jaxepics",
+   "smartgov",
++  "smartgov-http",
+   "tyler-civic-access",
+   "tyler-esuite",
+ ]);
+@@ -99,6 +101,9 @@ const adapterConfigSchema = z
+     layerUrl: z.string().url().optional(),
+     objectIdField: z.string().min(1).optional(),
+     parcelField: z.string().min(1).nullable().optional(),
++    parcelIdentifierFormat: z
++      .enum(["duval-re", "broward-folio", "pima-parcel"])
++      .optional(),
+     fieldMap: z.record(z.string(), z.string()).optional(),
+     maximumResultRecords: z.number().int().min(1).max(10000).optional(),
+     detailFingerprintVersion: z
+@@ -112,6 +117,8 @@ const adapterConfigSchema = z
+     parcelFieldNames: z.array(z.string().min(1)).optional(),
+     parcelSegmentLengths: z.array(z.number().int().positive()).optional(),
+     minimumDelayMs: z.number().int().min(250).optional(),
++    transport: z.enum(["browser", "http"]).optional(),
++    applicationSections: z.array(z.string().min(1)).min(1).optional(),
+     countyKey: z.string().regex(COUNTY_KEY_PATTERN).optional(),
+     countyName: z.string().min(1).optional(),
+     sourceSystem: z
+@@ -120,9 +127,9 @@ const adapterConfigSchema = z
+       .optional(),
+     expectedTenantId: z.string().min(1).optional(),
+     expectedTenantName: z.string().min(1).optional(),
+-    maximumSearchPages: z.number().int().min(1).max(20).optional(),
++    maximumSearchPages: z.number().int().min(1).max(200).optional(),
+     maximumContactPages: z.number().int().min(1).max(10).optional(),
+-    maximumDetailRecords: z.number().int().min(1).max(100).optional(),
++    maximumDetailRecords: z.number().int().min(1).max(2_000).optional(),
+     installationId: z.number().int().positive().optional(),
+     jurisdictionTokens: z.array(z.string().min(1)).optional(),
+     contractorDetailCapability: z
+@@ -285,7 +292,7 @@ export const permitProfileSchema = z
+     countyFips: z.string().regex(/^\d{5}$/),
+     parcelIdentifierPattern: z.string().min(1),
+     parcelIdentifierFormat: z
+-      .enum(["duval-re", "broward-folio"])
++      .enum(["duval-re", "broward-folio", "pima-parcel"])
+       .default("duval-re"),
+     defaultRoutingPolicy: z
+       .enum(["fallback", "explicit-only"])
+@@ -357,10 +364,20 @@ export function validatePermitProfile(value) {
+   return deepFreeze(permitProfileSchema.parse(value));
+ }
+ 
+-export function permitProfileDigest(profile) {
++// With jurisdictionKeys, only those jurisdictions count, so editing one
++// jurisdiction never invalidates another's plans or finished work.
++export function permitProfileDigest(profile, jurisdictionKeys = null) {
+   const validated = permitProfileSchema.parse(profile);
++  const scoped = jurisdictionKeys
++    ? {
++        ...validated,
++        jurisdictions: validated.jurisdictions.filter((jurisdiction) =>
++          jurisdictionKeys.includes(jurisdiction.key),
++        ),
++      }
++    : validated;
+   return createHash("sha256")
+-    .update(`${JSON.stringify(canonicalize(validated))}\n`)
++    .update(`${JSON.stringify(canonicalize(scoped))}\n`)
+     .digest("hex");
+ }
+ 
+diff --git a/skills/use-oracle/runtime/src/counties/permit-profiles.mjs b/skills/use-oracle/runtime/src/counties/permit-profiles.mjs
+index 79aded1c..b21eb644 100644
+--- a/skills/use-oracle/runtime/src/counties/permit-profiles.mjs
++++ b/skills/use-oracle/runtime/src/counties/permit-profiles.mjs
+@@ -1,10 +1,12 @@
+ import { createPermitProfileRegistry } from "./permit-profile.mjs";
+ import { browardPermitProfile } from "./broward/permit-profile.mjs";
+ import { duvalPermitProfile } from "./duval/permit-profile.mjs";
++import { pimaPermitProfile } from "./pima/permit-profile.mjs";
+ 
+ export const permitProfileRegistry = createPermitProfileRegistry([
+   browardPermitProfile,
+   duvalPermitProfile,
++  pimaPermitProfile,
+ ]);
+ 
+ export function requirePermitProfile(countyKey) {
+diff --git a/skills/use-oracle/runtime/src/permits/adapters/accela.mjs b/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
+index 07bfd773..0d7cbe9b 100644
+--- a/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
++++ b/skills/use-oracle/runtime/src/permits/adapters/accela.mjs
+@@ -8,10 +8,11 @@ import {
+   normalizedPermitRecordSchema,
+ } from "../contracts.mjs";
+ import {
+-  normalizeBrowardParcelIdentifier,
++  normalizeParcelIdentifierForFormat,
+   normalizeSourcePayload,
+ } from "../normalization.mjs";
+ import { PermitSourceError } from "../errors.mjs";
++import { createAccelaHttpClient, enrichAccelaRecord } from "./accela-http.mjs";
+ 
+ const SELECTORS = Object.freeze({
+   parcel: "#ctl00_PlaceHolderMain_generalSearchForm_txtGSParcelNo",
+@@ -19,6 +20,8 @@ const SELECTORS = Object.freeze({
+   endDate: "#ctl00_PlaceHolderMain_generalSearchForm_txtGSEndDate",
+   submit: "#ctl00_PlaceHolderMain_btnNewSearch",
+ });
++const RESULT_LINKS = 'a[href*="/Cap/CapDetail.aspx"]';
++const SKIPPED_RESOURCES = new Set(["image", "stylesheet", "font", "media"]);
+ const NO_RECORDS_PATTERN =
+   /no records found|no record was found|search returned no results/i;
+ 
+@@ -28,9 +31,14 @@ const configSchema = z.object({
+   agencyCode: z.string().min(1),
+   module: z.string().min(1).default("Building"),
+   contentFrameName: z.string().min(1).nullable().default(null),
+-  maximumSearchPages: z.number().int().min(1).max(10).default(5),
+-  maximumDetailRecords: z.number().int().min(1).max(200).default(100),
++  minimumDelayMs: z.number().int().min(0).default(0),
++  transport: z.enum(["browser", "http"]).default("browser"),
++  maximumSearchPages: z.number().int().min(1).max(200).default(5),
++  maximumDetailRecords: z.number().int().min(1).max(2_000).default(100),
+   detailFingerprintVersion: z.string().min(1).default("accela-v1"),
++  parcelIdentifierFormat: z
++    .enum(["duval-re", "broward-folio", "pima-parcel"])
++    .default("broward-folio"),
+ });
+ 
+ function text(value) {
+@@ -70,7 +78,8 @@ export function parseAccelaSearchPage(
+       .join(" "),
+   );
+   const reportedTotal = Number(
+-    /of\s+(\d+)\s+records?\s+found/i.exec(summary ?? "")?.[1] ?? NaN,
++    (/of\s+(\d+)\s+records?\s+found/i.exec(summary ?? "") ??
++      /Showing\s+\d+-\d+\s+of\s+(\d+)(?![\d+])/i.exec(summary ?? ""))?.[1] ?? NaN,
+   );
+   const references = [];
+   $('a[href*="/Cap/CapDetail.aspx"]').each((_, element) => {
+@@ -83,20 +92,39 @@ export function parseAccelaSearchPage(
+       .find("td")
+       .toArray()
+       .map((cell) => text($(cell).text()));
++    // Agencies order the grid differently; prefer the header names.
++    const headers = row
++      .closest("table")
++      .find("tr")
++      .toArray()
++      .map((tr) => $(tr).children("th, td").toArray().map((c) => text($(c).text())))
++      .find((names) => names.includes("Record Number"));
++    const column = (...names) => {
++      const index = headers?.findIndex((name) => names.includes(name)) ?? -1;
++      return index >= 0 ? (cells[index] ?? null) : undefined;
++    };
+     references.push({
+       sourceRecordId:
+         text(anchor.text()) ?? recordNumberFromUrl(detailUrl) ?? detailUrl,
+       recordNumber: text(anchor.text()),
+       detailUrl,
+-      address: cells[2] ?? null,
+-      description: cells[3] ?? null,
+-      status: cells[4] ?? null,
+-      recordType: cells[5] ?? null,
++      date: column("Date") ?? null,
++      address: column("Address") ?? (headers ? null : (cells[2] ?? null)),
++      description:
++        column("Description", "Project Name") ?? (headers ? null : (cells[3] ?? null)),
++      status: column("Status") ?? (headers ? null : (cells[4] ?? null)),
++      recordType: column("Record Type") ?? (headers ? null : (cells[5] ?? null)),
+       sourcePage,
+     });
+   });
++  // Unsubmitted applications are counted and listed, but have no record page.
++  const drafts = $('[id$="lblPermitNumber"]')
++    .toArray()
++    .filter((element) => /^\d{2}TMP-/.test($(element).text().trim()) && !$(element).closest("a").length)
++    .length;
+   return {
+     references,
++    drafts,
+     reportedTotal: Number.isInteger(reportedTotal) ? reportedTotal : null,
+     noRecords: NO_RECORDS_PATTERN.test(text($("body").text()) ?? ""),
+     hasNext: $('a[href*="__doPostBack"]').toArray().some((element) =>
+@@ -118,9 +146,11 @@ export function normalizeAccelaPermitDetail(
+   },
+ ) {
+   const $ = cheerio.load(html);
++  $("script, style, noscript").remove();
++  $("span, div, td, label").after(" ");
+   const rawText = text($("body").text()) ?? "";
+   const header =
+-    /Record\s+([A-Z0-9][A-Z0-9./_-]+)\s*:\s*(.*?)\s+Record Status:\s*(.*?)(?:Click here|Work Location|Record Details|$)/i.exec(
++    /Record\s+([A-Z0-9][A-Z0-9./_-]+)\s*:\s*(.*?)\s+Record Status:\s*(.*?)(?:Click here|Add to (?:Existing )?Collection|Work Location|Record Details|$)/i.exec(
+       rawText,
+     );
+   const permitNumber =
+@@ -128,21 +158,18 @@ export function normalizeAccelaPermitDetail(
+   const permitType = text(header?.[2]) ?? reference.recordType;
+   const status = text(header?.[3]) ?? reference.status;
+   const sourceParcel =
+-    /Parcel Number\s+([A-Z0-9-]{10,20})/i.exec(rawText)?.[1]
++    /Parcel Number:?\s*([A-Z0-9-]{8,20})/i.exec(rawText)?.[1]
+       ?.replace(/[-\s]/g, "")
+       .toUpperCase() ?? null;
+-  if (sourceParcel && sourceParcel !== requestedParcelIdentifier) {
+-    throw new PermitSourceError(
+-      `Accela detail parcel ${sourceParcel} differs from requested parcel`,
+-      { classification: "permanent", code: "accela_parcel_mismatch" },
+-    );
+-  }
++  // The parcel search returns every record linked to the parcel, but the
++  // detail page shows only the record's primary parcel (often a neighbouring
++  // lot); that parcel is kept in sourcePayload.sourceParcelIdentifier.
+   const workAddress =
+     text(/Work Location\s+(.*?)(?:\*|Record Details)/i.exec(rawText)?.[1]) ??
+     reference.address;
+   const description =
+     text(
+-      /Project Description:\s*(.*?)(?:More Details|Estimated Job Value|Parcel Number|$)/i.exec(
++      /Project Description:\s*(.*?)(?:Owner:|More Details|Estimated Job Value|Parcel Number|$)/i.exec(
+         rawText,
+       )?.[1],
+     ) ?? reference.description;
+@@ -194,7 +221,9 @@ export function normalizeAccelaPermitDetail(
+     permit_close_date: dateFromText(rawText, "Closed Date"),
+     completion_date: dateFromText(rawText, "Completion Date"),
+     expiration_date: dateFromText(rawText, "Expiration Date"),
+-    opened_date: dateFromText(rawText, "Opened Date"),
++    opened_date:
++      dateFromText(rawText, "Opened Date") ??
++      dateFromText(`Date ${reference.date ?? ""}`, "Date"),
+     source_system: config.sourceSystem,
+     county_name: countyName,
+     project_description: description,
+@@ -242,6 +271,62 @@ export function normalizeAccelaPermitDetail(
+   });
+ }
+ 
++// Spacing shared by every worker on one egress. A 429 pauses all requests for
++// the source's Retry-After and doubles the spacing; each run of clean requests
++// eases it back toward the configured minimum.
++export function createAdaptivePacer({
++  minimumDelayMs,
++  maximumDelayMs = 60_000,
++  easeAfter = 50,
++}) {
++  let delayMs = minimumDelayMs;
++  let nextAt = 0;
++  let clean = 0;
++  return {
++    get delayMs() {
++      return delayMs;
++    },
++    async wait() {
++      const now = Date.now();
++      const at = Math.max(now, nextAt);
++      nextAt = at + delayMs;
++      if (at > now) await new Promise((resolve) => setTimeout(resolve, at - now));
++    },
++    ok() {
++      clean += 1;
++      if (clean >= easeAfter && delayMs > minimumDelayMs) {
++        delayMs = Math.max(minimumDelayMs, Math.round(delayMs * 0.8));
++        clean = 0;
++      }
++    },
++    limited(retryAfterSeconds) {
++      clean = 0;
++      delayMs = Math.min(maximumDelayMs, Math.max(delayMs * 2, 1_000));
++      const seconds = Number(retryAfterSeconds) || 60;
++      nextAt = Math.max(nextAt, Date.now() + seconds * 1_000 + delayMs);
++    },
++  };
++}
++
++// Sites are paced separately; tenants behind one host share that host's limit.
++const pacersByHost = new Map();
++export function pacerForHost(url, minimumDelayMs) {
++  const host = new URL(url).host;
++  if (!pacersByHost.has(host)) {
++    pacersByHost.set(host, createAdaptivePacer({ minimumDelayMs }));
++  }
++  return pacersByHost.get(host);
++}
++
++function rateLimited(retryAfter) {
++  return new PermitSourceError("Accela rate limit (HTTP 429)", {
++    classification: "transient",
++    code: "retryable_http_status",
++    status: 429,
++    cause: { retryAfter },
++  });
++}
++
+ export function createAccelaAdapter(jurisdiction, options = {}) {
+   const config = configSchema.parse(jurisdiction.adapterConfig);
+   let browserPromise;
+@@ -275,6 +360,82 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+     return browserPromise;
+   }
+ 
++  const pacer =
++    options.pacer ?? pacerForHost(config.baseUrl, config.minimumDelayMs);
++  const http =
++    config.transport === "http"
++      ? createAccelaHttpClient({ config, pacer, rateLimited, options })
++      : null;
++
++  // Any 429 on the page (document, postback or script) pauses the pacer.
++  function checkRateLimit(page) {
++    if (page.rateLimitedAfter === undefined) return pacer.ok();
++    const retryAfter = page.rateLimitedAfter;
++    page.rateLimitedAfter = undefined;
++    pacer.limited(retryAfter);
++    throw rateLimited(retryAfter);
++  }
++
++  async function load(page, url, attempts = 4) {
++    for (let attempt = 1; ; attempt += 1) {
++      await pacer.wait();
++      await page.goto(url, {
++        waitUntil: "domcontentloaded",
++        timeout: options.timeoutMs ?? 60_000,
++      });
++      try {
++        return checkRateLimit(page);
++      } catch (error) {
++        if (attempt >= attempts) throw error;
++      }
++    }
++  }
++
++  async function openPage({ staticOnly = false } = {}) {
++    const page = await (await browser()).newPage();
++    await page.setRequestInterception(true);
++    page.on("response", (response) => {
++      if (response.status() === 429) {
++        page.rateLimitedAfter = response.headers()["retry-after"] ?? null;
++      }
++    });
++    page.on("request", (request) =>
++      SKIPPED_RESOURCES.has(request.resourceType()) ||
++      (staticOnly && request.resourceType() !== "document")
++        ? request.abort()
++        : request.continue(),
++    );
++    return page;
++  }
++
++  // Accela search and paging are in-place postbacks; wait for the result
++  // links to change (or a no-records marker) instead of a navigation.
++  async function settle(page, dom, action) {
++    const timeout = options.timeoutMs ?? 60_000;
++    const links = (selector) =>
++      [...document.querySelectorAll(selector)].map((link) => link.href).join("|");
++    const prior = await dom.evaluate(links, RESULT_LINKS);
++    await pacer.wait();
++    await Promise.allSettled([
++      Promise.any([
++        dom.waitForNavigation({ waitUntil: "domcontentloaded", timeout }),
++        dom.waitForFunction(
++          (selector, before, pattern) =>
++            [...document.querySelectorAll(selector)]
++              .map((link) => link.href)
++              .join("|") !== before ||
++            new RegExp(pattern, "i").test(document.body?.innerText ?? ""),
++          { timeout, polling: 200 },
++          RESULT_LINKS,
++          prior,
++          NO_RECORDS_PATTERN.source,
++        ),
++      ]),
++      action(),
++    ]);
++    checkRateLimit(page);
++  }
++
+   async function context(page) {
+     if (!config.contentFrameName) return page;
+     await page.waitForFrame(
+@@ -287,11 +448,13 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+   }
+ 
+   async function openSearch() {
+-    const page = await (await browser()).newPage();
+-    await page.goto(config.baseUrl, {
+-      waitUntil: "domcontentloaded",
+-      timeout: options.timeoutMs ?? 60_000,
+-    });
++    const page = await openPage();
++    try {
++      await load(page, config.baseUrl);
++    } catch (error) {
++      await page.close();
++      throw error;
++    }
+     const dom = await context(page);
+     if (!dom) {
+       await page.close();
+@@ -317,6 +480,118 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+     return { page, dom };
+   }
+ 
++  function finishSearch(references, reportedTotal, parcelIdentifier, request) {
++    const deduped = [
++      ...new Map(
++        references.map((reference) => [
++          reference.detailUrl,
++          reference,
++        ]),
++      ).values(),
++    ];
++    if (deduped.length > config.maximumDetailRecords) {
++      throw new PermitSourceError(
++        `Accela returned ${deduped.length} records; configured limit is ${config.maximumDetailRecords}`,
++        {
++          classification: "permanent",
++          code: "accela_result_limit_exceeded",
++        },
++      );
++    }
++    if (reportedTotal !== null && deduped.length !== reportedTotal) {
++      throw new PermitSourceError(
++        `Accela reported ${reportedTotal} records but ${deduped.length} unique detail links were extracted`,
++        {
++          classification: "permanent",
++          code: "accela_reconciliation_mismatch",
++        },
++      );
++    }
++    const result = deduped.map((reference) => ({
++        ...reference,
++        requestedParcelIdentifier: parcelIdentifier,
++        requestedPropertyId: request.requestedPropertyId ?? null,
++      }));
++    return Object.assign(result, {
++      reconciliation: {
++        reported: reportedTotal,
++        extracted: deduped.length,
++      },
++    });
++  }
++
++  function directReference(html, url, sourcePage) {
++    const directText = text(cheerio.load(html)("body").text());
++    const recordNumber =
++      /Record\s+([A-Z0-9][A-Z0-9./_-]+)/i.exec(directText ?? "")?.[1] ??
++      recordNumberFromUrl(url);
++    if (!recordNumber) {
++      throw new PermitSourceError(
++        "Accela direct detail redirect has no stable record number",
++        {
++          classification: "permanent",
++          code: "accela_direct_detail_identity_missing",
++        },
++      );
++    }
++    return {
++      sourceRecordId: recordNumber,
++      recordNumber,
++      detailUrl: url,
++      date: null,
++      address: null,
++      description: null,
++      status: null,
++      recordType: null,
++      sourcePage,
++    };
++  }
++
++  async function searchOverHttp(parcelIdentifier, request) {
++    const pages = await http.search(parcelIdentifier, config.maximumSearchPages);
++    const references = [];
++    let reportedTotal = null;
++    let drafts = 0;
++    for (const [index, page] of pages.entries()) {
++      if (/\/Cap\/CapDetail\.aspx/i.test(page.url)) {
++        references.push(directReference(page.text, page.url, index + 1));
++        reportedTotal = 1;
++        break;
++      }
++      const parsed = parseAccelaSearchPage(page.text, {
++        pageUrl: page.url,
++        sourcePage: index + 1,
++      });
++      references.push(...parsed.references);
++      drafts += parsed.drafts;
++      // Long lists say "100+" until the last page.
++      reportedTotal = parsed.reportedTotal ?? reportedTotal;
++      if (index === pages.length - 1 && references.length + drafts === 0 && !parsed.noRecords) {
++        throw new PermitSourceError(
++          "Accela returned neither records nor a no-records marker",
++          { classification: "permanent", code: "accela_ambiguous_empty_result" },
++        );
++      }
++    }
++    return finishSearch(
++      references,
++      reportedTotal === null ? null : reportedTotal - drafts,
++      parcelIdentifier,
++      request,
++    );
++  }
++
++  function detailContext(reference) {
++    return {
++      countyKey: options.countyKey ?? "broward",
++      countyName: options.countyName ?? "Broward",
++      jurisdiction,
++      config,
++      requestedParcelIdentifier: reference.requestedParcelIdentifier,
++      requestedPropertyId: reference.requestedPropertyId,
++    };
++  }
++
+   return {
+     key: "accela",
+     async probe() {
+@@ -330,56 +605,41 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+     },
+ 
+     async searchParcel(rawParcelIdentifier, request = {}) {
+-      const parcelIdentifier =
+-        normalizeBrowardParcelIdentifier(rawParcelIdentifier);
++      const parcelIdentifier = normalizeParcelIdentifierForFormat(
++        config.parcelIdentifierFormat,
++        rawParcelIdentifier,
++      );
++      if (http) return searchOverHttp(parcelIdentifier, request);
+       const { page, dom } = await openSearch();
+       try {
+         for (const selector of [SELECTORS.startDate, SELECTORS.endDate]) {
+           if (await dom.$(selector)) {
++            // No change event: it fires a postback that can reset the form.
+             await dom.$eval(selector, (element) => {
+               element.value = "";
+-              element.dispatchEvent(new Event("change", { bubbles: true }));
+             });
+           }
+         }
+         await dom.type(SELECTORS.parcel, parcelIdentifier);
+-        await Promise.allSettled([
+-          dom.waitForNavigation({
+-            waitUntil: "domcontentloaded",
+-            timeout: options.timeoutMs ?? 60_000,
+-          }),
+-          dom.click(SELECTORS.submit),
+-        ]);
++        // Never let an empty search read as "no records".
++        const typed = await dom.$eval(
++          SELECTORS.parcel,
++          (element) => element.value,
++        );
++        if (typed.trim().toUpperCase() !== parcelIdentifier) {
++          throw new PermitSourceError(
++            "Accela search ran without the requested parcel",
++            { classification: "transient", code: "accela_search_input_lost" },
++          );
++        }
++        await settle(page, dom, () => dom.click(SELECTORS.submit));
+ 
+         const references = [];
+         let reportedTotal = null;
+         for (let sourcePage = 1; ; sourcePage += 1) {
+           const pageHtml = await dom.content();
+           if (/\/Cap\/CapDetail\.aspx/i.test(dom.url())) {
+-            const directText = text(cheerio.load(pageHtml)("body").text());
+-            const recordNumber =
+-              /Record\s+([A-Z0-9][A-Z0-9./_-]+)/i.exec(
+-                directText ?? "",
+-              )?.[1] ?? recordNumberFromUrl(dom.url());
+-            if (!recordNumber) {
+-              throw new PermitSourceError(
+-                "Accela direct detail redirect has no stable record number",
+-                {
+-                  classification: "permanent",
+-                  code: "accela_direct_detail_identity_missing",
+-                },
+-              );
+-            }
+-            references.push({
+-              sourceRecordId: recordNumber,
+-              recordNumber,
+-              detailUrl: dom.url(),
+-              address: null,
+-              description: null,
+-              status: null,
+-              recordType: null,
+-              sourcePage,
+-            });
++            references.push(directReference(pageHtml, dom.url(), sourcePage));
+             reportedTotal = 1;
+             break;
+           }
+@@ -410,69 +670,40 @@ export function createAccelaAdapter(jurisdiction, options = {}) {
+               },
+             );
+           }
+-          await Promise.allSettled([
+-            dom.waitForNavigation({
+-              waitUntil: "domcontentloaded",
+-              timeout: options.timeoutMs ?? 60_000,
+-            }),
++          await settle(page, dom, () =>
+             dom.evaluate(() => {
+               const next = [...document.querySelectorAll("a")].find((anchor) =>
+                 /^next\s*>?$/i.test(anchor.textContent?.trim() ?? ""),
+               );
+               next?.click();
+             }),
+-          ]);
+-        }
+-
+-        const deduped = [
+-          ...new Map(
+-            references.map((reference) => [
+-              reference.detailUrl,
+-              reference,
+-            ]),
+-          ).values(),
+-        ];
+-        if (deduped.length > config.maximumDetailRecords) {
+-          throw new PermitSourceError(
+-            `Accela returned ${deduped.length} records; configured limit is ${config.maximumDetailRecords}`,
+-            {
+-              classification: "permanent",
+-              code: "accela_result_limit_exceeded",
+-            },
+-          );
+-        }
+-        if (reportedTotal !== null && deduped.length !== reportedTotal) {
+-          throw new PermitSourceError(
+-            `Accela reported ${reportedTotal} records but ${deduped.length} unique detail links were extracted`,
+-            {
+-              classification: "permanent",
+-              code: "accela_reconciliation_mismatch",
+-            },
+           );
+         }
+-        const result = deduped.map((reference) => ({
+-            ...reference,
+-            requestedParcelIdentifier: parcelIdentifier,
+-            requestedPropertyId: request.requestedPropertyId ?? null,
+-          }));
+-        return Object.assign(result, {
+-          reconciliation: {
+-            reported: reportedTotal,
+-            extracted: deduped.length,
+-          },
+-        });
++
++        return finishSearch(references, reportedTotal, parcelIdentifier, request);
+       } finally {
+         await page.close();
+       }
+     },
+ 
+     async fetchPermitDetail(reference) {
+-      const page = await (await browser()).newPage();
++      if (http) {
++        const sections = await http.detail(reference.detailUrl);
++        return normalizedPermitRecordSchema.parse(
++          enrichAccelaRecord(
++            normalizeAccelaPermitDetail(
++              sections.record.text,
++              reference,
++              detailContext(reference),
++            ),
++            sections,
++          ),
++        );
++      }
++      // Detail pages are server-rendered: load the document only.
++      const page = await openPage({ staticOnly: true });
+       try {
+-        await page.goto(reference.detailUrl, {
+-          waitUntil: "domcontentloaded",
+-          timeout: options.timeoutMs ?? 60_000,
+-        });
++        await load(page, reference.detailUrl);
+         return normalizeAccelaPermitDetail(
+           await page.content(),
+           reference,
+diff --git a/skills/use-oracle/runtime/src/permits/adapters/index.mjs b/skills/use-oracle/runtime/src/permits/adapters/index.mjs
+index 08d68a58..a01e1ee2 100644
+--- a/skills/use-oracle/runtime/src/permits/adapters/index.mjs
++++ b/skills/use-oracle/runtime/src/permits/adapters/index.mjs
+@@ -3,9 +3,11 @@ import { createArcgisFeatureServiceAdapter } from "./arcgis-feature-service.mjs"
+ import { createBcsPosseAdapter } from "./bcs-posse.mjs";
+ import { createClick2GovAdapter } from "./click2gov.mjs";
+ import { createCitizenserveAdapter } from "./citizenserve.mjs";
++import { createMaranaCityViewAdapter } from "./marana-cityview.mjs";
+ import { createCoconutCreekStatusAdapter } from "./coconut-creek-status.mjs";
+ import { createJaxEpicsAdapter } from "./jaxepics.mjs";
+ import { createSmartGovAdapter } from "./smartgov.mjs";
++import { createSmartGovHttpAdapter } from "./smartgov-http.mjs";
+ import { createTylerCivicAccessAdapter } from "./tyler-civic-access.mjs";
+ import { createTylerEsuiteAdapter } from "./tyler-esuite.mjs";
+ 
+@@ -15,9 +17,11 @@ const adapterFactories = Object.freeze({
+   "bcs-posse": createBcsPosseAdapter,
+   click2gov: createClick2GovAdapter,
+   citizenserve: createCitizenserveAdapter,
++  cityview: createMaranaCityViewAdapter,
+   "coconut-creek-status": createCoconutCreekStatusAdapter,
+   jaxepics: createJaxEpicsAdapter,
+   smartgov: createSmartGovAdapter,
++  "smartgov-http": createSmartGovHttpAdapter,
+   "tyler-civic-access": createTylerCivicAccessAdapter,
+   "tyler-esuite": createTylerEsuiteAdapter,
+ });
+diff --git a/skills/use-oracle/runtime/src/permits/backfill-executor.mjs b/skills/use-oracle/runtime/src/permits/backfill-executor.mjs
+index 42ff3efd..c9d1d8db 100644
+--- a/skills/use-oracle/runtime/src/permits/backfill-executor.mjs
++++ b/skills/use-oracle/runtime/src/permits/backfill-executor.mjs
+@@ -27,7 +27,7 @@ import { permitProfileDigest } from "../counties/permit-profile.mjs";
+ function sourceFingerprint(plan, task) {
+   return sha256Json({
+     countyKey: plan.countyKey,
+-    profileSha256: plan.profileSha256,
++    profileSha256: plan.scopeSha256 ?? plan.profileSha256,
+     jurisdictionKey: task.jurisdictionKey,
+     sourceKey: task.sourceKey,
+     detailFingerprintVersion: task.detailFingerprintVersion,
+@@ -112,21 +112,38 @@ async function mapConcurrent(values, concurrency, mapper) {
+   return results;
+ }
+ 
+-async function* deltaCandidates(filePath, profile, task) {
++async function* deltaCandidates(filePath, profile, task, shard) {
+   for await (const property of readPermitProperties(filePath)) {
+     const jurisdiction = routePermitJurisdiction(
+       profile,
+       property.city ?? property.workAddress,
+     );
+     if (jurisdiction?.key !== task.jurisdictionKey) continue;
+-    yield {
++    const candidate = {
+       ...property,
+       parcelIdentifier: normalizePermitParcelIdentifier(
+         profile,
+         property.parcelIdentifier,
+       ),
+     };
++    if (shard && shardOf(task, candidate, shard.count) !== shard.index) continue;
++    yield candidate;
++  }
++}
++
++/** Stable shard of a parcel, so every machine running one plan agrees. */
++export function shardOf(task, property, count) {
++  return parseInt(sha256Json(candidateKey(task, property)).slice(0, 8), 16) % count;
++}
++
++function parseShard(value) {
++  if (value == null) return null;
++  const match = /^(\d+)\/(\d+)$/.exec(value);
++  const [index, count] = match ? [Number(match[1]), Number(match[2])] : [];
++  if (!match || count < 1 || index >= count) {
++    throw new Error("--shard must be <index>/<count> with index below count");
+   }
++  return { index, count };
+ }
+ 
+ async function* repairCandidates(filePath, profile, plan, task) {
+@@ -402,15 +419,18 @@ async function executeArcgisTask({
+ }
+ 
+ function assertPlanMatchesProfile(plan, profile) {
++  const jurisdictions = [
++    ...new Set(plan.tasks.map((task) => task.jurisdictionKey)),
++  ];
++  // Plans made before scoping carry only the whole-profile digest.
+   if (
+     plan.countyKey !== profile.countyKey ||
+-    plan.profileSha256 !== permitProfileDigest(profile)
++    (plan.scopeSha256
++      ? plan.scopeSha256 !== permitProfileDigest(profile, jurisdictions)
++      : plan.profileSha256 !== permitProfileDigest(profile))
+   ) {
+     throw new Error("Permit plan does not match the current county profile");
+   }
+-  const jurisdictions = [
+-    ...new Set(plan.tasks.map((task) => task.jurisdictionKey)),
+-  ];
+   const expected = harvestablePermitSources(profile, jurisdictions).map(
+     (source) => `${source.jurisdictionKey}/${source.sourceKey}`,
+   );
+@@ -498,6 +518,7 @@ export async function executePermitBackfillPlan({
+   state,
+   concurrency = 1,
+   pageConcurrency = 1,
++  shard: shardValue = null,
+   adapterFactory = createPermitAdapterForSource,
+   clock = Date.now,
+ }) {
+@@ -525,6 +546,10 @@ export async function executePermitBackfillPlan({
+   ) {
+     throw new Error("ArcGIS page concurrency must be between 1 and 4");
+   }
++  const shard = parseShard(shardValue);
++  if (shard && plan.mode !== "delta") {
++    throw new Error("--shard applies only to delta plans");
++  }
+   assertPlanMatchesProfile(plan, profile);
+   await verifyExecutionInputs({
+     plan,
+@@ -552,6 +577,7 @@ export async function executePermitBackfillPlan({
+     const adapter = adapterFactory(
+       definition.jurisdiction,
+       definition.source,
++      { countyKey: profile.countyKey, countyName: profile.countyName },
+     );
+     if (!adapter) {
+       throw new Error(
+@@ -586,7 +612,7 @@ export async function executePermitBackfillPlan({
+       } else {
+         const candidates =
+           plan.mode === "delta"
+-            ? deltaCandidates(propertiesPath, profile, task)
++            ? deltaCandidates(propertiesPath, profile, task, shard)
+             : repairCandidates(
+                 manifestPath,
+                 profile,
+@@ -637,7 +663,8 @@ export async function executePermitBackfillPlan({
+   );
+   for (const result of taskResults.filter(
+     (taskResult) =>
+-      plan.mode === "delta" && taskResult.status === "complete",
++      // A shard covers part of the parcels, so it never closes the window.
++      !shard && plan.mode === "delta" && taskResult.status === "complete",
+   )) {
+       const task = plan.tasks.find(
+         (candidate) => candidate.taskId === result.taskId,
+@@ -676,6 +703,7 @@ export async function executePermitBackfillPlan({
+         ? "blocked"
+         : "complete",
+     taskCount: taskResults.length,
++    shard,
+     excludedBlockedSourceCount: plan.excludedSources.length,
+     stablePermitRecordCount: await state.recordCount(),
+     taskResults,
+diff --git a/skills/use-oracle/runtime/src/permits/backfill-plan.mjs b/skills/use-oracle/runtime/src/permits/backfill-plan.mjs
+index 5bb04ea4..9f84d307 100644
+--- a/skills/use-oracle/runtime/src/permits/backfill-plan.mjs
++++ b/skills/use-oracle/runtime/src/permits/backfill-plan.mjs
+@@ -104,6 +104,7 @@ export const permitBackfillPlanSchema = z
+     schemaVersion: z.literal(PERMIT_BACKFILL_PLAN_VERSION),
+     countyKey: z.string().regex(KEY_PATTERN),
+     profileSha256: z.string().regex(SHA256_PATTERN),
++    scopeSha256: z.string().regex(SHA256_PATTERN).optional(),
+     mode: z.enum(["delta", "repair"]),
+     throughDate: z.string().regex(DATE_PATTERN).nullable(),
+     inputs: z
+@@ -250,11 +251,14 @@ export function validatePermitBackfillPlan(value) {
+ export async function createPermitBackfillPlan(profile, rawOptions) {
+   const options = optionsSchema.parse(rawOptions);
+   const readiness = assertPermitProfileReady(profile);
+-  const profileSha256 = permitProfileDigest(profile);
+   const definitions = harvestablePermitSources(
+     profile,
+     options.jurisdictionKeys,
+   );
++  const profileSha256 = permitProfileDigest(profile);
++  const scopeSha256 = permitProfileDigest(profile, [
++    ...new Set(definitions.map((definition) => definition.jurisdictionKey)),
++  ]);
+   let properties = null;
+   let repairManifest = null;
+   let checkpointsDescriptor = null;
+@@ -347,7 +351,7 @@ export async function createPermitBackfillPlan(profile, rawOptions) {
+         : null;
+     const fingerprintInput = {
+       countyKey: profile.countyKey,
+-      profileSha256,
++      profileSha256: scopeSha256,
+       mode: options.mode,
+       runClass,
+       jurisdictionKey: definition.jurisdictionKey,
+@@ -422,6 +426,7 @@ export async function createPermitBackfillPlan(profile, rawOptions) {
+     schemaVersion: PERMIT_BACKFILL_PLAN_VERSION,
+     countyKey: profile.countyKey,
+     profileSha256,
++    scopeSha256,
+     mode: options.mode,
+     throughDate: options.throughDate,
+     inputs: {
+diff --git a/skills/use-oracle/runtime/src/permits/backfill-state.mjs b/skills/use-oracle/runtime/src/permits/backfill-state.mjs
+index 04c3b121..6bd5155a 100644
+--- a/skills/use-oracle/runtime/src/permits/backfill-state.mjs
++++ b/skills/use-oracle/runtime/src/permits/backfill-state.mjs
+@@ -61,7 +61,16 @@ export class DurablePermitBackfillState {
+     this.fencingToken = null;
+   }
+ 
+-  async withGuard(operation) {
++  withGuard(operation) {
++    // Serialize guard use inside one process; the directory guard only fences other processes.
++    const run = (this.guardQueue ?? Promise.resolve()).then(() =>
++      this.withProcessGuard(operation),
++    );
++    this.guardQueue = run.catch(() => {});
++    return run;
++  }
++
++  async withProcessGuard(operation) {
+     await mkdir(this.controlDir, { recursive: true });
+     let guardOwned = false;
+     for (let attempt = 0; attempt < 3 && !guardOwned; attempt += 1) {
+@@ -138,13 +147,11 @@ export class DurablePermitBackfillState {
+     if (!Number.isInteger(this.fencingToken)) {
+       throw new Error("Permit backfill writer has not acquired a lease");
+     }
++    // Expiry only lets another writer take over, and a takeover bumps the
++    // token; an expired lease with our token (say, after the machine slept)
++    // is still ours, and the next commit renews it.
+     const lease = await readJsonIfExists(this.leasePath);
+-    const now = this.clock();
+-    if (
+-      lease?.ownerId !== this.ownerId ||
+-      lease?.fencingToken !== this.fencingToken ||
+-      Date.parse(lease.expiresAt) <= now
+-    ) {
++    if (lease?.ownerId !== this.ownerId || lease?.fencingToken !== this.fencingToken) {
+       throw new Error("Permit backfill fencing token is stale or expired");
+     }
+     return lease;
+diff --git a/skills/use-oracle/runtime/src/permits/normalization.mjs b/skills/use-oracle/runtime/src/permits/normalization.mjs
+index 92d9d549..1f3f9313 100644
+--- a/skills/use-oracle/runtime/src/permits/normalization.mjs
++++ b/skills/use-oracle/runtime/src/permits/normalization.mjs
+@@ -35,11 +35,38 @@ export function normalizeBrowardParcelIdentifier(value) {
+   return normalized;
+ }
+ 
+-export function normalizePermitParcelIdentifier(profile, value) {
+-  if (profile.parcelIdentifierFormat === "broward-folio") {
+-    return normalizeBrowardParcelIdentifier(value);
++export function normalizePimaParcelIdentifier(value) {
++  const normalized = String(value ?? "")
++    .trim()
++    .toUpperCase()
++    .replace(/[-\s]/g, "");
++  if (!/^\d{8}[0-9A-Z]$/.test(normalized)) {
++    throw new PermitSourceError(
++      `Invalid Pima parcel "${String(value ?? "")}"`,
++      {
++        classification: "permanent",
++        code: "invalid_parcel_identifier",
++      },
++    );
+   }
+-  return normalizeDuvalParcelIdentifier(value);
++  return normalized;
++}
++
++const PARCEL_NORMALIZERS = {
++  "broward-folio": normalizeBrowardParcelIdentifier,
++  "duval-re": normalizeDuvalParcelIdentifier,
++  "pima-parcel": normalizePimaParcelIdentifier,
++};
++
++export function normalizeParcelIdentifierForFormat(format, value) {
++  return PARCEL_NORMALIZERS[format ?? "duval-re"](value);
++}
++
++export function normalizePermitParcelIdentifier(profile, value) {
++  return normalizeParcelIdentifierForFormat(
++    profile.parcelIdentifierFormat,
++    value,
++  );
+ }
+ 
+ export function normalizeSourcePayload(value) {
+diff --git a/skills/use-oracle/runtime/tests/broward-backfill-hardening.test.mjs b/skills/use-oracle/runtime/tests/broward-backfill-hardening.test.mjs
+index 97dc4989..2a13df9e 100644
+--- a/skills/use-oracle/runtime/tests/broward-backfill-hardening.test.mjs
++++ b/skills/use-oracle/runtime/tests/broward-backfill-hardening.test.mjs
+@@ -1,6 +1,7 @@
+ import {
+   copyFile,
+   mkdtemp,
++  readFile,
+   rm,
+   writeFile,
+ } from "node:fs/promises";
+@@ -577,6 +578,68 @@ describe("durable resume and source routing", () => {
+     }
+   });
+ 
++  it("splits one plan into disjoint shards that never close the window", async () => {
++    const directory = await temporaryDirectory();
++    const definitions = harvestablePermitSources(browardPermitProfile, ["hollywood"]);
++    const rows = Array.from({ length: 12 }, (_, index) => property(index + 1));
++    const { propertiesPath, checkpointsPath } = await deltaInputs(directory, definitions, rows);
++    const plan = await createPermitBackfillPlan(browardPermitProfile, {
++      mode: "delta",
++      throughDate: "2026-09-09",
++      initialFromDate: null,
++      propertiesPath,
++      manifestPath: null,
++      checkpointsPath,
++      jurisdictionKeys: ["hollywood"],
++    });
++    const searched = [];
++    for (const shard of ["0/3", "1/3", "2/3"]) {
++      const outputDir = path.join(directory, `run-${shard[0]}`);
++      const state = new DurablePermitBackfillState({ outputDir, ownerId: `shard-${shard[0]}` });
++      await state.acquire();
++      try {
++        const summary = await executePermitBackfillPlan({
++          rawPlan: plan,
++          approvedPlanDigest: plan.planDigest,
++          profile: browardPermitProfile,
++          propertiesPath,
++          checkpointsPath,
++          state,
++          shard,
++          adapterFactory: () => ({
++            async searchParcel(parcel) {
++              searched.push(parcel);
++              return [];
++            },
++          }),
++        });
++        expect(summary.shard).toEqual({ index: Number(shard[0]), count: 3 });
++        const { sources } = JSON.parse(
++          await readFile(path.join(outputDir, "source-checkpoints.json"), "utf8"),
++        );
++        expect(sources[0].throughDate).toBe("2026-09-08");
++      } finally {
++        await state.release();
++      }
++    }
++    expect(searched.sort()).toEqual(rows.map((row) => row.parcel_identifier).sort());
++  });
++
++  it("keeps an expired lease no one took over, as after sleep", async () => {
++    const directory = await temporaryDirectory();
++    let now = Date.parse("2026-09-09T00:00:00.000Z");
++    const writer = new DurablePermitBackfillState({
++      outputDir: directory,
++      ownerId: "writer-one",
++      leaseMs: 1_000,
++      clock: () => now,
++    });
++    await writer.acquire();
++    now += 60_000;
++    const lease = await writer.renew();
++    expect(lease.fencingToken).toBe(1);
++  });
++
+   it("fences expired writers and deduplicates stable permit IDs", async () => {
+     const directory = await temporaryDirectory();
+     let now = Date.parse("2026-09-09T00:00:00.000Z");
+diff --git a/skills/use-oracle/runtime/tests/broward-permit-rollout.test.mjs b/skills/use-oracle/runtime/tests/broward-permit-rollout.test.mjs
+index 2344e229..f3a8ce4f 100644
+--- a/skills/use-oracle/runtime/tests/broward-permit-rollout.test.mjs
++++ b/skills/use-oracle/runtime/tests/broward-permit-rollout.test.mjs
+@@ -164,6 +164,15 @@ describe("Broward adapter fixtures", () => {
+     expect(record.sourcePayload.detailFingerprintVersion).toBe(
+       "accela-broward-v1",
+     );
++    // A record the parcel search linked stays under the requested parcel
++    // even when its detail page shows another (primary) parcel.
++    const linked = normalizeAccelaPermitDetail(html, page.references[0], {
++      jurisdiction: entry,
++      config: entry.adapterConfig,
++      requestedParcelIdentifier: "514111160210",
++    });
++    expect(linked.parcel_identifier).toBe("514111160210");
++    expect(linked.sourcePayload.sourceParcelIdentifier).toBe("514111160200");
+   });
+ 
+   it("normalizes BCS stable identity, source folio, and contractor", async () => {
+diff --git a/skills/use-oracle/runtime/tests/permit-profile-contracts.test.mjs b/skills/use-oracle/runtime/tests/permit-profile-contracts.test.mjs
+index 9380d35f..108c2450 100644
+--- a/skills/use-oracle/runtime/tests/permit-profile-contracts.test.mjs
++++ b/skills/use-oracle/runtime/tests/permit-profile-contracts.test.mjs
+@@ -55,6 +55,18 @@ describe("permit profiles", () => {
+     expect(permitProfileDigest(profile)).toMatch(/^[a-f0-9]{64}$/);
+   });
+ 
++  it("scopes the digest so editing one jurisdiction keeps another's", () => {
++    const edited = structuredClone(duvalPermitProfile);
++    const [first, second] = edited.jurisdictions;
++    second.name = `${second.name} (edited)`;
++    expect(permitProfileDigest(edited, [first.key])).toBe(
++      permitProfileDigest(duvalPermitProfile, [first.key]),
++    );
++    expect(permitProfileDigest(edited)).not.toBe(
++      permitProfileDigest(duvalPermitProfile),
++    );
++  });
++
+   it("rejects a supported jurisdiction without a public history adapter", () => {
+     const invalid = structuredClone(duvalPermitProfile);
+     invalid.jurisdictions[0].status = "supported";
