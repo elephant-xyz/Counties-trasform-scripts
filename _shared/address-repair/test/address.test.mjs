@@ -70,8 +70,19 @@ test('deterministic: same input, same output', () => {
   assert.equal(JSON.stringify(parseAddress(t)), JSON.stringify(parseAddress(t)));
 });
 
-test('unit rule (D3)', () => {
-  assert.equal(unitRequired({ propertyType: 'Condominium' }), true);
+test('unit rule (D3), property kinds exactly as the lexicon property_has_address rule', () => {
+  assert.equal(unitRequired({ propertyType: 'Unit' }), true);
+  assert.equal(unitRequired({ ownershipEstateType: 'Condominium' }), true);
+  assert.equal(unitRequired({ ownershipEstateType: 'Timeshare' }), true);
+  assert.equal(unitRequired({ ownershipEstateType: 'NonWarrantableCondo' }), true);
+  assert.equal(unitRequired({ structureForm: 'ApartmentUnit' }), true);
+  assert.equal(unitRequired({ structureForm: 'Loft' }), true);
+  // A whole apartment complex (Dallas 00000119032000000, 1917 ASHBY ST) needs no unit; nor does a property_type
+  // the lexicon rule does not name, unless its estate or structure form does.
+  assert.equal(unitRequired({ propertyType: 'Apartment', structureForm: 'MultiFamily5Plus' }), false);
+  assert.equal(unitRequired({ propertyType: 'Apartment' }), false);
+  assert.equal(unitRequired({ propertyType: 'Condominium' }), false);
+  assert.equal(unitRequired({ propertyType: 'Condominium', ownershipEstateType: 'Condominium' }), true);
   assert.equal(unitRequired({ ownershipEstateType: 'Cooperative' }), true);
   assert.equal(unitRequired({ propertyType: 'SingleFamily', parcelsAtStreetAddress: 3 }), true);
   assert.equal(unitRequired({ propertyType: 'SingleFamily' }), false);

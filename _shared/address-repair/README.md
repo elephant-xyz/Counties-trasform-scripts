@@ -19,8 +19,10 @@ no model, no network.
 
 ## The rules, in short
 - **Site addresses only** (the property's own address), not owner mailing addresses.
-- **Unit required** when the property is condo-like, or when two or more **homes** share one street address
-  (a home and its empty lot sharing an address is not a unit).
+- **Unit required** exactly where the lexicon's `property_has_address` rule requires one (property_type `Unit`,
+  ownership_estate_type `Condominium`/`Cooperative`/`Timeshare`/`NonWarrantableCondo`, structure_form
+  `ApartmentUnit`/`Loft`; pass `structureForm`), or when two or more **homes** share one street address (a home and
+  its empty lot sharing an address is not a unit). A whole apartment complex needs no unit.
 - **Two-letter county suffixes** `CR` (Cir), `BV` (Blvd), `PY` (Pkwy), `TL` (Trl), as Mecklenburg NC writes them, are
   tried only for a text that is `UNPARSEABLE` without them, and only as the street's last word not right after a number
   (`CR 23`, `OAK ST 140 CR` are county roads). An address that parses today never changes.
