@@ -25,7 +25,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 eac03db49e5262ca3b92c6ddb63895654643285c73529ee57d8c5d838b63e46d
+// master sha256 f2c6316b26b8cd87f4eaf113bf9c25637ffae68c411a103d0d39bce619582eff
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -430,6 +430,9 @@ function parseOne(text, hint, twoLetter) {
     if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
   }
   if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // "2211 THE CIRCLE" (Wake; the roll's street name is THE CIRCLE): an article alone is not a street name, so the
+  // suffix word is part of the name and there is no suffix.
+  if (suffix && nameToks.length === 1 && nameToks[0] === 'THE') { nameToks = ['THE', toks[sIdx]]; suffix = null; }
   // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
   if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
   const name = nameToks.join(' ');

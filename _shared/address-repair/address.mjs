@@ -186,6 +186,9 @@ function parseOne(text, hint, twoLetter) {
     if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
   }
   if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // "2211 THE CIRCLE" (Wake; the roll's street name is THE CIRCLE): an article alone is not a street name, so the
+  // suffix word is part of the name and there is no suffix.
+  if (suffix && nameToks.length === 1 && nameToks[0] === 'THE') { nameToks = ['THE', toks[sIdx]]; suffix = null; }
   // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
   if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
   const name = nameToks.join(' ');

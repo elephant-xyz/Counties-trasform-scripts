@@ -254,3 +254,41 @@ test('ambiguous units stay rejected (Cobb, Harris, Fulton)', () => {
   assert.equal(parseAddress('1540 SILVERPINES RD 1/540, HOUSTON, TX 77062').reason, 'UNPARSEABLE');
   assert.equal(parseAddress('5400 ROSWELL RD NE O 4').reason, 'UNPARSEABLE');
 });
+
+test('"THE" plus a suffix word is the whole street name (Wake)', () => {
+  const x = f('2211 THE CIRCLE, RALEIGH, NC 27608');
+  assert.deepEqual([x.street_name, x.street_suffix_type], ['THE CIRCLE', null]);
+  assert.deepEqual([f('12 THE CIRCLE N').street_name, f('12 THE CIRCLE N').street_post_directional_text], ['THE CIRCLE', 'N']);
+  // A name with more words keeps its suffix.
+  assert.deepEqual([f('100 THE OAKS DR').street_name, f('100 THE OAKS DR').street_suffix_type], ['THE OAKS', 'Dr']);
+});
+
+test('1,000-parcel samples: cases left as they are, on purpose', () => {
+  // The lexicon street_name pattern forbids a lone E/N/S/W word, so this name cannot be published as written (Bexar 155129).
+  assert.equal(parseAddress('3718 W CESAR E CHAVEZ BLVD, SAN ANTONIO, TX 78207').reason, 'SCHEMA_PATTERN_FAIL');
+  // PVT (Mecklenburg private-road marker) and RET (Wake roll unit "RET B") are not Pub 28 words.
+  assert.equal(parseAddress('6621 GAYWIND DR PVT').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('702 ABEL ALY RET B, RALEIGH, NC 27604').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('8920 CONWAY RIDGE CRSG, KNIGHTDALE, NC 27545').reason, 'UNPARSEABLE');
+  // No suffix and a unit with no designator: not safe to split (Hillsborough).
+  assert.equal(parseAddress('1101 E KENNEDY W-1H').reason, 'SCHEMA_PATTERN_FAIL');
+  // Pub 28 reads a trailing direction after the suffix as post-directional, and a leading spelled-out direction before
+  // another name word as pre-directional; a county roll that says otherwise is checked by that county's handler.
+  assert.equal(f('308 W MILLBROOK RD E, RALEIGH, NC 27609').street_post_directional_text, 'E');
+  assert.deepEqual([f('100 SOUTH BEACH PKWY').street_pre_directional_text, f('100 SOUTH BEACH PKWY').street_name], ['S', 'BEACH']);
+});
+
+test('Georgia 1,000-parcel samples: non-Pub 28 words, lexicon limits and combined units stay rejected', () => {
+  // TRC, PTE, OVLK/OVRLK are not Pub 28 forms (Trace is TRCE; Pub 28 and the lexicon have no Pointe or Overlook).
+  assert.equal(parseAddress('5150 FOREST RUN TRC').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('1787 BELMONT CREEK PTE').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('1169 BENNETT CREEK OVLK').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('7066 SILVER BEND OVRLK').reason, 'UNPARSEABLE');
+  // UN is Pub 28's abbreviation for the suffix Union, not a unit designator.
+  assert.equal(parseAddress('3615 BRASELTON HWY UN 204F, BUFORD, GA 30519').reason, 'UNPARSEABLE');
+  // The lexicon street_name pattern refuses a lone E inside the name.
+  assert.equal(parseAddress('575 JOSEPH E LOWERY BLVD NW').reason, 'SCHEMA_PATTERN_FAIL');
+  // A building and a unit in one slash pair do not fit the one unit_identifier field without inventing a format.
+  assert.equal(parseAddress('3225 SHALLOWFORD RD BLDG/UNIT 600/630').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('625 AUNT LUCY LN SUITE/UNIT 4/2').reason, 'UNPARSEABLE');
+});

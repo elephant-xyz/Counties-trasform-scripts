@@ -26,7 +26,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 dbbdc14fbbde5a8da9fe07a34fef584b78e72992e44372ed4dea4e66f72a5658
+// master sha256 f2c6316b26b8cd87f4eaf113bf9c25637ffae68c411a103d0d39bce619582eff
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -328,6 +328,16 @@ function splitLine(text, hint) {
     return out;
   }
   let last = parts[parts.length - 1];
+  // "5534 ROSILLO HILL, SAN ANTONIO, 78222" (Bexar TX): a bare ZIP as the last segment, the city before it, no state.
+  // The state is taken only when the text has one ("SAN ANTONIO TX, 78222"), never assumed.
+  const zipOnly = last.match(/^(\d{5})(?:-?(\d{4}))?$/);
+  if (zipOnly && parts.length >= 3) {
+    const cs = parts[parts.length - 2].match(new RegExp(`^(?:(.*?)\\s+)?(${STATE_CODES})$`));
+    out.city = cs ? (cs[1] || null) : parts[parts.length - 2];
+    out.state = cs ? cs[2] : null;
+    out.zip = zipOnly[1]; out.zip4 = zipOnly[2] && zipOnly[2] !== '0000' ? zipOnly[2] : null;
+    return out;
+  }
   // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
   const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
   if (cz && !/(^|\s)[A-Z]{2}$/.test(cz[1].trim())) {
@@ -363,7 +373,8 @@ function parseOne(text, hint, twoLetter) {
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
   const line = splitLine(String(text), hint);
   // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
-  let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  // A backtick is a mistyped apostrophe and is dropped the same way (Denton TX writes suffix "BLVD`"), so it cannot hide a suffix.
+  let toks = line.street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
   if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
 
   // House number (keep "1/2" with it).
@@ -420,6 +431,9 @@ function parseOne(text, hint, twoLetter) {
     if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
   }
   if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // "2211 THE CIRCLE" (Wake; the roll's street name is THE CIRCLE): an article alone is not a street name, so the
+  // suffix word is part of the name and there is no suffix.
+  if (suffix && nameToks.length === 1 && nameToks[0] === 'THE') { nameToks = ['THE', toks[sIdx]]; suffix = null; }
   // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
   if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
   const name = nameToks.join(' ');

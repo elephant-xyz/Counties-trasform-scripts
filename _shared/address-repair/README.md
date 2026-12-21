@@ -26,8 +26,9 @@ no model, no network.
   (`CR 23`, `OAK ST 140 CR` are county roads). An address that parses today never changes.
 - **City and ZIP with no state** (`5534 ROSILLO HILL, SAN ANTONIO, 78222`, Bexar TX): the bare ZIP is the ZIP, the
   part before it the city; the state stays empty, never assumed.
+- **`THE` plus a suffix word is the whole name** (`2211 THE CIRCLE`, Wake): an article alone is not a street name.
 - **Only USPS Publication 28 words** are read as suffixes or unit designators. Other county abbreviations (`PNT`,
-  `TR`, `CRSG`, unit word `UN`) and ambiguous units (`2020/2021`, `1/540`, `O 4`) stay rejected until a county
+  `TR`, `TRC`, `PTE`, `OVLK`, `CRSG`, `PVT`, unit words `UN` and `RET`) and ambiguous units (`2020/2021`, `1/540`, `O 4`, `BLDG/UNIT 600/630`) stay rejected until a county
   source defines them. Apostrophes and stray backticks are dropped.
 - **Reason codes:** `NO_ADDRESS_TEXT`, `NO_HOUSE_NUMBER`, `UNPARSEABLE`, `SCHEMA_PATTERN_FAIL`, `NO_PARCEL_MATCH`,
   `MULTIPLE_PARCEL_MATCH`, `UNIT_REQUIRED_NOT_FOUND`.
