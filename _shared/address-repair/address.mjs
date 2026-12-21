@@ -83,6 +83,16 @@ function splitLine(text, hint) {
     return out;
   }
   let last = parts[parts.length - 1];
+  // "5534 ROSILLO HILL, SAN ANTONIO, 78222" (Bexar TX): a bare ZIP as the last segment, the city before it, no state.
+  // The state is taken only when the text has one ("SAN ANTONIO TX, 78222"), never assumed.
+  const zipOnly = last.match(/^(\d{5})(?:-?(\d{4}))?$/);
+  if (zipOnly && parts.length >= 3) {
+    const cs = parts[parts.length - 2].match(new RegExp(`^(?:(.*?)\\s+)?(${STATE_CODES})$`));
+    out.city = cs ? (cs[1] || null) : parts[parts.length - 2];
+    out.state = cs ? cs[2] : null;
+    out.zip = zipOnly[1]; out.zip4 = zipOnly[2] && zipOnly[2] !== '0000' ? zipOnly[2] : null;
+    return out;
+  }
   // "LOS ANGELES 90046-7612": city and ZIP with no state (a city whose last word is two letters is "CITY ST ZIP").
   const cz = last.match(/^([A-Z][A-Z\s\-']*?)\s+(\d{5})(?:-?(\d{4}))?$/);
   if (cz && !/(^|\s)[A-Z]{2}$/.test(cz[1].trim())) {
@@ -118,7 +128,8 @@ function parseOne(text, hint, twoLetter) {
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
   const line = splitLine(String(text), hint);
   // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
-  let toks = line.street.replace(/'/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  // A backtick is a mistyped apostrophe and is dropped the same way (Denton TX writes suffix "BLVD`"), so it cannot hide a suffix.
+  let toks = line.street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
   if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
 
   // House number (keep "1/2" with it).
@@ -175,6 +186,9 @@ function parseOne(text, hint, twoLetter) {
     if (toks.length >= 2 && DIRS.has(last)) { post = last; nameToks = toks.slice(0, -1); }
   }
   if (!nameToks.length) return { status: 'reason', reason: 'UNPARSEABLE' };
+  // "2211 THE CIRCLE" (Wake; the roll's street name is THE CIRCLE): an article alone is not a street name, so the
+  // suffix word is part of the name and there is no suffix.
+  if (suffix && nameToks.length === 1 && nameToks[0] === 'THE') { nameToks = ['THE', toks[sIdx]]; suffix = null; }
   // Two units or a unit list ("APT 109 & 111", "LOT 2&3") is not one address.
   if (unit != null && !UNIT_VALUE.test(unit)) return { status: 'reason', reason: 'UNPARSEABLE' };
   const name = nameToks.join(' ');
@@ -206,19 +220,25 @@ export function schemaProblem(f) {
   return null;
 }
 
-const CONDO_TYPES = new Set(['Condominium', 'DetachedCondominium', 'NonWarrantableCondo', 'Cooperative', 'Unit', 'Apartment', 'Timeshare']);
+// Exactly the lexicon's property_has_address rule (property_to_normalized_address): a unit_identifier is required for
+// property_type Unit, ownership_estate_type Condominium/Cooperative/Timeshare/NonWarrantableCondo, or structure_form
+// ApartmentUnit/Loft. A whole apartment complex (property_type Apartment, structure_form MultiFamily5Plus) needs none.
+const UNIT_PROPERTY_TYPES = new Set(['Unit']);
+const UNIT_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
 // Land without a home on it. A home and its empty lot often share one situs address; that is not a unit.
 const NOT_A_HOME = new Set(['LandParcel', 'VacantLand', 'ResidentialCommonElementsAreas']);
 /** A row counts as a home unless its property type says it is land only. Unknown types count as homes. */
 export const isHome = (r) => !NOT_A_HOME.has(r.propertyType);
 
 /**
- * Decision D3, as agreed Dec 3: a unit is required for condo-like properties, or when two or more
- * HOMES share one street address. Land sharing an address with a home does not make it a unit.
+ * Decision D3 (Dec 3), with the property kinds taken exactly from the lexicon rule above: a unit is required for a
+ * unit-type property, or when two or more HOMES share one street address. Land sharing an address with a home does
+ * not make it a unit. Pass structureForm when the property has one.
  */
-export function unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress, parcelsAtStreetAddress }) {
+export function unitRequired({ propertyType, ownershipEstateType, structureForm, homesAtStreetAddress, parcelsAtStreetAddress }) {
   const homes = homesAtStreetAddress ?? parcelsAtStreetAddress ?? 1;
-  return CONDO_TYPES.has(propertyType) || CONDO_TYPES.has(ownershipEstateType) || homes > 1;
+  return UNIT_PROPERTY_TYPES.has(propertyType) || UNIT_ESTATES.has(ownershipEstateType) || UNIT_FORMS.has(structureForm) || homes > 1;
 }
 
 const streetKey = (f) => [f.street_number, f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text, f.postal_code].join('|');
