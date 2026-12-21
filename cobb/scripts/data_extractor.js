@@ -729,7 +729,7 @@ function main() {
   if (
     !situsReason &&
     !situsFields.unit_identifier &&
-    unitRequired({ propertyType: property.property_type, ownershipEstateType: property.ownership_estate_type }) &&
+    unitRequired({ propertyType: property.property_type, ownershipEstateType: property.ownership_estate_type, structureForm: property.structure_form }) &&
     LEXICON_NEEDS_UNIT(property)
   ) {
     situsReason = "UNIT_REQUIRED_NOT_FOUND";
