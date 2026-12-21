@@ -845,6 +845,21 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
 }
 
 /**
+ * Whether a street (situs text after the `0` placeholder) starts with a house number rather than a street name. A
+ * numbered street name (1ST, 2ND, 3RD, 5TH, 11TH, 42ND: an ordinal whose suffix matches its number) is a street name,
+ * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
+ */
+export function startsWithHouseNumber(street) {
+  const first = street.split(/\s+/)[0];
+  if (!/^\d/.test(first)) return false;
+  const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
+  if (!m) return true;
+  const n = Number(m[1]);
+  const want = n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ({ 1: 'ST', 2: 'ND', 3: 'RD' })[n % 10] || 'TH';
+  return m[2] !== want;
+}
+
+/**
  * Option A for a LandParcel whose situs has no house number (HCAD writes `0 STREET` or a bare street): the street parts
  * split by the shared rules, street_number null, city / ZIP from site_addr_2 / site_addr_3 as in seedFiles. To split
  * the street with the shared parser, which needs a house number, a placeholder number is put before it and then
@@ -855,7 +870,7 @@ export function landParcelAddress(a, prop, stats, req) {
   if (prop.property_type !== 'LandParcel') return null;
   const site1 = str(a.site_addr_1), city = str(a.site_addr_2), zip = str(a.site_addr_3);
   const street = site1 ? site1.replace(/^0+(\s+|$)/, '').trim() : '';
-  if (!street || /^\d/.test(street)) { bump(stats, 'address_land_parcel_no_street_name'); return null; }
+  if (!street || startsWithHouseNumber(street)) { bump(stats, 'address_land_parcel_no_street_name'); return null; }
   const zip5 = zip && /^\d{5}$/.test(zip) ? zip : null;
   const cityName = city && /^[A-Z\s\-']+$/.test(city) ? city : null;
   const parsed = parseAddress(`1 ${street}`, { city: cityName, state: 'TX' });

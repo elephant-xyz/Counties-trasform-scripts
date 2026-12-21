@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { buildGroup, handler, seedFiles, jurisdictionType, day, notAPermit, classify } from '../handler.js';
+import { buildGroup, handler, seedFiles, jurisdictionType, day, notAPermit, classify, startsWithHouseNumber } from '../handler.js';
 import { withBlock } from '../sync-address.mjs';
 import { split } from '../split.mjs';
 
@@ -143,6 +143,32 @@ test('option A: a LandParcel with a street but no situs number gets its address 
   // VacantLand needs a street number in the live schema: still no link
   const g3 = buildGroup(cap(land({ state_class: 'C1' })), '0999990000009');
   assert.ok(!types(g3).includes('property_has_address'));
+});
+
+test('option A: a numbered street (0 5TH ST) is the street name; a real house number never is', () => {
+  const land = (over) => acct({ acct: '0999990000009', state_class: 'D2', str_num: '0', site_addr_1: '0 5TH ST', yr_impr: '0', bld_ar: '0', bld_val: '0', ...over });
+  const stats = {};
+  const g = buildGroup(cap(land()), '0999990000009', stats);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(e.address_1.street_number, null);
+  assert.equal(e.address_1.street_name, '5TH');
+  assert.equal(e.address_1.street_suffix_type, 'St');
+  assert.ok(types(g).includes('property_has_address'));
+  assert.equal(stats.address_repaired_land_parcel_no_street_number, 1);
+  for (const [street, want] of [['1ST', '1ST'], ['W 42ND AVE', '42ND'], ['111TH ST', '111TH'], ['23RD ST', '23RD']]) {
+    assert.equal(byName(buildGroup(cap(land({ site_addr_1: `0 ${street}` })), '0999990000009')).address_1.street_name, want, street);
+  }
+  // a leading number that is not an ordinal street name is a house number: never taken as the street
+  for (const street of ['0 123 MAIN ST', '0 5 ST', '0 2ST', '0 12ND ST']) {
+    const s2 = {};
+    assert.ok(!types(buildGroup(cap(land({ site_addr_1: street })), '0999990000009', s2)).includes('property_has_address'), street);
+    assert.equal(s2.address_land_parcel_no_street_name, 1, street);
+  }
+  assert.equal(startsWithHouseNumber('5TH ST'), false);
+  assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // option A stays limited to LandParcel
+  assert.ok(!types(buildGroup(cap(land({ state_class: 'C1' })), '0999990000009')).includes('property_has_address'));
 });
 
 test('commercial with several permits: every permit written, field checks and non-permit categories not', () => {
