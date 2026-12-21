@@ -1018,7 +1018,7 @@ function repairSiteAddress(group, stats, seedAddr) {
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
-  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, homesAtStreetAddress: 1 })
+  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, structureForm: prop?.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) {
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
