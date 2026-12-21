@@ -75,7 +75,7 @@ the entity-list GET filtered to the code and year, as published).
 
 | Class | From | Rule |
 |---|---|---|
-| property | `propcategorycode`, `propsubtype`, `udipropflag`, `currvalimprv`, `legaldescription`, `legalabssubname`, `imprvyearbuilt`, `imprvmainarea`, `imprvunits` | Published state-category table (A -> SingleFamily / Unit when UDI, B MultipleFamily, C VacantLand, D LandParcel Agricultural, F1/F2 Building or LandParcel, J Utility, M MobileHome, ...); `build_status` from improvement value; built year 1700..2100; `livable_floor_area` from main area >= 10 |
+| property | `propcategorycode`, `propsubtype`, `currvalimprv`, `legaldescription`, `legalabssubname`, `imprvyearbuilt`, `imprvmainarea`, `imprvunits` | Published state-category table (A -> SingleFamily, including undivided-interest (UDI) accounts, which are shares of a whole house, not units; B MultipleFamily, C VacantLand, D LandParcel Agricultural, F1/F2 Building or LandParcel, J Utility, M MobileHome, ...); `build_status` from improvement value; built year 1700..2100; `livable_floor_area` from main area >= 10 |
 | address (`address_1`, normalized_address) | Seed | Structured Seed: its parts copied into `address_1`. One-line Seed: split by the synced `_shared/address-repair` rules into `address_1`, written only when the split agrees with the roll's own number / street name / unit. Option A: a LandParcel whose situs has a street but no house number keeps it with `street_number` null. See "Address" below |
 | location | `legalabssubblock`, `legalabssublot` | Block and lot of the legal description; township, range, section null (the roll has none) |
 | lot | `landsizesqft`, `landsizeacres` | As published |
@@ -100,7 +100,7 @@ Whole county (463,809 accounts, `buildGroup` over the full roll, 0 errors):
 | One-line Seed repaired into `address_1` | 268 |
 | No house number on the roll (`NO_HOUSE_NUMBER`: county roads, FM roads, street-only situs) | 24,103 |
 | No situs on the roll (`NO_ADDRESS_TEXT`) | 11,583 |
-| Condo/UDI unit without a unit number (`UNIT_REQUIRED_NOT_FOUND`) | 8,401 |
+| Condo/UDI unit without a unit number (`UNIT_REQUIRED_NOT_FOUND`; UDI accounts are SingleFamily since 21 Dec 2026, so they no longer need a unit) | 8,401 |
 | Split disagrees with the roll's parts (e.g. Plano's lettered `E AVE`, street `E`, read as a direction) | 544 |
 | `SCHEMA_PATTERN_FAIL` / `UNPARSEABLE` | 67 / 21 |
 
@@ -123,7 +123,7 @@ source value, as `elephant-cli units` lists it, `to` the field), linked from its
 columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for the fields that are written.
 
 - A field computed from several values is recorded from each: `property_type`, `property_usage_type` and
-  `structure_form` from the columns the state-category table read (`proptype`, `propcategorycode`, and `udipropflag`,
+  `structure_form` from the columns the state-category table read (`proptype`, `propcategorycode`, and
   `propsubtype` or `currvalimprv` where the code uses them), a tax year's period dates from its year, a mailing
   address's street parts from its street line.
 - A jurisdiction's name and type come from the embedded entity list: they are recorded from the roll's `entitycodes`

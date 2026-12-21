@@ -630,9 +630,11 @@ export function classify(row) {
   const code = String(present(row.propcategorycode) ?? '');
   const sub = String(present(row.propsubtype) ?? '') === 'Commercial' ? 'Commercial' : 'Residential';
   const improved = (num(present(row.currvalimprv)) ?? 0) > 0;
-  const udi = String(present(row.udipropflag) ?? '').toLowerCase() === 'true';
   if (row.proptype === 'Mobile Home' || code.startsWith('M')) return { property_type: 'MobileHome', property_usage_type: 'Residential', structure_form: 'MobileHome' };
-  if (code === 'A') return udi ? { property_type: 'Unit', property_usage_type: 'Residential', structure_form: null } : { property_type: 'SingleFamily', property_usage_type: 'Residential', structure_form: 'SingleFamilyDetached' };
+  // A is a single-family residence. An undivided-interest account (udipropflag, e.g. "LOT 1; UDI 2025, Undivided Interest
+  // 50%") is a share of the ownership of that whole lot and house, not a unit of a building: it is mapped by what the
+  // property is, like every other A account (Bexar and Harris map their undivided-interest accounts the same way).
+  if (code === 'A') return { property_type: 'SingleFamily', property_usage_type: 'Residential', structure_form: 'SingleFamilyDetached' };
   if (code === 'B') return { property_type: 'MultipleFamily', property_usage_type: 'Residential', structure_form: null };
   if (code.startsWith('C')) return { property_type: 'VacantLand', property_usage_type: sub, structure_form: null };
   if (code === 'O') return { property_type: improved ? 'SingleFamily' : 'VacantLand', property_usage_type: 'Residential', structure_form: null };
@@ -787,7 +789,9 @@ export function siteAddress(seed, prop, stats, row = null) {
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   // The roll also states the parts on their own: a split that reads them differently (for example Plano's lettered
   // "E AVE", street name E, read as the direction E) is not true to the source and is not written.
-  const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/\s+/g, ' ').trim());
+  // Periods and apostrophes are dropped on both sides, as the shared rules drop them (USPS Pub 28: "KAREN'S CT" is
+  // written KARENS CT), so the roll's "KAREN'S" agrees with the split's "KARENS" (as in Wake).
+  const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/[.']/g, '').replace(/\s+/g, ' ').trim());
   if (row && (up(parsed.fields.street_number) !== up(row.situsbldgnum) || up(parsed.fields.street_name) !== up(row.situsstreetname)
     || (present(row.situsunit) && up(parsed.fields.unit_identifier) !== up(row.situsunit)))) { bump(stats, 'address_repair_disagrees_with_roll_parts'); return null; }
   const f = { ...parsed.fields };
@@ -886,7 +890,6 @@ export const MAP_POLYGON_POINTS = 200;
 function classifyColumns(row) {
   const code = String(present(row.propcategorycode) ?? '');
   const cols = ['proptype', 'propcategorycode'];
-  if (code === 'A') cols.push('udipropflag');
   if (code.startsWith('C')) cols.push('propsubtype');
   if (['O', 'E', 'F1', 'F2'].includes(code)) cols.push('currvalimprv');
   return cols;

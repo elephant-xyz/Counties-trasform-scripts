@@ -78,15 +78,17 @@ test('residential: Seed is structured, County group carries every roll fact', ()
   assert.equal(st.address_structured_seed, 1);
 });
 
-test('condo unit without a unit number: Seed kept, no property_has_address, reason counted', () => {
-  const r = row({ propid: '9002', udipropflag: true });
+test('undivided-interest house (A + udipropflag): SingleFamily like any A account, no unit needed, address linked', () => {
+  // a share of a whole lot and house ("LOT 1; UDI 2025, Undivided Interest 50%"), not a unit of a building
+  const r = row({ propid: '9002', udipropflag: true, udigroupid: '9990', udiinterestpct: '50.0000000000',
+    legaldescription: 'TEST ADDITION, BLK A, LOT 1; UDI 2025, Undivided Interest 50.0000000000%' });
+  assert.deepEqual(classify(r), classify(row()));
   const st = {};
   const g = buildGroup(cap(r), null, '9002', st);
-  assert.equal(byName(g).property.property_type, 'Unit');
-  assert.equal(relTypes(g).property_has_address, undefined);
-  assert.equal(st.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  const withUnit = buildGroup(cap(row({ propid: '9003', udipropflag: true, situsunit: '12B' })), null, '9003', {});
-  assert.equal(relTypes(withUnit).property_has_address, 1);
+  assert.equal(byName(g).property.property_type, 'SingleFamily');
+  assert.equal(byName(g).property.structure_form, 'SingleFamilyDetached');
+  assert.equal(relTypes(g).property_has_address, 1);
+  assert.equal(st.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
 });
 
 test('vacant land (not a LandParcel) without a house number: unnormalized Seed, no link, no invented number', () => {
@@ -139,6 +141,15 @@ test('unmapped suffix: the shared rules split the line; a split that disagrees w
   const g2 = buildGroup(cap(r2), null, '9006', st2);
   assert.equal(relTypes(g2).property_has_address, undefined);
   assert.equal(st2.address_repair_disagrees_with_roll_parts, 1);
+});
+
+test("apostrophe in the street name: the roll's KAREN'S agrees with the shared split's KARENS (address written)", () => {
+  const r = row({ propid: '9010', situsstreetname: "KAREN'S", situsstreetsuffix: 'CT', situsconcat: "100 KAREN'S CT , PLANO, TX 75000" });
+  const st = {};
+  const g = buildGroup(cap(r), null, '9010', st);
+  assert.equal(st.address_repair_disagrees_with_roll_parts, undefined);
+  assert.equal(relTypes(g).property_has_address, 1);
+  assert.equal(byName(g).address_1.street_name, 'KARENS');
 });
 
 test('commercial with company owner, book/page deed and two parcel polygons (hole dropped)', () => {
