@@ -1157,6 +1157,21 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
 // (decision of 18 Dec: publish, option A): the street is split by the same shared rules, with a placeholder number put
 // before it and then dropped, so no part of the placeholder reaches the record. Any other address the rules cannot
 // repair leaves no property_has_address link, so that group does not validate; no value is invented.
+/**
+ * Whether a street (situs text after the `0` placeholder) starts with a house number rather than a street name. A
+ * numbered street name (1ST, 2ND, 3RD, 5TH, 11TH, 42ND: an ordinal whose suffix matches its number) is a street name,
+ * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
+ */
+export function startsWithHouseNumber(street) {
+  const first = street.split(/\s+/)[0];
+  if (!/^\d/.test(first)) return false;
+  const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
+  if (!m) return true;
+  const n = Number(m[1]);
+  const want = n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ({ 1: 'ST', 2: 'ND', 3: 'RD' })[n % 10] || 'TH';
+  return m[2] !== want;
+}
+
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
@@ -1175,7 +1190,7 @@ function repairSiteAddress(group, stats) {
   let noNumber = false;
   if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop?.property_type === 'LandParcel') {
     const street = seedAddr.unnormalized_address.replace(/^0+\s+/, '');
-    const again = /^\d/.test(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
+    const again = startsWithHouseNumber(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
     if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
   }
   if (parsed.status !== 'parsed') {

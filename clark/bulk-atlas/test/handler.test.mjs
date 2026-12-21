@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { buildGroup, handler, owner, parseRoll, parseSales, transformRows } from '../handler.js';
+import { buildGroup, handler, owner, parseRoll, parseSales, startsWithHouseNumber, transformRows } from '../handler.js';
 import { withBlock } from '../sync-address.mjs';
 
 const SRC = (n) => JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', '..', 'bulk', 'sources', `${n}.json`), 'utf8'));
@@ -150,6 +150,34 @@ test('option A: a LandParcel situs with a street but no house number gets its ad
   const st3 = {};
   const g3 = buildGroup(atlasCaps({ unnormalized: '0, ODESSA, FL 33556' }).recipe, atlasCaps({ unnormalized: '0, ODESSA, FL 33556' }).caps, PID, st3);
   assert.equal(g3.relationships.find((r) => r.type === 'property_has_address'), undefined);
+});
+
+test('option A: a numbered street (0 5TH ST) is the street name; a real house number never is', () => {
+  const run = (unnormalized, type = 'LandParcel') => {
+    const { recipe, caps: c } = atlasCaps({ unnormalized });
+    c.atlas.records[0].entities.PR = { request_identifier: PID, property_type: type };
+    const stats = {};
+    const g = buildGroup(recipe, c, PID, stats);
+    return { site: g.entities.find((e) => e.name === 'address_1')?.obj, linked: g.relationships.some((r) => r.type === 'property_has_address'), stats };
+  };
+  const a = run('0 5TH ST, ODESSA, FL 33556');
+  assert.ok(a.linked);
+  assert.deepEqual([a.site.street_number, a.site.street_name, a.site.street_suffix_type, a.site.city_name, a.site.postal_code],
+    [null, '5TH', 'St', 'ODESSA', '33556']);
+  assert.equal(a.stats.address_repaired_land_parcel_no_street_number, 1);
+  for (const [u, want] of [['0 1ST AVE, ODESSA, FL 33556', '1ST'], ['0 W 42ND ST, ODESSA, FL 33556', '42ND'], ['0 112TH ST, ODESSA, FL 33556', '112TH']]) {
+    assert.equal(run(u).site?.street_name, want, u);
+  }
+  // a leading number that is not an ordinal street name is a house number: never taken as the street
+  for (const u of ['0 123 MAIN ST, ODESSA, FL 33556', '0 5 ST, ODESSA, FL 33556', '0 2ST, ODESSA, FL 33556']) {
+    const r = run(u);
+    assert.ok(!r.linked, u);
+    assert.equal(r.stats.address_repair_reason_NO_HOUSE_NUMBER, 1, u);
+  }
+  assert.equal(startsWithHouseNumber('5TH ST'), false);
+  assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // option A stays limited to LandParcel
+  assert.ok(!run('0 5TH ST, ODESSA, FL 33556', 'VacantLand').linked);
 });
 
 test('Duval polygon repeats: consecutive identical vertices are deduplicated in outerRings', () => {
