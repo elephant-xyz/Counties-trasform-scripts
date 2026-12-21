@@ -52,7 +52,7 @@ no longer passes `ctx.input.request_identifier`: the handler takes the parcel ID
 distinct request is written once as `source_http_request_<n>` and linked from every entity that cites it with
 `<class>_has_source_http_request`. The Seed's `parcel.json`/`address.json` carry neither field; the split writes the Seed's request (GET of
 `Secured_Master.zip`) as `source_http_request.json` (the CLI passes it as `ctx.input.source_http_request`) and the
-handler links the Seed's `parcel` to it (the Seed's `address` is no class of the County group since lexicon #238). `address_1` and `location` cite the same request.
+handler links the Seed's `parcel` to it (the Seed's `address` is no class of the County group since lexicon #238). `address_1` (unless taken from the Residential Master, see below) and `location` cite the same request.
 Every property CID is new (the Seed changed), as intended.
 
 ## Seed and property CIDs
@@ -64,7 +64,8 @@ County PRs 171 and 209) wrote it:
 - `parcel.json`: `parcel_identifier` = `FolioKey`. `source_http_request.json`: GET of `Secured_Master.zip`.
 - `address.json`: with a `SitusAddress`, `unnormalized_address` = `"<SitusAddress>[ #<unit>], <CITY>, AZ[ <zip5>]"` plus
   `state_code`, `country_code`, `city_name` (letters only), `postal_code`, `unit_identifier`; without one,
-  `unnormalized_address: null`. `lot` (`Lot`) and `block` (`Parcel_Block`) whenever present.
+  `unnormalized_address: null`. A situs field that is `N/A` (some Secured Master rows) counts as empty. `lot` (`Lot`) and
+  `block` (`Parcel_Block`) whenever present.
 
 Before lexicon #225, checked against the published per-parcel archive (`prepare/az/maricopa-az/parcels/2026-12-0{5,6}/<APN>.zip`, which
 carries each published `property_cid` and the published entities): 280 of 280 sample parcels give the published
@@ -76,7 +77,7 @@ is new.
 | Class | From | Rule |
 |---|---|---|
 | property | Secured Master `PUC`, `PropertyType`, `ConstrYear`, `LivingArea`, `NumUnits`, `MCR_Name`, `ImprovementValue` | As published (ADOR Property Use Code table) |
-| address_1 (`normalized_address`) | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules, linked from `property_has_address` (required since lexicon #238), plus `county_name`. The live rule needs a street name, a street number unless the property is a LandParcel, and a unit for condo estates: a LandParcel whose situs has a street but no house number gets its address with `street_number` null (option A, 18 Dec); a numbered street name (`0 5TH ST`) is the street, any other leading number is never taken as one. Any other address the rules cannot repair leaves no `property_has_address` link, so that group does not validate; the Seed is never rewritten |
+| address_1 (`normalized_address`) | the Seed's `unnormalized_address`; without a Secured Master situs street (blank or `N/A`), the Residential Master row's `SitusStreetNum`/`Dir`/`Name`/`Type`/`PostDir`, `SitusSuite`, `SitusCity`, `SitusZipCode` (address_1 then cites Residential_Master.zip) | Synced `_shared/address-repair` rules, linked from `property_has_address` (required since lexicon #238), plus `county_name`. The live rule needs a street name, a street number unless the property is a LandParcel, and a unit for condo estates: a LandParcel whose situs has a street but no house number gets its address with `street_number` null (option A, 18 Dec); a numbered street name (`0 5TH ST`) is the street, any other leading number is never taken as one. Any other address the rules cannot repair leaves no `property_has_address` link, so that group does not validate; the Seed is never rewritten |
 | location | Secured Master `Lot`/`Parcel_Block`, parcel layer `STR`, county address point | `property_has_location` (required since #238), every parcel: `lot`/`block`, `section`/`township`/`range`, and `latitude`/`longitude` of the county address point at the same street, city and ZIP when all matching points share one location; null where the county gives none. Cites the Seed's request |
 | geometry | `Parcels_All` polygons | Outer rings of every feature of the APN (identical rings once), as published: EPSG:2868 inverse Transverse Mercator, then the NAD83(HARN) -> WGS 84 7-parameter Helmert PROJ applied to the published polygons (matched to 7 decimals on 975 vertices) |
 | tax_1 | Secured Master `LandValue`, `ImprovementValue`, `FCV`, `AssessedLPV` | Tax year 2027, as published |

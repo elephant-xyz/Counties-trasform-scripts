@@ -541,29 +541,55 @@ export function mmddyyyy(v, latest) {
  * and source_http_request (lexicon #225): the Seed's request, the GET of Secured_Master.zip, is returned as `request`
  * and written by the split as the input's source_http_request.json. A parcel with a situs street gets
  * "<street>[ #<unit>], <CITY>, AZ[ <zip5>]" plus state, country, city (letters only), zip and unit; lot and block
- * are written whenever the Secured Master has them. No situs street: unnormalized_address null.
+ * are written whenever the Secured Master has them. No situs street: unnormalized_address null. A situs field that is
+ * `N/A` is empty (see situs).
  */
 export function seedFiles(s, req) {
   const apn = str(s.FolioKey);
-  const street = str(s.SitusAddress);
-  const unit = str(s.SitusUnitNumber)?.replace(/^#\s*/, '') || null;
-  const city = str(s.SitusCity)?.toUpperCase() ?? null;
-  const zip = str(s.SitusPostalCode)?.match(/^\d{5}/)?.[0] ?? null;
-  const address = street ? {
-    unnormalized_address: `${street}${unit ? ` #${unit}` : ''}${city ? `, ${city}` : ''}, AZ${zip ? ` ${zip}` : ''}`,
-    state_code: 'AZ', country_code: 'US',
-    ...(city && /^[A-Z\s\-']+$/.test(city) ? { city_name: city } : {}), ...(zip ? { postal_code: zip } : {}), ...(unit ? { unit_identifier: unit } : {}),
-  } : {};
+  const address = situsAddress(situs(s.SitusAddress), situs(s.SitusUnitNumber), situs(s.SitusCity), situs(s.SitusPostalCode));
   if (str(s.Lot)) address.lot = str(s.Lot);
   if (str(s.Parcel_Block)) address.block = str(s.Parcel_Block);
   return { parcel: { parcel_identifier: apn }, address: { unnormalized_address: null, ...address }, request: req };
 }
 
+/**
+ * A situs field's text, or null when blank or an `N/A` placeholder (the Secured Master writes `N/A` in every situs
+ * field of some parcels: it is no address, so it is treated as empty).
+ */
+export const situs = (v) => { const t = str(v); return t && /^N\s*\/?\s*A$/i.test(t) ? null : t; };
+
+/**
+ * The published Seed address rule: "<street>[ #<unit>], <CITY>, AZ[ <zip5>]" plus state, country, city (letters only),
+ * zip and unit; {} without a street.
+ */
+function situsAddress(street, rawUnit, rawCity, rawZip) {
+  if (!street) return {};
+  const unit = rawUnit?.replace(/^#\s*/, '') || null;
+  const city = rawCity?.toUpperCase() ?? null;
+  const zip = rawZip?.match(/^\d{5}/)?.[0] ?? null;
+  return {
+    unnormalized_address: `${street}${unit ? ` #${unit}` : ''}${city ? `, ${city}` : ''}, AZ${zip ? ` ${zip}` : ''}`,
+    state_code: 'AZ', country_code: 'US',
+    ...(city && /^[A-Z\s\-']+$/.test(city) ? { city_name: city } : {}), ...(zip ? { postal_code: zip } : {}), ...(unit ? { unit_identifier: unit } : {}),
+  };
+}
+
+/**
+ * The site address from the parcel's Residential Master row (SitusStreetNum/Dir/Name/Type/PostDir, SitusSuite,
+ * SitusCity, SitusZipCode), by the same rule as the Seed's; {} without a street name. Used for address_1 only when the
+ * Secured Master gives no situs street (blank or `N/A`): the Secured Master comes first, as for the Seed.
+ */
+export function residentialSitusAddress(r) {
+  if (!r || !situs(r.SitusStreetName)) return {};
+  const street = [r.SitusStreetNum, r.SitusStreetDir, r.SitusStreetName, r.SitusStreetType, r.SitusStreetPostDir].map(situs).filter(Boolean).join(' ');
+  return situsAddress(street, situs(r.SitusSuite), situs(r.SitusCity), situs(r.SitusZipCode));
+}
+
 /** The site address key the split joins county address points on: "<street>|<CITY>|<zip5>" (null without a street). */
 export function situsKey(s) {
-  const street = str(s.SitusAddress);
+  const street = situs(s.SitusAddress);
   if (!street) return null;
-  return [street.toUpperCase(), (str(s.SitusCity) || '').toUpperCase(), str(s.SitusPostalCode)?.match(/^\d{5}/)?.[0] ?? ''].join('|');
+  return [street.toUpperCase(), (situs(s.SitusCity) || '').toUpperCase(), situs(s.SitusPostalCode)?.match(/^\d{5}/)?.[0] ?? ''].join('|');
 }
 /** The same key of an address point (PropertyFullStreetAddress, PropertyCity, PropertyZipCode). */
 export function pointKey(a) {
@@ -760,6 +786,7 @@ export function startsWithHouseNumber(street) {
   const want = n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ({ 1: 'ST', 2: 'ND', 3: 'RD' })[n % 10] || 'TH';
   return m[2] !== want;
 }
+
 // Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
 // property_has_address. address_1 cites the Seed's request (`req`).
 // Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
@@ -982,7 +1009,14 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
     if (coords.size === 1) { const [la, lo] = [...coords][0].split(',').map(Number); extra.latitude = la; extra.longitude = lo; bump(stats, 'address_point_located'); }
     else bump(stats, coords.size ? 'address_point_ambiguous' : 'address_point_without_geometry');
   }
-  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
+  // the Secured Master's situs (the Seed's) first; without a street there, the Residential Master row's situs, citing it
+  let siteAddr = seed.address; let siteReq = seed.request;
+  if (!siteAddr.unnormalized_address) {
+    const res = one(cama, 'residential').find((x) => str(x.ParcelNumber) === apn);
+    const alt = residentialSitusAddress(res);
+    if (alt.unnormalized_address && req.residential) { siteAddr = alt; siteReq = req.residential; bump(stats, 'address_from_residential_master'); }
+  }
+  const site = repairSiteAddress(siteAddr, entities[0].obj, stats, siteReq);
   if (site) rel('property_has_address', prop, ent('address_1', site));
   const strRefs = feats.filter((f) => f.attributes && str(f.attributes.STR)).map((f) => [f.attributes, 'STR']);
   const xy = pts.filter((p) => p.geometry && Number.isFinite(p.geometry.x) && Number.isFinite(p.geometry.y));

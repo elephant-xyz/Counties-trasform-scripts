@@ -168,6 +168,30 @@ test('option A: a numbered street (0 5TH ST) is the street name; a real house nu
   assert.equal(rels(run('0 5TH ST', '0010').g, 'property_has_address').length, 0);
 });
 
+test('N/A situs: the Seed treats it as empty; address_1 comes from the Residential Master row, citing it', () => {
+  const NA = { SitusAddress: 'N/A', SitusUnitNumber: 'N/A', SitusCity: 'N/A', SitusPostalCode: 'N/A' };
+  const req = { method: 'GET', url: URL_SECURED };
+  assert.deepEqual(seedFiles({ ...SECURED, ...NA }, req).address, { unnormalized_address: null, lot: '12' });
+  assert.equal(situsKey({ ...SECURED, ...NA }), null);
+  assert.equal(seedFiles({ ...SECURED, SitusUnitNumber: 'N/A' }, req).address.unnormalized_address, '1234 E EXAMPLE RD, PHOENIX, AZ 85001');
+  const RES = { ...RESIDENTIAL, SitusStreetNum: '5726', SitusStreetDir: 'W', SitusStreetName: 'MONTEROSA', SitusStreetType: 'ST', SitusStreetPostDir: '',
+    SitusSuite: '', SitusCity: 'PHOENIX', SitusZipCode: '85031' };
+  const stats = {};
+  const g = buildGroup(caps({ secured: NA, residential: [RES] }), '99900001', stats);
+  const e = byName(g);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_pre_directional_text, e.address_1.street_name, e.address_1.street_suffix_type,
+    e.address_1.unit_identifier, e.address_1.city_name, e.address_1.state_code, e.address_1.postal_code], ['5726', 'W', 'MONTEROSA', 'St', null, 'PHOENIX', 'AZ', '85031']);
+  assert.equal(reqOf(g, 'address_1').url, URL_RES);
+  assert.equal(stats.address_from_residential_master, 1);
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  // the Secured Master's situs comes first; with neither, no address (nothing invented)
+  assert.equal(byName(buildGroup(caps({ residential: [RES] }), '99900001')).address_1.street_name, 'EXAMPLE');
+  const st2 = {};
+  const h = buildGroup(caps({ secured: NA, residential: [{ ...RES, SitusStreetNum: 'N/A', SitusStreetName: 'N/A' }] }), '99900001', st2);
+  assert.equal(rels(h, 'property_has_address').length, 0); assert.equal(st2.address_repair_reason_NO_ADDRESS_TEXT, 1);
+  assert.equal(rels(buildGroup(caps({ secured: NA }), '99900001'), 'property_has_address').length, 0);
+});
+
 const comRow = (imp, area, stories, cls, year = '2001') => ({
   fields: { ...Object.fromEntries(COMMERCIAL_FIELDS.map((k) => [k, ''])), 'Parcel Book': '999', 'Parcel Map': '00', 'Parcel Item': '001', 'Improvement ID': imp,
     'Total Floor Area': area, 'Ground Floor Area': area, 'Number of Stories': stories, 'Structure Class': cls, 'Construction Year': year, 'Completion Percent': '1.00' },
