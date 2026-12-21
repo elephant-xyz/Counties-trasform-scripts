@@ -1561,7 +1561,7 @@ function repairSiteAddress(g, seed, use, stats, situs = null) {
     if (fields) { parsed = { status: 'parsed', fields }; bump(stats, 'address_option_a_land_no_house_number'); }
   }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return; }
-  if (unitRequired({ propertyType: use.ptype, ownershipEstateType: use.estate, homesAtStreetAddress: 1 }) && !parsed.fields.unit_identifier) {
+  if (unitRequired({ propertyType: use.ptype, ownershipEstateType: use.estate, structureForm: use.form, homesAtStreetAddress: 1 }) && !parsed.fields.unit_identifier) {
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     return;
   }
