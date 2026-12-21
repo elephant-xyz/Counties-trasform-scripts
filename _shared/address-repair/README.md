@@ -24,6 +24,11 @@ no model, no network.
 - **Two-letter county suffixes** `CR` (Cir), `BV` (Blvd), `PY` (Pkwy), `TL` (Trl), as Mecklenburg NC writes them, are
   tried only for a text that is `UNPARSEABLE` without them, and only as the street's last word not right after a number
   (`CR 23`, `OAK ST 140 CR` are county roads). An address that parses today never changes.
+- **City and ZIP with no state** (`5534 ROSILLO HILL, SAN ANTONIO, 78222`, Bexar TX): the bare ZIP is the ZIP, the
+  part before it the city; the state stays empty, never assumed.
+- **Only USPS Publication 28 words** are read as suffixes or unit designators. Other county abbreviations (`PNT`,
+  `TR`, `CRSG`, unit word `UN`) and ambiguous units (`2020/2021`, `1/540`, `O 4`) stay rejected until a county
+  source defines them. Apostrophes and stray backticks are dropped.
 - **Reason codes:** `NO_ADDRESS_TEXT`, `NO_HOUSE_NUMBER`, `UNPARSEABLE`, `SCHEMA_PATTERN_FAIL`, `NO_PARCEL_MATCH`,
   `MULTIPLE_PARCEL_MATCH`, `UNIT_REQUIRED_NOT_FOUND`.
 - **Property IDs must not change:** the Seed's address stays exactly as published; the repaired address is a new

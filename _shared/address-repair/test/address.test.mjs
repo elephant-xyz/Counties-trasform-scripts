@@ -211,3 +211,46 @@ test("a state's numbered route is the street name, not a unit (Johnston NC)", ()
   assert.equal(f('500 SC HIGHWAY 72, CLINTON, SC 29325').street_name, 'SC HIGHWAY 72');
   assert.equal(f('500 US HIGHWAY 27 N, CLERMONT, FL 34711').street_post_directional_text, 'N');
 });
+
+// Samples of 200 real parcels per county on the new lexicon schema (Dec 2026).
+test('street, city, ZIP with no state: ZIP read as ZIP, state never invented (Bexar)', () => {
+  for (const [t, name, sfx, city, zip] of [
+    ['5534 ROSILLO HILL, SAN ANTONIO, 78222', 'ROSILLO', 'Hl', 'SAN ANTONIO', '78222'],
+    ['14827 BRANDY BEND, SAN ANTONIO, 78253', 'BRANDY', 'Bnd', 'SAN ANTONIO', '78253'],
+    ['1031 GRAHAM BEND, SAN ANTONIO, 78221', 'GRAHAM', 'Bnd', 'SAN ANTONIO', '78221'],
+    ['3739 HARVEST DAY, SAN ANTONIO, 78223', 'HARVEST DAY', null, 'SAN ANTONIO', '78223'],
+    ['14411 MUDSTONE PL, ELMENDORF, 78112', 'MUDSTONE', 'Pl', 'ELMENDORF', '78112'],
+  ]) {
+    const x = f(t);
+    assert.deepEqual([x.street_name, x.street_suffix_type, x.city_name, x.state_code, x.postal_code], [name, sfx, city, null, zip], t);
+  }
+  const p4 = f('14411 MUDSTONE PL, ELMENDORF, 78112-1234');
+  assert.deepEqual([p4.postal_code, p4.plus_four_postal_code, p4.state_code], ['78112', '1234', null]);
+  // A state written in the text is still read; with only "STREET, ZIP" nothing tells city from ZIP, so it stays rejected.
+  assert.deepEqual([f('5534 ROSILLO HILL, SAN ANTONIO TX, 78222').city_name, f('5534 ROSILLO HILL, SAN ANTONIO TX, 78222').state_code], ['SAN ANTONIO', 'TX']);
+  assert.equal(parseAddress('5534 ROSILLO HILL, 78222').reason, 'SCHEMA_PATTERN_FAIL');
+});
+
+test('a stray backtick is dropped like an apostrophe, so it cannot hide the suffix (Denton)', () => {
+  const x = f('123 DOUBLE EAGLE BLVD`, FORT WORTH, TX 76177');
+  assert.deepEqual([x.street_name, x.street_suffix_type], ['DOUBLE EAGLE', 'Blvd']);
+  // Denton 765181: the roll has no street number for this situs, so it stays rejected for that reason.
+  assert.equal(parseAddress('DOUBLE EAGLE BLVD`, FORT WORTH, TX 76177').reason, 'NO_HOUSE_NUMBER');
+});
+
+test('words that are not USPS Pub 28 forms stay rejected rather than guessed', () => {
+  // PNT, TR (Tarrant) and the unit word UN (Gwinnett) are not Pub 28 suffixes or unit designators, and TR could be
+  // Trail, Trace, Track or Terrace; UN is the lexicon suffix Un (Union). Left rejected until a county source defines them.
+  assert.equal(parseAddress('13204 LARKS VIEW PNT, FORT WORTH, TX 76244').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('1204 POWDER RIVER TR, SOUTHLAKE, TX 76092').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('2160 KINGS GATE CIR UN B, SNELLVILLE, GA 30078').reason, 'UNPARSEABLE');
+  // CRSG (Wake) is not a Pub 28 form either: it stays part of the name, which the Wake handler checks against its roll.
+  assert.deepEqual([f('541 PRIDES CRSG').street_name, f('541 PRIDES CRSG').street_suffix_type], ['PRIDES CRSG', null]);
+});
+
+test('ambiguous units stay rejected (Cobb, Harris, Fulton)', () => {
+  // Two suites, one slash-joined unit that could be a list, and a lone letter before the unit number.
+  assert.equal(parseAddress('1275 SHILOH RD SUITE 2020/2021').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('1540 SILVERPINES RD 1/540, HOUSTON, TX 77062').reason, 'UNPARSEABLE');
+  assert.equal(parseAddress('5400 ROSWELL RD NE O 4').reason, 'UNPARSEABLE');
+});
