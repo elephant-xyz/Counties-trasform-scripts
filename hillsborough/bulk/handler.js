@@ -790,7 +790,7 @@ export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
     if (p.status === 'parsed' && p.fields.street_number === '1' && p.fields.street_name) { parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true; }
   }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
-  if (!reason && unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress }) && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
+  if (!reason && unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress }) && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   const f = { ...parsed.fields };
   const words = (s) => String(s ?? '').toUpperCase().replace(/[.,#]/g, ' ').split(/\s+/).filter(Boolean);
