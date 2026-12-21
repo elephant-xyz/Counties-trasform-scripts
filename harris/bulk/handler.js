@@ -852,7 +852,7 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) {
@@ -899,7 +899,7 @@ export function landParcelAddress(a, prop, stats, req) {
   const cityName = city && /^[A-Z\s\-']+$/.test(city) ? city : null;
   const parsed = parseAddress(`1 ${street}`, { city: cityName, state: 'TX' });
   if (parsed.status !== 'parsed') { bump(stats, `address_land_parcel_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) { bump(stats, 'address_land_parcel_UNIT_REQUIRED_NOT_FOUND'); return null; }
   const f = { ...parsed.fields, street_number: null };
   if (!f.city_name && cityName) f.city_name = cityName;
