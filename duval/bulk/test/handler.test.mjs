@@ -522,6 +522,29 @@ test('review fix: hyphenated unit values keep their structured address', async (
   }
 });
 
+test("street name that begins with a direction word: written as the roll's parts have it; other disagreements refused with a reason code", async () => {
+  const { siteAddress, siteParts } = await import('../handler.js');
+  const re = '9990000079R'; const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
+  for (const [name, type, word] of [['SOUTH BEACH', 'PKWY', 'SOUTH'], ['WEST VIRGINIA', 'AVE', 'WEST']]) {
+    const st = {};
+    const a = siteAddress(siteParts([`00004|${re}|100||${name}|${type}||JACKSONVILLE|32250-    |1`]), { property_type: 'SingleFamily' }, req, st);
+    assert.ok(a, name);
+    assert.equal(a.street_pre_directional_text ?? null, null, name);
+    assert.equal(a.street_name, name);
+    assert.equal(a.street_suffix_type, type === 'PKWY' ? 'Pkwy' : 'Ave');
+    assert.ok(a.street_name.startsWith(word));
+    assert.equal(st.address_repaired, 1);
+  }
+  // the roll's own direction stays a direction ("100 S SAMPLE ST": pre-direction S, name SAMPLE)
+  const d = siteAddress(siteParts([`00004|${re}|100|S|SAMPLE|ST||JACKSONVILLE|32250-    |1`]), { property_type: 'SingleFamily' }, req, {});
+  assert.equal(d.street_pre_directional_text, 'S'); assert.equal(d.street_name, 'SAMPLE');
+  // a house number that disagrees with the roll is still refused, now with an address_repair_reason_* code
+  const st = {};
+  const bad = { ...siteParts([`00004|${re}|100||SOUTH BEACH|PKWY||JACKSONVILLE|32250-    |1`]), number: '1OO' };
+  assert.equal(siteAddress(bad, { property_type: 'SingleFamily' }, req, st), null);
+  assert.ok(Object.keys(st).some((k) => k.startsWith('address_repair_reason_')), JSON.stringify(st));
+});
+
 // elephant-cli package --record-work: ctx.map(capture, keys, {entity, field, class?}) records where a field was read.
 test('mapped work: every noted field maps to the roll or sales line it was read from; output unchanged', async () => {
   const { roll_2026, roll_2025, sales } = residential();

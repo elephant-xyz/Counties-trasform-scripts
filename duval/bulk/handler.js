@@ -2208,6 +2208,19 @@ const UNIT_WORD = /^(?:(?:APT|APARTMENT|UNIT|STE|SUITE|LOT|LT|TRLR|BLDG|RM|ROOM|
 // written (counted as address_repair_reason_*): lexicon #238 makes property_has_address required, so that County
 // group does not validate. No address part is invented. normalized_address has no township / range / section / block
 // / lot: lexicon #238 moved them to location.
+const DIRECTION_WORD = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW' };
+/**
+ * The roll states the street's parts on their own (00004: direction, name, type). When it has no direction and its
+ * street name begins with a direction word ("SOUTH BEACH" PKWY, "WEST VIRGINIA" AVE), the word is part of the name: a
+ * split that read it as the pre-direction (S + BEACH) is written the way the roll's parts have it (no direction, name
+ * SOUTH BEACH). Only that one difference is taken from the roll; any other disagreement is still refused below.
+ */
+export function nameAsTheRollHasIt(f, parts) {
+  if (!parts || parts.dir || !parts.name || !f.street_pre_directional_text || !f.street_name) return f;
+  const [word, ...rest] = up(parts.name).split(' ');
+  if (!rest.length || DIRECTION_WORD[word] !== up(f.street_pre_directional_text) || rest.join(' ') !== up(f.street_name)) return f;
+  return { ...f, street_pre_directional_text: null, street_name: `${word} ${f.street_name}` };
+}
 export function siteAddress(parts, prop, req, stats, homesAtStreetAddress = 1) {
   // The unit is a field of its own in the roll: give it a designator so the parser cannot read a unit "N" as a
   // post-direction (the Seed's own text format is unchanged).
@@ -2226,12 +2239,12 @@ export function siteAddress(parts, prop, req, stats, homesAtStreetAddress = 1) {
   const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress });
   if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
-  const f = parsed.fields;
+  const f = nameAsTheRollHasIt(parsed.fields, parts);
   const nameParts = [parts.dir, parts.name, parts.type].filter(Boolean).map(up).join(' ');
   const gotStreet = [f.street_pre_directional_text, f.street_name, f.street_suffix_type, f.street_post_directional_text].filter(Boolean).map(up).join(' ');
   if ((!streetOnly && up(f.street_number) !== up(parts.number)) || (srcUnit && up(f.unit_identifier) !== up(srcUnit)) || !up(gotStreet).includes(up(parts.name))
     || gotStreet.replace(/\s+/g, '').length > nameParts.replace(/\s+/g, '').length + 2) {
-    bump(stats, 'address_repair_disagrees_with_source_parts'); return null;
+    bump(stats, 'address_repair_reason_DISAGREES_WITH_SOURCE_PARTS'); return null;
   }
   const out = { ...f };
   if (!out.postal_code && parts.zip) out.postal_code = parts.zip;
