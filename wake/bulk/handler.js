@@ -853,6 +853,8 @@ export function requestOf(sourceUrl) {
  * the source has one). Option A (18 Dec 2026): a LandParcel whose situs has a street but no house number keeps its
  * address with street_number null; any other address without a number is not written (its reason is counted).
  */
+// A unit value as the source's STMISC writes one: 2, 101, 12B, D, B2, A-1 (not N/S/E/W, which are post-directions).
+const ROLL_UNIT_VALUE = /^(?:\d{1,5}[A-Z]?|[A-DF-MO-RT-VX-Z]|[A-Z]\d{1,5}|[A-Z0-9]{1,4}-[A-Z0-9]{1,4})$/;
 export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null) {
   const a = seedAddress;
   if (!a.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
@@ -863,11 +865,20 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null)
     const fields = streetWithoutNumber(a.unnormalized_address, hint);
     if (fields) { parsed = { status: 'parsed', fields }; optionA = true; }
   }
+  const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/[.']/g, '').replace(/\s+/g, ' ').trim());
+  // The source's own unit field of this same parcel (GIS STMISC, or the card's stmisc), when the Seed's situs text
+  // has no unit: "1148 EXECUTIVE CIR" with STMISC 2 is unit 2. It is taken only when it has the shape of a unit value
+  // (a number, a letter, or a letter and number: STMISC also holds post-directions such as E and codes such as MC,
+  // the master card of a condominium, which are not units), and only together with the check below that the split's
+  // house number and street name equal the source's own parts; otherwise the address is still refused.
+  if (parsed.status === 'parsed' && parts && parts.unit && !parsed.fields.unit_identifier && ROLL_UNIT_VALUE.test(up(parts.unit))) {
+    parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: up(parts.unit) } };
+    bump(stats, 'address_unit_from_source_parts');
+  }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
   const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 });
   if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
-  const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/[.']/g, '').replace(/\s+/g, ' ').trim());
   // option A: the source's house number is empty (or 0, its no-number value)
   const number = optionA && /^0*$/.test(up(parts && parts.number)) ? '' : up(parts && parts.number);
   if (parts && (up(parsed.fields.street_number) !== number || up(parsed.fields.street_name) !== up(parts.name)

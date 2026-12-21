@@ -201,6 +201,36 @@ test('commercial parcel with a company owner, and an address the split would mis
   assert.equal(stats.address_repair_disagrees_with_source_parts, 1);
 });
 
+test("the source's own unit field (STMISC) is taken when the situs text has none and the rest agrees; codes that are not units still refuse", () => {
+  const site = (o, pin) => {
+    const hub = hubRow({ PIN_NUM: pin, REID: pin.slice(3), LAND_CLASS_DECODE: 'Commercial', BLDG_VAL: '100000', TYPE_USE_DECODE: 'OFC GROSS', CITY_DECODE: 'CARY', ZIPNUM: '27511',
+      SITE_ADDRESS: '100 SAMPLE CIR', STNUM: '100', STNAME: 'SAMPLE', STYPE: 'CIR', ...o });
+    const stats = {};
+    const r = buildGroup(gisProp(pin, pin.slice(3), hub), { parcel_identifier: pin, hub: [hub], layer: [], features: [] }, null, URLS, stats);
+    return { e: byName(r), t: types(r), stats };
+  };
+  for (const unit of ['2', 'D', '12B']) {
+    const { e, t, stats } = site({ STMISC: unit }, '0000000041');
+    assert.equal(t.property_has_address, 1, unit);
+    assert.equal(e.address_1.unit_identifier, unit);
+    assert.equal(e.address_1.street_number, '100'); assert.equal(e.address_1.street_name, 'SAMPLE');
+    assert.equal(stats.address_unit_from_source_parts, 1);
+  }
+  // MC (a condominium's master card) and E (a post-direction) are not unit values: refused as before
+  for (const code of ['MC', 'E']) {
+    const { t, stats } = site({ STMISC: code }, '0000000042');
+    assert.equal(t.property_has_address, undefined, code);
+    assert.equal(stats.address_repair_disagrees_with_source_parts, 1, code);
+  }
+  // the unit is taken only with the rest of the address agreeing: a different house number still refuses
+  const other = site({ STMISC: '2', STNUM: '102' }, '0000000043');
+  assert.equal(other.t.property_has_address, undefined);
+  assert.equal(other.stats.address_repair_disagrees_with_source_parts, 1);
+  // a situs with its own unit that differs from STMISC still refuses (the situs is not overwritten)
+  const diff = site({ STMISC: '2', SITE_ADDRESS: '100 SAMPLE CIR UNIT 3' }, '0000000044');
+  assert.equal(diff.t.property_has_address, undefined);
+});
+
 test('multi-building account: heated area and units summed over the cards', () => {
   const base = { reid: '0008888', cards: '2', stnum: '5', stname: 'SAMPLE', stype: 'AVE', city: 'CAR', zip: '27513', pin: '0123.45 67 0000 000', landClass: 'C', typeUse: '48', bldg: '800000', land: '200000', acres: '1.5' };
   const cards = [card({ ...base, card: '2', heated: '3000', units: '2' }), card({ ...base, card: '1', heated: '5000', units: '3', yearBuilt: '1988' })];
