@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest } from '../handler.js';
+import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest, startsWithHouseNumber } from '../handler.js';
 import { pipeRows, commercialRecord, commercialApn, parcelFeatures, COMMERCIAL_FIELDS, COMPONENT_FIELDS } from '../split.mjs';
 import { zipFiles, zipEntries, zipMemberStream } from '../zip.mjs';
 
@@ -145,6 +145,27 @@ test('option A: a LandParcel situs with a street but no house number gets its ad
   assert.equal(byName(v).property.property_type, 'VacantLand');
   assert.equal(rels(v, 'property_has_address').length, 0); assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
   assert.equal(rels(v, 'property_has_location').length, 1);
+});
+
+test('option A: a numbered street (0 5TH ST) is the street name; a real house number never is', () => {
+  const run = (SitusAddress, PUC = '8020') => {
+    const st = {};
+    const g = buildGroup(caps({ secured: { PUC, PropertyType: 'VACANT', SitusAddress, ImprovementValue: '0', LivingArea: '0', ConstrYear: '' } }), '99900001', st);
+    return { g, e: byName(g), st };
+  };
+  const a = run('0 5TH ST');
+  assert.equal(a.e.property.property_type, 'LandParcel');
+  assert.deepEqual([a.e.address_1.street_number, a.e.address_1.street_name, a.e.address_1.street_suffix_type], [null, '5TH', 'St']);
+  assert.equal(a.st.address_repaired_land_parcel_no_street_number, 1);
+  for (const [u, want] of [['0 1ST AVE', '1ST'], ['0 W 42ND ST', '42ND'], ['0 113TH AVE', '113TH']]) assert.equal(run(u).e.address_1?.street_name, want, u);
+  // a leading number that is not an ordinal street name is a house number: never taken as the street
+  for (const u of ['0 123 MAIN ST', '0 5 ST', '0 2ST']) {
+    const r = run(u);
+    assert.equal(rels(r.g, 'property_has_address').length, 0, u); assert.equal(r.st.address_repair_reason_NO_HOUSE_NUMBER, 1, u);
+  }
+  assert.equal(startsWithHouseNumber('5TH ST'), false); assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // option A stays limited to LandParcel
+  assert.equal(rels(run('0 5TH ST', '0010').g, 'property_has_address').length, 0);
 });
 
 const comRow = (imp, area, stories, cls, year = '2001') => ({

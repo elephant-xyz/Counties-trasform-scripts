@@ -746,6 +746,20 @@ export function patios(v) {
 }
 
 // ===================================== address repair =====================================
+/**
+ * Whether a street (situs text after the `0` placeholder) starts with a house number rather than a street name. A
+ * numbered street name (1ST, 2ND, 3RD, 5TH, 11TH, 42ND: an ordinal whose suffix matches its number) is a street name,
+ * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
+ */
+export function startsWithHouseNumber(street) {
+  const first = street.split(/\s+/)[0];
+  if (!/^\d/.test(first)) return false;
+  const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
+  if (!m) return true;
+  const n = Number(m[1]);
+  const want = n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ({ 1: 'ST', 2: 'ND', 3: 'RD' })[n % 10] || 'TH';
+  return m[2] !== want;
+}
 // Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
 // property_has_address. address_1 cites the Seed's request (`req`).
 // Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
@@ -760,7 +774,7 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
   let noNumber = false;
   if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop.property_type === 'LandParcel') {
     const street = seedAddr.unnormalized_address.replace(/^0+\s+/, '');
-    const again = /^\d/.test(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
+    const again = startsWithHouseNumber(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
     if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
   }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
