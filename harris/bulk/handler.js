@@ -19,7 +19,10 @@
 // jurisdictions (jurs + desc_r_12) as tax_jurisdiction linked from the 2026 tax row. Owners (owners.txt) as person /
 // company and transfers (deeds.txt) as dated sales_history + deed, with the published converter's rules (harris-tx
 // transform.mjs harrisOwner / readOwners / readDeeds, and fl-statewide owner / isMask).
-// Not in the capture, so not written: parcel polygons (GIS Parcels.zip); see harris/bulk/README.md.
+// Parcel shapes: a second, optional capture hcad-parcels (s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/
+// bulk/<captureId>/, HCAD GIS Parcels.zip, prepared to WGS84 by prepare_parcels.py) gives each account's GIS features;
+// each outer ring is one geometry linked from the Seed's parcel (parcel_has_geometry), as the group published before
+// 9 Dec had them (harris/transform/harris-tx/transform.mjs).
 // Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
 // normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the
 // property gets its location (property_has_location), both required by the County group since lexicon #238.
@@ -525,6 +528,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 // === END GENERATED _shared/address-repair ===// === END GENERATED _shared/address-repair ===
 
 export const SOURCE = 'hcad-real-acct-owner';
+export const PARCELS = 'hcad-parcels';
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -910,6 +914,37 @@ export function landParcelAddress(a, prop, stats, req) {
 // on the address.
 export const locationRecord = (req) => ({ source_http_request: req, township: null, range: null, section: null, block: null });
 
+// ===================================== parcel shapes =====================================
+// pcap: captures/hcad-parcels.json { parcel_identifier, source: { request, ... }, records: { parcels: [{fid, hcad_num,
+// polygons}] } }: the account's features of HCAD's GIS Parcels layer (HCAD_NUM_1 = the account), each a list of outer
+// rings as [[lon, lat], ...] in WGS84. As the published conversion did: one geometry per outer ring of every feature
+// (fid order, then ring order), the ring as written (closed: last point = first), holes dropped by the preparation (the
+// geometry class has no holes); a ring of fewer than 4 points (3 corners + closing point) is no polygon and is not
+// written, nor is a ring the account already has (the same shape twice would be the same geometry CID). No
+// latitude/longitude: those are a point location, and the source has none.
+const coordOk = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
+  && p[0] >= -180 && p[0] <= 180 && p[1] >= -90 && p[1] <= 90;
+export function geometriesOf(pcap, id, stats = {}) {
+  if (!pcap) return [];
+  if (pcap.parcel_identifier !== id) throw new Error(`capture ${PARCELS} is for ${pcap.parcel_identifier}, not ${id}`);
+  const feats = [...((pcap.records && pcap.records.parcels) || [])].sort((x, y) => x.fid - y.fid);
+  const out = []; const seen = new Set();
+  for (const f of feats) {
+    if (str(f.hcad_num) !== id) throw new Error(`${id}: GIS feature ${f.fid} is for account ${str(f.hcad_num)}`);
+    (f.polygons || []).forEach((ring, j) => {
+      if (!Array.isArray(ring) || ring.length < 4) { bump(stats, 'geometry_not_written_short_ring'); return; }
+      if (!ring.every(coordOk)) { bump(stats, 'geometry_not_written_bad_coordinate'); return; }
+      const key = JSON.stringify(ring);
+      if (seen.has(key)) { bump(stats, 'geometry_not_written_duplicate'); return; }
+      seen.add(key);
+      out.push({ polygon: ring.map(([lon, lat]) => ({ latitude: lat, longitude: lon })), from: [f.polygons, j] });
+    });
+  }
+  if (feats.length > 1) bump(stats, 'geometry_multi_feature_account');
+  bump(stats, out.length ? 'geometry_written' : 'geometry_none', out.length || 1);
+  return out;
+}
+
 // ============================ lexicon #225: source_http_request entities ============================
 // source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
 // request is written once as source_http_request_<n> and linked from every entity that cited it with
@@ -988,9 +1023,9 @@ export function recorder(map, capture, name = SOURCE) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
- * source values as mapped work (recorder).
+ * source values as mapped work (recorder). pcap: captures/hcad-parcels.json (geometriesOf), or null: no geometry.
  */
-export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
+export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null) {
   const recs = cap.records || {};
   const rows = recs.real_acct || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} real_acct rows (expected exactly 1)`);
@@ -1143,6 +1178,18 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
     bump(stats, `owner_written_${o.kind}`);
   }
 
+  // parcel shapes (hcad-parcels capture): one geometry per outer ring, linked from the Seed's parcel, citing Parcels.zip
+  if (pcap) {
+    const greq = sourceRequest(pcap.source.request.url);
+    const recordShape = recorder(map, pcap, PARCELS);
+    geometriesOf(pcap, id, stats).forEach(({ polygon, from }, i) => {
+      const name = `geometry_${i + 1}`;
+      entities.push({ name, obj: { source_http_request: greq, polygon } });
+      recordShape(name, { polygon }, { polygon: [from] });
+      rel('parcel_has_geometry', 'parcel', name);
+    });
+  }
+
   return { ...linkRequests(entities, relationships, seedLink), stats };
 }
 
@@ -1155,7 +1202,12 @@ export async function handler(ctx) {
   // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
   // group since lexicon #238: it stays in the Seed only.
   const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null);
+  let pcap = null;
+  if (listed.includes(PARCELS)) {
+    pcap = JSON.parse(await ctx.readCapture(PARCELS));
+    if (pcap.parcel_identifier !== pid) throw new Error(`capture ${PARCELS} is for ${pcap.parcel_identifier}, not ${pid}`);
+  }
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

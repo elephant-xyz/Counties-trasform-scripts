@@ -1,15 +1,16 @@
 # Harris County, TX (`harris-tx`): raw HCAD files through the per-parcel pipeline
 
 One `elephant-cli package` run per real property account, from one input zip per account, built from the raw Harris
-Central Appraisal District (HCAD) files archived in Oracle prepare. Nothing here reads a published Atlas group.
+Central Appraisal District (HCAD) files and GIS parcel shapes archived in Oracle prepare. Nothing here reads a published Atlas group.
 
 | File | What |
 |---|---|
-| `split.mjs` | Raw HCAD capture -> one input zip per account (streaming, bounded memory, no dependencies) |
+| `split.mjs` | Raw HCAD captures -> one input zip per account (streaming, bounded memory, no dependencies) |
+| `prepare_parcels.py` | HCAD `Parcels.gdb` -> `parcels.ndjson.gz` in WGS84 (pyogrio, shapely, pyproj); the copy archived beside the shapes capture |
 | `handler.js` | Per-account County handler for `elephant-cli package` (self-contained ES module, about 60 KB) |
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
-| `test/handler.test.mjs`, `test/owners-deeds.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
+| `test/handler.test.mjs`, `test/owners-deeds.test.mjs`, `test/shapes.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
 
 ## Raw source
 
@@ -26,6 +27,26 @@ Central Appraisal District (HCAD) files archived in Oracle prepare. Nothing here
 | `owners.txt.gz` | 1,913,758 owner lines (`acct ln_num name aka pct_own`), latin1 | `acct` | person / company on the latest sales_history |
 | `deeds.txt.gz` | 2,559,618 transfers (`acct dos clerk_yr clerk_id deed_id`), latin1 | `acct` | dated sales_history + deed |
 | `desc_r_12_real_jurisdictions.txt` | 850 codes | `Code` = the codes in `jurs` and permits `agency_id` | tax_jurisdiction names, permit agency check (copied from the 13 Nov capture) |
+
+### Parcel shapes (`hcad-parcels`, optional)
+
+`s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/19c94ec211ccfd834012ba05f2001175dd04a0b88d5a0331f653de04c516225e/`
+(`receipt.json`: captured 2026-12-18 from `GET https://download.hcad.org/data/GIS/Parcels.zip`, Last-Modified 5 Oct
+2026; `Parcels.zip.receipt.json` has the headers). `Parcels.zip` holds `Parcels.gdb`, an Esri file geodatabase: layer
+`Parcels`, EPSG:2278 (Texas South Central, US feet), key `HCAD_NUM_1` = the 13-digit account, 1,546,850 features.
+Node cannot read a file geodatabase, so `derived/prepare_parcels.py` (this folder's `prepare_parcels.py`) wrote
+`derived/parcels.ndjson.gz` from it: one line per feature `{fid, hcad_num, polygons}`, every outer ring as
+`[[lon, lat], ...]` in EPSG:4326 (9 decimals, Z and holes dropped), plus `derived/parcels.summary.json` (the
+`Parcels.zip` sha256 it was read from, feature count, GDAL/PROJ versions). The split checks the receipt's files, that the
+summary names the receipt's `Parcels.zip`, and that it reads the summary's feature count; each zip's
+`captures/hcad-parcels.json` records the prepared file's sha256.
+
+| | Features | Outer rings |
+|---|---|---|
+| In `Parcels.gdb` | 1,546,850 | 1,554,943 |
+| No `HCAD_NUM_1` (not an account: not written) | 10,793 | 11,829 |
+| Account not in the 2026 roll (not written) | 57 | 63 |
+| Joined to a roll account | 1,536,000 | 1,543,051 |
 
 The earlier capture `01fc4b0c8ffa1b1bc65c5edf7ee7adde73d97cdf568c934a2cabd92913fa3d0b/` (13 Nov, without `owners.txt`
 and `deeds.txt`) still splits: the split logs the missing members, lists them in `split-summary.json`
@@ -73,10 +94,20 @@ against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>
 | tax_jurisdiction | `jurs` codes named in `desc_r_12` | Linked from tax_1 (`tax_has_tax_jurisdiction`); `jurisdiction_type` only where the HCAD name states it (ISD, city/village, county, hospital district, port authority, college, MUD/UD, WCID/FWSD, improvement/management district), otherwise null |
 | sales_history, deed | `deeds.txt` | Rules of the published converter (`harris/transform/harris-tx/transform.mjs` `readDeeds`): one dated sales_history (`ownership_transfer_date` = `dos`) and, when `clerk_id` is not blank, one deed (`instrument_number` = `clerk_id`, the County Clerk's instrument / film code) per distinct (`dos`, `clerk_id`), oldest first (then by `deed_id`). Not written: an unparseable date (or before 1800), a date after the capture day (`captured_at`), an exact duplicate. No price: Texas is a non-disclosure state. HCAD's 12/30/1899 is kept as a date, as published |
 | person, company | `owners.txt` | Every owner line in `ln_num` order through `harrisOwner` (same file; it uses fl-statewide `owner`/`isMask`, inlined in the handler): Texas organisation words and the Florida list make a company (name as written), otherwise a person from the first owner of the line ("LAST FIRST MIDDLE"); the same parsed owner once. Not written: confidentiality masks, placeholders (`CURRENT OWNER`, `UNKNOWN` ...), non-names. `pct_own` and `aka` have no lexicon home. Linked from the latest dated sales_history (`sales_history_has_person` / `sales_history_has_company`); an account with owners but no usable deed gets one undated sales_history carrying them |
+| geometry | `hcad-parcels` | One geometry per outer ring of every GIS feature whose `HCAD_NUM_1` is the account (fid order, then ring order), `polygon` = the ring as `{latitude, longitude}` points, closed as written; linked from the Seed's `parcel` (`parcel_has_geometry`), citing `GET .../GIS/Parcels.zip` (`geometry_has_source_http_request`). As published before 9 Dec (`harris/transform/harris-tx/transform.mjs`). Holes have no lexicon home and are dropped; a ring of fewer than 4 points (1 in the county) and the same ring twice on one account (7) are not written. No `latitude`/`longitude`: those are a point, and HCAD gives none |
 | property_improvement | `permits.txt` | Permits v1 rules (`harris/transform/harris-tx-permits/transform.mjs`, Atlas 165): only rows with an issuing agency in `desc_r_12`; HCAD field checks (`000`/blank agency) and categories 09, 39, 16, 35, 50, 60 are not permits. `permit_number` when `id` has 6+ digits, `improvement_type`/`action` from the category, `permit_issue_date` (12/30/1899 = none) |
 
-Every entity links (`<class>_has_source_http_request`) to one `source_http_request` entity: the receipt's GET of
-`Real_acct_owner.zip`.
+Every entity links (`<class>_has_source_http_request`) to the `source_http_request` entity it was read from: the
+receipt's GET of `Real_acct_owner.zip`, or of `Parcels.zip` for geometry. Each `captures.json` entry names its own
+`request`, so `--embed-captures` links each source_document to its own request only.
+
+### Shapes coverage (whole county, 18 Dec captures)
+
+1,535,937 of 1,628,427 roll accounts (94.32%) get a shape, 1,543,043 geometries in all (the group published before 9 Dec
+had 1,543,047). 4,806 accounts have more than one ring in the file (60 of them more than one feature; at most 39 rings, account
+1127780010009). The other 92,490 accounts have no GIS feature of their own: mostly condo units and other accounts
+stacked on one parcel, mobile homes on land owned by others, minerals and utilities. They are left without geometry; a
+shared parent shape is not copied to them.
 
 ### Recording what was mapped
 
@@ -92,9 +123,8 @@ constants (`permit_required`), the address repaired from the Seed (`address_1`) 
 
 ## Known gaps (need a person)
 
-- **Not in the capture:** the GIS `Parcels.zip` (parcel polygons, geometry). The County group published on Atlas
-  before 9 Dec had polygons from it; this handler cannot rebuild them until the file is archived in Oracle prepare
-  (one GET, robots Crawl-Delay 3 s, into `prepare/tx/harris/...` with a receipt), then a geometry step goes here.
+- **Shapes need both captures:** without `--source hcad-parcels` the zips carry no shapes and the group has no
+  geometry, as before. Each ring adds 3 output files (geometry, `parcel_has_geometry`, its request link).
 - **Same-day transfers:** two instruments recorded on the same day are two sales_history entities with the same
   content (`ownership_transfer_date` only), so they get one CID, as in the group published before 9 Dec (one sales row
   per distinct account and date). Each keeps its own deed link.
@@ -111,7 +141,10 @@ constants (`permit_required`), the address repaired from the Seed (`address_1`) 
 ```bash
 aws --profile oracle-prepare s3 cp --recursive \
   s3://elephant-oracle-prepare/prepare/tx/harris/hcad-real-acct-owner/bulk/ raw/hcad/
-node harris/bulk/split.mjs --source hcad-real-acct-owner=raw/hcad --out zips/ [--parcels list.txt] [--limit N] [--tmp <dir>]
+aws --profile oracle-prepare s3 cp --recursive \
+  s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/19c94ec211ccfd834012ba05f2001175dd04a0b88d5a0331f653de04c516225e/ raw/hcad-parcels/
+node harris/bulk/split.mjs --source hcad-real-acct-owner=raw/hcad --source hcad-parcels=raw/hcad-parcels --out zips/ \
+  [--parcels list.txt] [--limit N] [--tmp <dir>]
 elephant-cli package --input-zip zips/<acct>.zip --handler harris/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<acct> --json
 node --test harris/bulk/test/*.test.mjs
