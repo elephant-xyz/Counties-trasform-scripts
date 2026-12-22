@@ -8,6 +8,7 @@ raw files archived in Oracle prepare. Nothing here reads a published Atlas group
 | `split.mjs` | Raw captures -> one input zip per parcel (streaming, bounded memory, no dependencies) |
 | `handler.js` | Per-parcel County handler for `elephant-cli package` (self-contained ES module, about 56 KB) |
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
+| `name-tables.mjs` | Writes the GENERATED name tables block in `handler.js` from `Secured_Master.zip` (co-owner name order, below) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) plus a small zip reader for the split |
 | `test/handler.test.mjs` | `node --test maricopa/bulk/test/*.test.mjs`: synthetic fixtures only |
 
@@ -26,6 +27,7 @@ All under `s3://elephant-oracle-prepare/prepare/az/maricopa-az/` (note the `-az`
 | `gis-parcels` | `gis-parcels/bulk/ad22e46d.../` | `Parcels.zip`: `Parcels_All.shp/.dbf` (PolygonZ, NAD83 HARN Arizona Central, intl feet) | 1,763,231 features | `APN` |
 | `gis-parcel-values` | `gis-parcel-values/bulk/d6626138.../` | `pages/p-NNNNN.json.gz` + `.receipt.json` (Parcel_Data_View layer, 2026 values) | 1,742,671 | `APN` |
 | `gis-address-points` | `gis-address-points/bulk/aaf3285d.../` | `pages/NNNN.json` + `receipts.ndjson` (county address points) | 1,560,866 | situs address (no APN in the layer) |
+| `land-components` | **not archived yet** (optional source) | `Land_Components.zip`: `Data/Land_Components.txt`, pipe, header (ArcGIS item `efa5c41c405e432e9162459ad2589d16`, 13.6 MB, public) | one per parcel | `PARCELNUMBER` |
 
 The four CAMA files and the sales file are the ArcGIS item downloads the published County group cites
 (`https://www.arcgis.com/sharing/rest/content/items/<item>/data`); every entity cites the GET of the file its fields
@@ -85,16 +87,41 @@ is new.
 | lot | Secured Master `TotalSqFt` | As published |
 | structure | Residential Master wall, roof, stories | As published, plus `finished_base_area` (1st floor) and `finished_upper_story_area` (2nd + 3rd floor) |
 | structure (no residential row) | Commercial Master | New: `number_of_buildings`; `number_of_stories` and `primary_framing_material` (Marshall & Swift class A/S steel, B concrete, C masonry, D wood) only when every building has the same |
-| utility | Residential Master `BathroomFixtures` | New: `plumbing_fixture_count` |
+| utility | Residential Master `BathroomFixtures`; Land Components `SEWERUTILITY`/`SEPTICUTILITY`, `WATERUTILITY`/`WELLUTILITY` | `plumbing_fixture_count`; `sewer_type` Public/Septic and `water_source_type` Public/Well when exactly one flag of the pair is set. One utility per property (the link is single), citing each file it was read from |
+| property `zoning` | Land Components `CITYZONE1..4` | The zone when the parcel lies in one zone (none when split between zones); the property then also cites Land_Components.zip |
 | layout | Residential Master `ParkCode`, `Patios`, `PoolSqFt` | New: `Carport`, `Patio` (covered and uncovered), `Pool Area`, each with its square footage |
 | layout (Building) | Commercial Master, one per improvement with floor area | New: `building_number`, `built_year`, `total_area_sq_ft`, `size_square_feet` (ground floor), `is_finished` (completion 100%) |
-| sales_history, deed, company | Sales affidavit + Secured Master last deed | As published: the affidavit; the roll deed too when it is a later, different transfer (plats `PL` skipped; the roll sale price only when its month is the deed's); deed type for WD/SD/QD/QC/TD only; buyer company only for an organisation name |
+| sales_history, deed | Sales affidavit + Secured Master last deed | As published: the affidavit; the roll deed too when it is a later, different transfer (plats `PL` skipped; the roll sale price only when its month is the deed's: the roll's `SaleDate` is `YYYY-MM-DD` in the file, `MMYYYY` in its spec, both read); deed type for WD/SD/QD/QC/TD only. `sale_type` `TypicallyMotivated` for affidavit `ASSESSORCODE` `X` (no reject, warning or exempt code); other codes name no lexicon sale type |
+| person, company (buyers), mailing_address | Secured Master `OwnerName`, `Mailing*`; affidavit `GRANTEEOWNERNAME` | The roll's owners are the buyers of the roll's last deed (the roll deed's sale, or the affidavit when it is the same transfer), each linked to the owners' mailing address; any other affidavit's buyers are its grantees (a grantee filling the 45-character column may be cut: its last part is not written). Owners whose deed is not written (no valid date, a plat) are not written: every owner hangs on a sale (person/company -> property is deprecated). Names (`ownersOf`): see below |
 
 Measured on the 253-parcel sample against the published groups: every published property, geometry, tax, lot,
 sales_history, deed, company and structure entity is reproduced with the same field values (published -> ours:
 geometry 262/262, tax 253/493, sales 246/246, deeds 246/246, companies 154/154, structures 68/147, plus 954 layouts,
 68 utilities and 188 structured addresses that the published group did not have). Address repair: 188 of the 192
 sample parcels with a situs address (2 condos without a unit, 2 without a house number).
+
+### Owner and buyer names
+
+The Assessor writes `LAST FIRST [MIDDLE] [SUFFIX]`, co-owners after `/` and, in older rows, spouses after `&`
+(`HERNANDEZ DONALD M/RITA C`, `AGUILAR GABRIEL/MORENO CARLA`, `VERA DAVID R & FRANCES M`).
+
+- **Company** when the part names an organisation or a trust (LLC, INC, TRUST, FAMILY, REV, LIVING, ASSOCIATION,
+  DISTRICT, ...) or holds a digit, `_` or a joined `C&M`; a one-word owner is a company. The name is the part as written.
+- **Person** otherwise: last name (with particles: `PEREZ DE LOPEZ`, `DI PUORTO`), first name, the rest middle, a
+  `JR`/`SR`/`II`/`III`/`IV`/... suffix; title-cased to the lexicon pattern. A trailing `TR`/`TRS`/`TRUSTEE` marks the
+  person as trustee: the person is the owner of record. `ETAL` names nobody and is dropped.
+- **Co-owner order.** One word (`/ADELA`) or a first name and an initial (`/RITA C`) keeps the previous last name.
+  Two or more full words may be `LAST FIRST` (`/MORENO CARLA`) or `FIRST MIDDLE` (`/CLARE MARIE`). The Assessor's
+  first owner of a parcel is always `LAST FIRST`, so its 1.1 million person names show how this county uses each word:
+  `name-tables.mjs` keeps the words seen at least 20 times, 90% of them in one role (2,271 first names, 5,087 last
+  names). A co-owner starting with a first name is `FIRST MIDDLE` with the previous last name; one starting with a last
+  name, a particle or the previous last name is `LAST FIRST`; any other is not written, nor a co-owner after it that
+  would share its last name (counted as `owner_not_written_co_owner_name_order_unknown`).
+- Natural-order text (`JOHN AND MARY SMITH`) is not written (counted). No name is made up.
+
+The owners' mailing address is a lexicon `normalized_address`: the street line split by the synced address-repair
+rules (null street parts for a PO box or care-of line), city, state, ZIP and ZIP+4 from their columns when they pass
+the lexicon patterns, `country_code` US. A foreign mailing address is not written (counted).
 
 ### Recording what was mapped
 
@@ -120,9 +147,16 @@ recorded.
   lexicon has only those two), golf cart, porte cochere and RV parking; residential air conditioning and heating
   (no certain lexicon value); basement area (finished or not is not stated); commercial components (no code table);
   the Apartment Master (one row per complex on its lead parcel: unit mix and rents have no lexicon home); affidavit
-  financing, partial-interest and validation codes; owner and grantor/grantee people and mailing addresses (the
-  published group wrote none); tax area and legal class codes (no names in these files); most deed type codes (no
-  published code table, as published).
+  financing and partial-interest codes and validation codes other than `X`; grantors (sellers: the County group has no
+  seller link); tax area and legal class codes (no names in these files); most deed type codes (no published code
+  table, as published); Land Components flood codes (NFI/FWI/FPI/FFI are the Assessor's flood influence, not FEMA
+  zones, and the lexicon's flood record needs `flood_insurance_required`) and location factors (no lexicon field).
+- **Not in any free Assessor file:** the legal description (the Data Downloads page lists it for the Secured Master,
+  but the file has no such column; its spec has 39 columns) and the price of a transfer recorded without a sales
+  affidavit (exempt transfers: the roll's `SalePrice`/`SaleDate` come from the affidavit). On a 200-parcel sample
+  94 of 197 sales have no price: 90 roll deeds with no affidavit, 4 affidavits without a price.
+- **Land Components needs archiving:** `land-components` (zoning, sewer, water) is read by the split and the handler
+  but is not in Oracle prepare yet; until it is, groups have no `zoning`, `sewer_type` or `water_source_type`.
 - A commercial improvement without floor area (yard items) is not a building and gets no layout (counted).
 
 ## Run
@@ -133,11 +167,13 @@ for s in cama sales-affidavits gis-parcels gis-parcel-values gis-address-points;
 done   # about 1.3 GB
 node maricopa/bulk/split.mjs --source cama=raw/cama --source sales-affidavits=raw/sales-affidavits \
   --source gis-parcels=raw/gis-parcels --source gis-parcel-values=raw/gis-parcel-values \
-  --source gis-address-points=raw/gis-address-points --out zips/ [--parcels list.txt] [--limit N] [--tmp <dir>]
+  --source gis-address-points=raw/gis-address-points [--source land-components=raw/land-components] \
+  --out zips/ [--parcels list.txt] [--limit N] [--tmp <dir>]
 elephant-cli package --input-zip zips/<APN>.zip --handler maricopa/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<APN> --json
 node --test maricopa/bulk/test/*.test.mjs
 node maricopa/bulk/sync-address.mjs --check     # after a change to _shared/address-repair: run without --check
+node maricopa/bulk/name-tables.mjs raw/cama/bac64303.../Secured_Master.zip   # after a new Secured Master
 ```
 
 The split streams every file once (about 70 s for all sources on the sandbox, peak RSS about 225 MB for a 253-parcel

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest, startsWithHouseNumber } from '../handler.js';
+import { landFacts, buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest, startsWithHouseNumber, ownersOf, mailingAddress, rollSaleMonth, requestClassOf } from '../handler.js';
 import { pipeRows, commercialRecord, commercialApn, parcelFeatures, COMMERCIAL_FIELDS, COMPONENT_FIELDS } from '../split.mjs';
 import { zipFiles, zipEntries, zipMemberStream } from '../zip.mjs';
 
@@ -13,6 +13,7 @@ const URL_SECURED = 'https://www.arcgis.com/sharing/rest/content/items/936bbba51
 const URL_RES = 'https://www.arcgis.com/sharing/rest/content/items/e22983d41d91490d90965544b718a120/data';
 const URL_COM = 'https://www.arcgis.com/sharing/rest/content/items/12ce08cf4d264f9d97bb7ef4d6eb9944/data';
 const URL_SALES = 'https://www.arcgis.com/sharing/rest/content/items/f3484c72a938497286adc4e5de7e9963/data';
+const URL_LAND = 'https://www.arcgis.com/sharing/rest/content/items/efa5c41c405e432e9162459ad2589d16/data';
 const URL_GIS = 'https://www.arcgis.com/sharing/rest/content/items/c937f17330f64e64abd41976fc8bb17f/data';
 const PAGE = 'https://services.arcgis.com/x/ArcGIS/rest/services/Parcel_Data_View/FeatureServer/0/query?where=OBJECTID+%3E%3D+1&f=json';
 const PTS = 'https://gis.maricopa.gov/arcgis/rest/services/GIO/PermittingSupport/MapServer/0/query?where=1%3D1&f=json';
@@ -48,6 +49,7 @@ function caps(o = {}) {
     'gis-parcels': { parcel_identifier: apn, source: src(URL_GIS), records: o.gis || [gisRec(apn)] },
     'gis-parcel-values': { parcel_identifier: apn, source: src(PAGE.split('?')[0]), records: o.values || [] },
     'gis-address-points': { parcel_identifier: apn, source: src(PTS.split('?')[0]), records: o.points || [] },
+    ...(o.land ? { 'land-components': { parcel_identifier: apn, source: src(URL_LAND), records: o.land } } : {}),
   };
 }
 const byName = (g) => Object.fromEntries(g.entities.map((e) => [e.name, e.obj]));
@@ -105,7 +107,8 @@ test('residential: property, structure, utility, outdoor layouts, taxes, lot, ge
   assert.equal(rels(g, 'property_has_address').length, 1);
   assert.deepEqual(rels(g, 'property_has_location').map((r) => r.to), ['location']);
   assert.equal(rels(g, 'location_has_source_http_request').length, 1);
-  assert.equal(rels(g, 'normalized_address_has_source_http_request').length, 1);
+  // address_1 and the owners' mailing address
+  assert.equal(rels(g, 'normalized_address_has_source_http_request').length, 2);
   assert.deepEqual(rels(g, 'parcel_has_geometry')[0].from, 'parcel');
 });
 
@@ -213,23 +216,99 @@ test('commercial: one Building layout per improvement with floor area; one struc
   assert.equal(mixed.structure.number_of_stories, undefined); assert.equal(mixed.structure.primary_framing_material, null);
 });
 
-test('multi-sale: affidavit plus a later roll deed; companies only for organisations', () => {
-  const sale = { PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', GRANTEEOWNERNAME: 'EXAMPLE PERSON' };
-  const g = buildGroup(caps({ secured: { OwnerName: 'EXAMPLE HOLDINGS LLC' }, sales: [sale] }), '99900001');
+test('multi-sale: affidavit plus a later roll deed; the roll owners buy the roll deed, the grantees the affidavit', () => {
+  const sale = { PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', ASSESSORCODE: 'X', GRANTEEOWNERNAME: 'EXAMPLE PERSON' };
+  const g = buildGroup(caps({ secured: { OwnerName: 'EXAMPLE HOLDINGS LLC', SaleDate: '2020-03-01' }, sales: [sale] }), '99900001');
   const e = byName(g);
-  assert.deepEqual([e.sales_history_1.ownership_transfer_date, e.sales_history_1.purchase_price_amount], ['2015-06-01', 210000]);
+  assert.deepEqual([e.sales_history_1.ownership_transfer_date, e.sales_history_1.purchase_price_amount, e.sales_history_1.sale_type], ['2015-06-01', 210000, 'TypicallyMotivated']);
   assert.equal(reqOf(g, 'sales_history_1').url, URL_SALES); assert.equal(e.deed_1.deed_type, 'Special Warranty Deed');
-  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.sales_history_2.purchase_price_amount], ['2020-03-15', 300000]);
-  assert.equal(reqOf(g, 'sales_history_2').url, URL_SECURED); assert.equal(reqOf(g, 'company_2').url, URL_SECURED);
+  // the roll's SaleDate is YYYY-MM-DD in the file (MMYYYY in its spec): its price is the deed's when the months agree
+  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.sales_history_2.purchase_price_amount, e.sales_history_2.sale_type], ['2020-03-15', 300000, undefined]);
+  assert.equal(reqOf(g, 'sales_history_2').url, URL_SECURED); assert.equal(reqOf(g, 'company_owner_1').url, URL_SECURED);
   assert.equal(e.deed_2.deed_type, 'Warranty Deed'); assert.equal(e.deed_2.instrument_number, '20200000001');
-  assert.equal(e.company_1, undefined); assert.equal(e.company_2.name, 'EXAMPLE HOLDINGS LLC');
+  assert.equal(e.company_owner_1.name, 'EXAMPLE HOLDINGS LLC');
+  assert.deepEqual(rels(g, 'sales_history_has_company').map((r) => [r.from, r.to]), [['sales_history_2', 'company_owner_1']]);
+  // the affidavit's grantee "EXAMPLE PERSON" is a person (LAST FIRST)
+  assert.deepEqual([e.person_buyer_1.first_name, e.person_buyer_1.last_name], ['Person', 'Example']); assert.equal(reqOf(g, 'person_buyer_1').url, URL_SALES);
+  assert.deepEqual(rels(g, 'sales_history_has_person').map((r) => [r.from, r.to]), [['sales_history_1', 'person_buyer_1']]);
+  // the owners' mailing address, linked from each owner
+  assert.deepEqual(rels(g, 'company_has_mailing_address').map((r) => [r.from, r.to]), [['company_owner_1', 'mailing_address_1']]);
   assert.equal(rels(g, 'sales_history_has_deed').length, 2);
-  // the same transfer in both files is written once
-  const same = byName(buildGroup(caps({ sales: [{ ...sale, DEEDNUMBER: '200000001', DEEDDATE_MMDDYYYY: '03152020' }] }), '99900001'));
+  // the same transfer in both files is written once; its buyers are the roll's owners (full names, not the cut grantee)
+  const g2 = buildGroup(caps({ secured: { OwnerName: 'HERNANDEZ DONALD M/RITA C' }, sales: [{ ...sale, DEEDNUMBER: '200000001', DEEDDATE_MMDDYYYY: '03152020', GRANTEEOWNERNAME: 'HERNANDEZ DONALD' }] }), '99900001');
+  const same = byName(g2);
   assert.equal(same.sales_history_2, undefined);
-  // a roll sale price is used only when the roll sale month is the deed's month
-  const other = byName(buildGroup(caps({ secured: { SaleDate: '012019' } }), '99900001'));
-  assert.equal(other.sales_history_1.purchase_price_amount, undefined);
+  assert.deepEqual(rels(g2, 'sales_history_has_person').map((r) => [r.from, byName(g2)[r.to].first_name]), [['sales_history_1', 'Donald'], ['sales_history_1', 'Rita']]);
+  assert.equal(same.person_buyer_1, undefined);
+  // a roll sale price is used only when the roll sale month is the deed's month (both date forms)
+  for (const sd of ['012019', '2019-01-01']) assert.equal(byName(buildGroup(caps({ secured: { SaleDate: sd } }), '99900001')).sales_history_1.purchase_price_amount, undefined);
+  assert.equal(byName(buildGroup(caps({ secured: { SaleDate: '032020' } }), '99900001')).sales_history_1.purchase_price_amount, 300000);
+  // a grantee that fills the 45-character column: its last part may be cut and is not written
+  const cut = 'SYED ANEEQ HUMAMI/MOHAMMED YOUNUS/AHMED FATIM';
+  const st = {};
+  const g3 = buildGroup(caps({ secured: { DeedDate: '01012010' }, sales: [{ ...sale, GRANTEEOWNERNAME: cut }] }), '99900001', st);
+  assert.deepEqual(g3.entities.filter((x) => x.name.startsWith('person_buyer_')).map((x) => x.obj.last_name), ['Syed']);
+  assert.equal(st.grantee_not_written_cut_at_column_width, 1);
+  // owners whose deed is not written (a plat) are not written
+  const st4 = {};
+  const g4 = byName(buildGroup(caps({ secured: { DeedType: 'PL' } }), '99900001', st4));
+  assert.equal(g4.person_owner_1, undefined); assert.equal(st4.owners_not_written_no_sale_of_their_deed, 1);
+});
+
+test('land components: zoning on the property, sewer and water on the one utility, each citing its files', () => {
+  const LAND = { PARCELNUMBER: '99900001', CITYZONE1: 'R1-6', CITYZONE2: '', CITYZONE3: '', CITYZONE4: '', SEWERUTILITY: '1', SEPTICUTILITY: '0', WATERUTILITY: '1', WELLUTILITY: '0' };
+  const g = buildGroup(caps({ residential: [RESIDENTIAL], land: [LAND] }), '99900001');
+  const e = byName(g);
+  assert.equal(e.property.zoning, 'R1-6');
+  assert.deepEqual(rels(g, 'property_has_source_http_request').map((r) => e[r.to].url).sort(), [URL_LAND, URL_SECURED].sort());
+  assert.deepEqual([e.utility.plumbing_fixture_count, e.utility.sewer_type, e.utility.water_source_type], [9, 'Public', 'Public']);
+  assert.deepEqual(rels(g, 'utility_has_source_http_request').map((r) => e[r.to].url).sort(), [URL_LAND, URL_RES].sort());
+  assert.equal(rels(g, 'property_has_utility').length, 1);
+  // no residential row: a utility from the land file alone; septic and well; a parcel in two zones gets no zoning
+  const st = {};
+  const g2 = buildGroup(caps({ land: [{ ...LAND, CITYZONE2: 'C-2', SEWERUTILITY: '0', SEPTICUTILITY: '1', WATERUTILITY: '0', WELLUTILITY: '1' }] }), '99900001', st);
+  const e2 = byName(g2);
+  assert.equal(e2.property.zoning, undefined); assert.equal(st.zoning_not_written_several_zones, 1);
+  assert.deepEqual([e2.utility.plumbing_fixture_count, e2.utility.sewer_type, e2.utility.water_source_type], [undefined, 'Septic', 'Well']);
+  assert.deepEqual(rels(g2, 'utility_has_source_http_request').map((r) => e2[r.to].url), [URL_LAND]);
+  assert.deepEqual(rels(g2, 'property_has_source_http_request').map((r) => e2[r.to].url), [URL_SECURED]);
+  // both flags of a pair (or neither): null
+  assert.deepEqual(landFacts({ ...LAND, SEPTICUTILITY: '1', WATERUTILITY: '0' }), { zones: 1, zoning: 'R1-6', sewer_type: null, water_source_type: null });
+  // without the capture nothing changes
+  assert.equal(byName(buildGroup(caps({}), '99900001')).utility, undefined);
+});
+
+test('owner names: persons, companies, trustees, co-owners, ETAL', () => {
+  const show = (t) => ownersOf(t).map((p) => (p.kind === 'person' ? [p.first_name, p.middle_name, p.last_name, p.suffix_name].filter(Boolean).join(' ') : p.kind === 'company' ? `CO:${p.name}` : `SKIP:${p.reason}`));
+  assert.deepEqual(show('HERNANDEZ DONALD M/RITA C'), ['Donald M Hernandez', 'Rita C Hernandez']);
+  assert.deepEqual(show('MARTINEZ GERARDO/ADELA'), ['Gerardo Martinez', 'Adela Martinez']);
+  assert.deepEqual(show('AGUILAR GABRIEL/MORENO CARLA'), ['Gabriel Aguilar', 'Carla Moreno']); // MORENO: a last name here
+  assert.deepEqual(show('BROYLES TIMOTHY A/CATHERINE MARIE'), ['Timothy A Broyles', 'Catherine Marie Broyles']); // CATHERINE: a first name
+  assert.deepEqual(show('VERA DAVID R & FRANCES M'), ['David R Vera', 'Frances M Vera']);
+  assert.deepEqual(show('LORIA WILLIAM F III/KELLY A'), ['William F Loria III', 'Kelly A Loria']);
+  assert.deepEqual(show('KNEALE HEATHER LYNNE TR'), ['Heather Lynne Kneale']); // trustee: the person
+  assert.deepEqual(show('AGUILAR MARTIN LOPEZ/PEREZ DE LOPEZ GRACIELA'), ['Martin Lopez Aguilar', 'Graciela Perez De Lopez']);
+  assert.deepEqual(show('MIELE SERGIO/DI PUORTO HELLEN'), ['Sergio Miele', 'Hellen Di Puorto']);
+  assert.deepEqual(show('DENNIS AND JANET CAPALBO LIVING TRUST'), ['CO:DENNIS AND JANET CAPALBO LIVING TRUST']);
+  assert.deepEqual(show('247 HOLDINGS LLC/ETAL'), ['CO:247 HOLDINGS LLC']);
+  assert.deepEqual(show('BELL FAMILY LIVING TRUST/BELL JOHN GLEN SR'), ['CO:BELL FAMILY LIVING TRUST', 'John Glen Bell Sr.']);
+  assert.deepEqual(show('C&M MEDICAL'), ['CO:C&M MEDICAL']);
+  assert.deepEqual(show('GEORGE M GROSSMAN AND BEVERLY R GROSSMAN TR'), ['SKIP:natural_order']);
+  // a co-owner whose order is not sure is not written, nor one that would share a last name with it
+  assert.deepEqual(show('RAYNOR KARSON/QXZWV MARK/KAREN'), ['Karson Raynor', 'SKIP:co_owner_name_order_unknown', 'SKIP:co_owner_name_order_unknown']);
+  assert.deepEqual(ownersOf(''), []);
+});
+
+test('owners mailing address: split street, ZIP+4, foreign not written', () => {
+  const st = {};
+  const m = mailingAddress({ MailingAddress1: '5453 N 87TH DR', MailingAddress2: '', MailingCity: 'GLENDALE', MailingState: 'AZ', MailingPostalCode: '853051234', MailingCountry: 'USA' }, st);
+  assert.deepEqual([m.street_number, m.street_pre_directional_text, m.street_name, m.street_suffix_type, m.city_name, m.state_code, m.postal_code, m.plus_four_postal_code, m.country_code],
+    ['5453', 'N', '87TH', 'Dr', 'GLENDALE', 'AZ', '85305', '1234', 'US']);
+  const po = mailingAddress({ MailingAddress1: 'PO BOX 123', MailingCity: 'PHOENIX', MailingState: 'AZ', MailingPostalCode: '85001', MailingCountry: 'USA' }, st);
+  assert.deepEqual([po.street_name, po.city_name, po.postal_code], [null, 'PHOENIX', '85001']);
+  assert.equal(mailingAddress({ MailingAddress1: '1 KING ST', MailingCity: 'TORONTO', MailingCountry: 'CANADA' }, st), null);
+  assert.equal(st.mailing_address_foreign_not_written, 1);
+  assert.equal(rollSaleMonth('2023-09-01'), '2023-09'); assert.equal(rollSaleMonth('092023'), '2023-09'); assert.equal(rollSaleMonth(''), null);
 });
 
 test('lexicon #225: no entity carries the request fields; one entity per distinct request, every entity linked', () => {
@@ -276,6 +355,7 @@ function fakeMap(c) {
 const SALE = { PARCELNUMBER: '99900001', SALEPRICE: '210000', DEEDNUMBER: '150000001', DEEDDATE_MMDDYYYY: '06012015', DEEDTYPE: 'SD', GRANTEEOWNERNAME: 'EXAMPLE HOLDINGS LLC' };
 const mappedFixtures = () => [
   caps({ residential: [RESIDENTIAL], sales: [SALE], secured: { OwnerName: 'EXAMPLE TRUST LLC' },
+    land: [{ PARCELNUMBER: '99900001', CITYZONE1: 'R1-6', SEWERUTILITY: '1', SEPTICUTILITY: '0', WATERUTILITY: '1', WELLUTILITY: '0' }],
     values: [{ page: 'pages/p-00001.json.gz', request: { method: 'GET', url: PAGE }, attributes: { OBJECTID: 7, APN: '99900001', ParcelValuationYear: 2026, FullCashValue: 240000, LandFullCashValue: 48000, ImprovementFullCashValue: 192000, AssessedLimitedPropertyValue: 17000 } }],
     points: [{ page: 'pages/0000.json', request: { method: 'GET', url: PTS }, attributes: { PropertyFullStreetAddress: '1234 E EXAMPLE RD' }, geometry: { x: -112.01234567, y: 33.45678912 } }] }),
   caps({ secured: { PUC: '1500', PropertyType: 'COMMERCIAL' }, commercial: [comRow('000201', '5000', '2', 'C'), comRow('000101', '12000', '2', 'C', '1985')] }),
@@ -292,7 +372,7 @@ test('mapped work: the output is the same with map; every filled field read from
     for (const k of calls) {
       assert.ok(objs[k.entity], k.entity);
       assert.notEqual(objs[k.entity][k.field], null, `${k.entity}.${k.field}`);
-      assert.equal(k.class, k.entity.replace(/_\d+$/, '').replace(/^.*address$/, 'normalized_address'));
+      assert.equal(k.class, requestClassOf(k.entity));
     }
     const recorded = new Set(calls.map((k) => `${k.entity}.${k.field}`));
     // fields that are constants, the Seed's, or nulls are not recorded; every other filled field is
@@ -313,7 +393,10 @@ test('mapped work: the output is the same with map; every filled field read from
   assert.deepEqual(at('location', 'latitude'), ['gis-address-points:records.0.geometry.y']);
   assert.deepEqual(at('geometry_1', 'polygon'), ['gis-parcels:records.0.shape.parts.0']);
   assert.deepEqual(at('tax_2', 'tax_year'), ['gis-parcel-values:records.0.attributes.ParcelValuationYear']);
-  assert.deepEqual(at('company_1', 'name'), ['sales-affidavits:records.0.GRANTEEOWNERNAME']);
+  assert.deepEqual(at('company_owner_1', 'name'), ['cama:records.secured.0.OwnerName']);
+  assert.deepEqual(at('mailing_address_1', 'street_name'), ['cama:records.secured.0.MailingAddress1']);
+  assert.deepEqual(at('property', 'zoning'), ['land-components:records.0.CITYZONE1']);
+  assert.deepEqual(at('utility', 'sewer_type'), ['land-components:records.0.SEWERUTILITY', 'land-components:records.0.SEPTICUTILITY']);
   assert.deepEqual(at('address_1', 'street_name'), []);
 });
 

@@ -2,7 +2,8 @@
 // Maricopa County, AZ (maricopa-az): raw Assessor files -> one `elephant-cli package` input zip per parcel.
 //
 //   node maricopa/bulk/split.mjs --source cama=<dir> --source sales-affidavits=<dir> --source gis-parcels=<dir> \
-//     --source gis-parcel-values=<dir> --source gis-address-points=<dir> --out <dir> [--parcels <file>] [--limit N]
+//     --source gis-parcel-values=<dir> --source gis-address-points=<dir> [--source land-components=<dir>] --out <dir>
+//     [--parcels <file>] [--limit N]
 //     [--buckets N] [--tmp <dir>]
 //
 // --source  a local copy of s3://elephant-oracle-prepare/prepare/az/maricopa-az/<source>/bulk/ (the capture folders,
@@ -25,6 +26,7 @@
 //   gis-parcel-values  { page, request, attributes }: the parcel's Parcel_Data_View row and the GET of its page
 //   gis-address-points { page, request, attributes, geometry }: county address points whose full street address,
 //                      city and ZIP equal the parcel's situs (handler.js situsKey / pointKey); no APN in that layer
+//   land-components    header -> field text (Data/Land_Components.txt of Land_Components.zip: zoning, utilities)
 //
 // Memory stays bounded: each file is streamed once into hash buckets on disk, then the zips are written bucket by
 // bucket. The address-point join keeps one situs key per selected parcel in memory (about 1.7M keys for the whole
@@ -256,6 +258,7 @@ export async function split(opts) {
   const gis = await single('gis-parcels');
   const values = await single('gis-parcel-values');
   const points = await single('gis-address-points');
+  const landc = await single('land-components');
 
   try {
     const outs = Array.from({ length: opts.buckets }, (_, i) => createWriteStream(path.join(tmp, `b${i}`)));
@@ -381,9 +384,19 @@ export async function split(opts) {
         }
       }
     }
+    // 7. land components (zoning, utilities)
+    if (landc) {
+      const z = path.join(landc.dir, 'Land_Components.zip');
+      for await (const { head, rec } of pipeRows(zipMemberStream(z, 'Data/Land_Components.txt'), 'Land_Components.txt')) {
+        bump('land_component_rows');
+        const o = toObj(head, rec); const k = str(o.PARCELNUMBER);
+        if (!selected.has(k)) continue;
+        bump('land_component_rows_kept'); await put(k, 'land', o);
+      }
+    }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
 
-    // 7. zips, bucket by bucket
+    // 8. zips, bucket by bucket
     const capList = SOURCES.filter((n) => prov[n]).map((name) => ({ name, path: `captures/${name}.json` }));
     const securedReq = { method: 'GET', url: prov.cama.secured.request.url };
     const found = new Set();
@@ -393,7 +406,7 @@ export async function split(opts) {
         if (!line) continue;
         const [k, kind, row] = JSON.parse(line);
         let g = per.get(k);
-        if (!g) per.set(k, (g = { secured: [], residential: [], commercial: [], apartment: [], sales: [], gis: [], values: [], points: [] }));
+        if (!g) per.set(k, (g = { secured: [], residential: [], commercial: [], apartment: [], sales: [], gis: [], values: [], points: [], land: [] }));
         g[kind].push(row);
       }
       for (const pid of [...per.keys()].sort()) {
@@ -407,6 +420,7 @@ export async function split(opts) {
           'gis-parcels': { parcel_identifier: pid, source: prov['gis-parcels'], records: g.gis },
           'gis-parcel-values': { parcel_identifier: pid, source: prov['gis-parcel-values'], records: g.values },
           'gis-address-points': { parcel_identifier: pid, source: prov['gis-address-points'], match_key: situsKey(g.secured[0]), records: g.points },
+          'land-components': { parcel_identifier: pid, source: prov['land-components'], records: g.land },
         };
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
