@@ -323,7 +323,8 @@ test('fallback: a two-part unit with no designator after the street, as the text
     assert.deepEqual([x.unit_identifier, x.street_post_directional_text], [unit, post], t);
   }
   // Not a unit: a county road, a word list with no number, a ZIP, a suffix word, a direction.
-  for (const t of ['12 OAK ST 140 CR', '702 ABEL ALY RET B', '10 MAIN ST TX 75001', '10 MAIN ST UN 204F', '10 MAIN ST N 5 W', '1000 CHASTAIN RD MD 9101']) {
+  for (const t of ['12 OAK ST 140 CR', '702 ABEL ALY RET B', '10 MAIN ST TX 75001', '10 MAIN ST UN 204F', '10 MAIN ST N 5 W', '1000 CHASTAIN RD MD 9101',
+    '539 W COMMERCE ST PMB 3070', '6215 WILSON BLVD BOX 9', '200 N LAURA ST 2ND FLR', '6338 NEWTOWN CIR 38A6 38A6']) {
     assert.notEqual(parseAddress(t).status, 'parsed', t);
   }
 });
@@ -332,6 +333,7 @@ test('fallback: USPS designators that take no number are the unit (REAR, FRONT, 
   const x = f('1 VILLANOVA DR REAR');
   assert.deepEqual([x.street_name, x.street_suffix_type, x.unit_identifier], ['VILLANOVA', 'Dr', 'REAR']);
   assert.equal(f('20 ELM ST FRNT').unit_identifier, 'FRNT');
+  assert.equal(f('7000 MAE ANNE AVE OFC, RENO, NV 89523').unit_identifier, 'OFC');
 });
 
 test('fallbacks never change an address the rules already parse', () => {
