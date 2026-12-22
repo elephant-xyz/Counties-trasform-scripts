@@ -249,11 +249,14 @@ test('a stray backtick is dropped like an apostrophe, so it cannot hide the suff
   assert.equal(parseAddress('DOUBLE EAGLE BLVD`, FORT WORTH, TX 76177').reason, 'NO_HOUSE_NUMBER');
 });
 
-test('words that are not USPS Pub 28 forms stay rejected rather than guessed', () => {
-  // PNT, TR (Tarrant) and the unit word UN (Gwinnett) are not Pub 28 suffixes or unit designators, and TR could be
-  // Trail, Trace, Track or Terrace; UN is the lexicon suffix Un (Union). Left rejected until a county source defines them.
-  assert.equal(parseAddress('13204 LARKS VIEW PNT, FORT WORTH, TX 76244').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('1204 POWDER RIVER TR, SOUTHLAKE, TX 76092').reason, 'UNPARSEABLE');
+test('words that are not USPS Pub 28 forms are never mapped to a suffix: they stay in the street name', () => {
+  // PNT, TR (Tarrant) are not Pub 28 suffixes, and TR could be Trail, Trace, Track or Terrace. The word and the suffix
+  // word before it stay in street_name, suffix none: nothing guessed, nothing dropped.
+  const pnt = f('13204 LARKS VIEW PNT, FORT WORTH, TX 76244');
+  assert.deepEqual([pnt.street_name, pnt.street_suffix_type, pnt.city_name], ['LARKS VIEW PNT', null, 'FORT WORTH']);
+  const tr = f('1204 POWDER RIVER TR, SOUTHLAKE, TX 76092');
+  assert.deepEqual([tr.street_name, tr.street_suffix_type], ['POWDER RIVER TR', null]);
+  // The unit word UN (Gwinnett) is the lexicon suffix Un (Union), not a unit designator: left rejected.
   assert.equal(parseAddress('2160 KINGS GATE CIR UN B, SNELLVILLE, GA 30078').reason, 'UNPARSEABLE');
   // CRSG (Wake) is not a Pub 28 form either: it stays part of the name, which the Wake handler checks against its roll.
   assert.deepEqual([f('541 PRIDES CRSG').street_name, f('541 PRIDES CRSG').street_suffix_type], ['PRIDES CRSG', null]);
@@ -263,7 +266,6 @@ test('ambiguous units stay rejected (Cobb, Harris, Fulton)', () => {
   // Two suites, one slash-joined unit that could be a list, and a lone letter before the unit number.
   assert.equal(parseAddress('1275 SHILOH RD SUITE 2020/2021').reason, 'UNPARSEABLE');
   assert.equal(parseAddress('1540 SILVERPINES RD 1/540, HOUSTON, TX 77062').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('5400 ROSWELL RD NE O 4').reason, 'UNPARSEABLE');
 });
 
 test('"THE" plus a suffix word is the whole street name (Wake)', () => {
@@ -277,10 +279,8 @@ test('"THE" plus a suffix word is the whole street name (Wake)', () => {
 test('1,000-parcel samples: cases left as they are, on purpose', () => {
   // The lexicon street_name pattern forbids a lone E/N/S/W word, so this name cannot be published as written (Bexar 155129).
   assert.equal(parseAddress('3718 W CESAR E CHAVEZ BLVD, SAN ANTONIO, TX 78207').reason, 'SCHEMA_PATTERN_FAIL');
-  // PVT (Mecklenburg private-road marker) and RET (Wake roll unit "RET B") are not Pub 28 words.
-  assert.equal(parseAddress('6621 GAYWIND DR PVT').reason, 'UNPARSEABLE');
+  // RET (Wake roll unit "RET B") is not a Pub 28 word and "RET B" has no number: left rejected.
   assert.equal(parseAddress('702 ABEL ALY RET B, RALEIGH, NC 27604').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('8920 CONWAY RIDGE CRSG, KNIGHTDALE, NC 27545').reason, 'UNPARSEABLE');
   // No suffix and a unit with no designator: not safe to split (Hillsborough).
   assert.equal(parseAddress('1101 E KENNEDY W-1H').reason, 'SCHEMA_PATTERN_FAIL');
   // Pub 28 reads a trailing direction after the suffix as post-directional, and a leading spelled-out direction before
@@ -289,12 +289,7 @@ test('1,000-parcel samples: cases left as they are, on purpose', () => {
   assert.deepEqual([f('100 SOUTH BEACH PKWY').street_pre_directional_text, f('100 SOUTH BEACH PKWY').street_name], ['S', 'BEACH']);
 });
 
-test('Georgia 1,000-parcel samples: non-Pub 28 words, lexicon limits and combined units stay rejected', () => {
-  // TRC, PTE, OVLK/OVRLK are not Pub 28 forms (Trace is TRCE; Pub 28 and the lexicon have no Pointe or Overlook).
-  assert.equal(parseAddress('5150 FOREST RUN TRC').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('1787 BELMONT CREEK PTE').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('1169 BENNETT CREEK OVLK').reason, 'UNPARSEABLE');
-  assert.equal(parseAddress('7066 SILVER BEND OVRLK').reason, 'UNPARSEABLE');
+test('Georgia 1,000-parcel samples: lexicon limits and combined units stay rejected', () => {
   // UN is Pub 28's abbreviation for the suffix Union, not a unit designator.
   assert.equal(parseAddress('3615 BRASELTON HWY UN 204F, BUFORD, GA 30519').reason, 'UNPARSEABLE');
   // The lexicon street_name pattern refuses a lone E inside the name.
@@ -302,4 +297,45 @@ test('Georgia 1,000-parcel samples: non-Pub 28 words, lexicon limits and combine
   // A building and a unit in one slash pair do not fit the one unit_identifier field without inventing a format.
   assert.equal(parseAddress('3225 SHALLOWFORD RD BLDG/UNIT 600/630').reason, 'UNPARSEABLE');
   assert.equal(parseAddress('625 AUNT LUCY LN SUITE/UNIT 4/2').reason, 'UNPARSEABLE');
+});
+
+test('fallback: county street-type words after a suffix stay in the street name (Fulton, Tarrant, Wake, Mecklenburg)', () => {
+  // TRC, PTE, OVLK/OVRLK are not Pub 28 forms (Trace is TRCE; Pub 28 and the lexicon have no Pointe or Overlook), CRSG is
+  // not a Pub 28 form of Crossing, PVT marks a private road. Each stays in street_name with the word before it.
+  for (const [t, name] of [['5150 FOREST RUN TRC', 'FOREST RUN TRC'], ['1787 BELMONT CREEK PTE', 'BELMONT CREEK PTE'],
+    ['1169 BENNETT CREEK OVLK', 'BENNETT CREEK OVLK'], ['7066 SILVER BEND OVRLK', 'SILVER BEND OVRLK'],
+    ['1292 CAULEY CREEK OVERLOOK', 'CAULEY CREEK OVERLOOK'], ['604 CANYON CREEK TR, FORT WORTH, TX 76112', 'CANYON CREEK TR'],
+    ['8920 CONWAY RIDGE CRSG, KNIGHTDALE, NC 27545', 'CONWAY RIDGE CRSG'], ['6621 GAYWIND DR PVT', 'GAYWIND DR PVT']]) {
+    const x = f(t);
+    assert.deepEqual([x.street_name, x.street_suffix_type, x.unit_identifier], [name, null, null], t);
+  }
+  // A post-directional and a unit after the word are still read.
+  const x = f('100 FOREST RUN TRC NW 5');
+  assert.deepEqual([x.street_name, x.street_post_directional_text, x.unit_identifier], ['FOREST RUN TRC', 'NW', '5']);
+});
+
+test('fallback: a two-part unit with no designator after the street, as the text writes it (Fulton)', () => {
+  // Fulton's Tax_Parcels AddrUnit holds these units split from the street ("B 3", "302 F").
+  for (const [t, unit, post] of [['3694 PEACHTREE RD NE B 3', 'B 3', 'NE'], ['425 PEACHTREE HILLS AVE NE 13 2', '13 2', 'NE'],
+    ['3530 PIEDMONT RD NE I 7', 'I 7', 'NE'], ['55 PHARR RD NW 302 F', '302 F', 'NW'], ['195 FOURTEENTH ST T S4', 'T S4', null],
+    ['120 ALDEN AVE NW 1 I', '1 I', 'NW'], ['5400 ROSWELL RD NE O 4', 'O 4', 'NE']]) {
+    const x = f(t);
+    assert.deepEqual([x.unit_identifier, x.street_post_directional_text], [unit, post], t);
+  }
+  // Not a unit: a county road, a word list with no number, a ZIP, a suffix word, a direction.
+  for (const t of ['12 OAK ST 140 CR', '702 ABEL ALY RET B', '10 MAIN ST TX 75001', '10 MAIN ST UN 204F', '10 MAIN ST N 5 W', '1000 CHASTAIN RD MD 9101']) {
+    assert.notEqual(parseAddress(t).status, 'parsed', t);
+  }
+});
+
+test('fallback: USPS designators that take no number are the unit (REAR, FRONT, ...)', () => {
+  const x = f('1 VILLANOVA DR REAR');
+  assert.deepEqual([x.street_name, x.street_suffix_type, x.unit_identifier], ['VILLANOVA', 'Dr', 'REAR']);
+  assert.equal(f('20 ELM ST FRNT').unit_identifier, 'FRNT');
+});
+
+test('fallbacks never change an address the rules already parse', () => {
+  // No suffix: the whole text is the name, as before.
+  assert.deepEqual([f('8960 HUNTCLIFF TRC').street_name, f('8960 HUNTCLIFF TRC').street_suffix_type], ['HUNTCLIFF TRC', null]);
+  assert.equal(f('11937 DIETZ DR 1').unit_identifier, '1');
 });
