@@ -1,23 +1,26 @@
 {
-  "handler": "live 1.0.9 (3c24b0c2)",
-  "sample": "the 55 failed parcels of System loop 1 and 10 spread working parcels",
-  "parcels": 65,
-  "site_addresses": 10,
+  "handler": "live 1.0.12 (f15f30ec)",
+  "sample": "the 11,139 bexar-tx failed parcels of System loop 1 (invocation 759763e8)",
+  "parcels": 11139,
+  "site_addresses": 6319,
   "property_type": {
-    "VacantLand": 50,
-    "Building": 4,
-    "SingleFamily": 11
+    "SingleFamily": 6566,
+    "Building": 2153,
+    "LandParcel": 1793,
+    "MobileHome": 118,
+    "MultipleFamily": 316,
+    "VacantLand": 193
   },
   "fill_rate": {
-    "street_number": 1,
-    "street_pre_directional_text": 0,
-    "street_name": 1,
-    "street_suffix_type": 0.4,
-    "street_post_directional_text": 0,
-    "unit_identifier": 0,
-    "city_name": 0.9,
-    "state_code": 0.9,
-    "postal_code": 0.9,
-    "plus_four_postal_code": 0
+    "street_number": 0.811,
+    "street_pre_directional_text": 0.081,
+    "street_name": 1.0,
+    "street_suffix_type": 0.689,
+    "street_post_directional_text": 0.004,
+    "unit_identifier": 0.033,
+    "city_name": 0.95,
+    "state_code": 0.685,
+    "postal_code": 0.95,
+    "plus_four_postal_code": 0.0
   }
 }
