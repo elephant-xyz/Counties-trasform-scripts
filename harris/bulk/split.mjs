@@ -12,6 +12,10 @@
 //           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/<captureId>/ (receipt.json, Parcels.zip, and
 //           derived/parcels.ndjson.gz + derived/parcels.summary.json written from it by prepare_parcels.py). The
 //           receipt's files are checked against their sha256 and the summary must name the receipt's Parcels.zip.
+// --source hcad-jur-exempt=<dir>  optional: the exemptions capture
+//           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-jur-exempt/bulk/<captureId>/ (receipt.json, Real_jur_exempt.zip
+//           and its members jur_exempt.txt.gz, jur_value.txt.gz, jur_tax_dist_exempt_value_rate.txt, jur_exemption_dscr.txt),
+//           every receipt file checked against its sha256.
 // --out     folder for <account>.zip (13-digit HCAD account number)
 // --parcels optional newline-delimited account allowlist; --limit N keeps the first N accounts (roll order) after it
 //
@@ -23,7 +27,9 @@
 //     owners: [rows of owners.txt], deeds: [rows of deeds.txt] } }
 // with every row exactly as in the file (header -> field text, untrimmed). With hcad-parcels, an account that has GIS
 // features also gets captures/hcad-parcels.json: { parcel_identifier, source, records: { parcels: [{fid, hcad_num,
-// polygons}] } }, each line of parcels.ndjson.gz whose hcad_num is the account, as written. parcel_tieback rows are listed for both
+// polygons}] } }, each line of parcels.ndjson.gz whose hcad_num is the account, as written. With hcad-jur-exempt, an account
+// with exemption rows gets captures/hcad-jur-exempt.json: { parcel_identifier, source, records: { jur_exempt: [rows],
+// jur_value: [rows], rates: [rows of jur_tax_dist_exempt_value_rate.txt for the account's taxing units] } }. parcel_tieback rows are listed for both
 // of the accounts they tie (`acct` and `related_acct`). owners.txt and deeds.txt are in captures from 18 Dec 2026 on
 // (9703b77b...); a capture without them (01fc4b0c..., 13 Nov) still splits, with no owners/deeds key, and says so.
 //
@@ -36,7 +42,7 @@ import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
-import { seedFiles, sourceRequest, str, SOURCE, PARCELS } from './handler.js';
+import { seedFiles, sourceRequest, str, SOURCE, PARCELS, EXEMPT } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 const MEMBERS = { real_acct: 'real_acct.txt.gz', permits: 'hcad-permits.txt.gz', parcel_tieback: 'parcel_tieback.txt.gz', jurisdictions: 'desc_r_12_real_jurisdictions.txt' };
@@ -85,6 +91,35 @@ export async function openCapture(dir0) {
     members: Object.fromEntries(Object.entries(members).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
   };
   return { dir, receipt, provenance, members, missing };
+}
+
+const EXEMPT_MEMBERS = { jur_exempt: 'jur_exempt.txt.gz', jur_value: 'jur_value.txt.gz', rates: 'jur_tax_dist_exempt_value_rate.txt', dscr: 'jur_exemption_dscr.txt' };
+const EXEMPT_HEADERS = { jur_exempt: 'acct,tax_district,exempt_cat,exempt_val', jur_value: 'acct,tax_district,tp_cd,pct_district,appraised_val,taxable_val',
+  rates: 'RP_TYPE,tax_dist,name,exempt_cd,prop,curr,exempt_val,exempt_rate', dscr: 'exempt_cat,exemption_dscr' };
+
+/** Verifies the exemptions capture (every receipt file against its sha256; the members the split reads). */
+export async function openExempt(dir0) {
+  const dir = captureDir(dir0);
+  const receipt = JSON.parse(readFileSync(path.join(dir, 'receipt.json'), 'utf8'));
+  if (receipt.source !== EXEMPT) throw new Error(`${dir}: receipt is for source ${receipt.source}, not ${EXEMPT}`);
+  const files = {};
+  for (const f of receipt.files) {
+    const sha = await sha256File(path.join(dir, f.name));
+    if (sha !== f.sha256) throw new Error(`${path.join(dir, f.name)}: sha256 ${sha} is not the receipt's ${f.sha256}`);
+    files[f.name] = f;
+  }
+  for (const m of Object.values(EXEMPT_MEMBERS)) if (!files[m]) throw new Error(`${dir}: the receipt lists no ${m}`);
+  let zipReceipt = null;
+  if (files['Real_jur_exempt.zip.receipt.json']) zipReceipt = JSON.parse(readFileSync(path.join(dir, 'Real_jur_exempt.zip.receipt.json'), 'utf8'));
+  const provenance = {
+    request: sourceRequest(receipt.request.url),
+    captured_at: receipt.capturedAt,
+    archived_at: receipt.archivedAt,
+    prepare_key: `prepare/${receipt.state}/${receipt.county}/${receipt.source}/${receipt.kind}/${receipt.captureId}/`,
+    ...(zipReceipt ? { download: { sha256: zipReceipt.sha256, bytes: zipReceipt.bytes, last_modified: zipReceipt.headers?.['last-modified'] ?? null, fetched_at: zipReceipt.fetched_at } } : {}),
+    members: Object.fromEntries(Object.entries(EXEMPT_MEMBERS).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
+  };
+  return { dir, provenance };
 }
 
 const SHAPES = 'derived/parcels.ndjson.gz', SHAPES_SUMMARY = 'derived/parcels.summary.json';
@@ -186,8 +221,8 @@ function parseArgs(argv) {
     else if (k === '--tmp') { a.tmp = v; i++; }
     else throw new Error(`unknown option ${k}`);
   }
-  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> [--source ${PARCELS}=<dir>] --out <dir> [--parcels <file>] [--limit N]`);
-  for (const n of Object.keys(a.sources)) if (n !== SOURCE && n !== PARCELS) throw new Error(`unknown source ${n} (Harris has ${SOURCE} and ${PARCELS})`);
+  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> [--source ${PARCELS}=<dir>] [--source ${EXEMPT}=<dir>] --out <dir> [--parcels <file>] [--limit N]`);
+  for (const n of Object.keys(a.sources)) if (![SOURCE, PARCELS, EXEMPT].includes(n)) throw new Error(`unknown source ${n} (Harris has ${SOURCE}, ${PARCELS} and ${EXEMPT})`);
   if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
   return a;
 }
@@ -200,6 +235,7 @@ export async function split(opts) {
   const file = (k) => path.join(dir, members[k]);
   const optional = Object.keys(OPTIONAL).filter((k) => members[k]);
   const shapes = opts.sources[PARCELS] ? await openShapes(opts.sources[PARCELS]) : null;
+  const exempt = opts.sources[EXEMPT] ? await openExempt(opts.sources[EXEMPT]) : null;
   for (const m of missing) console.error(`split: ${m} is not in capture ${provenance.prepare_key}: no ${m.replace(/\.txt\.gz$/, '')} rows in the zips`);
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
   mkdirSync(opts.out, { recursive: true });
@@ -207,6 +243,7 @@ export async function split(opts) {
   const stats = { real_acct_rows: 0, accounts_selected: 0, permit_rows: 0, permit_rows_kept: 0, tieback_rows: 0, tieback_rows_kept: 0, parcels_written: 0, bytes_written: 0, orphan_permit_accounts: 0, orphan_tieback_accounts: 0 };
   for (const k of optional) Object.assign(stats, { [`${k}_rows`]: 0, [`${k}_rows_kept`]: 0, [`orphan_${k}_accounts`]: 0 });
   if (missing.length) stats.missing_members = missing;
+  if (exempt) Object.assign(stats, { jur_exempt_rows: 0, jur_exempt_rows_kept: 0, jur_value_rows: 0, jur_value_rows_kept: 0, orphan_jur_exempt_accounts: 0, accounts_with_exemption_rows: 0 });
   if (shapes) Object.assign(stats, { gis_features: 0, gis_features_without_account: 0, gis_features_kept: 0, orphan_parcels_accounts: 0, accounts_with_shape: 0 });
   try {
     const outs = Array.from({ length: opts.buckets }, (_, i) => createWriteStream(path.join(tmp, `b${i}`)));
@@ -266,10 +303,33 @@ export async function split(opts) {
       }
       if (stats.gis_features !== shapes.summary.features) throw new Error(`${SHAPES}: ${stats.gis_features} features, the summary says ${shapes.summary.features}`);
     }
+    // exemption rows (jur_exempt.txt, one per taxing unit and category) and per-unit values (jur_value.txt)
+    if (exempt) {
+      for (const k of ['jur_exempt', 'jur_value']) {
+        const name = EXEMPT_MEMBERS[k].replace(/\.gz$/, '');
+        const check = (r, n) => { if (!/^\d{13}$/.test(r.acct.trim())) throw new Error(`${name} line ${n}: bad acct`); };
+        for await (const o of plainRows(path.join(exempt.dir, EXEMPT_MEMBERS[k]), name, check, EXEMPT_HEADERS[k])) {
+          stats[`${k}_rows`]++;
+          const key = o.acct.trim();
+          if (selected && !selected.has(key)) continue;
+          stats[`${k}_rows_kept`]++;
+          await put(key, k, o);
+        }
+      }
+    }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
     // 3. the jurisdiction code table (small)
     const jur = new Map();
     for await (const o of plainRows(file('jurisdictions'), 'desc_r_12_real_jurisdictions.txt', () => {})) jur.set(o.Code.trim(), o);
+    // the tax rate table (small): rows per taxing unit
+    const rates = new Map();
+    if (exempt) {
+      for await (const o of plainRows(path.join(exempt.dir, EXEMPT_MEMBERS.rates), EXEMPT_MEMBERS.rates, () => {}, EXEMPT_HEADERS.rates)) {
+        const k = o.tax_dist.trim();
+        if (!rates.has(k)) rates.set(k, []);
+        rates.get(k).push(o);
+      }
+    }
 
     // 4. zips, bucket by bucket
     const found = new Set();
@@ -279,7 +339,7 @@ export async function split(opts) {
         if (!line) continue;
         const [k, kind, row] = JSON.parse(line);
         let g = per.get(k);
-        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], parcels: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
+        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], parcels: [], jur_exempt: [], jur_value: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
         g[kind].push(row);
       }
       for (const pid of [...per.keys()].sort()) {
@@ -289,13 +349,14 @@ export async function split(opts) {
           if (g.parcel_tieback.length) stats.orphan_tieback_accounts++;
           for (const o of optional) if (g[o].length) stats[`orphan_${o}_accounts`]++;
           if (g.parcels.length) stats.orphan_parcels_accounts++;
+          if (g.jur_exempt.length) stats.orphan_jur_exempt_accounts++;
           continue;
         }
         if (g.real_acct.length > 1) throw new Error(`account ${pid} has ${g.real_acct.length} real_acct rows`);
         found.add(pid);
         const a = g.real_acct[0];
         const codes = new Set([...(str(a.jurs) || '').split(' '), ...g.permits.map((p) => str(p.agency_id))].filter(Boolean));
-        const { parcels, ...rest } = g;
+        const { parcels, jur_exempt, jur_value, ...rest } = g;
         const records = { ...rest, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
         const { parcel, address, request } = seedFiles(a, provenance.request);
         // each capture names its own request, so elephant-cli (--embed-captures) links each source_document to the
@@ -309,6 +370,21 @@ export async function split(opts) {
           parcels.sort((x, y) => x.fid - y.fid);
           extra.push([`captures/${PARCELS}.json`, JSON.stringify({ parcel_identifier: pid, source: shapes.provenance, records: { parcels } })]);
           stats.accounts_with_shape++;
+        }
+        if (exempt && jur_exempt.length) {
+          captures.push({ name: EXEMPT, path: `captures/${EXEMPT}.json`, request: exempt.provenance.request });
+          prov[EXEMPT] = exempt.provenance;
+          // per taxing unit, the rate rows of the account's own categories, or the unit's first row when none is listed
+          // (`curr`, the unit's current rate, is the same on every row of a unit)
+          const units = [...new Set(jur_exempt.map((r) => r.tax_district.trim()))].sort();
+          const rateRows = units.flatMap((u) => {
+            const all = rates.get(u) || [];
+            const cats = new Set(jur_exempt.filter((r) => r.tax_district.trim() === u).map((r) => r.exempt_cat.trim()));
+            const own = all.filter((r) => cats.has(r.exempt_cd.trim()));
+            return own.length ? own : all.slice(0, 1);
+          });
+          extra.push([`captures/${EXEMPT}.json`, JSON.stringify({ parcel_identifier: pid, source: exempt.provenance, records: { jur_exempt, jur_value, rates: rateRows } })]);
+          stats.accounts_with_exemption_rows++;
         }
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
@@ -327,7 +403,7 @@ export async function split(opts) {
     rmSync(tmp, { recursive: true, force: true });
   }
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
-  return { county: 'harris-tx', source: provenance, ...(shapes ? { shapes: shapes.provenance } : {}), stats };
+  return { county: 'harris-tx', source: provenance, ...(shapes ? { shapes: shapes.provenance } : {}), ...(exempt ? { exempt: exempt.provenance } : {}), stats };
 }
 
 if (process.argv[1] === import.meta.filename) {
