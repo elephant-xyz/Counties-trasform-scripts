@@ -87,6 +87,29 @@ function mailingNormalized({ street, city, state, zip, zip4 }) {
   return { fields: { ...f, state_code: f.state_code || st, country_code: "US", route_number: null } };
 }
 
+/**
+ * The owner's mailing address when no street line splits (a PO box, a foreign or unreadable line): only the parts the
+ * source states in their own fields, city (AddressCity), state (AddressState as a USPS code) and ZIP (AddressZip,
+ * AddressZip4), each only when the lexicon pattern takes it; the street parts stay null. A foreign address keeps only its
+ * city (its postal code is no US ZIP). null when no part is left.
+ */
+function mailingPartial({ city, state, zip, zip4 }, foreign) {
+  const f = { street_number: null, street_pre_directional_text: null, street_name: null, street_suffix_type: null,
+    street_post_directional_text: null, unit_identifier: null, city_name: null, state_code: null, postal_code: null,
+    plus_four_postal_code: null };
+  const add = (k, v) => { if (v && !schemaProblem({ ...f, [k]: v })) f[k] = v; };
+  add("city_name", city == null ? null : String(city).replace(/\s+/g, " ").trim().toUpperCase() || null);
+  if (!foreign) {
+    add("state_code", uspsState(state));
+    const z = zip == null ? "" : String(zip).trim();
+    if (/^\d{5}(-?\d{4})?$/.test(z)) add("postal_code", z.slice(0, 5));
+    const z4 = zip4 != null && /^\d{4}$/.test(String(zip4).trim()) ? String(zip4).trim() : (/^\d{5}-?(\d{4})$/.test(z) ? z.slice(-4) : null);
+    if (f.postal_code && z4 && z4 !== "0000") add("plus_four_postal_code", z4);
+  }
+  if (!f.city_name && !f.state_code && !f.postal_code) return null;
+  return { ...f, country_code: f.state_code && f.postal_code ? "US" : null, route_number: null };
+}
+
 function isoDate(mdY) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(clean(mdY) || "");
   return m ? `${m[3]}-${m[1]}-${m[2]}` : null;
@@ -287,7 +310,13 @@ recordMapped("property", propertyObj, {
   const seedText = clean(seedAddress.unnormalized_address);
   const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
   const fromPage = lines.length >= 2 && lines.join(" ") === seedText;
-  const situsText = fromPage ? lines.join(", ") : seedText;
+  // BCAD prints the unit (Location.UnitNumber) after the street with no designator ("9342 SE LOOP 410 A9", "100 BOERNE
+  // STAGE AIRFIELD 7"): with no street type before it the rules would read it as part of the street name. When the
+  // street line ends with exactly that unit, it is given the designator UNIT so the rules split it as the unit.
+  const unitNo = clean(String((D.Location || {}).UnitNumber || "").replace(/^\s*#\s*/, ""));
+  const streetLine = fromPage && unitNo && !/(^|\s)(UNIT|APT|STE|SUITE|#)\s*#?\s*\S+$/i.test(lines[0])
+    && lines[0].toUpperCase().endsWith(` ${unitNo.toUpperCase()}`) ? `${lines[0].slice(0, -unitNo.length - 1)} UNIT ${unitNo}` : null;
+  const situsText = fromPage ? [streetLine || lines[0], ...lines.slice(1)].join(", ") : seedText;
   let parsed = parseAddress(situsText);
   let optionA = false;
   if (parsed.status !== "parsed" && parsed.reason === "NO_HOUSE_NUMBER" && propertyObj.property_type === "LandParcel") {
@@ -301,6 +330,7 @@ recordMapped("property", propertyObj, {
     if (fromPage) recordMapped("address_1", a1, Object.fromEntries(Object.keys(parsed.fields).map((k) => [k, [P("Location", "FullAddress")]])));
     write("relationship_property_address_1", { from: { "/": "./property.json" }, to: { "/": "./address_1.json" } });
     if (optionA) warn("address_option_a_land_no_house_number");
+    if (streetLine) warn("address_unit_number_given_designator");
   } else warn(`address_repair_reason_${parsed.reason}`);
 }
 
@@ -672,26 +702,35 @@ if (!confidential && clean(O.FullName)) {
   const owners = Array.isArray(D.UdiOwners) && D.UdiOwners.length
     ? D.UdiOwners.flatMap((u, i) => parseParties(u.FullName || u.OwnerName).map((p) => { ownerFrom.push([P("UdiOwners", i, u.FullName ? "FullName" : "OwnerName")]); return p; }))
     : parseParties(names).map((p) => { ownerFrom.push(namesFrom); return p; });
-  // Lexicon #238: the mailing address is a normalized_address: one street line (AddressLine1..3; several lines, such as
-  // a care-of line and a street, are not one street address) split by the shared rules, with AddressCity, AddressState
-  // and AddressZip. A foreign country, a PO box or a line the rules cannot parse is not written
-  // (mailing_address_not_written_<reason> in the warnings).
+  // Lexicon #238: the mailing address is a normalized_address: the street line (AddressLine1..3; of several lines, such
+  // as a care-of line and a street, the one line that the shared rules split) with AddressCity, AddressState and
+  // AddressZip. When no line splits into street parts (a PO box, a foreign or unreadable line) the address keeps the
+  // parts the source states on their own (city, state, ZIP) with no street parts, so the owner stays linked
+  // (mailing_address_street_not_split_<reason> in the warnings). Nothing is invented.
   const streetLines = ["AddressLine1", "AddressLine2", "AddressLine3"].map((k, i) => ({ k, text: lines[i] })).filter((l) => l.text);
   const streetKeys = streetLines.map((l) => l.k);
   const country = clean(O.CountryCode);
   let mailing = null;
+  let mailingKeys = streetKeys;
   let why = null;
   if (streetLines.length || clean(O.AddressCity)) { // else the owner has no mailing address at all
-    if (country && country !== "US") why = "NOT_US_STATE";
-    else if (streetLines.length > 1) why = "SEVERAL_LINES";
+    const parts = { city: clean(O.AddressCity), state: clean(O.AddressState), zip: clean(O.AddressZip), zip4: clean(O.AddressZip4) };
+    const foreign = !!(country && country !== "US");
+    if (foreign) why = "NOT_US_STATE";
     else {
-      const m = mailingNormalized({ street: streetLines.length ? streetLines[0].text : null, city: clean(O.AddressCity),
-        state: clean(O.AddressState), zip: clean(O.AddressZip), zip4: clean(O.AddressZip4) });
-      if (m.fields) mailing = { ...base(cur.source_http_request), ...m.fields };
-      else why = m.why;
+      const tried = (streetLines.length ? streetLines : [{ k: null, text: null }])
+        .map((l) => ({ l, m: mailingNormalized({ street: l.text, ...parts }) }));
+      const ok = tried.filter((t) => t.m.fields);
+      if (ok.length === 1) { mailing = { ...base(cur.source_http_request), ...ok[0].m.fields }; mailingKeys = ok[0].l.k ? [ok[0].l.k] : []; }
+      else why = ok.length > 1 ? "SEVERAL_LINES" : tried[0].m.why;
+    }
+    if (!mailing) {
+      const f = mailingPartial(parts, foreign);
+      if (f) { mailing = { ...base(cur.source_http_request), ...f }; mailingKeys = []; }
     }
   }
-  if (why) warn(`mailing_address_not_written_${why}`);
+  if (why) warn(`mailing_address_street_not_split_${why}`);
+  if (why && !mailing) warn(`mailing_address_not_written_${why}`);
   // The owner's only County-group edge here is its mailing address (person|company_has_property
   // is not expressible in scripts mode), so an owner without one is not written: a file no
   // relationship reaches fails validation. Owners that are also deed grantees are written there.
@@ -699,7 +738,7 @@ if (!confidential && clean(O.FullName)) {
   if (!mailing && owners.length) warn(`owner_not_written_no_mailing_address ${owners.length}`);
   if (ownerFiles.length) {
     write("mailing_address", mailing);
-    const street = streetKeys.map((k) => P("Owner", k));
+    const street = mailingKeys.map((k) => P("Owner", k));
     recordMapped("mailing_address", mailing, {
       street_number: street, street_pre_directional_text: street, street_name: street, street_suffix_type: street,
       street_post_directional_text: street, unit_identifier: street,
