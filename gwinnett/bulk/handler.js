@@ -860,12 +860,20 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const heated = heatedRow ? posInt(heatedRow.FinSize) : null;
   const built = year(first?.YrBuilt);
   const vacant = cls.type === 'VacantLand' || (!imps.length && /vacant/i.test(str(r.PCDESC) ?? ''));
+  // Unimproved vacant land and common areas (no CAMA building, no dwelling or other improvement value) are land
+  // parcels: lexicon #238 deprecated the property_type values VacantLand and ResidentialCommonElementsAreas (current:
+  // LandParcel / Building / Unit / ManufacturedHome), and its property_has_address rule lets only a LandParcel carry a
+  // street with no house number (Option A). Nothing is lost: build_status keeps VacantLand and property_usage_type the
+  // use (ResidentialCommonElementsAreas for a common area). A parcel of those classes with an improvement keeps its type.
+  const landRetyped = (cls.type === 'VacantLand' || cls.type === 'ResidentialCommonElementsAreas') &&
+    !imps.length && !(num(r.DWLGVAL1) > 0) && !(num(r.OTHVAL1) > 0);
+  if (landRetyped) bump(stats, 'property_type_land_parcel_unimproved');
 
   files['parcel.json'] = seed.parcel;
   files['address.json'] = seed.address;
   files['property.json'] = {
     ...base, parcel_identifier: pin,
-    property_type: cls.type,
+    property_type: landRetyped ? 'LandParcel' : cls.type,
     property_usage_type: cls.usage,
     property_legal_description_text: str(r.LEGAL1),
     ...(imps.length ? { build_status: 'Improved' } : vacant ? { build_status: 'VacantLand' } : {}),
@@ -879,7 +887,7 @@ export function transformParcel({ roll: r, imps, land }, request, stats = {}) {
   const firstAt = (k) => (first ? [[first, k]] : []);
   from['property.json'] = {
     parcel_identifier: R('PIN'),
-    property_type: R('PROPCLAS', 'PCDESC'), property_usage_type: R('PROPCLAS'), property_legal_description_text: R('LEGAL1'),
+    property_type: landRetyped ? R('PROPCLAS', 'PCDESC', 'DWLGVAL1', 'OTHVAL1') : R('PROPCLAS', 'PCDESC'), property_usage_type: R('PROPCLAS'), property_legal_description_text: R('LEGAL1'),
     build_status: R('PROPCLAS', 'PCDESC'), livable_floor_area: heatedRow ? [[heatedRow, 'FinSize']] : [],
     property_structure_built_year: firstAt('YrBuilt'), structure_form: [...firstAt('BldgType'), ...R('PROPCLAS')],
     ownership_estate_type: R('PROPCLAS'), zoning: R('ZONEDESC'),

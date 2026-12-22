@@ -61,6 +61,10 @@ Ported from the converter above, rule for rule, so every published record is reb
 
 - property: type and usage from `PROPCLAS` (table in `CLASS`), build status, legal description, zoning, condo
   ownership estate, structure form, built year and livable area (single improvement or single dwelling).
+  Unimproved vacant land and common areas (a vacant or common-area class with no CAMA building and `DWLGVAL1` =
+  `OTHVAL1` = 0) are `LandParcel`: lexicon #238 deprecated `VacantLand` and `ResidentialCommonElementsAreas`, and
+  only a `LandParcel` may have an address with no house number. Vacancy stays in `build_status`, the use in
+  `property_usage_type`; a parcel of those classes with an improvement keeps its class type.
 - lot: land `SqFt`/`Acres`, else the roll's `LEGALAC`.
 - tax: digest year (`ASSMNT1D`), appraised land, building + other, total, and the 40% assessed total.
 - sales_history + deed: roll slots 1-3 (Excel serial dates), price > 0, book/page from `DOCnREF` (`00000 00000`
