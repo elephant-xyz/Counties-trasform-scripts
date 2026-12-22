@@ -1240,10 +1240,10 @@ export function countySitus(pages) {
     const text = line([no(x.strno), x.strfrac, x.strdir, x.strname, x.strtype, unit ? `UNIT ${unit}` : null]);
     return { unnormalized_address: text, city_name: pointCity, state_code: 'NV', source_http_request: pages.extract.request };
   }
-  const keys = [...new Set(points.map((p) => line([no(p.attributes.houseNumberStart), p.attributes.streetDirection, p.attributes.streetName, p.attributes.streetSuffix])))];
-  if (keys.length !== 1) return null; // no address point, or several situs: none is the parcel's
-  const pt = points[0].attributes; const unit = situsUnit(pt.unitStart);
-  return { unnormalized_address: line([keys[0], unit ? `UNIT ${unit}` : null]), city_name: pointCity, state_code: 'NV', source_http_request: points[0].request };
+  const pointLine = (a) => { const unit = situsUnit(a.unitStart); return line([no(a.houseNumberStart), a.streetDirection, a.streetName, a.streetSuffix, unit ? `UNIT ${unit}` : null]); };
+  const keys = [...new Set(points.map((p) => pointLine(p.attributes)))];
+  if (keys.length !== 1) return null; // no address point, or several situs (units included): none is the parcel's
+  return { unnormalized_address: keys[0], city_name: pointCity, state_code: 'NV', source_http_request: points[0].request };
 }
 
 function repairSiteAddress(group, stats) {
@@ -1254,7 +1254,10 @@ function repairSiteAddress(group, stats) {
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
   if (!seedAddr.unnormalized_address && group.countySitus) { // Clark: the county's own situs for a parcel Atlas published without one
-    seedAddr = { ...group.countySitus, country_code: seedAddr.country_code || 'US' };
+    // the situs text and its request; the Seed's other fields (ZIP, county, municipality, route) are kept as they are
+    const situs = group.countySitus;
+    seedAddr = { ...seedAddr, unnormalized_address: situs.unnormalized_address, source_http_request: situs.source_http_request,
+      city_name: situs.city_name || seedAddr.city_name || null, state_code: situs.state_code || seedAddr.state_code || null };
     bump(stats, 'site_address_from_county_situs');
   }
   if (!seedAddr.unnormalized_address) { // no site address at all: do not link an address that cannot validate

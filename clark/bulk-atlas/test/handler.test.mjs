@@ -553,6 +553,8 @@ test('Clark pages: a parcel Atlas published without a site address takes the cou
   assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code], ['1405', 'MANASSAS', 'Rdg', 'MESQUITE', 'NV']);
   assert.ok(linked(fromExt.g, 'address_1', 'normalized_address_has_source_http_request').some((r) => r.url === EXT_URL || String(r.url).startsWith(EXT_URL.split('?')[0])));
   assert.equal(fromExt.stats.site_address_from_county_situs, 1);
+  // the Seed's other fields stay on the site address
+  assert.equal(a.postal_code, '89128');
   assert.ok(fromExt.g.relationships.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
   // no extract: the one active address point
   const fromPoint = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ houseNumberStart: '1130', streetDirection: '', streetName: 'DREAMCATCHER', streetSuffix: 'DR', unitStart: '', city: 'MESQUITE' })] }));
@@ -560,6 +562,11 @@ test('Clark pages: a parcel Atlas published without a site address takes the cou
   // two different situs among the address points: none is taken, no address is invented
   const two = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '' }), pointRow({ houseNumberStart: '9', streetName: 'OTHER', unitStart: '' })] }));
   assert.equal(ent(two.g, 'address_1'), undefined); assert.equal(two.stats.address_repair_reason_NO_SITE_ADDRESS, 1);
+  // two units at one street address: none is taken; the same point twice is one situs
+  const units = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '101' }), pointRow({ unitStart: '102' })] }));
+  assert.equal(ent(units.g, 'address_1'), undefined);
+  const dup = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '101' }), pointRow({ unitStart: '101' })] }));
+  assert.equal(ent(dup.g, 'address_1').unit_identifier, '101');
   // a LandParcel whose county situs has house number 0 gets its address without a street number (option A)
   const zero = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: [extRow({ STATELANDUSE: '12.000', strno: 0, strdir: null, strname: 'RANDON COLE', strtype: 'LN', strunit: null })] }));
   assert.deepEqual([ent(zero.g, 'address_1').street_number, ent(zero.g, 'address_1').street_name], [null, 'RANDON COLE']);
