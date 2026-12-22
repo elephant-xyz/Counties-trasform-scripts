@@ -564,7 +564,14 @@ export const SALES = 'hcpa-sales';
 export const REGISTERED = 'registered-seeds';
 export const SOURCES = [PARCELS, OWNERS, EXEMPTIONS, SALES];
 // The October parcel archives of the HCPA downloads page (`_shapefile_archives/<YYYY>_10_parcels.zip`): one source
-// per roll year, `hcpa-roll-<YYYY>`, the year's values (JUST, ASD_VAL, TAX_VAL, LAND, BLDG) from its .dbf
+// per roll year, `hcpa-roll-<YYYY>`, the year's values from its .dbf. Two column layouts (ROLL_LAYOUTS): the current one
+// (JUST, ASD_VAL, TAX_VAL, LAND, BLDG; 2008-, 2008 without ASD_VAL) and the early one (2004-2007: MARKET_VAL, TAX_VALUE only)
+export const ROLL_LAYOUTS = [
+  { name: 'current', marker: 'JUST', market: 'JUST', assessed: 'ASD_VAL', taxable: 'TAX_VAL', land: 'LAND', building: 'BLDG' },
+  { name: 'early', marker: 'MARKET_VAL', market: 'MARKET_VAL', assessed: null, taxable: 'TAX_VALUE', land: null, building: null },
+];
+/** The column layout of a roll archive's row (by its columns, not its year), or null if it is neither. */
+export const rollLayout = (row) => ROLL_LAYOUTS.find((l) => row && Object.prototype.hasOwnProperty.call(row, l.marker)) || null;
 export const ROLL_PREFIX = 'hcpa-roll-';
 export const rollYear = (source) => { const m = /^hcpa-roll-(\d{4})$/.exec(String(source)); return m ? Number(m[1]) : null; };
 export const isSource = (source) => SOURCES.includes(source) || rollYear(source) != null;
@@ -1011,7 +1018,9 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
 
   // ---------- prior roll years: the October parcel archives (hcpa-roll-<YYYY>), newest first ----------
   // Each archive's .dbf holds that roll's values. Its EXF is the extra-features value (JUST = LAND + BLDG + EXF), not
-  // layer 0's exemption total, so no exemption amount is written for a prior year.
+  // layer 0's exemption total, so no exemption amount is written for a prior year. The early archives (2004-2007,
+  // ROLL_LAYOUTS 'early') carry only MARKET_VAL and TAX_VALUE: assessed, land and building stay null for those years;
+  // 2008 has the current columns but no ASD_VAL.
   const rolls = Object.keys(caps).map((n) => [n, rollYear(n)]).filter(([, y]) => y != null).sort((x, y) => y[1] - x[1]);
   let taxN = 1;
   for (const [n, year] of rolls) {
@@ -1021,23 +1030,29 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
     const { row: r, req: rr, at: rAt } = rows[0];
     // older archives store values as dBASE floats ("4.62860400000e+006"): rounded to cents
     const money = (v) => { const x = num(v); return x == null ? null : Math.round(x * 100) / 100; };
-    const rjv = money(r.JUST);
+    const L = rollLayout(r);
+    if (!L) throw new Error(`${n}: the roll row has neither JUST nor MARKET_VAL (unknown archive layout)`);
+    // a column the archive does not have (2008 has no ASD_VAL) gives null and is not cited
+    const has = (c) => c != null && Object.prototype.hasOwnProperty.call(r, c);
+    const col = (c) => (has(c) ? money(r[c]) : null);
+    const rjv = col(L.market);
     if (rjv == null) { bump(stats, 'roll_tax_none'); continue; }
-    const av = money(r.ASD_VAL); const tv = money(r.TAX_VAL);
+    const av = col(L.assessed); const tv = col(L.taxable);
     const t = ent(`tax_${++taxN}`, {
       source_http_request: rr, tax_year: year,
       property_market_value_amount: rjv,
       ...(av != null ? { property_assessed_value_amount: av } : {}),
       ...(tv != null ? { property_taxable_value_amount: tv } : {}),
-      property_land_amount: money(r.LAND), property_building_amount: money(r.BLDG),
+      property_land_amount: col(L.land), property_building_amount: col(L.building),
       monthly_tax_amount: null, period_start_date: null, period_end_date: null,
     });
     rel('property_has_tax', 'property', t);
-    note(t, ['property_market_value_amount'], rAt, 'JUST');
-    note(t, ['property_assessed_value_amount'], rAt, 'ASD_VAL');
-    note(t, ['property_taxable_value_amount'], rAt, 'TAX_VAL');
-    note(t, ['property_land_amount'], rAt, 'LAND');
-    note(t, ['property_building_amount'], rAt, 'BLDG');
+    note(t, ['property_market_value_amount'], rAt, L.market);
+    if (has(L.assessed)) note(t, ['property_assessed_value_amount'], rAt, L.assessed);
+    if (has(L.taxable)) note(t, ['property_taxable_value_amount'], rAt, L.taxable);
+    if (has(L.land)) note(t, ['property_land_amount'], rAt, L.land);
+    if (has(L.building)) note(t, ['property_building_amount'], rAt, L.building);
+    if (L.name !== 'current') bump(stats, `tax_prior_years_${L.name}_layout`);
     bump(stats, 'tax_prior_years');
   }
 

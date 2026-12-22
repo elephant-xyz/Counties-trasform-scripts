@@ -8,7 +8,7 @@ import path from 'node:path';
 import { split, parseArgs, lexiconRequest } from '../split.mjs';
 import { SALES_REQUEST } from '../handler.js';
 import { seedCid } from '../registered-seeds.mjs';
-import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup, rollCapture, rollRecord, rollRequest } from './fixtures.mjs';
+import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup, rollCapture, rollRecord, rollRequest, rollReceiptRequest, earlyRollRecord, EARLY_ROLL_FIELDS } from './fixtures.mjs';
 
 const ROOT = mkdtempSync(path.join(tmpdir(), 'hillsborough-split-test-'));
 after(() => rmSync(ROOT, { recursive: true, force: true }));
@@ -157,4 +157,16 @@ test('roll archives: one hcpa-roll-<YYYY> capture per parcel the archive has, ci
   // a receipt whose request is not the postback is refused
   const bad = { ...sources(), 'hcpa-roll-2025': rollCapture(fresh('roll'), 2025, [rollRecord()], { request: { method: 'GET', url: 'https://downloads.hcpafl.org/' } }) };
   await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /postback/);
+});
+
+test('roll archives: the early layout (<YYYY>_10_parcel_4_public.dbf) is read; an unknown layout is refused', async () => {
+  const s = sources();
+  s['hcpa-roll-2004'] = rollCapture(fresh('roll'), 2004, [earlyRollRecord()], { fields: EARLY_ROLL_FIELDS, member: '2004_10_parcel_4_public.dbf', request: rollReceiptRequest('04') });
+  const out = fresh('out');
+  const { stats } = await split({ ...parseArgs(['--out', out, ...Object.entries(s).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+  assert.equal(stats['hcpa-roll-2004_layout'], 'early'); assert.equal(stats['hcpa-roll-2004_records'], 1);
+  const cap = unzip(path.join(out, `${A}.zip`))['captures/hcpa-roll-2004.json'];
+  assert.deepEqual([cap.page.member, cap.rows[0].MARKET_VAL], ['2004_10_parcel_4_public.dbf', '2.47069000000e+005']);
+  const bad = { ...sources(), 'hcpa-roll-2004': rollCapture(fresh('roll'), 2004, [{ FOLIO: '0000010000', STRAP: A, VALUE: '1' }], { fields: [['FOLIO', 10], ['STRAP', 22], ['VALUE', 10]] }) };
+  await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /unknown column layout/);
 });

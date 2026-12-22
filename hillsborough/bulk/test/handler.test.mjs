@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { siteAddress, mailingAddress, buildGroup, linkRequests, requestKey, handler, seedFiles, trs, siteStreet, dorCode, dbfDate, epochDate, requestClassOf, documentStem, owner, homeKey,
   SALES_REQUEST, PARCELS, OWNERS, EXEMPTIONS, SALES, rollYear, isSource } from '../handler.js';
-import { parcelRow, saleRecord, pageRequest, rollRequest, rollRecord } from './fixtures.mjs';
+import { parcelRow, saleRecord, pageRequest, rollRequest, rollRecord, earlyRollRecord } from './fixtures.mjs';
 
 const P0 = pageRequest(0, 1, 2001);
 const meta = (over = {}) => ({ settings: { tax_year: 2026, owner_name_style: { comma: false, order: 'LAST FIRST' } }, property: { key: '153323ZZZ000000000200A', homes_at_street_address: 1 }, registered: null, ...over });
@@ -314,4 +314,25 @@ test('layout: several buildings get one Building layout each, with their rooms a
   const linked = linkRequests(g, null);
   assert.equal(linked.relationships.filter((r) => r.type === 'layout_has_source_http_request').length, 7);
   assert.equal(linked.relationships.filter((r) => r.type === 'structure_has_source_http_request').length, 2);
+});
+
+test('prior roll years, early archive layout (2004-2007): market MARKET_VAL, taxable TAX_VALUE, nothing else', () => {
+  const c = { ...caps(),
+    'hcpa-roll-2025': [{ request: rollRequest('46'), rows: [rollRecord()] }],
+    'hcpa-roll-2004': [{ request: rollRequest('04'), rows: [earlyRollRecord()] }],
+    'hcpa-roll-2005': [{ request: rollRequest('06'), rows: [earlyRollRecord({ MARKET_VAL: '' })] }],
+  };
+  const stats = {};
+  const e = byName(buildGroup(c, meta(), stats));
+  assert.equal(e.tax_2.tax_year, 2025);
+  assert.deepEqual(e.tax_3, { source_http_request: rollRequest('04'), tax_year: 2004, property_market_value_amount: 247069, property_taxable_value_amount: 222069, property_land_amount: null, property_building_amount: null, monthly_tax_amount: null, period_start_date: null, period_end_date: null });
+  assert.ok(!e.tax_4); assert.equal(stats.roll_tax_none, 1); assert.equal(stats.tax_prior_years, 2); assert.equal(stats.tax_prior_years_early_layout, 1);
+  // 2008: current columns without ASD_VAL -> no assessed value, and no citation of a missing column
+  const r8 = { request: rollRequest('12'), rows: [(({ ASD_VAL, ...r }) => r)(rollRecord())] };
+  const g8 = buildGroup({ ...caps(), 'hcpa-roll-2008': [r8] }, meta(), {}, new Map([[r8, 'hcpa-roll-2008']]));
+  const t8 = byName(g8).tax_2;
+  assert.deepEqual(g8.mapped.filter((m) => m.capture === 'hcpa-roll-2008').map((m) => m.path[2]), ['JUST', 'TAX_VAL', 'LAND', 'BLDG']);
+  assert.deepEqual([t8.tax_year, t8.property_market_value_amount, t8.property_assessed_value_amount, t8.property_taxable_value_amount], [2008, 290000, undefined, 190000]);
+  // a row of neither layout is refused, not skipped
+  assert.throws(() => buildGroup({ ...caps(), 'hcpa-roll-2004': [{ request: rollRequest('04'), rows: [{ STRAP: '153323ZZZ000000000200A', VALUE: '1' }] }] }, meta()), /unknown archive layout/);
 });

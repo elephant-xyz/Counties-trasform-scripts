@@ -44,7 +44,7 @@ import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGunzip, createGzip, createInflateRaw, gunzipSync } from 'node:zlib';
-import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, rollYear, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
+import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, rollYear, rollLayout, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed } from './registered-seeds.mjs';
 import { zipFiles } from './zip.mjs';
 
@@ -336,6 +336,12 @@ export async function split(opts) {
     stats[`${roll.n}_records`] = 0;
     stats[`${roll.n}_records_without_parcel`] = 0;
     for await (const r of dbfRecords(roll.zip.file, roll.dbf)) {
+      if (!stats[`${roll.n}_records`]) {
+        // refuse an archive whose columns are neither known layout, rather than write captures the handler cannot read
+        const L = rollLayout(r);
+        if (!L || !Object.prototype.hasOwnProperty.call(r, 'STRAP')) throw new Error(`${roll.zip.file}/${roll.dbf.name}: unknown column layout (${Object.keys(r).join(', ')})`);
+        stats[`${roll.n}_layout`] = L.name;
+      }
       stats[`${roll.n}_records`]++;
       const pid = r.STRAP;
       if (!pid || !strapRows.has(pid)) { stats[`${roll.n}_records_without_parcel`]++; continue; }
