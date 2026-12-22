@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { buildGroup, clarkOwner, clarkPages, handler, owner, parseRoll, parseSales, situsUnit, startsWithHouseNumber, transformRows } from '../handler.js';
+import { buildGroup, clarkOwner, clarkOwners, clarkPages, handler, owner, parseRoll, parseSales, situsUnit, startsWithHouseNumber, transformRows } from '../handler.js';
 import { withBlock } from '../sync-address.mjs';
 
 const SRC = (n) => JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', '..', 'bulk', 'sources', `${n}.json`), 'utf8'));
@@ -476,6 +476,10 @@ test('situsUnit and clarkOwner read the extract as the Assessor writes it', () =
   assert.deepEqual(clarkOwner('NELL LIVING TRUST'), { kind: 'company', name: 'NELL LIVING TRUST' });
   assert.deepEqual(clarkOwner('SILVER STREAM PARTNERS L L C'), { kind: 'company', name: 'SILVER STREAM PARTNERS L L C' });
   assert.equal(clarkOwner('   '), null);
+  const names = (l) => clarkOwners(l).map((o) => o.name || [o.first_name, o.middle_name, o.last_name].filter(Boolean).join(' '));
+  assert.deepEqual(names('SCHROEDL ANTHONY B & NANCY'), ['Anthony B Schroedl', 'Nancy Schroedl']);
+  assert.deepEqual(names('WILLIAMS ALAN BLAKE & BARRERA ARIANE MARIE'), ['Alan Blake Williams', 'Ariane Marie Barrera']);
+  assert.deepEqual(names('RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS'), ['RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS']);
 });
 
 test('Clark pages: a condo gets the extract unit and the Condominium estate; two fiscal-year tax rows replace the published row', () => {

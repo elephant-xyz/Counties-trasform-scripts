@@ -1331,8 +1331,8 @@ function addLocation(group, stats) {
 //     Assessor's page shows the two as Improvements), assessed TOTVAL, exemption EXMPTVAL, taxable TOTVAL - EXMPTVAL
 //     (the lexicon's definition), period 1 July to 30 June of the fiscal year. The values are the Assessor's
 //     assessed values (35% of Nevada taxable value; checked on the Assessor's page).
-//   - owners, when the published group has none: `owner` and `owner2` (one person or company each, as Atlas wrote
-//     them), on the sale whose deed is the current owner's document (DOCNO), else on a new transfer dated DOCDATE
+//   - owners, when the published group has none: `owner` and `owner2` (co-owners `SMITH JOHN & MARY` are both
+//     people), on the sale whose deed is the current owner's document (DOCNO), else on a new transfer dated DOCDATE
 //     with that deed (and SALEPRICE when SALEDATE is DOCDATE's month).
 //   - property_structure_built_year from CONSTYR; lot from LANDACRES, else the roll's parcelArea, when the published
 //     group has none; location township, range, section, lot and block from the roll; subdivision from the roll.
@@ -1390,14 +1390,36 @@ const addRequest = (e, req) => {
   return have.includes(requestKey(req)) ? e : { ...e, extra_source_http_requests: [...(e.extra_source_http_requests || []), req] };
 };
 const TRUSTEE = /\s+(TRS|TR|TRE|TTEE|TTEES)$/;
-/** One owner line of the extract, as Atlas wrote them: a person (a trustee line `LAKE NORA ELIZABETH TRS` is the person) or a company. */
-export function clarkOwner(line) {
-  const t = str(line);
-  if (!t || isMask(t)) return null;
-  const up = t.toUpperCase();
+function ownerLine(up) {
   if (TRUSTEE.test(up)) { const o = owner(up.replace(TRUSTEE, '')); if (o && o.kind === 'person') return o; }
   return owner(up);
 }
+/**
+ * The owners on one owner line of the extract: a person (a trustee line `LAKE NORA ELIZABETH TRS` is the person) or a
+ * company; co-owners `SCHROEDL ANTHONY B & NANCY` are both people, the second with the first's last name (the roll
+ * writes a shared last name once), `WILLIAMS ALAN & BARRERA ARIANE M` two people. A line naming an organization is
+ * one company.
+ */
+export function clarkOwners(line) {
+  const t = str(line);
+  if (!t || isMask(t)) return [];
+  const up = t.toUpperCase();
+  const first = ownerLine(up);
+  if (!first || first.kind === 'company' || !up.includes('&')) return first ? [first] : [];
+  const parts = up.split('&').map((x) => x.trim()).filter(Boolean);
+  const head = ownerLine(parts[0]);
+  if (!head || head.kind !== 'person') return [first];
+  const out = [head];
+  for (const part of parts.slice(1)) {
+    const toks = part.split(/\s+/);
+    // given name (and middle) only: the shared last name; otherwise the part is a full LAST FIRST name
+    const o = toks.length <= 2 && !ORG.test(part) ? ownerLine(`${parts[0].split(/\s+/)[0]} ${part}`) : ownerLine(part);
+    if (o && o.kind === 'person') out.push(o);
+  }
+  return out;
+}
+/** The first owner of a line (kept for callers that want one). */
+export function clarkOwner(line) { return clarkOwners(line)[0] || null; }
 function lotFrom(acres, request) {
   const sqft = Math.round(acres * 43560);
   return { ...(request ? { source_http_request: request } : {}), ...nulls(LOT_NULLS), lot_area_sqft: sqft >= 1 ? sqft : null, lot_size_acre: acres,
@@ -1466,7 +1488,7 @@ function clarkOverlay(group, pages, stats) {
   }
   // owners, when the published group has none
   const hasOwner = ['sales_history_has_person', 'sales_history_has_company'].some((t) => pairsOf(group.relationships[t]).length);
-  const owners = [x.owner, x.owner2].map(clarkOwner).filter(Boolean)
+  const owners = [x.owner, x.owner2].flatMap(clarkOwners)
     .filter((o, i, all) => all.findIndex((p) => JSON.stringify(p) === JSON.stringify(o)) === i);
   if (hasOwner || !owners.length) return;
   const docno = str(x.DOCNO);
