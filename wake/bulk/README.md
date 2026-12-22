@@ -166,7 +166,7 @@ covers every published property, is checked by CID, and is one archived file.
 | Class | From | Rule |
 |---|---|---|
 | property | Hub row (GIS parcel) or extract cards (account) | `transform.mjs classify` / `assessor.mjs`: land class + type-and-use + design style -> `property_type`, `property_usage_type`, `structure_form`, `number_of_units_type`. Also `build_status`, `property_structure_built_year` (1700-2100), `livable_floor_area` (≥ 10, summed over cards for accounts), `number_of_units`, life estate, historic, condo unit / leasehold estate |
-| address_1 (normalized_address) | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts). When the situs text has no unit, `STMISC` (the parcel's own field) is taken as the unit if it is a unit value (2, D, 12B; not post-directions or codes such as MC). Option A: a LandParcel with a street but no house number, `street_number` null |
+| address_1 (normalized_address) | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts). When the situs text has no unit, `STMISC` (the parcel's own field) is taken as the unit if it is a unit value (2, D, 12B; not post-directions or codes such as MC). Option A: a LandParcel with a street but no house number, `street_number` null. A residential condo (`property_type` Condominium) with no unit in the situs, `STMISC` or its address points (or no `gis-address-points` capture) keeps its address without a unit and goes without the Condominium estate, which the lexicon ties to a unit (`condo_estate_held_no_unit`; decision of 22 Dec, as Clark and Cobb). A `property_type` Unit (non-residential condo) still needs its unit, and several address-point units at the street address give none: no address. The legal description's unit is never taken |
 | location | none | Township, range, section, block null (lexicon #238 requires one per property) |
 | lot | `DEED_ACRES`, `SHAPEAREA` / card acres | As published |
 | geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim but for the request fields, linked from `parcel` |
@@ -241,7 +241,7 @@ Relationships: tax 1,675,345, sales 806,984, deed 546,808, person 352,565, compa
 |---|---|
 | Structured `address_1` linked | 429,598 |
 | No house number (`0 ...`, road-only situs) | 17,514 |
-| Condo / unit property without a unit in the situs | 6,265 |
+| Condo / unit property without a unit in the situs (before the 22 Dec hold; residential condos with no unit anywhere now keep their address, see address_1 above) | 6,265 |
 | Split disagrees with the source's parts (for example `WEST SAVANNAH RIDGE RD`, a street named WEST… read as a direction; `CRSG` / `STA` suffixes; `STMISC` codes) | 3,855 |
 | Unparseable / schema pattern / no situs | 726 / 41 / 119 |
 
