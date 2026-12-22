@@ -289,7 +289,7 @@ test('condo without a unit in 00004: no address_1, UNIT_REQUIRED_NOT_FOUND', () 
 });
 
 // ---------------------------------------------------------------- vacant
-test('vacant land with house number 0: VacantLand, no structure, no address_1, Seed still written', () => {
+test('vacant land with house number 0: LandParcel, no structure, address_1 with street_number null, Seed still written', () => {
   const re = '9990000030R';
   const roll = [
     r00001(re, { use: '0000', landSqft: '87120', acres: '2.0000', assessed: '30000', building: '0', market: '30000', schoolTaxable: '30000', taxable: '30000' }),
@@ -297,15 +297,17 @@ test('vacant land with house number 0: VacantLand, no structure, no address_1, S
     r00012(re, { useCode: '0000', value: '30000' }),
   ];
   const { e, t, stats } = run(re, roll, [], null);
-  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.property.property_usage_type, 'Residential');
   assert.ok(!('property_structure_built_year' in e.property));
   assert.ok(!('livable_floor_area' in e.property));
   assert.equal(t.property_has_structure, undefined);
   assert.equal(t.layout_has_structure, undefined);
-  assert.equal(t.property_has_address, undefined);
-  assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(t.property_has_address, 1);
+  assert.equal(e.address_1.street_number, null);
+  assert.equal(e.address_1.street_name, 'TESTWOOD');
+  assert.equal(stats.address_repaired_land_street_only, 1);
   assert.equal(e.lot.lot_size_acre, 2);
   assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
   // no sales and no owners: no transfer at all
@@ -613,9 +615,18 @@ test('land parcel with house number 0: written with street_number null (option A
     [null, 'TESTWOOD', 'Rd', 'JACKSONVILLE', '32210']);
   assert.equal(stats.address_repaired_land_street_only, 1);
   assert.equal(t.property_has_location, 1);
-  const v = run(re, roll('0000'), [], null);
-  assert.equal(v.e.property.property_type, 'VacantLand');
-  assert.equal(v.t.property_has_address, undefined);
-  assert.equal(v.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
-  assert.equal(v.stats.property_has_address_not_linked, 1);
+  // vacant land (0000) and residential common areas (0900) are land parcels too
+  for (const [use, usage] of [['0000', 'Residential'], ['0900', 'ResidentialCommonElementsAreas']]) {
+    const v = run(re, roll(use), [], null);
+    assert.equal(v.e.property.property_type, 'LandParcel');
+    assert.equal(v.e.property.property_usage_type, usage);
+    assert.equal(v.t.property_has_address, 1);
+    assert.equal(v.e.address_1.street_number, null);
+  }
+  // a home with house number 0 is not a land parcel: no address is written
+  const h = run(re, roll('0100'), [], null);
+  assert.equal(h.e.property.property_type, 'SingleFamily');
+  assert.equal(h.t.property_has_address, undefined);
+  assert.equal(h.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(h.stats.property_has_address_not_linked, 1);
 });
