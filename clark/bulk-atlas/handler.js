@@ -1219,11 +1219,17 @@ function repairSiteAddress(group, stats) {
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
   }
-  let unitFromLegal = false;
-  if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, structureForm: prop?.structure_form, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier && group.legalUnit) {
-    parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: group.legalUnit.unit } };
-    unitFromLegal = group.legalUnit.from;
+  // Clark: the county's situs unit for this house number and street: the address points' one unit, else the extract's
+  let unitFrom = null;
+  if (!parsed.fields.unit_identifier && group.situsUnits) {
+    const pick = (list) => {
+      const here = list.filter((u) => sameStreet(parsed.fields, u) && u.unit);
+      const units = [...new Set(here.map((u) => u.unit))];
+      return units.length === 1 ? here[0] : units.length > 1 ? 'several' : null;
+    };
+    const chosen = [pick(group.situsUnits.points), pick(group.situsUnits.extract)].find((c) => c) || null;
+    if (chosen === 'several') bump(stats, 'situs_units_several');
+    else if (chosen) { parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: chosen.unit } }; unitFrom = chosen; }
   }
   if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, structureForm: prop?.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) {
@@ -1249,6 +1255,7 @@ function repairSiteAddress(group, stats) {
   // normalized_address has no township, range, section or block (they moved to location)
   group.entities[siteKey] = {
     source_http_request: seedAddr.source_http_request,
+    ...(unitFrom && unitFrom.request ? { extra_source_http_requests: [unitFrom.request] } : {}),
     ...f,
     ...(seedAddr.county_name ? { county_name: seedAddr.county_name } : {}),
     ...(seedAddr.municipality_name ? { municipality_name: seedAddr.municipality_name } : {}),
@@ -1257,7 +1264,18 @@ function repairSiteAddress(group, stats) {
   };
   group.relationships.property_has_address = [propKey, siteKey];
   bump(stats, noNumber ? 'address_repaired_land_parcel_no_street_number' : 'address_repaired');
-  if (unitFromLegal) bump(stats, `address_unit_from_legal_${unitFromLegal}`);
+  if (unitFrom) bump(stats, 'address_unit_from_county_situs');
+}
+
+// Clark: the Condominium estate of a condo (clarkOverlay), written when the site address carries its unit or there is
+// no site address; a condo address without a unit keeps its address and goes without the estate.
+function applyCondo(group, stats) {
+  if (!group.condo) return;
+  const propKey = propertyKey(group);
+  const [, addr] = pairsOf(group.relationships.property_has_address)[0] || [];
+  if (addr && !(group.entities[addr] && group.entities[addr].unit_identifier)) { bump(stats, 'condo_estate_held_no_unit'); return; }
+  group.entities[propKey] = addRequest({ ...group.entities[propKey], ownership_estate_type: 'Condominium' }, group.condo.request);
+  bump(stats, addr ? 'estate_condominium' : 'estate_condominium_no_address');
 }
 
 // lexicon #238: the property's location (township, range, section, block; lot and coordinates when known), required
@@ -1290,102 +1308,193 @@ function addLocation(group, stats) {
   }
 }
 
-// ============================ Clark source pages (gis, accela) ============================
-// The parcel's captured source pages, read when the input lists them (the trial input: captures/gis.html is the
-// parcel's AssessorMapv2 polygon feature, captures/accela.html its AccelaPoints roll rows; both are JSON). They fill
-// what the published group lacks, from the county's own fields only:
-//   - ownership_estate_type Condominium for a condominium unit: polygon Label_Class 707 (Residential Condo Unit Parcel)
-//     or 805 (Commercial Condo Unit), or a published property_type Condominium (Atlas took it from Label_Class 707).
-//   - the unit for the site address when the situs text has none: the `UNIT <n>` of the legal description, or for a
-//     condominium unit its `LOT <n>`, read after the subdivision name or after `PLAT BOOK <b> PAGE <p>` (a
-//     subdivision named `... UNIT 4` is a plat phase, not the unit). Clark names condo units `... PAGE 45 UNIT 2138
-//     BLDG 29` (the Assessor's location: `3125 N BUFFALO DR UT 2138`) or, on older condo plats, `... PAGE 38 LOT 11
-//     BLOCK 6` (lots 1-16 of block 6 are the sixteen units at 5845 W ROCHELLE AVE).
-//   - lot from the roll's parcelArea (the Assessor's acres) when the published group has no lot (Atlas wrote a lot
-//     only where the polygon's ASSR_ACRES is above 0, which it is on few parcels).
-//   - location township, range, section, lot and block from the roll row, when the Seed address carries none.
-//   - property subdivision from the roll row.
-// Not read: the roll's owner and mailing fields (ownerFullName, mailAddress*) are years behind the recorded owners
-// (half of 479 compared parcels name the owner before the last sale), so they are not written as owners; its values
-// (landValue, improvedValue, exemptValue) are already the published tax row; zoning is `CITY` on every row.
+// ============================ Clark source pages (gis, accela, assessor) ============================
+// The parcel's captured source pages, read when the input lists them (all JSON):
+//   gis       captures/gis.html       the parcel's AssessorMapv2 polygon feature ({feature, source_url})
+//   accela    captures/accela.html    its AccelaPoints roll rows ([{attributes, source_url}])
+//   xapo      captures/xapo.html      its address points, Accela/ACCELA_XAPO_POINTS/MapServer/0 ([{attributes, request}])
+//   assessor  captures/assessor.html  its Assessor extract row, GISMO/Address/MapServer/2 (layer AOEXT_V), the layer
+//                                     Atlas took Clark's sales and owners from ([{attributes, source_url}])
+// (a row carries its page's request as `request`, lexicon-shaped, or as `source_url`; add_pages.py writes them)
+// They fill what the published group lacks, from the county's own fields only (clark/bulk-atlas/README.md):
+//   - situs unit: the address point's `unitStart`, else the extract's `strunit` (`UT 2138` -> 2138), for the situs
+//     house number and street name, when the situs has no unit (one unit only: a parcel with several units at that
+//     street address gets none). (The legal description's `UNIT n` is not the postal unit: the
+//     Assessor's location for `OWENS CONDO UNIT 4 ... UNIT 5 BLDG 170` is `1441 LINNBAKER LN UT 202`.)
+//   - ownership_estate_type Condominium for a condominium: extract STATELANDUSE ending `.C` ("Condo Ownership"),
+//     polygon Label_Class 707 (Residential Condo Unit Parcel) or 805 (Commercial Condo Unit), or a published
+//     property_type Condominium (Atlas took it from Label_Class 707). The live address rule needs a unit for a condo:
+//     the estate is written when the site address has its unit (or there is no site address); a condo whose unit is
+//     in no capture keeps its address without the estate (counted: condo_estate_held_no_unit).
+//   - tax: one row per fiscal year of the extract (FISCALYEAR, and LYFISCALYEAR for the year before), replacing the
+//     published row (the roll's values, no year). Land LANDVAL, building IMPVAL + CEVAL (common element share; the
+//     Assessor's page shows the two as Improvements), assessed TOTVAL, exemption EXMPTVAL, taxable TOTVAL - EXMPTVAL
+//     (the lexicon's definition), period 1 July to 30 June of the fiscal year. The values are the Assessor's
+//     assessed values (35% of Nevada taxable value; checked on the Assessor's page).
+//   - owners, when the published group has none: `owner` and `owner2` (one person or company each, as Atlas wrote
+//     them), on the sale whose deed is the current owner's document (DOCNO), else on a new transfer dated DOCDATE
+//     with that deed (and SALEPRICE when SALEDATE is DOCDATE's month).
+//   - property_structure_built_year from CONSTYR; lot from LANDACRES, else the roll's parcelArea, when the published
+//     group has none; location township, range, section, lot and block from the roll; subdivision from the roll.
+// Not read: the roll's owner and mailing fields lag the recorded owners by years; the extract's mailing lines
+// (MAIL_ADDRESS1..3) carry no city, state or ZIP on many rows; zoning is `CITY` on every roll row.
 export const CONDO_LABEL_CLASSES = new Set([707, 805]);
+export const PAGE_NAMES = new Set(['gis', 'accela', 'xapo', 'assessor']);
 function parsePage(text) { try { return JSON.parse(text); } catch { return null; } }
+function pageRows(doc, field, pid, name) {
+  const rows = Array.isArray(doc) ? doc.filter((r) => r && r.attributes) : [];
+  for (const r of rows) if (r.attributes[field] != null && String(r.attributes[field]).trim() !== pid) throw new Error(`capture ${name} is for ${r.attributes[field]}, not ${pid}`);
+  return rows;
+}
+const requestOfRow = (row) => (row.request && row.request.url ? row.request : row.source_url ? sourceRequest(row.source_url) : null);
+const withRequest = (row) => (row ? { attributes: row.attributes, request: requestOfRow(row) } : null);
 export function clarkPages(raw, pid, stats = {}) {
-  const gisDoc = raw.gis != null ? parsePage(raw.gis) : null;
-  const accDoc = raw.accela != null ? parsePage(raw.accela) : null;
-  if (raw.gis != null && !gisDoc) bump(stats, 'page_unreadable_gis');
-  if (raw.accela != null && !accDoc) bump(stats, 'page_unreadable_accela');
-  const feature = gisDoc && gisDoc.feature && gisDoc.feature.properties ? gisDoc.feature : null;
+  const doc = {};
+  for (const n of ['gis', 'accela', 'xapo', 'assessor']) {
+    if (raw[n] == null) continue;
+    doc[n] = parsePage(raw[n]);
+    if (!doc[n]) bump(stats, `page_unreadable_${n}`);
+  }
+  const feature = doc.gis && doc.gis.feature && doc.gis.feature.properties ? doc.gis.feature : null;
   if (feature && feature.properties.APN != null && String(feature.properties.APN) !== pid) throw new Error(`capture gis is for ${feature.properties.APN}, not ${pid}`);
-  const rows = Array.isArray(accDoc) ? accDoc.filter((r) => r && r.attributes) : [];
-  for (const r of rows) if (r.attributes.parcelNumber != null && String(r.attributes.parcelNumber) !== pid) throw new Error(`capture accela is for ${r.attributes.parcelNumber}, not ${pid}`);
+  const rows = pageRows(doc.accela, 'parcelNumber', pid, 'accela');
   // the roll row of the parcel: primaryParcelFlag Y and isPrimary Y (several rows are several owner rows)
   const roll = rows.find((r) => r.attributes.primaryParcelFlag === 'Y' && r.attributes.isPrimary === 'Y')
     || rows.find((r) => r.attributes.primaryParcelFlag === 'Y') || rows[0] || null;
+  const ext = pageRows(doc.assessor, 'APN', pid, 'assessor');
+  const points = pageRows(doc.xapo, 'parcel', pid, 'xapo').map(withRequest);
+  if (ext.length > 1) bump(stats, 'assessor_rows_several');
   return {
-    gis: feature ? { properties: feature.properties, request: gisDoc.source_url ? sourceRequest(gisDoc.source_url) : null } : null,
-    roll: roll ? { attributes: roll.attributes, request: roll.source_url ? sourceRequest(roll.source_url) : null } : null,
+    gis: feature ? { properties: feature.properties, request: doc.gis.source_url ? sourceRequest(doc.gis.source_url) : null } : null,
+    roll: withRequest(roll),
+    extract: withRequest(ext[0] || null),
+    points,
   };
 }
 
-const legalText = (v) => String(v).toUpperCase().replace(/\s+/g, ' ').trim();
-const UNIT_WORD = /(?:^|\s)UNIT\s+([A-Z0-9]+(?:-[A-Z0-9]+)*)(?=\s|$)/;
-const LOT_WORD = /(?:^|\s)LOT\s+([A-Z0-9]+(?:-[A-Z0-9]+)*)(?=\s|$)/;
-/**
- * The unit a Clark legal description names after its subdivision / plat reference: `{unit, from: 'UNIT'|'LOT'}`, or
- * null. `UNIT <n>` first. `LOT <n>` is returned too: on a condominium plat it is the unit within the building (e.g.
- * SILVER STREAM PLAT BOOK 37 PAGE 38 LOT 1..16 BLOCK 6 are sixteen roll rows at one address, 5845 W ROCHELLE AVE),
- * so the caller uses it only for a condominium unit.
- */
-export function legalUnit(legal, subdivision) {
-  const t = legal ? legalText(legal) : '';
+/** The extract's situs unit: `UT 2138` -> 2138, `103` -> 103, `# 4` -> 4; null when blank. */
+export function situsUnit(v) {
+  const t = str(v);
   if (!t) return null;
-  const sub = subdivision ? legalText(subdivision) : '';
-  let rest = null;
-  if (sub && t.startsWith(`${sub} `)) rest = t.slice(sub.length + 1);
-  const plat = /\bPAGE\s+[A-Z0-9-]+\s+(.*)$/.exec(rest ?? t);
-  if (plat) rest = plat[1];
-  if (rest == null) return null;
-  const u = UNIT_WORD.exec(rest);
-  if (u) return { unit: u[1], from: 'UNIT' };
-  const l = LOT_WORD.exec(rest);
-  return l ? { unit: l[1], from: 'LOT' } : null;
+  const u = t.toUpperCase().replace(/^(UT|UNIT|APT|STE|SUITE|SPC|SPACE|#)\s*/, '').replace(/^#\s*/, '').trim();
+  return /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/.test(u) ? u : null;
+}
+const sameStreet = (f, x) => x && f.street_number != null && String(num(x.strno)) === String(f.street_number)
+  && (str(x.strname) || '').toUpperCase().replace(/\s+/g, ' ') === String(f.street_name || '').toUpperCase().replace(/\s+/g, ' ');
+const yearOk = (v, ahead = 1) => { const n = num(v); return n != null && Number.isInteger(n) && n >= 1700 && n <= new Date().getUTCFullYear() + ahead ? n : null; };
+const isoDate = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(v) || ''); return m ? parseDate(`${Number(m[2])}/${Number(m[3])}/${m[1]}`, 'M/D/YYYY') : null; };
+const acresOf = (v) => { const n = pos(v); return n == null ? null : Math.round(n * 1e4) / 1e4; };
+const addRequest = (e, req) => {
+  if (!req || !e) return e;
+  const have = [e.source_http_request, ...(e.extra_source_http_requests || [])].filter(Boolean).map(requestKey);
+  return have.includes(requestKey(req)) ? e : { ...e, extra_source_http_requests: [...(e.extra_source_http_requests || []), req] };
+};
+const TRUSTEE = /\s+(TRS|TR|TRE|TTEE|TTEES)$/;
+/** One owner line of the extract, as Atlas wrote them: a person (a trustee line `LAKE NORA ELIZABETH TRS` is the person) or a company. */
+export function clarkOwner(line) {
+  const t = str(line);
+  if (!t || isMask(t)) return null;
+  const up = t.toUpperCase();
+  if (TRUSTEE.test(up)) { const o = owner(up.replace(TRUSTEE, '')); if (o && o.kind === 'person') return o; }
+  return owner(up);
+}
+function lotFrom(acres, request) {
+  const sqft = Math.round(acres * 43560);
+  return { ...(request ? { source_http_request: request } : {}), ...nulls(LOT_NULLS), lot_area_sqft: sqft >= 1 ? sqft : null, lot_size_acre: acres,
+    lot_type: acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre' };
+}
+function taxRow(x, year, [land, imp, ce, tot, ex], request) {
+  const y = yearOk(year, 2); // the roll for the next fiscal year is out by December (FISCALYEAR 2028 = July 2027 to June 2028)
+  const v = (k) => num(x[k]);
+  if (y == null || v(tot) == null) return null;
+  const building = v(imp) != null || v(ce) != null ? (v(imp) || 0) + (v(ce) || 0) : null;
+  return { ...(request ? { source_http_request: request } : {}), tax_year: y,
+    property_land_amount: v(land), property_building_amount: building, property_assessed_value_amount: v(tot),
+    ...(v(ex) != null ? { property_exemption_amount: v(ex), property_taxable_value_amount: v(tot) - v(ex) } : {}),
+    period_start_date: `${y - 1}-07-01`, period_end_date: `${y}-06-30`, monthly_tax_amount: null };
 }
 
-const acresOf = (v) => { const n = pos(v); return n == null ? null : Math.round(n * 1e4) / 1e4; };
 function clarkOverlay(group, pages, stats) {
   const propKey = propertyKey(group);
-  const prop = group.entities[propKey];
   const label = pages.gis ? num(pages.gis.properties.Label_Class) : null;
   const a = pages.roll ? pages.roll.attributes : null;
-  // condominium estate
-  if (prop && prop.ownership_estate_type == null && (CONDO_LABEL_CLASSES.has(label) || prop.property_type === 'Condominium')) {
-    group.entities[propKey] = { ...prop, ownership_estate_type: 'Condominium' };
-    bump(stats, 'estate_condominium');
-  }
-  const p2 = group.entities[propKey];
-  // the condo unit, for the site address step
-  const unit = legalUnit(p2 && p2.property_legal_description_text, a && a.subdivision) ?? (a ? legalUnit(a.legalDesc, a.subdivision) : null);
-  if (unit && (unit.from === 'UNIT' || (p2 && p2.ownership_estate_type === 'Condominium'))) group.legalUnit = unit;
-  if (!a) return;
-  // subdivision
-  const sub = str(a.subdivision);
-  if (sub && p2 && p2.subdivision == null) { group.entities[propKey] = { ...p2, subdivision: sub }; bump(stats, 'property_subdivision'); }
-  // lot from the roll's acres
+  const x = pages.extract ? pages.extract.attributes : null;
+  const xreq = pages.extract && pages.extract.request;
+  const setProp = (fields, req, key) => {
+    const p = group.entities[propKey];
+    const add = Object.fromEntries(Object.entries(fields).filter(([k, v]) => v != null && p[k] == null));
+    if (!Object.keys(add).length) return;
+    group.entities[propKey] = addRequest({ ...p, ...add }, req);
+    bump(stats, key);
+  };
+  const prop = group.entities[propKey];
+  // condominium: written by the site address step once the unit is known
+  const condo = (x && /\.C$/.test(str(x.STATELANDUSE) || '')) || CONDO_LABEL_CLASSES.has(label) || prop.property_type === 'Condominium';
+  if (condo && prop.ownership_estate_type == null) group.condo = { request: x && /\.C$/.test(str(x.STATELANDUSE) || '') ? xreq : label != null && CONDO_LABEL_CLASSES.has(label) ? pages.gis.request : null };
+  // situs units: the address points, then the extract (each {unit, strno, strname, request})
+  group.situsUnits = {
+    points: (pages.points || []).map((p) => ({ unit: situsUnit(p.attributes.unitStart), strno: p.attributes.houseNumberStart, strname: p.attributes.streetName, request: p.request })),
+    extract: x ? [{ unit: situsUnit(x.strunit), strno: x.strno, strname: x.strname, request: xreq }] : [],
+  };
+  // subdivision, year built
+  if (a) setProp({ subdivision: str(a.subdivision) }, pages.roll.request, 'property_subdivision');
+  else if (x) setProp({ subdivision: str(x.subname) }, xreq, 'property_subdivision');
+  if (x) setProp({ property_structure_built_year: yearOk(x.CONSTYR) }, xreq, 'property_built_year');
+  // lot
   if (!pairsOf(group.relationships.property_has_lot).length) {
-    const acres = acresOf(a.parcelArea);
-    if (acres != null) {
-      const sqft = Math.round(acres * 43560);
-      group.entities['+roll_lot'] = { ...(pages.roll.request ? { source_http_request: pages.roll.request } : {}), ...nulls(LOT_NULLS),
-        lot_area_sqft: sqft >= 1 ? sqft : null, lot_size_acre: acres,
-        lot_type: acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre' };
-      group.relationships.property_has_lot = [propKey, '+roll_lot'];
-      bump(stats, 'lot_from_roll_acres');
+    const xa = x ? acresOf(x.LANDACRES) : null; const ra = a ? acresOf(a.parcelArea) : null;
+    if (xa != null || ra != null) {
+      group.entities['+page_lot'] = xa != null ? lotFrom(xa, xreq) : lotFrom(ra, pages.roll.request);
+      group.relationships.property_has_lot = [propKey, '+page_lot'];
+      bump(stats, xa != null ? 'lot_from_extract_acres' : 'lot_from_roll_acres');
     }
   }
   // location fields, used by addLocation when the Seed's address has none
-  const loc = { township: str(a.township), range: str(a.range), section: str(a.section_), block: str(a.block), lot: str(a.lot) };
-  if (Object.values(loc).some((v) => v != null)) group.rollLocation = { fields: loc, request: pages.roll.request };
+  if (a) {
+    const loc = { township: str(a.township), range: str(a.range), section: str(a.section_), block: str(a.block), lot: str(a.lot) };
+    if (Object.values(loc).some((v) => v != null)) group.rollLocation = { fields: loc, request: pages.roll.request };
+  }
+  if (!x) return;
+  // tax: one row per fiscal year, replacing the published row (roll values, no year)
+  const rows = [taxRow(x, x.FISCALYEAR, ['LANDVAL', 'IMPVAL', 'CEVAL', 'TOTVAL', 'EXMPTVAL'], xreq),
+    taxRow(x, x.LYFISCALYEAR, ['LYLANDVAL', 'LYIMPVAL', 'LYCEVAL', 'LYTOTVAL', 'LYEXMPTVAL'], xreq)].filter(Boolean)
+    .filter((r, i, all) => all.findIndex((o) => o.tax_year === r.tax_year) === i);
+  if (rows.length) {
+    for (const [, to] of pairsOf(group.relationships.property_has_tax)) { delete group.entities[to]; bump(stats, 'tax_published_row_replaced'); }
+    group.relationships.property_has_tax = rows.map((r, i) => { group.entities[`+tax_${i + 1}`] = r; return [propKey, `+tax_${i + 1}`]; });
+    bump(stats, `tax_rows_${rows.length}`);
+  }
+  // owners, when the published group has none
+  const hasOwner = ['sales_history_has_person', 'sales_history_has_company'].some((t) => pairsOf(group.relationships[t]).length);
+  const owners = [x.owner, x.owner2].map(clarkOwner).filter(Boolean)
+    .filter((o, i, all) => all.findIndex((p) => JSON.stringify(p) === JSON.stringify(o)) === i);
+  if (hasOwner || !owners.length) return;
+  const docno = str(x.DOCNO);
+  const deedOf = (s) => pairsOf(group.relationships.sales_history_has_deed).filter(([fr]) => fr === s).map(([, to]) => group.entities[to]);
+  let sale = docno ? pairsOf(group.relationships.property_has_sales_history).map(([, s]) => s)
+    .find((s) => deedOf(s).some((d) => d && d.instrument_number === docno)) : null;
+  if (!sale) {
+    const date = isoDate(x.DOCDATE);
+    const priced = date && /^\d{6}$/.test(str(x.SALEDATE) || '') && str(x.SALEDATE) === date.slice(0, 7).replace('-', '') ? pos(x.SALEPRICE) : null;
+    sale = '+owner_sale';
+    group.entities[sale] = { ...(xreq ? { source_http_request: xreq } : {}), ownership_transfer_date: date, ...(priced != null ? { purchase_price_amount: priced } : {}) };
+    group.relationships.property_has_sales_history = [...pairsOf(group.relationships.property_has_sales_history), [propKey, sale]];
+    if (docno) {
+      group.entities['+owner_deed'] = { ...(xreq ? { source_http_request: xreq } : {}), instrument_number: docno };
+      group.relationships.sales_history_has_deed = [...pairsOf(group.relationships.sales_history_has_deed), [sale, '+owner_deed']];
+    }
+    bump(stats, 'owner_transfer_added');
+  } else bump(stats, 'owner_on_published_sale');
+  owners.forEach((o, i) => {
+    const k = `+owner_${i + 1}`;
+    group.entities[k] = o.kind === 'company'
+      ? { ...(xreq ? { source_http_request: xreq } : {}), name: o.name, sunbiz_document_number: null }
+      : { ...(xreq ? { source_http_request: xreq } : {}), first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null,
+        suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
+    const t = `sales_history_has_${o.kind}`;
+    group.relationships[t] = [...pairsOf(group.relationships[t]), [sale, k]];
+  });
+  bump(stats, 'owners_from_extract', owners.length);
 }
 
 // ============================ lexicon #225: source_http_request entities ============================
@@ -1423,9 +1532,10 @@ export function linkRequests(entities, relationships, seedLink = null) {
     if (req) link(n, req);
   }
   for (const { name, obj } of entities) {
-    const { source_http_request: req, request_identifier, ...fields } = obj;
+    const { source_http_request: req, extra_source_http_requests: more, request_identifier, ...fields } = obj;
     out.push({ name, obj: fields });
     if (req) link(name, req);
+    for (const r of more || []) link(name, r);
   }
   return { entities: [...out, ...reqs], relationships: rels };
 }
@@ -1473,7 +1583,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
     run(group, recipe, caps, step, pid, stats);
   }
   if (pages && (pages.gis || pages.roll)) clarkOverlay(group, pages, stats);
-  if (h.repair_address !== false) repairSiteAddress(group, stats);
+  if (h.repair_address !== false) { repairSiteAddress(group, stats); applyCondo(group, stats); }
   addLocation(group, stats);
   const cls = { ...cls0, ...classes(group) };
   const name = {}; const counters = {};
@@ -1483,7 +1593,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
     if (k === group.seed.address) { name[k] = 'address'; continue; }
     if (k === '+site_address') { name[k] = 'address_1'; entities.push({ name: 'address_1', obj: e }); continue; }
     if (k === '+location') { name[k] = 'location'; entities.push({ name: 'location', obj: e }); continue; }
-    if (k === '+roll_lot') { name[k] = 'lot'; entities.push({ name: 'lot', obj: e }); continue; }
+    if (k === '+page_lot') { name[k] = 'lot'; entities.push({ name: 'lot', obj: e }); continue; }
     counters[cls[k]] = (counters[cls[k]] || 0) + 1;
     const n = `${cls[k] === 'address' ? 'mailing_' : ''}${cls[k]}_${counters[cls[k]]}`;
     name[k] = n; entities.push({ name: n, obj: e });
@@ -1506,11 +1616,13 @@ export async function handler(ctx) {
   const inline = (ctx.input.captures && ctx.input.captures.inline) || null;
   const caps = {};
   const raw = {};
-  if (inline) {
-    Object.assign(caps, inline);
-    // Clark's source pages: read as text (they are captures; --embed-captures publishes them as source documents)
-    for (const n of listed) if (n === 'gis' || n === 'accela') raw[n] = await ctx.readCapture(n);
-  } else for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
+  if (inline) Object.assign(caps, inline);
+  // Clark's source pages (gis, accela, assessor) are read as text, in both forms; other listed captures of an inline
+  // input are not read (--embed-captures publishes every listed capture as a source document)
+  for (const n of listed) {
+    if (PAGE_NAMES.has(n)) raw[n] = await ctx.readCapture(n);
+    else if (!inline) caps[n] = JSON.parse(await ctx.readCapture(n));
+  }
   const recipe = caps.recipe;
   if (!recipe) throw new Error('captures.json lists no recipe');
   for (const [n, c] of Object.entries(caps)) if (n !== 'recipe' && c.parcel_identifier !== pid) throw new Error(`capture ${n} is for ${c.parcel_identifier}, not ${pid}`);

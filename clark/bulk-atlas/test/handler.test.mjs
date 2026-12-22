@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { buildGroup, clarkPages, handler, legalUnit, owner, parseRoll, parseSales, startsWithHouseNumber, transformRows } from '../handler.js';
+import { buildGroup, clarkOwner, clarkPages, handler, owner, parseRoll, parseSales, situsUnit, startsWithHouseNumber, transformRows } from '../handler.js';
 import { withBlock } from '../sync-address.mjs';
 
 const SRC = (n) => JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', '..', 'bulk', 'sources', `${n}.json`), 'utf8'));
@@ -434,95 +434,165 @@ test('atlas-county-group: a published mailing address with a null county_name is
   assert.deepEqual(run('person', 'Hillsborough'), bare(mail('Hillsborough')));
 });
 
-// Clark source pages: captures/gis.html (AssessorMapv2 polygon feature) and captures/accela.html (AccelaPoints roll rows)
+// Clark source pages: captures/gis.html (AssessorMapv2 polygon feature), captures/accela.html (AccelaPoints roll rows),
+// captures/assessor.html (Assessor extract rows, GISMO/Address/MapServer/2)
 const GIS_URL = 'https://maps.clarkcountynv.gov/arcgis/rest/services/GISMO/AssessorMapv2/FeatureServer/1/query?where=1%3D1&resultOffset=668000&f=geojson';
 const ROLL_URL = 'https://maps.clarkcountynv.gov/arcgis/rest/services/Accela/AccelaPoints/MapServer/0/query?where=1%3D1&resultOffset=188000&f=json';
+const EXT_URL = 'https://maps.clarkcountynv.gov/arcgis/rest/services/GISMO/Address/MapServer/2/query?where=APN+IN+%28%270001230000R%27%29&outFields=*&f=json';
 const gisPage = ({ apn = PID, label = 707, assr = 0 } = {}) => ({ feature: { type: 'Feature', properties: { APN: apn, Label_Class: label, PARCELTYPE: 1, ASSR_ACRES: assr } }, source_url: GIS_URL });
 const rollRow = (over = {}) => ({ attributes: { parcelNumber: PID, primaryParcelFlag: 'Y', isPrimary: 'Y', legalDesc: 'MAR-A-LAGO 2 PLAT BOOK 60 PAGE 45 UNIT 2138 BLDG 29    ',
   subdivision: 'MAR-A-LAGO 2                                      ', township: '20   ', range: '60   ', section_: '16   ', lot: '2138', block: '29', parcelArea: 0,
   ownerFullName: 'AN OLD OWNER', mailAddress1: '1 OLD ST', address: '3125 N BUFFALO DR', city: 'LAS VEGAS', zoning: 'CITY', ...over }, source_url: ROLL_URL });
-function clarkCaps({ propertyType = 'Condominium', legal = 'MAR-A-LAGO 2 PLAT BOOK 60 PAGE 45 UNIT 2138 BLDG 29', situs = '3125 N BUFFALO DR, LAS VEGAS, NV 89128', lot = false } = {}) {
+// the extract row of 138-16-517-156 (22 Dec 2026), APN replaced
+const extRow = (over = {}) => ({ attributes: { APN: PID, owner: 'BEAN STEPHANIE N', owner2: null, strno: 3125, strdir: 'N ', strname: 'BUFFALO', strtype: 'DR  ', strunit: 'UT 2138     ',
+  subname: 'MAR-A-LAGO 2      ', STATELANDUSE: '21.170.C', CONSTYR: 1998, DOCNO: '20211130 00003270', DOCDATE: '2021-11-30', SALEPRICE: 232000, SALEDATE: '202111', LANDACRES: 0.0,
+  LANDVAL: 17500, CEVAL: 137, IMPVAL: 27346, TOTVAL: 44983, EXMPTVAL: 0, FISCALYEAR: '2028', LYFISCALYEAR: '2027', LYLANDVAL: 18900, LYIMPVAL: 26719, LYCEVAL: 113, LYTOTVAL: 45619,
+  LYEXMPTVAL: 0, MAIL_ADDRESS1: '3125 N BUFFALO DR  # 2138', ...over }, source_url: EXT_URL });
+function clarkCaps({ propertyType = 'Condominium', legal = 'MAR-A-LAGO 2 PLAT BOOK 60 PAGE 45 UNIT 2138 BLDG 29', situs = '3125 N BUFFALO DR, LAS VEGAS, NV 89128', lot = false, sale = null } = {}) {
   const { recipe, caps: c } = atlasCaps({ unnormalized: situs });
   const g = c.atlas.records[0];
   g.entities.PR = { request_identifier: PID, property_type: propertyType, property_legal_description_text: legal };
+  g.entities.T = { request_identifier: PID, property_building_amount: 22225, property_land_amount: 16450, tax_year: null };
+  g.relationships.property_has_tax = ['PR', 'T'];
   g.seed.address.city_name = 'LAS VEGAS'; g.seed.address.state_code = 'NV'; g.seed.address.postal_code = '89128'; delete g.seed.address.county_name;
+  if (sale) { g.entities.S = { request_identifier: PID, ownership_transfer_date: sale.date }; g.entities.D = { request_identifier: PID, instrument_number: sale.docno }; }
+  else { delete g.entities.S; delete g.entities.D; delete g.relationships.property_has_sales_history; delete g.relationships.sales_history_has_deed; }
   if (lot) { g.entities.L = { request_identifier: PID, lot_area_sqft: 8712, lot_size_acre: 0.2 }; g.relationships.property_has_lot = ['PR', 'L']; }
   return { recipe, c };
 }
 const build = (opts, pages) => { const { recipe, c } = clarkCaps(opts); const stats = {}; return { g: buildGroup(recipe, c, PID, stats, null, clarkPages(pages, PID, stats)), stats }; };
+// an address point of Accela/ACCELA_XAPO_POINTS (captured 1 Dec 2026), as add_pages.py writes it
+const XAPO_REQ = { method: 'GET', url: 'https://maps.clarkcountynv.gov/arcgis/rest/services/Accela/ACCELA_XAPO_POINTS/MapServer/0/query', multiValueQueryString: { where: ['OBJECTID > 188000'], f: ['json'] } };
+const pointRow = (over = {}) => ({ attributes: { OBJECTID: 188123, parcel: PID, addressStatus: 'A', houseNumberStart: '3125', unitStart: 'UT 2138', unitEnd: null, streetDirection: 'N', streetName: 'BUFFALO', streetSuffix: 'DR', city: 'LAS VEGAS', zip: '89128', ...over }, request: XAPO_REQ });
+const pagesOf = ({ gis = gisPage(), roll = [rollRow()], ext = [extRow()], xapo = null } = {}) => ({
+  ...(gis ? { gis: JSON.stringify(gis) } : {}), ...(roll ? { accela: JSON.stringify(roll) } : {}), ...(ext ? { assessor: JSON.stringify(ext) } : {}), ...(xapo ? { xapo: JSON.stringify(xapo) } : {}) });
 const ent = (g, n) => (g.entities.find((e) => e.name === n) || {}).obj;
+const linked = (g, from, type) => g.relationships.filter((r) => r.from === from && r.type === type).map((r) => ent(g, r.to));
 
-test('legalUnit: UNIT after the subdivision or plat reference; a subdivision named UNIT n is not the unit; LOT is flagged', () => {
-  assert.deepEqual(legalUnit('MAR-A-LAGO 2 PLAT BOOK 60 PAGE 45 UNIT 2138 BLDG 29', 'MAR-A-LAGO 2'), { unit: '2138', from: 'UNIT' });
-  assert.deepEqual(legalUnit('OWENS CONDO UNIT 4 PLAT BOOK 60 PAGE 68 UNIT 5 BLDG 170', 'OWENS CONDO UNIT 4'), { unit: '5', from: 'UNIT' });
-  assert.deepEqual(legalUnit('OWENS CONDO UNIT 4 PLAT BOOK 60 PAGE 68 UNIT 5 BLDG 170'), { unit: '5', from: 'UNIT' });
-  assert.deepEqual(legalUnit('DESERT SHADOW CONDO PLAT BOOK 136 PAGE 81 UNIT G4 BLDG D'), { unit: 'G4', from: 'UNIT' });
-  assert.deepEqual(legalUnit('SILVER STREAM PLAT BOOK 37 PAGE 38 LOT 11 BLOCK 6', 'SILVER STREAM'), { unit: '11', from: 'LOT' });
-  assert.equal(legalUnit('SUNRISE VALLEY UNIT 2 PLAT BOOK 12 PAGE 3', 'SUNRISE VALLEY UNIT 2'), null);
-  assert.equal(legalUnit('PARCEL MAP FILE 109 PAGE 1 LOT A'.replace(' PAGE 1 LOT A', '')), null);
-  assert.equal(legalUnit(null), null);
+test('situsUnit and clarkOwner read the extract as the Assessor writes it', () => {
+  assert.equal(situsUnit('UT 2138     '), '2138'); assert.equal(situsUnit('103         '), '103'); assert.equal(situsUnit('# 4'), '4');
+  assert.equal(situsUnit('            '), null); assert.equal(situsUnit(null), null);
+  assert.deepEqual(clarkOwner('LAKE NORA ELIZABETH TRS'), { kind: 'person', last_name: 'Lake', first_name: 'Nora', middle_name: 'Elizabeth', suffix_name: null });
+  assert.deepEqual(clarkOwner('NELL LIVING TRUST'), { kind: 'company', name: 'NELL LIVING TRUST' });
+  assert.deepEqual(clarkOwner('SILVER STREAM PARTNERS L L C'), { kind: 'company', name: 'SILVER STREAM PARTNERS L L C' });
+  assert.equal(clarkOwner('   '), null);
 });
 
-test('Clark pages: a condo unit gets the Condominium estate and its legal-description unit in address_1', () => {
-  const { g, stats } = build({}, { gis: JSON.stringify(gisPage()), accela: JSON.stringify([rollRow()]) });
-  assert.equal(ent(g, 'property_1').ownership_estate_type, 'Condominium');
-  assert.equal(ent(g, 'property_1').subdivision, 'MAR-A-LAGO 2');
+test('Clark pages: a condo gets the extract unit and the Condominium estate; two fiscal-year tax rows replace the published row', () => {
+  const { g, stats } = build({}, pagesOf());
   assert.equal(ent(g, 'address_1').unit_identifier, '2138');
   assert.equal(ent(g, 'address_1').street_name, 'BUFFALO');
-  assert.equal(stats.address_unit_from_legal_UNIT, 1);
-  assert.ok(g.relationships.some((r) => r.type === 'property_has_address'));
+  assert.equal(stats.address_unit_from_county_situs, 1); assert.equal(stats.estate_condominium, 1);
+  const p = ent(g, 'property_1');
+  assert.equal(p.ownership_estate_type, 'Condominium'); assert.equal(p.subdivision, 'MAR-A-LAGO 2'); assert.equal(p.property_structure_built_year, 1998);
+  // the property and the address also cite the extract
+  assert.ok(linked(g, 'property_1', 'property_has_source_http_request').some((r) => r.url.endsWith('/GISMO/Address/MapServer/2/query')));
+  assert.ok(linked(g, 'address_1', 'normalized_address_has_source_http_request').some((r) => r.url.endsWith('/GISMO/Address/MapServer/2/query')));
+  assert.deepEqual(objs(g, 'tax_'), [
+    { tax_year: 2028, property_land_amount: 17500, property_building_amount: 27483, property_assessed_value_amount: 44983, property_exemption_amount: 0,
+      property_taxable_value_amount: 44983, period_start_date: '2027-07-01', period_end_date: '2028-06-30', monthly_tax_amount: null },
+    { tax_year: 2027, property_land_amount: 18900, property_building_amount: 26832, property_assessed_value_amount: 45619, property_exemption_amount: 0,
+      property_taxable_value_amount: 45619, period_start_date: '2026-07-01', period_end_date: '2027-06-30', monthly_tax_amount: null },
+  ]);
+  assert.equal(stats.tax_published_row_replaced, 1);
   // location from the roll row, citing the roll page
   assert.deepEqual({ ...ent(g, 'location') }, { township: '20', range: '60', section: '16', block: '29', lot: '2138' });
-  const locReq = g.relationships.find((r) => r.from === 'location' && r.type === 'location_has_source_http_request');
-  assert.equal(ent(g, locReq.to).multiValueQueryString.resultOffset[0], '188000');
-  // the roll's stale owner and mailing fields are never written
-  assert.ok(!g.entities.some((e) => /^(person|company|mailing_address)/.test(e.name)));
+  assert.equal(linked(g, 'location', 'location_has_source_http_request')[0].multiValueQueryString.resultOffset[0], '188000');
 });
 
-test('Clark pages: an older condo plat names the unit LOT n; LOT is not a unit for a non-condo', () => {
-  const legal = 'SILVER STREAM PLAT BOOK 37 PAGE 38 LOT 11 BLOCK 6';
-  const row = rollRow({ legalDesc: legal, subdivision: 'SILVER STREAM', lot: '11', block: '6' });
-  const { g, stats } = build({ legal, situs: '5845 W ROCHELLE AVE, LAS VEGAS, NV 89103' }, { gis: JSON.stringify(gisPage()), accela: JSON.stringify([row]) });
-  assert.equal(ent(g, 'address_1').unit_identifier, '11');
-  assert.equal(stats.address_unit_from_legal_LOT, 1);
-  const land = build({ propertyType: 'LandParcel', legal, situs: '5845 W ROCHELLE AVE, LAS VEGAS, NV 89103' }, { gis: JSON.stringify(gisPage({ label: 703 })), accela: JSON.stringify([row]) });
-  assert.equal(ent(land.g, 'property_1').ownership_estate_type, undefined);
-  assert.equal(ent(land.g, 'address_1').unit_identifier, null);
+test('Clark pages: owners from the extract when the published group has none, on the current owner\'s transfer', () => {
+  // no published sale: a transfer dated DOCDATE with its deed, priced when SALEDATE is that month
+  const { g, stats } = build({}, pagesOf());
+  assert.deepEqual(objs(g, 'person_'), [{ first_name: 'Stephanie', last_name: 'Bean', middle_name: 'N', prefix_name: null, suffix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null }]);
+  assert.deepEqual(objs(g, 'sales_history_'), [{ ownership_transfer_date: '2021-11-30', purchase_price_amount: 232000 }]);
+  assert.deepEqual(objs(g, 'deed_'), [{ instrument_number: '20211130 00003270' }]);
+  assert.equal(stats.owner_transfer_added, 1);
+  // a later non-sale document (into a trust): dated, no price; owner2 is a second owner
+  const trust = build({}, pagesOf({ ext: [extRow({ owner: 'NELL LIVING TRUST', owner2: 'LAKE NORA ELIZABETH TRS', DOCDATE: '2023-02-01', DOCNO: '20230201 00000001' })] })).g;
+  assert.deepEqual(objs(trust, 'sales_history_'), [{ ownership_transfer_date: '2023-02-01' }]);
+  assert.deepEqual(objs(trust, 'company_'), [{ name: 'NELL LIVING TRUST', sunbiz_document_number: null }]);
+  assert.equal(objs(trust, 'person_')[0].last_name, 'Lake');
+  // the published sale whose deed is the current owner's document gets the owners
+  const pub = build({ sale: { date: '2021-11-30', docno: '20211130 00003270' } }, pagesOf());
+  assert.equal(objs(pub.g, 'sales_history_').length, 1); assert.equal(pub.stats.owner_on_published_sale, 1);
+  assert.ok(pub.g.relationships.some((r) => r.type === 'sales_history_has_person' && r.from === 'sales_history_1'));
 });
 
-test('Clark pages: Label_Class 707 marks a condo even when the published type is not Condominium; no unit found leaves no address', () => {
-  const row = rollRow({ legalDesc: 'SOME CONDO PLAT BOOK 1 PAGE 2', subdivision: 'SOME CONDO' });
-  const { g, stats } = build({ propertyType: 'Unit', legal: 'SOME CONDO PLAT BOOK 1 PAGE 2' }, { gis: JSON.stringify(gisPage({ label: 707 })), accela: JSON.stringify([row]) });
-  assert.equal(ent(g, 'property_1').ownership_estate_type, 'Condominium');
-  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  assert.ok(!g.relationships.some((r) => r.type === 'property_has_address'));
+test('Clark pages: a condo with no unit in any capture keeps its address without the estate; no address: estate written', () => {
+  const held = build({}, pagesOf({ ext: [extRow({ strunit: '   ' })] }));
+  assert.equal(ent(held.g, 'property_1').ownership_estate_type, undefined);
+  assert.equal(ent(held.g, 'address_1').unit_identifier, null);
+  assert.equal(held.stats.condo_estate_held_no_unit, 1);
+  const none = build({ situs: null }, pagesOf());
+  assert.equal(ent(none.g, 'property_1').ownership_estate_type, 'Condominium');
+  assert.equal(none.stats.estate_condominium_no_address, 1);
+  // a unit of another street is not taken
+  const other = build({}, pagesOf({ ext: [extRow({ strno: 9999 })] }));
+  assert.equal(ent(other.g, 'address_1').unit_identifier, null); assert.equal(other.stats.condo_estate_held_no_unit, 1);
+  // without the extract: Label_Class 707 still marks a condo, held for want of a unit
+  const noExt = build({}, pagesOf({ ext: null }));
+  assert.equal(noExt.stats.condo_estate_held_no_unit, 1);
+  // a home that is no condo is untouched
+  const home = build({ propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strunit: '' })] }));
+  assert.equal(ent(home.g, 'property_1').ownership_estate_type, undefined);
 });
 
-test('Clark pages: lot from the roll acres only when the published group has none; nothing from pages that are absent', () => {
-  const pages = (area) => ({ gis: JSON.stringify(gisPage({ label: 703 })), accela: JSON.stringify([rollRow({ parcelArea: area, legalDesc: 'X PLAT BOOK 1 PAGE 2 LOT 3', subdivision: 'X' })]) });
-  const opts = { propertyType: 'LandParcel', legal: 'X PLAT BOOK 1 PAGE 2 LOT 3', situs: '1 MAIN ST, LAS VEGAS, NV 89128' };
-  const { g, stats } = build(opts, pages(0.22));
+test('Clark pages: the address point unit comes first; several units at one street address give none', () => {
+  const { g, stats } = build({}, pagesOf({ ext: [extRow({ strunit: 'UT 9999' })], xapo: [pointRow()] }));
+  assert.equal(ent(g, 'address_1').unit_identifier, '2138'); assert.equal(stats.estate_condominium, 1);
+  assert.ok(linked(g, 'address_1', 'normalized_address_has_source_http_request').some((r) => r.url.endsWith('/ACCELA_XAPO_POINTS/MapServer/0/query')));
+  // no extract: the address point alone gives the condo its unit and estate
+  const pts = build({}, pagesOf({ ext: null, xapo: [pointRow(), pointRow({ houseNumberStart: '3127', unitStart: '' })] }));
+  assert.equal(ent(pts.g, 'address_1').unit_identifier, '2138'); assert.equal(ent(pts.g, 'property_1').ownership_estate_type, 'Condominium');
+  const many = build({}, pagesOf({ ext: null, xapo: [pointRow(), pointRow({ unitStart: 'UT 2139' })] }));
+  assert.equal(many.stats.situs_units_several, 1); assert.equal(ent(many.g, 'address_1').unit_identifier, null);
+  assert.equal(ent(many.g, 'property_1').ownership_estate_type, undefined);
+});
+
+test('Clark pages: lot from the extract acres, else the roll acres, only when the published group has none', () => {
+  const opts = { propertyType: 'LandParcel', situs: '1 MAIN ST, LAS VEGAS, NV 89128' };
+  const ext = (acres) => [extRow({ LANDACRES: acres, strno: 1, strname: 'MAIN', strunit: '', STATELANDUSE: '20.110' })];
+  const { g, stats } = build(opts, pagesOf({ gis: gisPage({ label: 703 }), roll: [rollRow({ parcelArea: 0.25 })], ext: ext(0.22) }));
   const lot = ent(g, 'lot');
   assert.equal(lot.lot_size_acre, 0.22); assert.equal(lot.lot_area_sqft, 9583); assert.equal(lot.lot_type, 'LessThanOrEqualToOneQuarterAcre');
-  assert.equal(lot.view, null); assert.equal(stats.lot_from_roll_acres, 1);
-  const lotReq = g.relationships.find((r) => r.from === 'lot' && r.type === 'lot_has_source_http_request');
-  assert.equal(ent(g, lotReq.to).url, 'https://maps.clarkcountynv.gov/arcgis/rest/services/Accela/AccelaPoints/MapServer/0/query');
-  assert.equal(ent(build(opts, pages(0)).g, 'lot'), undefined);
-  const kept = build({ ...opts, lot: true }, pages(0.22)).g;
+  assert.equal(lot.view, null); assert.equal(stats.lot_from_extract_acres, 1);
+  assert.equal(linked(g, 'lot', 'lot_has_source_http_request')[0].url, 'https://maps.clarkcountynv.gov/arcgis/rest/services/GISMO/Address/MapServer/2/query');
+  const roll = build(opts, pagesOf({ gis: gisPage({ label: 703 }), roll: [rollRow({ parcelArea: 1.5 })], ext: ext(0) }));
+  assert.equal(ent(roll.g, 'lot').lot_size_acre, 1.5); assert.equal(ent(roll.g, 'lot').lot_type, 'GreaterThanOneQuarterAcre'); assert.equal(roll.stats.lot_from_roll_acres, 1);
+  assert.equal(ent(build(opts, pagesOf({ roll: [rollRow({ parcelArea: 0 })], ext: ext(0) })).g, 'lot'), undefined);
+  const kept = build({ ...opts, lot: true }, pagesOf({ ext: ext(0.22) })).g;
   assert.equal(ent(kept, 'lot_1').lot_size_acre, 0.2); assert.equal(ent(kept, 'lot'), undefined);
   // no pages: the published group alone, as before
   const { recipe, c } = clarkCaps(opts);
   const bare = buildGroup(recipe, c, PID, {});
   assert.equal(ent(bare, 'property_1').subdivision, undefined); assert.equal(ent(bare, 'lot'), undefined);
+  assert.deepEqual(objs(bare, 'tax_'), [{ property_building_amount: 22225, property_land_amount: 16450, tax_year: null }]);
   assert.deepEqual(ent(bare, 'location'), { township: null, range: null, section: null, block: null });
 });
 
-test('Clark pages: a page for another parcel is refused; an unreadable page is counted and skipped', () => {
+test('Clark pages: a page for another parcel is refused; an unreadable page is counted and skipped; the roll owner is never written', () => {
   assert.throws(() => clarkPages({ gis: JSON.stringify(gisPage({ apn: '99999999999' })) }, PID), /is for 99999999999/);
   assert.throws(() => clarkPages({ accela: JSON.stringify([rollRow({ parcelNumber: '99999999999' })]) }, PID), /is for 99999999999/);
+  assert.throws(() => clarkPages({ assessor: JSON.stringify([extRow({ APN: '99999999999' })]) }, PID), /is for 99999999999/);
   const stats = {};
-  assert.deepEqual(clarkPages({ gis: '<html>', accela: '[]' }, PID, stats), { gis: null, roll: null });
+  assert.deepEqual(clarkPages({ gis: '<html>', accela: '[]' }, PID, stats), { gis: null, roll: null, extract: null, points: [] });
+  assert.throws(() => clarkPages({ xapo: JSON.stringify([pointRow({ parcel: '99999999999' })]) }, PID), /is for 99999999999/);
   assert.equal(stats.page_unreadable_gis, 1);
+  const { g } = build({}, pagesOf({ ext: null }));
+  assert.ok(!g.entities.some((e) => /^(person|company|mailing_address)/.test(e.name)));
+});
+
+test('handler: the listed gis, accela and assessor pages are read in a non-inline input too', async () => {
+  const { recipe, c } = clarkCaps();
+  const files = { recipe: JSON.stringify(recipe), atlas: JSON.stringify(c.atlas), ...pagesOf() };
+  const calls = [];
+  await handler({
+    input: { parcel: { parcel_identifier: PID }, source_http_request: STATE_REQ, captures: { captures: Object.keys(files).map((name) => ({ name })) } },
+    readCapture: async (n) => files[n],
+    writeJson: async (n, o) => calls.push(['json', n, o]), writeRelationship: async (r) => calls.push(['rel', r.type]),
+  });
+  assert.equal(calls.find((x) => x[1] === 'address_1')[2].unit_identifier, '2138');
+  assert.equal(calls.find((x) => x[1] === 'property_1')[2].ownership_estate_type, 'Condominium');
 });
 
 test('the address-repair block is the synced master', () => {
