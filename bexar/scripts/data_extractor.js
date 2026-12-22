@@ -192,18 +192,21 @@ const mainDetailPaths = (pred, ...keys) => (mainImp ? (mainImp.Details || []).ma
 const useCode = clean(D.Values && D.Values.PropertyUseCode && D.Values.PropertyUseCode.Code);
 const improved = improvements.length > 0;
 
+// C1 (vacant lots and tracts) and O1 (residential inventory, vacant) are land while unimproved: LandParcel, the lexicon's
+// land type (lexicon #238 lists VacantLand among property_type's deprecated values), as D1/D2 and unimproved E/F/J are.
+// That also lets Option A keep a vacant lot's situs that has a street but no house number.
 function propertyType(sc) {
   const t = {
     A1: "SingleFamily",
     A2: "MobileHome",
     B1: "MultipleFamily",
     B2: "MultipleFamily",
-    C1: "VacantLand",
-    O1: "VacantLand",
+    C1: "LandParcel",
+    O1: "LandParcel",
     D1: "LandParcel",
     D2: "LandParcel",
   }[sc];
-  if (t) return t === "VacantLand" && improved ? "Building" : t;
+  if (t) return (sc === "C1" || sc === "O1") && improved ? "Building" : t;
   if (/^E/.test(sc || "")) return mainImp && /^LA/.test(mainCode(mainImp)) ? "SingleFamily" : "LandParcel";
   if (/^[FJ]/.test(sc || "")) return improved ? "Building" : "LandParcel";
   warn(`unmapped state code ${sc} for property_type`);

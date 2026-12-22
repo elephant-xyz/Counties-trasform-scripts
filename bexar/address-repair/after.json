@@ -1,0 +1,23 @@
+{
+  "handler": "1.0.10 (de6ff614)",
+  "sample": "the 55 failed parcels of System loop 1 and 10 spread working parcels",
+  "parcels": 65,
+  "site_addresses": 59,
+  "property_type": {
+    "LandParcel": 50,
+    "Building": 4,
+    "SingleFamily": 11
+  },
+  "fill_rate": {
+    "street_number": 0.169,
+    "street_pre_directional_text": 0.051,
+    "street_name": 1,
+    "street_suffix_type": 0.492,
+    "street_post_directional_text": 0.017,
+    "unit_identifier": 0,
+    "city_name": 0.797,
+    "state_code": 0.729,
+    "postal_code": 0.78,
+    "plus_four_postal_code": 0
+  }
+}
