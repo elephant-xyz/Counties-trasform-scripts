@@ -193,7 +193,7 @@ test('vacant land: no building, no structure or rooms; square-foot land unit', (
   const gis = [gisRow(pid, { ...blank, landuse_description: 'WASTELAND, SLIVERS, GULLIES, ROCK OUTCROP', vacorimprov: 'VAC', totalac: 21780, landunit: 'SQUARE FEET', heatedarea: 0, address: null })];
   const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: null, locationcity: 'UNINC' })] }), pid, {});
   const e = byName(g);
-  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.property.property_usage_type, null);
   assert.equal(e.structure, undefined);
@@ -280,6 +280,11 @@ test('names, deeds, sale types, classes', () => {
   assert.equal(saleType('FORECLOSURE', 'FC'), null);
   assert.equal(propertyType('MULTI FAMILY DUPLEX/TRIPLEX', 'DUPLEX-TRIPLEX-QUADRAPLEX', 2), 'Duplex');
   assert.equal(propertyType('TOWN HOUSE SFR', 'TOWNHOUSE', 1), 'Townhouse');
+  // lexicon #238: common areas and right of way / wasteland are land parcels (the deprecated types are not written)
+  assert.equal(propertyType('CONDOMINIUM COMMON AREA', null, 0), 'LandParcel');
+  assert.equal(propertyType('SINGLE FAMILY RESIDENTIAL - COMMON', null, 0), 'LandParcel');
+  assert.equal(propertyType('RIGHT OF WAY', null, 0), 'LandParcel');
+  assert.equal(propertyType('WASTELAND, SLIVERS, GULLIES, ROCK OUTCROP', null, 0), 'LandParcel');
   assert.equal(propertyType('MOBILE HOME SUBDIVISION', 'MANUFACTURED HOME-SINGLEWIDE', 1), 'ManufacturedHousingSingleWide');
   assert.equal(structureForm('DUPLEX-TRIPLEX-QUADRAPLEX', 3), 'Triplex');
   assert.equal(heating('FORCED AIR - DUCTED', 'ELECTRIC'), 'ElectricFurnace');
