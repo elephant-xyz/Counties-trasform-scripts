@@ -260,8 +260,9 @@ export async function split(opts) {
     const y = rollYear(n);
     const zips = [...cap.files.values()].filter((f) => new RegExp(`^${y}_10_parcels\\.zip$`, 'i').test(f.name));
     if (zips.length !== 1) throw new Error(`${cap.dir}: expected one ${y}_10_parcels.zip, found ${zips.length}`);
-    // the parcel table (<YYYY>_10_parcel[_4_public].dbf); some archives also hold <YYYY>_10_historic.dbf (old lot lines)
-    const members = zipMembers(zips[0].file).filter((m) => new RegExp(`(^|/)${y}_10_parcel[^/]*\\.dbf$`, 'i').test(m.name));
+    // the parcel table (<YYYY>_10_parcel[s][_4_public].dbf; 2022: `2022_10 parcels_4_GOV.dbf`, with a space); some archives
+    // also hold <YYYY>_10_historic.dbf (old lot lines)
+    const members = zipMembers(zips[0].file).filter((m) => new RegExp(`(^|/)${y}_10[ _]parcel[^/]*\\.dbf$`, 'i').test(m.name));
     if (members.length !== 1) throw new Error(`${zips[0].file}: expected one ${y}_10_parcel*.dbf, found ${members.length}`);
     const req = cap.receipt.request;
     if (!req || req.method !== 'POST' || !req.url || !/__EVENTTARGET=/.test(String(req.body || ''))) throw new Error(`${cap.dir}/receipt.json: request is not the downloads page postback`);

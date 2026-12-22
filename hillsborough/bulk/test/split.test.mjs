@@ -167,6 +167,13 @@ test('roll archives: the early layout (<YYYY>_10_parcel_4_public.dbf) is read; a
   assert.equal(stats['hcpa-roll-2004_layout'], 'early'); assert.equal(stats['hcpa-roll-2004_records'], 1);
   const cap = unzip(path.join(out, `${A}.zip`))['captures/hcpa-roll-2004.json'];
   assert.deepEqual([cap.page.member, cap.rows[0].MARKET_VAL], ['2004_10_parcel_4_public.dbf', '2.47069000000e+005']);
+  // 2022 names its table with a space: `2022_10 parcels_4_GOV.dbf`
+  const s22 = sources();
+  s22['hcpa-roll-2022'] = rollCapture(fresh('roll'), 2022, [rollRecord()], { member: '2022_10 parcels_4_GOV.dbf', request: rollReceiptRequest('40') });
+  const out22 = fresh('out');
+  const r22 = await split({ ...parseArgs(['--out', out22, ...Object.entries(s22).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+  assert.equal(r22.stats['hcpa-roll-2022_layout'], 'current');
+  assert.equal(unzip(path.join(out22, `${A}.zip`))['captures/hcpa-roll-2022.json'].page.member, '2022_10 parcels_4_GOV.dbf');
   const bad = { ...sources(), 'hcpa-roll-2004': rollCapture(fresh('roll'), 2004, [{ FOLIO: '0000010000', STRAP: A, VALUE: '1' }], { fields: [['FOLIO', 10], ['STRAP', 22], ['VALUE', 10]] }) };
   await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /unknown column layout/);
 });

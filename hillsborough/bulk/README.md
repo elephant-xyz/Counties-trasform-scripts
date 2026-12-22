@@ -30,7 +30,7 @@ All under `s3://elephant-oracle-prepare/prepare/fl/hillsborough/` (us-east-1). `
 | `hcpa-owners` | `bulk/95374796…` | layer 5 (Owners): FOLIO, OWNER_NUM, OWNER_NAME, 423 pages (11 Dec 2026) | 844,844 |
 | `hcpa-exemptions` | `bulk/3daa79c2…` | layer 3 (Exemptions), 327 pages (26 Nov 2026) | 651,230 |
 | `hcpa-sales` | `bulk/faf08e81…` | `allsales_09_18_2026.zip` from the HCPA downloads page: `allsales.dbf`, every recorded sale | 2,453,187 |
-| `hcpa-roll-<YYYY>` | not archived yet (see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
+| `hcpa-roll-<YYYY>` | `hcpa-roll-<YYYY>/bulk/<sha256 of the zip>/`, all 22 years 2004–2025 archived 22 Dec 2026 (3.6 GB; see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
 | `registered-seeds` | `registered-seeds/baguqeerawjou…w7h7rcua/` | The Seeds and boundaries of the published County group (Atlas #330), built by `_shared/registered-seeds/build.py --geometry --requests` | 528,620 |
 
 The ArcGIS captures are `collect_arcgis.py` page archives (`hillsborough/capture/collect_arcgis.py`): each
@@ -63,7 +63,7 @@ steps of 2.) Rows are joined by `STRAP`; rows whose STRAP is not in layer 0 are 
 |---|---|---|---|
 | 2004–2007 | `<YYYY>_10_parcel_4_public.dbf` | `MARKET_VAL`, `TAX_VALUE` only (no assessed, land or building value) | `early` |
 | 2008 | `2008_10_parcel_4_public.dbf` | `JUST`, `TAX_VAL`, `LAND`, `BLDG`, `EXF`; no `ASD_VAL` | `current` |
-| 2009–2025 | `<YYYY>_10_parcel[_4_public].dbf` | `JUST`, `ASD_VAL`, `TAX_VAL`, `LAND`, `BLDG`, `EXF` | `current` |
+| 2009–2025 | `<YYYY>_10_parcel_4_public.dbf` (2009–2020), `2021_10_parcels_4_public.dbf` (in `2021_10_parcels.ZIP`), `2022_10 parcels_4_GOV.dbf` (with a space), `<YYYY>_10_parcels.dbf` (2023, 2024), `2025_10_parcel.dbf` | `JUST`, `ASD_VAL`, `TAX_VAL`, `LAND`, `BLDG`, `EXF` | `current` |
 
 The layout is decided by the row's columns, not the year. The split refuses an archive whose first row has neither
 `JUST` nor `MARKET_VAL` (or no `STRAP`), and records each archive's layout (`hcpa-roll-<YYYY>_layout`). A column an
