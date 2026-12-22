@@ -115,14 +115,17 @@ test('vacant land: no building fields, no address text, new account without prio
     tot_rcn_val: '0', land_ar: '43560', acreage: '1.0000', prior_land_val: '0', prior_bld_val: '0', prior_tot_mkt_val: '0' });
   const g = buildGroup(cap(row), '0999990000004');
   const e = byName(g);
-  assert.equal(e.property.property_type, 'VacantLand');
+  // lexicon #238: unimproved vacant land is a LandParcel (VacantLand is deprecated); build_status keeps VacantLand
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.property.area_under_air, undefined);
   assert.equal(e.property.property_structure_built_year, undefined);
   assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
   assert.equal(e.tax_2, undefined);
   assert.equal(e.tax_1.building_replacement_cost_amount, undefined);
-  assert.ok(!types(g).includes('property_has_address'));
+  // option A: the street with street_number null
+  assert.ok(types(g).includes('property_has_address'));
+  assert.equal(e.address_1.street_number, null); assert.equal(e.address_1.street_name, 'SAMPLE');
 });
 
 test('option A: a LandParcel with a street but no situs number gets its address with street_number null; others no link', () => {
@@ -140,9 +143,14 @@ test('option A: a LandParcel with a street but no situs number gets its address 
   const s2 = {};
   assert.ok(!types(buildGroup(cap(land({ site_addr_1: '0' })), '0999990000009', s2)).includes('property_has_address'));
   assert.equal(s2.address_land_parcel_no_street_name, 1);
-  // VacantLand needs a street number in the live schema: still no link
+  // a vacant class (C1) with no building is a LandParcel too: linked
   const g3 = buildGroup(cap(land({ state_class: 'C1' })), '0999990000009');
-  assert.ok(!types(g3).includes('property_has_address'));
+  assert.equal(byName(g3).property.property_type, 'LandParcel');
+  assert.ok(types(g3).includes('property_has_address'));
+  // a vacant class with a building keeps VacantLand, which needs a street number: no link
+  const g4 = buildGroup(cap(land({ state_class: 'C1', bld_val: '5000' })), '0999990000009');
+  assert.equal(byName(g4).property.property_type, 'VacantLand');
+  assert.ok(!types(g4).includes('property_has_address'));
 });
 
 test('option A: a numbered street (0 5TH ST) is the street name; a real house number never is', () => {
@@ -167,8 +175,8 @@ test('option A: a numbered street (0 5TH ST) is the street name; a real house nu
   }
   assert.equal(startsWithHouseNumber('5TH ST'), false);
   assert.equal(startsWithHouseNumber('123 5TH ST'), true);
-  // option A stays limited to LandParcel
-  assert.ok(!types(buildGroup(cap(land({ state_class: 'C1' })), '0999990000009')).includes('property_has_address'));
+  // option A stays limited to LandParcel: an improved single-family account (A1) with no house number gets no link
+  assert.ok(!types(buildGroup(cap(land({ state_class: 'A1', bld_val: '100000', bld_ar: '1500' })), '0999990000009')).includes('property_has_address'));
 });
 
 test('commercial with several permits: every permit written, field checks and non-permit categories not', () => {
