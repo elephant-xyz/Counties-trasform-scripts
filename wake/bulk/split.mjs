@@ -50,7 +50,7 @@ import { once } from 'node:events';
 import { Readable } from 'node:stream';
 import os from 'node:os';
 import path from 'node:path';
-import { seedFiles, gisSite, cardSite, cardField, cardPin, billField, layerPageRequest, requestOf, PAGE_SIZE, TEST_REID, CAMA, GIS, REG } from './handler.js';
+import { seedFiles, gisSite, cardSite, cardField, cardPin, billField, layerPageRequest, requestOf, PAGE_SIZE, TEST_REID, CAMA, GIS, REG, AP, classifyGis, classifyCards, needsUnitOf } from './handler.js';
 import { zipFiles } from './zip.mjs';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed } from './registered-seeds.mjs';
 
@@ -230,7 +230,7 @@ export function parseArgs(argv) {
   if (!a.sources[GIS] || !a.sources[CAMA] || !a.out) throw new Error(`usage: split.mjs --source ${GIS}=<dir> --source ${CAMA}=<dir> --out <dir> --source ${REG}=<dir> [--parcels <file>] [--limit N]`);
   if (!a.sources[REG] && !a.newSeeds) throw new Error(`--source ${REG}=<dir> is required (the published Seeds keep every published property ID); --new-seeds only for tests`);
   if (a.newSeeds && !a.limit && !a.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
-  for (const n of Object.keys(a.sources)) if (![GIS, CAMA, REG].includes(n)) throw new Error(`unknown source ${n} (Wake uses ${GIS}, ${CAMA} and ${REG}; see README for the others)`);
+  for (const n of Object.keys(a.sources)) if (![GIS, CAMA, REG, AP].includes(n)) throw new Error(`unknown source ${n} (Wake uses ${GIS}, ${CAMA}, ${REG} and ${AP}; see README for the others)`);
   if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
   return a;
 }
@@ -342,6 +342,52 @@ export function ownKeys(reidKey, keys, layerPub, reidPub) {
   return moved;
 }
 
+/** A receipt request ({method, url, params}) -> lexicon source_http_request. */
+export const lexiconRequest = (r) => ({ method: r.method || 'GET', url: r.url,
+  multiValueQueryString: Object.fromEntries(Object.entries(r.params || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(String) : [String(v)]])) });
+const apKey = (pin, num, name) => `${pin}|${String(Number(num))}|${String(name ?? '').toUpperCase().replace(/\s+/g, ' ').trim()}`;
+/**
+ * Wake's address points (Oracle arcgis-layer capture of maps.wakegov.com EnerGov/portal/MapServer/0: raw/<page>.json.gz
+ * and receipts.ndjson). Every page is checked against receipt.json and its response sha256 against receipts.ndjson.
+ * Only points with a unit (ST_MISC) are kept, keyed by PIN + house number + street name: Map key -> [{attributes, request}].
+ */
+export async function loadAddressPoints(dirs, stats = {}) {
+  const rec = await locate(dirs, 'receipts.ndjson');
+  const lines = readFileSync(rec.file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const out = new Map(); stats.address_points = 0; stats.address_points_with_unit = 0;
+  for (const line of lines) {
+    const name = `raw/${String(line.page).padStart(5, '0')}.json.gz`;
+    const loc = await locate([rec.dir], name);
+    const body = gunzipSync(readFileSync(loc.file));
+    const sha = createHash('sha256').update(body).digest('hex');
+    if (sha !== line.sha256) throw new Error(`${name}: response sha256 ${sha} is not the receipts.ndjson ${line.sha256}`);
+    const doc = JSON.parse(body.toString('utf8'));
+    if (doc.error) throw new Error(`${name}: ArcGIS error`);
+    const request = lexiconRequest(line.request);
+    for (const f of doc.features || []) {
+      const a = f.attributes; stats.address_points++;
+      if (!str(a.ST_MISC) || !str(a.PIN_NUM) || a.ST_NUM == null || !str(a.ST_NAME)) continue;
+      stats.address_points_with_unit++;
+      const k = apKey(str(a.PIN_NUM), a.ST_NUM, a.ST_NAME);
+      (out.get(k) ?? out.set(k, []).get(k)).push({ attributes: a, request });
+    }
+  }
+  return { points: out, prov: prov(rec, { pages: lines.length }) };
+}
+
+/**
+ * The address points a property's zip carries: only for a property that needs a unit on its address (a condominium
+ * unit), the points with a unit at its own PIN, house number and street name (GIS row STNUM / STNAME, else card 1's).
+ * attrs: the GIS row (or null); cards: the property's extract cards.
+ */
+export function addressPointsFor(points, attrs, cards) {
+  const c1 = cards[0] ?? null;
+  const pc = attrs ? { pin: str(attrs.PIN_NUM), num: str(attrs.STNUM), name: str(attrs.STNAME), cls: classifyGis(attrs) }
+    : c1 ? { pin: cardPin(c1)?.pin, num: str(cardField(c1, 'stnum')), name: str(cardField(c1, 'stname')), cls: classifyCards(cards.filter((c) => cardField(c, 'reid') === cardField(c1, 'reid'))).prop } : null;
+  if (!(pc && pc.pin && pc.num && /^\d+$/.test(pc.num) && pc.name && needsUnitOf(pc.cls))) return null;
+  return points.get(apKey(pc.pin, pc.num, pc.name)) ?? null;
+}
+
 export async function split(opts) {
   if (opts.newSeeds && !opts.limit && !opts.parcels) throw new Error('--new-seeds needs --limit or --parcels (it is for tests; a full run must keep the published property IDs)');
   if (opts.sources[REG] && !opts.expectGroupCid && needsGroupCid(opts)) throw new Error('a full run (or --limit / --parcels over 1,000) needs --expect-group-cid <cid> (the Atlas County group the lookup must have been built from)');
@@ -368,6 +414,8 @@ export async function split(opts) {
   };
   for (const [k, v] of Object.entries(URL_OF)) if (!v) throw new Error(`no download receipt for the ${k} file`);
   const reg = opts.sources[REG] ? openLookup(opts.sources[REG], opts.expectGroupCid) : null;
+  const apStats = {};
+  const ap = opts.sources[AP] ? await loadAddressPoints(captureDirs(opts.sources[AP]), apStats) : null;
   const stats = { layer_features: 0, hub_rows: 0, added_features: 0, extract_lines: 0, extract_accounts: 0, extract_test_accounts: 0, properties: 0, properties_gis: 0, properties_account: 0, seed_gis: 0, seed_account: 0, seed_offset_from_hub: 0, seed_offset_from_layer: 0, seed_registered: 0, seed_new: 0, seed_registered_differs_from_raw: 0, seed_registered_kind_differs: 0, registered_seeds: 0, registered_not_in_raw: 0, lookup_entries: 0, lookup_in_raw: 0, registered_reid_own_key: [], registered_geometry_properties: 0, reids_on_several_pins: 0, pins_without_records_not_written: [], pins_duplicating_account_seed_not_written: [], parcels_written: 0, bytes_written: 0 };
 
   // ---------- pass 1: index ----------
@@ -585,8 +633,13 @@ export async function split(opts) {
         // a captured feature).
         const geometry = g.registered[0]?.geometry;
         if (geometry?.length) stats.registered_geometry_properties++;
-        const captures = [{ name: GIS, path: `captures/${GIS}.json` }, { name: CAMA, path: `captures/${CAMA}.json` }, ...(geometry?.length ? [{ name: REG, path: `captures/${REG}.json` }] : [])];
-        const meta = { captures, provenance: { [GIS]: gisProv, [CAMA]: camaProv, ...(reg ? { [REG]: regProv } : {}) }, property };
+        // A property that needs a unit on its address (a condominium unit): the address points with a unit at its own
+        // PIN, house number and street name (the handler takes the unit only when there is exactly one).
+        const points = ap ? addressPointsFor(ap.points, g.hub[0] ?? g.feature_full[0]?.feature.properties ?? null, g.card) : null;
+        if (points) stats.properties_with_address_points = (stats.properties_with_address_points ?? 0) + 1;
+        const captures = [{ name: GIS, path: `captures/${GIS}.json` }, { name: CAMA, path: `captures/${CAMA}.json` }, ...(geometry?.length ? [{ name: REG, path: `captures/${REG}.json` }] : []),
+          ...(points ? [{ name: AP, path: `captures/${AP}.json` }] : [])];
+        const meta = { captures, provenance: { [GIS]: gisProv, [CAMA]: camaProv, ...(reg ? { [REG]: regProv } : {}), ...(points ? { [AP]: ap.prov } : {}) }, property };
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
@@ -595,6 +648,7 @@ export async function split(opts) {
           [`captures/${GIS}.json`, JSON.stringify(gisCap)],
           [`captures/${CAMA}.json`, JSON.stringify(camaCap)],
           ...(geometry?.length ? [[`captures/${REG}.json`, JSON.stringify({ parcel_identifier: k, geometry })]] : []),
+          ...(points ? [[`captures/${AP}.json`, JSON.stringify({ parcel_identifier: k, points })]] : []),
         ]);
         writeFileSync(path.join(opts.out, `${k}.zip`), zip);
         stats.parcels_written++; stats.bytes_written += zip.length;
@@ -607,6 +661,7 @@ export async function split(opts) {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+  Object.assign(stats, apStats);
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
   return { county: 'wake-nc', stats, registered_not_in_raw: notInRaw };
 }

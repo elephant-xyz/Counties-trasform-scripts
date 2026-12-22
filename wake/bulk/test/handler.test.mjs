@@ -153,6 +153,31 @@ test('condo unit account (no polygon): Seed from the extract, unit required and 
   assert.equal(e.deed_1.book, '017000');
 });
 
+test('condo unit with no unit in its situs or STMISC: the one unit of its address points; several units give none', () => {
+  const c1 = card({ owner1: 'EXAMPLE TRUST', mail1: 'PO BOX 1', mail3: 'RALEIGH NC 27601', reid: '0007778', card: '1', cards: '1', stnum: '14', stname: 'SAMPLE', stype: 'CT', city: 'RAL', zip: '27601', pin: '0123.45 67 8901 005', landClass: 'N', typeUse: '01', bldg: '150000', land: '0', desc: 'UNIT B SAMPLE CONDOS' });
+  const desc = { kind: 'account', parcel_identifier: '0123678901', request_identifier: '0007778', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const PREQ = { method: 'GET', url: 'https://maps.wakegov.com/arcgis/rest/services/EnerGov/portal/MapServer/0/query', multiValueQueryString: { where: ['OBJECTID > 0'] } };
+  const pt = (misc, num = 14) => ({ attributes: { OBJECTID: 1, PIN_NUM: '0123678901', ST_NUM: num, ST_NAME: 'SAMPLE', ST_TYPE: 'CT', ST_MISC: misc }, request: PREQ });
+  const run = (points) => { const stats = {}; const r = buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, { parcel_identifier: '0007778', hub: [], layer: [], features: [] },
+    { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats, null, null, null, points && { parcel_identifier: '0007778', points }); return { e: byName(r), t: types(r), stats, r }; };
+  const none = run(null);
+  assert.equal(none.t.property_has_address, undefined);
+  assert.equal(none.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const one = run([pt('B'), pt('C', 16)]);
+  assert.equal(one.t.property_has_address, 1);
+  assert.equal(one.e.address_1.unit_identifier, 'B');
+  assert.equal(one.e.address_1.street_number, '14');
+  assert.equal(one.stats.address_unit_from_address_point, 1);
+  // address_1 cites the Seed's request and the address-point page it took the unit from
+  const reqOf = (name) => one.r.relationships.filter((x) => x.from === name && x.type.endsWith('_has_source_http_request')).map((x) => one.e[x.to]);
+  assert.ok(reqOf('address_1').some((q) => q.url === PREQ.url));
+  const several = run([pt('B'), pt('C')]);
+  assert.equal(several.t.property_has_address, undefined);
+  assert.equal(several.stats.address_point_units_several, 1);
+  // a capture for another property is refused
+  assert.throws(() => buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, null, { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, {}, null, null, null, { parcel_identifier: 'X', points: [] }), /is for X/);
+});
+
 test('vacant land: no transfer, no owner without a transfer; unimproved land with no house number is a LandParcel with a numberless address', () => {
   const hub = hubRow({ PIN_NUM: '0000000003', REID: '0000003', LAND_CLASS_DECODE: 'Vacant', LAND_VAL: '50000', TOTAL_VALUE_ASSD: '50000', DEED_ACRES: '12.5', SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD' });
   const stats = {};

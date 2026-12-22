@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { parseArgs, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup, checkNotInRaw, needsGroupCid, registeredWithoutRecords } from '../split.mjs';
+import { parseArgs, loadAddressPoints, lexiconRequest, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup, checkNotInRaw, needsGroupCid, registeredWithoutRecords } from '../split.mjs';
 import { seedFiles, layerPageRequest } from '../handler.js';
 import { seedCid, openRegisteredSeeds } from '../registered-seeds.mjs';
 
@@ -193,4 +193,33 @@ test('layer PINs with no records are counted over every key, whatever the shard'
   assert.deepEqual([[...none.keys], none.entries], [['0000000024'], 2]);
   // the set is the county's: a shard sees the same total, so the cap applies to it
   assert.throws(() => checkNotInRaw(7, 1 + 2, 0, 2), /3 published properties have no raw records \(over --max-not-in-raw 2\)/);
+});
+
+test('address points: pages checked against the receipts, only points with a unit kept, keyed by PIN + number + street', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wake-ap-'));
+  const page = (features) => Buffer.from(JSON.stringify({ features }));
+  const body = page([
+    { attributes: { OBJECTID: 1, PIN_NUM: '0123678901', ST_NUM: 14, ST_NAME: 'SAMPLE', ST_MISC: 'B' } },
+    { attributes: { OBJECTID: 2, PIN_NUM: '0123678901', ST_NUM: 14, ST_NAME: 'SAMPLE', ST_MISC: null } },
+    { attributes: { OBJECTID: 3, PIN_NUM: '0123678901', ST_NUM: 16, ST_NAME: 'Sample', ST_MISC: 'C' } },
+  ]);
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  const gz = gzipSync(body);
+  const req = { method: 'GET', url: 'https://maps.wakegov.com/arcgis/rest/services/EnerGov/portal/MapServer/0/query', params: { where: 'OBJECTID > -1', f: 'json' } };
+  const receipts = JSON.stringify({ page: 0, request: req, sha256: sha(body), features: 3 }) + '\n';
+  const { mkdirSync } = await import('node:fs');
+  mkdirSync(path.join(dir, 'raw'));
+  writeFileSync(path.join(dir, 'raw', '00000.json.gz'), gz);
+  writeFileSync(path.join(dir, 'receipts.ndjson'), receipts);
+  const receipt = (files) => JSON.stringify({ state: 'nc', county: 'wake', source: 'gis-address-points', kind: 'bulk', captureId: 'x', capturedAt: 't', files });
+  writeFileSync(path.join(dir, 'receipt.json'), receipt([{ name: 'raw/00000.json.gz', sha256: sha(gz) }, { name: 'receipts.ndjson', sha256: sha(Buffer.from(receipts)) }]));
+  const stats = {};
+  const { points } = await loadAddressPoints([dir], stats);
+  assert.deepEqual([stats.address_points, stats.address_points_with_unit], [3, 2]);
+  assert.deepEqual([...points.keys()].sort(), ['0123678901|14|SAMPLE', '0123678901|16|SAMPLE']);
+  assert.deepEqual(points.get('0123678901|14|SAMPLE')[0].request, lexiconRequest(req));
+  assert.deepEqual(lexiconRequest(req).multiValueQueryString, { where: ['OBJECTID > -1'], f: ['json'] });
+  // a page that is not the one the receipt lists is refused
+  writeFileSync(path.join(dir, 'raw', '00000.json.gz'), gzipSync(page([])));
+  await assert.rejects(loadAddressPoints([dir], {}), /sha256/);
 });
