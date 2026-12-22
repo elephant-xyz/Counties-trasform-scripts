@@ -1443,6 +1443,23 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
 }
 
 /**
+ * A condo whose site address has no unit (decision of 22 Dec, as Clark #997 and Cobb #1009). The lexicon's
+ * property_to_normalized_address rule needs a unit for a Condominium/Cooperative/Timeshare estate, and the Secured
+ * Master situs (SitusAddress + SitusUnitNumber) is the parcel's postal address; the county address point at that
+ * street address carries no unit field. True when the site address parses with no unit and the estate is the only
+ * thing that needs one: the address is then written without a unit and ownership_estate_type is not written
+ * (counted: condo_estate_held_no_unit). property_type and usage stay as the use code says; a property_type Unit, or an
+ * ApartmentUnit/Loft form, is not changed. No unit is invented, and the legal description's unit is never used.
+ */
+const CONDO_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+export function holdCondoEstateWithoutUnit(c, siteAddr) {
+  if (!CONDO_ESTATES.has(c.ownership_estate_type) || !siteAddr || !siteAddr.unnormalized_address) return false;
+  if (unitRequired({ propertyType: c.property_type, ownershipEstateType: null, structureForm: c.structure_form, homesAtStreetAddress: 1 })) return false;
+  const parsed = parseAddress(siteAddr.unnormalized_address, { city: siteAddr.city_name, state: siteAddr.state_code });
+  return parsed.status === 'parsed' && !parsed.fields.unit_identifier;
+}
+
+/**
  * The property's location (lexicon #238): section/township/range from the parcel layer, lot and block from the
  * Secured Master (as the Seed has them), the county address point's coordinates. Written for every parcel; a part the
  * county does not give is null. Cites the Seed's request (`req`), as address_1 did when these were on it.
@@ -1664,6 +1681,16 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
   // ---------- property ----------
   const c = classify(s.PUC, str(s.PropertyType));
   if (c.property_type === 'LandParcel' && c.property_usage_type == null) bump(stats, `unmapped_puc_${str(s.PUC) ?? 'blank'}`);
+  // the site address (address_1 below): the Secured Master's situs (the Seed's) first; without a street there, the
+  // Residential Master row's situs, citing it
+  const seed = seedFiles(s, req.secured);
+  let siteAddr = seed.address; let siteReq = seed.request;
+  if (!siteAddr.unnormalized_address) {
+    const res = one(cama, 'residential').find((x) => str(x.ParcelNumber) === apn);
+    const alt = residentialSitusAddress(res);
+    if (alt.unnormalized_address && req.residential) { siteAddr = alt; siteReq = req.residential; bump(stats, 'address_from_residential_master'); }
+  }
+  if (holdCondoEstateWithoutUnit(c, siteAddr)) { c.ownership_estate_type = null; bump(stats, 'condo_estate_held_no_unit'); }
   const yr = int(s.ConstrYear); const living = int(s.LivingArea); const nu = int(s.NumUnits); const impr = money(s.ImprovementValue);
   const prop = ent('property', {
     ...base, ...(landInfo.zoning ? { source_http_request: [req.secured, lreq], zoning: landInfo.zoning } : {}), parcel_identifier: apn,
@@ -1708,7 +1735,6 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
   }
 
   // ---------- site address (address_1) ----------
-  const seed = seedFiles(s, req.secured);
   const extra = { ...(strParsed || {}) };
   const ap = caps['gis-address-points'];
   const pts = ap ? (ap.records || []) : [];
@@ -1716,13 +1742,6 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
     const coords = new Set(pts.filter((p) => p.geometry && Number.isFinite(p.geometry.x) && Number.isFinite(p.geometry.y)).map((p) => `${r7(p.geometry.y)},${r7(p.geometry.x)}`));
     if (coords.size === 1) { const [la, lo] = [...coords][0].split(',').map(Number); extra.latitude = la; extra.longitude = lo; bump(stats, 'address_point_located'); }
     else bump(stats, coords.size ? 'address_point_ambiguous' : 'address_point_without_geometry');
-  }
-  // the Secured Master's situs (the Seed's) first; without a street there, the Residential Master row's situs, citing it
-  let siteAddr = seed.address; let siteReq = seed.request;
-  if (!siteAddr.unnormalized_address) {
-    const res = one(cama, 'residential').find((x) => str(x.ParcelNumber) === apn);
-    const alt = residentialSitusAddress(res);
-    if (alt.unnormalized_address && req.residential) { siteAddr = alt; siteReq = req.residential; bump(stats, 'address_from_residential_master'); }
   }
   const site = repairSiteAddress(siteAddr, entities[0].obj, stats, siteReq);
   if (site) rel('property_has_address', prop, ent('address_1', site));
