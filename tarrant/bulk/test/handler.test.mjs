@@ -357,6 +357,17 @@ test('lexicon #238 option A: a LandParcel situs without a house number keeps its
   assert.deepEqual(rels(g, 'property_has_location'), [['property_1', 'location_1']]); // the location is always written
 });
 
+test('option A: a numbered street with no house number is a street ("0 15TH ST E"); a second bare number is not', () => {
+  const hint = { city: 'FORT WORTH', state: 'TX' };
+  const a = streetWithoutNumber('0 15TH ST E, FORT WORTH, TX 76100', hint);
+  assert.equal(a.street_number, null); assert.equal(a.street_name, '15TH'); assert.equal(a.street_suffix_type, 'St');
+  assert.equal(a.street_post_directional_text, 'E'); assert.equal(a.postal_code, '76100');
+  assert.equal(streetWithoutNumber('0 111TH ST, ARLINGTON, TX', hint).street_name, '111TH');
+  assert.equal(streetWithoutNumber('0 12 EXAMPLE ST', hint), null);
+  assert.equal(streetWithoutNumber('0 0 EXAMPLE ST', hint), null);
+  assert.equal(streetWithoutNumber('0 FORT WORTH, TX', hint), null);
+});
+
 test('improvements: structure, utility and layouts from the True Prodigy improvement files', () => {
   const id = { prop_id: 1234567, prop_val_yr: 2026 };
   const imp = {

@@ -582,7 +582,8 @@ export function uspsState(v) {
  */
 export function streetWithoutNumber(text, hint) {
   const t = text == null ? '' : String(text).trim().replace(/^0+\s+/, ''); // "0 MAIN ST": a no-number situs
-  if (!t || /^\d/.test(t)) return null;
+  // a bare number left after the zero is a house number, not a street; a numbered street ("0 15TH ST E") is a street
+  if (!t || /^\d+(?=[\s,]|$)/.test(t)) return null;
   // the first segment must be a street: not the city or "ST 12345" of a text with no street ("DALLAS, TX 75201")
   const head = t.split(',')[0].trim().toUpperCase();
   if (hint && hint.city && head === String(hint.city).trim().toUpperCase()) return null;
