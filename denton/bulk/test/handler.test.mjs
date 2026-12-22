@@ -521,6 +521,14 @@ test('lexicon #238 option A: a LandParcel situs without a house number keeps its
   assert.equal(r.byName.address_1.street_pre_directional_text, 'N'); assert.equal(r.byName.address_1.street_suffix_type, 'Rd');
   assert.equal(r.byName.address_1.city_name, 'SAMPLETOWN'); assert.equal(r.byName.address_1.postal_code, '75000');
   assert.equal(r.stats.address_option_a_land_no_house_number, 1);
+  // an ordinal street name ("6TH ST") is the street, not a house number: the land keeps its address
+  r = run(record({ pID: 305, propertyProfile: profile('C1'), situses: situs({ streetName: '6TH', streetPrefix: null, streetSuffix: 'ST' }) }));
+  assert.equal(r.rels('property_has_address')[0].to, 'address_1');
+  assert.equal(r.byName.address_1.street_number, null); assert.equal(r.byName.address_1.street_name, '6TH');
+  assert.equal(r.byName.address_1.street_suffix_type, 'St');
+  // two ordinal streets are not one street: no address
+  r = run(record({ pID: 306, propertyProfile: profile('C1'), situses: situs({ streetName: '2ND & 3RD', streetPrefix: null, streetSuffix: 'ST' }) }));
+  assert.equal(r.rels('property_has_address').length, 0);
   // not a LandParcel: the lexicon needs a street_number, so no address link (the reason is counted); never retyped
   r = run(record({ pID: 302, situses: situs({}) }));
   assert.equal(r.byName.property.property_type, 'SingleFamily');

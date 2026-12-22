@@ -1,26 +1,18 @@
 {
- "parcels": 116,
- "site_addresses": 23,
- "fill": {
-  "street_number": "23/23",
-  "street_pre_directional_text": "2/23",
-  "street_name": "23/23",
-  "street_suffix_type": "21/23",
-  "street_post_directional_text": "0/23",
-  "unit_identifier": "0/23",
-  "city_name": "23/23",
-  "state_code": "23/23",
-  "postal_code": "22/23",
-  "plus_four_postal_code": "8/23"
- },
- "property_type": {
-  "(registered Seed property)": 14,
-  "VacantLand": 73,
-  "LandParcel": 6,
-  "Building": 2,
-  "SingleFamily": 18,
-  "ManufacturedHome": 1,
-  "Townhouse": 1,
-  "Duplex": 1
+ "scope": "22,391 failed parcels of System run 042045c3 (loop 1), live handler 2.0.7 (3c59803a)",
+ "site_addresses_written": 7588,
+ "no_site_address": 14803,
+ "groups": {
+  "NO_SITUS": 5692,
+  "IMPROVED_NO_NUMBER": 2258,
+  "CITY_ZIP_ONLY": 5707,
+  "UNPARSEABLE": 486,
+  "SCHEMA_PATTERN_FAIL": 187,
+  "LAND_NO_STREET": 113,
+  "UNIT_MISSING": 55,
+  "SECONDARY_SITUS": 1,
+  "ORDINAL_FIX": 304,
+  "passing": 7565,
+  "OUTPUT_LIMIT": 23
  }
 }
