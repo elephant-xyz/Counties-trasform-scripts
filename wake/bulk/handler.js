@@ -991,6 +991,9 @@ export function requestOf(sourceUrl) {
  * the source has one). Option A (18 Dec 2026): a LandParcel whose situs has a street but no house number keeps its
  * address with street_number null; any other address without a number is not written (its reason is counted).
  */
+// The condo markers the lexicon's property_has_address rule ties to a unit (held when the address has none, see below)
+const HELD_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+const HELD_FORMS = new Set(['ApartmentUnit', 'Loft']);
 // A unit value as the source's STMISC writes one: 2, 101, 12B, D, B2, A-1 (not N/S/E/W, which are post-directions).
 const ROLL_UNIT_VALUE = /^(?:\d{1,5}[A-Z]?|[A-DF-MO-RT-VX-Z]|[A-Z]\d{1,5}|[A-Z0-9]{1,4}-[A-Z0-9]{1,4})$/;
 export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null, points = null) {
@@ -1018,7 +1021,7 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null,
   // the situs and the source's parts give no unit to a property that needs one: the one unit (ST_MISC) of the points
   // whose house number and street name are the address's own; several units at that street address give none. As
   // Clark (#997) takes the unit from its address points. Nothing is taken from the legal description.
-  let point = null;
+  let point = null, severalPointUnits = false;
   if (parsed.status === 'parsed' && needsUnit && !parsed.fields.unit_identifier && points && points.length) {
     const name = up(parts && parts.name ? parts.name : parsed.fields.street_name);
     const same = points.filter((x) => up(x.attributes.ST_NUM) === up(parsed.fields.street_number) && up(x.attributes.ST_NAME) === name
@@ -1028,10 +1031,19 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null,
       point = same.find((x) => up(x.attributes.ST_MISC) === units[0]);
       parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: units[0] } };
       bump(stats, 'address_unit_from_address_point');
-    } else if (units.length > 1) bump(stats, 'address_point_units_several');
+    } else if (units.length > 1) { severalPointUnits = true; bump(stats, 'address_point_units_several'); }
   }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
-  if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
+  // A condo whose situs, the source's parts (STMISC) and its address points carry no unit (e.g. a townhouse condo with
+  // its own house number): decision of 22 Dec, as Clark (#997) and Cobb (#1009). The address is written without a unit
+  // and the condo estate, which the lexicon's property_has_address rule ties to a unit, is held (counted:
+  // condo_estate_held_no_unit). property_type and usage stay as the source says. A property_type Unit (a
+  // non-residential condo) still needs its unit: no address. Address points with several units at this street address
+  // name units, just not which one is this parcel's: no hold either. Without the gis-address-points capture the situs
+  // and STMISC decide. The estate is held only when the address is then written (see the end of this function).
+  const hold = !reason && needsUnit && !parsed.fields.unit_identifier && prop.property_type !== 'Unit' && !(parts && parts.unit)
+    && !severalPointUnits && !unitRequired({ propertyType: prop.property_type, structureForm: HELD_FORMS.has(prop.structure_form) ? null : prop.structure_form, homesAtStreetAddress: 1 });
+  if (!reason && needsUnit && !parsed.fields.unit_identifier && !hold) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   // option A: the source's house number is empty (or 0, its no-number value)
   const number = optionA && /^0*$/.test(up(parts && parts.number)) ? '' : up(parts && parts.number);
@@ -1041,7 +1053,15 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null,
   const nameAgrees = up(parsed.fields.street_name) === up(parts && parts.name)
     || (!!(parts && parts.type) && !parsed.fields.street_suffix_type && up(parsed.fields.street_name) === up(`${parts.name} ${parts.type}`));
   if (parts && (up(parsed.fields.street_number) !== number || !nameAgrees
-    || (parts.unit && up(parsed.fields.unit_identifier) !== up(parts.unit)))) { bump(stats, 'address_repair_disagrees_with_source_parts'); return null; }
+    || (parts.unit && up(parsed.fields.unit_identifier) !== up(parts.unit)))) {
+    // a held condo whose address is refused anyway keeps its estate and its reason, as before
+    bump(stats, hold ? 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND' : 'address_repair_disagrees_with_source_parts'); return null;
+  }
+  if (hold) {
+    if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+    if (HELD_FORMS.has(prop.structure_form)) prop.structure_form = null;
+    bump(stats, 'condo_estate_held_no_unit');
+  }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
   bump(stats, optionA ? 'address_option_a_land_no_house_number' : 'address_repaired');

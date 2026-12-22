@@ -160,9 +160,20 @@ test('condo unit with no unit in its situs or STMISC: the one unit of its addres
   const pt = (misc, num = 14) => ({ attributes: { OBJECTID: 1, PIN_NUM: '0123678901', ST_NUM: num, ST_NAME: 'SAMPLE', ST_TYPE: 'CT', ST_MISC: misc }, request: PREQ });
   const run = (points) => { const stats = {}; const r = buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, { parcel_identifier: '0007778', hub: [], layer: [], features: [] },
     { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats, null, null, null, points && { parcel_identifier: '0007778', points }); return { e: byName(r), t: types(r), stats, r }; };
-  const none = run(null);
-  assert.equal(none.t.property_has_address, undefined);
-  assert.equal(none.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  // no unit in the situs, STMISC or any address point (or no gis-address-points capture at all): the address is written
+  // without a unit and the Condominium estate is held (decision of 22 Dec, as Clark #997 / Cobb #1009); the legal
+  // description's "UNIT B" is never taken
+  for (const points of [null, [], [pt('', 14)], [pt('C', 16)]]) {
+    const held = run(points);
+    assert.equal(held.t.property_has_address, 1, JSON.stringify(points));
+    assert.equal(held.e.address_1.unit_identifier, null);
+    assert.equal(held.e.address_1.street_number, '14');
+    assert.equal(held.e.property.property_type, 'Condominium');
+    assert.equal(held.e.property.property_usage_type, 'Residential');
+    assert.equal(held.e.property.ownership_estate_type, null);
+    assert.equal(held.stats.condo_estate_held_no_unit, 1);
+    assert.equal(held.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  }
   const one = run([pt('B'), pt('C', 16)]);
   assert.equal(one.t.property_has_address, 1);
   assert.equal(one.e.address_1.unit_identifier, 'B');
@@ -171,11 +182,29 @@ test('condo unit with no unit in its situs or STMISC: the one unit of its addres
   // address_1 cites the Seed's request and the address-point page it took the unit from
   const reqOf = (name) => one.r.relationships.filter((x) => x.from === name && x.type.endsWith('_has_source_http_request')).map((x) => one.e[x.to]);
   assert.ok(reqOf('address_1').some((q) => q.url === PREQ.url));
+  assert.equal(one.e.property.ownership_estate_type, 'Condominium');
+  assert.equal(one.stats.condo_estate_held_no_unit, undefined);
+  // several units at the street address: units exist, just not which is this parcel's: no address, the estate is kept
   const several = run([pt('B'), pt('C')]);
   assert.equal(several.t.property_has_address, undefined);
   assert.equal(several.stats.address_point_units_several, 1);
+  assert.equal(several.e.property.ownership_estate_type, 'Condominium');
+  assert.equal(several.stats.condo_estate_held_no_unit, undefined);
   // a capture for another property is refused
   assert.throws(() => buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, null, { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, {}, null, null, null, { parcel_identifier: 'X', points: [] }), /is for X/);
+});
+
+test('a non-residential condo unit (property_type Unit) with no unit anywhere still gets no address; its estate is kept', () => {
+  const c1 = card({ owner1: 'EXAMPLE LLC', mail1: 'PO BOX 1', mail3: 'CARY NC 27513', reid: '0007779', card: '1', cards: '1', stnum: '20', stname: 'SAMPLE', stype: 'CT', city: 'CAR', zip: '27513', pin: '0123.45 67 8901 006', landClass: 'O', typeUse: '48', bldg: '150000', land: '0' });
+  const desc = { kind: 'account', parcel_identifier: '0123678902', request_identifier: '0007779', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const stats = {};
+  const r = buildGroup({ key: '0007779', reids: ['0007779'], seed: desc }, null, { parcel_identifier: '0007779', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_type, 'Unit');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(t.property_has_address, undefined);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.equal(stats.condo_estate_held_no_unit, undefined);
 });
 
 test('vacant land: no transfer, no owner without a transfer; unimproved land with no house number is a LandParcel with a numberless address', () => {
