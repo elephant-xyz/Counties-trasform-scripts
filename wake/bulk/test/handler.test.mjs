@@ -244,6 +244,67 @@ test('multi-building account: heated area and units summed over the cards', () =
   assert.equal(e.lot.lot_size_acre, 1.5);
 });
 
+test('one building card: structure, utility and the bathrooms of one dwelling, from the card codes', () => {
+  const hub = hubRow({ PIN_NUM: '0000000031', REID: '0000031', TYPE_USE_DECODE: 'SINGLFAM', DESIGN_STYLE_DECODE: 'Ranch', BLDG_VAL: '200000', STNUM: '31', STNAME: 'TESTING', STYPE: 'LN', SITE_ADDRESS: '31 TESTING LN', CITY_DECODE: 'CARY', ZIPNUM: '27511' });
+  const c = card({ reid: '0000031', card: '1', cards: '1', typeUse: '01', yearBuilt: '1995', heated: '1800', storyHeight: 'C', style: 'G', foundation: 'A', extWall: 'Z', heat: 'K', air: 'B', bath: 'D', utilities: 'ALL', bathFixtures: '0' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000031', '0000031', hub), { parcel_identifier: '0000000031', hub: [hub], layer: [], features: [] },
+    { parcel_identifier: '0000000031', cards: [c], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.structure.number_of_stories, 2);
+  assert.equal(e.structure.architectural_style_type, 'Ranch');
+  assert.equal(e.structure.foundation_type, 'Full Basement');
+  assert.equal(e.structure.exterior_wall_material_primary, 'Vinyl Siding');
+  assert.equal(e.structure.primary_framing_material, null);
+  assert.equal(e.structure.number_of_buildings, 1);
+  assert.equal(e.utility.heating_system_type, 'HeatPump');
+  assert.equal(e.utility.cooling_system_type, 'CentralAir');
+  assert.equal(e.utility.water_source_type, 'Public');
+  assert.equal(e.utility.sewer_type, 'Public');
+  assert.equal(e.utility.public_utility_type, null); // ALL: several utilities, no one value
+  assert.equal(t.property_has_layout, 3);
+  assert.deepEqual(r.entities.filter((x) => x.name.startsWith('layout_')).map((x) => [x.obj.space_type, x.obj.space_type_index]),
+    [['Full Bathroom', '1'], ['Full Bathroom', '2'], ['Half Bathroom / Powder Room', '3']]);
+  assert.deepEqual(reqOf(r, 'structure'), { method: 'GET', url: URLS.extract }); // card records carry the extract download
+});
+
+test('building codes that name no single lexicon value stay null and are counted', () => {
+  const hub = hubRow({ PIN_NUM: '0000000032', REID: '0000032', TYPE_USE_DECODE: 'SINGLFAM', BLDG_VAL: '1' });
+  const c = card({ reid: '0000032', card: '1', typeUse: '01', yearBuilt: '1970', storyHeight: 'H', foundation: 'D', extWall: 'D', heat: 'J', air: 'H', bath: 'G', utilities: 'E' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000032', '0000032', hub), { parcel_identifier: '0000000032', hub: [hub], layer: [], features: [] },
+    { parcel_identifier: '0000000032', cards: [c], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats);
+  const e = byName(r);
+  for (const k of ['number_of_stories', 'foundation_type', 'exterior_wall_material_primary', 'primary_framing_material']) assert.equal(e.structure[k] ?? null, null, k);
+  assert.equal(e.utility.heating_system_type, null);
+  assert.equal(e.utility.public_utility_type, 'ElectricityAvailable');
+  assert.equal(e.utility.water_source_type, null); // electric only: no public water or sewer named
+  assert.equal(types(r).property_has_layout, undefined); // G LIMITED PLBG: no rooms
+  assert.equal(stats.story_height_unmapped_H, 1);
+  assert.equal(stats.foundation_unmapped_D, 1);
+  assert.equal(stats.exterior_wall_unmapped_D, 1);
+});
+
+test('several building cards: one Building layout each, with its structure, utility and rooms', () => {
+  const base = { reid: '0008899', cards: '2', stnum: '7', stname: 'SAMPLE', stype: 'AVE', city: 'CAR', zip: '27513', pin: '0123.45 67 0009 000', bldg: '300000', land: '100000' };
+  const cards = [card({ ...base, card: '1', typeUse: '01', yearBuilt: '1950', heated: '1400', storyHeight: 'A', extWall: 'A', heat: 'A', air: 'A', bath: 'A' }),
+    card({ ...base, card: '2', typeUse: '72', yearBuilt: '2001', heated: '900', storyHeight: 'A', extWall: 'O', heat: 'D', bath: 'B' })];
+  const desc = { kind: 'account', parcel_identifier: '0123670009', request_identifier: '0008899', request: { method: 'GET', url: URLS.extract }, site: cardSite(cards[0]) };
+  const r = buildGroup({ key: '0008899', reids: ['0008899'], seed: desc }, null, { parcel_identifier: '0008899', cards, bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS);
+  const e = byName(r); const t = types(r);
+  assert.equal(t.property_has_structure, undefined);
+  assert.equal(t.property_has_layout, 2);
+  assert.equal(t.layout_has_structure, 2);
+  assert.equal(t.layout_has_utility, 2);
+  assert.equal(t.layout_has_layout, 3); // 1 bath + 1 1/2 bath
+  const b1 = r.entities.find((x) => x.obj.space_type === 'Building' && x.obj.building_number === 1).obj;
+  assert.deepEqual([b1.built_year, b1.heated_area_sq_ft, b1.space_type_index], [1950, 1400, '1']);
+  assert.equal(e.structure_1.primary_framing_material, 'Wood Frame');
+  assert.equal(e.structure_2.exterior_wall_material_primary, 'Metal Siding');
+  assert.equal(e.utility_2.heating_system_type, 'Electric');
+  assert.deepEqual(r.entities.filter((x) => /^2\.\d$/.test(x.obj.space_type_index ?? '')).map((x) => x.obj.space_type), ['Full Bathroom', 'Half Bathroom / Powder Room']);
+});
+
 test('handler: reads the captures through ctx and writes entities and relationships', async () => {
   const hub = hubRow({ PIN_NUM: '0000000005', REID: '0000005', LAND_CLASS_DECODE: 'Vacant', SITE_ADDRESS: '7 SAMPLE WAY', STNUM: '7', STNAME: 'SAMPLE', STYPE: 'WAY', CITY_DECODE: 'APEX', ZIPNUM: '27502' });
   const prop = gisProp('0000000005', '0000005', hub);

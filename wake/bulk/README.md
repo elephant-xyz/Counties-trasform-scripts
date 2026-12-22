@@ -51,7 +51,11 @@ Not used, and why:
   176, card 183, situs 189-234, land sale price/date 239/251, acres 266, sale price/date 274/285, building/land value
   295/306, Parcel Identification 317 (`1714.09 05 9993 000` -> PIN `1714059993`, extension `000`), billing class 345,
   legal 346, land class 386, deed book/page/date 387/393/399, year built 456, units 466, heated area 472, style 511,
-  city code 612, type-and-use 654, ZIP 707.
+  city code 612, type-and-use 654, ZIP 707. Building detail of the card: utilities 483, story height 510, foundation 512,
+  exterior wall 515, heat 527, air 530, bath 533, bath fixtures 534. The layout is `RecordLayout.pdf` (cama capture
+  `420f4029…`, also `record_layout.pdf` in `8c489828…`); the codes are `CodeDescriptions.pdf` (`8c489828…`). Roof,
+  floor finish, interior finish, topography and street pavement are empty on every card (the code sheet marks roof,
+  common wall, interior finish and topography "Code no longer used").
 - **Bill** (`BILL`, 0-based offset/width): account 8, tax year 18, year for 22, billing type 26, REID 122, building
   value 598, land value 609, tax relief 628, total real value 662, net billable value 684, total billed 793. These
   were worked out against the capture's own `taxbill.csv.gz` conversion over the first 3,000 bills.
@@ -167,7 +171,31 @@ covers every published property, is checked by CID, and is one archived file.
 | tax | Hub values (no year), 2023 and 2019 roll (card 01, building + land > 0), 2026 bills (`tax_year = year_for = 2026`; one per bill) | As published. Bills carry taxable value, yearly tax and the tax-relief amount as `property_exemption_amount` |
 | sales_history + deed | Hub sale/deed (or card sale/deed), qualified sales, card 1 land sale, 2023/2019 roll package and land sales | Published order and de-duplication: same date skipped; roll sales within 31 days of an earlier transfer skipped; deed only when book/page are present and the deed date is the sale date. An owner with no dated transfer gets one undated transfer (GIS rows only, as published) |
 | person / company (+ mailing) | `OWNER`, `ADDR1-3` (account: Owner 1, mailing 1-3; added parcels: today's GIS row) | `transform.mjs owner()`: company by keywords or no comma, else the first `LAST, FIRST [MIDDLE]`. Linked to the base transfer that carries the deed, else the newest one. Mailing address: the last line `CITY ST ZIP`, the one line before it the street, split by the shared rules; a care-of line, a PO box, a foreign or unparseable address is not written (`mailing_address_not_written_<reason>`) |
-| structure | Design style | Ranch / Contemporary / Colonial / attached (townhouse), as published |
+| structure / utility / layout | Extract cards that describe a building (year built, heated area or a building code filled) | One building card: `property_has_structure` (+ `number_of_buildings` 1), `property_has_utility`, and the bathrooms of one dwelling as `property_has_layout`. Several: one `Building` layout per card (`building_number`, `built_year`, `heated_area_sq_ft`), with its structure, utility and bathrooms under it (`layout_has_*`). No building card: the design style only (Ranch / Contemporary / Colonial / attached townhouse, GIS row or card 1), as published. Card records carry the extract download's request |
+
+Card codes (`CodeDescriptions.pdf`) -> lexicon. A code that names no single lexicon value stays null and is counted
+(`<field>_unmapped_<code>`):
+
+| Field | Mapped | Left null |
+|---|---|---|
+| story height -> `number_of_stories` | A-G, I-N, R (1 … 4, 1.75, 1.4, 1.63, 1.88, 2.4, 2.63, 2.75) | H multi story |
+| design style -> `architectural_style_type` / `attachment_type` | F Colonial, G Ranch, K Contemporary; C townhouse Attached | the rest |
+| foundation -> `foundation_type` | A Full Basement, B Partial Basement, C Pier and Beam | D no basement (slab or crawl space), codes not on the sheet (E, F) |
+| exterior wall -> `exterior_wall_material_primary` | B Brick, C Concrete Block, G/H Stucco, I Natural Stone, N/O Metal Siding, S Precast Concrete, T/U Curtain Wall, X Manufactured Stone, Q Log, Z Vinyl Siding | A frame and L single frame siding (no siding material), mixed walls (D, E, F, J, K, R, V), P, W, Y, M |
+| exterior wall -> `primary_framing_material` | A FRAME, L SGL FR SIDING Wood Frame; Q Log Construction; M REINF CONCRETE Poured Concrete | the rest |
+| heat -> `heating_system_type` | A forced air / H central system Central, K HeatPump, D Electric, L Solar | steam, hot water, unit heaters, partial, none |
+| air -> `cooling_system_type` | A separate / B combined (ducted) CentralAir | unit, partial, none |
+| utilities -> `water_source_type` / `sewer_type` / `public_utility_type` | ALL or W: water Public; ALL or S: sewer Public; one utility only (E/G/W/S): its `public_utility_type` | ALL and combinations for `public_utility_type` (one value) |
+| bath fixtures -> `plumbing_fixture_count` | > 0 | 0 |
+| bath -> bathrooms (layouts) | A-F: 1, 1½, 2, 2½, 3, 3½ baths (full + half), only on a one-family or mobile home card (type-and-use 01 / 72) | G-J (limited, none, adequate, number of fixtures); other building types (`bath_not_rooms_of_one_dwelling`) |
+
+Size: 400,256 of the extract's 458,029 accounts have a building card; 5,201 have more than one, at most 96 (REID
+`0001920`, PIN `1774542756`, an apartment campus). Its output is 1,049 files, 452 KB unpacked, and validates; the other
+96-card account (`0794507874`) is 1,093 files, 531 KB. Both are well inside Transform's 1 MiB packed County block, so
+nothing is trimmed.
+
+F is the sheet's highest bath code ("3 ½ BATH"): it is written as 3 full and 1 half bathroom, as the sheet states.
+Built-ins (fireplaces, appliances) have no lexicon field and are not mapped.
 
 **Compared with the published groups of the 459 sample properties** (values, ignoring `source_http_request` and key
 order):
