@@ -26,11 +26,11 @@ const gridT = (id, headers, rows) =>
     .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`)
     .join("")}</tbody></table>`;
 
-function page({ situs = "100 TEST ST", luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
+function page({ situs = "100 TEST ST", luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, bldg = "$200,000", district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
   return `<html><body>
 ${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", situs], ["Class", `${cls} - ${desc}`], ["Acres", "0.5"], ["LandSquareFootage", "21780"], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
 ${section("07", "Owner", `<span id="ctlBodyPane_ctl07_ctl01_sprLnkOwnerName1_lnkUpmSearchLinkSuppressed_lblSearch">${owner1}</span><span id="ctlBodyPane_ctl07_ctl01_sprLblOwnerName2_lblSuppressed">${owner2 ? `<br>${owner2}` : ""}</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress1"><br>100 TEST ST</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress2"></span><span id="ctlBodyPane_ctl07_ctl01_lblCityStZip"><br>MARIETTA GA 30060 1234</span><span id="ctlBodyPane_ctl07_ctl01_lblUpdated"><br>Owner Info Last Updated 1/2/2026</span>`)}
-${section("08", "Appraised Values - Fair Market Values", gridT("ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], [["2026", cls, luc, "$100,000", "$200,000", "$300,000"], ["2025", cls, luc, "$90,000", "$190,000", "$280,000"]]))}
+${section("08", "Appraised Values - Fair Market Values", gridT("ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], [["2026", cls, luc, "$100,000", bldg, "$300,000"], ["2025", cls, luc, "$90,000", "$190,000", "$280,000"]]))}
 ${section("10", "Assessed Values - 40% of Fair Market Values", gridT("ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], [["2026", "$40,000", "$80,000", "$120,000"], ["2025", "$36,000", "$76,000", "$112,000"]]))}
 ${res ? section("13", "Residential Improvement Information", twoCol([["Card", "1"], ["Stories", "2"], ["Exterior Wall", wall], ["Style", style], ["Basement", "FULL"], ["Res Sq Ft", "2000"], ["Rec Room", "0"], ["Finished Bsmt Sqft", "500"], ["Year Built", "1990"], ["Total Rooms", "7"], ["Bedrooms", "3"], ["Bathrooms", "2"], ["Half Bathrooms", "1"], ["Fireplaces", "1"], ["Att Garage Sq Ft", "400"], ["Bsmt Garage (# of Cars)", ""]])) : ""}
 ${section("22", "Additions", `<table id="ctlBodyPane_ctl22_ctl01_lstAdditionsMaster"><tr><td><strong>Card <span id="x_lblCard">1</span></strong>${gridT("ctlBodyPane_ctl22_ctl01_lstAdditionsMaster_ctl00_gvwAdditions", ["Line", "Lower", "First", "Second", "Third", "Area"], [["0", "", "", "", "", "2000"], ["1", "", "13 - FR GR FRAME GARAGE", "", "", "150"], ["2", "", "13 - FR GR FRAME GARAGE", "", "", "250"], ["3", "", "31 - WDDCK WOOD DECKS", "", "", "120"], ["4", "", "99 - ZZ UNKNOWN", "", "", "10"]])}</td></tr></table>`)}
@@ -304,20 +304,38 @@ test("no house number: a LandParcel keeps its street with street_number null (op
   assert.equal(land["address_1.json"].street_suffix_type, "Rd");
   assert.ok(land["relationship_property_address_1.json"]);
   assert.ok(land["relationship_property_location.json"]);
-  const vacant = run(page({ situs: "TEST RD", luc: "100", cls: "R5", desc: "Vacant residential", res: false }));
-  assert.equal(vacant["property.json"].property_type, "VacantLand");
-  assert.ok(!vacant["address_1.json"], "VacantLand needs a street number");
-  assert.ok(!vacant["relationship_property_address_1.json"]);
+  // vacant residential land (LUC 100) with no improvement is a LandParcel (VacantLand is deprecated): option A applies
+  const vacant = run(page({ situs: "TEST RD", luc: "100", cls: "R5", desc: "Vacant residential", res: false, bldg: "$0" }));
+  assert.equal(vacant["property.json"].property_type, "LandParcel");
+  assert.equal(vacant["property.json"].build_status, "VacantLand");
+  assert.equal(vacant["property.json"].property_usage_type, "Residential");
+  assert.equal(vacant["address_1.json"].street_number, null);
+  assert.equal(vacant["address_1.json"].street_name, "TEST");
+  assert.ok(vacant["relationship_property_address_1.json"]);
   assert.ok(vacant["relationship_property_location.json"], "the location is written for every parcel");
+  // a vacant-coded parcel with a house on it keeps its type, which needs a street number: no address
+  const built = run(page({ situs: "TEST RD", luc: "100", cls: "R5", desc: "Vacant residential", res: true }));
+  assert.notEqual(built["property.json"].property_type, "LandParcel");
+  assert.ok(!built["address_1.json"]);
 });
 
-test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County property_has_address", () => {
-  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit.
+test("a condo whose situs has no unit: address written, condo estate held (as Clark #997); a Unit still needs one", () => {
+  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit, so
+  // the estate and the derived ApartmentUnit form are held and the postal address (which has no unit) is written.
   const condo = run(page({ style: "CONDOMINIUM" }));
-  assert.equal(condo["property.json"].ownership_estate_type, "Condominium");
-  assert.ok(!condo["address_1.json"], "no structured site address without its unit");
-  assert.ok(!condo["relationship_property_address_1.json"], "no County property_has_address");
-  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked either");
+  assert.equal(condo["property.json"].property_type, "Condominium");
+  assert.equal(condo["property.json"].ownership_estate_type, null);
+  assert.equal(condo["property.json"].structure_form, null);
+  assert.equal(condo["address_1.json"].street_number, "100");
+  assert.equal(condo["address_1.json"].unit_identifier, null);
+  assert.ok(condo["relationship_property_address_1.json"]);
+  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked");
+  // An office condo (property_type Unit) needs its unit whatever the estate: no address without one.
+  const office = run(page({ luc: "355", cls: "C3", res: false }));
+  assert.equal(office["property.json"].property_type, "Unit");
+  assert.equal(office["property.json"].ownership_estate_type, "Condominium");
+  assert.ok(!office["address_1.json"], "no structured site address without its unit");
+  assert.ok(!office["relationship_property_address_1.json"], "no County property_has_address");
   // A whole apartment complex has no unit and keeps its structured site address.
   const apt = run(page({ luc: "211", cls: "R5", desc: "Apartments" }));
   assert.equal(apt["property.json"].property_type, "Apartment");
@@ -329,20 +347,21 @@ test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County pr
   assert.ok(sf["relationship_property_address_1.json"]);
 });
 
-test("class 106 condo: no County property_has_address without a unit, kept with one; single-family unchanged", () => {
-  // 1.0.4 (#809) lost this guard and wrote property_has_address with unit_identifier null for class 106 parcels.
+test("class 106 condo: without a unit the estate is held and the address written; with one, all kept; single-family unchanged", () => {
+  // 1.0.4 (#809) wrote property_has_address with unit_identifier null while keeping the Condominium estate (invalid).
   const condo = { luc: "106", cls: "R3", desc: "Residential Condominium" };
   const noUnit = run(page(condo));
   assert.equal(noUnit["property.json"].property_type, "Condominium");
-  assert.equal(noUnit["property.json"].ownership_estate_type, "Condominium");
-  assert.ok(!noUnit["address_1.json"], "no structured site address without its unit");
-  assert.ok(!noUnit["relationship_property_address_1.json"], "no County property_has_address");
-  assert.ok(!noUnit["address.json"], "the unnormalized Seed address is not linked either");
-  assert.ok(!Object.values(noUnit).some((v) => v && typeof v === "object" && "unit_identifier" in v && v.unit_identifier === null && "street_name" in v), "no address with unit_identifier null");
+  assert.equal(noUnit["property.json"].ownership_estate_type, null);
+  assert.equal(noUnit["property.json"].structure_form, null);
+  assert.equal(noUnit["address_1.json"].unit_identifier, null);
+  assert.ok(noUnit["relationship_property_address_1.json"]);
+  assert.ok(!noUnit["address.json"], "the unnormalized Seed address is not linked");
   const withUnit = run(page({ ...condo, situs: "100 TEST ST UNIT 5" }));
   assert.equal(withUnit["address_1.json"].unit_identifier, "5");
   assert.equal(withUnit["address_1.json"].street_number, "100");
   assert.ok(withUnit["relationship_property_address_1.json"], "property_has_address kept when the situs has a unit");
+  assert.equal(withUnit["property.json"].ownership_estate_type, "Condominium");
   assert.ok(!withUnit["address.json"]);
   const sf = run(page());
   assert.equal(sf["property.json"].property_type, "SingleFamily");
@@ -445,4 +464,17 @@ test("with elephant-cli map, a value the page shows twice is mapped from both pl
   assert.ok(garage.includes("500") && !garage.includes("150") && !garage.includes("250"));
   // a buyer who is not the owner is read from the grantee alone
   assert.deepEqual(mapCalls.filter((c) => c.target.entity === "person_1" && c.target.field === "last_name").map((c) => c.text), ["ROE RICHARD"]);
+});
+
+test("a building/unit slash pair keeps both parts as the unit (BLDG/UNIT 600/630, SUITE/UNIT 4/2)", () => {
+  for (const [situs, unit] of [["3225 TEST RD BLDG/UNIT 600/630", "600 UNIT 630"], ["625 TEST LN SUITE/UNIT 4/2", "4 UNIT 2"]]) {
+    const out = run(page({ situs, luc: "106", cls: "R3", desc: "Residential condominium" }));
+    assert.equal(out["property.json"].ownership_estate_type, "Condominium", situs);
+    assert.ok(out["address_1.json"], situs);
+    assert.equal(out["address_1.json"].unit_identifier, unit, situs);
+    assert.equal(out["address_1.json"].street_name, "TEST", situs);
+  }
+  // a single designator is unchanged
+  const one = run(page({ situs: "100 TEST ST UNIT 5", luc: "106", cls: "R3", desc: "Residential condominium" }));
+  assert.equal(one["address_1.json"].unit_identifier, "5");
 });
