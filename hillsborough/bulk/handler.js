@@ -560,6 +560,11 @@ export const EXEMPTIONS = 'hcpa-exemptions';
 export const SALES = 'hcpa-sales';
 export const REGISTERED = 'registered-seeds';
 export const SOURCES = [PARCELS, OWNERS, EXEMPTIONS, SALES];
+// The October parcel archives of the HCPA downloads page (`_shapefile_archives/<YYYY>_10_parcels.zip`): one source
+// per roll year, `hcpa-roll-<YYYY>`, the year's values (JUST, ASD_VAL, TAX_VAL, LAND, BLDG) from its .dbf
+export const ROLL_PREFIX = 'hcpa-roll-';
+export const rollYear = (source) => { const m = /^hcpa-roll-(\d{4})$/.exec(String(source)); return m ? Number(m[1]) : null; };
+export const isSource = (source) => SOURCES.includes(source) || rollYear(source) != null;
 
 // The allsales.dbf download: an ASP.NET postback on the HCPA downloads page (the request Atlas #330 cites)
 export const SALES_REQUEST = {
@@ -630,6 +635,17 @@ const STRUCTURE_NULLS = ['architectural_style_type', 'attachment_type', 'exterio
   'ceiling_insulation_type', 'ceiling_height_average', 'ceiling_condition', 'exterior_door_material',
   'interior_door_material', 'window_frame_material', 'window_glazing_type', 'window_operation_type',
   'window_screen_material', 'primary_framing_material', 'secondary_framing_material', 'structural_damage_indicators'];
+const LAYOUT_NULLS = ['flooring_material_type', 'size_square_feet', 'has_windows', 'window_design_type', 'window_material_type',
+  'window_treatment_type', 'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage',
+  'countertop_material', 'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements',
+  'pool_type', 'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues',
+  'pool_condition', 'pool_surface_type', 'pool_water_quality'];
+// layer 0 B<k>_EXT_DSC (HCPA exterior wall element) -> lexicon exterior_wall_material_primary. Only descriptions that
+// name one lexicon material; "Wood/Masonry Siding", "Alum/Vinyl Siding", "Asbestos Siding" and any other give null.
+export const EXTERIOR_WALL = {
+  'Masonry Frm: Stucco': 'Stucco', 'Wd/Mtl Frm: Stucco': 'Stucco', 'Concrete Block': 'Concrete Block', 'Brick': 'Brick',
+  'Metal': 'Metal Siding', 'Precast Panel': 'Precast Concrete',
+};
 const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
   'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 
@@ -981,6 +997,38 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
     noteA(tax, ['property_building_amount'], 'BLDG');
   } else bump(stats, 'tax_none');
 
+  // ---------- prior roll years: the October parcel archives (hcpa-roll-<YYYY>), newest first ----------
+  // Each archive's .dbf holds that roll's values. Its EXF is the extra-features value (JUST = LAND + BLDG + EXF), not
+  // layer 0's exemption total, so no exemption amount is written for a prior year.
+  const rolls = Object.keys(caps).map((n) => [n, rollYear(n)]).filter(([, y]) => y != null).sort((x, y) => y[1] - x[1]);
+  let taxN = 1;
+  for (const [n, year] of rolls) {
+    if (year >= taxYear) throw new Error(`${n}: the ${year} roll archive is not a year before tax year ${taxYear}`);
+    const rows = rowsOf(n);
+    if (rows.length > 1) bump(stats, 'roll_rows_several');
+    const { row: r, req: rr, at: rAt } = rows[0];
+    // older archives store values as dBASE floats ("4.62860400000e+006"): rounded to cents
+    const money = (v) => { const x = num(v); return x == null ? null : Math.round(x * 100) / 100; };
+    const rjv = money(r.JUST);
+    if (rjv == null) { bump(stats, 'roll_tax_none'); continue; }
+    const av = money(r.ASD_VAL); const tv = money(r.TAX_VAL);
+    const t = ent(`tax_${++taxN}`, {
+      source_http_request: rr, tax_year: year,
+      property_market_value_amount: rjv,
+      ...(av != null ? { property_assessed_value_amount: av } : {}),
+      ...(tv != null ? { property_taxable_value_amount: tv } : {}),
+      property_land_amount: money(r.LAND), property_building_amount: money(r.BLDG),
+      monthly_tax_amount: null, period_start_date: null, period_end_date: null,
+    });
+    rel('property_has_tax', 'property', t);
+    note(t, ['property_market_value_amount'], rAt, 'JUST');
+    note(t, ['property_assessed_value_amount'], rAt, 'ASD_VAL');
+    note(t, ['property_taxable_value_amount'], rAt, 'TAX_VAL');
+    note(t, ['property_land_amount'], rAt, 'LAND');
+    note(t, ['property_building_amount'], rAt, 'BLDG');
+    bump(stats, 'tax_prior_years');
+  }
+
   // ---------- exemptions (layer 3) ----------
   const exemptions = rowsOf(EXEMPTIONS);
   if (exemptions.length && tax) {
@@ -1095,14 +1143,77 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
     }
   }
 
+  // ---------- buildings: layer 0's B1_-B3_ columns (the parcel's first three buildings) ----------
+  const slots = [1, 2, 3].filter((k) => str(a[`B${k}_TYPE`]) || str(a[`B${k}_TYPE_DSC`]));
+  const wallOf = (k) => { const d = str(a[`B${k}_EXT_DSC`]); if (d && !EXTERIOR_WALL[d]) bump(stats, 'exterior_wall_unmapped'); return d ? EXTERIOR_WALL[d] || null : null; };
+
   // ---------- structure ----------
-  if (bldgs != null && Number.isInteger(bldgs)) {
-    const stories = pos(a.tSTORIES);
+  // (a condominium unit or townhouse has tBLDGS 0 but its building in B1_: its exterior wall still makes a structure)
+  const wall = slots.length === 1 ? wallOf(slots[0]) : null;
+  const counted = bldgs != null && Number.isInteger(bldgs);
+  if (counted || wall) {
+    const stories = counted ? pos(a.tSTORIES) : null;
     rel('property_has_structure', 'property', ent('structure', {
-      source_http_request: req, ...nulls(STRUCTURE_NULLS), number_of_buildings: bldgs, ...(stories != null ? { number_of_stories: stories } : {}),
+      source_http_request: req, ...nulls(STRUCTURE_NULLS), ...(counted ? { number_of_buildings: bldgs } : {}), ...(stories != null ? { number_of_stories: stories } : {}),
+      ...(wall ? { exterior_wall_material_primary: wall } : {}),
     }));
-    noteA('structure', ['number_of_buildings'], 'tBLDGS');
-    noteA('structure', ['number_of_stories'], 'tSTORIES');
+    if (counted) noteA('structure', ['number_of_buildings'], 'tBLDGS');
+    if (stories != null) noteA('structure', ['number_of_stories'], 'tSTORIES');
+    if (wall) noteA('structure', ['exterior_wall_material_primary'], `B${slots[0]}_EXT_DSC`);
+  }
+
+  // ---------- layout: bedrooms and baths of each building (B<k>_BEDS, B<k>_BATHS) ----------
+  // HCPA counts a half bath as 0.5: 2.5 baths = 2 full baths and 1 half bath. A count of 100 or more is no room count
+  // and gives no rooms. One building: its rooms hang off the property. Several: one Building layout per building
+  // (number, year built, heated and gross area) with its rooms under it and its exterior wall as its structure.
+  const roomsOf = (k) => {
+    const out = [];
+    const beds = num(a[`B${k}_BEDS`]); const baths = num(a[`B${k}_BATHS`]);
+    if (beds != null && beds > 0 && beds < 100 && Number.isInteger(beds)) for (let i = 0; i < beds; i++) out.push({ type: 'Bedroom', col: `B${k}_BEDS` });
+    if (beds != null && beds !== 0 && !(beds > 0 && beds < 100 && Number.isInteger(beds))) bump(stats, 'bedrooms_not_a_count');
+    if (baths != null && baths > 0 && baths < 100) {
+      const full = Math.floor(baths); const frac = Math.round((baths - full) * 100) / 100;
+      for (let i = 0; i < full; i++) out.push({ type: 'Full Bathroom', col: `B${k}_BATHS` });
+      if (frac === 0.5) out.push({ type: 'Half Bathroom / Powder Room', col: `B${k}_BATHS` });
+      else if (frac !== 0) bump(stats, 'baths_fraction_not_half');
+    } else if (baths != null && baths !== 0) bump(stats, 'baths_not_a_count');
+    return out;
+  };
+  const layout = (obj) => ({ source_http_request: req, ...nulls(LAYOUT_NULLS), is_finished: true, is_exterior: false, ...obj });
+  const addRooms = (k, parent, relType, prefix) => {
+    const counter = {};
+    for (const { type, col } of roomsOf(k)) {
+      counter[type] = (counter[type] || 0) + 1;
+      const l = ent(next('layout'), layout({ space_type: type, space_type_index: `${prefix}${counter[type]}`, ...(prefix ? { building_number: k } : {}) }));
+      rel(relType, parent, l);
+      noteA(l, ['space_type', 'space_type_index'], col);
+      bump(stats, 'layout_rooms');
+    }
+  };
+  if (slots.length === 1) addRooms(slots[0], 'property', 'property_has_layout', '');
+  else if (slots.length > 1) {
+    for (const k of slots) {
+      const y = yr(a[`B${k}_YRBUILT`]); const heat = pos(a[`B${k}_HEATSF`]); const gross = pos(a[`B${k}_GROSSSF`]);
+      const b = ent(next('layout'), layout({
+        space_type: 'Building', space_type_index: String(k), building_number: k,
+        ...(y != null ? { built_year: y } : {}),
+        ...(heat != null && Number.isInteger(heat) ? { livable_area_sq_ft: heat } : {}),
+        ...(gross != null && Number.isInteger(gross) ? { total_area_sq_ft: gross } : {}),
+      }));
+      rel('property_has_layout', 'property', b);
+      noteA(b, ['space_type', 'space_type_index', 'building_number'], `B${k}_TYPE`);
+      noteA(b, ['built_year'], `B${k}_YRBUILT`);
+      noteA(b, ['livable_area_sq_ft'], `B${k}_HEATSF`);
+      noteA(b, ['total_area_sq_ft'], `B${k}_GROSSSF`);
+      bump(stats, 'layout_buildings');
+      const wall = wallOf(k);
+      if (wall) {
+        const sn = ent(next('structure'), { source_http_request: req, ...nulls(STRUCTURE_NULLS), exterior_wall_material_primary: wall });
+        rel('layout_has_structure', b, sn);
+        noteA(sn, ['exterior_wall_material_primary'], `B${k}_EXT_DSC`);
+      }
+      addRooms(k, b, 'layout_has_layout', `${k}.`);
+    }
   }
 
   // ---------- parcel boundaries: the published geometry objects (registered Seeds lookup), verbatim ----------
@@ -1123,7 +1234,7 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
 // the page it fetched (source_http_request_has_source_document): `docs` maps a request (canonical JSON) to the
 // source_document stems elephant-cli gives the captures (`source_document_<name as snake_case>`).
 // address_1, mailing_address_1: lexicon #238 replaced the address class with normalized_address
-const REQUEST_CLASSES = new Set(['company', 'deed', 'geometry', 'location', 'lot', 'normalized_address', 'parcel', 'person', 'property',
+const REQUEST_CLASSES = new Set(['company', 'deed', 'geometry', 'layout', 'location', 'lot', 'normalized_address', 'parcel', 'person', 'property',
   'sales_history', 'structure', 'tax', 'tax_exemption', 'tax_jurisdiction']);
 export function requestClassOf(name) {
   const base = name.replace(/(_\d+)+$/, '');
@@ -1195,7 +1306,7 @@ export async function handler(ctx) {
   for (const c of meta.captures || []) {
     const cap = JSON.parse(await ctx.readCapture(c.name));
     if (cap.parcel_identifier !== pid) throw new Error(`capture ${c.name} is for ${cap.parcel_identifier}, not ${pid}`);
-    if (!SOURCES.includes(cap.source)) throw new Error(`capture ${c.name}: unknown source ${cap.source}`);
+    if (!isSource(cap.source)) throw new Error(`capture ${c.name}: unknown source ${cap.source}`);
     (caps[cap.source] = caps[cap.source] || []).push(cap);
     names.set(cap, c.name);
     const key = requestKey(cap.request);

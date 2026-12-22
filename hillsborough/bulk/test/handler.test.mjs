@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { siteAddress, mailingAddress, buildGroup, linkRequests, requestKey, handler, seedFiles, trs, siteStreet, dorCode, dbfDate, epochDate, requestClassOf, documentStem, owner, homeKey,
-  SALES_REQUEST, PARCELS, OWNERS, EXEMPTIONS, SALES } from '../handler.js';
-import { parcelRow, saleRecord, pageRequest } from './fixtures.mjs';
+  SALES_REQUEST, PARCELS, OWNERS, EXEMPTIONS, SALES, rollYear, isSource } from '../handler.js';
+import { parcelRow, saleRecord, pageRequest, rollRequest, rollRecord } from './fixtures.mjs';
 
 const P0 = pageRequest(0, 1, 2001);
 const meta = (over = {}) => ({ settings: { tax_year: 2026, owner_name_style: { comma: false, order: 'LAST FIRST' } }, property: { key: '153323ZZZ000000000200A', homes_at_street_address: 1 }, registered: null, ...over });
@@ -28,7 +28,10 @@ test('small helpers', () => {
   assert.equal(requestClassOf('tax_exemption_2'), 'tax_exemption'); assert.equal(requestClassOf('mailing_address_1'), 'normalized_address');
   assert.equal(requestClassOf('address_1'), 'normalized_address'); assert.equal(requestClassOf('location'), 'location');
   assert.equal(requestClassOf('tax_jurisdiction_1'), 'tax_jurisdiction'); assert.equal(requestClassOf('property'), 'property');
-  assert.throws(() => requestClassOf('layout_1'));
+  assert.equal(requestClassOf('layout_12'), 'layout'); assert.equal(requestClassOf('structure_2'), 'structure');
+  assert.throws(() => requestClassOf('utility_1'));
+  assert.equal(rollYear('hcpa-roll-2025'), 2025); assert.equal(rollYear('hcpa-roll-25'), null); assert.equal(rollYear(SALES), null);
+  assert.ok(isSource('hcpa-roll-2019')); assert.ok(isSource(PARCELS)); assert.ok(!isSource('hcpa-land'));
   assert.equal(documentStem('hcpa-parcels-0000001'), 'source_document_hcpa_parcels_0000001');
   assert.deepEqual(owner('SMITH JOHN A'), { kind: 'person', last_name: 'Smith', first_name: 'John', middle_name: 'A', suffix_name: null });
   assert.equal(owner('** CONFIDENTIAL **'), null);
@@ -232,4 +235,66 @@ test('mailingAddress: a PO box keeps city, state and ZIP; nothing known writes n
   assert.equal(st.mailing_address_street_not_split, 1);
   assert.equal(mailingAddress({ lines: ['SOMEWHERE'], city: '', state: '', zip: '' }, st), null);
   assert.equal(st.mailing_address_not_written_nothing_known, 1);
+});
+
+test('prior roll years: one tax per October archive, newest first, no exemption amount (archive EXF is extra features)', () => {
+  const c = { ...caps(),
+    'hcpa-roll-2024': [{ request: rollRequest('44'), rows: [rollRecord({ JUST: '280000.00000', ASD_VAL: '230000.00000', TAX_VAL: '180000.00000' })] }],
+    'hcpa-roll-2025': [{ request: rollRequest('46'), rows: [rollRecord()] }],
+    'hcpa-roll-2023': [{ request: rollRequest('42'), rows: [rollRecord({ JUST: '' })] }],
+    'hcpa-roll-2020': [{ request: rollRequest('36'), rows: [rollRecord({ JUST: '4.62860400000e+006', LAND: '4.55422400000e+006', BLDG: '0.00000000000e+000', ASD_VAL: '4.62860400000e+006', TAX_VAL: '0.00000000000e+000' })] }],
+  };
+  const stats = {};
+  const g = buildGroup(c, meta(), stats);
+  const e = byName(g);
+  assert.equal(e.tax_1.tax_year, 2026);
+  assert.deepEqual(e.tax_2, { source_http_request: rollRequest('46'), tax_year: 2025, property_market_value_amount: 290000, property_assessed_value_amount: 240000, property_taxable_value_amount: 190000, property_land_amount: 95000, property_building_amount: 190000, monthly_tax_amount: null, period_start_date: null, period_end_date: null });
+  assert.equal(e.tax_3.tax_year, 2024); assert.equal(e.tax_3.property_market_value_amount, 280000);
+  // dBASE float columns of the older archives
+  assert.deepEqual([e.tax_4.tax_year, e.tax_4.property_market_value_amount, e.tax_4.property_land_amount, e.tax_4.property_building_amount, e.tax_4.property_taxable_value_amount], [2020, 4628604, 4554224, 0, 0]);
+  assert.ok(!e.tax_5); assert.equal(stats.roll_tax_none, 1); assert.equal(stats.tax_prior_years, 3);
+  assert.deepEqual(relsOf(g, 'property_has_tax'), [['property', 'tax_1'], ['property', 'tax_2'], ['property', 'tax_3'], ['property', 'tax_4']]);
+  assert.throws(() => buildGroup({ ...caps(), 'hcpa-roll-2026': [{ request: rollRequest('48'), rows: [rollRecord()] }] }, meta()), /not a year before/);
+});
+
+test('layout: one building\'s bedrooms and baths hang off the property (2.5 baths = 2 full + 1 half); exterior wall on the structure', () => {
+  const stats = {};
+  const g = buildGroup(caps({ row: parcelRow({ B1_TYPE: '01', B1_TYPE_DSC: 'SINGLE FAMILY', B1_BEDS: 3, B1_BATHS: 2.5, B1_EXT: '7', B1_EXT_DSC: 'Masonry Frm: Stucco', B1_YRBUILT: 1990, B1_HEATSF: 1800, B1_GROSSSF: 2300 }) }), meta(), stats);
+  const e = byName(g);
+  const rooms = relsOf(g, 'property_has_layout').map(([, l]) => [e[l].space_type, e[l].space_type_index]);
+  assert.deepEqual(rooms, [['Bedroom', '1'], ['Bedroom', '2'], ['Bedroom', '3'], ['Full Bathroom', '1'], ['Full Bathroom', '2'], ['Half Bathroom / Powder Room', '1']]);
+  assert.equal(e.layout_1.is_finished, true); assert.equal(e.layout_1.is_exterior, false); assert.equal(e.layout_1.flooring_material_type, null);
+  assert.ok(!('building_number' in e.layout_1));
+  assert.equal(e.structure.exterior_wall_material_primary, 'Stucco');
+  assert.equal(stats.layout_rooms, 6);
+  // an unmapped exterior description gives null; no B columns, no layout
+  const g2 = buildGroup(caps({ row: parcelRow({ B1_TYPE: '01', B1_BEDS: 0, B1_BATHS: 1.3, B1_EXT_DSC: 'Alum/Vinyl Siding' }) }), meta(), stats);
+  const e2 = byName(g2);
+  assert.equal(e2.structure.exterior_wall_material_primary, null);
+  assert.deepEqual(relsOf(g2, 'property_has_layout').map(([, l]) => e2[l].space_type), ['Full Bathroom']);
+  assert.equal(stats.baths_fraction_not_half, 1); assert.equal(stats.exterior_wall_unmapped, 1);
+  assert.deepEqual(relsOf(buildGroup(caps(), meta()), 'property_has_layout'), []);
+  // a condominium unit (tBLDGS 0) with its building in B1_: a structure with the wall, no building count
+  const e3 = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0400', tBLDGS: 0, B1_TYPE: '08', B1_EXT_DSC: 'Brick' }) }), meta()));
+  assert.equal(e3.structure.exterior_wall_material_primary, 'Brick'); assert.ok(!('number_of_buildings' in e3.structure));
+  assert.ok(!byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0400', tBLDGS: 0 }) }), meta())).structure);
+});
+
+test('layout: several buildings get one Building layout each, with their rooms and exterior wall structure under it', () => {
+  const g = buildGroup(caps({ row: parcelRow({ tBLDGS: 2,
+    B1_TYPE: '01', B1_BEDS: 2, B1_BATHS: 1, B1_YRBUILT: 1985, B1_HEATSF: 1200, B1_GROSSSF: 1500, B1_EXT_DSC: 'Concrete Block',
+    B2_TYPE: '01', B2_BEDS: 1, B2_BATHS: 1, B2_YRBUILT: 2001, B2_HEATSF: 400, B2_GROSSSF: 450, B2_EXT_DSC: 'Wood/Masonry Siding' }) }), meta());
+  const e = byName(g);
+  const blds = relsOf(g, 'property_has_layout').map(([, l]) => l);
+  assert.deepEqual(blds.map((l) => [e[l].space_type, e[l].space_type_index, e[l].building_number, e[l].built_year, e[l].livable_area_sq_ft, e[l].total_area_sq_ft]),
+    [['Building', '1', 1, 1985, 1200, 1500], ['Building', '2', 2, 2001, 400, 450]]);
+  const under = (b) => relsOf(g, 'layout_has_layout').filter(([f]) => f === b).map(([, l]) => [e[l].space_type, e[l].space_type_index, e[l].building_number]);
+  assert.deepEqual(under(blds[0]), [['Bedroom', '1.1', 1], ['Bedroom', '1.2', 1], ['Full Bathroom', '1.1', 1]]);
+  assert.deepEqual(under(blds[1]), [['Bedroom', '2.1', 2], ['Full Bathroom', '2.1', 2]]);
+  assert.deepEqual(relsOf(g, 'layout_has_structure').map(([f, s]) => [f, e[s].exterior_wall_material_primary]), [[blds[0], 'Concrete Block']]);
+  assert.equal(e.structure.exterior_wall_material_primary, null);
+  // every layout and structure is linked to the layer 0 page it was read from
+  const linked = linkRequests(g, null);
+  assert.equal(linked.relationships.filter((r) => r.type === 'layout_has_source_http_request').length, 7);
+  assert.equal(linked.relationships.filter((r) => r.type === 'structure_has_source_http_request').length, 2);
 });
