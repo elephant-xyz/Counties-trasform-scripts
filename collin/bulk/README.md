@@ -159,8 +159,8 @@ columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for t
   state exemptions (DVHS, DV1-4) whose entity-list `exemptionsoffered` does not name them.
 - **Deed types without a lexicon mapping** (PLAT, DNL, OT, IS, AFF, DEED, PRB, ...): the deed is written without
   `deed_type`.
-- **History:** see "Earlier rolls and the legacy export" below. A sale and resale between two yearly rolls is not
-  visible; no CCAD file holds a full deed chain (the County Clerk's records do). The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
+- **History:** tax history from the yearly rolls (below). Sales: only the latest deed; the yearly rolls carry no
+  earlier deeds and no CCAD file holds a deed chain (the County Clerk's records do). The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
   lexicon field.
 - Polygon holes are not written (the lexicon polygon has no hole notation).
 
@@ -177,8 +177,9 @@ The split puts the account's row of each earlier roll in `captures/cama-history.
 - `tax_<n>`: every year the current roll does not carry: each earlier roll's own year (`currval*`) and the earliest
   roll's previous year (`prevval*`), so 2019-2024 beside 2025-2026; a year's own roll wins over the next roll's
   previous-year values.
-- `sales_history_<n>` + `deed_<n>`: every distinct earlier deed (date with instrument number or book/page) that is not
-  the current roll's; its buyer is the owner of the earliest roll carrying it (same name rules; no mailing address).
+- No earlier deeds: data.texas.gov refreshes the yearly rolls' deed columns with the current deed (on the 200-account
+  sample, 173 of 991 earlier-roll rows carry a deed dated after their roll year and none differs from the current
+  roll's), so they hold no deed history; their owner names change without a deed, which is no transfer.
 - From the legacy export, for an improved residential account: `structure.number_of_stories` (`stories` 1-10), one
   `Bedroom` layout per bed (`beds` a whole number) and one `Full Bathroom` per whole bath plus a `Half Bathroom /
   Powder Room` for `.5` (`baths` `N` or `N.5`). Other values (`2.5` beds, `4.5.5` baths) are counted, not read.

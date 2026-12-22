@@ -1243,45 +1243,9 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     linkOwners(prop, 'property');
   }
 
-  // earlier recorded deeds: every distinct deed (instrument number, else book/page, with its date) an earlier yearly
-  // roll carries that is not the current roll's: one sales_history + deed each, the owner of the earliest roll that
-  // carries it as its buyer (persons/company by the same name rules; no mailing address, it is the current owner's).
-  if (history) {
-    const keyOf = (r) => { const d = isoDate(present(r.deedeffdate) ?? present(r.deedfiledate)); const n = present(r.deednum) ?? [present(r.deedbook), present(r.deedpage)].filter(Boolean).join('/'); return d ? `${d}|${n || ''}` : null; };
-    const seenDeeds = new Set([keyOf(row)].filter(Boolean));
-    const byKey = new Map();
-    (history.records || []).forEach((r, i) => { const k = keyOf(r.row); if (k && !seenDeeds.has(k) && (!byKey.has(k) || r.year < byKey.get(k).r.year)) byKey.set(k, { r, i }); });
-    let shN = entities.filter((e) => /^sales_history_\d+$/.test(e.name)).length;
-    let dN = entities.filter((e) => /^deed_\d+$/.test(e.name)).length;
-    let pN = entities.filter((e) => /^person_\d+$/.test(e.name)).length;
-    let cN = entities.filter((e) => /^company_\d+$/.test(e.name)).length;
-    for (const [, { r, i }] of [...byKey.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1))) {
-      const hr = r.row; const hb = { source_http_request: requestOf(r.request) };
-      const hc = (...cs) => cs.filter((c) => present(hr[c]) !== null).map((c) => [HISTORY, ['records', i, 'row', c]]);
-      const date = isoDate(present(hr.deedeffdate) ?? present(hr.deedfiledate));
-      const sh = ent(`sales_history_${++shN}`, { ...hb, ownership_transfer_date: date }, { ownership_transfer_date: hc(present(hr.deedeffdate) != null ? 'deedeffdate' : 'deedfiledate') });
-      rel('property_has_sales_history', prop, sh);
-      const deed = { ...hb };
-      const dt = DEED_TYPE[String(present(hr.deedtypecd) ?? '').toUpperCase()];
-      if (dt) deed.deed_type = dt;
-      if (present(hr.deedbook)) deed.book = String(hr.deedbook);
-      if (present(hr.deedpage)) deed.page = String(hr.deedpage);
-      if (present(hr.deednum)) deed.instrument_number = String(hr.deednum);
-      rel('sales_history_has_deed', sh, ent(`deed_${++dN}`, deed, { deed_type: hc('deedtypecd'), book: hc('deedbook'), page: hc('deedpage'), instrument_number: hc('deednum') }));
-      const o = owner(hr);
-      bump(stats, `history_owner_${o.kind === 'unmapped' ? o.reason : o.kind}`);
-      const list = o.kind === 'company' ? [o] : o.list || [];
-      const nameFrom = hc('ownername', ...(o.kind === 'persons' && present(hr.ownernameaddtl) ? ['ownernameaddtl'] : []));
-      for (const x of list) {
-        const e = x.kind === 'company'
-          ? ent(`company_${++cN}`, { ...hb, name: x.name, sunbiz_document_number: null }, { name: hc('ownername') })
-          : ent(`person_${++pN}`, { ...hb, first_name: x.first, last_name: x.last, middle_name: x.middle, prefix_name: null, suffix_name: x.suffix ?? null, birth_date: null, us_citizenship_status: null, veteran_status: null },
-            { first_name: nameFrom, last_name: nameFrom, middle_name: nameFrom, suffix_name: nameFrom });
-        rel(`sales_history_has_${x.kind}`, sh, e);
-      }
-      bump(stats, 'sales_from_history');
-    }
-  }
+  // Earlier deeds are not taken from the yearly rolls: data.texas.gov refreshes their deed columns with the current
+  // deed (a 2020 roll row carries a 2024 deed), so they are no deed history. Their owner names change without a deed,
+  // which is no transfer either.
 
   const out = linkRequests(entities, relationships, seedLink);
   recordMapped(out.entities, sources, map);

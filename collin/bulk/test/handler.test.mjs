@@ -408,7 +408,7 @@ test('mapped work: a repaired one-line situs (address_1) is recorded from situsc
   for (const c of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[c.field] != null, c.field);
 });
 
-test('history: earlier rolls add tax years and earlier deeds with their owners; legacy export adds stories, bedrooms, bathrooms', () => {
+test('history: earlier rolls add tax years (not deeds); legacy export adds stories, bedrooms, bathrooms', () => {
   const HREQ = { method: 'GET', url: 'https://data.texas.gov/resource/vffy-snc6.json' };
   const h = (yr, over) => ({ year: String(yr), capture: 0, page: 1, request: HREQ, row: row({ propyear: String(yr), currvalyear: String(yr), prevvalyear: String(yr - 1), currvalmarket: String(yr * 100), prevvalmarket: String((yr - 1) * 100), ...over }) });
   const history = { parcel_identifier: '9001', records: [
@@ -424,10 +424,9 @@ test('history: earlier rolls add tax years and earlier deeds with their owners; 
   assert.deepEqual(years, [2022, 2023, 2024, 2025, 2026]);
   // 2025 comes from the current roll's previous-year values, 2024 from the 2024 roll's own values
   assert.equal(Object.values(e).find((v) => v.tax_year === 2024).property_market_value_amount, 202400);
-  assert.equal(relTypes(g).property_has_sales_history, 2);
-  assert.deepEqual([e.sales_history_2.ownership_transfer_date, e.deed_2.instrument_number, e.deed_2.deed_type], ['2015-01-01', '20150101000000002', 'Special Warranty Deed']);
-  assert.deepEqual([e.person_2.first_name, e.person_2.last_name, e.person_3.first_name], ['Sam', 'Roe', 'Alex']);
-  assert.equal(relTypes(g).sales_history_has_person, 3);
+  // the yearly rolls' deed columns are refreshed with the current deed: no earlier sale is read from them
+  assert.equal(relTypes(g).property_has_sales_history, 1);
+  assert.equal(e.person_2, undefined);
   assert.equal(e.structure.number_of_stories, 2);
   const spaces = Object.entries(e).filter(([k]) => /^layout_\d+$/.test(k)).map(([, v]) => v.space_type);
   assert.deepEqual(spaces, ['Living Area', 'Bedroom', 'Bedroom', 'Bedroom', 'Full Bathroom', 'Full Bathroom', 'Half Bathroom / Powder Room']);
