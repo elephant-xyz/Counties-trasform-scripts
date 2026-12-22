@@ -63,7 +63,7 @@ group (the County schema has no class for it); it stays in the Seed.
 | Class | From | Rule |
 |---|---|---|
 | property | `ACCOUNT_APPRL_YEAR` `SPTD_CODE`, `DIVISION_CD`, `BLDG_CLASS_CD`; primary `RES_DETAIL` / all `COM_DETAIL`; `ACCOUNT_INFO` `LEGAL1-3`; `LAND` `ZONING` | `SPTD` table (A11 single family … M31 mobile home); a COM account's usage from its building class (`BLDG_CLASS_USAGE`); B12 with 2 units = Duplex; modular homes; units, built/effective year, living area (>= 10 sq ft), commercial `total_area` = sum of gross building area, earliest building year; `UnderConstruction` when the primary building is under 100 % |
-| address_1 (`normalized_address`) | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules; linked from `property_has_address` (required since lexicon #238). Option A (18 Dec 2026): a `LandParcel` situs with a street but no house number keeps its address with `street_number` null. The lexicon accepts no other incomplete address (it needs a street name, a number unless the property is a `LandParcel`, and a unit for condos), so any other address the rules cannot repair gets no link and its reason is counted in the stats; such a group does not validate. The Seed is never rewritten |
+| address_1 (`normalized_address`) | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules; linked from `property_has_address` (required since lexicon #238). Option A (18 Dec 2026): a `LandParcel` situs with a street but no house number keeps its address with `street_number` null. A condo (SPTD A13) whose situs has no unit (`UNIT_ID` blank, none on the address points) keeps its address without a unit, and its `ownership_estate_type` is not written (decision of 22 Dec, as Clark #997 and Cobb #1009; counted `condo_estate_held_no_unit`); `property_type` and usage stay as the SPTD code says, and the legal description's unit is never used. The lexicon accepts no other incomplete address (it needs a street name, a number unless the property is a `LandParcel`, and a unit for condos), so any other address the rules cannot repair gets no link and its reason is counted in the stats; such a group does not validate. The Seed is never rewritten |
 | location | the Seed's `block` / `lot` (`LEGAL2`) | Linked from `property_has_location` (required since lexicon #238); township, range and section null (DCAD gives none) |
 | lot | `LAND` | Area from sections in sq ft and acres; frontage/depth only for a single section; `fencing_type` from the dwelling |
 | structure, utility | primary dwelling (`RES_DETAIL` of the account's own tax object) or the largest commercial building | Stories, framing, foundation (basement first), walls, roof; heating/cooling; `number_of_buildings` when more than one |
@@ -107,8 +107,8 @@ published conversion dropped.
   in the capture, not mapped.
 - **Owner names** DCAD writes as one free-text line; co-owners after `&`, `MULTI_OWNER` rows and names that are neither
   a clear entity nor `LAST FIRST [MIDDLE]` are not split into people (no name is guessed).
-- **Shared address rules:** for `… BLDG A UNIT 101` the shared rules return the unit as `A UNIT 101`; condo units with
-  no unit in the source get no `address_1` (`UNIT_REQUIRED_NOT_FOUND`). Both are the shared rules' behaviour.
+- **Shared address rules:** for `… BLDG A UNIT 101` the shared rules return the unit as `A UNIT 101`; this is the shared
+  rules' behaviour. A condo with no unit in the source keeps `address_1` without one, its estate held (see address_1).
 - Exemption, TIF and abatement tables are carried in the capture; the lexicon has no home for them in the County group.
 
 ## Run
