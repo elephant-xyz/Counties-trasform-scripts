@@ -96,7 +96,7 @@ test('lexicon #238: address_1 is a normalized_address; township/range/section/bl
   assert.ok(types(vacant).includes('property_has_location') && !types(vacant).includes('property_has_address'));
 });
 
-test('condo unit: unit kept from the situs text; a condo without a unit gets no address link', () => {
+test('condo unit: unit kept from the situs text; a condo without a unit keeps its address, estate held (as Clark #997)', () => {
   const unit = acct({ acct: '0999990000002', state_class: 'Z4', str_unit: '305', site_addr_1: '100 SAMPLE ST 305' });
   const g = buildGroup(cap(unit), '0999990000002');
   const e = byName(g);
@@ -106,8 +106,21 @@ test('condo unit: unit kept from the situs text; a condo without a unit gets no 
   assert.equal(seedFiles(unit, REQ).address.unit_identifier, '305');
   const stats = {};
   const g2 = buildGroup(cap(acct({ acct: '0999990000003', state_class: 'Z4' })), '0999990000003', stats);
-  assert.ok(!types(g2).includes('property_has_address'));
-  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const e2 = byName(g2);
+  assert.ok(types(g2).includes('property_has_address'));
+  assert.equal(e2.address_1.unit_identifier, null);
+  assert.equal(e2.property.property_type, 'Condominium'); assert.equal(e2.property.property_usage_type, 'Residential');
+  assert.equal(e2.property.ownership_estate_type, undefined);
+  assert.equal(e2.property.structure_form, undefined, 'ApartmentUnit came from the Z4 class alone');
+  assert.equal(stats.condo_estate_held_no_unit, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  // a Z3 condo townhouse keeps its TownhouseRowhouse form; only the estate is held
+  const z3 = byName(buildGroup(cap(acct({ acct: '0999990000005', state_class: 'Z3' })), '0999990000005'));
+  assert.equal(z3.property.structure_form, 'TownhouseRowhouse'); assert.equal(z3.property.ownership_estate_type, undefined);
+  // str_unit given but not in the situs text: not held (the unit is in the source), so no address as before
+  const s3 = {};
+  const g3 = buildGroup(cap(acct({ acct: '0999990000006', state_class: 'Z4', str_unit: '12' })), '0999990000006', s3);
+  assert.equal(byName(g3).property.ownership_estate_type, 'Condominium'); assert.equal(s3.condo_estate_held_no_unit, undefined);
 });
 
 test('vacant land: no building fields, no address text, new account without prior values', () => {
