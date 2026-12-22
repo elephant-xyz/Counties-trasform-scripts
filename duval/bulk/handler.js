@@ -664,11 +664,16 @@ export function seedFiles(desc) {
 // ===================================== classification (statewide DOR use classes) =====================================
 // The DCPAO use code is the DOR code times 100 plus a local sub-code (0100, 0414, 4891 ...): its first two digits are
 // the DOR code the statewide conversion classified. The maps below are the statewide conversion's (bulk/handler.js).
+// Vacant land (DOR 00, 10, 40, 70) and residential common areas (DOR 09) are land parcels: lexicon #238 deprecated the
+// property_type values VacantLand and ResidentialCommonElementsAreas (current: LandParcel / Building / Unit /
+// ManufacturedHome), and its property_has_address rule lets only a LandParcel carry a street with no house number.
+// Nothing is lost: vacancy stays in build_status (VacantLand) and the use in property_usage_type
+// (ResidentialCommonElementsAreas for DOR 09).
 const TYPE = {
-  '00': 'VacantLand', '01': 'SingleFamily', '02': 'ManufacturedHousing', '03': 'MultiFamilyMoreThan10',
+  '00': 'LandParcel', '01': 'SingleFamily', '02': 'ManufacturedHousing', '03': 'MultiFamilyMoreThan10',
   '04': 'Condominium', '05': 'Cooperative', '06': 'Retirement', '07': 'MiscellaneousResidential',
-  '08': 'MultiFamilyLessThan10', '09': 'ResidentialCommonElementsAreas',
-  '10': 'VacantLand', '40': 'VacantLand', '70': 'VacantLand',
+  '08': 'MultiFamilyLessThan10', '09': 'LandParcel',
+  '10': 'LandParcel', '40': 'LandParcel', '70': 'LandParcel',
 };
 const VACANT = new Set(['00', '10', '40', '70']);
 const USAGE = {
