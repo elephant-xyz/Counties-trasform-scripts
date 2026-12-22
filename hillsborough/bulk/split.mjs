@@ -12,6 +12,10 @@
 //             hcpa-owners      prepare/fl/hillsborough/hcpa-owners/bulk/<id>/       layer 5 (Owners)
 //             hcpa-exemptions  prepare/fl/hillsborough/hcpa-exemptions/bulk/<id>/   layer 3 (Exemptions)
 //             hcpa-sales       prepare/fl/hillsborough/hcpa-sales/bulk/<id>/        allsales_<date>.zip (allsales.dbf)
+//             hcpa-roll-<YYYY> optional, any number: prepare/fl/hillsborough/hcpa-roll-<YYYY>/bulk/<id>/, the HCPA
+//                              October parcel archive <YYYY>_10_parcels.zip (downloads page, _shapefile_archives; its
+//                              <YYYY>_10_parcel*.dbf holds that roll year's values). Its receipt's `request` must be the download
+//                              postback ({method: POST, url, headers, body}): it becomes the capture's request.
 //             registered-seeds optional: prepare/fl/hillsborough/registered-seeds/<county group cid>/, the published
 //                              Seeds and boundaries (_shared/registered-seeds/build.py --geometry --requests)
 //           The three ArcGIS sources are collect_arcgis.py page archives: pages/oid_<start>_<end>.json.gz (the raw
@@ -40,7 +44,7 @@ import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGunzip, createGzip, createInflateRaw, gunzipSync } from 'node:zlib';
-import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
+import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, rollYear, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed } from './registered-seeds.mjs';
 import { zipFiles } from './zip.mjs';
 
@@ -216,11 +220,26 @@ export function parseArgs(argv) {
   }
   const need = [PARCELS, OWNERS, EXEMPTIONS, SALES];
   if (!a.out || need.some((n) => !a.sources[n])) throw new Error(`usage: split.mjs ${need.map((n) => `--source ${n}=<dir>`).join(' ')} [--source ${REGISTERED}=<dir>] --out <dir> [--parcels <file>] [--limit N] [--shard i/n]`);
-  for (const n of Object.keys(a.sources)) if (![...need, REGISTERED].includes(n)) throw new Error(`unknown source ${n}`);
+  for (const n of Object.keys(a.sources)) {
+    if (![...need, REGISTERED].includes(n) && rollYear(n) == null) throw new Error(`unknown source ${n}`);
+    if (rollYear(n) != null && rollYear(n) >= a.taxYear) throw new Error(`${n}: a roll archive must be of a year before --tax-year ${a.taxYear}`);
+  }
   if (a.limit != null && !(Number.isInteger(a.limit) && a.limit > 0)) throw new Error('--limit must be a positive integer');
   if (!(Number.isInteger(a.buckets) && a.buckets > 0)) throw new Error('--buckets must be a positive integer');
   if (!(Number.isInteger(a.taxYear) && a.taxYear >= 2000 && a.taxYear <= 2100)) throw new Error('--tax-year must be a year');
   return a;
+}
+
+/**
+ * A recorded request in the lexicon's source_http_request form: the query string moves from the URL to
+ * multiValueQueryString, and the URL loses a bare trailing slash (the lexicon's URL pattern allows neither).
+ */
+export function lexiconRequest(req) {
+  const u = new URL(req.url);
+  const q = {};
+  for (const [k, v] of u.searchParams) (q[k] = q[k] || []).push(v);
+  const url = `${u.origin}${u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '')}`;
+  return { method: req.method, url, ...(Object.keys(q).length ? { multiValueQueryString: q } : {}), ...(req.headers ? { headers: req.headers } : {}), ...(req.body != null ? { body: req.body } : {}) };
 }
 
 const pageNo = (p) => String(p.oid_start).padStart(7, '0');
@@ -234,6 +253,21 @@ export async function split(opts) {
   if (salesZip.length !== 1) throw new Error(`${caps[SALES].dir}: expected one allsales_<MM>_<DD>_<YYYY>.zip, found ${salesZip.length}`);
   const dbf = zipMembers(salesZip[0].file).find((m) => /(^|\/)allsales\.dbf$/i.test(m.name));
   if (!dbf) throw new Error(`${salesZip[0].file}: no allsales.dbf`);
+  // prior roll years: one October parcel archive each (<YYYY>_10_parcels.zip holding one .dbf)
+  const rolls = [];
+  for (const n of Object.keys(opts.sources).filter((x) => rollYear(x) != null).sort()) {
+    const cap = await openCapture(opts.sources[n], n);
+    const y = rollYear(n);
+    const zips = [...cap.files.values()].filter((f) => new RegExp(`^${y}_10_parcels\\.zip$`, 'i').test(f.name));
+    if (zips.length !== 1) throw new Error(`${cap.dir}: expected one ${y}_10_parcels.zip, found ${zips.length}`);
+    // the parcel table (<YYYY>_10_parcel[_4_public].dbf); some archives also hold <YYYY>_10_historic.dbf (old lot lines)
+    const members = zipMembers(zips[0].file).filter((m) => new RegExp(`(^|/)${y}_10_parcel[^/]*\\.dbf$`, 'i').test(m.name));
+    if (members.length !== 1) throw new Error(`${zips[0].file}: expected one ${y}_10_parcel*.dbf, found ${members.length}`);
+    const req = cap.receipt.request;
+    if (!req || req.method !== 'POST' || !req.url || !/__EVENTTARGET=/.test(String(req.body || ''))) throw new Error(`${cap.dir}/receipt.json: request is not the downloads page postback`);
+    caps[n] = cap;
+    rolls.push({ n, year: y, zip: zips[0], dbf: members[0], request: lexiconRequest(req) });
+  }
   let lookup = null;
   if (opts.sources[REGISTERED]) {
     lookup = openRegisteredSeeds(opts.sources[REGISTERED], { county: COUNTY, ...(opts.expectGroupCid ? { groupCid: opts.expectGroupCid } : {}) });
@@ -250,7 +284,7 @@ export async function split(opts) {
     parcels_written: 0, bytes_written: 0, seed_registered: 0, seed_new: 0, seed_new_examples: [], with_geometry: 0, captures_written: 0,
   };
   const provenance = {};
-  for (const n of [PARCELS, OWNERS, EXEMPTIONS, SALES]) {
+  for (const n of [PARCELS, OWNERS, EXEMPTIONS, SALES, ...rolls.map((r) => r.n)]) {
     const r = caps[n].receipt;
     provenance[n] = { prepare_prefix: caps[n].prefix, capture_id: r.captureId, captured_at: r.capturedAt, tool: r.tool ?? null, request_url: r.request?.url ?? null };
   }
@@ -298,6 +332,16 @@ export async function split(opts) {
     if (!pid) { stats.sales_records_without_parcel++; continue; }
     if (keep(pid)) await buckets.put(pid, { s: SALES, a: r });
   }
+  for (const roll of rolls) {
+    stats[`${roll.n}_records`] = 0;
+    stats[`${roll.n}_records_without_parcel`] = 0;
+    for await (const r of dbfRecords(roll.zip.file, roll.dbf)) {
+      stats[`${roll.n}_records`]++;
+      const pid = r.STRAP;
+      if (!pid || !strapRows.has(pid)) { stats[`${roll.n}_records_without_parcel`]++; continue; }
+      if (keep(pid)) await buckets.put(pid, { s: roll.n, a: r });
+    }
+  }
   if (lookup) {
     for await (const e of registeredSeeds(lookup.file, lookup.receipt.properties)) {
       stats.registered_entries++;
@@ -330,18 +374,21 @@ export async function split(opts) {
       const groups = new Map();
       for (const r of recs) {
         if (r.s === REGISTERED) continue;
-        const name = r.s === SALES ? SALES : `${r.s}-${pageNo(pages[r.s][r.p])}`;
+        const name = r.s === SALES || rollYear(r.s) != null ? r.s : `${r.s}-${pageNo(pages[r.s][r.p])}`;
         if (!groups.has(name)) groups.set(name, { s: r.s, p: r.p, rows: [] });
         groups.get(name).rows.push(r.a);
       }
       const names = [...groups.keys()].sort((x, y) => {
-        const o = (n) => [PARCELS, OWNERS, EXEMPTIONS, SALES].indexOf(groups.get(n).s);
+        const o = (n) => { const i = [PARCELS, OWNERS, EXEMPTIONS, SALES].indexOf(groups.get(n).s); return i >= 0 ? i : 4; };
         return o(x) - o(y) || (x < y ? -1 : x > y ? 1 : 0);
       });
       const files = []; const captures = [];
       for (const name of names) {
         const g = groups.get(name);
-        const body = g.s === SALES
+        const roll = rolls.find((x) => x.n === g.s);
+        const body = roll
+          ? { parcel_identifier: pid, source: g.s, request: roll.request, page: { file: roll.zip.name, member: roll.dbf.name, sha256: roll.zip.sha256, prepare_key: `${caps[g.s].prefix}${roll.zip.name}` }, rows: g.rows }
+          : g.s === SALES
           ? { parcel_identifier: pid, source: SALES, request: SALES_REQUEST, page: { file: salesZip[0].name, member: dbf.name, sha256: salesZip[0].sha256, prepare_key: `${caps[SALES].prefix}${salesZip[0].name}` }, rows: g.rows }
           : { parcel_identifier: pid, source: g.s, request: pages[g.s][g.p].request, page: pageMeta(g.s, pages[g.s][g.p]), rows: g.rows };
         captures.push({ name, path: `captures/${name}.json`, type: 'json' });

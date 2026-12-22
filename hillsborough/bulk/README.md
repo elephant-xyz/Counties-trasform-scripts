@@ -30,6 +30,7 @@ All under `s3://elephant-oracle-prepare/prepare/fl/hillsborough/` (us-east-1). `
 | `hcpa-owners` | `bulk/95374796…` | layer 5 (Owners): FOLIO, OWNER_NUM, OWNER_NAME, 423 pages (11 Dec 2026) | 844,844 |
 | `hcpa-exemptions` | `bulk/3daa79c2…` | layer 3 (Exemptions), 327 pages (26 Nov 2026) | 651,230 |
 | `hcpa-sales` | `bulk/faf08e81…` | `allsales_09_18_2026.zip` from the HCPA downloads page: `allsales.dbf`, every recorded sale | 2,453,187 |
+| `hcpa-roll-<YYYY>` | not archived yet (see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
 | `registered-seeds` | `registered-seeds/baguqeerawjou…w7h7rcua/` | The Seeds and boundaries of the published County group (Atlas #330), built by `_shared/registered-seeds/build.py --geometry --requests` | 528,620 |
 
 The ArcGIS captures are `collect_arcgis.py` page archives (`hillsborough/capture/collect_arcgis.py`): each
@@ -37,6 +38,27 @@ The ArcGIS captures are `collect_arcgis.py` page archives (`hillsborough/capture
 (`source_http_request`), row count and response sha256. The split checks every file against its receipt and every page
 body against its manifest line. Row counts were checked against the service (`returnCountOnly`) on the day of the pull.
 Layer 1 (Land) and layer 2 (Extra features) are not used by any rule here and are not archived.
+
+### Prior roll years (`hcpa-roll-<YYYY>`)
+
+Layer 0 holds one roll year (`--tax-year`, 2026). HCPA publishes every earlier October roll since 2004 as a parcel
+shapefile on its downloads page (`https://downloads.hcpafl.org/?subfolder=_shapefile_archives`; "archived in the Fall
+so they best reflect tax values after TRIM notices, corrections and appeals", `READ_ME_shapefile_archives.docx`).
+Each archive is one source, `--source hcpa-roll-<YYYY>=<dir>`, any number of them, all of a year before `--tax-year`.
+Its capture folder holds `<YYYY>_10_parcels.zip` and a receipt whose `request` is the download postback (the split
+refuses anything else; it becomes the capture's request):
+
+```json
+{"method": "POST", "url": "https://downloads.hcpafl.org/?subfolder=_shapefile_archives",
+ "headers": {"content-type": "application/x-www-form-urlencoded"},
+ "body": "__EVENTTARGET=grdFiles%24ctl00%24ctl46%24ctl00&__EVENTARGUMENT="}
+```
+
+(`ctl46` is `2025_10_parcels.zip` on 22 Dec 2026: the target is the file's row on the page, `ctl04` for 2004 up in
+steps of 2.) Rows are joined by `STRAP`; rows whose STRAP is not in layer 0 are counted
+(`hcpa-roll-<YYYY>_records_without_parcel`). The split reads only the parcel table (some archives also hold
+`<YYYY>_10_historic.dbf`). Field names are the same from 2010 to 2025 (checked: 2010, 2020, 2025); 2010 and 2020
+store values as dBASE floats (`4.62860400000e+006`), rounded to cents by the handler.
 
 ### Join keys
 
@@ -77,10 +99,12 @@ exemptions follow the HCPA overlays of `bulk/handler.js`.
 | location | layer 0 | township / range / section from the `STRAP` (lexicon #238 moved them off the address); `block` null |
 | lot | layer 0 | `ACREAGE` -> `lot_area_sqft`, `lot_size_acre`, `lot_type` |
 | tax | layer 0 | tax year 2026 (`--tax-year`): market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, exemption `EXF` (`ASD_VAL - EXF = TAX_VAL` on every row), land `LAND`, building `BLDG` |
+| tax (prior years) | `hcpa-roll-<YYYY>` | one tax per archive, tax year YYYY, newest first: market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, land `LAND`, building `BLDG`. No exemption amount: the archives' `EXF` is the extra-features value (`JUST = LAND + BLDG + EXF`), not layer 0's exemption total |
 | tax_jurisdiction + tax_exemption | layer 3 | one county jurisdiction on the tax row; one exemption per row (`EX_CODE` -> type as `bulk/sources/hcpa-exemptions-arcgis.json`, `EX_VALUE`) |
 | sales_history + deed | allsales.dbf, layer 0 | every dated record of the file (`S_DATE`, `S_AMT`, `QU` / `REA_CD` -> `sale_type`, `S_TYPE` -> `deed_type`, book / page / `DOC_NUM`), plus layer 0's `SALE1`–`SALE3` that the file (cut 18 Sep 2026) does not have; book `0` dropped |
 | person / company + mailing_address | layer 5, layer 0 | every owner name of layer 5 (`OWNER_NUM` order; layer 0 `OWNER` when layer 5 has none) through the statewide `owner()` with the county's measured name style; linked to the newest dated sale (or to one undated sale when there is none); mailing address (a lexicon `normalized_address`) from `ADDR_1`, `ADDR_2`, `CITY`, `STATE`, `ZIP`, `COUNTRY`: the street line split by the shared address-repair rules (street parts null for a PO box, care-of line or foreign address), city / state / ZIP from their columns when they pass the lexicon patterns (a foreign address keeps only its city). None for a masked (confidential) owner |
-| structure | layer 0 | `number_of_buildings` = `tBLDGS`, `number_of_stories` = `tSTORIES` |
+| structure | layer 0 | `number_of_buildings` = `tBLDGS`, `number_of_stories` = `tSTORIES`; one building: `exterior_wall_material_primary` from `B1_EXT_DSC` (Masonry / Wd-Mtl Frm: Stucco -> Stucco, Concrete Block, Brick, Metal -> Metal Siding, Precast Panel -> Precast Concrete; Wood/Masonry, Alum/Vinyl and Asbestos Siding name no one lexicon material: null). A condominium unit or townhouse (`tBLDGS` 0, its building in `B1_`) gets the structure for its wall, without a building count |
+| layout | layer 0 | the first three buildings (`B1_`–`B3_`). Rooms: `Bedroom` x `B<k>_BEDS`, `Full Bathroom` x whole `B<k>_BATHS`, one `Half Bathroom / Powder Room` for a .5 (HCPA counts a half bath as 0.5); a count of 100 or more gives no rooms. One building: rooms off the property (`space_type_index` 1, 2, …). Several: one `Building` layout each (`building_number`, `built_year` `B<k>_YRBUILT`, `livable_area_sq_ft` `B<k>_HEATSF`, `total_area_sq_ft` `B<k>_GROSSSF`), its rooms under it (`k.1`, `k.2`, …) and its exterior wall as its own structure (`layout_has_structure`) |
 | geometry | registered-seeds | the published boundaries, verbatim (see above) |
 
 Every entity is linked to the request it was read from (`<class>_has_source_http_request`, one `source_http_request_<n>`
@@ -144,6 +168,22 @@ zips average about 6 KB (about 3.3 GB for the county), with about 4 captures eac
 The zips use the `county-archive-hillsborough-fl-to-elephant-county` mapping, whose next version must be registered with `hillsborough/bulk/handler.js` (today it runs the generic `bulk/handler.js`).Each source is one capture (the split refuses a folder of several). After the next County
 publish, rebuild the lookup from the new group before the run after it.
 
+## Validation (22 Dec 2026: layout, exterior wall, prior roll years; elephant-cli v2.10.0, lexicon #238 County)
+
+200 seeded-random STRAPs of the 13 Dec split (`spl-b198de91…`), split again from the archived sources plus local
+copies of the 2025, 2020 and 2010 October archives (receipts as above), then `transform --embed-captures` + `validate`
+(offline, County `bafkreia2wflsvhxbz55aqzk6o6bz224376jpafrhajofjrhh5capx5neim`). Every capture the split wrote
+before is byte for byte the same; each parcel gains one `hcpa-roll-<YYYY>` capture per archive that has it.
+
+| | before (main) | after |
+|---|---|---|
+| layout | 0 | 948 on 172 parcels (10 Building layouts) |
+| structure | 157 on 157 parcels | 192 on 184 parcels (165 with an exterior wall) |
+| tax | 200 (2026) | 754: 2026 x 200, 2025 x 200, 2020 x 189, 2010 x 165 |
+| valid | 184 / 200 | 184 / 200 (the same 16 fail on `property_has_address`, as before) |
+
+Every other class is unchanged.
+
 ## Validation (11 Dec 2026, elephant-cli build-b0647e9, `package --embed-captures --offline`, lexicon #225 schemas)
 
 305 parcels (every 1,762nd published STRAP present in layer 0, plus 5 new STRAPs): 305/305 package; 300/300
@@ -157,5 +197,11 @@ decoding each document); the only requests without a page are the 301 published 
   The 15 new STRAPs have none.
 - **143 published parcels are not in today's layer 0** (see "Coverage") and get no zip.
 - **Confidential parcels** (3,124 blank STRAPs) are not written; Atlas never had them under a STRAP either.
-- **Not mapped**: grantor / grantee of `allsales.dbf`, layer 0's per-building columns (`B1_*`–`B3_*`: type, value,
-  exterior, condition, quality), land lines (layer 1) and extra features (layer 2).
+- **Not mapped**: grantor / grantee of `allsales.dbf`, layer 0's building value, condition and quality class
+  (`B<k>_VALUE`, `B<k>_COND`, `B<k>_QUALITY`: no lexicon field), buildings after the third (layer 0 has 3 slots), land
+  lines (layer 1) and extra features (layer 2).
+- **No utility**: heating / cooling is an HCPA structural element (`Heat/Ac`, e.g. "Central") that no free bulk file
+  carries: not layer 0, not the downloads page files, not the October archives. It is on the per-parcel property
+  search API (`https://gis.hcpafl.org/CommonServices/property/search/ParcelData?pin=<STRAP>`, `buildings[].constructionInfo`,
+  about 7 KB a parcel, with roof, interior walls, flooring and sub-areas) and in the paid CAMA extract (MAF CD, $125).
+  Mapping it needs that capture first.
