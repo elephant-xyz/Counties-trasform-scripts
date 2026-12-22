@@ -561,6 +561,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 export const SOURCE = 'hcad-real-acct-owner';
 export const PARCELS = 'hcad-parcels';
 export const EXEMPT = 'hcad-jur-exempt';
+export const BUILDINGS = 'hcad-building-land';
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -674,6 +675,127 @@ export function classify(a) {
 
 const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height', 'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
 const nulls = (keys) => Object.fromEntries(keys.map((k) => [k, null]));
+
+// ===================================== buildings =====================================
+// hcad-building-land capture (HCAD Real_building_land.zip): building_res / building_other (one row per building),
+// structural_elem1 (residential) / structural_elem2 (other) building elements, fixtures (rooms, stories) and
+// extra_features (site improvements). Only values HCAD states exactly are mapped; everything else stays null.
+// The lexicon requires these keys on every structure / layout / utility (null allowed except the layout booleans).
+const STRUCTURE_REQUIRED = ['architectural_style_type', 'attachment_type', 'exterior_wall_material_primary', 'exterior_wall_material_secondary',
+  'exterior_wall_condition', 'exterior_wall_insulation_type', 'flooring_material_primary', 'flooring_material_secondary', 'subfloor_material',
+  'flooring_condition', 'interior_wall_structure_material', 'interior_wall_surface_material_primary', 'interior_wall_surface_material_secondary',
+  'interior_wall_finish_primary', 'interior_wall_finish_secondary', 'interior_wall_condition', 'roof_covering_material', 'roof_underlayment_type',
+  'roof_structure_material', 'roof_design_type', 'roof_condition', 'roof_age_years', 'gutters_material', 'gutters_condition', 'roof_material_type',
+  'foundation_type', 'foundation_material', 'foundation_waterproofing', 'foundation_condition', 'ceiling_structure_material',
+  'ceiling_surface_material', 'ceiling_insulation_type', 'ceiling_height_average', 'ceiling_condition', 'exterior_door_material',
+  'interior_door_material', 'window_frame_material', 'window_glazing_type', 'window_operation_type', 'window_screen_material',
+  'primary_framing_material', 'secondary_framing_material', 'structural_damage_indicators'];
+const LAYOUT_REQUIRED = ['space_type', 'space_type_index', 'flooring_material_type', 'size_square_feet', 'has_windows', 'window_design_type',
+  'window_material_type', 'window_treatment_type', 'is_finished', 'furnished', 'paint_condition', 'flooring_wear', 'clutter_level',
+  'visible_damage', 'countertop_material', 'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements',
+  'pool_type', 'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues', 'is_exterior',
+  'pool_condition', 'pool_surface_type', 'pool_water_quality'];
+const UTILITY_REQUIRED = ['cooling_system_type', 'heating_system_type', 'public_utility_type', 'sewer_type', 'water_source_type',
+  'plumbing_system_type', 'plumbing_system_type_other_description', 'electrical_panel_capacity', 'electrical_wiring_type',
+  'hvac_condensing_unit_present', 'electrical_wiring_type_other_description', 'solar_panel_type', 'solar_panel_type_other_description',
+  'smart_home_features', 'smart_home_features_other_description', 'hvac_unit_condition', 'hvac_unit_issues'];
+
+// structural element (type code + HCAD category description, desc_r_06) -> lexicon field and value
+export const ELEMENT = {
+  FND: { field: 'foundation_type', values: { Slab: 'Slab on Grade', 'Crawl Space': 'Crawl Space', 'Partial Basement': 'Partial Basement',
+    'Full Basement': 'Full Basement', 'Piers 8 ft or Greater': 'Pier and Beam', 'Piers 8 ft or Greater with Enclosure': 'Pier and Beam' } },
+  // residential exterior wall; the mixed or unnamed ones (Frame / Concrete Blk, Aluminum / Vinyl, Stone, Shake Shingle, Asbestos) stay null
+  XWR: { field: 'exterior_wall_material_primary', values: { 'Brick / Veneer': 'Brick', 'Brick / Masonry': 'Brick', Stucco: 'Stucco' } },
+  // commercial exterior wall
+  XWC: { field: 'exterior_wall_material_primary', values: { 'Concr Block': 'Concrete Block', 'Metal, Light': 'Metal Siding', 'Metal, Sandwich': 'Metal Siding',
+    'Aluminum Siding': 'Metal Siding', 'Native Stone': 'Natural Stone' } },
+};
+// heating / cooling elements -> utility
+export const HVAC = {
+  HAC: { 'Central Heat/AC': { heating_system_type: 'Central', cooling_system_type: 'CentralAir' }, 'Central Heat': { heating_system_type: 'Central' } },
+  CLG: { 'Central / Forced': { cooling_system_type: 'CentralAir' } },
+};
+// fixtures (desc_r_05) -> room layouts, one per unit
+export const ROOMS = { RMB: 'Bedroom', RMF: 'Full Bathroom', RMH: 'Half Bathroom / Powder Room' };
+// extra features (desc_r_10 codes) -> site layouts: [space_type, is_exterior, extra fields]
+export const EXTRA = {
+  RRP5: ['Outdoor Pool', true, { pool_type: 'Concrete' }], RRP3: ['Outdoor Pool', true, { pool_type: 'Concrete' }],
+  RRP4: ['Outdoor Pool', true, { pool_type: 'Fiberglass' }], RRP1: ['Outdoor Pool', true, { pool_type: 'Vinyl', pool_surface_type: 'Vinyl Liner' }],
+  RRP2: ['Outdoor Pool', true, { pool_type: 'Vinyl' }], CSC1: ['Outdoor Pool', true, {}],
+  RRP9: ['Hot Tub / Spa Area', true, { spa_type: 'Heated' }],
+  RRG1: ['Detached Garage', true, {}], RRG2: ['Detached Garage', true, {}], RRG3: ['Detached Garage', true, {}], RRG4: ['Detached Garage', true, {}],
+  CRG4: ['Detached Garage', true, {}], CRG5: ['Detached Garage', true, {}],
+  CRG1: ['Attached Garage', false, {}], CRG2: ['Attached Garage', false, {}], CRG3: ['Attached Garage', false, {}],
+  RRC1: ['Carport', true, {}], CRC1: ['Carport', true, {}],
+  RRS1: ['Shed', true, {}], RRS2: ['Shed', true, {}], CSH1: ['Shed', true, {}], CSH2: ['Shed', true, {}], CSH3: ['Shed', true, {}], CSH4: ['Shed', true, {}],
+  RAP1: ['Barn', true, {}], RAP2: ['Barn', true, {}], RAP3: ['Barn', true, {}], RAP4: ['Barn', true, {}], RAP5: ['Barn', true, {}], RAP6: ['Barn', true, {}],
+  RAB1: ['Barn', true, {}], RAB2: ['Barn', true, {}], RAD1: ['Barn', true, {}],
+  CRP1: ['Open Porch', true, {}], CRP3: ['Open Porch', true, {}], CSM7: ['Open Porch', true, {}], RSM7: ['Open Porch', true, {}],
+  CRP2: ['Enclosed Porch', false, {}], CRP4: ['Enclosed Porch', false, {}], RSM1: ['Screened Porch', true, {}],
+  RSM5: ['Deck', true, {}], CSM5: ['Deck', true, {}],
+};
+const SOLAR = /^(RSP1|CSP\d)$/; // Solar Photovoltaic Panel, Solar Module System
+const MAX_UNITS = 30; // a room or feature count above this is not a count of spaces (none in the 2026 file for rooms)
+const posInt = (v) => { const n = num(v); return n != null && Number.isInteger(n) && n > 0 ? n : null; };
+const yearOf = (v) => { const n = num(v); return n != null && Number.isInteger(n) && n >= 1700 && n <= 2100 ? n : null; };
+
+/**
+ * The account's buildings from the hcad-building-land capture.
+ * bcap.records: { building_res, building_other, structural_elem1, structural_elem2, fixtures, extra_features } (rows as in the file).
+ * Returns { buildings: [{ n, row, structure, structureFrom, utility, utilityFrom, rooms: [{type, row}], stories }], extras: [{type, exterior, fields, row}],
+ * solar: row | null }, buildings in bld_num order (residential first on a tie).
+ */
+export function buildingsOf(bcap, id, stats = {}) {
+  const recs = bcap.records || {};
+  const check = (r, file) => { if (str(r.acct) !== id) throw new Error(`${id}: ${file} row for account ${str(r.acct)}`); return r; };
+  const bld = [
+    ...(recs.building_res || []).map((r) => ({ kind: 'res', row: check(r, 'building_res') })),
+    ...(recs.building_other || []).map((r) => ({ kind: 'other', row: check(r, 'building_other') })),
+  ].sort((a, b) => (num(a.row.bld_num) - num(b.row.bld_num)) || (a.kind === 'res' ? -1 : 1));
+  const byNum = new Map();
+  for (const b of bld) { const k = str(b.row.bld_num); byNum.set(k, byNum.has(k) ? null : b); } // null: the number is ambiguous
+  const elems = [...(recs.structural_elem1 || []).map((r) => ['res', check(r, 'structural_elem1')]), ...(recs.structural_elem2 || []).map((r) => ['other', check(r, 'structural_elem2')])];
+  const buildings = bld.map((b, i) => {
+    const structure = {}; const structureFrom = {}; const utility = {}; const utilityFrom = {};
+    for (const [kind, e] of elems) {
+      if (kind !== b.kind || str(e.bld_num) !== str(b.row.bld_num)) continue;
+      const type = str(e.type), cat = str(e.category_dscr);
+      const el = ELEMENT[type];
+      if (el) {
+        const v = el.values[cat];
+        if (v && structure[el.field] == null) { structure[el.field] = v; structureFrom[el.field] = [[e, 'type'], [e, 'category_dscr']]; } else if (!v) bump(stats, `element_not_mapped_${type}`);
+      }
+      const hv = HVAC[type] && HVAC[type][cat];
+      if (hv) for (const [f, v] of Object.entries(hv)) if (utility[f] == null) { utility[f] = v; utilityFrom[f] = [[e, 'type'], [e, 'category_dscr']]; }
+    }
+    return { n: i + 1, kind: b.kind, row: b.row, structure, structureFrom, utility, utilityFrom, rooms: [], stories: null };
+  });
+  const forNum = (k) => { const b = byNum.get(k); return b ? buildings.find((x) => x.row === b.row) : null; };
+  for (const f of recs.fixtures || []) {
+    check(f, 'fixtures');
+    const type = str(f.type);
+    if (!ROOMS[type] && type !== 'STC') continue;
+    const b = forNum(str(f.bld_num));
+    if (!b) { bump(stats, 'fixture_building_unknown'); continue; }
+    const units = num(f.units);
+    if (type === 'STC') { if (units != null && units > 0 && b.stories == null) b.stories = { value: units, row: f }; continue; }
+    const k = posInt(units);
+    if (k == null || k > MAX_UNITS) { if (units) bump(stats, `fixture_units_not_a_count_${type}`); continue; }
+    for (let j = 0; j < k; j++) b.rooms.push({ type: ROOMS[type], row: f });
+  }
+  const extras = []; let solar = null;
+  for (const x of recs.extra_features || []) {
+    check(x, 'extra_features');
+    const cd = str(x.cd);
+    if (SOLAR.test(cd)) { solar = solar || x; continue; }
+    const e = EXTRA[cd];
+    if (!e) continue;
+    const k = posInt(x.count) || 1;
+    for (let j = 0; j < Math.min(k, MAX_UNITS); j++) extras.push({ type: e[0], exterior: e[1], fields: e[2], row: x });
+  }
+  bump(stats, 'buildings', buildings.length);
+  return { buildings, extras, solar };
+}
 
 // ===================================== tax jurisdictions =====================================
 // jurisdiction_type only where the HCAD name says it; anything else (TIRZ, ESD, PID, education department ...) null.
@@ -1143,8 +1265,9 @@ export function recorder(map, capture, name = SOURCE) {
  * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
  * source values as mapped work (recorder). pcap: captures/hcad-parcels.json (geometriesOf), or null: no geometry.
  * ecap: captures/hcad-jur-exempt.json (exemptionsOf), or null: no tax_exemption.
+ * bcap: captures/hcad-building-land.json (buildingsOf), or null: no structure, layout or utility.
  */
-export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null, ecap = null) {
+export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null, ecap = null, bcap = null) {
   const recs = cap.records || {};
   const rows = recs.real_acct || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} real_acct rows (expected exactly 1)`);
@@ -1317,6 +1440,62 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pc
     bump(stats, `owner_written_${o.kind}`);
   }
 
+  // buildings (hcad-building-land capture). One building: property -> structure, utility and its room layouts. Several:
+  // property -> Building layout n -> structure n, utility n and its room layouts. Site features (pools, garages, sheds,
+  // porches ...) are layouts of the property; solar panels go on the property's utility (one building) or on a utility
+  // of its own linked from the property when there are several buildings or none.
+  if (bcap) {
+    const breq = sourceRequest(bcap.source.request.url);
+    const bbase = { source_http_request: breq };
+    const recordB = recorder(map, bcap, BUILDINGS);
+    const bent = (name, obj, from = {}) => { entities.push({ name, obj: { ...bbase, ...obj } }); recordB(name, obj, from); return name; };
+    const { buildings, extras, solar } = buildingsOf(bcap, id, stats);
+    const solarFields = solar ? { solar_panel_present: true, solar_panel_type: 'Photovoltaic' } : {};
+    const solarFrom = solar ? { solar_panel_present: [[solar, 'cd']], solar_panel_type: [[solar, 'cd']] } : {};
+    let li = 0;
+    const layout = (fields, from) => bent(`layout_${++li}`, { ...nulls(LAYOUT_REQUIRED), is_finished: true, is_exterior: false, ...fields }, from);
+    const rooms = (b, parent, type, prefix) => {
+      const counter = {};
+      for (const r of b.rooms) {
+        counter[r.type] = (counter[r.type] || 0) + 1;
+        rel(type, parent, layout({ space_type: r.type, space_type_index: `${prefix}${counter[r.type]}`, ...(buildings.length > 1 ? { building_number: b.n } : {}) },
+          { space_type: [[r.row, 'type']], space_type_index: [[r.row, 'units']] }));
+      }
+    };
+    const structureOf = (b) => ({ obj: { ...nulls(STRUCTURE_REQUIRED), ...b.structure, ...(b.stories ? { number_of_stories: b.stories.value } : {}) },
+      from: { ...b.structureFrom, number_of_stories: b.stories ? [[b.stories.row, 'units']] : [] } });
+    const hasUtility = (b) => Object.keys(b.utility).length > 0;
+    if (buildings.length === 1) {
+      const b = buildings[0];
+      const s = structureOf(b);
+      rel('property_has_structure', prop, bent('structure', { ...s.obj, number_of_buildings: 1 }, s.from));
+      if (hasUtility(b) || solar) rel('property_has_utility', prop, bent('utility', { ...nulls(UTILITY_REQUIRED), ...b.utility, ...solarFields }, { ...b.utilityFrom, ...solarFrom }));
+      rooms(b, prop, 'property_has_layout', '');
+    } else {
+      for (const b of buildings) {
+        const r = b.row;
+        const built = yearOf(r.date_erected), heat = posInt(r.heat_ar);
+        const L = layout({ space_type: 'Building', space_type_index: String(b.n), building_number: b.n, ...(built ? { built_year: built } : {}), ...(heat ? { heated_area_sq_ft: heat } : {}) },
+          { space_type: [[r, 'bld_num']], space_type_index: [[r, 'bld_num']], building_number: [[r, 'bld_num']], built_year: [[r, 'date_erected']], heated_area_sq_ft: [[r, 'heat_ar']] });
+        rel('property_has_layout', prop, L);
+        if (Object.keys(b.structure).length || b.stories) {
+          const s = structureOf(b);
+          rel('layout_has_structure', L, bent(`structure_${b.n}`, s.obj, s.from));
+        }
+        if (hasUtility(b)) rel('layout_has_utility', L, bent(`utility_${b.n}`, { ...nulls(UTILITY_REQUIRED), ...b.utility }, b.utilityFrom));
+        rooms(b, L, 'layout_has_layout', `${b.n}.`);
+      }
+      if (solar) rel('property_has_utility', prop, bent('utility', { ...nulls(UTILITY_REQUIRED), ...solarFields }, solarFrom));
+    }
+    const counter = {};
+    for (const x of extras) {
+      counter[x.type] = (counter[x.type] || 0) + 1;
+      rel('property_has_layout', prop, layout({ space_type: x.type, space_type_index: `${counter[x.type]}`, is_finished: false, is_exterior: x.exterior, ...x.fields },
+        { space_type: [[x.row, 'cd']], space_type_index: [[x.row, 'count']], is_exterior: [[x.row, 'cd']], ...Object.fromEntries(Object.keys(x.fields).map((f) => [f, [[x.row, 'cd']]])) }));
+    }
+    bump(stats, 'layouts_written', li);
+  }
+
   // parcel shapes (hcad-parcels capture): one geometry per outer ring, linked from the Seed's parcel, citing Parcels.zip
   if (pcap) {
     const greq = sourceRequest(pcap.source.request.url);
@@ -1351,7 +1530,12 @@ export async function handler(ctx) {
     ecap = JSON.parse(await ctx.readCapture(EXEMPT));
     if (ecap.parcel_identifier !== pid) throw new Error(`capture ${EXEMPT} is for ${ecap.parcel_identifier}, not ${pid}`);
   }
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap, ecap);
+  let bcap = null;
+  if (listed.includes(BUILDINGS)) {
+    bcap = JSON.parse(await ctx.readCapture(BUILDINGS));
+    if (bcap.parcel_identifier !== pid) throw new Error(`capture ${BUILDINGS} is for ${bcap.parcel_identifier}, not ${pid}`);
+  }
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap, ecap, bcap);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

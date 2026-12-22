@@ -10,7 +10,7 @@ Central Appraisal District (HCAD) files and GIS parcel shapes archived in Oracle
 | `handler.js` | Per-account County handler for `elephant-cli package` (self-contained ES module, about 60 KB) |
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
-| `test/handler.test.mjs`, `test/owners-deeds.test.mjs`, `test/shapes.test.mjs`, `test/exemptions.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
+| `test/handler.test.mjs`, `test/owners-deeds.test.mjs`, `test/shapes.test.mjs`, `test/exemptions.test.mjs`, `test/buildings.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
 
 ## Raw source
 
@@ -67,6 +67,26 @@ HCAD served this file a week after `Real_acct_owner.zip` (13 Dec); both are the 
 unit codes. Each account with `jur_exempt` rows gets `captures/hcad-jur-exempt.json` (its `jur_exempt` and `jur_value`
 rows, and for each of its units the rate rows of its own categories, or the unit's first row when none is listed).
 
+### Buildings (`hcad-building-land`, optional)
+
+`s3://elephant-oracle-prepare/prepare/tx/harris/hcad-building-land/bulk/64bf3f53eab44f79fbd871299e283de0191b71775e667c928bf0751acc4d5ba4/`
+(`receipt.json`: captured 2026-12-22 from `GET https://download.hcad.org/data/CAMA/2026/Real_building_land.zip`, 234,690,916
+bytes, Last-Modified 20 Dec 2026, kept whole with `Real_building_land.zip.receipt.json`; HCAD's code tables
+`Code_description_real.zip` from the same folder kept beside it). The split reads these members:
+
+| Member | Rows | Used for |
+|---|---|---|
+| `building_res.txt.gz` | 1,318,782: one per residential building (`bld_num`, `date_erected`, `heat_ar` ...) | Building layouts (several buildings) |
+| `building_other.txt.gz` | 162,395: one per other building | same |
+| `structural_elem1.txt.gz` | 8,885,428: residential elements (`type` + `category_dscr`: FND, XWR, HAC, CDU, GRD ...) | structure, utility |
+| `structural_elem2.txt.gz` | 1,613,086: other buildings' elements (XWC, CLG, HTG, CON ...) | structure, utility |
+| `fixtures.txt.gz` | 8,141,629: per building (`type`, `units`: RMB bedrooms, RMF / RMH baths, STC stories ...) | room layouts, stories |
+| `extra_features.txt.gz` | 1,313,720: site features (`cd`, `count`) | site layouts, solar |
+
+`extra_features.txt` has 198 rows cut by a line break inside `l_dscr`; the split rejoins each with that break (two
+pieces that make exactly one row). `exterior.txt`, `extra_features_detail1/2.txt`, `land.txt` and `land_ag.txt` are only
+in the zip.
+
 The earlier capture `01fc4b0c8ffa1b1bc65c5edf7ee7adde73d97cdf568c934a2cabd92913fa3d0b/` (13 Nov, without `owners.txt`
 and `deeds.txt`) still splits: the split logs the missing members, lists them in `split-summary.json`
 (`missing_members`) and the zips carry no owners or deeds, so the group has no sales_history, deed, person or company.
@@ -115,6 +135,7 @@ against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>
 | person, company | `owners.txt` | Every owner line in `ln_num` order through `harrisOwner` (same file; it uses fl-statewide `owner`/`isMask`, inlined in the handler): Texas organisation words and the Florida list make a company (name as written), otherwise a person from the first owner of the line ("LAST FIRST MIDDLE"); the same parsed owner once. Not written: confidentiality masks, placeholders (`CURRENT OWNER`, `UNKNOWN` ...), non-names. `pct_own` and `aka` have no lexicon home. Linked from the latest dated sales_history (`sales_history_has_person` / `sales_history_has_company`); an account with owners but no usable deed gets one undated sales_history carrying them |
 | geometry | `hcad-parcels` | One geometry per outer ring of every GIS feature whose `HCAD_NUM_1` is the account (fid order, then ring order), `polygon` = the ring as `{latitude, longitude}` points, closed as written; linked from the Seed's `parcel` (`parcel_has_geometry`), citing `GET .../GIS/Parcels.zip` (`geometry_has_source_http_request`). As published before 9 Dec (`harris/transform/harris-tx/transform.mjs`). Holes have no lexicon home and are dropped; a ring of fewer than 4 points (1 in the county) and the same ring twice on one account (7) are not written. No `latitude`/`longitude`: those are a point, and HCAD gives none |
 | tax_exemption | `hcad-jur-exempt` | One per `jur_exempt.txt` row (unit, category) of the account, linked from that unit's tax_jurisdiction (`tax_jurisdiction_has_tax_exemption`), citing `GET .../CAMA/2026/Real_jur_exempt.zip`. `tax_year` = the roll year (`yr`), `exemption_value` = `exempt_val`, `taxable_value_amount` = the unit's `taxable_val` (`jur_value.txt`), `tax_rate` = the unit's `curr` (rate per $100 of value, which is a percent). `exemption_type` only where the HCAD category is a lexicon type: residential homestead (RES, PAR, APR, FIR) `Homestead`; over-65 (OVR, POV, APO, SUR) `Senior`; disability, disabled veterans and surviving spouses (DIS, PDS, APD, V11..V24, VS1..VS4, VTX, VCH, SSA, SSD, SSP, SST, STT, STX) `Wid/Vet/Dis`; LIH `Affordable Housing`; any other category (TOT, SOL, UND, POL, PRO, CCF, HIS ...) null with its value. Not written: `NONE` rows, an exact duplicate row, a unit that is not one of the account's `jurs` codes (`exemption_unit_not_in_jurs`), or an account with no 2026 tax row (no jurisdictions) |
+| structure, utility, layout | `hcad-building-land` | Only values HCAD states exactly; every other lexicon field null. **structure** (per building): `foundation_type` from FND (Slab `Slab on Grade`, Crawl Space, Partial / Full Basement, Piers 8 ft or greater `Pier and Beam`); `exterior_wall_material_primary` from XWR (Brick / Veneer, Brick / Masonry `Brick`; Stucco) and XWC (Concr Block `Concrete Block`; Metal, Light / Metal, Sandwich / Aluminum Siding `Metal Siding`; Native Stone `Natural Stone`), mixed or unnamed walls (Frame / Concrete Blk, Aluminum / Vinyl, Stone, Shake Shingle, Brick / Stone ...) null; `number_of_stories` from STC. HCAD gives no roof, floor, window or framing material. **utility**: HAC Central Heat/AC `heating_system_type` Central + `cooling_system_type` CentralAir, Central Heat `Central`; CLG Central / Forced `CentralAir`; A/C Only, None, HTG null; a solar panel (RSP1, CSP*) `solar_panel_present` true, `solar_panel_type` Photovoltaic. **layout**: one per bedroom (RMB `Bedroom`), full bath (RMF `Full Bathroom`) and half bath (RMH `Half Bathroom / Powder Room`) unit (whole numbers up to 30); site features by code (pools `Outdoor Pool` with `pool_type` where the code names it, RRP9 `Hot Tub / Spa Area`, detached / attached garages, carports, sheds, barns, open / enclosed / screened porches, decks), `count` of each, `is_exterior` false only for attached garages and enclosed porches, `is_finished` false for site features and true for buildings and rooms (the lexicon needs a boolean; HCAD does not say). One building: property -> structure (`number_of_buildings` 1), utility and room layouts. Several: property -> `Building` layout per building (`building_number`, `built_year` = `date_erected`, `heated_area_sq_ft` = `heat_ar`) -> its structure, utility and room layouts (`layout_has_*`); a solar panel then on a property utility. Site layouts hang on the property. Each cites `GET .../CAMA/2026/Real_building_land.zip` |
 | property_improvement | `permits.txt` | Permits v1 rules (`harris/transform/harris-tx-permits/transform.mjs`, Atlas 165): only rows with an issuing agency in `desc_r_12`; HCAD field checks (`000`/blank agency) and categories 09, 39, 16, 35, 50, 60 are not permits. `permit_number` when `id` has 6+ digits, `improvement_type`/`action` from the category, `permit_issue_date` (12/30/1899 = none) |
 
 Every entity links (`<class>_has_source_http_request`) to the `source_http_request` entity it was read from: the
@@ -143,14 +164,6 @@ constants (`permit_required`), the address repaired from the Seed (`address_1`) 
 
 ## Known gaps (need a person)
 
-- **Building detail needs a capture:** HCAD publishes every building's detail in `GET
-  https://download.hcad.org/data/CAMA/2026/Real_building_land.zip` (234,690,916 bytes, Last-Modified 20 Dec 2026):
-  `building_res.txt` / `building_other.txt` (one row per building: quality, year built and remodelled, living / gross /
-  base area, structure type), `structural_elem1.txt` / `structural_elem2.txt` (foundation, exterior wall, roof, heating,
-  cooling ... per building), `fixtures.txt` (bedrooms, baths, stories, fireplaces ...), `exterior.txt` (sub-areas),
-  `extra_features*.txt` (pools, sheds, paving), `land.txt`. No capture in Oracle prepare holds it, so the group has no
-  structure, layout or utility. Code tables: `Code_description_real.zip` (173,650 bytes) from the same folder.
-
 - **Shapes need both captures:** without `--source hcad-parcels` the zips carry no shapes and the group has no
   geometry, as before. Each ring adds 3 output files (geometry, `parcel_has_geometry`, its request link).
 - **Same-day transfers:** two instruments recorded on the same day are two sales_history entities with the same
@@ -172,9 +185,11 @@ aws --profile oracle-prepare s3 cp --recursive \
 aws --profile oracle-prepare s3 cp --recursive \
   s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/19c94ec211ccfd834012ba05f2001175dd04a0b88d5a0331f653de04c516225e/ raw/hcad-parcels/
 aws --profile oracle-prepare s3 cp --recursive \
+  s3://elephant-oracle-prepare/prepare/tx/harris/hcad-building-land/bulk/64bf3f53eab44f79fbd871299e283de0191b71775e667c928bf0751acc4d5ba4/ raw/hcad-building-land/
+aws --profile oracle-prepare s3 cp --recursive \
   s3://elephant-oracle-prepare/prepare/tx/harris/hcad-jur-exempt/bulk/21b2927f5f29bb035b8d567d6358132e2fe71be8c2f4dcc94ec5af0afe0bcd83/ raw/hcad-jur-exempt/
 node harris/bulk/split.mjs --source hcad-real-acct-owner=raw/hcad --source hcad-parcels=raw/hcad-parcels \
-  --source hcad-jur-exempt=raw/hcad-jur-exempt --out zips/ \
+  --source hcad-jur-exempt=raw/hcad-jur-exempt --source hcad-building-land=raw/hcad-building-land --out zips/ \
   [--parcels list.txt] [--limit N] [--tmp <dir>]
 elephant-cli package --input-zip zips/<acct>.zip --handler harris/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<acct> --json
