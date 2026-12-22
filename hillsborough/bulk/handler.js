@@ -825,6 +825,9 @@ const EXEMPTION_TYPE = {
  * cannot repair is not written (counted as address_repair_reason_*): lexicon #238 makes property_has_address
  * required, so that County group does not validate. No address part is invented.
  */
+// The condo markers the lexicon's property_has_address rule ties to a unit (held when the address has none, see below)
+const HELD_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+const HELD_FORMS = new Set(['ApartmentUnit', 'Loft']);
 export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
   const street = siteStreet(a);
   if (!street) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
@@ -837,17 +840,35 @@ export function siteAddress(a, prop, req, stats, homesAtStreetAddress = 1) {
     if (p.status === 'parsed' && p.fields.street_number === '1' && p.fields.street_name) { parsed = { ...p, fields: { ...p.fields, street_number: null } }; streetOnly = true; }
   }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
-  if (!reason && unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress }) && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
+  const needsUnit = !reason && !parsed.fields.unit_identifier
+    && unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress });
+  // A condo whose site address (SITE_ADDR, the postal address) has no unit, e.g. a townhouse or villa condo with its
+  // own house number: decision of 22 Dec, as Clark (#997) and Cobb (#1009). The address is written without a unit and
+  // the condo markers the lexicon's property_has_address rule ties to a unit are held: ownership_estate_type
+  // Condominium / Cooperative (DOR 04 / 05) and an ApartmentUnit / Loft structure_form. property_type and usage stay as
+  // the roll says. Counted as condo_estate_held_no_unit. A property_type Unit, or a street address shared by 2 or more
+  // homes (decision D3), still needs its unit: no address. The legal description's unit is never taken. The estate is
+  // held only when the address is then written (checked below).
+  const hold = needsUnit && prop.property_type !== 'Unit'
+    && !unitRequired({ propertyType: prop.property_type, structureForm: HELD_FORMS.has(prop.structure_form) ? null : prop.structure_form, homesAtStreetAddress });
+  if (needsUnit && !hold) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   const f = { ...parsed.fields };
   const words = (s) => String(s ?? '').toUpperCase().replace(/[.,#]/g, ' ').split(/\s+/).filter(Boolean);
   const src = words(street);
+  // a held condo whose address is refused anyway keeps its estate and its reason, as before
+  const refuse = (r) => { bump(stats, hold ? 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND' : r); return null; };
   if ((!streetOnly && String(f.street_number).toUpperCase() !== src[0]) || !words(f.street_name).every((w) => src.includes(w))) {
-    bump(stats, 'address_repair_disagrees_with_source'); return null;
+    return refuse('address_repair_disagrees_with_source');
   }
   if (!f.postal_code && zip) f.postal_code = zip;
   for (const [k, v] of [['city_name', city ? city.toUpperCase() : null], ['state_code', 'FL']]) if (!f[k] && v && !schemaProblem({ ...f, [k]: v })) f[k] = v;
-  if (schemaProblem(f)) { bump(stats, 'address_repair_reason_SCHEMA_PATTERN_FAIL'); return null; }
+  if (schemaProblem(f)) return refuse('address_repair_reason_SCHEMA_PATTERN_FAIL');
+  if (hold) {
+    if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+    if (HELD_FORMS.has(prop.structure_form)) prop.structure_form = null;
+    bump(stats, 'condo_estate_held_no_unit');
+  }
   bump(stats, 'address_repaired');
   if (streetOnly) bump(stats, 'address_repaired_land_street_only');
   // normalized_address has no township, range, section or block (lexicon #238 moved them to location)

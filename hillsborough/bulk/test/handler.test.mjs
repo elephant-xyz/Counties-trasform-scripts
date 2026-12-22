@@ -79,9 +79,22 @@ test('vacant, condo without a unit, unknown use, no values', () => {
   const vi = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0000', ACT: 1990, tBLDGS: 0, BLDG: 5000, EXF: 0 }) }), meta())).property;
   assert.equal(vi.property_type, 'VacantLand');
   const stats = {};
-  const c = buildGroup(caps({ row: parcelRow({ DOR_C: '0400' }) }), meta(), stats);
-  assert.equal(byName(c).property.ownership_estate_type, 'Condominium');
-  assert.equal(byName(c).address_1, undefined); assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  // a condo whose site address has no unit: the address is written without one and the Condominium estate is held
+  // (decision of 22 Dec, as Clark #997 / Cobb #1009); property_type and usage are kept; the legal's unit is never taken
+  const c = buildGroup(caps({ row: parcelRow({ DOR_C: '0400', LEGAL1: 'EXAMPLE CONDOMINIUM UNIT 204' }) }), meta(), stats);
+  assert.equal(byName(c).property.property_type, 'Condominium');
+  assert.equal(byName(c).property.property_usage_type, 'Residential');
+  assert.equal(byName(c).property.ownership_estate_type, null);
+  assert.equal(byName(c).address_1.unit_identifier, null); assert.equal(byName(c).address_1.street_number, '123');
+  assert.deepEqual(relsOf(c, 'property_has_address'), [['property', 'address_1']]);
+  assert.equal(stats.condo_estate_held_no_unit, 1); assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  // with a unit in the site address the estate is kept
+  const cu = buildGroup(caps({ row: parcelRow({ DOR_C: '0400', SITE_ADDR: '123 OAK AVE UNIT 5' }) }), meta(), {});
+  assert.equal(byName(cu).property.ownership_estate_type, 'Condominium'); assert.equal(byName(cu).address_1.unit_identifier, '5');
+  // a condo on a street address shared by 2 or more homes (decision D3) still needs its unit: no address, estate kept
+  const cs = {}; const csg = buildGroup(caps({ row: parcelRow({ DOR_C: '0400' }) }), meta({ property: { key: 'x', homes_at_street_address: 2 } }), cs);
+  assert.equal(byName(csg).property.ownership_estate_type, 'Condominium'); assert.equal(byName(csg).address_1, undefined);
+  assert.equal(cs.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1); assert.equal(cs.condo_estate_held_no_unit, undefined);
   const shared = {}; buildGroup(caps(), meta({ property: { key: 'x', homes_at_street_address: 2 } }), shared);
   assert.equal(shared.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
   const u = buildGroup(caps({ row: parcelRow({ DOR_C: 'XX00', JUST: null }) }), meta(), {});
