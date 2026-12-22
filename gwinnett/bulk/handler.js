@@ -1075,7 +1075,18 @@ function repairSiteAddress(group, seedRequest, stats) {
     || UNIT_FORMS.has(prop?.structure_form);
   if (reason) {
     bump(stats, `address_repair_reason_${reason}`);
-    if (!(prop?.property_type === 'LandParcel' && fields.street_name && !unitNeeded)) { bump(stats, `address_not_written_${reason}`); return; }
+    // A LandParcel needs a unit only for a condo-like estate or an ApartmentUnit / Loft form (unitRequired asks no unit
+    // of the type itself), e.g. a condo common area (PROPCLAS 122 / 322) whose street has no house number. The decision
+    // of 22 Dec for a condo whose situs has no unit applies: the street-only address is written (option A) and those
+    // markers are held, exactly as in the branch below. Any other unit need (or no street) still writes no address.
+    const landHold = unitNeeded && prop?.property_type === 'LandParcel' && !fields.unit_identifier
+      && !unitRequired({ propertyType: prop.property_type, homesAtStreetAddress: 1 });
+    if (!(prop?.property_type === 'LandParcel' && fields.street_name && (!unitNeeded || landHold))) { bump(stats, `address_not_written_${reason}`); return; }
+    if (landHold) {
+      if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+      if (UNIT_FORMS.has(prop.structure_form)) prop.structure_form = null;
+      bump(stats, 'condo_estate_held_no_unit');
+    }
     bump(stats, 'address_partial');
   } else if (unitNeeded && !fields.unit_identifier && prop?.property_type === 'Unit') {
     // A property_type Unit (an office or warehouse condo) needs its unit whatever the estate: no address without one.

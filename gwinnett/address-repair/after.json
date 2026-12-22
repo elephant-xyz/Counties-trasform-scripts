@@ -1,0 +1,23 @@
+{
+ "parcels": 1680,
+ "site_addresses_linked": 116,
+ "fill": {
+  "street_number": 10,
+  "street_pre_directional_text": 2,
+  "street_name": 116,
+  "street_suffix_type": 106,
+  "street_post_directional_text": 0,
+  "unit_identifier": 0,
+  "city_name": 116,
+  "state_code": 116,
+  "postal_code": 113,
+  "plus_four_postal_code": 0
+ },
+ "not_written": {
+  "NO_HOUSE_NUMBER": 436,
+  "UNPARSEABLE": 459,
+  "UNIT_REQUIRED_NOT_FOUND": 669
+ },
+ "condo_estate_held_no_unit": 106,
+ "address_partial": 106
+}

@@ -95,6 +95,8 @@ Ported from the converter above, rule for rule, so every published record is reb
   `ownership_estate_type` Condominium and the ApartmentUnit form derived from the CAMA building type
   (`condo_estate_held_no_unit`). `property_type` and usage stay as the roll says. A `property_type` Unit (classes
   355-357, office/retail/warehouse condos) still needs its unit: no address. The legal description's unit is never taken.
+  The same holds for a condo common area typed `LandParcel` (classes 122 / 322, unimproved) whose street has no house
+  number: the street-only address (option A) is written and the condo estate held.
 - location: every property, linked by `property_has_location`; township, range, section and block null (the digest
   gives none of them, nor a point). It cites the Seed's request, as address_1 does.
 
