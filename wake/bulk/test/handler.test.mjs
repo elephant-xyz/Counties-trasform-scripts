@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines, classifyGis } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -153,18 +153,94 @@ test('condo unit account (no polygon): Seed from the extract, unit required and 
   assert.equal(e.deed_1.book, '017000');
 });
 
-test('vacant land: no transfer, no owner without a transfer; land with no house number keeps only the Seed address', () => {
+test('condo unit with no unit in its situs or STMISC: the one unit of its address points; several units give none', () => {
+  const c1 = card({ owner1: 'EXAMPLE TRUST', mail1: 'PO BOX 1', mail3: 'RALEIGH NC 27601', reid: '0007778', card: '1', cards: '1', stnum: '14', stname: 'SAMPLE', stype: 'CT', city: 'RAL', zip: '27601', pin: '0123.45 67 8901 005', landClass: 'N', typeUse: '01', bldg: '150000', land: '0', desc: 'UNIT B SAMPLE CONDOS' });
+  const desc = { kind: 'account', parcel_identifier: '0123678901', request_identifier: '0007778', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const PREQ = { method: 'GET', url: 'https://maps.wakegov.com/arcgis/rest/services/EnerGov/portal/MapServer/0/query', multiValueQueryString: { where: ['OBJECTID > 0'] } };
+  const pt = (misc, num = 14) => ({ attributes: { OBJECTID: 1, PIN_NUM: '0123678901', ST_NUM: num, ST_NAME: 'SAMPLE', ST_TYPE: 'CT', ST_MISC: misc }, request: PREQ });
+  const run = (points) => { const stats = {}; const r = buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, { parcel_identifier: '0007778', hub: [], layer: [], features: [] },
+    { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats, null, null, null, points && { parcel_identifier: '0007778', points }); return { e: byName(r), t: types(r), stats, r }; };
+  // no unit in the situs, STMISC or any address point (or no gis-address-points capture at all): the address is written
+  // without a unit and the Condominium estate is held (decision of 22 Dec, as Clark #997 / Cobb #1009); the legal
+  // description's "UNIT B" is never taken
+  for (const points of [null, [], [pt('', 14)], [pt('C', 16)]]) {
+    const held = run(points);
+    assert.equal(held.t.property_has_address, 1, JSON.stringify(points));
+    assert.equal(held.e.address_1.unit_identifier, null);
+    assert.equal(held.e.address_1.street_number, '14');
+    assert.equal(held.e.property.property_type, 'Condominium');
+    assert.equal(held.e.property.property_usage_type, 'Residential');
+    assert.equal(held.e.property.ownership_estate_type, null);
+    assert.equal(held.stats.condo_estate_held_no_unit, 1);
+    assert.equal(held.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  }
+  const one = run([pt('B'), pt('C', 16)]);
+  assert.equal(one.t.property_has_address, 1);
+  assert.equal(one.e.address_1.unit_identifier, 'B');
+  assert.equal(one.e.address_1.street_number, '14');
+  assert.equal(one.stats.address_unit_from_address_point, 1);
+  // address_1 cites the Seed's request and the address-point page it took the unit from
+  const reqOf = (name) => one.r.relationships.filter((x) => x.from === name && x.type.endsWith('_has_source_http_request')).map((x) => one.e[x.to]);
+  assert.ok(reqOf('address_1').some((q) => q.url === PREQ.url));
+  assert.equal(one.e.property.ownership_estate_type, 'Condominium');
+  assert.equal(one.stats.condo_estate_held_no_unit, undefined);
+  // several units at the street address: units exist, just not which is this parcel's: no address, the estate is kept
+  const several = run([pt('B'), pt('C')]);
+  assert.equal(several.t.property_has_address, undefined);
+  assert.equal(several.stats.address_point_units_several, 1);
+  assert.equal(several.e.property.ownership_estate_type, 'Condominium');
+  assert.equal(several.stats.condo_estate_held_no_unit, undefined);
+  // a capture for another property is refused
+  assert.throws(() => buildGroup({ key: '0007778', reids: ['0007778'], seed: desc }, null, { parcel_identifier: '0007778', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, {}, null, null, null, { parcel_identifier: 'X', points: [] }), /is for X/);
+});
+
+test('a non-residential condo unit (property_type Unit) with no unit anywhere still gets no address; its estate is kept', () => {
+  const c1 = card({ owner1: 'EXAMPLE LLC', mail1: 'PO BOX 1', mail3: 'CARY NC 27513', reid: '0007779', card: '1', cards: '1', stnum: '20', stname: 'SAMPLE', stype: 'CT', city: 'CAR', zip: '27513', pin: '0123.45 67 8901 006', landClass: 'O', typeUse: '48', bldg: '150000', land: '0' });
+  const desc = { kind: 'account', parcel_identifier: '0123678902', request_identifier: '0007779', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const stats = {};
+  const r = buildGroup({ key: '0007779', reids: ['0007779'], seed: desc }, null, { parcel_identifier: '0007779', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] }, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_type, 'Unit');
+  assert.equal(e.property.ownership_estate_type, 'Condominium');
+  assert.equal(t.property_has_address, undefined);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.equal(stats.condo_estate_held_no_unit, undefined);
+});
+
+test('vacant land: no transfer, no owner without a transfer; unimproved land with no house number is a LandParcel with a numberless address', () => {
   const hub = hubRow({ PIN_NUM: '0000000003', REID: '0000003', LAND_CLASS_DECODE: 'Vacant', LAND_VAL: '50000', TOTAL_VALUE_ASSD: '50000', DEED_ACRES: '12.5', SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD' });
   const stats = {};
   const r = buildGroup(gisProp('0000000003', '0000003', hub), { parcel_identifier: '0000000003', hub: [hub], layer: [], features: [] }, null, URLS, stats);
   const e = byName(r); const t = types(r);
-  assert.equal(e.property.property_type, 'VacantLand');
+  // lexicon #238: VacantLand is deprecated; unimproved vacant land is a LandParcel, build_status keeps VacantLand
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
   assert.equal(t.property_has_sales_history, undefined);
-  assert.equal(t.property_has_address, undefined);
-  assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(t.property_has_address, 1);
+  assert.equal(e.address_1.street_number, null); assert.equal(e.address_1.street_name, 'SAMPLE');
+  assert.equal(stats.address_option_a_land_no_house_number, 1);
   assert.equal(t.property_has_location, 1);
+});
+
+test('vacant or HOA land is a LandParcel only when unimproved; a vacant-classed parcel with a building keeps its type', () => {
+  const g = (o) => classifyGis({ LAND_CLASS_DECODE: '', TYPE_USE_DECODE: '', DESIGN_STYLE_DECODE: '', BLDG_VAL: '0', ...o });
+  assert.deepEqual([g({ LAND_CLASS_DECODE: 'HOA' }).property_type, g({ LAND_CLASS_DECODE: 'HOA' }).property_usage_type], ['LandParcel', 'ResidentialCommonElementsAreas']);
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant' }).property_type, 'LandParcel');
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant' }).build_status, 'VacantLand');
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant', BLDG_VAL: '5000' }).property_type, 'VacantLand');
+  assert.equal(g({ LAND_CLASS_DECODE: 'HOA', BLDG_VAL: '5000' }).property_type, 'ResidentialCommonElementsAreas');
+});
+
+test('a street-type word the shared rules keep in the name (CRSG) agrees with the source parts STNAME + STYPE', () => {
+  const hub = hubRow({ PIN_NUM: '0000000006', REID: '0000006', LAND_CLASS_DECODE: 'Residential', TYPE_USE_DECODE: 'SINGLFAM', BLDG_VAL: '300000',
+    SITE_ADDRESS: '8920 SAMPLE RIDGE CRSG', STNUM: '8920', STNAME: 'SAMPLE RIDGE', STYPE: 'CRSG', CITY_DECODE: 'KNIGHTDALE', ZIPNUM: '27545' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [] }, null, URLS, stats);
+  const e = byName(r);
+  assert.equal(types(r).property_has_address, 1);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_name, e.address_1.street_suffix_type], ['8920', 'SAMPLE RIDGE CRSG', null]);
+  assert.equal(stats.address_repair_disagrees_with_source_parts, undefined);
 });
 
 test('option A: a LandParcel situs with a street but no house number keeps its address, street_number null', () => {

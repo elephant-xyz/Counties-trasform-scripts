@@ -21,7 +21,8 @@ The rules are ported from the published conversion: `wake/transform/county/trans
 
 All under `s3://elephant-oracle-prepare/prepare/nc/wake/`. `split.mjs` takes `--source gis-parcels=<dir>` and
 `--source cama=<dir>`. Each one points at a local copy of the capture folders below, or at a folder that holds them.
-It also takes `--source registered-seeds=<dir>` (required; see "Seed and property CIDs").
+It also takes `--source registered-seeds=<dir>` (required; see "Seed and property CIDs") and, optionally,
+`--source gis-address-points=<dir>` (condominium units, below).
 
 | Source | Capture | File | What | Rows |
 |---|---|---|---|---|
@@ -32,6 +33,7 @@ It also takes `--source registered-seeds=<dir>` (required; see "Seed and propert
 | `cama` | `bulk/7c651bd8…` | `Qualified_Sales_Past_24Months.xlsx` | Qualified sales of the last 24 months (read straight from the workbook, streamed) | |
 | `cama` | `bulk/8c489828…` | `Real_Estate_Full853_11242026.zip` | Tax bill file (`services.wake.gov/collection_extracts/`), fixed width, one 853-character line per bill | 439,830 bills |
 | `cama` | `bulk/8c489828…` | `roll_Dec2023.csv.gz`, `roll_Nov2019.csv.gz` | The Dec 2023 / Nov 2019 roll workbooks (`Real_Est_Data_Final_*.xlsx`, archived in 3 pieces each in the same prefix) as CSV: card, values, sales and deed columns | |
+| `gis-address-points` | `bulk/40957d48…` | `raw/NNNNN.json.gz`, `receipts.ndjson` | The county's EnerGov Address Points layer (`maps.wakegov.com/arcgis/rest/services/EnerGov/portal/MapServer/0`, captured 22 Dec 2026, OBJECTID keyset pages of 2,000, no geometry), each page checked against `receipt.json` and its response sha256 against `receipts.ndjson`. A property that needs a unit on its address gets the points with a unit (`ST_MISC`) at its own PIN, house number and street name as `captures/gis-address-points.json`; the handler takes the unit when the situs and `STMISC` give none and exactly one unit is there (several give none), as Clark does with its address points | 646,506 points, 105,988 with a unit |
 
 Every file read is checked against its capture's `receipt.json` sha256. The download request of each Tax
 Administration file comes from its `<file>.receipt.json`.
@@ -40,8 +42,8 @@ Not used, and why:
 - **`recorder-tyler`**: there are no objects under `prepare/nc/wake/recorder-tyler/` (nothing archived).
 - **`appraisal`**: about 179,000 per-account HTML page scrapes and notes from earlier probes. They cover only part of
   the county and repeat what the extract holds. Not a bulk source.
-- **`gis-address-points`**: 42 batches of the EnerGov address-point layer from a Raleigh permit recheck. They cover one
-  town and add no County-group field.
+- **`gis-address-points` `bulk/e9bdce0b…`**: 42 batches of the same layer from a Raleigh permit recheck (one town only);
+  the county-wide capture above replaces it.
 - The other `gis-parcels` captures are by-PIN permit-recheck queries (attributes only; one Raleigh batch set of 4,155
   polygons with no per-file request).
 
@@ -164,7 +166,7 @@ covers every published property, is checked by CID, and is one archived file.
 | Class | From | Rule |
 |---|---|---|
 | property | Hub row (GIS parcel) or extract cards (account) | `transform.mjs classify` / `assessor.mjs`: land class + type-and-use + design style -> `property_type`, `property_usage_type`, `structure_form`, `number_of_units_type`. Also `build_status`, `property_structure_built_year` (1700-2100), `livable_floor_area` (≥ 10, summed over cards for accounts), `number_of_units`, life estate, historic, condo unit / leasehold estate |
-| address_1 (normalized_address) | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts). When the situs text has no unit, `STMISC` (the parcel's own field) is taken as the unit if it is a unit value (2, D, 12B; not post-directions or codes such as MC). Option A: a LandParcel with a street but no house number, `street_number` null |
+| address_1 (normalized_address) | Seed address | Split by the synced `_shared/address-repair` rules. Written only when the split agrees with the source's own house number, street name and unit (`STNUM/STNAME/STMISC` or the card's situs parts). When the situs text has no unit, `STMISC` (the parcel's own field) is taken as the unit if it is a unit value (2, D, 12B; not post-directions or codes such as MC). Option A: a LandParcel with a street but no house number, `street_number` null. A residential condo (`property_type` Condominium) with no unit in the situs, `STMISC` or its address points (or no `gis-address-points` capture) keeps its address without a unit and goes without the Condominium estate, which the lexicon ties to a unit (`condo_estate_held_no_unit`; decision of 22 Dec, as Clark and Cobb). A `property_type` Unit (non-residential condo) still needs its unit, and several address-point units at the street address give none: no address. The legal description's unit is never taken |
 | location | none | Township, range, section, block null (lexicon #238 requires one per property) |
 | lot | `DEED_ACRES`, `SHAPEAREA` / card acres | As published |
 | geometry | GeoJSON features (the 104 added parcels); else the published boundary (registered Seeds lookup, `captures/registered-seeds.json`) | Own features: one per polygon part, outer ring. Otherwise the published `geometry` objects of the property, verbatim but for the request fields, linked from `parcel` |
@@ -239,7 +241,7 @@ Relationships: tax 1,675,345, sales 806,984, deed 546,808, person 352,565, compa
 |---|---|
 | Structured `address_1` linked | 429,598 |
 | No house number (`0 ...`, road-only situs) | 17,514 |
-| Condo / unit property without a unit in the situs | 6,265 |
+| Condo / unit property without a unit in the situs (before the 22 Dec hold; residential condos with no unit anywhere now keep their address, see address_1 above) | 6,265 |
 | Split disagrees with the source's parts (for example `WEST SAVANNAH RIDGE RD`, a street named WEST… read as a direction; `CRSG` / `STA` suffixes; `STMISC` codes) | 3,855 |
 | Unparseable / schema pattern / no situs | 726 / 41 / 119 |
 

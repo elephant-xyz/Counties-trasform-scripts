@@ -544,6 +544,9 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 })();
 // === END GENERATED _shared/address-repair ===
 
+/** Whether a property (property_type, ownership_estate_type, structure_form) needs a unit on its address. */
+export const needsUnitOf = (p) => unitRequired({ propertyType: p.property_type, ownershipEstateType: p.ownership_estate_type, structureForm: p.structure_form, homesAtStreetAddress: 1 });
+
 // ============================ lexicon #238: normalized_address (site and mailing) ============================
 // Since lexicon #238 (17 Dec 2026) the County group's addresses are normalized_address: street parts only, no
 // unnormalized text, no township/range/section/block (they moved to location). property_has_address is required, and
@@ -628,6 +631,7 @@ export function mailingOfLines(lines, stats = {}) {
 export const CAMA = 'cama';
 export const GIS = 'gis-parcels';
 export const REG = 'registered-seeds';
+export const AP = 'gis-address-points';
 export const LAYER_URL = 'https://maps.wakegov.com/arcgis/rest/services/Property/Parcels/MapServer/0/query';
 export const PAGE_SIZE = 2000;
 export const TEST_REID = '0888800'; // REIDs from here on are TEST / "VARIOUS <town>" placeholder accounts
@@ -799,6 +803,12 @@ export function classifyGis(p) {
   if (s.attachment_type) out.structure.attachment_type = s.attachment_type;
   if (land === 'Vacant') out.build_status = 'VacantLand';
   else if (bldg > 0 || use) out.build_status = 'Improved';
+  // Unimproved vacant land and HOA common areas (no type-and-use, no building value) are land parcels: lexicon #238
+  // deprecated the property_type values VacantLand and ResidentialCommonElementsAreas (current: LandParcel / Building /
+  // Unit / ManufacturedHome), and its property_has_address rule lets only a LandParcel carry a street with no house
+  // number (Option A). Nothing is lost: build_status keeps VacantLand and property_usage_type the use
+  // (ResidentialCommonElementsAreas for HOA land). A vacant-classed parcel with a building keeps its type.
+  if ((out.property_type === 'VacantLand' || out.property_type === 'ResidentialCommonElementsAreas') && !use && !(bldg > 0)) out.property_type = 'LandParcel';
   return out;
 }
 
@@ -832,7 +842,8 @@ export function classifyCards(cards, stats = {}) {
   if (kind === 'condo-unit') { prop.property_type = res ? 'Condominium' : 'Unit'; prop.ownership_estate_type = 'Condominium'; }
   else if (kind === 'leasehold') { prop.property_type = improved ? 'Building' : 'LandParcel'; prop.ownership_estate_type = 'Leasehold'; }
   else {
-    if (lc === 'V' && !improved) prop.property_type = 'VacantLand';
+    // unimproved vacant land is a LandParcel (VacantLand is deprecated, lexicon #238); build_status keeps VacantLand
+    if (lc === 'V' && !improved) prop.property_type = 'LandParcel';
     if (res?.property_type) Object.assign(prop, res);
     if (f('billing') === '5') prop.ownership_estate_type = 'LifeEstate';
   }
@@ -980,9 +991,12 @@ export function requestOf(sourceUrl) {
  * the source has one). Option A (18 Dec 2026): a LandParcel whose situs has a street but no house number keeps its
  * address with street_number null; any other address without a number is not written (its reason is counted).
  */
+// The condo markers the lexicon's property_has_address rule ties to a unit (held when the address has none, see below)
+const HELD_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+const HELD_FORMS = new Set(['ApartmentUnit', 'Loft']);
 // A unit value as the source's STMISC writes one: 2, 101, 12B, D, B2, A-1 (not N/S/E/W, which are post-directions).
 const ROLL_UNIT_VALUE = /^(?:\d{1,5}[A-Z]?|[A-DF-MO-RT-VX-Z]|[A-Z]\d{1,5}|[A-Z0-9]{1,4}-[A-Z0-9]{1,4})$/;
-export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null) {
+export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null, points = null) {
   const a = seedAddress;
   if (!a.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const hint = { city: a.city_name, state: a.state_code };
@@ -1002,18 +1016,58 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null)
     parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: up(parts.unit) } };
     bump(stats, 'address_unit_from_source_parts');
   }
-  let reason = parsed.status === 'parsed' ? null : parsed.reason;
   const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 });
-  if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
+  // Wake's address points (gis-address-points, the county's EnerGov Address Points layer) of this parcel's PIN, when
+  // the situs and the source's parts give no unit to a property that needs one: the one unit (ST_MISC) of the points
+  // whose house number and street name are the address's own; several units at that street address give none. As
+  // Clark (#997) takes the unit from its address points. Nothing is taken from the legal description.
+  let point = null, severalPointUnits = false;
+  if (parsed.status === 'parsed' && needsUnit && !parsed.fields.unit_identifier && points && points.length) {
+    const name = up(parts && parts.name ? parts.name : parsed.fields.street_name);
+    const same = points.filter((x) => up(x.attributes.ST_NUM) === up(parsed.fields.street_number) && up(x.attributes.ST_NAME) === name
+      && ROLL_UNIT_VALUE.test(up(x.attributes.ST_MISC)));
+    const units = [...new Set(same.map((x) => up(x.attributes.ST_MISC)))];
+    if (units.length === 1) {
+      point = same.find((x) => up(x.attributes.ST_MISC) === units[0]);
+      parsed = { ...parsed, fields: { ...parsed.fields, unit_identifier: units[0] } };
+      bump(stats, 'address_unit_from_address_point');
+    } else if (units.length > 1) { severalPointUnits = true; bump(stats, 'address_point_units_several'); }
+  }
+  let reason = parsed.status === 'parsed' ? null : parsed.reason;
+  // A condo whose situs, the source's parts (STMISC) and its address points carry no unit (e.g. a townhouse condo with
+  // its own house number): decision of 22 Dec, as Clark (#997) and Cobb (#1009). The address is written without a unit
+  // and the condo estate, which the lexicon's property_has_address rule ties to a unit, is held (counted:
+  // condo_estate_held_no_unit). property_type and usage stay as the source says. A property_type Unit (a
+  // non-residential condo) still needs its unit: no address. Address points with several units at this street address
+  // name units, just not which one is this parcel's: no hold either. Without the gis-address-points capture the situs
+  // and STMISC decide. The estate is held only when the address is then written (see the end of this function).
+  const hold = !reason && needsUnit && !parsed.fields.unit_identifier && prop.property_type !== 'Unit' && !(parts && parts.unit)
+    && !severalPointUnits && !unitRequired({ propertyType: prop.property_type, structureForm: HELD_FORMS.has(prop.structure_form) ? null : prop.structure_form, homesAtStreetAddress: 1 });
+  if (!reason && needsUnit && !parsed.fields.unit_identifier && !hold) reason = 'UNIT_REQUIRED_NOT_FOUND';
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   // option A: the source's house number is empty (or 0, its no-number value)
   const number = optionA && /^0*$/.test(up(parts && parts.number)) ? '' : up(parts && parts.number);
-  if (parts && (up(parsed.fields.street_number) !== number || up(parsed.fields.street_name) !== up(parts.name)
-    || (parts.unit && up(parsed.fields.unit_identifier) !== up(parts.unit)))) { bump(stats, 'address_repair_disagrees_with_source_parts'); return null; }
+  // The street name agrees when it is the source's name, or the source's name and its street-type word when the
+  // shared rules keep that word in the name because it is no USPS suffix ("8920 CONWAY RIDGE CRSG": STNAME
+  // CONWAY RIDGE, STYPE CRSG -> street_name CONWAY RIDGE CRSG, no suffix).
+  const nameAgrees = up(parsed.fields.street_name) === up(parts && parts.name)
+    || (!!(parts && parts.type) && !parsed.fields.street_suffix_type && up(parsed.fields.street_name) === up(`${parts.name} ${parts.type}`));
+  if (parts && (up(parsed.fields.street_number) !== number || !nameAgrees
+    || (parts.unit && up(parsed.fields.unit_identifier) !== up(parts.unit)))) {
+    // a held condo whose address is refused anyway keeps its estate and its reason, as before
+    bump(stats, hold ? 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND' : 'address_repair_disagrees_with_source_parts'); return null;
+  }
+  if (hold) {
+    if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+    if (HELD_FORMS.has(prop.structure_form)) prop.structure_form = null;
+    bump(stats, 'condo_estate_held_no_unit');
+  }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
   bump(stats, optionA ? 'address_option_a_land_no_house_number' : 'address_repaired');
-  return { source_http_request: seedRequest, ...f, county_name: 'Wake', country_code: a.country_code || 'US', route_number: null };
+  const site = { source_http_request: point ? [seedRequest, point.request].filter(Boolean) : seedRequest, ...f, county_name: 'Wake', country_code: a.country_code || 'US', route_number: null };
+  if (point) Object.defineProperty(site, 'point', { value: point.attributes, enumerable: false }); // where the unit was read
+  return site;
 }
 
 // lexicon #238 moved township, range, section and block from the address to the location class, and the County group
@@ -1035,7 +1089,7 @@ export const locationRecord = (req) => ({ source_http_request: req, township: nu
  * value was read from (see recordMapped). An extract card or bill is one fixed-width line, so one source value: its
  * fields are recorded from the line ([cama.cards, n] / [cama.bills, n]).
  */
-export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedReq = null, map = null) {
+export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedReq = null, map = null, ap = null) {
   const entities = []; const relationships = []; const rc = {}; const from = new Map();
   const ent = (name, obj, src = null) => { entities.push({ name, obj }); if (src) from.set(name, src); return name; };
   const lineAt = (lines, line) => [lines, lines.indexOf(line)]; // a card line -> where it is in cama.cards
@@ -1109,7 +1163,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     // transform.mjs: an owner (or a deed) with no dated transfer gets one undated transfer to hang on.
     if (!transfers.length && (o || hasDeed)) transfers.push({ base, date: null, price: null, deed: hasDeed ? { book, page } : null, undated: true, src: deedSrc });
     mail = ['ADDR1', 'ADDR2', 'ADDR3'].filter((k) => str(g[k])).map((k) => ({ text: str(g[k]), at: G(k) }));
-    parts = { number: str(g.STNUM), name: str(g.STNAME), unit: str(g.STMISC) };
+    parts = { number: str(g.STNUM), name: str(g.STNAME), type: str(g.STYPE), unit: str(g.STMISC) };
     partsAt = { number: G('STNUM'), name: G('STNAME'), unit: G('STMISC') };
   } else {
     base = cardBase;
@@ -1142,7 +1196,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     mail = gisRow ? ['ADDR1', 'ADDR2', 'ADDR3'].filter((k) => str(gisRow[k])).map((k) => ({ text: str(gisRow[k]), at: [[gisRow, k]] }))
       : ['mail1', 'mail2', 'mail3'].filter((k) => f(k)).map((k) => ({ text: f(k), at: C }));
     const n = f('stnum');
-    parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), unit: f('stmisc') };
+    parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), type: f('stype'), unit: f('stmisc') };
     partsAt = { number: C, name: C, unit: C };
   }
   transfers.sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''));
@@ -1153,7 +1207,8 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
   const p = ent('property', propObj, { ...propSrc, parcel_identifier: seedAt.pid });
   rel('property_has_parcel', p, 'parcel');
   const seedRequest = seedReq || seed.request; // the input's source_http_request.json, else the Seed's request
-  const site = siteAddress(seed.address, propObj, parts, stats, seedRequest);
+  if (ap && ap.parcel_identifier !== prop.key) throw new Error(`capture ${AP} is for ${ap.parcel_identifier}, not ${prop.key}`);
+  const site = siteAddress(seed.address, propObj, parts, stats, seedRequest, ap ? ap.points : null);
   rel('property_has_location', p, ent('location', locationRecord(seedRequest)));
   if (site) rel('property_has_address', p, ent('address_1', site, {
     ...Object.fromEntries(SITE_STREET_FIELDS.map((k) => [k, seedAt.street])),
@@ -1163,7 +1218,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     plus_four_postal_code: seedAt.zipFilled === false ? seedAt.street : seedAt.zip,
     // address_1 is written only when its number, name (and unit) equal the source's own parts: recorded from them too
     street_number: [...seedAt.street, ...partsAt.number], street_name: [...seedAt.street, ...partsAt.name],
-    unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],
+    unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : []), ...(site.point ? [[site.point, 'ST_MISC'], [site.point, 'ST_NUM'], [site.point, 'ST_NAME']] : [])],
   }));
   if (lotObj) rel('property_has_lot', p, ent('lot', lotObj, lotSrc));
   // ---------- buildings: one per extract card that describes one ----------
@@ -1326,7 +1381,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     if (ma) rel(`${o.kind}_has_mailing_address`, name, ent('mailing_address_1', { ...ob, ...ma.fields }, ma.from));
   } else if (o) bump(stats, 'owner_not_written_no_transfer');
   const out = linkRequests({ entities, relationships }, seedRequest);
-  if (map) recordMapped(map, out.entities, from, { [GIS]: gis, [CAMA]: cama, [REG]: reg });
+  if (map) recordMapped(map, out.entities, from, { [GIS]: gis, [CAMA]: cama, [REG]: reg, [AP]: ap });
   return { ...out, stats };
 }
 
@@ -1407,7 +1462,7 @@ export function linkRequests({ entities, relationships }, seedRequest, seedNames
     if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
     const { source_http_request: req, ...fields } = obj;
     out.push({ name, obj: fields });
-    if (req) link(name, req);
+    for (const r of Array.isArray(req) ? req : req ? [req] : []) link(name, r);
   }
   return { entities: [...out, ...requests], relationships: rels };
 }
@@ -1429,8 +1484,9 @@ export async function handler(ctx) {
   const cama = await read(CAMA);
   const urls = Object.fromEntries(Object.entries(meta.provenance?.[CAMA]?.files ?? {}).map(([k, v]) => [k, v.request_url ?? null]));
   const reg = await read(REG);
+  const ap = await read(AP);
   const map = typeof ctx.map === 'function' ? ctx.map : null;
-  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null, map);
+  const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null, map, ap);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));
