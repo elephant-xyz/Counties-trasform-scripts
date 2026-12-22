@@ -2242,7 +2242,8 @@ const up = (v) => (v == null ? '' : String(v).toUpperCase().replace(/[.']/g, '')
 /**
  * The shared rules' street key (number, directions, street, suffix, ZIP) of a parcel that is a home, from its 2026 roll
  * lines; null for a parcel that is not a home (land, vacant, common areas), has no house number or does not parse.
- * split.mjs counts homes per key over the whole county: two or more homes at one street address need a unit.
+ * split.mjs counts homes per key over the whole county (homes_at_street_address): siteAddress counts the homes that share
+ * a street address with no unit (no unit is required of them; see siteAddress).
  */
 export function homeKey(roll2026) {
   const p1 = records(roll2026, '00001')[0];
@@ -2277,6 +2278,11 @@ export function nameAsTheRollHasIt(f, parts) {
   if (!rest.length || DIRECTION_WORD[word] !== up(f.street_pre_directional_text) || rest.join(' ') !== up(f.street_name)) return f;
   return { ...f, street_pre_directional_text: null, street_name: `${word} ${f.street_name}` };
 }
+// A unit is required exactly where the lexicon's property_has_address rule (property_to_normalized_address) requires one:
+// property_type Unit, a condo-like ownership_estate_type, or structure_form ApartmentUnit / Loft. Two or more homes
+// sharing one street address (homesAtStreetAddress, counted county-wide by split.mjs) no longer make a unit required:
+// the roll states no unit for them and the lexicon asks for none, so their address is written as the roll gives it
+// (counted as address_street_address_shared_by_homes).
 export function siteAddress(parts, prop, req, stats, homesAtStreetAddress = 1) {
   // The unit is a field of its own in the roll: give it a designator so the parser cannot read a unit "N" as a
   // post-direction (the Seed's own text format is unchanged).
@@ -2292,8 +2298,9 @@ export function siteAddress(parts, prop, req, stats, homesAtStreetAddress = 1) {
     if (q.status === 'parsed' && q.fields.street_number === '1' && q.fields.street_name) { parsed = { ...q, fields: { ...q.fields, street_number: null } }; streetOnly = true; }
   }
   let reason = parsed.status === 'parsed' ? null : parsed.reason;
-  const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress });
+  const needsUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 });
   if (!reason && needsUnit && !parsed.fields.unit_identifier) reason = 'UNIT_REQUIRED_NOT_FOUND';
+  if (!reason && homesAtStreetAddress > 1 && !parsed.fields.unit_identifier) bump(stats, 'address_street_address_shared_by_homes');
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   const f = nameAsTheRollHasIt(parsed.fields, parts);
   const nameParts = [parts.dir, parts.name, parts.type].filter(Boolean).map(up).join(' ');
