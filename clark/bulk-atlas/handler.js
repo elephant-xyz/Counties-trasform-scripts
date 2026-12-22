@@ -1439,8 +1439,10 @@ export function situsUnit(v) {
   const u = t.toUpperCase().replace(/^(UT|UNIT|APT|STE|SUITE|SPC|SPACE|#)\s*/, '').replace(/^#\s*/, '').trim();
   return /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/.test(u) ? u : null;
 }
+const up = (v) => (str(v) || '').toUpperCase();
+// same house number, street name, pre-direction and suffix (`100 S MAIN ST` is not `100 N MAIN ST`)
 const sameStreet = (f, x) => x && f.street_number != null && String(num(x.strno)) === String(f.street_number)
-  && (str(x.strname) || '').toUpperCase().replace(/\s+/g, ' ') === String(f.street_name || '').toUpperCase().replace(/\s+/g, ' ');
+  && up(x.strname) === up(f.street_name) && up(x.strdir) === up(f.street_pre_directional_text) && up(x.strtype) === up(f.street_suffix_type);
 const yearOk = (v, ahead = 1) => { const n = num(v); return n != null && Number.isInteger(n) && n >= 1700 && n <= new Date().getUTCFullYear() + ahead ? n : null; };
 const isoDate = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(v) || ''); return m ? parseDate(`${Number(m[2])}/${Number(m[3])}/${m[1]}`, 'M/D/YYYY') : null; };
 const acresOf = (v) => { const n = pos(v); return n == null ? null : Math.round(n * 1e4) / 1e4; };
@@ -1520,8 +1522,10 @@ function clarkOverlay(group, pages, stats) {
   if (condo && prop.ownership_estate_type == null) group.condo = { request: x && /\.C$/.test(str(x.STATELANDUSE) || '') ? xreq : label != null && CONDO_LABEL_CLASSES.has(label) ? pages.gis.request : null };
   // situs units: the address points, then the extract (each {unit, strno, strname, request})
   group.situsUnits = {
-    points: (pages.points || []).map((p) => ({ unit: situsUnit(p.attributes.unitStart), strno: p.attributes.houseNumberStart, strname: p.attributes.streetName, request: p.request })),
-    extract: x ? [{ unit: situsUnit(x.strunit), strno: x.strno, strname: x.strname, request: xreq }] : [],
+    // active address points only, as for the county situs
+    points: (pages.points || []).filter((p) => (str(p.attributes.addressStatus) || 'A') === 'A')
+      .map((p) => ({ unit: situsUnit(p.attributes.unitStart), strno: p.attributes.houseNumberStart, strdir: p.attributes.streetDirection, strname: p.attributes.streetName, strtype: p.attributes.streetSuffix, request: p.request })),
+    extract: x ? [{ unit: situsUnit(x.strunit), strno: x.strno, strdir: x.strdir, strname: x.strname, strtype: x.strtype, request: xreq }] : [],
   };
   // subdivision, year built
   if (a) setProp({ subdivision: str(a.subdivision) }, pages.roll.request, 'property_subdivision');

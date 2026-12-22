@@ -592,6 +592,19 @@ test('Clark pages: a parcel Atlas published without a site address takes the cou
   assert.equal(ent(kept.g, 'address_1').street_name, 'BUFFALO'); assert.equal(kept.stats.site_address_from_county_situs, undefined);
 });
 
+test('Clark pages: a situs unit needs the same direction and suffix, from an active address point', () => {
+  // the published situs is 3125 N BUFFALO DR; a point on S BUFFALO DR or BUFFALO AVE gives no unit
+  for (const over of [{ streetDirection: 'S' }, { streetSuffix: 'AVE' }]) {
+    const r = build({}, pagesOf({ ext: [extRow({ strunit: '   ' })], xapo: [pointRow(over)] }));
+    assert.equal(ent(r.g, 'address_1').unit_identifier, null, JSON.stringify(over));
+  }
+  const otherDir = build({}, pagesOf({ ext: [extRow({ strdir: 'S ' })] }));
+  assert.equal(ent(otherDir.g, 'address_1').unit_identifier, null);
+  // a retired address point gives no unit
+  const retired = build({}, pagesOf({ ext: [extRow({ strunit: '   ' })], xapo: [pointRow({ addressStatus: 'R' })] }));
+  assert.equal(ent(retired.g, 'address_1').unit_identifier, null);
+});
+
 test('Clark pages: the address point unit comes first; several units at one street address give none', () => {
   const { g, stats } = build({}, pagesOf({ ext: [extRow({ strunit: 'UT 9999' })], xapo: [pointRow()] }));
   assert.equal(ent(g, 'address_1').unit_identifier, '2138'); assert.equal(stats.estate_condominium, 1);
