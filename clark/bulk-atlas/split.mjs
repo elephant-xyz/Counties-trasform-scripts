@@ -11,7 +11,7 @@
 //                          capture.zip holding captures/gis.html and captures/accela.html; the last captureId is used)
 // --source xapo=<dir>      an arcgis-layer bulk capture (raw/<page>.json.gz + receipts.ndjson) of the address points,
 //                          prepare/nv/clark/gis-accela-xapo-points/bulk/<captureId>/ (rows keyed by `parcel`)
-// --source assessor=<dir>  the same for the Assessor extract, prepare/nv/clark/assessor-extract/bulk/<captureId>/
+// --source assessor=<dir>  the same for the Assessor extract, prepare/nv/clark/assessor-extract/bulk/64497e3b…/
 //                          (GISMO/Address/MapServer/2, rows keyed by `APN`)
 // --out                    <out>/<APN>.zip and <out>/split-summary.json
 //
