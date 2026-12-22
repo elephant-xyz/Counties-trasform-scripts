@@ -2353,9 +2353,7 @@ function siteAddressFields(text, { propertyType, ownershipEstateType, structureF
   const parsed = parseAddress(text);
   if (parsed.status !== "parsed") return null;
   const needsUnit =
-    unitRequired({ propertyType, ownershipEstateType, homesAtStreetAddress: 1 }) ||
-    structureForm === "ApartmentUnit" ||
-    structureForm === "Loft";
+    unitRequired({ propertyType, ownershipEstateType, structureForm, homesAtStreetAddress: 1 });
   if (needsUnit && !parsed.fields.unit_identifier) return null;
   return parsed.fields;
 }

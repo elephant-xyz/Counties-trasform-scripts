@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest } from '../handler.js';
+import { buildGroup, handler, seedFiles, situsKey, pointKey, classify, outerRings, stateplaneToLatLon, parkCodes, patios, parseSTR, sourceRequest, startsWithHouseNumber } from '../handler.js';
 import { pipeRows, commercialRecord, commercialApn, parcelFeatures, COMMERCIAL_FIELDS, COMPONENT_FIELDS } from '../split.mjs';
 import { zipFiles, zipEntries, zipMemberStream } from '../zip.mjs';
 
@@ -97,10 +97,15 @@ test('residential: property, structure, utility, outdoor layouts, taxes, lot, ge
   assert.ok(e.geometry_1.polygon[0].latitude > 33 && e.geometry_1.polygon[0].latitude < 34);
   assert.equal(e.address_1.street_number, '1234'); assert.equal(e.address_1.street_pre_directional_text, 'E');
   assert.equal(e.address_1.street_name, 'EXAMPLE'); assert.equal(e.address_1.street_suffix_type, 'Rd');
-  assert.deepEqual([e.address_1.section, e.address_1.township, e.address_1.range, e.address_1.lot], ['32', '2N', '2E', '12']);
-  assert.deepEqual([e.address_1.latitude, e.address_1.longitude], [33.4567891, -112.0123457]);
+  // lexicon #238: address_1 is a normalized_address; section/township/range, lot, block and the point are on the location
+  for (const k of ['section', 'township', 'range', 'block', 'lot', 'latitude', 'longitude']) assert.equal(k in e.address_1, false, k);
+  assert.deepEqual([e.location.section, e.location.township, e.location.range, e.location.lot], ['32', '2N', '2E', '12']);
+  assert.deepEqual([e.location.latitude, e.location.longitude], [33.4567891, -112.0123457]);
   assert.equal(e.address_1.county_name, 'Maricopa');
   assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.deepEqual(rels(g, 'property_has_location').map((r) => r.to), ['location']);
+  assert.equal(rels(g, 'location_has_source_http_request').length, 1);
+  assert.equal(rels(g, 'normalized_address_has_source_http_request').length, 1);
   assert.deepEqual(rels(g, 'parcel_has_geometry')[0].from, 'parcel');
 });
 
@@ -122,6 +127,69 @@ test('vacant land without situs: VacantLand, no address_1, no structure', () => 
   assert.equal(e.property.property_type, 'VacantLand'); assert.equal(e.property.property_usage_type, 'Residential'); assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.address_1, undefined); assert.equal(e.structure, undefined); assert.equal(stats.address_repair_reason_NO_ADDRESS_TEXT, 1);
   assert.equal(stats.roll_deed_plat_skipped, 1); assert.equal(e.sales_history_1, undefined);
+});
+
+test('option A: a LandParcel situs with a street but no house number gets its address with street_number null; others no link', () => {
+  const land = (over) => caps({ secured: { PUC: '0020', PropertyType: 'VACANT', SitusAddress: 'W EXAMPLE RD', ImprovementValue: '0', LivingArea: '0', ConstrYear: '', ...over } });
+  const find = (puc) => { const st = {}; const g = buildGroup(land({ PUC: puc }), '99900001', st); return { g, e: byName(g), st }; };
+  const lp = find('8020'); // a use code the published table makes a LandParcel
+  assert.equal(lp.e.property.property_type, 'LandParcel');
+  assert.equal(lp.e.address_1.street_number, null); assert.equal(lp.e.address_1.street_name, 'EXAMPLE');
+  assert.equal(lp.e.address_1.street_pre_directional_text, 'W'); assert.equal(lp.e.address_1.street_suffix_type, 'Rd');
+  assert.equal(rels(lp.g, 'property_has_address').length, 1);
+  assert.equal(lp.st.address_repaired_land_parcel_no_street_number, 1);
+  assert.equal(rels(lp.g, 'property_has_location').length, 1);
+  // VacantLand needs a street number in the live schema: no link, the reason counted
+  const st = {};
+  const v = buildGroup(land({ PUC: '0010' }), '99900001', st);
+  assert.equal(byName(v).property.property_type, 'VacantLand');
+  assert.equal(rels(v, 'property_has_address').length, 0); assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(rels(v, 'property_has_location').length, 1);
+});
+
+test('option A: a numbered street (0 5TH ST) is the street name; a real house number never is', () => {
+  const run = (SitusAddress, PUC = '8020') => {
+    const st = {};
+    const g = buildGroup(caps({ secured: { PUC, PropertyType: 'VACANT', SitusAddress, ImprovementValue: '0', LivingArea: '0', ConstrYear: '' } }), '99900001', st);
+    return { g, e: byName(g), st };
+  };
+  const a = run('0 5TH ST');
+  assert.equal(a.e.property.property_type, 'LandParcel');
+  assert.deepEqual([a.e.address_1.street_number, a.e.address_1.street_name, a.e.address_1.street_suffix_type], [null, '5TH', 'St']);
+  assert.equal(a.st.address_repaired_land_parcel_no_street_number, 1);
+  for (const [u, want] of [['0 1ST AVE', '1ST'], ['0 W 42ND ST', '42ND'], ['0 113TH AVE', '113TH']]) assert.equal(run(u).e.address_1?.street_name, want, u);
+  // a leading number that is not an ordinal street name is a house number: never taken as the street
+  for (const u of ['0 123 MAIN ST', '0 5 ST', '0 2ST']) {
+    const r = run(u);
+    assert.equal(rels(r.g, 'property_has_address').length, 0, u); assert.equal(r.st.address_repair_reason_NO_HOUSE_NUMBER, 1, u);
+  }
+  assert.equal(startsWithHouseNumber('5TH ST'), false); assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // option A stays limited to LandParcel
+  assert.equal(rels(run('0 5TH ST', '0010').g, 'property_has_address').length, 0);
+});
+
+test('N/A situs: the Seed treats it as empty; address_1 comes from the Residential Master row, citing it', () => {
+  const NA = { SitusAddress: 'N/A', SitusUnitNumber: 'N/A', SitusCity: 'N/A', SitusPostalCode: 'N/A' };
+  const req = { method: 'GET', url: URL_SECURED };
+  assert.deepEqual(seedFiles({ ...SECURED, ...NA }, req).address, { unnormalized_address: null, lot: '12' });
+  assert.equal(situsKey({ ...SECURED, ...NA }), null);
+  assert.equal(seedFiles({ ...SECURED, SitusUnitNumber: 'N/A' }, req).address.unnormalized_address, '1234 E EXAMPLE RD, PHOENIX, AZ 85001');
+  const RES = { ...RESIDENTIAL, SitusStreetNum: '5726', SitusStreetDir: 'W', SitusStreetName: 'MONTEROSA', SitusStreetType: 'ST', SitusStreetPostDir: '',
+    SitusSuite: '', SitusCity: 'PHOENIX', SitusZipCode: '85031' };
+  const stats = {};
+  const g = buildGroup(caps({ secured: NA, residential: [RES] }), '99900001', stats);
+  const e = byName(g);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_pre_directional_text, e.address_1.street_name, e.address_1.street_suffix_type,
+    e.address_1.unit_identifier, e.address_1.city_name, e.address_1.state_code, e.address_1.postal_code], ['5726', 'W', 'MONTEROSA', 'St', null, 'PHOENIX', 'AZ', '85031']);
+  assert.equal(reqOf(g, 'address_1').url, URL_RES);
+  assert.equal(stats.address_from_residential_master, 1);
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  // the Secured Master's situs comes first; with neither, no address (nothing invented)
+  assert.equal(byName(buildGroup(caps({ residential: [RES] }), '99900001')).address_1.street_name, 'EXAMPLE');
+  const st2 = {};
+  const h = buildGroup(caps({ secured: NA, residential: [{ ...RES, SitusStreetNum: 'N/A', SitusStreetName: 'N/A' }] }), '99900001', st2);
+  assert.equal(rels(h, 'property_has_address').length, 0); assert.equal(st2.address_repair_reason_NO_ADDRESS_TEXT, 1);
+  assert.equal(rels(buildGroup(caps({ secured: NA }), '99900001'), 'property_has_address').length, 0);
 });
 
 const comRow = (imp, area, stories, cls, year = '2001') => ({
@@ -188,7 +256,9 @@ test('handler(): reads captures from ctx and writes entities and relationships',
   assert.ok(written.property && written.structure && written.geometry_1);
   assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   assert.ok(relsOut.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && written[r.to]));
-  assert.ok(relsOut.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
+  // the Seed's address is no class of the County group since lexicon #238: not linked
+  assert.ok(!relsOut.some((r) => r.from === 'address' || r.to === 'address'));
+  assert.ok(relsOut.some((r) => r.type === 'property_has_location' && written[r.to]));
   await assert.rejects(handler({ input: { parcel: { parcel_identifier: 'X' }, captures: { captures: [] } } }), /lists no cama/);
 });
 
@@ -213,7 +283,7 @@ const mappedFixtures = () => [
 
 test('mapped work: the output is the same with map; every filled field read from a capture is recorded from it', () => {
   for (const c of mappedFixtures()) {
-    const seedLink = { names: ['parcel', 'address'], request: { method: 'GET', url: URL_SECURED } };
+    const seedLink = { names: ['parcel'], request: { method: 'GET', url: URL_SECURED } };
     const plain = buildGroup(c, '99900001', {}, seedLink);
     const { map, calls } = fakeMap(c);
     const mapped = buildGroup(c, '99900001', {}, seedLink, map);
@@ -222,11 +292,11 @@ test('mapped work: the output is the same with map; every filled field read from
     for (const k of calls) {
       assert.ok(objs[k.entity], k.entity);
       assert.notEqual(objs[k.entity][k.field], null, `${k.entity}.${k.field}`);
-      assert.equal(k.class, k.entity.replace(/_\d+$/, '').replace(/^.*address$/, 'address'));
+      assert.equal(k.class, k.entity.replace(/_\d+$/, '').replace(/^.*address$/, 'normalized_address'));
     }
     const recorded = new Set(calls.map((k) => `${k.entity}.${k.field}`));
     // fields that are constants, the Seed's, or nulls are not recorded; every other filled field is
-    const notRead = /^(address_1\.(?!section|township|range|latitude|longitude).*|.*\.(is_exterior|monthly_tax_amount|period_start_date|period_end_date|sunbiz_document_number)|tax_1\.tax_year)$/;
+    const notRead = /^(address_1\..*|.*\.(is_exterior|monthly_tax_amount|period_start_date|period_end_date|sunbiz_document_number)|tax_1\.tax_year)$/;
     for (const { name, obj } of mapped.entities) {
       if (name.startsWith('source_http_request_')) continue;
       for (const [f, v] of Object.entries(obj)) {
@@ -240,7 +310,7 @@ test('mapped work: the output is the same with map; every filled field read from
   buildGroup(res, '99900001', {}, null, map);
   const at = (e, f) => calls.filter((k) => k.entity === e && k.field === f).map((k) => `${k.capture}:${k.keys.join('.')}`);
   assert.deepEqual(at('structure', 'finished_upper_story_area'), ['cama:records.residential.0.2ndFloor']);
-  assert.deepEqual(at('address_1', 'latitude'), ['gis-address-points:records.0.geometry.y']);
+  assert.deepEqual(at('location', 'latitude'), ['gis-address-points:records.0.geometry.y']);
   assert.deepEqual(at('geometry_1', 'polygon'), ['gis-parcels:records.0.shape.parts.0']);
   assert.deepEqual(at('tax_2', 'tax_year'), ['gis-parcel-values:records.0.attributes.ParcelValuationYear']);
   assert.deepEqual(at('company_1', 'name'), ['sales-affidavits:records.0.GRANTEEOWNERNAME']);

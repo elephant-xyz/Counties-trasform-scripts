@@ -19,9 +19,13 @@
 // jurisdictions (jurs + desc_r_12) as tax_jurisdiction linked from the 2026 tax row. Owners (owners.txt) as person /
 // company and transfers (deeds.txt) as dated sales_history + deed, with the published converter's rules (harris-tx
 // transform.mjs harrisOwner / readOwners / readDeeds, and fl-statewide owner / isMask).
-// Not in the capture, so not written: parcel polygons (GIS Parcels.zip); see harris/bulk/README.md.
+// Parcel shapes: a second, optional capture hcad-parcels (s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/
+// bulk/<captureId>/, HCAD GIS Parcels.zip, prepared to WGS84 by prepare_parcels.py) gives each account's GIS features;
+// each outer ring is one geometry linked from the Seed's parcel (parcel_has_geometry), as the group published before
+// 9 Dec had them (harris/transform/harris-tx/transform.mjs).
 // Then the Seed's unnormalized site address is split by the synced _shared/address-repair rules into a structured
-// address_1 linked from property_has_address (the Seed itself is never rewritten).
+// normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the
+// property gets its location (property_has_location), both required by the County group since lexicon #238.
 
 export const config = { timeoutMs: 60000 };
 
@@ -524,6 +528,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 // === END GENERATED _shared/address-repair ===// === END GENERATED _shared/address-repair ===
 
 export const SOURCE = 'hcad-real-acct-owner';
+export const PARCELS = 'hcad-parcels';
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -834,39 +839,124 @@ export function transfersOf(rows, id, today, stats = {}) {
 }
 
 // ===================================== address repair =====================================
-// Split the Seed's unnormalized site address into a new structured address_1 linked from property_has_address; the
-// Seed's address is never rewritten. An address the rules cannot repair leaves no property_has_address link. address_1
-// cites the Seed's request (`req`).
+// Split the Seed's unnormalized site address into a new structured address_1 (lexicon normalized_address) linked from
+// property_has_address; the Seed's address is never rewritten. An address the rules cannot repair leaves no
+// property_has_address link. address_1 cites the Seed's request (`req`).
+// Since lexicon #238 the County group requires property_has_address. Its property_to_normalized_address rule needs a
+// street name on every address, a street number unless the property is a LandParcel, and a unit for condo-like
+// properties (Unit, condo/co-op/timeshare estates, ApartmentUnit/Loft). A LandParcel with a street name but no situs
+// number gets its address with street_number null (landParcelAddress, decision of 18 Dec: publish, option A). Any
+// other account the rules cannot repair still gets no property_has_address, so its County group does not validate;
+// no value is invented here.
 export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, homesAtStreetAddress: 1 })
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) {
     if (!f[k] && seedAddr[k] && !schemaProblem({ ...f, [k]: seedAddr[k] })) f[k] = seedAddr[k];
   }
   bump(stats, 'address_repaired');
+  // normalized_address has no township, range, section or block (they moved to location)
   return {
     source_http_request: req,
     ...f,
     country_code: seedAddr.country_code || 'US',
-    route_number: null, township: null, range: null, section: null, block: null,
+    route_number: null,
   };
+}
+
+/**
+ * Whether a street (situs text after the `0` placeholder) starts with a house number rather than a street name. A
+ * numbered street name (1ST, 2ND, 3RD, 5TH, 11TH, 42ND: an ordinal whose suffix matches its number) is a street name,
+ * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
+ */
+export function startsWithHouseNumber(street) {
+  const first = street.split(/\s+/)[0];
+  if (!/^\d/.test(first)) return false;
+  const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
+  if (!m) return true;
+  const n = Number(m[1]);
+  const want = n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ({ 1: 'ST', 2: 'ND', 3: 'RD' })[n % 10] || 'TH';
+  return m[2] !== want;
+}
+
+/**
+ * Option A for a LandParcel whose situs has no house number (HCAD writes `0 STREET` or a bare street): the street parts
+ * split by the shared rules, street_number null, city / ZIP from site_addr_2 / site_addr_3 as in seedFiles. To split
+ * the street with the shared parser, which needs a house number, a placeholder number is put before it and then
+ * dropped: no part of it reaches the record. Returns null (no link) when there is no street name, the rules cannot
+ * split it, or the property needs a unit it does not have.
+ */
+export function landParcelAddress(a, prop, stats, req) {
+  if (prop.property_type !== 'LandParcel') return null;
+  const site1 = str(a.site_addr_1), city = str(a.site_addr_2), zip = str(a.site_addr_3);
+  const street = site1 ? site1.replace(/^0+(\s+|$)/, '').trim() : '';
+  if (!street || startsWithHouseNumber(street)) { bump(stats, 'address_land_parcel_no_street_name'); return null; }
+  const zip5 = zip && /^\d{5}$/.test(zip) ? zip : null;
+  const cityName = city && /^[A-Z\s\-']+$/.test(city) ? city : null;
+  const parsed = parseAddress(`1 ${street}`, { city: cityName, state: 'TX' });
+  if (parsed.status !== 'parsed') { bump(stats, `address_land_parcel_${parsed.reason}`); return null; }
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 })
+    && !parsed.fields.unit_identifier) { bump(stats, 'address_land_parcel_UNIT_REQUIRED_NOT_FOUND'); return null; }
+  const f = { ...parsed.fields, street_number: null };
+  if (!f.city_name && cityName) f.city_name = cityName;
+  if (!f.state_code) f.state_code = 'TX';
+  if (!f.postal_code && zip5) f.postal_code = zip5;
+  bump(stats, 'address_repaired_land_parcel_no_street_number');
+  return { source_http_request: req, ...f, country_code: 'US', route_number: null };
+}
+
+// lexicon #238 moved township, range, section and block from the address to the location class, and the County group
+// requires property_has_location. HCAD's real_acct gives none of them (nor coordinates): they stay null, as they were
+// on the address.
+export const locationRecord = (req) => ({ source_http_request: req, township: null, range: null, section: null, block: null });
+
+// ===================================== parcel shapes =====================================
+// pcap: captures/hcad-parcels.json { parcel_identifier, source: { request, ... }, records: { parcels: [{fid, hcad_num,
+// polygons}] } }: the account's features of HCAD's GIS Parcels layer (HCAD_NUM_1 = the account), each a list of outer
+// rings as [[lon, lat], ...] in WGS84. As the published conversion did: one geometry per outer ring of every feature
+// (fid order, then ring order), the ring as written (closed: last point = first), holes dropped by the preparation (the
+// geometry class has no holes); a ring of fewer than 4 points (3 corners + closing point) is no polygon and is not
+// written, nor is a ring the account already has (the same shape twice would be the same geometry CID). No
+// latitude/longitude: those are a point location, and the source has none.
+const coordOk = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
+  && p[0] >= -180 && p[0] <= 180 && p[1] >= -90 && p[1] <= 90;
+export function geometriesOf(pcap, id, stats = {}) {
+  if (!pcap) return [];
+  if (pcap.parcel_identifier !== id) throw new Error(`capture ${PARCELS} is for ${pcap.parcel_identifier}, not ${id}`);
+  const feats = [...((pcap.records && pcap.records.parcels) || [])].sort((x, y) => x.fid - y.fid);
+  const out = []; const seen = new Set();
+  for (const f of feats) {
+    if (str(f.hcad_num) !== id) throw new Error(`${id}: GIS feature ${f.fid} is for account ${str(f.hcad_num)}`);
+    (f.polygons || []).forEach((ring, j) => {
+      if (!Array.isArray(ring) || ring.length < 4) { bump(stats, 'geometry_not_written_short_ring'); return; }
+      if (!ring.every(coordOk)) { bump(stats, 'geometry_not_written_bad_coordinate'); return; }
+      const key = JSON.stringify(ring);
+      if (seen.has(key)) { bump(stats, 'geometry_not_written_duplicate'); return; }
+      seen.add(key);
+      out.push({ polygon: ring.map(([lon, lat]) => ({ latitude: lat, longitude: lon })), from: [f.polygons, j] });
+    });
+  }
+  if (feats.length > 1) bump(stats, 'geometry_multi_feature_account');
+  bump(stats, out.length ? 'geometry_written' : 'geometry_none', out.length || 1);
+  return out;
 }
 
 // ============================ lexicon #225: source_http_request entities ============================
 // source_http_request is its own class and request_identifier is gone: no entity carries either field. Each distinct
 // request is written once as source_http_request_<n> and linked from every entity that cited it with
 // <class>_has_source_http_request. The Seed's entities (written by the split, not here) are linked to the input's
-// source_http_request.json: seedLink = {names: ['parcel', 'address', ...], request, requests?: {<name>: request}}
+// source_http_request.json: seedLink = {names: ['parcel', ...], request, requests?: {<name>: request}}
 // (`requests`: a Seed entity whose own request is known and is not the input's).
-const REQUEST_CLASSES = ['address', 'company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'lot',
+const REQUEST_CLASSES = ['company', 'deed', 'file', 'flood_storm_information', 'geometry', 'layout', 'location', 'lot',
   'parcel', 'person', 'property', 'property_improvement', 'sales_history', 'structure', 'tax', 'tax_exemption',
   'tax_jurisdiction', 'utility', 'work'];
 export function requestClassOf(name) {
-  if (/(^|_)address(_|$)/.test(name)) return 'address'; // address_1, mailing_address_2
+  // address_1, mailing_address_2: lexicon #238 replaced the address class with normalized_address
+  if (/(^|_)address(_|$)/.test(name)) return 'normalized_address';
   let best = null;
   for (const c of REQUEST_CLASSES) if ((name === c || name.startsWith(`${c}_`)) && (!best || c.length > best.length)) best = c;
   if (!best) throw new Error(`no lexicon class for entity ${name}`);
@@ -933,9 +1023,9 @@ export function recorder(map, capture, name = SOURCE) {
  * Returns { entities: [{name, obj}], relationships: [{type, name, from, to}], stats }; the Seed's entities are
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
- * source values as mapped work (recorder).
+ * source values as mapped work (recorder). pcap: captures/hcad-parcels.json (geometriesOf), or null: no geometry.
  */
-export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
+export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null) {
   const recs = cap.records || {};
   const rows = recs.real_acct || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} real_acct rows (expected exactly 1)`);
@@ -972,8 +1062,10 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
       property_structure_built_year: [[a, 'yr_impr']], area_under_air: [[a, 'bld_ar']], livable_floor_area: [[a, 'bld_ar'], ...cls] };
   })());
   rel('property_has_parcel', prop, 'parcel');
-  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request);
+  const site = repairSiteAddress(seed.address, entities[0].obj, stats, seed.request)
+    || (seed.hasStreet ? null : landParcelAddress(a, entities[0].obj, stats, seed.request));
   if (site) rel('property_has_address', prop, ent('address_1', site));
+  rel('property_has_location', prop, ent('location', locationRecord(req)));
 
   // lot: total land area (sq ft) and acreage
   const sqft = num(a.land_ar), acres = num(a.acreage);
@@ -1086,6 +1178,18 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null) {
     bump(stats, `owner_written_${o.kind}`);
   }
 
+  // parcel shapes (hcad-parcels capture): one geometry per outer ring, linked from the Seed's parcel, citing Parcels.zip
+  if (pcap) {
+    const greq = sourceRequest(pcap.source.request.url);
+    const recordShape = recorder(map, pcap, PARCELS);
+    geometriesOf(pcap, id, stats).forEach(({ polygon, from }, i) => {
+      const name = `geometry_${i + 1}`;
+      entities.push({ name, obj: { source_http_request: greq, polygon } });
+      recordShape(name, { polygon }, { polygon: [from] });
+      rel('parcel_has_geometry', 'parcel', name);
+    });
+  }
+
   return { ...linkRequests(entities, relationships, seedLink), stats };
 }
 
@@ -1095,8 +1199,15 @@ export async function handler(ctx) {
   if (!listed.includes(SOURCE)) throw new Error(`captures.json lists no ${SOURCE}`);
   const cap = JSON.parse(await ctx.readCapture(SOURCE));
   if (cap.parcel_identifier !== pid) throw new Error(`capture ${SOURCE} is for ${cap.parcel_identifier}, not ${pid}`);
-  const seedLink = { names: ['parcel', ctx.input.address && 'address'].filter(Boolean), request: ctx.input.source_http_request || null };
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null);
+  // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
+  // group since lexicon #238: it stays in the Seed only.
+  const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
+  let pcap = null;
+  if (listed.includes(PARCELS)) {
+    pcap = JSON.parse(await ctx.readCapture(PARCELS));
+    if (pcap.parcel_identifier !== pid) throw new Error(`capture ${PARCELS} is for ${pcap.parcel_identifier}, not ${pid}`);
+  }
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

@@ -2,7 +2,7 @@
 // Synthetic fixtures only: invented parcels, names and addresses shaped like the county layers' rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, seedFiles, handler, repairSiteAddress, siteText, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
+import { buildGroup, seedFiles, handler, repairSiteAddress, mailingAddress, siteText, nyDate, ownerOf, granteeOf, propertyType, structureForm, heating, legalRef, saleType, parcelRows, USAGE } from '../handler.js';
 import { arcgisRequest } from '../split.mjs';
 
 const URL = (layer, lo) => `https://meckgis.mecklenburgcountync.gov/server/rest/services/${layer}/query?where=objectid%20%3E%3D%20${lo}%20AND%20objectid%20%3C%20${lo + 2000}&outFields=*&returnGeometry=false&f=json`;
@@ -79,10 +79,22 @@ test('residential: Seed, property, lot, tax, structure, utility, rooms, owners, 
   const e = byName(g);
   // lexicon #225: no entity carries the request; each is linked to a source_http_request entity
   for (const [n, o] of Object.entries(e)) assert.ok(!('request_identifier' in o) && !('source_http_request' in o), n);
-  for (const n of ['parcel', 'address', 'property', 'lot', 'tax_1', 'address_1']) {
+  // lexicon #238: address_1 is a normalized_address; the Seed's address is not linked from the County group
+  for (const [n, cls] of [['parcel', 'parcel'], ['property', 'property'], ['lot', 'lot'], ['tax_1', 'tax'], ['address_1', 'normalized_address'],
+    ['location', 'location'], ['mailing_address_1', 'normalized_address']]) {
     const r = g.relationships.find((x) => x.from === n && x.type.endsWith('_has_source_http_request'));
-    assert.ok(r && e[r.to].url && r.type === `${n.replace(/_\d+$/, '')}_has_source_http_request`, n);
+    assert.ok(r && e[r.to].url && r.type === `${cls}_has_source_http_request`, n);
   }
+  assert.equal(g.relationships.find((x) => x.from === 'address' || x.to === 'address'), undefined);
+  for (const k of ['township', 'range', 'section', 'block']) {
+    assert.ok(!(k in e.address_1), k);
+    assert.equal(e.location[k], null, k);
+  }
+  assert.deepEqual(relsOf(g, 'property_has_location').map((r) => [r.from, r.to]), [['property', 'location']]);
+  // the mailing address is a normalized_address too: its street split by the shared rules, city / state / ZIP columns
+  assert.deepEqual([e.mailing_address_1.street_number, e.mailing_address_1.street_name, e.mailing_address_1.street_suffix_type,
+    e.mailing_address_1.city_name, e.mailing_address_1.state_code, e.mailing_address_1.postal_code], ['1', 'TEST', 'Way', 'CHARLOTTE', 'NC', '28200']);
+  assert.ok(!('unnormalized_address' in e.mailing_address_1));
   assert.equal(e.property.property_type, 'SingleFamily');
   assert.equal(e.property.property_usage_type, 'Residential');
   assert.equal(e.property.structure_form, 'SingleFamilyDetached');
@@ -397,10 +409,15 @@ test('repairSiteAddress: a LandParcel with a street but no house number links th
     assert.equal(repairSiteAddress(seed('NANTZ RD UNINC NC'), { property_type }, [], s), null);
     assert.equal(s.address_repair_reason_NO_HOUSE_NUMBER, 1);
   }
-  // a zero house number is no street name
+  // a zero house number is no house number (option A, Mykyta 18 Dec): the street is linked without it
   const s0 = {};
-  assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'LandParcel' }, [], s0), null);
-  assert.equal(s0.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  const z = repairSiteAddress(seed('0 CHERYL LN UNINC NC'), { property_type: 'LandParcel' }, [], s0);
+  assert.deepEqual([z.street_number, z.street_name, z.street_suffix_type, z.state_code], [null, 'CHERYL', 'Ln', 'NC']);
+  assert.deepEqual([s0.address_zero_house_number_dropped, s0.address_repaired_land_street_only], [1, 1]);
+  // ...but only for a LandParcel
+  const s1 = {};
+  assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'SingleFamily' }, [], s1), null);
+  assert.equal(s1.address_repair_reason_NO_HOUSE_NUMBER, 1);
 });
 
 test('repairSiteAddress: a street-only LandParcel link is skipped when the street would come out wrong', () => {
@@ -466,7 +483,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
     assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
     assert.ok(x.keys.reduce((node, k) => node[k], c[x.capture]) != null, x.keys.join('.'));
   }
-  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'normalized_address');
   assert.equal(calls.find((x) => x.entity === 'tax_jurisdiction_1').class, 'tax_jurisdiction');
   assert.equal(calls.find((x) => x.entity === 'person_owner_1').class, 'person');
 });
@@ -500,4 +517,23 @@ test('handler(ctx): records through ctx.map when elephant-cli offers it', async 
     readCapture: async (n) => JSON.stringify(c[n]), writeJson: async () => {}, writeRelationship: async () => {},
     map: (capture, keys, target) => calls.push({ capture, keys, target }) });
   assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'property_usage_type'));
+});
+
+test('mailingAddress: the street line split by the shared rules; city, state and ZIP from their columns; nothing invented', () => {
+  const st = {};
+  const a = mailingAddress({ lines: ['C/O EXAMPLE TRUST', '4500 N SAMPLE RD STE 200'], city: 'Charlotte', state: 'nc', zip: '28211-1234' }, st);
+  assert.deepEqual([a.street_number, a.street_pre_directional_text, a.street_name, a.street_suffix_type, a.unit_identifier, a.city_name, a.state_code, a.postal_code],
+    ['4500', 'N', 'SAMPLE', 'Rd', '200', 'CHARLOTTE', 'NC', '28211']);
+  assert.equal(st.mailing_address_street_split, 1);
+  // a PO box is no street: street parts null, city / state / ZIP kept
+  const b = mailingAddress({ lines: ['PO BOX 1234', ''], city: 'CHARLOTTE', state: 'NC', zip: '28200' }, st);
+  assert.deepEqual([b.street_number, b.street_name, b.city_name, b.state_code, b.postal_code, b.country_code], [null, null, 'CHARLOTTE', 'NC', '28200', null]);
+  assert.equal(st.mailing_address_street_not_split, 1);
+  // every normalized_address key is present
+  assert.deepEqual(Object.keys(b).sort(), ['city_name', 'country_code', 'plus_four_postal_code', 'postal_code', 'route_number', 'state_code', 'street_name',
+    'street_number', 'street_post_directional_text', 'street_pre_directional_text', 'street_suffix_type', 'unit_identifier']);
+  // a value failing the lexicon pattern is left null; with nothing known no address is written
+  assert.equal(mailingAddress({ lines: ['PO BOX 1'], city: 'ST. LOUIS', state: 'MO', zip: '' }).city_name, null);
+  assert.equal(mailingAddress({ lines: ['SOMEWHERE ABROAD'], city: '', state: '', zip: '' }, st), null);
+  assert.equal(st.mailing_address_not_written_nothing_known, 1);
 });

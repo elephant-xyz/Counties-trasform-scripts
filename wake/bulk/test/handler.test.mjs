@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -111,7 +111,11 @@ test('residential GIS parcel: property, lot, tax years, sales with deeds, person
   // every entity linked to its request; the Seed's and the GIS records to the layer page; one entity per request
   assert.ok(r.entities.every((x) => !('source_http_request' in x.obj) && !('request_identifier' in x.obj)));
   for (const x of r.entities) if (!/^source_http_request_/.test(x.name)) assert.ok(reqOf(r, x.name), `${x.name} not linked`);
-  for (const n of ['parcel', 'address', 'property', 'address_1']) assert.deepEqual(reqOf(r, n), prop.seed.request);
+  for (const n of ['parcel', 'property', 'address_1', 'location']) assert.deepEqual(reqOf(r, n), prop.seed.request);
+  // lexicon #238: the Seed's address is no class of the County group, so it is not linked
+  assert.equal(r.relationships.some((x) => x.from === 'address' || x.to === 'address'), false);
+  assert.equal(r.relationships.find((x) => x.from === 'address_1' && x.type.endsWith('_has_source_http_request')).type, 'normalized_address_has_source_http_request');
+  assert.equal(r.relationships.find((x) => x.from === 'location' && x.type.endsWith('_has_source_http_request')).type, 'location_has_source_http_request');
   const reqs = r.entities.filter((x) => /^source_http_request_/.test(x.name)).map((x) => JSON.stringify(x.obj));
   assert.equal(new Set(reqs).size, reqs.length);
   // sales: 2021 (GIS, deed), 2015 land sale (L), 2012 roll 2019 package sale (deed); Q and 2023 roll repeat 2021
@@ -124,6 +128,15 @@ test('residential GIS parcel: property, lot, tax years, sales with deeds, person
   assert.equal(e.address_1.street_name, 'TESTING');
   assert.equal(e.address_1.street_suffix_type, 'Ln');
   assert.equal(e.address_1.county_name, 'Wake');
+  for (const k of ['township', 'range', 'section', 'block', 'lot', 'unnormalized_address']) assert.equal(k in e.address_1, false, k);
+  // township/range/section/block moved to the property's location; Wake gives none of them
+  assert.equal(t.property_has_location, 1);
+  assert.deepEqual(e.location, { township: null, range: null, section: null, block: null });
+  // the mailing address is a normalized_address: ADDR1 the street, ADDR2 "CITY ST ZIP"
+  assert.deepEqual(e.mailing_address_1, { street_number: '1', street_name: 'MAIL', street_pre_directional_text: null,
+    street_post_directional_text: null, street_suffix_type: 'St', unit_identifier: null, city_name: 'CARY', state_code: 'NC',
+    postal_code: '27511', plus_four_postal_code: null, country_code: 'US', route_number: null });
+  assert.equal(stats.mailing_address_written, 1);
 });
 
 test('condo unit account (no polygon): Seed from the extract, unit required and found', () => {
@@ -151,6 +164,29 @@ test('vacant land: no transfer, no owner without a transfer; land with no house 
   assert.equal(t.property_has_sales_history, undefined);
   assert.equal(t.property_has_address, undefined);
   assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(t.property_has_location, 1);
+});
+
+test('option A: a LandParcel situs with a street but no house number keeps its address, street_number null', () => {
+  const hub = hubRow({ PIN_NUM: '0000000005', REID: '0000005', LAND_CLASS_DECODE: 'Commercial', TYPE_USE_DECODE: 'WAREHSE', BLDG_VAL: '1000', SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD', CITY_DECODE: 'CARY', ZIPNUM: '27511' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000005', '0000005', hub), { parcel_identifier: '0000000005', hub: [hub], layer: [], features: [] }, null, URLS, stats);
+  const e = byName(r); const t = types(r);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(t.property_has_address, 1);
+  assert.equal(stats.address_option_a_land_no_house_number, 1);
+  assert.equal(e.address_1.street_number, null); assert.equal(e.address_1.street_name, 'SAMPLE'); assert.equal(e.address_1.street_suffix_type, 'Rd');
+  assert.equal(e.address_1.city_name, 'CARY'); assert.equal(e.address_1.postal_code, '27511');
+});
+
+test('mailing address lines: PO box, care-of and foreign lines are not written, and counted', () => {
+  const stats = {};
+  assert.equal(mailingOfLines([{ text: 'PO BOX 1', at: [] }, { text: 'RALEIGH NC 27601', at: [] }], stats), null);
+  assert.equal(mailingOfLines([{ text: 'C/O SAMPLE', at: [] }, { text: '1 MAIL ST', at: [] }, { text: 'CARY NC 27511', at: [] }], stats), null);
+  assert.equal(mailingOfLines([{ text: '1 MAIL ST', at: [] }, { text: 'TORONTO ON M5V 1A1', at: [] }], stats), null);
+  assert.deepEqual(stats, { mailing_address_not_written_NO_HOUSE_NUMBER: 1, mailing_address_not_written_SEVERAL_LINES: 1, mailing_address_not_written_NO_CITY_STATE_ZIP_LINE: 1 });
+  const m = mailingOfLines([{ text: '9 SAMPLE AVE APT 2', at: [] }, { text: 'DURHAM NC 27701-1234', at: [] }], stats);
+  assert.equal(m.fields.unit_identifier, '2'); assert.equal(m.fields.plus_four_postal_code, '1234'); assert.equal(m.fields.city_name, 'DURHAM');
 });
 
 test('commercial parcel with a company owner, and an address the split would misread is not written', () => {
@@ -163,6 +199,36 @@ test('commercial parcel with a company owner, and an address the split would mis
   assert.equal(t.sales_history_has_deed, 1);
   assert.equal(t.property_has_address, undefined);
   assert.equal(stats.address_repair_disagrees_with_source_parts, 1);
+});
+
+test("the source's own unit field (STMISC) is taken when the situs text has none and the rest agrees; codes that are not units still refuse", () => {
+  const site = (o, pin) => {
+    const hub = hubRow({ PIN_NUM: pin, REID: pin.slice(3), LAND_CLASS_DECODE: 'Commercial', BLDG_VAL: '100000', TYPE_USE_DECODE: 'OFC GROSS', CITY_DECODE: 'CARY', ZIPNUM: '27511',
+      SITE_ADDRESS: '100 SAMPLE CIR', STNUM: '100', STNAME: 'SAMPLE', STYPE: 'CIR', ...o });
+    const stats = {};
+    const r = buildGroup(gisProp(pin, pin.slice(3), hub), { parcel_identifier: pin, hub: [hub], layer: [], features: [] }, null, URLS, stats);
+    return { e: byName(r), t: types(r), stats };
+  };
+  for (const unit of ['2', 'D', '12B']) {
+    const { e, t, stats } = site({ STMISC: unit }, '0000000041');
+    assert.equal(t.property_has_address, 1, unit);
+    assert.equal(e.address_1.unit_identifier, unit);
+    assert.equal(e.address_1.street_number, '100'); assert.equal(e.address_1.street_name, 'SAMPLE');
+    assert.equal(stats.address_unit_from_source_parts, 1);
+  }
+  // MC (a condominium's master card) and E (a post-direction) are not unit values: refused as before
+  for (const code of ['MC', 'E']) {
+    const { t, stats } = site({ STMISC: code }, '0000000042');
+    assert.equal(t.property_has_address, undefined, code);
+    assert.equal(stats.address_repair_disagrees_with_source_parts, 1, code);
+  }
+  // the unit is taken only with the rest of the address agreeing: a different house number still refuses
+  const other = site({ STMISC: '2', STNUM: '102' }, '0000000043');
+  assert.equal(other.t.property_has_address, undefined);
+  assert.equal(other.stats.address_repair_disagrees_with_source_parts, 1);
+  // a situs with its own unit that differs from STMISC still refuses (the situs is not overwritten)
+  const diff = site({ STMISC: '2', SITE_ADDRESS: '100 SAMPLE CIR UNIT 3' }, '0000000044');
+  assert.equal(diff.t.property_has_address, undefined);
 });
 
 test('multi-building account: heated area and units summed over the cards', () => {
@@ -288,7 +354,8 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   assert.deepEqual(recorded(calls, 'structure', 'attachment_type'), []); // null
   assert.deepEqual(recorded(calls, 'geometry_1', 'polygon'), ['registered-seeds.geometry.0.polygon']);
   assert.deepEqual(recorded(calls, 'person_1', 'last_name'), ['gis-parcels.hub.0.OWNER']);
-  assert.deepEqual(recorded(calls, 'mailing_address_1', 'unnormalized_address'), ['gis-parcels.hub.0.ADDR1', 'gis-parcels.hub.0.ADDR2', 'gis-parcels.hub.0.ADDR3']);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'street_name'), ['gis-parcels.hub.0.ADDR1']);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'postal_code'), ['gis-parcels.hub.0.ADDR2']);
   // the 2026 bill: one fixed-width line, so every field is recorded from the line
   const bill26 = Object.entries(e).find(([n, o]) => n.startsWith('tax_') && o.tax_year === 2026)[0];
   assert.deepEqual(recorded(calls, bill26, 'yearly_tax_amount'), ['cama.bills.1']);
@@ -303,7 +370,8 @@ test('map: each filled field is recorded from the keys of the capture it was rea
     assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
     assert.ok(x.keys.reduce((node, k) => node[k], caps[x.capture]) != null, x.keys.join('.'));
   }
-  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'normalized_address');
+  assert.equal(calls.find((x) => x.entity === 'address_1').class, 'normalized_address');
   assert.equal(calls.find((x) => x.entity === 'geometry_1').class, 'geometry');
 });
 

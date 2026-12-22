@@ -1,7 +1,7 @@
 // node --test hillsborough/bulk/test/*.test.mjs — the County handler on synthetic captures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, linkRequests, requestKey, handler, seedFiles, trs, siteStreet, dorCode, dbfDate, epochDate, requestClassOf, documentStem, owner, homeKey,
+import { siteAddress, mailingAddress, buildGroup, linkRequests, requestKey, handler, seedFiles, trs, siteStreet, dorCode, dbfDate, epochDate, requestClassOf, documentStem, owner, homeKey,
   SALES_REQUEST, PARCELS, OWNERS, EXEMPTIONS, SALES } from '../handler.js';
 import { parcelRow, saleRecord, pageRequest } from './fixtures.mjs';
 
@@ -25,7 +25,8 @@ test('small helpers', () => {
   assert.equal(dorCode('0100'), '01'); assert.equal(dorCode('8600'), '86'); assert.equal(dorCode('01'), null); assert.equal(dorCode(null), null);
   assert.equal(dbfDate('20250207'), '2025-02-07'); assert.equal(dbfDate('20250231'), null); assert.equal(dbfDate('18990101'), null); assert.equal(dbfDate(''), null);
   assert.equal(epochDate(Date.UTC(2025, 1, 7)), '2025-02-07'); assert.equal(epochDate(null), null); assert.equal(epochDate(-2208988800001), null);
-  assert.equal(requestClassOf('tax_exemption_2'), 'tax_exemption'); assert.equal(requestClassOf('mailing_address_1'), 'address');
+  assert.equal(requestClassOf('tax_exemption_2'), 'tax_exemption'); assert.equal(requestClassOf('mailing_address_1'), 'normalized_address');
+  assert.equal(requestClassOf('address_1'), 'normalized_address'); assert.equal(requestClassOf('location'), 'location');
   assert.equal(requestClassOf('tax_jurisdiction_1'), 'tax_jurisdiction'); assert.equal(requestClassOf('property'), 'property');
   assert.throws(() => requestClassOf('layout_1'));
   assert.equal(documentStem('hcpa-parcels-0000001'), 'source_document_hcpa_parcels_0000001');
@@ -55,7 +56,11 @@ test('property, address_1, lot, tax and structure from the layer 0 row', () => {
     livable_floor_area: '1800', number_of_units: 1, subdivision: 'OAK PARK', zoning: 'RS-60',
   });
   assert.equal(e.address_1.street_number, '123'); assert.equal(e.address_1.street_name, 'OAK'); assert.equal(e.address_1.street_suffix_type, 'Ave');
-  assert.equal(e.address_1.postal_code, '33602'); assert.equal(e.address_1.city_name, 'TAMPA'); assert.equal(e.address_1.section, '23');
+  assert.equal(e.address_1.postal_code, '33602'); assert.equal(e.address_1.city_name, 'TAMPA');
+  // lexicon #238: township / range / section are on the location, not the address
+  for (const k of ['township', 'range', 'section', 'block']) assert.ok(!(k in e.address_1), k);
+  assert.deepEqual(e.location, { source_http_request: P0, township: '33S', range: '15E', section: '23', block: null });
+  assert.deepEqual(relsOf(g, 'property_has_location'), [['property', 'location']]);
   assert.deepEqual([e.lot.lot_area_sqft, e.lot.lot_size_acre, e.lot.lot_type], [8712, 0.2, 'LessThanOrEqualToOneQuarterAcre']);
   assert.deepEqual(e.tax_1, { source_http_request: P0, tax_year: 2026, property_market_value_amount: 300000, property_assessed_value_amount: 250000, property_taxable_value_amount: 200000, property_exemption_amount: 50000, property_land_amount: 100000, property_building_amount: 200000, monthly_tax_amount: null, period_start_date: null, period_end_date: null });
   assert.equal(e.structure.number_of_buildings, 1); assert.equal(e.structure.number_of_stories, 1);
@@ -102,7 +107,9 @@ test('sales: every allsales record, plus layer 0 sales the file does not have; o
   assert.deepEqual([e.person_1.first_name, e.person_2.first_name, e.company_1.name], ['John', 'Jane', 'ACME HOLDINGS LLC']);
   assert.deepEqual(relsOf(g, 'sales_history_has_person'), [['sales_history_1', 'person_1'], ['sales_history_1', 'person_2']]);
   assert.deepEqual(relsOf(g, 'company_has_mailing_address'), [['company_1', 'mailing_address_1']]);
-  assert.deepEqual(e.mailing_address_1, { source_http_request: P0, unnormalized_address: '100 MAIN ST, TAMPA, FL 33602-1234', city_name: 'TAMPA', state_code: 'FL', postal_code: '33602' });
+  // lexicon #238: a normalized_address, the street line split by the shared rules
+  assert.deepEqual(e.mailing_address_1, { source_http_request: P0, street_number: '100', street_pre_directional_text: null, street_name: 'MAIN', street_suffix_type: 'St',
+    street_post_directional_text: null, unit_identifier: null, city_name: 'TAMPA', state_code: 'FL', postal_code: '33602', plus_four_postal_code: null, country_code: 'US', route_number: null });
 });
 
 test('owners: layer 0 OWNER when layer 5 has none; none when masked; undated holding without sales', () => {
@@ -113,7 +120,9 @@ test('owners: layer 0 OWNER when layer 5 has none; none when masked; undated hol
   const m = {}; const masked = byName(buildGroup(caps({ row: parcelRow({ OWNER: '** CONFIDENTIAL **' }) }), meta(), m));
   assert.equal(masked.person_1, undefined); assert.equal(masked.mailing_address_1, undefined); assert.equal(m.owner_masked, 1);
   const f = byName(buildGroup(caps({ row: parcelRow({ COUNTRY: 'CANADA', STATE: 'ON', ZIP: 'M5V 2T6', CITY: 'TORONTO' }) }), meta())).mailing_address_1;
-  assert.deepEqual(f, { source_http_request: P0, unnormalized_address: '100 MAIN ST, TORONTO, ON M5V 2T6, CANADA', city_name: 'TORONTO' });
+  // a foreign address: the US rules do not split its street; only its city is kept
+  assert.deepEqual(f, { source_http_request: P0, street_number: null, street_pre_directional_text: null, street_name: null, street_suffix_type: null,
+    street_post_directional_text: null, unit_identifier: null, city_name: 'TORONTO', state_code: null, postal_code: null, plus_four_postal_code: null, country_code: null, route_number: null });
 });
 
 test('registered boundaries are written verbatim and cite their published request', () => {
@@ -133,7 +142,10 @@ test('linkRequests: one entity per request, each linked to its own pages only', 
   const docLinks = linked.relationships.filter((r) => r.type === 'source_http_request_has_source_document').map((r) => [linked.entities.find((e) => e.name === r.from).obj.method, r.to]);
   assert.deepEqual(docLinks, [['GET', 'source_document_hcpa_parcels_0000001'], ['POST', 'source_document_hcpa_sales']]);
   assert.ok(linked.relationships.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel'));
-  assert.ok(linked.relationships.some((r) => r.type === 'address_has_source_http_request' && r.from === 'address'));
+  // lexicon #238: the Seed's address is not linked from the County group
+  assert.ok(!linked.relationships.some((r) => r.from === 'address' || r.to === 'address'));
+  assert.ok(linked.relationships.some((r) => r.type === 'normalized_address_has_source_http_request' && r.from === 'address_1'));
+  assert.ok(linked.relationships.some((r) => r.type === 'location_has_source_http_request' && r.from === 'location'));
   assert.throws(() => linkRequests({ entities: [{ name: 'lot', obj: { request_identifier: 'x' } }], relationships: [] }, null), /request_identifier/);
 });
 
@@ -193,6 +205,31 @@ test('mapped work: each field maps to the columns it was read from; output uncha
   assert.deepEqual(from('person_1', 'last_name'), ['hcpa-parcels-0000001:OWNER']);
   assert.deepEqual(from('address_1', 'street_number'), ['hcpa-parcels-0000001:SITE_ADDR']);
   assert.deepEqual(from('address_1', 'county_name'), []); // fixed value
-  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['address']);
+  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['normalized_address']);
   assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request') && !m.entity.startsWith('tax_jurisdiction')));
+});
+
+test('siteAddress: a LandParcel with a street but no house number is written with street_number null (option A)', () => {
+  const st = {};
+  const a = siteAddress(parcelRow({ SITE_ADDR: '0 EGMONT KEY RD', SITE_CITY: 'Tampa', SITE_ZIP: '33602' }), { property_type: 'LandParcel' }, P0, st);
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code, a.postal_code], [null, 'EGMONT KEY', 'Rd', 'TAMPA', 'FL', '33602']);
+  assert.deepEqual([st.address_repaired, st.address_repaired_land_street_only], [1, 1]);
+  // not for anything else: the lexicon needs a street_number there; and never without a street
+  for (const property_type of ['SingleFamily', 'VacantLand']) {
+    const s2 = {};
+    assert.equal(siteAddress(parcelRow({ SITE_ADDR: 'EGMONT KEY RD' }), { property_type }, P0, s2), null);
+    assert.equal(s2.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  }
+  const s3 = {};
+  assert.equal(siteAddress(parcelRow({ SITE_ADDR: '0' }), { property_type: 'LandParcel' }, P0, s3), null);
+  assert.equal(s3.address_repair_reason_NO_ADDRESS_TEXT, 1);
+});
+
+test('mailingAddress: a PO box keeps city, state and ZIP; nothing known writes nothing', () => {
+  const st = {};
+  const b = mailingAddress({ lines: ['PO BOX 1234', ''], city: 'Tampa', state: 'fl', zip: '33601-1234' }, st);
+  assert.deepEqual([b.street_number, b.street_name, b.city_name, b.state_code, b.postal_code, b.country_code], [null, null, 'TAMPA', 'FL', '33601', 'US']);
+  assert.equal(st.mailing_address_street_not_split, 1);
+  assert.equal(mailingAddress({ lines: ['SOMEWHERE'], city: '', state: '', zip: '' }, st), null);
+  assert.equal(st.mailing_address_not_written_nothing_known, 1);
 });

@@ -28,15 +28,77 @@ function run(mutate) {
   return { dir, read, files };
 }
 
+// run() with the Seed's address rewritten by seed(dir) too; also returns the script's stderr (its warnings)
+function runWith(mutate, seed) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bexar-bcad-"));
+  const input = JSON.parse(fs.readFileSync(path.join(FIXTURE, "input.json"), "utf8"));
+  if (mutate) mutate(input);
+  fs.writeFileSync(path.join(dir, "input.json"), JSON.stringify(input));
+  for (const f of ["parcel.json", "address.json"]) fs.copyFileSync(path.join(FIXTURE, f), path.join(dir, f));
+  if (seed) seed(dir);
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  const read = (n) => JSON.parse(fs.readFileSync(path.join(dir, "data", `${n}.json`), "utf8"));
+  const files = fs.readdirSync(path.join(dir, "data"));
+  return { dir, read, files, stderr: r.stderr };
+}
+
 const strip = ({ source_http_request, request_identifier, ...rest }) => rest;
 // lexicon #225: no entity carries its request
 const noRequest = (o) => assert.ok(!("source_http_request" in o) && !("request_identifier" in o), JSON.stringify(o).slice(0, 80));
 
-test("seed records pass through unchanged", () => {
-  const { read, dir } = run();
+test("seed parcel passes through unchanged; the Seed's address is not written (lexicon #238)", () => {
+  const { read, files, dir } = run();
   assert.deepEqual(read("parcel"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "parcel.json"), "utf8")));
-  assert.deepEqual(read("address"), JSON.parse(fs.readFileSync(path.join(FIXTURE, "address.json"), "utf8")));
+  assert.ok(!files.includes("address.json"));
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("lexicon #238: the site address is a normalized_address address_1, and the property has a location", () => {
+  const { read, files, dir } = run();
+  assert.deepEqual(read("address_1"), { street_number: "205", street_name: "ANTLER", street_suffix_type: "Dr",
+    street_pre_directional_text: null, street_post_directional_text: null, unit_identifier: null, city_name: "CASTLE HILLS",
+    state_code: "TX", postal_code: "78213", plus_four_postal_code: null, country_code: "US", route_number: null });
+  assert.deepEqual(read("relationship_property_address_1"), { from: { "/": "./property.json" }, to: { "/": "./address_1.json" } });
+  assert.deepEqual(read("location"), { township: null, range: null, section: null, block: null });
+  // the mailing address is a normalized_address too: street parts, no one-line text
+  assert.deepEqual(read("mailing_address"), { street_number: "205", street_name: "ANTLER", street_suffix_type: "Dr",
+    street_pre_directional_text: null, street_post_directional_text: null, unit_identifier: null, city_name: "CASTLE HILLS",
+    state_code: "TX", postal_code: "78213", plus_four_postal_code: "3302", country_code: "US", route_number: null });
+  assert.ok(files.includes("relationship_person_has_mailing_address_1.json"));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("option A: a LandParcel situs with a street but no house number keeps its address, street_number null", () => {
+  const land = (input) => {
+    for (const k of Object.keys(input)) if (k.startsWith("detail_")) {
+      const d = input[k].response;
+      d.Improvements = [];
+      d.Land = d.Land.map((l) => ({ ...l, StateCode: "D1" }));
+      d.Location = { ...d.Location, StreetNumber: "", FullAddress: "ANTLER DR \r\nCASTLE HILLS, TX 78213" };
+    }
+  };
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "ANTLER DR CASTLE HILLS, TX 78213" }));
+  let r = runWith(land, seed);
+  assert.equal(r.read("property").property_type, "LandParcel");
+  assert.equal(r.read("address_1").street_number, null);
+  assert.equal(r.read("address_1").street_name, "ANTLER");
+  assert.equal(r.read("address_1").postal_code, "78213");
+  assert.match(r.stderr, /address_option_a_land_no_house_number/);
+  // the same situs on a property that is not a LandParcel: no address, the reason is reported
+  r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) input[k].response.Location.FullAddress = "ANTLER DR \r\nCASTLE HILLS, TX 78213"; }, seed);
+  assert.equal(r.read("property").property_type, "SingleFamily");
+  assert.ok(!r.files.includes("address_1.json") && !r.files.includes("relationship_property_address_1.json"));
+  assert.match(r.stderr, /address_repair_reason_NO_HOUSE_NUMBER/);
+  assert.ok(r.files.includes("location.json"));
+});
+
+test("mailing address: a PO box is not written, and neither is an owner it was the only edge of", () => {
+  const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Owner, { AddressLine2: "PO BOX 12" }); input.deeds.response = []; });
+  assert.ok(!r.files.includes("mailing_address.json"));
+  assert.ok(!r.files.some((f) => /^person_\d+\.json$/.test(f)));
+  assert.match(r.stderr, /mailing_address_not_written_NO_HOUSE_NUMBER/);
+  assert.match(r.stderr, /owner_not_written_no_mailing_address 1/);
 });
 
 test("property, lot and structure from the 2026 detail", () => {
@@ -100,7 +162,7 @@ test("owner names: joint owners, continuation line, FIRST M LAST, companies, con
   let r = run(withOwner({ FullName: "MANSELL STANLEY W &", AddressLine1: "DORVAN-MANSELL PAULINE" },
     ["ROBERT D ROWANSON JR", "VALDO, ALBERTO A & OPAL S"]));
   assert.deepEqual(people(r), ["Alberto|A|Valdo|", "Opal|S|Valdo|", "Pauline||Dorvan-Mansell|", "Robert|D|Rowanson|Jr.", "Stanley|W|Mansell|"]);
-  assert.ok(!r.read("mailing_address").unnormalized_address.includes("PAULINE"));
+  assert.equal(r.read("mailing_address").street_name, "ANTLER"); // the continuation line is a name, not a street line
   r = run(withOwner({ FullName: "CITY OF SAN ANTONIO" }, ["BHOOMI INVESTMENTS LLC"]));
   assert.deepEqual(people(r), []);
   assert.ok(r.files.includes("company_1.json") && r.files.includes("company_2.json"));
@@ -264,7 +326,7 @@ test("mapped work: each written field maps to the page paths it was read from; o
     const out = JSON.parse(fs.readFileSync(path.join(dir, "data", `${c.entity}.json`), "utf8"));
     assert.ok(out[c.field] != null, `${c.entity}.${c.field} has a value`);
     assert.notEqual(at(c.keys), undefined, `${c.keys.join(".")} is on the page`);
-    assert.ok(!["parcel", "address"].includes(c.entity) && !c.entity.startsWith("geometry"), c.entity);
+    assert.ok(!["parcel", "address", "location"].includes(c.entity) && !c.entity.startsWith("geometry"), c.entity);
   }
   const from = (e, f) => calls.filter((c) => c.entity === e && c.field === f).map((c) => c.keys.slice(2).join("."));
   assert.deepEqual(from("property", "zoning"), ["ZoningCode"]);
@@ -272,6 +334,9 @@ test("mapped work: each written field maps to the page paths it was read from; o
   assert.deepEqual(from("tax_2026", "property_market_value_amount"), ["Values.Market"]);
   assert.deepEqual(from("tax_2026", "tax_year"), []);
   assert.ok(calls.filter((c) => c.entity.startsWith("tax_exemption_")).every((c) => c.class === "tax_exemption"));
-  assert.ok(calls.filter((c) => c.entity === "mailing_address").every((c) => c.class === "address"));
+  assert.ok(calls.filter((c) => c.entity === "mailing_address").every((c) => c.class === "normalized_address"));
+  assert.ok(calls.filter((c) => c.entity === "address_1").every((c) => c.class === "normalized_address"));
+  assert.deepEqual(from("mailing_address", "street_name"), ["Owner.AddressLine2"]);
+  assert.deepEqual(from("address_1", "street_name"), []); // the fixture's situs is the Seed's text, not the page's lines
   for (const d of [dir, plain.dir, mods]) fs.rmSync(d, { recursive: true, force: true });
 });

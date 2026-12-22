@@ -49,7 +49,11 @@ lexicon #225).
 Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
 property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
 linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
-distinct request, the Seed's `parcel` and `address` included).
+distinct request, the Seed's `parcel` included).
+
+Lexicon #238 (17 Dec 2026) replaced the County group's `address` class with `normalized_address` and moved township,
+range, section and block into a new `location` class (`property_has_location`, required). The Seed's `address.json`
+(an `unnormalized_address`) is no class of the County group any more, so it is not linked; the Seed's `parcel` is.
 
 ## Mapping (handler.js)
 
@@ -63,7 +67,10 @@ Ported from the converter above, rule for rule, so every published record is reb
   placeholders dropped), and the instrument number from the land row when that slot carries the same reference and
   date. A slot that repeats another exactly is one sale.
 - person / company: `OWNERNAME1/2` (`LAST FIRST [MIDDLE] [SUFFIX]`, organizations by keyword) linked to the most
-  recent sale (an undated sale when there is none), plus their mailing address (`OWNERADDRESS1/CITY/STATE/ZIP`).
+  recent sale (an undated sale when there is none), plus their mailing address (`OWNERADDRESS1/CITY/STATE/ZIP`), a
+  `normalized_address` since lexicon #238: `OWNERADDRESS1` split by the shared rules when they parse it (a PO box or a
+  foreign line keeps no street part), city, state, ZIP and ZIP+4 from their own columns when the lexicon patterns take
+  them, `country_code` US only with a two-letter state and a US ZIP.
   Care-of lines and strings that are neither an organization nor a clean 2-4 token name are not written, because a
   person record would have to be guessed (2,199 such names in the county).
 - structure / layout / utility: one improvement gives a property structure and rooms (bedrooms; 2-fixture baths →
@@ -72,9 +79,16 @@ Ported from the converter above, rule for rule, so every published record is reb
   from `CentrlAC`, and public water/sewer from the land flags.
 - address_1: the Seed's `unnormalized_address` is split by the synced `_shared/address-repair` rules (the
   `// === BEGIN GENERATED _shared/address-repair (sync.mjs) ===` block, identical to `bulk/handler.js`'s; do not
-  edit by hand). The result is linked by `property_has_address`, and `county_name` is Gwinnett. When the rules give
-  no address (no house number, unparseable, or a condo/unit, or a building whose `structure_form` is ApartmentUnit/Loft, with no unit in the address), `property_has_address` is
-  left out, as `bulk/handler.js` does (#768). The Seed is never changed.
+  edit by hand). The result is a `normalized_address` (no township/range/section/block) linked by `property_has_address`,
+  and `county_name` is Gwinnett. When the rules give no address (no house number, unparseable, or a condo/unit, or a
+  building whose `structure_form` is ApartmentUnit/Loft, with no unit in the address): decision of 18 Dec (option A)
+  as far as the live schema allows. `property_to_normalized_address` needs a street name on every address, a street
+  number unless the property is a `LandParcel`, and a unit for units and condos. So a `LandParcel` whose street is known
+  without its number (`0 SAMPLE RD`) gets address_1 with `street_number` null (`address_partial` in the log); any other
+  gets no address_1 and no `property_has_address` (`address_not_written_<reason>`). Nothing is invented. The Seed is
+  never changed.
+- location: every property, linked by `property_has_location`; township, range, section and block null (the digest
+  gives none of them, nor a point). It cites the Seed's request, as address_1 does.
 
 Whole county, run in Node over all 315,343 split zips: 0 errors; 846,145 sales (the published count); 305,803
 buildings. address_1 is built for 299,602 parcels (95.0%). No address_1 for 7,974 (NO_HOUSE_NUMBER), 7,013
@@ -126,3 +140,11 @@ prepare key, and each file's name, sha256 and size.
 - Published entities are content-addressed, so identical records collapse to one CID there (for example two sale
   slots with the same date and price, or identical paving rows). The handler writes one record per source row, and
   hashing collapses them the same way.
+
+## Lexicon #238 schema (18 Dec 2026)
+
+**Not registered in Transform**: Transform still runs the pre-#238 schema. On 25 real parcels (the local split sample;
+elephant-cli v2.10.0 `transform --embed-captures` + `validate`, live schema; the test harness writes the Seed's
+`parcel`): main 0/25 (transform stops on `address_has_source_http_request`), this change 23/25. The 2 left are
+`missing required property 'property_has_address'`: 1 UNIT_REQUIRED_NOT_FOUND, 1 NO_HOUSE_NUMBER that is not a
+`LandParcel`.

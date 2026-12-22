@@ -155,7 +155,11 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   // no entity carries its request; every entity (and the Seed's parcel and address) is linked to one, once per request
   assert.ok(r.entities.every((x) => !('source_http_request' in x.obj) && !('request_identifier' in x.obj)));
   for (const n of Object.keys(e)) assert.ok(reqOf(r, n), `${n} not linked to its request`);
-  for (const n of ['parcel', 'address']) assert.deepEqual(reqOf(r, n), requestOf(URLS.roll_2026));
+  // lexicon #238: only the Seed's parcel is linked; its address has no class in the County group
+  assert.deepEqual(reqOf(r, 'parcel'), requestOf(URLS.roll_2026));
+  assert.ok(!r.relationships.some((x) => x.from === 'address' || x.to === 'address'));
+  assert.equal(rel(r, 'normalized_address_has_source_http_request').length, 2); // address_1, mailing_address_1
+  assert.equal(rel(r, 'location_has_source_http_request').length, 1);
   const reqs = r.entities.filter((x) => /^source_http_request_/.test(x.name)).map((x) => JSON.stringify(x.obj));
   assert.equal(new Set(reqs).size, reqs.length);
   assert.equal(p.property_type, 'SingleFamily');
@@ -217,8 +221,11 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.deepEqual([e.person_2.last_name, e.person_2.first_name, e.person_2.middle_name, e.person_2.suffix_name], ['Sampleton', 'Jordan', 'Lee', 'Jr.']);
   assert.equal(stats.owner_person, 2);
   assert.equal(t.person_has_mailing_address, 2);
-  assert.equal(e.mailing_address_1.unnormalized_address, '100 SAMPLE MAIL RD, SUITE 5, JACKSONVILLE, FL 32210');
-  assert.equal(e.mailing_address_1.city_name, 'JACKSONVILLE');
+  // lexicon #238: a normalized_address, the street lines split by the shared rules
+  const m = e.mailing_address_1;
+  assert.ok(!('unnormalized_address' in m));
+  assert.deepEqual([m.street_number, m.street_name, m.street_suffix_type, m.unit_identifier, m.city_name, m.state_code, m.postal_code, m.country_code],
+    ['100', 'SAMPLE MAIL', 'Rd', '5', 'JACKSONVILLE', 'FL', '32210', null]);
 
   // address_1 from 00004, agreeing with the source parts
   assert.equal(t.property_has_address, 1);
@@ -233,14 +240,17 @@ test('residential single-family parcel: property, lot, tax, sales, deeds, owners
   assert.equal(a.postal_code, '32210');
   assert.equal(a.county_name, 'Duval');
   assert.deepEqual(reqOf(r, 'address_1'), requestOf(URLS.roll_2026));
-  assert.equal(a.township, null);
+  // lexicon #238: section / township / range are on the location (from 00001, as the Seed writes them)
+  for (const k of ['township', 'range', 'section', 'block', 'lot']) assert.ok(!(k in a), k);
+  assert.deepEqual(e.location, { township: '02S', range: '23E', section: '1', block: null });
+  assert.deepEqual(rel(r, 'property_has_location').map((x) => [x.from, x.to]), [['property', 'location']]);
 
   // structure (loose: the structure mapping is still changing)
   assert.equal(t.layout_has_structure, 1); // one structure per building, linked from its Building layout
   assert.equal(e.structure_1.number_of_buildings, 1);
 
   // every relationship names entities that exist (or the Seed's)
-  const names = new Set([...r.entities.map((x) => x.name), 'parcel', 'address']);
+  const names = new Set([...r.entities.map((x) => x.name), 'parcel']);
   for (const x of r.relationships) assert.ok(names.has(x.from) && names.has(x.to), JSON.stringify(x));
 });
 
@@ -345,8 +355,10 @@ test('commercial: company + person owners, unmapped deed code, future and blank 
   assert.equal(rel(r, 'sales_history_has_person')[0].from, 'sales_history_1');
   assert.equal(t.company_has_mailing_address, 1);
   assert.equal(t.person_has_mailing_address, 1);
-  assert.equal(e.mailing_address_1.unnormalized_address, 'PO BOX 123, SAMPLEVILLE, GA 30000');
-  assert.equal(e.mailing_address_1.city_name, 'SAMPLEVILLE');
+  // a PO box is no street: street parts null, city / state / ZIP kept
+  const m = e.mailing_address_1;
+  assert.deepEqual([m.street_number, m.street_name, m.city_name, m.state_code, m.postal_code], [null, null, 'SAMPLEVILLE', 'GA', '30000']);
+  assert.equal(stats.mailing_address_street_not_split, 1);
   assert.equal(e.address_1.street_name, 'SAMPLE COMMERCE');
 });
 
@@ -510,6 +522,29 @@ test('review fix: hyphenated unit values keep their structured address', async (
   }
 });
 
+test("street name that begins with a direction word: written as the roll's parts have it; other disagreements refused with a reason code", async () => {
+  const { siteAddress, siteParts } = await import('../handler.js');
+  const re = '9990000079R'; const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
+  for (const [name, type, word] of [['SOUTH BEACH', 'PKWY', 'SOUTH'], ['WEST VIRGINIA', 'AVE', 'WEST']]) {
+    const st = {};
+    const a = siteAddress(siteParts([`00004|${re}|100||${name}|${type}||JACKSONVILLE|32250-    |1`]), { property_type: 'SingleFamily' }, req, st);
+    assert.ok(a, name);
+    assert.equal(a.street_pre_directional_text ?? null, null, name);
+    assert.equal(a.street_name, name);
+    assert.equal(a.street_suffix_type, type === 'PKWY' ? 'Pkwy' : 'Ave');
+    assert.ok(a.street_name.startsWith(word));
+    assert.equal(st.address_repaired, 1);
+  }
+  // the roll's own direction stays a direction ("100 S SAMPLE ST": pre-direction S, name SAMPLE)
+  const d = siteAddress(siteParts([`00004|${re}|100|S|SAMPLE|ST||JACKSONVILLE|32250-    |1`]), { property_type: 'SingleFamily' }, req, {});
+  assert.equal(d.street_pre_directional_text, 'S'); assert.equal(d.street_name, 'SAMPLE');
+  // a house number that disagrees with the roll is still refused, now with an address_repair_reason_* code
+  const st = {};
+  const bad = { ...siteParts([`00004|${re}|100||SOUTH BEACH|PKWY||JACKSONVILLE|32250-    |1`]), number: '1OO' };
+  assert.equal(siteAddress(bad, { property_type: 'SingleFamily' }, req, st), null);
+  assert.ok(Object.keys(st).some((k) => k.startsWith('address_repair_reason_')), JSON.stringify(st));
+});
+
 // elephant-cli package --record-work: ctx.map(capture, keys, {entity, field, class?}) records where a field was read.
 test('mapped work: every noted field maps to the roll or sales line it was read from; output unchanged', async () => {
   const { roll_2026, roll_2025, sales } = residential();
@@ -536,7 +571,7 @@ test('mapped work: every noted field maps to the roll or sales line it was read 
   assert.ok(calls.filter((m) => m.entity.startsWith('deed_') || m.entity.startsWith('sales_history_')).every((m) => m.capture === SALES));
   assert.deepEqual(lineOf('address_1', 'street_number'), ['00004']);
   assert.deepEqual(lineOf('address_1', 'county_name'), []); // fixed value
-  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['address']);
+  assert.deepEqual([...new Set(calls.filter((m) => m.entity === 'mailing_address_1').map((m) => m.class))], ['normalized_address']);
   assert.ok(calls.every((m) => !m.entity.startsWith('source_http_request') && !m.entity.startsWith('geometry')));
 });
 
@@ -563,4 +598,24 @@ test('mapped work: building records map to their element, attribute and area lin
   assert.deepEqual(lines('structure_1', 'finished_base_area'), ['00008']);
   if (out.structure_1.exterior_wall_material_primary) assert.deepEqual(lines('structure_1', 'exterior_wall_material_primary'), ['00006']);
   assert.deepEqual(lines('layout_1', 'building_number'), ['00005']);
+});
+
+test('land parcel with house number 0: written with street_number null (option A); not for anything else', () => {
+  const re = '9990000031R';
+  const roll = (use) => [
+    r00001(re, { use, landSqft: '87120', acres: '2.0000', assessed: '30000', building: '0', market: '30000', schoolTaxable: '30000', taxable: '30000' }),
+    r00004(re, { number: '0', name: 'TESTWOOD', type: 'RD', city: 'JACKSONVILLE', zip: '32210-    ', bldg: '1' }),
+  ];
+  const { e, t, stats } = run(re, roll('9900'), [], null);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(t.property_has_address, 1);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_name, e.address_1.street_suffix_type, e.address_1.city_name, e.address_1.postal_code],
+    [null, 'TESTWOOD', 'Rd', 'JACKSONVILLE', '32210']);
+  assert.equal(stats.address_repaired_land_street_only, 1);
+  assert.equal(t.property_has_location, 1);
+  const v = run(re, roll('0000'), [], null);
+  assert.equal(v.e.property.property_type, 'VacantLand');
+  assert.equal(v.t.property_has_address, undefined);
+  assert.equal(v.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(v.stats.property_has_address_not_linked, 1);
 });

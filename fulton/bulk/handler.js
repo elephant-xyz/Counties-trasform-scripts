@@ -8,12 +8,14 @@
 //   gis-parcels          Tax_Parcels layer 0 dump (attributes only): the parcel's site address and tax district
 //   gis-address-points   Address_Points layer: the parcel's address points (city, ZIP, WGS84 point)
 //   gis-county-boundary  the county polygon (GEOID 13121): county name, and which address points fall inside it
+//   gis-tax-2026         Tax_Parcels_2026 FeatureServer/1 dump: the parcel's 2026 digest values, each row with its page
+//   gis-tax-history      Sync_GlobalSearch_view FeatureServer/2 (Tax_HistoricParcelInfo) dump: values 2000-2025
 //
 // The rules are those of the County group published on Atlas (Atlas PRs 184 and 193), read back from its tables:
-// structure, utility, layout, sales_history and deed from the CAMA rows; the Seed from the Tax_Parcels row. Not
-// in the archive, so not written here (see README.md "Gaps"): the tax rows (Sync_GlobalSearch_view and
-// Tax_Parcels_2026 layers), the parcel polygon, acreage, land-use code, living units and subdivision (the full
-// Tax_Parcels layer). Nothing is invented for them: property_type only says whether the CAMA has a building.
+// structure, utility, layout, sales_history and deed from the CAMA rows; tax from the two tax layers; the Seed from
+// the Tax_Parcels row. Not in the archive, so not written here (see README.md "Gaps"): the parcel polygon, acreage,
+// land-use code, living units and subdivision (the full Tax_Parcels layer). Nothing is invented for them:
+// property_type only says whether the CAMA has a building.
 // No network, no filesystem: the sandbox gives the handler its input and the write calls only.
 
 export const config = { timeoutMs: 60000 };
@@ -653,7 +655,7 @@ export function recordMapped(entities, sources, map, stats = {}) {
 // ===================================== County group =====================================
 // caps: { cama, 'gis-parcels', 'gis-address-points', 'gis-county-boundary' } as split.mjs writes them;
 // seed: { parcel, address } (parcel.json, address.json). Returns entities [{name, obj}] and relationships
-// [{type, name, from, to}]; the Seed's own files are referred to as 'parcel' and 'address' and never rewritten.
+// [{type, name, from, to}]; the Seed's own parcel file is referred to as 'parcel' and never rewritten.
 // map: elephant-cli's ctx.map, to record each written field's source values (see recordMapped).
 export function buildCounty(caps, seed, stats = {}, map = null) {
   const pid = seed.parcel.parcel_identifier;
@@ -798,16 +800,75 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
     }
   }
 
-  // site address: the Seed's text split by the shared address rules, with the city, ZIP and point of the parcel's
-  // address points when they agree (points outside the county boundary are not used)
-  const site = siteAddress(seed.address, seed.request, caps, stats);
-  if (site) rel('property_has_address', 'property', ent('address_1', site.address, site.from));
+  // site address (lexicon normalized_address): the county's own split of the Seed's text (Tax_Parcels Addr* fields) when
+  // the row holds it, else the text split by the shared address rules; with the city and
+  // ZIP of the parcel's address points when they agree (points outside the county boundary are not used). Since
+  // lexicon #238 the County group requires property_has_address and property_has_location; location is always written.
+  const site = siteAddress(seed.address, seed.request, caps, stats, { pid, propertyType: property.property_type });
+  if (site.address) rel('property_has_address', 'property', ent('address_1', site.address, site.from));
+  rel('property_has_location', 'property', ent('location', site.location, site.locationFrom));
+  // tax: one record per tax-layer row (after the address, so the existing entities keep their mapped-work order)
+  for (const t of taxRows(caps, stats)) rel('property_has_tax', 'property', ent(`tax_${t.i}`, t.tax, t.from));
   const out = linkRequests({ entities, relationships }, seed.request);
   recordMapped(out.entities, sources, map, stats);
   return { ...out, stats };
 }
 
-function siteAddress(seedAddr, seedRequest, caps, stats) {
+// ===================================== tax =====================================
+// The published group's tax rule, read back from its 5,966,575 tax rows: one tax record per row of the parcel in the
+// Tax_Parcels_2026 layer (tax year 2026) and in the Tax_HistoricParcelInfo layer (Sync_GlobalSearch_view, tax years
+// 2000-2025), one per tax year: the history layer repeats some (parcel, year) rows (2,146 pairs, 2013-2014, always
+// the same values), and the published group kept the last row in layer order; values copied as the layer gives them (appraised = market, land, improvement = building; assessed = the
+// 40% assessment), a null or negative value not written (property_building_amount, required, as null), no exemption, taxable
+// value or bill (not in either layer). Each record is linked to the page request that returned its row.
+export const TAX_FIELDS = {
+  'gis-tax-2026': { tax_year: 'TaxYear', property_market_value_amount: 'TotAppr', property_land_amount: 'LandAppr',
+    property_building_amount: 'ImprAppr', property_assessed_value_amount: 'TotAssess' },
+  'gis-tax-history': { tax_year: 'TaxYear', property_market_value_amount: 'ApprValue', property_land_amount: 'ApprLand',
+    property_building_amount: 'ApprImpr', property_assessed_value_amount: 'Assessed' },
+};
+// a layer value: an integer as served (the layers' value fields are esriFieldTypeInteger); anything else is null
+const taxNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : num(v));
+export function taxRows(caps, stats = {}) {
+  const byYear = new Map(); // tax year -> its row; a later row of the same year replaces it (layer order, 2026 last)
+  for (const cap of ['gis-tax-history', 'gis-tax-2026']) {
+    const fields = TAX_FIELDS[cap];
+    const c = caps[cap];
+    if (!c) continue;
+    const records = c.records || []; const requests = c.requests || [];
+    records.forEach((r, i) => {
+      const req = requests[i];
+      if (!req || !req.url) throw new Error(`${cap} row ${i} has no request`);
+      const year = taxNum(r[fields.tax_year]);
+      if (year == null || year < 1000 || year > 9999) { bump(stats, `tax_row_without_year_${cap}`); return; }
+      const tax = { source_http_request: req, tax_year: year, property_building_amount: null,
+        monthly_tax_amount: null, period_start_date: null, period_end_date: null };
+      const from = { tax_year: [[cap, ['records', i, fields.tax_year]]] };
+      for (const f of ['property_market_value_amount', 'property_land_amount', 'property_building_amount', 'property_assessed_value_amount']) {
+        const v = taxNum(r[fields[f]]);
+        // a negative amount is not a value the lexicon's currency takes: not written, as published (2 history rows)
+        if (v != null && v < 0) { bump(stats, 'tax_negative_value_not_written'); continue; }
+        if (v != null) { tax[f] = v; from[f] = [[cap, ['records', i, fields[f]]]]; }
+      }
+      if (byYear.has(year)) bump(stats, 'tax_rows_same_year_replaced');
+      byYear.set(year, { year, cap, i, tax, from });
+    });
+  }
+  // oldest year first
+  const rows = [...byYear.values()].sort((a, b) => a.year - b.year);
+  bump(stats, 'tax_rows', rows.length);
+  return rows.map((t, k) => ({ ...t, i: k + 1 }));
+}
+
+// The site address as a lexicon normalized_address, and the parcel's location (lexicon #238 moved township, range,
+// section and block off the address into location; Fulton's sources give none of them, so they are null). The
+// location holds the point of the parcel's address point when it has exactly one in the county.
+// An address the shared rules cannot repair (reason code counted as address_repair_reason_<code>): decision of 18 Dec,
+// option A, as far as the live schema allows it. property_to_normalized_address requires a street name on every
+// address, and a street number unless the property is a LandParcel. So a LandParcel whose street is known without its
+// number ("0 SAMPLE RD") gets its address with street_number null (counted as address_partial); every other such parcel
+// gets no address and no property_has_address link (counted as address_not_written_<code>). Nothing is invented.
+function siteAddress(seedAddr, seedRequest, caps, stats, { pid, propertyType }) {
   const pts = (caps['gis-address-points'] && caps['gis-address-points'].records) || [];
   const boundary = caps['gis-county-boundary'] || {};
   const inside = boundary.point_in_county || {};
@@ -823,45 +884,131 @@ function siteAddress(seedAddr, seedRequest, caps, stats) {
   // mapped work: the address points a value was read from (every active point holding it: one() takes it only when they
   // all agree)
   const pointsOf = (f, key) => active.filter((p) => f(p)).map((p) => ['gis-address-points', ['records', pts.indexOf(p), key]]);
-  const parsed = parseAddress(seedAddr.unnormalized_address, { city: null, state: seedAddr.state_code });
-  if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  const f = { ...parsed.fields };
-  const from = {};
+  const location = { source_http_request: seedRequest, township: null, range: null, section: null, block: null };
+  const locationFrom = {};
+  if (active.length === 1 && Number.isFinite(active[0]._y) && Number.isFinite(active[0]._x)) {
+    location.latitude = active[0]._y; location.longitude = active[0]._x;
+    const i = pts.indexOf(active[0]);
+    locationFrom.latitude = [['gis-address-points', ['records', i, '_y']]]; locationFrom.longitude = [['gis-address-points', ['records', i, '_x']]];
+  }
+  // an empty Tax_Parcels address: the Seed carries the parcel ID as its text (seedFor), which is no address text
+  const text = seedAddr.unnormalized_address === pid ? null : seedAddr.unnormalized_address;
+  // the county's own split of the address when it is that text (countyStreetParts), else the text split by the rules
+  const county = countyStreetParts(caps['gis-parcels'], text);
+  const { fields, reason } = county ? { fields: county.fields, reason: null } : streetParts(text, { city: null, state: seedAddr.state_code });
+  bump(stats, county ? 'address_from_county_fields' : 'address_from_text');
+  if (reason) {
+    bump(stats, `address_repair_reason_${reason}`);
+    if (!partialAllowed(fields, propertyType)) { bump(stats, `address_not_written_${reason}`); return { address: null, location, locationFrom }; }
+    bump(stats, 'address_partial');
+  } else bump(stats, 'address_repaired');
+  const f = { ...ADDRESS_NULLS, ...fields };
+  const from = county ? { ...county.from } : {};
   const tryAdd = (k, v, refs = null) => { if (!f[k] && v) { const cand = { ...f, [k]: v }; if (!schemaProblem(cand)) { f[k] = v; if (refs) from[k] = refs(); } } };
   tryAdd('city_name', city, () => pointsOf(cityOf, 'PrefCity'));
   tryAdd('state_code', seedAddr.state_code);
   tryAdd('postal_code', zip, () => pointsOf(zipOf, 'Zip'));
-  const a = {
-    source_http_request: seedRequest,
-    ...f,
-    country_code: seedAddr.country_code || 'US',
-    route_number: null, township: null, range: null, section: null, block: null,
-  };
+  const a = { source_http_request: seedRequest, ...f, country_code: seedAddr.country_code || 'US' };
   if (countyName) { a.county_name = countyName; from.county_name = [['gis-county-boundary', ['records', 0, 'NAME']]]; }
   if (muni) { a.municipality_name = muni; from.municipality_name = pointsOf((p) => str(p.City), 'City'); }
-  if (active.length === 1 && Number.isFinite(active[0]._y) && Number.isFinite(active[0]._x)) {
-    a.latitude = active[0]._y; a.longitude = active[0]._x;
-    const i = pts.indexOf(active[0]);
-    from.latitude = [['gis-address-points', ['records', i, '_y']]]; from.longitude = [['gis-address-points', ['records', i, '_x']]];
-  }
-  bump(stats, 'address_repaired');
-  return { address: a, from };
+  return { address: a, from, location, locationFrom };
 }
+
+// Every field normalized_address requires, null until known.
+const ADDRESS_NULLS = nulls(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
+  'street_post_directional_text', 'unit_identifier', 'city_name', 'state_code', 'postal_code', 'plus_four_postal_code',
+  'route_number']);
+// The street parts of an address text: parseAddress's fields when it parses ({ fields, reason: null }); otherwise
+// { fields, reason } with the parts still known. A street with no house number ("0 SAMPLE RD", or no number at all) is
+// split by the same rules after a stand-in number that is dropped again, so street_number stays null. Any other
+// reason keeps no street part.
+export function streetParts(text, hint) {
+  const p = parseAddress(text, hint);
+  if (p.status === 'parsed') return { fields: p.fields, reason: null };
+  let fields = {};
+  if (p.reason === 'NO_HOUSE_NUMBER') {
+    const toks = String(text).trim().split(/\s+/);
+    const street = /^0+$/.test(toks[0]) ? toks.slice(1) : /\d/.test(toks[0]) ? null : toks;
+    const q = street && street.length ? parseAddress(`1 ${street.join(' ')}`, hint) : null;
+    if (q && q.status === 'parsed') fields = { ...q.fields, street_number: null };
+  }
+  return { fields, reason: p.reason };
+}
+// The street parts from the county's own split of the site address: the Tax_Parcels row's AddrNumber, AddrPreDir,
+// AddrStreet, AddrSuffix, AddrPosDir, AddrUntTyp and AddrUnit. Used only when the capture holds exactly one row and its
+// parts, joined in that order, are the Seed's text, so they are the same address; otherwise null (the text is parsed).
+// The split says where the street ends and the unit begins, which the text alone cannot when the unit has no
+// designator ("3694 PEACHTREE RD NE B 3": unit "B 3"). The street (number to post-directional) is read by the shared
+// rules (parseAddress) as they read it in the text, and the unit is AddrUnit. Only a street the rules cannot read
+// ("1292 CAULEY CREEK OVERLOOK", "3060 PHARR COURT NORTH NW") is taken at the county's field boundaries: the rules
+// normalize the number, directionals and suffix on the parts with a stand-in street name and must give back the same
+// parts, and a suffix that is no lexicon suffix ("TRC") stays in the street name, as the rules keep it in a text they
+// parse ("8960 HUNTCLIFF TRC"); a part they do not read as the county labels it (a directional field holding "TRCE")
+// gives null. A unit holding a designator ("1 UNIT 101") gives null. Returns { fields, from } (from: the row's fields
+// each value was read from) or null. Nothing is invented: every value is the row's.
+export const COUNTY_ADDRESS_FIELDS = ['AddrNumber', 'AddrPreDir', 'AddrStreet', 'AddrSuffix', 'AddrPosDir', 'AddrUntTyp', 'AddrUnit'];
+const STAND_IN = 'STANDINNAME';
+const up = (v) => (str(v) ? str(v).toUpperCase() : null);
+export function countyStreetParts(parcelsCap, text) {
+  const rows = (parcelsCap && parcelsCap.records) || [];
+  if (rows.length !== 1 || !str(text)) return null;
+  const v = Object.fromEntries(COUNTY_ADDRESS_FIELDS.map((k) => [k, up(rows[0][k])]));
+  if (!v.AddrNumber || !v.AddrStreet) return null;
+  if (COUNTY_ADDRESS_FIELDS.map((k) => v[k]).filter(Boolean).join(' ') !== up(text)) return null;
+  // a street name of letters and digits only (no '.', apostrophe or '&' the text rules would rewrite or reject)
+  if (!/^[A-Z0-9]+(?:[ -][A-Z0-9]+)*$/.test(v.AddrStreet)) return null;
+  const unit = v.AddrUnit;
+  // a unit holding a designator ("1 UNIT 101", "# 5") is not one unit value the rules give: the text decides
+  if (unit && unit.replace(/^#/, '').split(' ').some((t) => { const q = parseAddress(`1 ${STAND_IN} ST ${t} 1`, {}); return q.status === 'parsed' && q.unitSource === 'designator'; })) return null;
+  const withUnit = (s) => s + (unit ? ` UNIT ${unit}` : '');
+  const parts = [v.AddrNumber, v.AddrPreDir, v.AddrStreet, v.AddrSuffix, v.AddrPosDir];
+  const ref = (...ks) => ks.map((k) => ['gis-parcels', ['records', 0, k]]);
+  const sameShape = (f, unitOk) => f.street_number === v.AddrNumber && unitOk(f.unit_identifier);
+  const unitOk = (u) => (u ?? null) === (unit == null ? null : unit.replace(/^#/, ''));
+  // 1. the street as the rules read it, the unit as the county splits it
+  const p = parseAddress(withUnit(parts.filter(Boolean).join(' ')), {});
+  if (p.status === 'parsed' && sameShape(p.fields, unitOk) && (unit == null || p.unitSource === 'designator')) {
+    const from = { street_number: ref('AddrNumber'), street_name: ref('AddrPreDir', 'AddrStreet', 'AddrSuffix', 'AddrPosDir').filter(([, [, , k]]) => v[k]) };
+    for (const k of ['street_pre_directional_text', 'street_suffix_type', 'street_post_directional_text']) if (p.fields[k]) from[k] = from.street_name;
+    if (p.fields.unit_identifier) from.unit_identifier = ref('AddrUnit');
+    return { fields: p.fields, from };
+  }
+  // 2. a street the rules cannot read: the county's field boundaries, normalized by the rules on a stand-in name
+  const q = parseAddress(withUnit([v.AddrNumber, v.AddrPreDir, STAND_IN, v.AddrSuffix, v.AddrPosDir].filter(Boolean).join(' ')), {});
+  if (q.status !== 'parsed') return null;
+  const f = q.fields;
+  const suffixInName = !!v.AddrSuffix && f.street_suffix_type == null;
+  if (f.street_name !== (suffixInName ? `${STAND_IN} ${v.AddrSuffix}` : STAND_IN) || !sameShape(f, unitOk)
+    || (!v.AddrSuffix && f.street_suffix_type != null)
+    || (v.AddrPreDir == null) !== (f.street_pre_directional_text == null) || (v.AddrPosDir == null) !== (f.street_post_directional_text == null)) return null;
+  const fields = { ...f, street_name: suffixInName ? `${v.AddrStreet} ${v.AddrSuffix}` : v.AddrStreet };
+  if (schemaProblem(fields)) return null;
+  const from = { street_number: ref('AddrNumber'), street_name: suffixInName ? ref('AddrStreet', 'AddrSuffix') : ref('AddrStreet') };
+  if (f.street_pre_directional_text) from.street_pre_directional_text = ref('AddrPreDir');
+  if (f.street_suffix_type) from.street_suffix_type = ref('AddrSuffix');
+  if (f.street_post_directional_text) from.street_post_directional_text = ref('AddrPosDir');
+  if (f.unit_identifier) from.unit_identifier = ref('AddrUnit');
+  return { fields, from };
+}
+// What property_to_normalized_address accepts for an address the rules could not repair: a street name, and a street
+// number unless the property is a LandParcel (and no unit is required of a LandParcel).
+export const partialAllowed = (fields, propertyType) => propertyType === 'LandParcel' && !!fields.street_name;
 
 // ===================================== source requests (lexicon #225) =====================================
 // An entity's request is not one of its fields since lexicon #225: linkRequests() writes each distinct request once
 // as source_http_request_<n> and links every entity to its request with <class>_has_source_http_request. The Seed's
-// entities (parcel, address, and property when the input has a registered property Seed) are linked to the Seed's
-// request, the input's source_http_request.json.
-const REQUEST_CLASSES = new Set(['address', 'company', 'deed', 'geometry', 'layout', 'lot', 'parcel', 'person', 'property',
+// parcel is linked to the Seed's request, the input's source_http_request.json. The Seed's address (an
+// unnormalized_address) is no class of the County group since lexicon #238, so it is not linked.
+const REQUEST_CLASSES = new Set(['company', 'deed', 'geometry', 'layout', 'location', 'lot', 'normalized_address', 'parcel', 'person', 'property',
   'sales_history', 'structure', 'tax', 'utility']);
 export function requestClassOf(name) {
   const base = name.replace(/(_\d+)+$/, '');
-  const cls = /address/.test(base) ? 'address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
+  // address_1: lexicon #238 replaced the address class with normalized_address
+  const cls = /address/.test(base) ? 'normalized_address' : base.replace(/^(geometry|company|person)_.*$/, '$1');
   if (!REQUEST_CLASSES.has(cls)) throw new Error(`no source_http_request relationship for entity ${name}`);
   return cls;
 }
-export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel', 'address']) {
+export function linkRequests({ entities, relationships }, seedRequest, seedNames = ['parcel']) {
   const out = []; const rels = [...relationships]; const ids = new Map(); const requests = []; const rc = {};
   const link = (name, req) => {
     const key = JSON.stringify(req);

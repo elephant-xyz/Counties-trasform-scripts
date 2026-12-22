@@ -55,20 +55,22 @@ package` computes equal the published `property_cid` for 3,555 of 3,555 (before 
 Lexicon #225 (9 Dec 2026) removed `request_identifier` and the inline `source_http_request` from every class, so every
 property ID changes (intended). The Seed's request is the input's `source_http_request.json`; every County entity is
 linked to the request it came from by `<class>_has_source_http_request` (one `source_http_request_<n>` entity per
-distinct request, the Seed's `parcel` and `address` included).
+distinct request, the Seed's `parcel` included). Since lexicon #238 the Seed's `address` is not linked from the County
+group (the County schema has no class for it); it stays in the Seed.
 
 ## County group (`handler.js`)
 
 | Class | From | Rule |
 |---|---|---|
 | property | `ACCOUNT_APPRL_YEAR` `SPTD_CODE`, `DIVISION_CD`, `BLDG_CLASS_CD`; primary `RES_DETAIL` / all `COM_DETAIL`; `ACCOUNT_INFO` `LEGAL1-3`; `LAND` `ZONING` | `SPTD` table (A11 single family … M31 mobile home); a COM account's usage from its building class (`BLDG_CLASS_USAGE`); B12 with 2 units = Duplex; modular homes; units, built/effective year, living area (>= 10 sq ft), commercial `total_area` = sum of gross building area, earliest building year; `UnderConstruction` when the primary building is under 100 % |
-| address_1 | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules; linked from `property_has_address`. An address the rules cannot repair gets no link (the County schema takes only a structured address there); the Seed is never rewritten |
+| address_1 (`normalized_address`) | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules; linked from `property_has_address` (required since lexicon #238). Option A (18 Dec 2026): a `LandParcel` situs with a street but no house number keeps its address with `street_number` null. The lexicon accepts no other incomplete address (it needs a street name, a number unless the property is a `LandParcel`, and a unit for condos), so any other address the rules cannot repair gets no link and its reason is counted in the stats; such a group does not validate. The Seed is never rewritten |
+| location | the Seed's `block` / `lot` (`LEGAL2`) | Linked from `property_has_location` (required since lexicon #238); township, range and section null (DCAD gives none) |
 | lot | `LAND` | Area from sections in sq ft and acres; frontage/depth only for a single section; `fencing_type` from the dwelling |
 | structure, utility | primary dwelling (`RES_DETAIL` of the account's own tax object) or the largest commercial building | Stories, framing, foundation (basement first), walls, roof; heating/cooling; `number_of_buildings` when more than one |
 | layout | dwelling room counts, `RES_ADDL` improvements, pool/spa/deck flags | One layout per bedroom/bath/kitchen; garages, carports, sheds, pools, patios, decks, basements … with size and year |
 | tax | `ACCOUNT_APPRL_YEAR` of the certified 2022–2025 rolls and of the anchor | Market, assessed (2026: the homestead-capped value), land, building, taxable per unit, ag value, homestead cap loss; 2026 `yearly_tax_amount` = sum of the account's TRW 2026 levies, only when the Tax Office collects every taxing unit of the account (never a partial bill) |
 | sales_history, deed | `DEED_TXFR_DATE`, `LEGAL4` | The anchor's transfer (date null when DCAD leaves it blank; written only with a deed reference or an owner) with its deed (`INT<n>` instrument or `VOL<v>/<p>`); every other roll's distinct earlier/later transfer date as its own sale (no deed) |
-| person / company, mailing_address | `OWNER_NAME1`, `OWNER_ADDRESS_LINE2-4`, city, state, ZIP, country | Company when the name carries an entity or business word (LLC, INC, TRUST, ISD, CITY OF, STORAGE, APARTMENTS, IGLESIA …), or is not 2-3 words before `&` and carries a business word that can also be a name part (PLAZA, CHAPEL, MISSION …); else a person only when it is `LAST FIRST [MIDDLE] [JR/SR/II/III/IV]` (first owner, before `&`); a name that fits neither is not written; `EXCLUDE_OWNER` = `Y` writes none |
+| person / company, mailing_address (`normalized_address`) | `OWNER_NAME1`, `OWNER_ADDRESS_LINE2-4`, city, state, ZIP, country | Company when the name carries an entity or business word (LLC, INC, TRUST, ISD, CITY OF, STORAGE, APARTMENTS, IGLESIA …), or is not 2-3 words before `&` and carries a business word that can also be a name part (PLAZA, CHAPEL, MISSION …); else a person only when it is `LAST FIRST [MIDDLE] [JR/SR/II/III/IV]` (first owner, before `&`); a name that fits neither is not written; `EXCLUDE_OWNER` = `Y` writes none. Mailing address: the one street line split by the shared rules, with the city, the state as its USPS code and the ZIP; a PO box, a foreign address, several lines or a line the rules cannot parse is not written (counted in the stats) |
 
 Every record is linked (`<class>_has_source_http_request`) to the GET of the roll it came from.
 
@@ -80,7 +82,7 @@ the field), linked from its entity and to the capture's `source_document`. `buil
 as before; each `ent(...)` names, per field, the `[row, column]` pairs of `cama` / `tax-roll` it was read from
 (`classifyFrom`, `taxFrom` and the layouts' own table for the helpers), and `recorder` calls `ctx.map` for the fields that
 are filled. A field computed from several values (lot area from every land section, total area from every commercial
-building, the 2026 levy from every TRW row of the year, the mailing line from its columns) is recorded from each of
+building, the 2026 levy from every TRW row of the year, the mailing street parts from the street line) is recorded from each of
 them; a blank column is not a source value and is skipped. Not recorded: constants, null fields, and the Seed's
 entities: `parcel`, the Seed `address` and the repaired site `address_1` (parsed from the Seed's address line).
 Without `ctx.map` (older elephant-cli, or the tests) nothing is recorded.
