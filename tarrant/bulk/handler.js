@@ -1303,6 +1303,7 @@ function classes(group) {
 // 18 Dec 2026): a LandParcel situs with a street but no house number keeps its address with street_number null
 // (streetWithoutNumber). Any other address the rules cannot repair leaves no property_has_address link; its reason is
 // in the stats.
+const CONDO_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
 function repairSiteAddress(group, stats, seedAddr) {
   const seedKey = group.seed.address;
   if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.street_name) return;
@@ -1321,6 +1322,16 @@ function repairSiteAddress(group, stats, seedAddr) {
     delete group.relationships.property_has_address;
     bump(stats, `address_repair_reason_${parsed.reason}`);
     return;
+  }
+  // A condo whose situs has no unit (decision of 22 Dec, as Clark #997 and Cobb #1009): the situs is the postal address
+  // and TAD's situs unit is blank, so the address is written without a unit and ownership_estate_type (from class A3, or
+  // class A with CONDO in the legal description) is held (counted: condo_estate_held_no_unit). property_type and usage
+  // stay as the class says; a property_type Unit or an ApartmentUnit/Loft form still needs its unit. The legal
+  // description's unit is never used.
+  if (prop && CONDO_ESTATES.has(prop.ownership_estate_type) && !parsed.fields.unit_identifier
+    && !unitRequired({ propertyType: prop.property_type, ownershipEstateType: null, structureForm: prop.structure_form, homesAtStreetAddress: 1 })) {
+    delete prop.ownership_estate_type;
+    bump(stats, 'condo_estate_held_no_unit');
   }
   if (unitRequired({ propertyType: prop?.property_type, ownershipEstateType: prop?.ownership_estate_type, structureForm: prop?.structure_form, homesAtStreetAddress: 1 })
     && !parsed.fields.unit_identifier) {

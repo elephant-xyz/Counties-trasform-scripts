@@ -72,6 +72,25 @@ test('condo unit: unit in the Seed, condominium from the legal text', () => {
   assert.equal(ent(g, 'geometry_').length, 0);
 });
 
+test('condo whose situs has no unit: address written without one, estate held (as Clark #997)', () => {
+  for (const [cls, legal] of [['A3', 'SAMPLE TOWNHOMES Lot 7'], ['A', 'SAMPLE CONDOS Block A Unit 101']]) {
+    const pd = { ...RES, Account_Num: '2000002', Property_Class: cls, LegalDescription: legal, GIS_Link: '200-A-2' };
+    const tp = { ...TP_RES, prop_id: 2000002, situs_num: '502', situs_street: 'TOWER', situs_street_suffix: 'ST', situs_unit: '' };
+    const stats = {};
+    const g = buildGroup(caps('02000002', [pd], [tp]), '02000002', stats);
+    const [p] = ent(g, 'property_');
+    assert.equal(p.property_type, 'Condominium', cls);
+    assert.equal(p.property_usage_type, 'Residential');
+    assert.equal(p.ownership_estate_type, undefined, cls);
+    const [a1] = ent(g, 'address_1');
+    assert.equal(a1.street_number, '502');
+    assert.equal(a1.unit_identifier, null, 'the legal description unit is not used');
+    assert.deepEqual(rels(g, 'property_has_address'), [['property_1', 'address_1']]);
+    assert.equal(stats.condo_estate_held_no_unit, 1);
+    assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  }
+});
+
 test('vacant land: no improvement, no situs file row -> PropertyData situs line', () => {
   const pd = { ...RES, Account_Num: '3000001', Property_Class: 'C1', Improvement_Value: '0', Total_Value: '50000', Appraised_Value: '50000', Year_Built: '0', Living_Area: '0', Gross_Building_Area: '0.00', Owner_Name: 'SAMPLE HOLDINGS LLC', Situs_Address: '0 EXAMPLE RD', Land_SqFt: '43560.00', Land_Acres: '1.0000' };
   const c = caps('03000001', [pd]);
