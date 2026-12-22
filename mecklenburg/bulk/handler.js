@@ -954,6 +954,8 @@ export function streetOnlyShape(text, name) {
   return !!name && !STREET_TYPE_ABBR.has(name);
 }
 
+// The condo estates the lexicon's property_has_address rule ties to a unit (held when the address has none, see below)
+const HELD_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
 // from (optional): filled with the [object, key] pairs of the master address points a field was taken from
 export function repairSiteAddress(seed, prop, points, stats, from = {}) {
   const sa = seed.address;
@@ -987,10 +989,23 @@ export function repairSiteAddress(seed, prop, points, stats, from = {}) {
     const units = new Set(at.map(([, u]) => u && u.toUpperCase()));
     const unit = at.length && units.size === 1 && !units.has(null) ? [...units][0] : null;
     const again = unit && st.city && st.text.startsWith(`${st.street} `) ? parseAddress(`${st.street} UNIT ${unit}${st.text.slice(st.street.length)}`, { city: st.city, state: 'NC' }) : null;
-    if (!again || again.status !== 'parsed' || !again.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
-    parsed = again; bump(stats, 'address_unit_from_master_address');
-    from.unit_identifier = points.filter((p) => { const a = str(p.attributes.address), u = str(p.attributes.txt_addr_unit); return a === st.street || (u && a === `${st.street} ${u}`); })
-      .map((p) => [p.attributes, 'txt_addr_unit']);
+    if (again && again.status === 'parsed' && again.fields.unit_identifier) {
+      parsed = again; bump(stats, 'address_unit_from_master_address');
+      from.unit_identifier = points.filter((p) => { const a = str(p.attributes.address), u = str(p.attributes.txt_addr_unit); return a === st.street || (u && a === `${st.street} ${u}`); })
+        .map((p) => [p.attributes, 'txt_addr_unit']);
+    } else if (prop.property_type !== 'Unit' && !st.rejected && ![...units].some(Boolean)) {
+      // A condo whose Seed text and master address points carry no unit (e.g. a townhouse condo with its own house
+      // number): decision of 22 Dec, as Clark (#997) and Cobb (#1009). The address is written without a unit and the
+      // condo markers the lexicon's property_has_address rule ties to a unit are held: ownership_estate_type
+      // Condominium (condo_town_flag) and the ApartmentUnit / Loft structure_form derived from the building type
+      // "RESIDENTIAL CONDO". property_type and usage stay as the source says. Counted as condo_estate_held_no_unit. Not
+      // for a property_type Unit (it needs its unit whatever the estate), a text with a word after the comma that may
+      // be a unit, or points naming units at this street address (just not one this parcel's): those keep the reason.
+      // The legal description's unit is never taken.
+      if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+      if (prop.structure_form === 'ApartmentUnit' || prop.structure_form === 'Loft') prop.structure_form = null;
+      bump(stats, 'condo_estate_held_no_unit');
+    } else { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
   }
   const f = { ...parsed.fields };
   if (f.city_name === 'UNINC') f.city_name = null;
@@ -1168,6 +1183,9 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const textAt = seedSame ? [[built.from.row, built.from.text]] : [];
   const siteFrom = Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'].map((k) => [k, textAt]));
   const site = repairSiteAddress(theSeed, prop, recs(caps, 'gis-master-address'), stats, siteFrom);
+  // a condo estate / ApartmentUnit form held by repairSiteAddress (no unit anywhere) is held on the written property too
+  const propObj = entities.find((x) => x.name === propName).obj;
+  for (const k of ['ownership_estate_type', 'structure_form']) if (k in propObj && prop[k] == null) propObj[k] = null;
   // The Seed text is "<street>[, <unit>] <city> NC[ -<zip>]" (siteText): the parser reads the city (with the city
   // column as its hint), the state and the ZIP from it, unless a master address point supplied them (repairSiteAddress
   // set their source). The NC fallback, when the text has no state, is recorded from nothing.
