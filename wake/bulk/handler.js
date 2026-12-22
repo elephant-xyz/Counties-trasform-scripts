@@ -634,6 +634,9 @@ export const CARD = {
   saleDate: [285, 10], bldg: [295, 11], land: [306, 11], pin: [317, 19], billing: [345, 1], desc: [346, 40], landClass: [386, 1],
   deedBook: [387, 6], deedPage: [393, 6], deedDate: [399, 10], yearBuilt: [456, 4], units: [466, 6], heated: [472, 11],
   style: [511, 1], city: [612, 3], typeUse: [654, 3], zip: [707, 5],
+  // building detail of the card (same layout)
+  utilities: [483, 3], storyHeight: [510, 1], foundation: [512, 1], extWall: [515, 1], heat: [527, 1], air: [530, 1], bath: [533, 1],
+  bathFixtures: [534, 3],
 };
 export const cardField = (line, k) => line.slice(CARD[k][0] - 1, CARD[k][0] - 1 + CARD[k][1]);
 // Tax bill file Real_Estate_Full853_<MMDDYYYY>.txt: one 853-character line per bill (0-based [offset, width]).
@@ -813,6 +816,79 @@ export function classifyCards(cards, stats = {}) {
   if (units > 0 && Number.isInteger(units)) prop.number_of_units = units;
   const style = CARD_STYLE[f('style')] ?? null;
   return { prop, style, kind };
+}
+
+// ===================================== buildings (one per extract card) =====================================
+// Codes of the card's building fields, from the Code Descriptions document archived with the extract layout
+// (cama capture 8c489828…, CodeDescriptions.pdf). Only codes that name one lexicon value are mapped; the rest (mixed
+// materials such as BRICK & FRAME, SGL FR SIDING with no siding material, percentages, NO BASEMENT, which is a slab or a
+// crawl space) stay null and are counted.
+export const STORY_HEIGHT = { A: 1, B: 1.5, C: 2, D: 2.5, E: 3, F: 3.5, G: 4, I: 1.75, J: 1.4, K: 1.63, L: 1.88, M: 2.4, N: 2.63, R: 2.75 }; // H MULTI STORY: no number
+export const FOUNDATION = { A: 'Full Basement', B: 'Partial Basement', C: 'Pier and Beam' }; // D NO BASEMENT: slab or crawl space
+export const EXT_WALL = {
+  B: 'Brick', C: 'Concrete Block', G: 'Stucco', H: 'Stucco', I: 'Natural Stone', N: 'Metal Siding', O: 'Metal Siding',
+  S: 'Precast Concrete', T: 'Curtain Wall', U: 'Curtain Wall', X: 'Manufactured Stone', Q: 'Log', Z: 'Vinyl Siding',
+};
+export const FRAMING = { A: 'Wood Frame', L: 'Wood Frame', Q: 'Log Construction', M: 'Poured Concrete' }; // FRAME, SGL FR SIDING, LOG, REINF CONCRETE
+export const HEAT = { A: 'Central', H: 'Central', K: 'HeatPump', D: 'Electric', L: 'Solar' }; // FORCED AIR, CENTRAL SYST-UNITS, HEAT PUMP, ELECTRIC, SOLAR
+export const AIR = { A: 'CentralAir', B: 'CentralAir' }; // SEPARATE / COMBINED (ducted) central air
+// Bath code -> [full, half] bathrooms of one dwelling (A ONE BATH … F 3 1/2 BATH); G-J (limited, none, adequate, number of
+// fixtures) count no rooms.
+export const BATHS = { A: [1, 0], B: [1, 1], C: [2, 0], D: [2, 1], E: [3, 0], F: [3, 1] };
+const UTILITY_ONE = { E: 'ElectricityAvailable', G: 'NaturalGasAvailable', W: 'WaterAvailable', S: 'SewerAvailable' };
+const UTILITY_NULLS = ['cooling_system_type', 'heating_system_type', 'public_utility_type', 'sewer_type', 'water_source_type', 'plumbing_system_type',
+  'plumbing_system_type_other_description', 'electrical_panel_capacity', 'electrical_wiring_type', 'hvac_condensing_unit_present',
+  'electrical_wiring_type_other_description', 'solar_panel_type', 'solar_panel_type_other_description', 'smart_home_features',
+  'smart_home_features_other_description', 'hvac_unit_condition', 'hvac_unit_issues'];
+const LAYOUT_NULLS = ['flooring_material_type', 'size_square_feet', 'has_windows', 'window_design_type', 'window_material_type', 'window_treatment_type',
+  'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage', 'countertop_material', 'cabinet_style', 'fixture_finish_quality',
+  'design_style', 'natural_light_quality', 'decor_elements', 'pool_type', 'pool_equipment', 'spa_type', 'safety_features', 'view_type',
+  'lighting_features', 'condition_issues', 'pool_condition', 'pool_surface_type', 'pool_water_quality'];
+// Type-and-use codes of one dwelling per card (ONE FAMILY, MOBILE HOME): only their bath code is rooms of one home.
+const DWELLING_TYPE_USE = new Set(['01', '72']);
+
+/** A card that describes a building (a land-only card has none of these filled). */
+export function cardHasBuilding(c) {
+  const f = (k) => str(cardField(c, k));
+  return (num(f('yearBuilt')) ?? 0) > 0 || (num(f('heated')) ?? 0) > 0 || !!(f('storyHeight') || f('style') || f('extWall') || f('heat') || f('bath'));
+}
+
+/** One card -> structure / utility fields and the bathrooms of its dwelling. Unmapped codes are counted in stats. */
+export function cardBuilding(c, stats = {}) {
+  const f = (k) => str(cardField(c, k));
+  const pick = (table, k, label) => { const v = f(k); if (!v) return null; if (table[v] == null) { bump(stats, `${label}_unmapped_${v}`); return null; } return table[v]; };
+  const style = CARD_STYLE[f('style')] ?? {};
+  const structure = {
+    ...style,
+    number_of_stories: pick(STORY_HEIGHT, 'storyHeight', 'story_height'),
+    foundation_type: pick(FOUNDATION, 'foundation', 'foundation'),
+    exterior_wall_material_primary: pick(EXT_WALL, 'extWall', 'exterior_wall'),
+    primary_framing_material: FRAMING[f('extWall')] ?? null,
+  };
+  const util = f('utilities') ?? '';
+  const all = util === 'ALL';
+  const fixtures = num(f('bathFixtures'));
+  const utility = {
+    heating_system_type: pick(HEAT, 'heat', 'heat'),
+    cooling_system_type: pick(AIR, 'air', 'air'),
+    water_source_type: all || util.includes('W') ? 'Public' : null,
+    sewer_type: all || util.includes('S') ? 'Public' : null,
+    public_utility_type: UTILITY_ONE[util] ?? null,
+    ...(fixtures != null && fixtures > 0 && Number.isInteger(fixtures) ? { plumbing_fixture_count: fixtures } : {}),
+  };
+  if (util && !all && !/^[EGWS]+$/.test(util)) bump(stats, `utilities_unmapped_${util}`);
+  const tu = f('typeUse'); const dwelling = !!tu && DWELLING_TYPE_USE.has(String(Number(tu)).padStart(2, '0'));
+  const b = f('bath'); const baths = dwelling ? BATHS[b] ?? null : null;
+  if (b && !BATHS[b] && !'GHIJ'.includes(b)) bump(stats, `bath_unmapped_${b}`);
+  if (b && BATHS[b] && !dwelling) bump(stats, 'bath_not_rooms_of_one_dwelling');
+  const y = num(f('yearBuilt')), heated = num(f('heated'));
+  return {
+    structure: Object.fromEntries(Object.entries(structure).filter(([, v]) => v != null)),
+    utility: Object.fromEntries(Object.entries(utility).filter(([, v]) => v != null)),
+    baths,
+    builtYear: y != null && y >= 1700 && y <= 2100 ? y : null,
+    heated: heated != null && heated >= 10 ? Math.round(heated) : null,
+  };
 }
 
 // ===================================== owners (transform.mjs owner()) =====================================
@@ -1059,7 +1135,44 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     unit_identifier: [...seedAt.street, ...(parts && parts.unit ? partsAt.unit : [])],
   }));
   if (lotObj) rel('property_has_lot', p, ent('lot', lotObj, lotSrc));
-  if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }, structureSrc));
+  // ---------- buildings: one per extract card that describes one ----------
+  // One building -> property_has_structure / property_has_utility (+ the bathrooms of one dwelling). Several -> one
+  // Building layout each, with its structure, utility and bathrooms under it. No building card -> the parcel's style
+  // only (GIS row or card 1), as before. Card records carry the extract download's request.
+  const bCards = cards.filter(cardHasBuilding);
+  const bBase = cardBase ?? base;
+  const bathLayouts = (bd, at, prefix) => {
+    const out = [];
+    if (!bd.baths) return out;
+    const [full, half] = bd.baths;
+    for (let i = 0; i < full + half; i++) out.push({ ...bBase, ...nulls(LAYOUT_NULLS), space_type: i < full ? 'Full Bathroom' : 'Half Bathroom / Powder Room',
+      space_type_index: `${prefix}${i + 1}`, is_exterior: false, is_finished: true });
+    return out.map((obj) => ({ obj, src: { space_type: at, space_type_index: at } }));
+  };
+  const bSrc = (obj, at) => Object.fromEntries(Object.keys(obj).map((k) => [k, at]));
+  if (bCards.length === 1) {
+    const at = [lineAt(cama.cards, bCards[0])];
+    const bd = cardBuilding(bCards[0], stats);
+    const st = { ...bd.structure, number_of_buildings: 1 };
+    rel('property_has_structure', p, ent('structure', { ...bBase, ...nulls(STRUCTURE_NULLS), ...st }, bSrc(st, at)));
+    if (Object.keys(bd.utility).length) rel('property_has_utility', p, ent('utility', { ...bBase, ...nulls(UTILITY_NULLS), ...bd.utility }, bSrc(bd.utility, at)));
+    bathLayouts(bd, at, '').forEach((l, i) => rel('property_has_layout', p, ent(`layout_${i + 1}`, l.obj, l.src)));
+    bump(stats, 'buildings_1');
+  } else if (bCards.length > 1) {
+    let n = 0;
+    bCards.forEach((c, i) => {
+      const at = [lineAt(cama.cards, c)]; const k = i + 1;
+      const bd = cardBuilding(c, stats);
+      const lay = { ...(bd.builtYear != null ? { built_year: bd.builtYear } : {}), ...(bd.heated != null ? { heated_area_sq_ft: bd.heated } : {}) };
+      const bl = ent(`layout_${++n}`, { ...bBase, ...nulls(LAYOUT_NULLS), space_type: 'Building', space_type_index: String(k), building_number: k,
+        is_exterior: false, is_finished: true, ...lay }, { ...bSrc(lay, at), space_type_index: at, building_number: at });
+      rel('property_has_layout', p, bl);
+      rel('layout_has_structure', bl, ent(`structure_${k}`, { ...bBase, ...nulls(STRUCTURE_NULLS), ...bd.structure }, bSrc(bd.structure, at)));
+      if (Object.keys(bd.utility).length) rel('layout_has_utility', bl, ent(`utility_${k}`, { ...bBase, ...nulls(UTILITY_NULLS), ...bd.utility }, bSrc(bd.utility, at)));
+      for (const l of bathLayouts(bd, at, `${k}.`)) rel('layout_has_layout', bl, ent(`layout_${++n}`, l.obj, l.src));
+    });
+    bump(stats, 'buildings_many');
+  } else if (structure) rel('property_has_structure', p, ent('structure', { ...base, ...nulls(STRUCTURE_NULLS), ...structure }, structureSrc));
 
   // ---------- geometry ----------
   // The published group's boundary of this parcel (registered Seeds lookup), verbatim but for request_identifier
