@@ -72,8 +72,12 @@ test('property, address_1, lot, tax and structure from the layer 0 row', () => {
 });
 
 test('vacant, condo without a unit, unknown use, no values', () => {
-  const v = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0000', ACT: null, tBLDGS: 0 }) }), meta())).property;
-  assert.equal(v.property_type, 'VacantLand'); assert.equal(v.build_status, 'VacantLand');
+  // unimproved vacant land is a LandParcel (lexicon #238 deprecated VacantLand); build_status keeps that it is vacant
+  const v = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0000', ACT: null, tBLDGS: 0, BLDG: 0, EXF: 0 }) }), meta())).property;
+  assert.deepEqual([v.property_type, v.build_status, v.property_usage_type], ['LandParcel', 'VacantLand', 'Residential']);
+  // a vacant-class parcel with an improvement (building value, built year) keeps its type
+  const vi = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0000', ACT: 1990, tBLDGS: 0, BLDG: 5000, EXF: 0 }) }), meta())).property;
+  assert.equal(vi.property_type, 'VacantLand');
   const stats = {};
   const c = buildGroup(caps({ row: parcelRow({ DOR_C: '0400' }) }), meta(), stats);
   assert.equal(byName(c).property.ownership_estate_type, 'Condominium');
@@ -83,6 +87,19 @@ test('vacant, condo without a unit, unknown use, no values', () => {
   const u = buildGroup(caps({ row: parcelRow({ DOR_C: 'XX00', JUST: null }) }), meta(), {});
   assert.equal(byName(u).property.property_type, 'LandParcel'); assert.equal(byName(u).tax_1, undefined);
   assert.throws(() => buildGroup(caps(), meta({ settings: {} })), /tax_year/);
+});
+
+test('residential common area: LandParcel only when unimproved; a pool or clubhouse keeps the type', () => {
+  const st = {};
+  const g = buildGroup(caps({ row: parcelRow({ DOR_C: '0900', ACT: null, tBLDGS: 0, BLDG: 0, EXF: 0, SITE_ADDR: '0 EGMONT KEY RD', SITE_CITY: 'Tampa', SITE_ZIP: '33602' }) }), meta(), st);
+  const c = byName(g);
+  assert.deepEqual([c.property.property_type, c.property.property_usage_type], ['LandParcel', 'ResidentialCommonElementsAreas']);
+  assert.equal(st.property_type_land_parcel_unimproved, 1);
+  // a street with no house number: linked with street_number null (option A), which needs a LandParcel
+  assert.deepEqual(relsOf(g, 'property_has_address'), [['property', 'address_1']]);
+  assert.equal(c.address_1.street_number, null);
+  const pool = byName(buildGroup(caps({ row: parcelRow({ DOR_C: '0900', ACT: null, tBLDGS: 0, BLDG: 0, EXF: 12000 }) }), meta())).property;
+  assert.equal(pool.property_type, 'ResidentialCommonElementsAreas');
 });
 
 test('exemptions hang off the tax row through one county jurisdiction', () => {

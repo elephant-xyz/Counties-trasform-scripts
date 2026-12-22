@@ -921,10 +921,18 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
   const built = yr(a.ACT); const eff = yr(a.EFF);
   const living = pos(a.HEAT_AR); const units = pos(a.tUNITS); const bldgs = pos(a.tBLDGS);
   const legal = [a.LEGAL1, a.LEGAL2, a.LEGAL3, a.LEGAL4].map(str).filter(Boolean).join(' ') || null;
+  // Unimproved vacant land (DOR 00, 10, 40, 70) and residential common areas (DOR 09) are land parcels: lexicon #238
+  // deprecated the property_type values VacantLand and ResidentialCommonElementsAreas (current: LandParcel / Building /
+  // Unit / ManufacturedHome), and its property_has_address rule lets only a LandParcel carry a street with no house
+  // number. Unimproved: no building count, no built year, no building value and no extra-feature value (a pool or a
+  // clubhouse on a common area is an improvement). Nothing is lost: build_status keeps VacantLand and
+  // property_usage_type the use (ResidentialCommonElementsAreas). A parcel of those classes with an improvement keeps its type.
+  const landRetyped = !!code && (VACANT.has(code) || code === '09') && bldgs == null && built == null && pos(a.BLDG) == null && pos(a.EXF) == null;
+  if (landRetyped) bump(stats, 'property_type_land_parcel_unimproved');
   const property = {
     source_http_request: req,
     parcel_identifier: str(a.STRAP),
-    property_type: (code && TYPE[code]) || 'LandParcel',
+    property_type: landRetyped ? 'LandParcel' : (code && TYPE[code]) || 'LandParcel',
     property_usage_type: code && USAGE[code] != null ? USAGE[code] : null,
     property_legal_description_text: legal,
     ...(code && VACANT.has(code) ? { build_status: 'VacantLand' } : bldgs != null || built != null ? { build_status: 'Improved' } : {}),
@@ -940,6 +948,7 @@ export function buildGroup(caps, meta, stats = {}, names = new Map()) {
   rel('property_has_parcel', 'property', 'parcel');
   noteA('property', ['parcel_identifier'], 'STRAP');
   noteA('property', ['property_type', 'property_usage_type', 'ownership_estate_type', 'build_status'], 'DOR_C');
+  if (landRetyped) noteA('property', ['property_type'], 'tBLDGS', 'ACT', 'BLDG', 'EXF');
   if (!(code && VACANT.has(code))) noteA('property', ['build_status'], ...(bldgs != null ? ['tBLDGS'] : []), ...(built != null ? ['ACT'] : []));
   noteA('property', ['property_legal_description_text'], 'LEGAL1', 'LEGAL2', 'LEGAL3', 'LEGAL4');
   noteA('property', ['property_structure_built_year'], 'ACT');
