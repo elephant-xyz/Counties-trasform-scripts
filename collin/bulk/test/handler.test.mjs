@@ -91,7 +91,7 @@ test('undivided-interest house (A + udipropflag): SingleFamily like any A accoun
   assert.equal(st.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
 });
 
-test('vacant land (not a LandParcel) without a house number: unnormalized Seed, no link, no invented number', () => {
+test('vacant land (a LandParcel since lexicon #238) without a house number: unnormalized Seed, no invented number', () => {
   const r = row({ propid: '9004', propcategorycode: 'C1', currvalimprv: '0', situsbldgnum: undefined, situsstreetsuffix: undefined, situsstreetname: 'COUNTY ROAD 1', situsconcat: 'COUNTY ROAD 1 , PLANO, TX 75000', imprvyearbuilt: undefined, imprvmainarea: undefined });
   const s = seedFiles(r, PAGE_REQ);
   assert.equal(s.structured, false);
@@ -99,13 +99,20 @@ test('vacant land (not a LandParcel) without a house number: unnormalized Seed, 
   const st = {};
   const g = buildGroup(cap(r), null, '9004', st);
   const e = byName(g);
-  assert.equal(e.property.property_type, 'VacantLand');
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
+  assert.equal(e.property.property_usage_type, 'Residential');
   assert.equal('property_structure_built_year' in e.property, false);
-  assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
-  assert.equal(relTypes(g).property_has_address, undefined);
+  // Option A: the street is kept with street_number null; nothing is invented
+  assert.equal(st.address_option_a_land_no_house_number, 1);
+  assert.equal(relTypes(g).property_has_address, 1);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_name], [null, 'COUNTY ROAD 1']);
   assert.equal(relTypes(g).property_has_location, 1);
   assert.equal(st.geometry_none, 1);
+  // a C account with an improvement value keeps its type, which needs a house number: no address
+  const imp = buildGroup(cap(row({ ...r, currvalimprv: '5000' })), null, '9004', {});
+  assert.equal(byName(imp).property.property_type, 'VacantLand');
+  assert.equal(relTypes(imp).property_has_address, undefined);
 });
 
 test('option A: a LandParcel situs with a street but no house number keeps its address, street_number null', () => {

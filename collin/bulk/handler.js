@@ -687,8 +687,11 @@ export function classify(row) {
   // property is, like every other A account (Bexar and Harris map their undivided-interest accounts the same way).
   if (code === 'A') return { property_type: 'SingleFamily', property_usage_type: 'Residential', structure_form: 'SingleFamilyDetached' };
   if (code === 'B') return { property_type: 'MultipleFamily', property_usage_type: 'Residential', structure_form: null };
-  if (code.startsWith('C')) return { property_type: 'VacantLand', property_usage_type: sub, structure_form: null };
-  if (code === 'O') return { property_type: improved ? 'SingleFamily' : 'VacantLand', property_usage_type: 'Residential', structure_form: null };
+  // C (vacant lots) and unimproved O (residential inventory): land, a LandParcel (lexicon #238 lists VacantLand among
+  // property_type's deprecated values; its property_has_address rule lets only a LandParcel carry a street with no house
+  // number, Option A). build_status stays VacantLand. A C account with an improvement value keeps VacantLand.
+  if (code.startsWith('C')) return { property_type: improved ? 'VacantLand' : 'LandParcel', property_usage_type: sub, structure_form: null };
+  if (code === 'O') return { property_type: improved ? 'SingleFamily' : 'LandParcel', property_usage_type: 'Residential', structure_form: null };
   if (code.startsWith('D')) return { property_type: 'LandParcel', property_usage_type: 'Agricultural', structure_form: null };
   if (code === 'E') return { property_type: improved ? 'SingleFamily' : 'LandParcel', property_usage_type: 'Residential', structure_form: null };
   if (code === 'F1') return { property_type: improved ? 'Building' : 'LandParcel', property_usage_type: 'Commercial', structure_form: null };
@@ -996,7 +999,7 @@ function classifyColumns(row) {
   const code = String(present(row.propcategorycode) ?? '');
   const cols = ['proptype', 'propcategorycode'];
   if (code.startsWith('C')) cols.push('propsubtype');
-  if (['O', 'E', 'F1', 'F2'].includes(code)) cols.push('currvalimprv');
+  if (['O', 'E', 'F1', 'F2'].includes(code) || code.startsWith('C')) cols.push('currvalimprv');
   return cols;
 }
 
