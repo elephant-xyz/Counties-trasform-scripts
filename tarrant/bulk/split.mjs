@@ -37,8 +37,10 @@
 //                              ...provenance}], seed: {registered, property_cid (the published one this Seed
 //                              replaces), source: the lookup's receipt source and sha256, address_request: the
 //                              Seed address's own request when it is not the parcel's (the situs file)}}),
-//   captures/cama.json         {parcel_identifier, source: {property_data, appraisal_info}, records: {
-//                                property_data: {header, rows: [line]}, appraisal_info: {rows: [line]}}}
+//   captures/cama.json         {parcel_identifier, source: {property_data, appraisal_info, improvement_info,
+//                                improvement_detail, improvement_detail_attr}, records: {property_data: {header,
+//                                rows: [line]}, appraisal_info: {rows: [line]}, improvement_info: {rows: [line]},
+//                                improvement_detail: {rows: [line]}, improvement_detail_attr: {rows: [line]}}}
 //   captures/gis-parcels.json  {parcel_identifier, source, records: [{page, request, attributes, geometry}]}
 //   captures/registered-geometry.json  {parcel_identifier, property_cid, source, geometry: [object]} (published
 //                              boundaries; only for a registered Seed whose property has geometry in the group)
@@ -99,6 +101,13 @@ function memberStream(zipPath, member) {
   if (member.method === 0) return raw;
   throw new Error(`${zipPath}: ${member.name} uses compression method ${member.method}`);
 }
+
+// True Prodigy improvement members: [bucket kind, records key, member name]
+const IMPROVEMENT_MEMBERS = [
+  ['ii', 'improvement_info', /_APPRAISAL_IMPROVEMENT_INFO\.TXT$/],
+  ['id', 'improvement_detail', /_APPRAISAL_IMPROVEMENT_DETAIL\.TXT$/],
+  ['ia', 'improvement_detail_attr', /_APPRAISAL_IMPROVEMENT_DETAIL_ATTR\.TXT$/],
+];
 
 // ---- captures ----
 const sha256File = async (file) => { const h = createHash('sha256'); for await (const c of createReadStream(file)) h.update(c); return h.digest('hex'); };
@@ -249,6 +258,32 @@ export async function split(args) {
   }
   summary.accounts_with_appraisal_info = withTp.size;
   log(`APPRAISAL_INFO: ${summary.appraisal_info_rows_kept} rows for ${withTp.size} accounts`);
+  // 2b. True Prodigy improvements (file #7 IMPROVEMENT_INFO, #8 IMPROVEMENT_DETAIL, #9 IMPROVEMENT_DETAIL_ATTR): every
+  // row of a parcel account, verbatim (prop_id in cols 1-12, as in APPRAISAL_INFO). A member the archived zip does not
+  // hold is counted in the summary (improvement_members_missing) and its records stay empty.
+  summary.improvement_members_missing = [];
+  const tpEntries = zipEntries(tpZip);
+  for (const [kind, key, re] of IMPROVEMENT_MEMBERS) {
+    const member = tpEntries.find((e) => re.test(e.name));
+    if (!member) { summary.improvement_members_missing.push(key); continue; }
+    provenance[key] = fileProvenance(tpCap, 'TP_All_Taxing_Units.zip', member.name);
+    let read = 0; let kept = 0; const acc = new Set();
+    const input = memberStream(tpZip, member);
+    if (input) {
+      for await (const line of createInterface({ input, crlfDelay: Infinity })) {
+        if (!line) continue;
+        read++;
+        const id = Number(line.slice(0, 12));
+        if (!Number.isFinite(id)) continue;
+        const pid = pad(String(id));
+        if (!accounts.has(pid)) continue;
+        kept++; acc.add(pid);
+        await buckets.put(pid, kind, line);
+      }
+    }
+    summary[`${key}_rows_read`] = read; summary[`${key}_rows_kept`] = kept; summary[`accounts_with_${key}`] = acc.size;
+    log(`${member.name}: ${kept} rows for ${acc.size} accounts`);
+  }
 
   // 3. OD_Parcels pages (in page order): every feature whose TAXPIN is a parcel's GIS_Link.
   const pageDir = path.join(gisCap.dir, 'pages');
@@ -272,7 +307,7 @@ export async function split(args) {
   summary.accounts_with_geometry = withGeo.size;
   const gr = gisCap.receipt;
   const gisSource = { request: gr.request, capture_id: gr.captureId, captured_at: gr.capturedAt, prepare_prefix: prepareKey(gr, ''), pages: pages.length };
-  summary.captures = { property_data: provenance.property_data, appraisal_info: provenance.appraisal_info, gis_parcels: gisSource };
+  summary.captures = { ...provenance, gis_parcels: gisSource };
   log(`OD_Parcels: ${summary.gis_features_kept} features for ${withGeo.size} accounts`);
 
   // 4. Registered Seeds: one line per published account; one the selected PropertyData accounts no longer have is
@@ -300,13 +335,14 @@ export async function split(args) {
     for await (const line of createInterface({ input: createReadStream(buckets.file(i)).pipe(createGunzip()), crlfDelay: Infinity })) {
       if (!line) continue;
       const [pid, kind, v] = JSON.parse(line);
-      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], gis: [], seed: [] }));
+      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], ii: [], id: [], ia: [], gis: [], seed: [] }));
       g[kind].push(v);
     }
     for (const pid of [...per.keys()].sort()) {
       const g = per.get(pid);
       const caps = {
-        cama: { parcel_identifier: pid, source: provenance, records: { property_data: { header, rows: g.pd }, appraisal_info: { rows: g.tp } } },
+        cama: { parcel_identifier: pid, source: provenance, records: { property_data: { header, rows: g.pd }, appraisal_info: { rows: g.tp },
+          ...Object.fromEntries(IMPROVEMENT_MEMBERS.filter(([, key]) => provenance[key]).map(([kind, key]) => [key, { rows: g[kind] }])) } },
         'gis-parcels': { parcel_identifier: pid, source: gisSource, records: g.gis },
       };
       if (g.seed.length > 1) throw new Error(`${pid}: ${g.seed.length} registered Seeds in the lookup`);
@@ -323,7 +359,7 @@ export async function split(args) {
       // the registered Seed's address is not the roll's (situs changed): the handler's address_1 follows the roll
       if (seed.registered && cidOf(seed.address) !== cidOf(built.address)) seedAddressChanged.push(pid);
       const captures = [
-        { name: 'cama', path: 'captures/cama.json', provenance: [provenance.property_data, provenance.appraisal_info] },
+        { name: 'cama', path: 'captures/cama.json', provenance: Object.values(provenance) },
         { name: 'gis-parcels', path: 'captures/gis-parcels.json', provenance: [{ ...gisSource, pages: [...new Set(g.gis.map((x) => x.page))] }] },
       ];
       // Published boundaries win; OD_Parcels only for an account the group has none for.

@@ -316,3 +316,56 @@ test('lexicon #238 option A: a LandParcel situs without a house number keeps its
   assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
   assert.deepEqual(rels(g, 'property_has_location'), [['property_1', 'location_1']]); // the location is always written
 });
+
+test('improvements: structure, utility and layouts from the True Prodigy improvement files', () => {
+  const id = { prop_id: 1234567, prop_val_yr: 2026 };
+  const imp = {
+    info: [{ ...id, imprv_id: 11, imprv_type_cd: 'ResSFAttac', imprv_type_desc: 'Residential Single Family', imprv_state_cd: 'A' }, { ...id, imprv_id: 12, imprv_type_cd: 'PoolSwimmi', imprv_state_cd: 'A' }],
+    detail: [
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_det_type_cd: 'ResMain', imprv_det_type_desc: 'ResMain', yr_built: 1985, imprv_det_area: 1600 },
+      { ...id, imprv_id: 11, imprv_det_id: 22, imprv_det_type_cd: 'ResG', imprv_det_type_desc: 'Garage', yr_built: 1985, imprv_det_area: 400 },
+      { ...id, imprv_id: 12, imprv_det_id: 23, imprv_det_type_cd: 'ResSW', imprv_det_type_desc: 'Swimming Pool', yr_built: 2001, imprv_det_area: 0 },
+      { ...id, imprv_id: 11, imprv_det_id: 24, imprv_det_type_cd: 'ResAddn', imprv_det_type_desc: 'ResAddn', yr_built: 0, imprv_det_area: 100 },
+      { prop_id: 1234567, prop_val_yr: 2025, imprv_id: 11, imprv_det_id: 25, imprv_det_type_cd: 'ResP', yr_built: 1985, imprv_det_area: 50 },
+    ],
+    attr: [
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 31, imprv_attr_desc: 'CentralHeatAir', imprv_attr_cd: 'CentralHea' },
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 32, imprv_attr_desc: 'CentralHeatAir', imprv_attr_cd: 'CentralAir' },
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 33, imprv_attr_desc: 'ExtCover', imprv_attr_cd: 'Masonry' },
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 34, imprv_attr_desc: 'Foundation', imprv_attr_cd: 'ConcSlab' },
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 35, imprv_attr_desc: 'RoofType', imprv_attr_cd: 'Gable' },
+      { ...id, imprv_id: 11, imprv_det_id: 22, imprv_attr_id: 36, imprv_attr_desc: 'RoofType', imprv_attr_cd: 'Hip' },
+      { ...id, imprv_id: 11, imprv_det_id: 21, imprv_attr_id: 37, imprv_attr_desc: 'Rooms', imprv_attr_cd: 'Bedrooms' },
+    ],
+  };
+  const st = {};
+  const g = buildGroup(caps('01234567', [RES], [TP_RES], [], imp), '01234567', st);
+  const [s] = ent(g, 'structure_');
+  assert.equal(s.attachment_type, 'Attached');
+  assert.equal(s.foundation_type, 'Slab on Grade');
+  assert.equal(s.foundation_material, 'Poured Concrete');
+  assert.equal(s.exterior_wall_material_primary, null); // Masonry: no exact lexicon value
+  assert.equal(s.roof_design_type, null); // Gable and Hip disagree
+  assert.equal(st.structure_conflict_roof_design_type, 1);
+  const [u] = ent(g, 'utility_');
+  assert.deepEqual([u.heating_system_type, u.cooling_system_type], ['Central', 'CentralAir']);
+  const lay = ent(g, 'layout_');
+  assert.deepEqual(lay.map((l) => [l.space_type, l.size_square_feet, l.built_year, l.is_exterior]), [['Living Area', 1600, 1985, false], ['Attached Garage', 400, 1985, false], ['Pool Area', null, 2001, true]]);
+  assert.equal(lay[0].livable_area_sq_ft, 1600);
+  assert.equal(st.layout_detail_not_mapped_ResAddn, 1); // the 2025 row is not the roll year: skipped
+  assert.deepEqual(rels(g, 'property_has_layout').length, 3);
+  assert.equal(reqOf(g, 'structure_1').url, SITUS);
+  // an input without improvement records (older zips) writes none
+  const old = buildGroup(caps('01234567', [RES], [TP_RES]), '01234567', {});
+  assert.equal(ent(old, 'structure_').length + ent(old, 'layout_').length + ent(old, 'utility_').length, 0);
+});
+
+test('improvements: mapped work names the improvement rows', async () => {
+  const id = { prop_id: 1234567, prop_val_yr: 2026 };
+  const c = caps('01234567', [RES], [TP_RES], [], { info: [], detail: [{ ...id, imprv_id: 1, imprv_det_id: 2, imprv_det_type_cd: 'ResMain', yr_built: 1990, imprv_det_area: 1000 }],
+    attr: [{ ...id, imprv_id: 1, imprv_det_id: 2, imprv_attr_id: 3, imprv_attr_desc: 'CentralHeatAir', imprv_attr_cd: 'CentralAir' }] });
+  const g = buildGroup(c, '01234567', {});
+  const util = g.mapped.filter((m) => m.entity === 'utility_1');
+  assert.deepEqual(util.map((m) => [m.path.join('/'), m.fields]), [['records/improvement_detail_attr/rows/0', ['cooling_system_type']]]);
+  assert.ok(g.mapped.some((m) => m.entity === 'layout_1' && m.path.join('/') === 'records/improvement_detail/rows/0'));
+});

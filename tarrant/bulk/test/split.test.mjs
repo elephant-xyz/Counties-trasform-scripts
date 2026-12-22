@@ -10,7 +10,7 @@ import { zipFiles } from '../zip.mjs';
 import { split } from '../split.mjs';
 import { seedCid } from '../registered-seeds.mjs';
 import { buildEmbedded } from '../../../_shared/address-repair/sync.mjs';
-import { PD_HEADER, pdLine, tpLine, square, PAGE_URL } from './fixtures.mjs';
+import { PD_HEADER, pdLine, tpLine, impLine, detLine, attrLine, square, PAGE_URL } from './fixtures.mjs';
 
 const HERE = import.meta.dirname;
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -25,7 +25,7 @@ function capture(dir, source, id, files, url) {
 }
 const RES = { RP: 'R', Account_Num: '1111', Property_Class: 'A', Owner_Name: 'SAMPLE ALEX', Situs_Address: '1 TEST ST', Land_Value: '1', Improvement_Value: '2', Total_Value: '3', Appraised_Value: '3', GIS_Link: 'G-1' };
 
-function fixtureSources() {
+function fixtureSources({ improvements = false } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'tarrant-split-'));
   const pdText = [PD_HEADER, pdLine(RES), pdLine({ ...RES, Account_Num: '2222', GIS_Link: 'G-2' }), pdLine({ ...RES, Account_Num: '1111', Instrument_No: 'D200000001' }),
     pdLine({ ...RES, RP: 'P', Account_Num: '3333' }), pdLine({ ...RES, RP: 'C', Account_Num: '4444', GIS_Link: 'G-1' })].join('\r\n') + '\r\n';
@@ -36,7 +36,12 @@ function fixtureSources() {
   capture(path.join(root, 'cama', 'bulk'), 'cama', 'aaa', [['PropertyData.zip', pdZip], ['PropertyData.zip.receipt.json', dl(PD_URL)]], PD_URL);
   const tp = [tpLine({ prop_id: 1111, prop_type_cd: 'R', situs_num: '1', situs_street: 'TEST', situs_street_suffix: 'ST', situs_city: 'FORT WORTH', situs_zip: '76100', entities: '026' }),
     tpLine({ prop_id: 9999, prop_type_cd: 'R', situs_num: '9', situs_street: 'OTHER', situs_city: 'FORT WORTH' })].join('\r\n') + '\r\n';
-  const tpZip = zipFiles([['2026-11-30_2026_APPRAISAL_ENTITY.TXT', 'x'], ['2026-11-30_2026_APPRAISAL_INFO.TXT', tp]]);
+  const imp = improvements ? [
+    ['2026-11-30_2026_APPRAISAL_IMPROVEMENT_INFO.TXT', [impLine({ prop_id: 1111, prop_val_yr: 2026, imprv_id: 1, imprv_type_cd: 'ResSingFam' }), impLine({ prop_id: 9999, prop_val_yr: 2026, imprv_id: 2, imprv_type_cd: 'ResSingFam' })].join('\r\n') + '\r\n'],
+    ['2026-11-30_2026_APPRAISAL_IMPROVEMENT_DETAIL.TXT', [detLine({ prop_id: 1111, prop_val_yr: 2026, imprv_id: 1, imprv_det_id: 3, imprv_det_type_cd: 'ResMain', yr_built: 1990, imprv_det_area: 1000 }), detLine({ prop_id: 1111, prop_val_yr: 2026, imprv_id: 1, imprv_det_id: 4, imprv_det_type_cd: 'ResG', imprv_det_area: 400 })].join('\r\n') + '\r\n'],
+    ['2026-11-30_2026_APPRAISAL_IMPROVEMENT_DETAIL_ATTR.TXT', attrLine({ prop_id: 1111, prop_val_yr: 2026, imprv_id: 1, imprv_det_id: 3, imprv_attr_id: 5, imprv_attr_desc: 'CentralHeatAir', imprv_attr_cd: 'CentralAir' }) + '\r\n'],
+  ] : [];
+  const tpZip = zipFiles([['2026-11-30_2026_APPRAISAL_ENTITY.TXT', 'x'], ['2026-11-30_2026_APPRAISAL_INFO.TXT', tp], ...imp]);
   capture(path.join(root, 'cama', 'bulk'), 'cama', 'bbb', [['TP_All_Taxing_Units.zip', tpZip], ['TP_All_Taxing_Units.zip.receipt.json', dl(TP_URL)]], TP_URL);
   const body = Buffer.from(JSON.stringify({ features: [{ attributes: { OBJECTID: 1, TAXPIN: 'G-1' }, geometry: { rings: [square(-97.3, 32.7)] } }, { attributes: { OBJECTID: 2, TAXPIN: 'G-9' }, geometry: { rings: [square(-97, 32)] } }] }));
   const page = gzipSync(body);
@@ -79,6 +84,24 @@ test('split: one zip per real-property account, verbatim rows, Seed and provenan
   const out2 = path.join(root, 'out2');
   await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: out2, buckets: 1, limit: 10, newSeeds: true });
   assert.ok(readFileSync(z).equals(readFileSync(path.join(out2, '00001111.zip'))));
+});
+
+test('split: the True Prodigy improvement files go into the account\'s cama capture, verbatim', async () => {
+  const root = fixtureSources({ improvements: true });
+  const out = path.join(root, 'out');
+  const s = await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out, buckets: 2, limit: 10, newSeeds: true });
+  assert.deepEqual(s.improvement_members_missing, []);
+  assert.deepEqual([s.improvement_info_rows_read, s.improvement_info_rows_kept, s.improvement_detail_rows_kept, s.improvement_detail_attr_rows_kept], [2, 1, 2, 1]);
+  const cama = read(path.join(out, '00001111.zip'), 'captures/cama.json');
+  assert.equal(cama.records.improvement_detail.rows.length, 2);
+  assert.equal(cama.records.improvement_detail.rows[0].length, 622);
+  assert.equal(cama.records.improvement_detail_attr.rows.length, 1);
+  assert.equal(cama.source.improvement_detail.member, '2026-11-30_2026_APPRAISAL_IMPROVEMENT_DETAIL.TXT');
+  assert.equal(read(path.join(out, '00001111.zip'), 'captures.json').captures[0].provenance.length, 5);
+  assert.equal(read(path.join(out, '00002222.zip'), 'captures/cama.json').records.improvement_detail.rows.length, 0);
+  // without the members (an older export): empty records are not written and the summary names them
+  const s2 = await split({ sources: { cama: path.join(fixtureSources(), 'cama'), 'gis-parcels': path.join(root, 'gis-parcels') }, out: path.join(root, 'o2'), buckets: 2, limit: 10, newSeeds: true });
+  assert.deepEqual(s2.improvement_members_missing, ['improvement_info', 'improvement_detail', 'improvement_detail_attr']);
 });
 
 test('split: --parcels and --limit', async () => {
