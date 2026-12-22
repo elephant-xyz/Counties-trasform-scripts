@@ -580,7 +580,10 @@ export function uspsState(v) {
  */
 export function streetWithoutNumber(text, hint) {
   const t = text == null ? '' : String(text).trim().replace(/^0+\s+/, ''); // "0 MAIN ST": a no-number situs
-  if (!t || /^\d/.test(t)) return null;
+  // a leading digit is a house number, except an ordinal street name ("6TH ST", "1ST ST"): that is the street itself
+  // (not two streets: "2ND & 3RD ST" stays unwritten)
+  const ordinal = /^\d{1,3}(ST|ND|RD|TH)\s/i.test(t) && !/[&/]/.test(t.split(',')[0]);
+  if (!t || (/^\d/.test(t) && !ordinal)) return null;
   // the first segment must be a street: not the city or "ST 12345" of a text with no street ("DALLAS, TX 75201")
   const head = t.split(',')[0].trim().toUpperCase();
   if (hint && hint.city && head === String(hint.city).trim().toUpperCase()) return null;
