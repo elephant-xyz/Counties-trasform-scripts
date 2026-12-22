@@ -59,7 +59,18 @@ test('residential: Seed is structured, County group carries every roll fact', ()
   assert.equal(e.geometry_1.polygon.length, 5);
   const rt = relTypes(g);
   assert.equal(rt.property_has_address, 1);
-  assert.equal(g.relationships.find((x) => x.type === 'property_has_address').to, 'address');
+  // lexicon #238: the structured Seed's parts are copied into a normalized_address; the Seed's address is not linked
+  assert.equal(g.relationships.find((x) => x.type === 'property_has_address').to, 'address_1');
+  assert.deepEqual(e.address_1, { street_number: '100', street_name: 'EXAMPLE', street_pre_directional_text: null,
+    street_post_directional_text: null, street_suffix_type: 'Dr', unit_identifier: null, city_name: 'PLANO', state_code: 'TX',
+    postal_code: '75000', plus_four_postal_code: null, county_name: 'Collin', country_code: 'US', route_number: null });
+  // township/range/section/block moved to the property's location (block and lot from the legal columns)
+  assert.equal(rt.property_has_location, 1);
+  assert.deepEqual(e.location, { township: null, range: null, section: null, block: 'A', lot: '1' });
+  // the mailing address is a normalized_address too: street parts, no one-line text
+  assert.equal(e.mailing_address_1.street_number, '1'); assert.equal(e.mailing_address_1.street_name, 'TEST');
+  assert.equal(e.mailing_address_1.street_suffix_type, 'Way'); assert.equal(e.mailing_address_1.city_name, 'PLANO');
+  assert.equal('unnormalized_address' in e.mailing_address_1, false);
   assert.equal(rt.tax_has_tax_jurisdiction, 4);
   // HS is offered by each of these four entities in the 2026 entity list
   const offering = ['GCN', 'JCN', 'CPL', 'SPL'].filter((c) => ENTITIES[c][2].split(/[,\s]+/).includes('HS')).length;
@@ -67,18 +78,20 @@ test('residential: Seed is structured, County group carries every roll fact', ()
   assert.equal(st.address_structured_seed, 1);
 });
 
-test('condo unit without a unit number: Seed kept, no property_has_address, reason counted', () => {
-  const r = row({ propid: '9002', udipropflag: true });
+test('undivided-interest house (A + udipropflag): SingleFamily like any A account, no unit needed, address linked', () => {
+  // a share of a whole lot and house ("LOT 1; UDI 2025, Undivided Interest 50%"), not a unit of a building
+  const r = row({ propid: '9002', udipropflag: true, udigroupid: '9990', udiinterestpct: '50.0000000000',
+    legaldescription: 'TEST ADDITION, BLK A, LOT 1; UDI 2025, Undivided Interest 50.0000000000%' });
+  assert.deepEqual(classify(r), classify(row()));
   const st = {};
   const g = buildGroup(cap(r), null, '9002', st);
-  assert.equal(byName(g).property.property_type, 'Unit');
-  assert.equal(relTypes(g).property_has_address, undefined);
-  assert.equal(st.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  const withUnit = buildGroup(cap(row({ propid: '9003', udipropflag: true, situsunit: '12B' })), null, '9003', {});
-  assert.equal(relTypes(withUnit).property_has_address, 1);
+  assert.equal(byName(g).property.property_type, 'SingleFamily');
+  assert.equal(byName(g).property.structure_form, 'SingleFamilyDetached');
+  assert.equal(relTypes(g).property_has_address, 1);
+  assert.equal(st.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
 });
 
-test('vacant land without a house number: unnormalized Seed, no link, no invented number', () => {
+test('vacant land (not a LandParcel) without a house number: unnormalized Seed, no link, no invented number', () => {
   const r = row({ propid: '9004', propcategorycode: 'C1', currvalimprv: '0', situsbldgnum: undefined, situsstreetsuffix: undefined, situsstreetname: 'COUNTY ROAD 1', situsconcat: 'COUNTY ROAD 1 , PLANO, TX 75000', imprvyearbuilt: undefined, imprvmainarea: undefined });
   const s = seedFiles(r, PAGE_REQ);
   assert.equal(s.structured, false);
@@ -90,7 +103,28 @@ test('vacant land without a house number: unnormalized Seed, no link, no invente
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal('property_structure_built_year' in e.property, false);
   assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(relTypes(g).property_has_address, undefined);
+  assert.equal(relTypes(g).property_has_location, 1);
   assert.equal(st.geometry_none, 1);
+});
+
+test('option A: a LandParcel situs with a street but no house number keeps its address, street_number null', () => {
+  const r = row({ propid: '9014', propcategorycode: 'D1', currvalimprv: '0', situsbldgnum: undefined, situsstreetsuffix: 'RD', situsstreetname: 'EXAMPLE', situsconcat: 'EXAMPLE RD , PLANO, TX 75000', imprvyearbuilt: undefined, imprvmainarea: undefined });
+  assert.equal(seedFiles(r, PAGE_REQ).structured, false);
+  const st = {};
+  const g = buildGroup(cap(r), null, '9014', st);
+  const e = byName(g);
+  assert.equal(e.property.property_type, 'LandParcel');
+  assert.equal(st.address_option_a_land_no_house_number, 1);
+  assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, undefined);
+  assert.equal(g.relationships.find((x) => x.type === 'property_has_address').to, 'address_1');
+  assert.equal(e.address_1.street_number, null); assert.equal(e.address_1.street_name, 'EXAMPLE');
+  assert.equal(e.address_1.street_suffix_type, 'Rd'); assert.equal(e.address_1.postal_code, '75000');
+  // no street name at all: nothing to write, the reason is kept
+  const st2 = {};
+  const g2 = buildGroup(cap(row({ propid: '9015', propcategorycode: 'D1', currvalimprv: '0', situsbldgnum: undefined, situsstreetsuffix: undefined, situsstreetname: undefined, situsconcat: undefined })), null, '9015', st2);
+  assert.equal(relTypes(g2).property_has_address, undefined);
+  assert.equal(st2.address_repair_reason_NO_ADDRESS_TEXT, 1);
 });
 
 test('unmapped suffix: the shared rules split the line; a split that disagrees with the roll parts is refused', () => {
@@ -107,6 +141,15 @@ test('unmapped suffix: the shared rules split the line; a split that disagrees w
   const g2 = buildGroup(cap(r2), null, '9006', st2);
   assert.equal(relTypes(g2).property_has_address, undefined);
   assert.equal(st2.address_repair_disagrees_with_roll_parts, 1);
+});
+
+test("apostrophe in the street name: the roll's KAREN'S agrees with the shared split's KARENS (address written)", () => {
+  const r = row({ propid: '9010', situsstreetname: "KAREN'S", situsstreetsuffix: 'CT', situsconcat: "100 KAREN'S CT , PLANO, TX 75000" });
+  const st = {};
+  const g = buildGroup(cap(r), null, '9010', st);
+  assert.equal(st.address_repair_disagrees_with_roll_parts, undefined);
+  assert.equal(relTypes(g).property_has_address, 1);
+  assert.equal(byName(g).address_1.street_name, 'KARENS');
 });
 
 test('commercial with company owner, book/page deed and two parcel polygons (hole dropped)', () => {
@@ -147,21 +190,23 @@ test('personal and mineral accounts are not parcels; classify table', () => {
 });
 
 test('lexicon #225: no entity carries the request fields; one entity per distinct request, every entity linked', () => {
-  const g = buildGroup(cap(row()), gisCap('9001', [[square(-96.7, 33.0)]]), '9001', {}, { names: ['parcel', 'address'], request: PAGE_REQ });
+  const g = buildGroup(cap(row()), gisCap('9001', [[square(-96.7, 33.0)]]), '9001', {}, { names: ['parcel'], request: PAGE_REQ });
   for (const e of g.entities) assert.ok(!('request_identifier' in e.obj) && !('source_http_request' in e.obj), e.name);
   const reqs = g.entities.filter((e) => e.name.startsWith('source_http_request_'));
   assert.equal(new Set(reqs.map((e) => JSON.stringify(e.obj))).size, reqs.length);
   const by = byName(g);
   const reqOf = (n) => by[g.relationships.find((r) => r.from === n && r.type.endsWith('_has_source_http_request')).to];
   const others = g.entities.filter((e) => !e.name.startsWith('source_http_request_')).map((e) => e.name);
-  for (const n of ['parcel', 'address', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
+  for (const n of ['parcel', ...others]) assert.equal(g.relationships.filter((r) => r.from === n && r.type.endsWith('_has_source_http_request')).length, 1, n);
   assert.deepEqual(reqOf('parcel'), PAGE_REQ); assert.deepEqual(reqOf('property'), PAGE_REQ); assert.deepEqual(reqOf('geometry_1'), GIS_REQ);
   const j = others.find((n) => n.startsWith('tax_jurisdiction_'));
   assert.equal(g.relationships.find((r) => r.from === j && r.type.endsWith('_has_source_http_request')).type, 'tax_jurisdiction_has_source_http_request');
   assert.equal(reqOf(j).multiValueQueryString.year[0], '2026');
   const x = others.find((n) => n.startsWith('tax_exemption_'));
   if (x) assert.equal(g.relationships.find((r) => r.from === x && r.type.endsWith('_has_source_http_request')).type, 'tax_exemption_has_source_http_request');
-  assert.equal(g.relationships.find((r) => r.from === 'mailing_address_1' && r.type.endsWith('_has_source_http_request')).type, 'address_has_source_http_request');
+  for (const n of ['address_1', 'mailing_address_1']) assert.equal(g.relationships.find((r) => r.from === n && r.type.endsWith('_has_source_http_request')).type, 'normalized_address_has_source_http_request');
+  assert.equal(g.relationships.find((r) => r.from === 'location' && r.type.endsWith('_has_source_http_request')).type, 'location_has_source_http_request');
+  assert.deepEqual(reqOf('address_1'), PAGE_REQ); assert.deepEqual(reqOf('location'), PAGE_REQ);
 });
 
 test('handler writes entities and relationships through ctx', async () => {
@@ -174,7 +219,10 @@ test('handler writes entities and relationships through ctx', async () => {
   });
   assert.ok(written.includes('property') && written.includes('geometry_1') && written.includes('source_http_request_1'));
   assert.ok(rels.some((x) => x.type === 'parcel_has_source_http_request' && x.from === 'parcel'));
-  assert.ok(rels.some((x) => x.type === 'address_has_source_http_request' && x.from === 'address'));
+  assert.ok(rels.some((x) => x.type === 'normalized_address_has_source_http_request' && x.from === 'address_1'));
+  assert.ok(rels.some((x) => x.type === 'property_has_location' && x.to === 'location'));
+  // the Seed's address is no class of the County group since lexicon #238
+  assert.equal(rels.some((x) => x.from === 'address' || x.to === 'address'), false);
   for (const x of rels) assert.match(x.name, /^[a-z0-9_]+$/);
   for (const n of written) assert.match(n, /^[a-z0-9_]+$/);
 });
@@ -274,9 +322,13 @@ test('mapped work: map changes nothing written; every filled field read from the
   assert.deepEqual(at(calls, 'tax_jurisdiction_gcn', 'jurisdiction_name'), ['cama:records.0.entitycodes']);
   assert.deepEqual(at(calls, 'company_1', 'name'), ['cama:records.0.ownername']);
   assert.deepEqual(at(calls, 'mailing_address_1', 'postal_code'), ['cama:records.0.owneraddrzip']);
+  assert.deepEqual(at(calls, 'mailing_address_1', 'street_name'), ['cama:records.0.owneraddrline1']);
+  assert.deepEqual(at(calls, 'address_1', 'street_number'), ['cama:records.0.situsbldgnum']);
+  assert.deepEqual(at(calls, 'location', 'block'), ['cama:records.0.legalabssubblock']);
   assert.deepEqual(at(calls, 'geometry_1', 'polygon'), ['gis-parcels:records.0.feature.geometry.rings.0']);
   assert.equal(calls.find((c) => c.entity === 'tax_jurisdiction_gcn').class, 'tax_jurisdiction');
-  assert.equal(calls.find((c) => c.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((c) => c.entity === 'mailing_address_1').class, 'normalized_address');
+  assert.equal(calls.find((c) => c.entity === 'location').class, 'location');
   // the Seed's entities and fixed values are not mapped
   assert.equal(calls.some((c) => ['parcel', 'address'].includes(c.entity)), false);
   assert.equal(calls.some((c) => c.field === 'county_name' || c.field === 'country_code'), false);
@@ -313,6 +365,6 @@ test('mapped work: a repaired one-line situs (address_1) is recorded from situsc
   const e = byName(g);
   if (!e.address_1) return assert.fail('no address_1');
   assert.deepEqual(at(calls, 'address_1', 'street_name'), ['cama:records.0.situsconcat']);
-  assert.deepEqual(at(calls, 'address_1', 'block'), ['cama:records.0.legalabssubblock']);
+  assert.equal(at(calls, 'address_1', 'block').length, 0); // block moved to location (lexicon #238)
   for (const c of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[c.field] != null, c.field);
 });
