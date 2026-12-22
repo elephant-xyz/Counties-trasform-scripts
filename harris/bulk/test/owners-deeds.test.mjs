@@ -80,7 +80,7 @@ test('deeds: one dated sale per distinct (dos, clerk_id), oldest first; bad, fut
   assert.deepEqual(t.map((d) => [d.date, d.clerk_id]), [['2003-03-03', null], ['2012-10-31', '05123400'], ['2018-06-20', 'RP-2018-000002'], ['2018-06-20', 'RP-2018-000001']]);
   assert.deepEqual(stats, { deed_not_written_duplicate: 1, deed_not_written_future_date: 1, deed_not_written_bad_date: 1 });
 
-  const g = buildGroup(cap({ owners: OWNERS, deeds: rows }), ID, {}, { names: ['parcel', 'address'], request: REQ });
+  const g = buildGroup(cap({ owners: OWNERS, deeds: rows }), ID, {}, { names: ['parcel'], request: REQ });
   const e = byName(g);
   assert.deepEqual([1, 2, 3, 4].map((i) => e[`sales_history_${i}`].ownership_transfer_date), ['2003-03-03', '2012-10-31', '2018-06-20', '2018-06-20']);
   assert.equal(e.sales_history_5, undefined);
@@ -129,8 +129,8 @@ test('lexicon #225 and mapped work: request links, no request fields; every valu
   const deeds = [deed('10/31/2012', '05123400', 1), deed('06/20/2018', 'RP-2018-000001', 2)];
   const c = cap({ owners, deeds });
   const calls = [];
-  const g = buildGroup(c, ID, {}, { names: ['parcel', 'address'], request: REQ }, (capture, keys, o) => calls.push({ keys: keys.join('.'), ...o }));
-  assert.deepEqual(g, buildGroup(cap({ owners, deeds }), ID, {}, { names: ['parcel', 'address'], request: REQ }));
+  const g = buildGroup(c, ID, {}, { names: ['parcel'], request: REQ }, (capture, keys, o) => calls.push({ keys: keys.join('.'), ...o }));
+  assert.deepEqual(g, buildGroup(cap({ owners, deeds }), ID, {}, { names: ['parcel'], request: REQ }));
   for (const x of g.entities) assert.ok(!('source_http_request' in x.obj) && !('request_identifier' in x.obj), x.name);
   for (const n of ['sales_history_1', 'sales_history_2', 'deed_1', 'deed_2', 'person_1', 'company_1']) {
     const cls = n.replace(/_\d+$/, '');

@@ -65,7 +65,8 @@ against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>
 | Class | From | Rule |
 |---|---|---|
 | property | `state_class`, `lgl_1..4`, `yr_impr`, `bld_ar`, `bld_val` | Published state-class table; `area_under_air` (and `livable_floor_area` for residential classes) from `bld_ar` >= 10; built year 1700..2100 |
-| address_1 | the Seed's `unnormalized_address` | Synced `_shared/address-repair` rules; linked from `property_has_address`. An address the rules cannot repair (no text, condo without a unit, ...) leaves no `property_has_address` link; the Seed is never rewritten |
+| address_1 (`normalized_address`) | the Seed's `unnormalized_address`; for a LandParcel with no situs number, `site_addr_1..3` | Synced `_shared/address-repair` rules; linked from `property_has_address` (required since lexicon #238). The live rule needs a street name, a street number unless the property is a LandParcel, and a unit for condo estates. A LandParcel whose situs is `0 STREET` gets the street split by the same rules with `street_number` null (option A, 18 Dec); a numbered street name (`0 5TH ST`) is the street, any other leading number is never taken as one. Any other address the rules cannot repair (no situs number on a non-LandParcel, unparseable, condo without a unit) leaves no `property_has_address` link, so that group does not validate; the Seed is never rewritten |
+| location | none | `property_has_location` (required since #238): township, range, section and block null; HCAD gives none |
 | lot | `land_ar`, `acreage` | As published |
 | tax_1 | `yr`, `land_val`, `bld_val`, `tot_mkt_val`, `assessed_val`, `ag_val`, `tot_rcn_val` | As published |
 | tax_2 | `prior_land_val`, `prior_bld_val`, `prior_tot_mkt_val`, `prior_ag_val` | Year `yr - 1`; written only when a prior land, building or market value is above 0 (an account new on the roll carries zeros). No prior assessed value exists in the file, so none is written |
