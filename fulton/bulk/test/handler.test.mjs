@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync, inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT } from '../handler.js';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT, ownersOf, mailingAddress, outerRings } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -572,4 +572,146 @@ test('mapped work: a deed record two instrument rows collapse into is recorded f
   const out = buildCounty(c, seedOf(pid, '100 SAMPLE ST NW'), {}, map);
   assert.equal(out.entities.filter((e) => e.name.startsWith('deed_')).length, 1);
   assert.deepEqual(at(calls, 'deed_1', 'book'), ['cama:records.sales.0.Book', 'cama:records.sales.1.Book']);
+});
+
+// ---------------------------------------------------------------- 2026 digest row: owners, mailing address, lot, plat lot/block
+const roll = (o) => t2026({ Owner: 'SAMPLE JOHN Q ', OwnerAddr1: '12 EXAMPLE WAY NE', OwnerAddr2: 'TESTVILLE GA 30000-1234', LandAcres: 0.4727,
+  LivUnits: 1, Subdiv: null, SubdivLot: null, SubdivBlck: null, ...o });
+
+test('ownersOf: companies as written, people LAST FIRST [MIDDLE], a co-owner only with its surname written out', () => {
+  const names = (raw) => ownersOf(raw).owners.map((o) => o.name || [o.prefix_name, o.first_name, o.middle_name, o.last_name, o.suffix_name].filter(Boolean).join(' '));
+  assert.deepEqual(names('SAMPLE JOHN Q '), ['John Q Sample']);
+  assert.deepEqual(names('SAMPLE JOHN Q JR & SAMPLE MARY B'), ['John Q Sample Jr.', 'Mary B Sample']);
+  assert.deepEqual(names('SAMPLE JOHN SAMPLE MARY B'), ['John Sample', 'Mary B Sample']);
+  assert.deepEqual(names('MC EXAMPLE ANN & MC EXAMPLE BOB'), ['Ann Mc Example', 'Bob Mc Example']);
+  assert.deepEqual(names('SAMPLE JANE  ET AL '), ['Jane Sample']);
+  assert.deepEqual(names('SAMPLE JANE MRS & ROE'), ['Mrs. Jane Sample']);
+  assert.deepEqual(names('EXAMPLE HOLDINGS LLC '), ['EXAMPLE HOLDINGS LLC']);
+  assert.deepEqual(names('JANE SAMPLE REVOCABLE TRUST THE '), ['JANE SAMPLE REVOCABLE TRUST THE']);
+  // the surname of "& MARY B" is implied, "& ROE RICHARD" may be a surname or a given name: not written
+  const implied = ownersOf('SAMPLE JOHN Q & MARY B');
+  assert.deepEqual(implied.owners.length, 1);
+  assert.deepEqual(implied.skipped, ['co_owner_surname_not_written']);
+  assert.deepEqual(ownersOf('SAMPLE JOHN & ROE RICHARD').skipped, ['co_owner_surname_not_written']);
+  // not a 1-3 given-name person: not written
+  assert.deepEqual(ownersOf('SAMPLE').owners, []);
+  assert.deepEqual(ownersOf('SAMPLE A B C D E').owners, []);
+  assert.deepEqual(ownersOf(null).owners, []);
+});
+
+test('mailingAddress: street split by the shared rules, city/state/ZIP from the second line; foreign lines not written', () => {
+  const st = {};
+  const m = mailingAddress({ OwnerAddr1: '12 EXAMPLE WAY NE UNIT 4', OwnerAddr2: 'TESTVILLE GA 30000-1234' }, st);
+  assert.deepEqual([m.fields.street_number, m.fields.street_name, m.fields.street_suffix_type, m.fields.street_post_directional_text, m.fields.unit_identifier],
+    ['12', 'EXAMPLE', 'Way', 'NE', '4']);
+  assert.deepEqual([m.fields.city_name, m.fields.state_code, m.fields.postal_code, m.fields.plus_four_postal_code, m.fields.country_code], ['TESTVILLE', 'GA', '30000', '1234', 'US']);
+  const at = (k) => [['gis-tax-2026', ['records', 0, k]]];
+  assert.deepEqual(m.from(at).postal_code, at('OwnerAddr2'));
+  assert.deepEqual(m.from(at).street_name, at('OwnerAddr1'));
+  const box = mailingAddress({ OwnerAddr1: 'PO BOX 12', OwnerAddr2: 'TESTVILLE GA 30000' }, st);
+  assert.equal(box.fields.street_name, null);
+  assert.equal(box.fields.postal_code, '30000');
+  assert.equal(mailingAddress({ OwnerAddr1: '1 RUE EXEMPLE', OwnerAddr2: '75000 FRANCE' }, st), null);
+  assert.equal(st.mailing_address_not_us_form, 1);
+});
+
+test('digest row: owners on the newest dated sale with their mailing address, lot from LandAcres, subdivision, plat lot and block, units', () => {
+  const pid = '01 000100010020';
+  const out = buildCounty(caps(pid, {
+    res: [resCard({ ParcelID: pid })],
+    sales: [sale({ ObjectID: '1', SaleDate: '2001-02-03 00:00:00.0000000', Price: '100' }), sale({ ObjectID: '2', SaleDate: '2015-06-07 00:00:00.0000000', Price: '200', Book: '02', Page: '03' })],
+    tax2026: [[8000, roll({ ParcelID: pid, Owner: 'SAMPLE JOHN Q & SAMPLE MARY', Subdiv: 'EXAMPLE PARK', SubdivLot: '12', SubdivBlck: 'B' })]],
+  }), seedOf(pid, '12 EXAMPLE WAY NE'));
+  const e = byName(out);
+  const r = relTypes(out);
+  assert.equal(r.sales_history_has_person, 2);
+  assert.ok(out.relationships.filter((x) => x.type === 'sales_history_has_person').every((x) => x.from === 'sales_history_2' && e.sales_history_2.ownership_transfer_date === '2015-06-07'));
+  assert.deepEqual(e.person_1, { first_name: 'John', last_name: 'Sample', middle_name: 'Q', prefix_name: null, suffix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null });
+  assert.equal(e.person_2.first_name, 'Mary');
+  assert.equal(r.person_has_mailing_address, 2);
+  assert.equal(e.mailing_address_1.postal_code, '30000');
+  assert.deepEqual(e.lot, { lot_length_feet: null, lot_width_feet: null, landscaping_features: null, view: null, fencing_type: null, fence_height: null,
+    fence_length: null, driveway_material: null, driveway_condition: null, lot_condition_issues: null, lot_size_acre: 0.4727, lot_area_sqft: 20591, lot_type: 'GreaterThanOneQuarterAcre' });
+  assert.equal(r.property_has_lot, 1);
+  assert.equal(e.property.subdivision, 'EXAMPLE PARK');
+  assert.equal(e.property.number_of_units, 1);
+  assert.equal(e.location.lot, '12');
+  assert.equal(e.location.block, 'B');
+  // the entities read from the digest row link its page request; property and location link it besides their own
+  const reqs = (from) => out.relationships.filter((x) => x.from === from && x.type.endsWith('_has_source_http_request')).map((x) => e[x.to]);
+  const rollPage = page(TAX_2026_URL, 'OBJECTID', 8000);
+  for (const n of ['person_1', 'person_2', 'mailing_address_1', 'lot']) assert.deepEqual(reqs(n), [rollPage]);
+  assert.deepEqual(reqs('property').map((q) => q.url), [CAMA_URL, TAX_2026_URL]);
+  assert.deepEqual(reqs('location').map((q) => q.url), [seedRequest(0).url, TAX_2026_URL]);
+  assert.ok(out.entities.every((x) => !('more_source_http_requests' in x.obj)));
+});
+
+test('digest row: a company owner with no dated sale gets one undated sale; no acreage, no lot; apartment units stay the CAMA sum', () => {
+  const pid = '01 000100010021';
+  const out = buildCounty(caps(pid, {
+    apt: [{ ObjectID: '1', ParcelID: pid, Card: '1', Units: '24' }],
+    sales: [sale({ SaleDate: 'not a date' })],
+    tax2026: [[0, roll({ ParcelID: pid, Owner: 'EXAMPLE APARTMENTS LLC ', LandAcres: 0, LivUnits: 30 })]],
+  }), seedOf(pid, '5 EXAMPLE CT'));
+  const e = byName(out);
+  const holder = out.relationships.find((x) => x.type === 'sales_history_has_company').from;
+  assert.deepEqual(e[holder], { ownership_transfer_date: null });
+  assert.equal(relTypes(out).property_has_sales_history, 2);
+  assert.deepEqual(e.company_1, { name: 'EXAMPLE APARTMENTS LLC', sunbiz_document_number: null });
+  assert.equal(e.lot, undefined);
+  assert.equal(e.property.number_of_units, 24);
+  assert.equal(out.stats.owner_sale_undated_written, 1);
+  // no digest row: no owner, no lot, nothing else changes
+  const none = buildCounty(caps(pid, { apt: [{ ObjectID: '1', ParcelID: pid, Card: '1', Units: '24' }] }), seedOf(pid, '5 EXAMPLE CT'));
+  assert.equal(relTypes(none).sales_history_has_company, undefined);
+  assert.equal(relTypes(none).property_has_lot, undefined);
+});
+
+test('geometry: outer rings of the Tax_Parcels polygon on the parcel, holes and short rings not written', () => {
+  const outer = [[-84.4, 33.7], [-84.4, 33.71], [-84.39, 33.71], [-84.39, 33.7], [-84.4, 33.7]]; // clockwise
+  const hole = [[-84.398, 33.702], [-84.392, 33.702], [-84.392, 33.708], [-84.398, 33.702]]; // counter-clockwise
+  assert.deepEqual(outerRings({ rings: [outer, hole, [[0, 0], [1, 1], [0, 0]]] }).map((x) => x.ring), [0]);
+  assert.deepEqual(outerRings({ rings: [outer] })[0].polygon[1], { latitude: 33.71, longitude: -84.4 });
+  const pid = '01 000100010022';
+  const seed = seedOf(pid, '9 EXAMPLE RD', 4000);
+  const c = caps(pid);
+  c['gis-parcel-geometry'] = { parcel_identifier: pid, records: [{ OBJECTID: 4001, ParcelID: pid, geometry: { rings: [outer, hole] } }], requests: [seed.request] };
+  const out = buildCounty(c, seed);
+  const e = byName(out);
+  assert.equal(relTypes(out).parcel_has_geometry, 1);
+  assert.equal(e.geometry_1.polygon.length, 5);
+  // the geometry's page is the Seed's own request: one request record for both
+  const to = (from) => out.relationships.find((x) => x.from === from && x.type.endsWith('_has_source_http_request')).to;
+  assert.equal(to('geometry_1'), to('parcel'));
+  const rec = recorder(c); buildCounty(c, seed, {}, rec.map);
+  assert.deepEqual(at(rec.calls, 'geometry_1', 'polygon'), ['gis-parcel-geometry:records.0.geometry.rings.0']);
+  assert.throws(() => buildCounty({ ...c, 'gis-parcel-geometry': { ...c['gis-parcel-geometry'], requests: [] } }, seed), /has no request/);
+});
+
+test('split: the optional geometry read is split like the tax layers and listed only when given', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'fulton-split-geo-'));
+  const tsv = (h, rows) => [h.join('\t'), ...rows.map((r) => r.join('\t'))].join('\r\n') + '\r\n';
+  const camaZip = zipFiles(['Tax_ParcelSupplement.txt', 'Tax_Sales.txt', 'Tax_StructureResidential.txt', 'Tax_StructureCommercial.txt', 'Tax_StructureApartment.txt']
+    .map((n) => [n, tsv(['ObjectID', 'ParcelID'], [])]));
+  const GEO_URL = 'https://gismaps.fultoncountyga.gov/arcgispub/rest/services/OpenData/Tax_Parcels/MapServer/0/query';
+  const ring = [[-84.4, 33.7], [-84.4, 33.71], [-84.39, 33.71], [-84.4, 33.7]];
+  const sources = {
+    cama: capture(root, 'cama', [['Tax_CAMAInfo.zip', camaZip]]),
+    'gis-parcels': capture(root, 'gis-parcels', [['taxparcels.jsonl', Buffer.from(`${JSON.stringify({ OBJECTID: 1, ParcelID: 'A 1', Address: '1 TEST ST' })}\n`)]]),
+    'gis-address-points': capture(root, 'gis-address-points', [['addrpoints.jsonl', Buffer.from('')]]),
+    'gis-county-boundary': capture(root, 'gis-county-boundary', [['counties.json', Buffer.from(JSON.stringify({ features: [{ attributes: { GEOID: '13121', NAME: 'Fulton County' }, geometry: { rings: [[[0, 0], [1, 0], [0, 1], [0, 0]]] } }] }))]]),
+    'gis-tax-2026': taxCapture(root, 'gis-tax-2026', TAX_2026_URL, 'OBJECTID', []),
+    'gis-tax-history': taxCapture(root, 'gis-tax-history', TAX_HIST_URL, 'ID', []),
+  };
+  const plain = await split({ sources, out: path.join(root, 'p') });
+  assert.equal(plain.sources['gis-parcel-geometry'], undefined);
+  assert.ok(!('captures/gis-parcel-geometry.json' in readZip(path.join(root, 'p', 'A_1.zip'))));
+  const geo = taxCapture(root, 'gis-parcel-geometry', GEO_URL, 'OBJECTID', [{ OBJECTID: 1, ParcelID: 'A 1', geometry: { rings: [ring] } }]);
+  await split({ sources: { ...sources, 'gis-parcel-geometry': geo }, out: path.join(root, 'g') });
+  const z = readZip(path.join(root, 'g', 'A_1.zip'));
+  assert.deepEqual(JSON.parse(z['captures.json']).captures.map((c) => c.name).at(-1), 'gis-parcel-geometry');
+  const g = JSON.parse(z['captures/gis-parcel-geometry.json']);
+  assert.deepEqual(g.records[0].geometry.rings[0], ring);
+  assert.equal(g.requests[0].url, GEO_URL);
+  await assert.rejects(split({ sources: { ...sources, 'gis-nothing': geo }, out: path.join(root, 'x') }), /unknown source/);
 });

@@ -4,7 +4,7 @@
 //   node fulton/bulk/split.mjs --source cama=<dir> --source gis-parcels=<dir> \
 //     --source gis-address-points=<dir> --source gis-county-boundary=<dir> \
 //     --source gis-tax-2026=<dir> --source gis-tax-history=<dir> --out <dir> \
-//     [--parcels <file>] [--limit N] [--buckets 64]
+//     [--source gis-parcel-geometry=<dir>] [--parcels <file>] [--limit N] [--buckets 64]
 //
 // Each <dir> is a local copy of one Oracle prepare capture folder (receipt.json and the files it lists), e.g.
 // s3://elephant-oracle-prepare/prepare/ga/fulton/cama/bulk/<captureId>/. Every file is checked against its receipt's
@@ -16,7 +16,8 @@
 //   source_http_request.json     the Seed's request (lexicon #225: not a field of parcel/address)
 //   captures.json                {captures: [{name, path, source}]}: one capture per source with its provenance
 //   captures/<source>.json       {parcel_identifier, source, records}: the parcel's rows exactly as in the file; the
-//                                two tax sources also carry requests[i], the page request that returned records[i]
+//                                paged sources (the tax layers, the optional geometry read) also carry requests[i],
+//                                the page request that returned records[i]
 // The anchor is gis-parcels (the Seed needs its address): a ParcelID found only in other sources gets no zip and is
 // counted in split-summary.json. Same inputs, same bytes.
 import { createHash } from 'node:crypto';
@@ -32,6 +33,10 @@ export const SOURCES = ['cama', 'gis-parcels', 'gis-address-points', 'gis-county
 // The tax layers (paged ArcGIS dumps): features.jsonl.gz holds one feature's attributes per line in the order served,
 // requests.jsonl one line per page ({firstLine, lineCount, request}), so every row keeps the exact request it came from.
 export const TAX_SOURCES = ['gis-tax-2026', 'gis-tax-history'];
+// Optional: the Tax_Parcels layer 0 read with geometry (the Seed's own pages: outSR=4326, returnGeometry=true), in the
+// same paged form, each line a feature's attributes plus its `geometry`. Given, the parcels get their boundary.
+export const OPTIONAL_SOURCES = ['gis-parcel-geometry'];
+export const PAGED_SOURCES = [...TAX_SOURCES, 'gis-parcel-geometry'];
 // CAMA members (Tax_CAMAInfo.zip) -> record group in captures/cama.json
 export const CAMA_MEMBERS = {
   'Tax_ParcelSupplement.txt': 'supplement',
@@ -145,7 +150,7 @@ async function* jsonLines(file) {
 // The request is kept as the page was asked for (method, query string, URL), in the Seed request's key order.
 function taxPages(dir, receipt) {
   const names = (receipt.files || []).map((f) => f.name);
-  if (!names.includes('features.jsonl.gz') || !names.includes('requests.jsonl')) throw new Error(`${dir}: a tax capture needs features.jsonl.gz and requests.jsonl`);
+  if (!names.includes('features.jsonl.gz') || !names.includes('requests.jsonl')) throw new Error(`${dir}: a paged capture needs features.jsonl.gz and requests.jsonl`);
   const pages = readFileSync(path.join(dir, 'requests.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   let next = 0;
   for (const p of pages) {
@@ -176,12 +181,14 @@ const pidOf = (v) => (v == null || String(v).trim() === '' ? null : String(v));
 
 export async function split({ sources, out, parcels = null, limit = Infinity, buckets = 64, log = () => {} }) {
   for (const n of SOURCES) if (!sources[n]) throw new Error(`--source ${n}=<dir> is required`);
-  for (const n of Object.keys(sources)) if (!SOURCES.includes(n)) throw new Error(`unknown source ${n}`);
+  for (const n of Object.keys(sources)) if (!SOURCES.includes(n) && !OPTIONAL_SOURCES.includes(n)) throw new Error(`unknown source ${n}`);
+  const used = [...SOURCES, ...OPTIONAL_SOURCES.filter((n) => sources[n])];
+  const paged = PAGED_SOURCES.filter((n) => sources[n]);
   const started = Date.now();
   mkdirSync(out, { recursive: true });
   const tmp = path.join(out, '.buckets'); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
   const caps = {};
-  for (const n of SOURCES) { caps[n] = await readCapture(n, sources[n]); log(`${n}: receipt and sha256 checked`); }
+  for (const n of used) { caps[n] = await readCapture(n, sources[n]); log(`${n}: receipt and sha256 checked`); }
   const stats = { rows: {}, rows_without_parcel_id: {}, parcels_written: 0, bytes_written: 0 };
 
   // county boundary (small): attributes and rings
@@ -217,7 +224,7 @@ export async function split({ sources, out, parcels = null, limit = Infinity, bu
   log(`gis-address-points: ${stats.rows['gis-address-points']} rows`);
   // tax layers: each row with its page (index into pages)
   const taxPagesOf = {};
-  for (const n of TAX_SOURCES) {
+  for (const n of paged) {
     const { pages, lines } = taxPages(sources[n], caps[n].receipt);
     taxPagesOf[n] = pages;
     let line = 0; let p = 0;
@@ -247,7 +254,7 @@ export async function split({ sources, out, parcels = null, limit = Infinity, bu
 
   // pass 2: per bucket, per anchor parcel
   const countyRecord = county.attributes;
-  const provenance = Object.fromEntries(SOURCES.map((n) => [n, caps[n].source]));
+  const provenance = Object.fromEntries(used.map((n) => [n, caps[n].source]));
   const found = new Set(); const orphans = {}; let dupAnchor = 0;
   const readBucket = (n, i) => {
     const m = new Map(); const f = path.join(tmp, `${n}.${i}`);
@@ -260,8 +267,8 @@ export async function split({ sources, out, parcels = null, limit = Infinity, bu
     return m;
   };
   outer: for (let i = 0; i < buckets; i++) {
-    const per = Object.fromEntries(['gis-parcels', 'gis-address-points', 'cama', ...TAX_SOURCES].map((n) => [n, readBucket(n, i)]));
-    for (const n of ['gis-address-points', 'cama', ...TAX_SOURCES]) for (const k of per[n].keys()) if (!per['gis-parcels'].has(k)) orphans[n] = (orphans[n] || 0) + 1;
+    const per = Object.fromEntries(['gis-parcels', 'gis-address-points', 'cama', ...paged].map((n) => [n, readBucket(n, i)]));
+    for (const n of ['gis-address-points', 'cama', ...paged]) for (const k of per[n].keys()) if (!per['gis-parcels'].has(k)) orphans[n] = (orphans[n] || 0) + 1;
     for (const pid of [...per['gis-parcels'].keys()].sort()) {
       if (parcels && !parcels.has(pid)) continue;
       if (stats.parcels_written >= limit) break outer;
@@ -279,13 +286,13 @@ export async function split({ sources, out, parcels = null, limit = Infinity, bu
         'gis-county-boundary': { parcel_identifier: pid, source: provenance['gis-county-boundary'], records: [countyRecord],
           point_in_county: Object.fromEntries(pts.map((p) => [String(p.r.OBJECTID), p.inCounty])) },
       };
-      for (const n of TAX_SOURCES) {
+      for (const n of paged) {
         const rows = per[n].get(pid) || [];
         body[n] = { parcel_identifier: pid, source: provenance[n], records: rows.map(([, r]) => r), requests: rows.map(([p]) => taxPagesOf[n][p].request) };
       }
-      const captures = SOURCES.map((n) => ({ name: n, path: `captures/${n}.json`, source: provenance[n] }));
+      const captures = used.map((n) => ({ name: n, path: `captures/${n}.json`, source: provenance[n] }));
       const zip = zipFiles([['parcel.json', JSON.stringify(seed.parcel)], ['address.json', JSON.stringify(seed.address)],
-        ['source_http_request.json', JSON.stringify(seed.request)], ['captures.json', JSON.stringify({ captures })], ...SOURCES.map((n) => [`captures/${n}.json`, JSON.stringify(body[n])])]);
+        ['source_http_request.json', JSON.stringify(seed.request)], ['captures.json', JSON.stringify({ captures })], ...used.map((n) => [`captures/${n}.json`, JSON.stringify(body[n])])]);
       writeFileSync(path.join(out, `${pid.replace(/[^A-Za-z0-9._-]/g, '_')}.zip`), zip);
       stats.parcels_written++; stats.bytes_written += zip.length;
     }
@@ -313,7 +320,7 @@ function args(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const a = args(process.argv.slice(2));
   if (!a.out) {
-    console.error('usage: node fulton/bulk/split.mjs --source cama=<dir> --source gis-parcels=<dir> --source gis-address-points=<dir> --source gis-county-boundary=<dir> --source gis-tax-2026=<dir> --source gis-tax-history=<dir> --out <dir> [--parcels <file>] [--limit N] [--buckets N]');
+    console.error('usage: node fulton/bulk/split.mjs --source cama=<dir> --source gis-parcels=<dir> --source gis-address-points=<dir> --source gis-county-boundary=<dir> --source gis-tax-2026=<dir> --source gis-tax-history=<dir> [--source gis-parcel-geometry=<dir>] --out <dir> [--parcels <file>] [--limit N] [--buckets N]');
     process.exit(2);
   }
   const parcels = a.parcels ? new Set(readFileSync(a.parcels, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)) : null;

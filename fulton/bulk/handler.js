@@ -8,14 +8,17 @@
 //   gis-parcels          Tax_Parcels layer 0 dump (attributes only): the parcel's site address and tax district
 //   gis-address-points   Address_Points layer: the parcel's address points (city, ZIP, WGS84 point)
 //   gis-county-boundary  the county polygon (GEOID 13121): county name, and which address points fall inside it
-//   gis-tax-2026         Tax_Parcels_2026 FeatureServer/1 dump: the parcel's 2026 digest values, each row with its page
+//   gis-tax-2026         Tax_Parcels_2026 FeatureServer/1 dump: the parcel's 2026 digest row (values, owner, mailing
+//                        address, acreage, subdivision, plat lot and block, living units), each row with its page
 //   gis-tax-history      Sync_GlobalSearch_view FeatureServer/2 (Tax_HistoricParcelInfo) dump: values 2000-2025
+//   gis-parcel-geometry  optional: Tax_Parcels layer 0 read with geometry (the Seed's own pages): the parcel polygon
 //
 // The rules are those of the County group published on Atlas (Atlas PRs 184 and 193), read back from its tables:
 // structure, utility, layout, sales_history and deed from the CAMA rows; tax from the two tax layers; the Seed from
-// the Tax_Parcels row. Not in the archive, so not written here (see README.md "Gaps"): the parcel polygon, acreage,
-// land-use code, living units and subdivision (the full Tax_Parcels layer). Nothing is invented for them:
-// property_type only says whether the CAMA has a building.
+// the Tax_Parcels row. Owners (person/company on the newest sale, with their mailing address), lot, subdivision and
+// the plat lot/block from the 2026 digest row; the parcel polygon when the zip holds the geometry read. No Fulton source
+// has a legal description. Not mapped (see README.md "Gaps"): land-use code and class (property_type only says whether
+// the CAMA has a building).
 // No network, no filesystem: the sandbox gives the handler its input and the write calls only.
 
 export const config = { timeoutMs: 60000 };
@@ -685,21 +688,33 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
   const area = primary ? int(primary.AreaSF) : null;
   const year = primary ? int(primary.YrBlt) : null;
   const units = apt.reduce((s, r) => (int(r.Units) != null ? (s ?? 0) + int(r.Units) : s), null);
+  // the parcel's row of the 2026 digest (Tax_Parcels_2026): owner, mailing address, acreage, subdivision, plat lot and block
+  const roll = rollRow(caps);
+  const rollAt = (k) => (roll ? [['gis-tax-2026', ['records', roll.i, k]]] : []);
   const property = {
     parcel_identifier: pid,
     source_http_request: camaReq,
     property_type: res.length || com.length || apt.length ? 'Building' : 'LandParcel',
+    // no Fulton source publishes a legal description (not in the CAMA export nor in any Tax_Parcels or digest layer)
     property_legal_description_text: null,
   };
   if (area != null && area >= 10) property.livable_floor_area = String(area);
   else if (area != null && area > 0) bump(stats, 'area_below_lexicon_pattern');
   if (year != null && year >= 1000 && year <= 9999) property.property_structure_built_year = year;
+  // the apartment rows' units when the CAMA has them, else the digest's living units (LivUnits, 0 for land, as served)
+  const livUnits = roll ? taxNum(roll.r.LivUnits) : null;
+  const unitsFromRoll = units == null && livUnits != null && Number.isInteger(livUnits) && livUnits >= 0;
   if (units != null) property.number_of_units = units;
+  else if (unitsFromRoll) property.number_of_units = livUnits;
+  const subdivision = roll ? str(roll.r.Subdiv) : null;
+  if (subdivision) property.subdivision = subdivision;
+  if (roll && (subdivision || unitsFromRoll)) property.more_source_http_requests = [roll.req];
   ent('property', property, {
     property_type: [res[0], com[0], apt[0]].filter(Boolean).map((r) => col(r, 'Card')),
     livable_floor_area: primary ? [col(primary, 'AreaSF')] : [],
     property_structure_built_year: primary ? [col(primary, 'YrBlt')] : [],
-    number_of_units: cols(apt.filter((r) => int(r.Units) != null), 'Units'),
+    number_of_units: unitsFromRoll ? rollAt('LivUnits') : cols(apt.filter((r) => int(r.Units) != null), 'Units'),
+    subdivision: rollAt('Subdiv'),
   });
   rel('property_has_parcel', 'property', 'parcel');
 
@@ -773,12 +788,13 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
     sales.get(key).deeds.get(dk).rows.push(r);
   }
   const ordered = [...sales.values()].sort((a, b) => (a.date ?? '') < (b.date ?? '') ? -1 : (a.date ?? '') > (b.date ?? '') ? 1 : (a.price ?? -1) - (b.price ?? -1));
-  let si = 0; let di = 0;
+  let si = 0; let di = 0; let newestDated = null;
   for (const s of ordered) {
     si++;
     const sh = { source_http_request: camaReq, ownership_transfer_date: s.date };
     if (s.price != null) sh.purchase_price_amount = s.price;
     const sk = ent(`sales_history_${si}`, sh, { ownership_transfer_date: cols(s.rows, 'SaleDate'), purchase_price_amount: cols(s.rows, 'Price') });
+    if (s.date != null) newestDated = sk;
     rel('property_has_sales_history', 'property', sk);
     const written = new Map(); // output deed key -> its mapped sources
     for (const d of s.deeds.values()) {
@@ -806,7 +822,67 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
   // lexicon #238 the County group requires property_has_address and property_has_location; location is always written.
   const site = siteAddress(seed.address, seed.request, caps, stats, { pid, propertyType: property.property_type });
   if (site.address) rel('property_has_address', 'property', ent('address_1', site.address, site.from));
+  // the plat lot and block of the digest row (SubdivLot, SubdivBlck) on the location
+  if (roll) {
+    const lotNo = str(roll.r.SubdivLot); const blockNo = str(roll.r.SubdivBlck);
+    if (lotNo) { site.location.lot = lotNo; site.locationFrom.lot = rollAt('SubdivLot'); }
+    if (blockNo) { site.location.block = blockNo; site.locationFrom.block = rollAt('SubdivBlck'); }
+    if (lotNo || blockNo) site.location.more_source_http_requests = [roll.req];
+  }
   rel('property_has_location', 'property', ent('location', site.location, site.locationFrom));
+
+  // lot: the digest's land acreage (LandAcres); square feet and the quarter-acre class computed from it
+  const acres = roll ? taxNum(roll.r.LandAcres) : null;
+  if (acres != null && acres > 0) {
+    const sqft = Math.round(acres * 43560);
+    const lot = { source_http_request: roll.req, ...nulls(LOT_NULLS), lot_size_acre: acres,
+      lot_area_sqft: sqft >= 1 ? sqft : null, lot_type: acres > 0.25 ? 'GreaterThanOneQuarterAcre' : 'LessThanOrEqualToOneQuarterAcre' };
+    rel('property_has_lot', 'property', ent('lot', lot, { lot_size_acre: rollAt('LandAcres'), lot_area_sqft: rollAt('LandAcres'), lot_type: rollAt('LandAcres') }));
+  } else if (roll) bump(stats, 'lot_no_acreage');
+
+  // owners of record (the digest's Owner) and their mailing address (OwnerAddr1, OwnerAddr2): the buyers of the
+  // newest dated sale, or of one undated sale written for them when the parcel has no dated sale
+  if (roll) {
+    const { owners: who, skipped } = ownersOf(roll.r.Owner);
+    for (const k of skipped) bump(stats, `owner_${k}`);
+    if (who.length) {
+      let holding = newestDated;
+      if (!holding) {
+        holding = ent(`sales_history_${++si}`, { source_http_request: roll.req, ownership_transfer_date: null });
+        rel('property_has_sales_history', 'property', holding);
+        bump(stats, 'owner_sale_undated_written');
+      }
+      const mail = mailingAddress(roll.r, stats);
+      const mailing = mail ? ent('mailing_address_1', { source_http_request: roll.req, ...mail.fields }, mail.from(rollAt)) : null;
+      const n = { person: 0, company: 0 };
+      for (const o of who) {
+        const name = `${o.kind}_${++n[o.kind]}`;
+        const obj = o.kind === 'company'
+          ? { source_http_request: roll.req, name: o.name, sunbiz_document_number: null }
+          : { source_http_request: roll.req, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name,
+            prefix_name: o.prefix_name, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
+        const by = rollAt('Owner');
+        ent(name, obj, o.kind === 'company' ? { name: by } : { first_name: by, last_name: by, middle_name: by, prefix_name: by, suffix_name: by });
+        rel(`sales_history_has_${o.kind}`, holding, name);
+        if (mailing) rel(`${o.kind}_has_mailing_address`, name, mailing);
+        bump(stats, `owner_${o.kind}`);
+      }
+    }
+  }
+
+  // parcel boundary: the Tax_Parcels (layer 0) polygon, when the zip holds the layer read with geometry
+  const geo = caps['gis-parcel-geometry'];
+  if (geo) {
+    let gi = 0;
+    (geo.records || []).forEach((r, i) => {
+      const req = (geo.requests || [])[i];
+      if (!req || !req.url) throw new Error(`gis-parcel-geometry row ${i} has no request`);
+      for (const { ring, polygon } of outerRings(r.geometry)) {
+        rel('parcel_has_geometry', 'parcel', ent(`geometry_${++gi}`, { source_http_request: req, polygon }, { polygon: [['gis-parcel-geometry', ['records', i, 'geometry', 'rings', ring]]] }));
+      }
+    });
+    bump(stats, gi ? 'geometry_written' : 'geometry_none');
+  }
   // tax: one record per tax-layer row (after the address, so the existing entities keep their mapped-work order)
   for (const t of taxRows(caps, stats)) rel('property_has_tax', 'property', ent(`tax_${t.i}`, t.tax, t.from));
   const out = linkRequests({ entities, relationships }, seed.request);
@@ -858,6 +934,111 @@ export function taxRows(caps, stats = {}) {
   const rows = [...byYear.values()].sort((a, b) => a.year - b.year);
   bump(stats, 'tax_rows', rows.length);
   return rows.map((t, k) => ({ ...t, i: k + 1 }));
+}
+
+// ===================================== 2026 digest row: owners, mailing address, lot =====================================
+const LOT_NULLS = ['lot_length_feet', 'lot_width_feet', 'landscaping_features', 'view', 'fencing_type', 'fence_height',
+  'fence_length', 'driveway_material', 'driveway_condition', 'lot_condition_issues'];
+// The parcel's row of Tax_Parcels_2026 with its index in the capture and its page request (the last row in layer order,
+// as for tax; the layer has one row a parcel), or null.
+export function rollRow(caps) {
+  const c = caps['gis-tax-2026'];
+  const rows = (c && c.records) || [];
+  if (!rows.length) return null;
+  const i = rows.length - 1;
+  const req = (c.requests || [])[i];
+  if (!req || !req.url) throw new Error(`gis-tax-2026 row ${i} has no request`);
+  return { r: rows[i], i, req };
+}
+
+// Owner names. The digest writes one string: an organization's name, or people as "LAST FIRST [MIDDLE] [SUFFIX]", a
+// second owner after "&" ("SMITH JOHN A & SMITH MARY B", or "SMITH JOHN A & MARY B" with the surname left implied).
+// An organization is one company with the name as written. People: the first owner, and every further owner whose own
+// surname is written out and is the first owner's (also without "&": "DANIEL WILLIAM G JR DANIEL MEREDITH S"). A
+// further owner without its surname ("& MARY B"), or with another word first ("& JONES MARY": surname or given name?),
+// is not written: the name would be guessed. A name that is not 1 surname (with its particle: "MC KINNEY") plus 1-3
+// given names is not written. "ET AL" is dropped; MR/MRS/MS/DR and JR/SR/II/III/IV are the prefix and suffix.
+const ORG = /(^\d)|\b(L ?L ?C|L ?L ?L ?P|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|L ?P|LLP|LTD|LIMITED|TRUST|TRUSTS|TRUSTEES?|TR|TRS|BANK|ASSN|ASSOC|ASSOCIATES?|ASSOCIATION|REALTY|HOLDINGS?|PROPERTIES|PROPERTY|PROPCO|DEVELOPMENT|DEV|DEVELOPERS?|MANAGEMENT|MGMT|GROUP|ENTERPRISES?|PARTNERS?|PARTNERSHIP|CHURCH|MINISTRIES|MINISTRY|TEMPLE|CONGREGATION|SOCIETY|FOUNDATION|AUTHORITY|DISTRICT|TOWN|CITY|COUNTY|STATE|SCHOOLS?|UNIVERSITY|COLLEGE|HOSPITAL|CLUB|FUND|INSTITUTE|CENTER|RAILROAD|RAILWAY|DEPT|DEPARTMENT|ELECTRIC|GEORGIA|FULTON|ATLANTA|MARTA|HOMES|HOMEOWNERS|HOA|ESTATE|ESTATES|SERVICES?|SYSTEMS?|NATIONAL|AMERICA|AMERICAN|UNITED|USA|INTERNATIONAL|COMMUNITY|BOARD|COMMISSION|CONDOMINIUM|CONDO|VENTURES?|INVESTMENTS?|INVESTORS?|CAPITAL|FUNDING|LENDING|MORTGAGE|BORROWER|OWNERS?|LIVING|REVOCABLE|IRREVOCABLE|FAMILY|PLLC|PC|PA|SFR|RESIDENTIAL|RENTALS?|LEASING|LANDCO|FINANCE|FINANCIAL|HOUSING|APARTMENTS?|LAND|BUILDERS|CONSTRUCTION|HEIRS|UNKNOWN|FEDERAL|SAVINGS|LOAN|CREDIT|UNION|BAPTIST|METHODIST|CATHOLIC|EPISCOPAL|PRESBYTERIAN|ADVENTIST|ARCHDIOCESE|CEMETERY|TABERNACLE|FELLOWSHIP|CHRIST|GOD|ASSEMBLY|MISSION|MOSQUE|ISLAMIC|SECRETARY|HUD|VETERANS|GOVERNMENT|DOT|LIFE)\b/;
+const CARE_OF = /^(C\/O\b|ATTN\b|%)/;
+const NAME_TOKEN = /^[A-Z]+(['\-][A-Z]+)*$/;
+const NAME_SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
+const NAME_PREFIX = { MR: 'Mr.', MRS: 'Mrs.', MS: 'Ms.', DR: 'Dr.' };
+const NAME_NOISE = /\b(ET ?AL|ET ?UX|ET ?VIR)\b/g;
+const PARTICLES = [['DE', 'LA'], ['DE', 'LOS'], ['VAN', 'DER'], ['MC'], ['MAC'], ['DE'], ['DEL'], ['DI'], ['DA'], ['VAN'], ['VON'], ['LA'], ['LE'], ['ST']];
+const titleCase = (s) => s.toLowerCase().replace(/(^|[ \-',.])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+const surnameLength = (t) => { for (const p of PARTICLES) if (t.length > p.length + 1 && p.every((x, i) => t[i] === x)) return p.length + 1; return 1; };
+function personName(toks) {
+  let suffix = null; let prefix = null;
+  const t = toks.filter((x) => (NAME_SUFFIX[x] && !suffix ? ((suffix = NAME_SUFFIX[x]), false) : NAME_PREFIX[x] && !prefix ? ((prefix = NAME_PREFIX[x]), false) : true));
+  const n = surnameLength(t); const given = t.slice(n);
+  if (!given.length || given.length > 3 || !t.every((x) => NAME_TOKEN.test(x))) return null;
+  return { kind: 'person', last_name: titleCase(t.slice(0, n).join(' ')), first_name: titleCase(given[0]),
+    middle_name: given.length > 1 ? titleCase(given.slice(1).join(' ')) : null, prefix_name: prefix, suffix_name: suffix };
+}
+// -> { owners: [{kind: 'company', name} | {kind: 'person', ...}], skipped: [reason, ...] }
+export function ownersOf(raw) {
+  const name = str(raw);
+  if (!name) return { owners: [], skipped: ['none'] };
+  const up = name.toUpperCase();
+  if (CARE_OF.test(up)) return { owners: [], skipped: ['care_of'] };
+  if (ORG.test(up)) return { owners: [{ kind: 'company', name }], skipped: [] };
+  const parts = up.replace(NAME_NOISE, ' ').split(/\s*&\s*|\s+AND\s+/).map((p) => p.replace(/[.,]/g, ' ').trim().split(/\s+/).filter(Boolean)).filter((p) => p.length);
+  if (!parts.length) return { owners: [], skipped: ['unparsed'] };
+  const [first, ...more] = parts;
+  const sn = first.slice(0, surnameLength(first));
+  const sameSurname = (p, at = 0) => sn.every((x, k) => p[at + k] === x);
+  let again = -1;
+  for (let k = sn.length + 1; k < first.length; k++) if (sameSurname(first, k)) { again = k; break; }
+  const people = again > 0 ? [first.slice(0, again), first.slice(again), ...more] : parts;
+  const p0 = personName(people[0]);
+  if (!p0) return { owners: [], skipped: ['unparsed'] };
+  const owners = [p0]; const skipped = []; const seen = new Set([JSON.stringify(p0)]);
+  for (const p of people.slice(1)) {
+    if (!sameSurname(p) || p.length <= sn.length) { skipped.push('co_owner_surname_not_written'); continue; }
+    const q = personName(p);
+    if (!q) { skipped.push('co_owner_unparsed'); continue; }
+    if (!seen.has(JSON.stringify(q))) { seen.add(JSON.stringify(q)); owners.push(q); }
+  }
+  return { owners, skipped };
+}
+
+// The owners' mailing address (a normalized_address): OwnerAddr1 is the street line, split by the shared address rules
+// (street parts null when they cannot split it, e.g. a PO box), OwnerAddr2 "CITY ST 12345[-6789]". Written only when
+// OwnerAddr2 has that US form (a foreign or empty line gives no city, state or country we can read: not written).
+const CITY_STATE_ZIP = /^(.+?)\s+([A-Z]{2})\s+(\d{5})(?:-?(\d{4}))?$/;
+const STREET_FIELDS = ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text', 'unit_identifier'];
+export function mailingAddress(r, stats = {}) {
+  const line2 = up(r.OwnerAddr2); const line1 = up(r.OwnerAddr1);
+  const m = line2 ? CITY_STATE_ZIP.exec(line2) : null;
+  if (!m) { bump(stats, 'mailing_address_not_us_form'); return null; }
+  const p = line1 ? parseAddress(line1, { city: null, state: null }) : { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  const f = { ...ADDRESS_NULLS, ...(p.status === 'parsed' ? Object.fromEntries(STREET_FIELDS.map((k) => [k, p.fields[k] ?? null])) : {}) };
+  bump(stats, p.status === 'parsed' ? 'mailing_address_street_split' : `mailing_address_street_${p.reason}`);
+  const add = (k, v) => { if (!f[k] && v && !schemaProblem({ ...f, [k]: v })) { f[k] = v; return true; } return false; };
+  const got = { city_name: add('city_name', m[1]), state_code: add('state_code', m[2]), postal_code: add('postal_code', m[3]),
+    plus_four_postal_code: !!m[4] && m[4] !== '0000' && add('plus_four_postal_code', m[4]) };
+  f.country_code = f.state_code && f.postal_code ? 'US' : null;
+  const from = (at) => ({
+    ...(p.status === 'parsed' ? Object.fromEntries(STREET_FIELDS.filter((k) => f[k]).map((k) => [k, at('OwnerAddr1')])) : {}),
+    ...Object.fromEntries(Object.entries(got).filter(([, ok]) => ok).map(([k]) => [k, at('OwnerAddr2')])),
+    ...(f.country_code ? { country_code: at('OwnerAddr2') } : {}),
+  });
+  return { fields: f, from };
+}
+
+// Outer rings of an ArcGIS polygon ({rings: [[[lon, lat], ...]]}, WGS84) as lexicon polygons, each with its ring index.
+// An ArcGIS outer ring runs clockwise, a hole counter-clockwise; holes are not written. Rings of fewer than 4 points
+// (3 corners and the closing point) are not polygons. Coordinates as served.
+export function outerRings(geometry) {
+  const out = [];
+  ((geometry && geometry.rings) || []).forEach((ring, k) => {
+    if (!Array.isArray(ring) || ring.length < 4) return;
+    let area2 = 0;
+    for (let j = 0; j + 1 < ring.length; j++) area2 += ring[j][0] * ring[j + 1][1] - ring[j + 1][0] * ring[j][1];
+    if (area2 >= 0) return;
+    out.push({ ring: k, polygon: ring.map(([x, y]) => ({ latitude: y, longitude: x })) });
+  });
+  return out;
 }
 
 // The site address as a lexicon normalized_address, and the parcel's location (lexicon #238 moved township, range,
@@ -1020,9 +1201,11 @@ export function linkRequests({ entities, relationships }, seedRequest, seedNames
   if (seedRequest) for (const n of seedNames) link(n, seedRequest);
   for (const { name, obj } of entities) {
     if ('request_identifier' in obj) throw new Error(`entity ${name} has a request_identifier`);
-    const { source_http_request: req, ...fields } = obj;
+    const { source_http_request: req, more_source_http_requests: more = [], ...fields } = obj;
     out.push({ name, obj: fields });
     if (req) link(name, req);
+    // an entity with fields from a second source is linked to that source's request as well
+    for (const r of more) if (JSON.stringify(r) !== JSON.stringify(req)) link(name, r);
   }
   return { entities: [...out, ...requests], relationships: rels };
 }
