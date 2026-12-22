@@ -900,6 +900,10 @@ export function mapUse(prof, warn) {
   if (build === 'VacantLand' && improved) { warn('vacant_state_code_with_improvement_area'); build = 'Improved'; }
   if (build == null) build = improved ? 'Improved' : 'VacantLand';
   if (build === 'Improved' && ptype === 'VacantLand') ptype = 'Building';
+  // VacantLand is a deprecated property_type (lexicon #238): land is a LandParcel, and build_status VacantLand keeps
+  // that it is vacant. The lexicon's property_has_address rule lets only a LandParcel have no street_number, so a
+  // vacant lot whose situs has a street but no house number keeps its address (Option A) only as a LandParcel.
+  if (ptype === 'VacantLand') ptype = 'LandParcel';
   if (ptype === 'MultipleFamily') {
     const units = intval(prof.imprvUnits) || 0;
     if (units > 10) { ptype = 'MultiFamilyMoreThan10'; form = 'MultiFamilyMoreThan10'; } else if (units >= 5) { ptype = 'MultiFamilyLessThan10'; form = 'MultiFamily5Plus'; }

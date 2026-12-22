@@ -148,7 +148,7 @@ test('condo unit: estate type and the unit in the repaired address', () => {
 test('vacant land: no structure, no layouts', () => {
   const rec = record({ pID: 303, propertyProfile: [{ stateCd: 'C1', stateCodes: 'C1', landTotalAcres: 1.5, landTotalSqft: 65340 }], valuations: [{ isPrimary: 1, value: 50000, landValue: 50000, structureValue: 0 }] });
   const { byName } = run(rec);
-  assert.equal(byName.property.property_type, 'VacantLand'); assert.equal(byName.property.build_status, 'VacantLand');
+  assert.equal(byName.property.property_type, 'LandParcel'); assert.equal(byName.property.build_status, 'VacantLand');
   assert.equal(byName.structure, undefined); assert.equal(names(byName, 'layout_').length, 0);
   assert.equal(byName.lot.lot_type, 'GreaterThanOneQuarterAcre');
 });
