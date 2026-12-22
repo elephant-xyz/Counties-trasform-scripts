@@ -112,15 +112,24 @@ test('residential: property, structure, utility, outdoor layouts, taxes, lot, ge
   assert.deepEqual(rels(g, 'parcel_has_geometry')[0].from, 'parcel');
 });
 
-test('condo unit: unit carried into address_1; a condo without a unit gets no address link', () => {
+test('condo unit: unit carried into address_1; a condo without a unit keeps its address without the estate (as Clark #997)', () => {
   const g = buildGroup(caps({ secured: { PUC: '0710', SitusUnitNumber: '204' } }), '99900001');
   const e = byName(g);
   assert.equal(e.property.property_type, 'Condominium'); assert.equal(e.property.ownership_estate_type, 'Condominium');
   assert.equal(e.address_1.unit_identifier, '204');
+  // no unit in the situs (and none on the address point): the address is written without one, the estate is held
   const stats = {};
-  const h = buildGroup(caps({ secured: { PUC: '0710' } }), '99900001', stats);
-  assert.equal(byName(h).address_1, undefined); assert.equal(rels(h, 'property_has_address').length, 0);
-  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  const h = byName(buildGroup(caps({ secured: { PUC: '0710' } }), '99900001', stats));
+  assert.equal(h.property.property_type, 'Condominium'); assert.equal(h.property.property_usage_type, 'Residential');
+  assert.equal(h.property.ownership_estate_type, undefined);
+  assert.equal(h.address_1.unit_identifier, null); assert.ok(h.address_1.street_name);
+  assert.equal(stats.condo_estate_held_no_unit, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  // another condo use code is held the same way; a single-family home is untouched
+  const t = {}; assert.equal(byName(buildGroup(caps({ secured: { PUC: '0720' } }), '99900001', t)).property.ownership_estate_type, undefined);
+  assert.equal(t.condo_estate_held_no_unit, 1);
+  const sf = {}; buildGroup(caps({ secured: { PUC: '0131' } }), '99900001', sf);
+  assert.equal(sf.condo_estate_held_no_unit, undefined);
 });
 
 test('vacant land without situs: VacantLand, no address_1, no structure', () => {
