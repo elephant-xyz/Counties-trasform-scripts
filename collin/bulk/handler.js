@@ -603,6 +603,8 @@ export function mailingNormalized({ street, city, state, zip, zip4 }, stats) {
 
 export const CAMA = 'cama';
 export const GIS = 'gis-parcels';
+export const HISTORY = 'cama-history'; // earlier yearly rolls (data.texas.gov 2020-2025), same layout as the cama roll
+export const LEGACY = 'legacy-export'; // CCAD legacy export (AD_Public.mdb) extract: beds, baths, stories
 export const ROLL_URL = 'https://data.texas.gov/resource/5tkr-3759.json';
 export const ENTITY_URL = 'https://data.texas.gov/resource/6jr2-fr7b.json';
 
@@ -984,6 +986,17 @@ export function recordMapped(entities, sources, map) {
 }
 
 const nulls = (keys) => Object.fromEntries(keys.map((k) => [k, null]));
+const STRUCTURE_REQUIRED = ['architectural_style_type', 'attachment_type', 'exterior_wall_material_primary', 'exterior_wall_material_secondary',
+  'exterior_wall_condition', 'exterior_wall_insulation_type', 'flooring_material_primary', 'flooring_material_secondary',
+  'subfloor_material', 'flooring_condition', 'interior_wall_structure_material', 'interior_wall_surface_material_primary',
+  'interior_wall_surface_material_secondary', 'interior_wall_finish_primary', 'interior_wall_finish_secondary',
+  'interior_wall_condition', 'roof_covering_material', 'roof_underlayment_type', 'roof_structure_material',
+  'roof_design_type', 'roof_condition', 'roof_age_years', 'gutters_material', 'gutters_condition', 'roof_material_type',
+  'foundation_type', 'foundation_material', 'foundation_waterproofing', 'foundation_condition',
+  'ceiling_structure_material', 'ceiling_surface_material', 'ceiling_insulation_type', 'ceiling_height_average',
+  'ceiling_condition', 'exterior_door_material', 'interior_door_material', 'window_frame_material',
+  'window_glazing_type', 'window_operation_type', 'window_screen_material', 'primary_framing_material',
+  'secondary_framing_material', 'structural_damage_indicators'];
 // layout fields the roll has no value for (required by the lexicon: written as null)
 const LAYOUT_NULLS = ['flooring_material_type', 'has_windows', 'window_design_type', 'window_material_type', 'window_treatment_type',
   'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage', 'countertop_material',
@@ -1010,7 +1023,8 @@ function classifyColumns(row) {
  * (written by the split, never rewritten) is linked; the Seed's address is not (no class of the County group since
  * lexicon #238). seedLink: {names, request}, the Seed's entities and the input's source_http_request.json (linkRequests).
  */
-export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = null) {
+export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = null, extra = {}) {
+  const history = extra.history || null; const legacy = extra.legacy || null;
   const rows = cama.records || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} roll rows (expected exactly 1)`);
   const row = rows[0];
@@ -1085,6 +1099,32 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     bump(stats, 'layout_pool');
   }
 
+  // legacy export (AD_Public.mdb): stories -> structure; beds -> one Bedroom layout each; baths "N" / "N.5" -> N Full
+  // Bathroom layouts (+ one Half Bathroom). Values that are not a whole number of rooms ("2.5" beds, "4.5.5" baths) are
+  // not read. Only for an improved residential account; a legacy row for another prop_id is refused.
+  const lrow = legacy && (legacy.records || [])[0];
+  if (lrow && String(lrow.prop_id).trim() !== propid) throw new Error(`${LEGACY} row for ${lrow.prop_id} in ${pid}`);
+  if (lrow && improved && cls.property_usage_type === 'Residential') {
+    const lc = (c) => [[LEGACY, ['records', 0, c]]];
+    const st = Number(String(lrow.stories ?? '').trim());
+    if (Number.isInteger(st) && st >= 1 && st <= 10) {
+      rel('property_has_structure', prop, ent('structure', { ...base, ...nulls(STRUCTURE_REQUIRED), number_of_stories: st }, { number_of_stories: lc('stories') }));
+      bump(stats, 'structure_stories');
+    }
+    const beds = String(lrow.beds ?? '').trim();
+    if (/^\d{1,2}$/.test(beds) && Number(beds) > 0) {
+      for (let i = 0; i < Number(beds); i++) layout(++layoutN, 'Bedroom', { size_square_feet: null, built_year: null, is_finished: true, is_exterior: false }, lc('beds'));
+      bump(stats, 'layout_bedrooms', Number(beds));
+    } else if (beds) bump(stats, 'legacy_beds_not_read');
+    const baths = String(lrow.baths ?? '').trim();
+    const bm = baths.match(/^(\d{1,2})(\.5)?$/);
+    if (bm && (Number(bm[1]) > 0 || bm[2])) {
+      for (let i = 0; i < Number(bm[1]); i++) layout(++layoutN, 'Full Bathroom', { size_square_feet: null, built_year: null, is_finished: true, is_exterior: false }, lc('baths'));
+      if (bm[2]) layout(++layoutN, 'Half Bathroom / Powder Room', { size_square_feet: null, built_year: null, is_finished: true, is_exterior: false }, lc('baths'));
+      bump(stats, 'layout_bathrooms');
+    } else if (baths) bump(stats, 'legacy_baths_not_read');
+  }
+
   // geometry: one record per outer ring of the account's GIS features
   const rings = gis ? outerRings(gis.records || [], propid, stats) : [];
   if (!rings.length) bump(stats, 'geometry_none');
@@ -1131,6 +1171,28 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
       }
     }
     for (const x of exempt) if (EXEMPTION_TYPE[x] && !attached.has(x)) bump(stats, `exemption_not_offered_by_entities_${x}`);
+  }
+
+  // tax history: each earlier yearly roll's own year (currval*) and, for the earliest, its previous year (prevval*), for
+  // every year the current roll does not carry. A year's own roll wins over the next roll's previous-year values.
+  if (history) {
+    const have = new Set(entities.filter((e) => /^tax_\d+$/.test(e.name)).map((e) => e.obj.tax_year));
+    const cands = [];
+    (history.records || []).forEach((r, i) => { for (const which of ['curr', 'prev']) cands.push({ r, i, which }); });
+    cands.sort((a, b) => (a.which === b.which ? 0 : a.which === 'curr' ? -1 : 1));
+    for (const { r, i, which } of cands) {
+      if (String(r.row.propid ?? '').trim() !== propid) throw new Error(`${HISTORY} row for ${r.row.propid} in ${pid}`);
+      const t = taxRecord(r.row, { source_http_request: requestOf(r.request) }, which);
+      if (!t || have.has(t.tax_year)) continue;
+      have.add(t.tax_year);
+      const v = (k) => (present(r.row[`${which}val${k}`]) === null ? [] : [[HISTORY, ['records', i, 'row', `${which}val${k}`]]]);
+      rel('property_has_tax', prop, ent(`tax_${++taxN}`, t, {
+        tax_year: v('year'), period_start_date: v('year'), period_end_date: v('year'),
+        property_building_amount: v('imprv'), property_land_amount: v('land'), property_market_value_amount: v('market'),
+        property_assessed_value_amount: v('assessed'), homestead_cap_loss_amount: v('hscaploss'),
+      }));
+      bump(stats, 'tax_from_history');
+    }
   }
 
   // The owners on the roll: with a recorded deed they are its buyers (sales_history_has_person / _company); without
@@ -1181,6 +1243,10 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     linkOwners(prop, 'property');
   }
 
+  // Earlier deeds are not taken from the yearly rolls: data.texas.gov refreshes their deed columns with the current
+  // deed (a 2020 roll row carries a 2024 deed), so they are no deed history. Their owner names change without a deed,
+  // which is no transfer either.
+
   const out = linkRequests(entities, relationships, seedLink);
   recordMapped(out.entities, sources, map);
   return { ...out, stats };
@@ -1200,7 +1266,13 @@ export async function handler(ctx) {
   // The Seed's parcel is linked to its request. The Seed's address (unnormalized_address) is no class of the County
   // group since lexicon #238: it stays in the Seed only.
   const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
-  const { entities, relationships, stats } = buildGroup(cama, gis, pid, {}, seedLink, ctx.map || null);
+  const extra = {};
+  for (const [key, name] of [['history', HISTORY], ['legacy', LEGACY]]) {
+    if (!listed.includes(name)) continue;
+    extra[key] = JSON.parse(await ctx.readCapture(name));
+    if (extra[key].parcel_identifier !== pid) throw new Error(`capture ${name} is for ${extra[key].parcel_identifier}, not ${pid}`);
+  }
+  const { entities, relationships, stats } = buildGroup(cama, gis, pid, {}, seedLink, ctx.map || null, extra);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

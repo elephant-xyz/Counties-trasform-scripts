@@ -267,8 +267,8 @@ test('handler writes entities and relationships through ctx', async () => {
 });
 
 // ---- split ----
-function writeCapture(root, source, pages) {
-  const dir = path.join(root, source, 'cap1'); mkdirSync(path.join(dir, 'pages'), { recursive: true });
+function writeCapture(root, source, pages, id = 'cap1') {
+  const dir = path.join(root, source, id); mkdirSync(path.join(dir, 'pages'), { recursive: true });
   const files = []; const lines = [];
   pages.forEach((body, i) => {
     const name = `pages/${String(i + 1).padStart(5, '0')}.json.gz`;
@@ -281,7 +281,7 @@ function writeCapture(root, source, pages) {
   const rj = `${lines.join('\n')}\n`;
   writeFileSync(path.join(dir, 'receipts.jsonl'), rj);
   files.push({ name: 'receipts.jsonl', sha256: createHash('sha256').update(rj).digest('hex') });
-  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ state: 'tx', county: 'collin', source, kind: 'bulk', captureId: 'cap1', capturedAt: 'x', archivedAt: 'y', files }));
+  writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ state: 'tx', county: 'collin', source, kind: 'bulk', captureId: id, capturedAt: 'x', archivedAt: 'y', files }));
   return dir;
 }
 function unzipEntry(buf, want) {
@@ -406,4 +406,55 @@ test('mapped work: a repaired one-line situs (address_1) is recorded from situsc
   assert.deepEqual(at(calls, 'address_1', 'street_name'), ['cama:records.0.situsconcat']);
   assert.equal(at(calls, 'address_1', 'block').length, 0); // block moved to location (lexicon #238)
   for (const c of calls.filter((x) => x.entity === 'address_1')) assert.ok(e.address_1[c.field] != null, c.field);
+});
+
+test('history: earlier rolls add tax years (not deeds); legacy export adds stories, bedrooms, bathrooms', () => {
+  const HREQ = { method: 'GET', url: 'https://data.texas.gov/resource/vffy-snc6.json' };
+  const h = (yr, over) => ({ year: String(yr), capture: 0, page: 1, request: HREQ, row: row({ propyear: String(yr), currvalyear: String(yr), prevvalyear: String(yr - 1), currvalmarket: String(yr * 100), prevvalmarket: String((yr - 1) * 100), ...over }) });
+  const history = { parcel_identifier: '9001', records: [
+    h(2025, {}), // same deed as the current roll: no extra sale
+    h(2024, { ownername: 'ROE SAM & ALEX', deednum: '20150101000000002', deedeffdate: '2015-01-01T00:00:00.000', deedtypecd: 'SWD' }),
+    h(2023, { ownername: 'ROE SAM & ALEX', deednum: '20150101000000002', deedeffdate: '2015-01-01T00:00:00.000', deedtypecd: 'SWD' }),
+  ] };
+  const legacy = { parcel_identifier: '9001', records: [{ prop_id: 9001, beds: '3', baths: '2.5', stories: 2 }] };
+  const st = {};
+  const g = buildGroup(cap(row()), null, '9001', st, null, null, { history, legacy });
+  const e = byName(g);
+  const years = Object.entries(e).filter(([k]) => /^tax_\d+$/.test(k)).map(([, v]) => v.tax_year).sort();
+  assert.deepEqual(years, [2022, 2023, 2024, 2025, 2026]);
+  // 2025 comes from the current roll's previous-year values, 2024 from the 2024 roll's own values
+  assert.equal(Object.values(e).find((v) => v.tax_year === 2024).property_market_value_amount, 202400);
+  // the yearly rolls' deed columns are refreshed with the current deed: no earlier sale is read from them
+  assert.equal(relTypes(g).property_has_sales_history, 1);
+  assert.equal(e.person_2, undefined);
+  assert.equal(e.structure.number_of_stories, 2);
+  const spaces = Object.entries(e).filter(([k]) => /^layout_\d+$/.test(k)).map(([, v]) => v.space_type);
+  assert.deepEqual(spaces, ['Living Area', 'Bedroom', 'Bedroom', 'Bedroom', 'Full Bathroom', 'Full Bathroom', 'Half Bathroom / Powder Room']);
+  // not a whole number of rooms: not read
+  const g2 = byName(buildGroup(cap(row()), null, '9001', {}, null, null, { legacy: { records: [{ prop_id: 9001, beds: '2.5', baths: '4.5.5', stories: 0 }] } }));
+  assert.equal(Object.keys(g2).filter((k) => /^layout_/.test(k)).length, 1);
+  assert.equal(g2.structure, undefined);
+  assert.throws(() => buildGroup(cap(row()), null, '9001', {}, null, null, { legacy: { records: [{ prop_id: 1 }] } }), /legacy-export row for 1/);
+});
+
+test('split: earlier yearly rolls and the legacy-export extract go into their own captures, verbatim', async () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'collin-test-'));
+  const camaDir = writeCapture(root, 'cama', [[row(), row({ propid: '9011' })]]);
+  writeCapture(root, 'cama-history', [[row({ propyear: '2024', propid: '9001' }), row({ propyear: '2024', propid: '7777' })]], 'y2024');
+  writeCapture(root, 'cama-history', [[row({ propyear: '2025', propid: '9001' })]], 'y2025');
+  const ldir = path.join(root, 'legacy', 'x'); mkdirSync(ldir, { recursive: true });
+  const lgz = gzipSync(Buffer.from([{ prop_id: 9001, beds: '3' }, { prop_id: 5, beds: '1' }].map((r) => JSON.stringify(r)).join('\n') + '\n'));
+  writeFileSync(path.join(ldir, 'ad_public.ndjson.gz'), lgz);
+  writeFileSync(path.join(ldir, 'receipt.json'), JSON.stringify({ state: 'tx', county: 'collin', source: 'legacy-export-extract', kind: 'bulk', captureId: 'x', files: [{ name: 'ad_public.ndjson.gz', sha256: createHash('sha256').update(lgz).digest('hex') }], derivedFrom: { member: 'AD_Public.mdb' } }));
+  const out = path.join(root, 'out');
+  const res = await split({ sources: { cama: camaDir, 'cama-history': path.join(root, 'cama-history'), 'legacy-export': path.join(root, 'legacy') }, out, buckets: 2, tmp: root });
+  assert.deepEqual(res.stats.history_years, ['2024', '2025']);
+  assert.equal(res.stats.history_rows_kept, 2);
+  const z = readFileSync(path.join(out, '9001.zip'));
+  const h = JSON.parse(unzipEntry(z, 'captures/cama-history.json'));
+  assert.deepEqual(h.records.map((r) => r.year), ['2024', '2025']);
+  assert.equal(h.records[0].row.propyear, '2024');
+  assert.deepEqual(JSON.parse(unzipEntry(z, 'captures/legacy-export.json')).records, [{ prop_id: 9001, beds: '3' }]);
+  assert.deepEqual(JSON.parse(unzipEntry(z, 'captures.json')).captures.map((x) => x.name), ['cama', 'cama-history', 'legacy-export']);
+  assert.deepEqual(JSON.parse(unzipEntry(readFileSync(path.join(out, '9011.zip')), 'captures/cama-history.json')).records, []);
 });

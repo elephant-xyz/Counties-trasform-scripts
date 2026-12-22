@@ -159,16 +159,30 @@ columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for t
   state exemptions (DVHS, DV1-4) whose entity-list `exemptionsoffered` does not name them.
 - **Deed types without a lexicon mapping** (PLAT, DNL, OT, IS, AFF, DEED, PRB, ...): the deed is written without
   `deed_type`.
-- **History:** the roll carries only the current and previous year's values and the latest deed; earlier sales are
-  not in these sources. Official sources that would add them (not archived in Oracle prepare yet): the yearly rolls on
-  data.texas.gov (same layout as `5tkr-3759`): 2025 `vffy-snc6`, 2024 `6dqt-e958`, 2023 `khef-anha`, 2022 `vtby-uz4n`,
-  2021 `cwex-zmku`, 2020 `hkzz-rrn8` (each year's values, owner and latest deed: tax history 2019-2026 and the deed
-  of each year's owner); CCAD's legacy Access export
-  `https://link.collincad.org/public/folder/1j1vp-rhx06rqkh3vz2ipw/AppraisalData/LiteDatabaseCurrent.zip` (86 MB,
-  `beds`, `baths`, `stories`, `pct_ownership`; marked "retiring soon"). No CCAD file holds a full deed chain (the
-  County Clerk's records do). The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
+- **History:** tax history from the yearly rolls (below). Sales: only the latest deed; the yearly rolls carry no
+  earlier deeds and no CCAD file holds a deed chain (the County Clerk's records do). The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
   lexicon field.
 - Polygon holes are not written (the lexicon polygon has no hole notation).
+
+## Earlier rolls and the legacy export (22 Dec 2026)
+
+| Source | Prepare folder | What |
+|---|---|---|
+| `cama-history` | `s3://elephant-oracle-prepare/prepare/tx/collin/cama-history/bulk/` (one capture per year) | the yearly rolls on data.texas.gov, same layout and paging as `cama`: 2025 `vffy-snc6`, 2024 `6dqt-e958`, 2023 `khef-anha`, 2022 `vtby-uz4n`, 2021 `cwex-zmku`, 2020 `hkzz-rrn8` |
+| `legacy-export` | `s3://elephant-oracle-prepare/prepare/tx/collin/legacy-export-extract/bulk/<captureId>/` | `ad_public.ndjson.gz`: the `AD_Public` table of CCAD's legacy Access export (`legacy-export/bulk/<captureId>/LiteDatabaseCurrent.zip`, `GET https://link.collincad.org/public/folder/1j1vp-rhx06rqkh3vz2ipw/AppraisalData/LiteDatabaseCurrent.zip`), selected columns, written by `legacy-extract.mjs` (`derivedFrom` in its receipt) so the split needs no Access reader |
+
+The split puts the account's row of each earlier roll in `captures/cama-history.json` and its legacy line in
+`captures/legacy-export.json`. The handler adds:
+
+- `tax_<n>`: every year the current roll does not carry: each earlier roll's own year (`currval*`) and the earliest
+  roll's previous year (`prevval*`), so 2019-2024 beside 2025-2026; a year's own roll wins over the next roll's
+  previous-year values.
+- No earlier deeds: data.texas.gov refreshes the yearly rolls' deed columns with the current deed (on the 200-account
+  sample, 173 of 991 earlier-roll rows carry a deed dated after their roll year and none differs from the current
+  roll's), so they hold no deed history; their owner names change without a deed, which is no transfer.
+- From the legacy export, for an improved residential account: `structure.number_of_stories` (`stories` 1-10), one
+  `Bedroom` layout per bed (`beds` a whole number) and one `Full Bathroom` per whole bath plus a `Half Bathroom /
+  Powder Room` for `.5` (`baths` `N` or `N.5`). Other values (`2.5` beds, `4.5.5` baths) are counted, not read.
 
 ## Run
 
