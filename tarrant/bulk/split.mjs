@@ -56,6 +56,8 @@ import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGzip, createGunzip, createInflateRaw, gunzipSync } from 'node:zlib';
+import { Transform } from 'node:stream';
+import { StringDecoder } from 'node:string_decoder';
 import { zipFiles } from './zip.mjs';
 import { seedFor, pad, bareSeed } from './handler.js';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed, cidOf } from './registered-seeds.mjs';
@@ -114,6 +116,23 @@ const IMPROVEMENT_MEMBERS = [
   ['id', 'improvement_detail', /_APPRAISAL_IMPROVEMENT_DETAIL\.TXT$/],
   ['ia', 'improvement_detail_attr', /_APPRAISAL_IMPROVEMENT_DETAIL_ATTR\.TXT$/],
 ];
+
+// A text member as UTF-8 text: TAD writes some files as UTF-16LE with a byte-order mark (the 2025 supplemental files),
+// the others as single-byte text (read as before: bytes passed through). A UTF-8 BOM is dropped.
+function textStream(input) {
+  let decoder = null; let first = true;
+  return input.pipe(new Transform({
+    transform(chunk, _enc, cb) {
+      if (first) {
+        first = false;
+        if (chunk[0] === 0xff && chunk[1] === 0xfe) { decoder = new StringDecoder('utf16le'); chunk = chunk.subarray(2); }
+        else if (chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) chunk = chunk.subarray(3);
+      }
+      cb(null, decoder ? Buffer.from(decoder.write(chunk), 'utf8') : chunk);
+    },
+    flush(cb) { cb(null, decoder ? Buffer.from(decoder.end(), 'utf8') : null); },
+  }));
+}
 
 // ---- captures ----
 const sha256File = async (file) => { const h = createHash('sha256'); for await (const c of createReadStream(file)) h.update(c); return h.digest('hex'); };
@@ -306,7 +325,7 @@ export async function split(args) {
       const member = zipEntries(z).find((e) => /\.txt$/i.test(e.name));
       if (!member) throw new Error(`${z}: no .txt member`);
       let hdr = null; let read = 0; let kept = 0;
-      for await (const line of createInterface({ input: memberStream(z, member), crlfDelay: Infinity })) {
+      for await (const line of createInterface({ input: textStream(memberStream(z, member)), crlfDelay: Infinity })) {
         if (!line) continue;
         if (hdr == null) { hdr = line; const h = hdr.split('|'); if (h[0] !== 'RP' || h[2] !== 'Account_Num' || h[1] !== 'Appraisal_Year') throw new Error(`${z}: header is not the PropertyData layout`); continue; }
         read++;
@@ -333,7 +352,7 @@ export async function split(args) {
         const member = zipEntries(z).find((e) => /\.txt$/i.test(e.name));
         if (!member) throw new Error(`${z}: no .txt member`);
         let hdr = null; let kept = 0;
-        for await (const line of createInterface({ input: memberStream(z, member), crlfDelay: Infinity })) {
+        for await (const line of createInterface({ input: textStream(memberStream(z, member)), crlfDelay: Infinity })) {
           if (!line) continue;
           if (hdr == null) { hdr = line; const h = hdr.split('|'); if (h[2] !== 'AccountNumber' || !h.includes('NumberofStories')) throw new Error(`${z}: header is not the supplemental layout`); continue; }
           const f = line.split('|');

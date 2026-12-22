@@ -213,6 +213,10 @@ test('split: earlier certified rolls (cama-history) go into captures/cama-histor
   const z = zipFiles([['PropertyData_2020.txt', txt]]);
   const dl = Buffer.from(JSON.stringify({ request: { method: 'GET', url: URL }, status: 200 }));
   capture(path.join(root, 'cama-history', 'bulk'), 'cama-history', 'h2020', [['PropertyData_2020(Certified).ZIP', z], ['PropertyData_2020(Certified).ZIP.receipt.json', dl]], URL);
+  // the 2025 supplemental files are UTF-16LE with a byte-order mark
+  const supTxt = 'RP|AppraisalYear|AccountNumber|NumberofStories\r\nR|2025|00001111|2\r\nR|2025|00007777|1\r\n';
+  const sz = zipFiles([['PropertyDataSupplemental_R_2025.txt', Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(supTxt, 'utf16le')])]]);
+  capture(path.join(root, 'cama-history', 'bulk'), 'cama-history', 's2025', [['PropertyDataSupplemental_R_2025(Certified).ZIP', sz]], URL);
   const out = path.join(root, 'out');
   const s = await split({ sources: { cama: path.join(root, 'cama'), 'gis-parcels': path.join(root, 'gis-parcels'), 'cama-history': path.join(root, 'cama-history') }, out, buckets: 2, limit: 10, newSeeds: true });
   assert.deepEqual(s.history_years, ['2020']);
@@ -223,4 +227,5 @@ test('split: earlier certified rolls (cama-history) go into captures/cama-histor
   assert.equal(h.source['2020'].request.url, URL);
   assert.deepEqual(read(path.join(out, '00001111.zip'), 'captures.json').captures.map((c) => c.name), ['cama', 'gis-parcels', 'cama-history']);
   assert.equal(read(path.join(out, '00002222.zip'), 'captures/cama-history.json').records['2020'].rows.length, 0);
+  assert.deepEqual(h.supplemental['PropertyDataSupplemental_R_2025(Certified).ZIP'], { header: 'RP|AppraisalYear|AccountNumber|NumberofStories', rows: ['R|2025|00001111|2'] });
 });
