@@ -677,18 +677,64 @@ const COMPANY_RE = /\b(LLC|L\.L\.C|INC|CORP|CORPORATION|COMPANY|CO|LP|LTD|LLP|PL
 const titleCase = (s) => s.toLowerCase().replace(/(^|[ \-'])([a-z])/g, (m, p, c) => p + c.toUpperCase());
 const NAME_RE = /^[A-Z][a-z]*([ \-',.][A-Za-z][a-z]*)*$/;
 
-/** Owner on the roll ("LAST FIRST [MIDDLE]"): a company, one unambiguous person, or unmapped (joint/complex names). */
+const NAME_TOKEN = /^[A-Z][A-Z'\-]*$/;
+const NAME_SUFFIX = { JR: 'Jr.', SR: 'Sr.', II: 'II', III: 'III', IV: 'IV' };
+const personOf = (last, first, middle, suffix) => {
+  const [l, f, m] = [last, first, middle].map((x) => (x ? titleCase(x) : null));
+  if (![l, f].every((x) => NAME_RE.test(x)) || (m && !NAME_RE.test(m))) return null;
+  return { kind: 'person', last: l, first: f, middle: m, suffix: suffix ?? null };
+};
+// tokens of one name, its suffix (JR, SR, II, III, IV) taken out
+const nameTokens = (s) => { let suffix = null; const t = String(s).trim().split(' ').filter(Boolean).filter((x) => (NAME_SUFFIX[x] && !suffix ? ((suffix = NAME_SUFFIX[x]), false) : true)); return { t, suffix, ok: t.every((x) => NAME_TOKEN.test(x)) }; };
+// "LAST FIRST [MIDDLE]"
+function lastFirst(s) { const { t, suffix, ok } = nameTokens(s); return ok && t.length >= 2 && t.length <= 3 ? personOf(t[0], t[1], t[2], suffix) : null; }
+
+/**
+ * Owners on the roll -> a company, one or two persons, or unmapped. CCAD writes one owner as "LAST FIRST [MIDDLE]", a
+ * second owner sharing the surname as "LAST FIRST [M] & FIRST2 [M2]" (M2 a single letter) or "... & FIRST2 [M2] LAST",
+ * and a second owner with
+ * an own name as "LAST FIRST [M] &" with the second name on ownernameaddtl. A second name is read only when its order
+ * is certain: one first name or first name and initial after "&"; on ownernameaddtl, a name that ends with the first
+ * owner's surname ("FIRST2 [M2] LAST") or starts with it ("LAST FIRST2 [M2]"). Anything else (two full words after
+ * "&", "ETAL", "- LE", "%", "/", a c/o line, three or more owners) is not guessed: unmapped.
+ */
 export function owner(row) {
   const raw = present(row.ownername);
   if (!raw) return { kind: 'none' };
   const name = String(raw).trim().replace(/\s+/g, ' ');
   if (COMPANY_RE.test(name)) return { kind: 'company', name };
-  if (present(row.ownernameaddtl) || /[&/,%]/.test(name)) return { kind: 'unmapped', reason: 'joint_or_complex_name' };
-  const parts = name.split(' ');
-  if (parts.length < 2 || parts.length > 3 || parts.some((p) => !/^[A-Z][A-Z'\-]*$/.test(p))) return { kind: 'unmapped', reason: 'unparsed_person_name' };
-  const [last, first, middle] = parts.map(titleCase);
-  if (![last, first].every((p) => NAME_RE.test(p))) return { kind: 'unmapped', reason: 'name_pattern' };
-  return { kind: 'person', last, first, middle: middle && NAME_RE.test(middle) ? middle : null };
+  const addtl = present(row.ownernameaddtl) ? String(row.ownernameaddtl).trim().replace(/\s+/g, ' ').toUpperCase() : null;
+  const up = name.toUpperCase();
+  if (/[/,%]|\bETAL\b|\bET AL\b|\s-\s|\bC\/O\b/.test(up) || (addtl && (/[/,%&]|\bETAL\b|\bET AL\b|\s-\s|\bC\/O\b|^C\//.test(addtl) || COMPANY_RE.test(addtl)))) return { kind: 'unmapped', reason: 'joint_or_complex_name' };
+  const segs = up.split('&').map((x) => x.trim());
+  if (segs.length > 2) return { kind: 'unmapped', reason: 'joint_or_complex_name' };
+  if (segs.length === 1) {
+    if (addtl) return { kind: 'unmapped', reason: 'joint_or_complex_name' };
+    const parts = name.split(' ');
+    if (parts.length < 2 || parts.length > 3 || parts.some((p) => !/^[A-Z][A-Z'\-]*$/.test(p))) return { kind: 'unmapped', reason: 'unparsed_person_name' };
+    const [last, first, middle] = parts.map(titleCase);
+    if (![last, first].every((p) => NAME_RE.test(p))) return { kind: 'unmapped', reason: 'name_pattern' };
+    return { kind: 'person', last, first, middle: middle && NAME_RE.test(middle) ? middle : null, list: [{ kind: 'person', last, first, middle: middle && NAME_RE.test(middle) ? middle : null, suffix: null }] };
+  }
+  const a = lastFirst(segs[0]);
+  if (!a) return { kind: 'unmapped', reason: 'joint_name_unparsed' };
+  const surname = segs[0].split(' ')[0];
+  let b = null;
+  if (segs[1] && !addtl) {
+    const { t, suffix, ok } = nameTokens(segs[1]);
+    if (ok && t.length === 1) b = personOf(surname, t[0], null, suffix);
+    else if (ok && t.length === 2 && t[1].length === 1) b = personOf(surname, t[0], t[1], suffix);
+    else if (ok && (t.length === 2 || t.length === 3) && t.at(-1) === surname) b = personOf(surname, t[0], t.length === 3 ? t[1] : null, suffix);
+  } else if (!segs[1] && addtl) {
+    const { t, suffix, ok } = nameTokens(addtl);
+    if (ok && t.length >= 2 && t.length <= 3) {
+      const endsWith = t.at(-1) === surname; const startsWith = t[0] === surname;
+      if (endsWith && !startsWith) b = personOf(t.at(-1), t[0], t.length === 3 ? t[1] : null, suffix);
+      else if (startsWith && !endsWith) b = personOf(t[0], t[1], t[2], suffix);
+    }
+  }
+  if (!b) return { kind: 'unmapped', reason: 'joint_name_ambiguous' };
+  return { kind: 'persons', list: [a, b] };
 }
 
 /**
@@ -903,6 +949,14 @@ export function recordMapped(entities, sources, map) {
   }
 }
 
+const nulls = (keys) => Object.fromEntries(keys.map((k) => [k, null]));
+// layout fields the roll has no value for (required by the lexicon: written as null)
+const LAYOUT_NULLS = ['flooring_material_type', 'has_windows', 'window_design_type', 'window_material_type', 'window_treatment_type',
+  'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage', 'countertop_material',
+  'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements', 'pool_type',
+  'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues', 'pool_condition',
+  'pool_surface_type', 'pool_water_quality'];
+
 // Polygon points of one account above which its polygons are not recorded as mapped work (see buildGroup).
 export const MAP_POLYGON_POINTS = 200;
 
@@ -981,6 +1035,22 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     driveway_material: null, driveway_condition: null, lot_condition_issues: null,
   }, { lot_type: col('landsizeacres'), lot_area_sqft: col('landsizesqft'), lot_size_acre: col('landsizeacres') }));
 
+  // layout: the roll's improvement summary. A residential account's main improvement area is its living area
+  // (imprvmainarea, imprvyearbuilt); imprvpoolflag marks a pool. CCAD publishes no other improvement detail (rooms,
+  // segments) in these files.
+  const layout = (n, space, obj, from) => rel('property_has_layout', prop, ent(`layout_${n}`, {
+    ...base, space_type: space, space_type_index: String(n), ...obj, ...nulls(LAYOUT_NULLS),
+  }, { space_type: from, is_finished: from, is_exterior: from, size_square_feet: from, livable_area_sq_ft: from, built_year: col('imprvyearbuilt') }));
+  let layoutN = 0;
+  if (improved && cls.property_usage_type === 'Residential' && area && area >= 10) {
+    layout(++layoutN, 'Living Area', { size_square_feet: area, livable_area_sq_ft: area, built_year: built, is_finished: true, is_exterior: false }, col('imprvmainarea'));
+    bump(stats, 'layout_living_area');
+  }
+  if (row.imprvpoolflag === true || String(row.imprvpoolflag).toLowerCase() === 'true') {
+    layout(++layoutN, 'Pool Area', { size_square_feet: null, built_year: null, is_finished: false, is_exterior: true }, col('imprvpoolflag'));
+    bump(stats, 'layout_pool');
+  }
+
   // geometry: one record per outer ring of the account's GIS features
   const rings = gis ? outerRings(gis.records || [], propid, stats) : [];
   if (!rings.length) bump(stats, 'geometry_none');
@@ -1029,6 +1099,35 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     for (const x of exempt) if (EXEMPTION_TYPE[x] && !attached.has(x)) bump(stats, `exemption_not_offered_by_entities_${x}`);
   }
 
+  // The owners on the roll: with a recorded deed they are its buyers (sales_history_has_person / _company); without
+  // one they are linked to the property (person_has_property / company_has_property). Each owner entity is linked to
+  // the mailing address.
+  const linkOwners = (to, via) => {
+    const o = owner(row);
+    bump(stats, `owner_${o.kind === 'unmapped' ? o.reason : o.kind}`);
+    const list = o.kind === 'company' ? [o] : o.list || [];
+    if (!list.length) return;
+    const m = mailingAddress(row, base, stats);
+    const mail = m ? m.obj : null;
+    const street = m ? col(m.line) : [];
+    const mailFrom = {
+      street_number: street, street_pre_directional_text: street, street_name: street, street_suffix_type: street,
+      street_post_directional_text: street, unit_identifier: street,
+      city_name: col('owneraddrcity'), state_code: col('owneraddrstate'), postal_code: col('owneraddrzip'),
+      plus_four_postal_code: col('owneraddrzip'),
+    };
+    const mailName = mail ? ent('mailing_address_1', mail, mailFrom) : null;
+    const nameFrom = col('ownername', ...(o.kind === 'persons' && present(row.ownernameaddtl) ? ['ownernameaddtl'] : []));
+    list.forEach((x, i) => {
+      const e = x.kind === 'company'
+        ? ent('company_1', { ...base, name: x.name, sunbiz_document_number: null }, { name: col('ownername') })
+        : ent(`person_${i + 1}`, { ...base, first_name: x.first, last_name: x.last, middle_name: x.middle, prefix_name: null, suffix_name: x.suffix ?? null, birth_date: null, us_citizenship_status: null, veteran_status: null },
+          { first_name: nameFrom, last_name: nameFrom, middle_name: nameFrom, suffix_name: nameFrom });
+      if (via === 'sales_history') rel(`sales_history_has_${x.kind}`, to, e); else rel(`${x.kind}_has_property`, e, to);
+      if (mailName) rel(`${x.kind}_has_mailing_address`, e, mailName);
+    });
+  };
+
   // latest recorded deed (the roll carries one); the owner as its buyer. No price: Texas non-disclosure.
   const deedDate = isoDate(g('deedeffdate') ?? g('deedfiledate'));
   if (deedDate) {
@@ -1041,28 +1140,12 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
     if (g('deedpage')) deed.page = String(g('deedpage'));
     if (g('deednum')) deed.instrument_number = String(g('deednum'));
     rel('sales_history_has_deed', sh, ent('deed_1', deed, { deed_type: col('deedtypecd'), book: col('deedbook'), page: col('deedpage'), instrument_number: col('deednum') }));
-    const o = owner(row);
-    bump(stats, `owner_${o.kind === 'unmapped' ? o.reason : o.kind}`);
-    const m = o.kind === 'company' || o.kind === 'person' ? mailingAddress(row, base, stats) : null;
-    const mail = m ? m.obj : null;
-    const street = m ? col(m.line) : [];
-    const mailFrom = {
-      street_number: street, street_pre_directional_text: street, street_name: street, street_suffix_type: street,
-      street_post_directional_text: street, unit_identifier: street,
-      city_name: col('owneraddrcity'), state_code: col('owneraddrstate'), postal_code: col('owneraddrzip'),
-      plus_four_postal_code: col('owneraddrzip'),
-    };
-    if (o.kind === 'company') {
-      const c = ent('company_1', { ...base, name: o.name, sunbiz_document_number: null }, { name: col('ownername') });
-      rel('sales_history_has_company', sh, c);
-      if (mail) rel('company_has_mailing_address', c, ent('mailing_address_1', mail, mailFrom));
-    } else if (o.kind === 'person') {
-      const p = ent('person_1', { ...base, first_name: o.first, last_name: o.last, middle_name: o.middle, prefix_name: null, suffix_name: null, birth_date: null, us_citizenship_status: null, veteran_status: null },
-        { first_name: col('ownername'), last_name: col('ownername'), middle_name: col('ownername') });
-      rel('sales_history_has_person', sh, p);
-      if (mail) rel('person_has_mailing_address', p, ent('mailing_address_1', mail, mailFrom));
-    }
-  } else bump(stats, 'owner_no_deed');
+    linkOwners(sh, 'sales_history');
+  } else {
+    // no recorded deed on the roll: the current owners are linked to the property itself (person_has_property)
+    bump(stats, 'owner_no_deed');
+    linkOwners(prop, 'property');
+  }
 
   const out = linkRequests(entities, relationships, seedLink);
   recordMapped(out.entities, sources, map);

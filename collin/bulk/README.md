@@ -84,7 +84,8 @@ the entity-list GET filtered to the code and year, as published).
 | tax_jurisdiction | `entitycodes` x CCAD entity list | Current roll year; `jurisdiction_type` from the entity type (ISD / school, city, county, college, MUD, WCID, water, special) |
 | tax_exemption | `exemptcodes` | HS, OV65(S), DP, DV1-4, DVHS, linked to each jurisdiction whose entity-list `exemptionsoffered` names the code (as published) |
 | sales_history + deed | `deedeffdate` (else `deedfiledate`), `deedtypecd`, `deednum`, `deedbook`, `deedpage` | The latest recorded deed (the roll carries one); no price (Texas is a non-disclosure state) |
-| company / person (+ mailing address) | `ownername`, `owneraddr*` | Owner as the deed's buyer: company by name keywords, a person only when the name is one unambiguous `LAST FIRST [MIDDLE]`; mailing address: one street line (`owneraddrline1` or `owneraddrline2`) split by the shared rules with `owneraddrcity`/`state`/`zip`; a foreign country, two lines, a PO box or an unparseable line is not written (`mailing_address_not_written_<reason>`) |
+| company / person (+ mailing address) | `ownername`, `ownernameaddtl`, `owneraddr*` | Owners as the deed's buyers (`sales_history_has_person` / `_company`); an account without a deed links them to the property (`person_has_property` / `company_has_property`). Company by name keywords. Persons: one `LAST FIRST [MIDDLE]`, or two owners when the order of the second name is certain: `LAST FIRST [M] & FIRST2 [M2]` (M2 a single letter), `... & FIRST2 [M2] LAST`, or `LAST FIRST [M] &` with `ownernameaddtl` ending (`FIRST2 [M2] LAST`) or starting (`LAST FIRST2`) with the first owner's surname; suffixes JR/SR/II/III/IV kept. Not guessed: two full words after `&` (`DOE JOHN & JANE ROE`), an `ownernameaddtl` without the surname, `ETAL`, `- LE`, `%`, `/`, c/o lines, three owners (`joint_name_ambiguous`, `joint_or_complex_name`). Mailing address: one street line (`owneraddrline1` or `owneraddrline2`) split by the shared rules with `owneraddrcity`/`state`/`zip`, linked from every owner; a foreign country, two lines, a PO box or an unparseable line is not written (`mailing_address_not_written_<reason>`) |
+| layout | `imprvmainarea`, `imprvyearbuilt`, `imprvpoolflag` | A residential improved account's main area as `Living Area` (`size_square_feet`, `livable_area_sq_ft`, `built_year`); `imprvpoolflag` true as `Pool Area`. The roll has no other improvement detail |
 
 Compared with the published groups of the 72 sample accounts: every relationship count is equal (tax 129, jurisdiction
 282, exemption links 45, sales/deed 60, owners 45 + mailing, geometry 56, lot, parcel) except `property_has_address`
@@ -146,14 +147,26 @@ columns (or GIS ring) it was read from, and `recordMapped` calls `ctx.map` for t
   another year the handler writes no jurisdictions (`jurisdictions_not_written_entity_year_mismatch`).
 - **Entity codes not in the list:** 55 codes on the roll are not in the 2026 entity list: TIF / reinvestment-zone
   codes (`T*`, up to 3,191 accounts per code) and six small `W*` districts (29 accounts). They are counted, not written.
-- **Owners not mapped (as published):** joint or complex names (`&`, `%`, an `ownernameaddtl` line: 209,720 accounts),
-  names that do not parse as one person (6,589), and owners of accounts without a deed (14,400).
+- **Owners not mapped:** joint names whose second name's order is not certain (88,804 accounts, e.g. `DOE JOHN & JANE
+  ROE`: first-last or last-first cannot be told), complex names (`ETAL`, `- LE`, `%`, `/`, c/o, three owners: 13,512 +
+  5,917), and single names that do not parse as one person (7,681). Whole roll (463,809 accounts): an owner entity on
+  347,895 accounts (75.0%; 51.7% before 22 Dec 2026, when joint names and accounts without a deed were not mapped).
+- **Deed book/page:** 73,247 of the roll's 449,409 deeds carry `deedbook`/`deedpage` (older recordings); the others are
+  recorded by instrument number only (`deednum`, on 417,902), which is written as `instrument_number`.
+- **Structure / utility:** the roll has no wall, roof, foundation, HVAC, room or story detail, and CCAD publishes none on
+  data.texas.gov. Its legacy Access export (`LiteDatabaseCurrent.zip`, below) has beds, baths and stories only.
 - **Exemptions not linked (as published):** codes with no lexicon value (`EX-XV`, `145B`, `SO`, `HT`, `DVHSS`, ...) and
   state exemptions (DVHS, DV1-4) whose entity-list `exemptionsoffered` does not name them.
 - **Deed types without a lexicon mapping** (PLAT, DNL, OT, IS, AFF, DEED, PRB, ...): the deed is written without
   `deed_type`.
 - **History:** the roll carries only the current and previous year's values and the latest deed; earlier sales are
-  not in these sources. The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
+  not in these sources. Official sources that would add them (not archived in Oracle prepare yet): the yearly rolls on
+  data.texas.gov (same layout as `5tkr-3759`): 2025 `vffy-snc6`, 2024 `6dqt-e958`, 2023 `khef-anha`, 2022 `vtby-uz4n`,
+  2021 `cwex-zmku`, 2020 `hkzz-rrn8` (each year's values, owner and latest deed: tax history 2019-2026 and the deed
+  of each year's owner); CCAD's legacy Access export
+  `https://link.collincad.org/public/folder/1j1vp-rhx06rqkh3vz2ipw/AppraisalData/LiteDatabaseCurrent.zip` (86 MB,
+  `beds`, `baths`, `stories`, `pct_ownership`; marked "retiring soon"). No CCAD file holds a full deed chain (the
+  County Clerk's records do). The notice-of-value columns (`noticeval*`) and agricultural/non-homestead cap columns have no
   lexicon field.
 - Polygon holes are not written (the lexicon polygon has no hole notation).
 
