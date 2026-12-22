@@ -1047,6 +1047,24 @@ export function deedRef(legal4) {
 }
 const SNAPSHOT = '2026-11-26'; // capture day of the DCAD rolls: a transfer date after it is a typo
 
+// ===================================== condo without a unit =====================================
+// A condo whose situs has no unit (decision of 22 Dec, as Clark #997 and Cobb #1009). DCAD's situs (STREET_NUM,
+// FULL_STREET_NAME, BLDG_ID, UNIT_ID) is the account's postal address, and the City of Dallas address points carry no
+// unit. When UNIT_ID is blank and the situs parses with no unit, the address is written without one and the
+// ownership_estate_type (Condominium and the like, from SPTD A13) is held, as the lexicon's
+// property_to_normalized_address rule ties it to a unit (counted: condo_estate_held_no_unit). property_type and usage
+// stay as the SPTD code says; a property_type Unit or an ApartmentUnit/Loft form still needs its unit. The legal
+// description's unit is never used. Changes `prop` before it is written; returns true when it held the estate.
+const CONDO_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+export function holdCondoEstateWithoutUnit(prop, seedAddr) {
+  if (!CONDO_ESTATES.has(prop.ownership_estate_type) || !seedAddr || !seedAddr.unnormalized_address || seedAddr.unit_identifier) return false;
+  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: null, structureForm: prop.structure_form, homesAtStreetAddress: 1 })) return false;
+  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  if (parsed.status !== 'parsed' || parsed.fields.unit_identifier) return false;
+  delete prop.ownership_estate_type;
+  return true;
+}
+
 // ===================================== address repair =====================================
 // The Seed's unnormalized site address split by the shared rules into a normalized_address (address_1) linked from
 // property_has_address; the Seed is never rewritten. Option A (Mykyta, 18 Dec 2026): a LandParcel situs with a street
@@ -1189,6 +1207,7 @@ export function buildGroup(cama, trwCap, pid, stats = {}, seedRequest = null, ma
     ...(living ? { livable_floor_area: living } : {}),
     ...(totalArea ? { total_area: totalArea } : {}),
   };
+  if (holdCondoEstateWithoutUnit(propObj, seed.address)) bump(stats, 'condo_estate_held_no_unit');
   const builtRows = rd.length ? [] : cd.filter((r) => { const y = num(r.YEAR_BUILT); return y >= 1700 && y <= 2100; });
   const prop = ent('property', propObj, {
     parcel_identifier: [[info, 'ACCOUNT_NUM']], ...classifyFrom(ay, rd, cd),

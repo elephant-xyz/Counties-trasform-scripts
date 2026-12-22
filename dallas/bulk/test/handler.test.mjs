@@ -133,6 +133,20 @@ test('condo unit: Condominium estate, unit kept in the repaired address', () => 
   assert.equal(c.lot, undefined);
 });
 
+test('condo without a unit in its situs: address written without one, estate held (as Clark #997)', () => {
+  const a = '00C00000000000102';
+  const stats = {};
+  const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { LEGAL2: 'BLK 2/200 LOT 1', LEGAL3: 'UNIT 611' })],
+    ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'A13' })], RES_DETAIL: [resDetail(a)], LAND: [] }), trw(a, []), a, stats);
+  const c = byClass(g);
+  assert.equal(c.property[0].property_type, 'Condominium'); assert.equal(c.property[0].property_usage_type, 'Residential');
+  assert.equal(c.property[0].ownership_estate_type, undefined);
+  assert.equal(rels(g, 'property_has_address')[0].to, 'address_1');
+  assert.equal(c.address[0].unit_identifier, null, 'the legal description unit is not used');
+  assert.equal(stats.condo_estate_held_no_unit, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+});
+
 test('vacant land: VacantLand, acreage lot, no structure, unsplittable owner name keeps no owner', () => {
   const a = '00000100000000020';
   const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'ALPHA BETA GAMMA DELTA', DEED_TXFR_DATE: '', LEGAL4: '' })],
