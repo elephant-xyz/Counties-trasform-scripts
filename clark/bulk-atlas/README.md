@@ -39,17 +39,25 @@ is not captured.
 
 ### Building the input
 
-The input zips of the 17 Dec trial (`runs/elephant-splits/trial-clark-pages-20261217/`) carry `gis` and `accela`.
-`add_pages.py` adds the parcel's rows of bulk layer captures to such zips (standard-library Python):
+`split.mjs` builds every parcel's input zip from the sources, as a Transform split (county-pipeline
+`split.splitter`: `{type: github, repository: elephant-xyz/Counties-trasform-scripts, ref: <commit>, dir:
+clark/bulk-atlas, entry: split.mjs}`) or locally (Node 20+, no dependencies):
 
 ```bash
-P=s3://elephant-oracle-prepare/prepare/nv/clark
-aws s3 sync $P/gis-accela-xapo-points/bulk/5665a0ecc79ce8c13ccbe295dcdf4e026f505b3d2d3028329c6323de50d59d61/ raw/xapo/   # 10 MB, 1 Dec 2026
-python3 clark/bulk-atlas/add_pages.py --in zips/ --out zips-pages/ --layer xapo=raw/xapo [--layer assessor=raw/assessor]
+node clark/bulk-atlas/split.mjs \
+  --source split=<runs/elephant-splits/spl-81d8dc79…/outputs/zips/> \
+  --source pages=<prepare/nv/clark/appraisal/properties/> \
+  --source xapo=<prepare/nv/clark/gis-accela-xapo-points/bulk/5665a0ec…/> \
+  --source assessor=<prepare/nv/clark/assessor-extract/bulk/<captureId>/> \
+  --out zips/ [--parcels list.txt] [--limit N]
 ```
 
-Each row is written with its page's request (from the capture's `receipts.ndjson`); a parcel with no row in a layer
-gets no capture of it. The address points cover 794,295 parcels (858,728 points).
+Each zip is the 17 Dec trial's form (`runs/elephant-splits/trial-clark-pages-20261217/`): the split zip's Seed and
+request byte for byte, the recipe and published group inline in `captures.json`, and the listed captures `gis`,
+`accela` (the last capture id under `pages/<APN>/`), `xapo` and `assessor` (the parcel's rows, each with its page's
+request from the capture's `receipts.ndjson`; none when the parcel has no row). The layers are bucketed on disk by
+the first three APN digits first, so memory holds one bucket. `add_pages.py` does the layer step alone on zips that
+already carry `gis` and `accela`.
 
 ### The Assessor extract (not captured yet)
 
