@@ -1230,9 +1230,15 @@ function siteAddress(seedAddr, seedRequest, caps, stats, { pid, propertyType }) 
   // an empty Tax_Parcels address: the Seed carries the parcel ID as its text (seedFor), which is no address text
   const text = seedAddr.unnormalized_address === pid ? null : seedAddr.unnormalized_address;
   // the county's own split of the address when it is that text (countyStreetParts), else the text split by the rules
-  const county = countyStreetParts(caps['gis-parcels'], text);
-  const { fields, reason } = county ? { fields: county.fields, reason: null } : streetParts(text, { city: null, state: seedAddr.state_code });
+  let county = countyStreetParts(caps['gis-parcels'], text);
+  let { fields, reason } = county ? { fields: county.fields, reason: null } : streetParts(text, { city: null, state: seedAddr.state_code });
   bump(stats, county ? 'address_from_county_fields' : 'address_from_text');
+  // a LandParcel with house number 0 whose street the text alone does not give ("0 OLD JONESBORO RD CA"): the street as
+  // the county splits it, with street_number null (option A, 18 Dec, as Mecklenburg and Harris)
+  if (reason && !partialAllowed(fields, propertyType) && propertyType === 'LandParcel') {
+    const land = countyStreetParts(caps['gis-parcels'], text, { landStreetOnly: true });
+    if (land && land.streetOnly) { county = land; fields = land.fields; bump(stats, 'address_land_street_only_from_county_fields'); }
+  }
   if (reason) {
     bump(stats, `address_repair_reason_${reason}`);
     if (!partialAllowed(fields, propertyType)) { bump(stats, `address_not_written_${reason}`); return { address: null, location, locationFrom }; }
@@ -1282,21 +1288,46 @@ export function streetParts(text, hint) {
 // parse ("8960 HUNTCLIFF TRC"); a part they do not read as the county labels it (a directional field holding "TRCE")
 // gives null. A unit holding a designator ("1 UNIT 101") gives null. Returns { fields, from } (from: the row's fields
 // each value was read from) or null. Nothing is invented: every value is the row's.
+// With { landStreetOnly: true } (a LandParcel only), a row whose AddrNumber is 0 ("0 OLD JONESBORO RD CA") gives its
+// street with street_number null: the parts are read behind a stand-in house number "1" that is dropped again (the
+// lexicon's property_has_address rule needs no street_number for a LandParcel). Returned with streetOnly: true.
+// A unit the shared rules do not read as one unit value is taken as the county writes it in AddrUnit when it is one of
+// two forms (writtenUnit): a slash pair ("52/22", "101/1", "LW1/150") or a pair around a spaced hyphen with a letter on
+// one side ("70 - D", "A - 1"), the spaces dropped ("70-D"). A fraction ("1/2", a house-number fraction in USPS
+// Publication 28), a range ("100 - 200") and a list ("A & B") stay unread.
+export function writtenUnit(unit) {
+  const u = unit ? unit.replace(/^#\s*/, '') : null;
+  if (!u) return null;
+  const slash = u.match(/^([A-Z0-9]{1,6})\/([A-Z0-9]{1,6})$/);
+  if (slash) return /^\d+$/.test(slash[1]) && /^\d+$/.test(slash[2]) && Number(slash[1]) < Number(slash[2]) && slash[2].length === 1 ? null : u;
+  const hy = u.match(/^([A-Z0-9]{1,6}) - ([A-Z0-9]{1,6})$/);
+  if (hy && (/^[A-Z]+$/.test(hy[1]) || /^[A-Z]+$/.test(hy[2]))) return `${hy[1]}-${hy[2]}`;
+  return null;
+}
 export const COUNTY_ADDRESS_FIELDS = ['AddrNumber', 'AddrPreDir', 'AddrStreet', 'AddrSuffix', 'AddrPosDir', 'AddrUntTyp', 'AddrUnit'];
 const STAND_IN = 'STANDINNAME';
 const up = (v) => (str(v) ? str(v).toUpperCase() : null);
-export function countyStreetParts(parcelsCap, text) {
+export function countyStreetParts(parcelsCap, text, { landStreetOnly = false } = {}) {
   const rows = (parcelsCap && parcelsCap.records) || [];
   if (rows.length !== 1 || !str(text)) return null;
   const v = Object.fromEntries(COUNTY_ADDRESS_FIELDS.map((k) => [k, up(rows[0][k])]));
   if (!v.AddrNumber || !v.AddrStreet) return null;
   if (COUNTY_ADDRESS_FIELDS.map((k) => v[k]).filter(Boolean).join(' ') !== up(text)) return null;
+  const streetOnly = landStreetOnly && /^0+$/.test(v.AddrNumber);
+  if (streetOnly) v.AddrNumber = '1';
   // a street name of letters and digits only (no '.', apostrophe or '&' the text rules would rewrite or reject)
   if (!/^[A-Z0-9]+(?:[ -][A-Z0-9]+)*$/.test(v.AddrStreet)) return null;
-  const unit = v.AddrUnit;
+  // a unit written in a form the rules do not read (writtenUnit) is parsed as a stand-in unit and written as the county has it
+  const written = writtenUnit(v.AddrUnit);
+  const unit = written ? 'Z1' : v.AddrUnit;
   // a unit holding a designator ("1 UNIT 101", "# 5") is not one unit value the rules give: the text decides
   if (unit && unit.replace(/^#/, '').split(' ').some((t) => { const q = parseAddress(`1 ${STAND_IN} ST ${t} 1`, {}); return q.status === 'parsed' && q.unitSource === 'designator'; })) return null;
   const withUnit = (s) => s + (unit ? ` UNIT ${unit}` : '');
+  const done = (r) => {
+    if (written) r.fields = { ...r.fields, unit_identifier: written };
+    if (streetOnly) { r.fields = { ...r.fields, street_number: null }; delete r.from.street_number; r.streetOnly = true; }
+    return r;
+  };
   const parts = [v.AddrNumber, v.AddrPreDir, v.AddrStreet, v.AddrSuffix, v.AddrPosDir];
   const ref = (...ks) => ks.map((k) => ['gis-parcels', ['records', 0, k]]);
   const sameShape = (f, unitOk) => f.street_number === v.AddrNumber && unitOk(f.unit_identifier);
@@ -1307,7 +1338,7 @@ export function countyStreetParts(parcelsCap, text) {
     const from = { street_number: ref('AddrNumber'), street_name: ref('AddrPreDir', 'AddrStreet', 'AddrSuffix', 'AddrPosDir').filter(([, [, , k]]) => v[k]) };
     for (const k of ['street_pre_directional_text', 'street_suffix_type', 'street_post_directional_text']) if (p.fields[k]) from[k] = from.street_name;
     if (p.fields.unit_identifier) from.unit_identifier = ref('AddrUnit');
-    return { fields: p.fields, from };
+    return done({ fields: p.fields, from });
   }
   // 2. a street the rules cannot read: the county's field boundaries, normalized by the rules on a stand-in name
   const q = parseAddress(withUnit([v.AddrNumber, v.AddrPreDir, STAND_IN, v.AddrSuffix, v.AddrPosDir].filter(Boolean).join(' ')), {});
@@ -1324,7 +1355,7 @@ export function countyStreetParts(parcelsCap, text) {
   if (f.street_suffix_type) from.street_suffix_type = ref('AddrSuffix');
   if (f.street_post_directional_text) from.street_post_directional_text = ref('AddrPosDir');
   if (f.unit_identifier) from.unit_identifier = ref('AddrUnit');
-  return { fields, from };
+  return done({ fields, from });
 }
 // What property_to_normalized_address accepts for an address the rules could not repair: a street name, and a street
 // number unless the property is a LandParcel (and no unit is required of a LandParcel).
