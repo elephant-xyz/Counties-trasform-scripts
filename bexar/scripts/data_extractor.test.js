@@ -122,12 +122,37 @@ test("a vacant C1/O1 lot is a LandParcel (VacantLand is deprecated), so option A
   assert.ok(!r.files.includes("address_1.json"));
 });
 
-test("mailing address: a PO box is not written, and neither is an owner it was the only edge of", () => {
+test("mailing address: a PO box keeps city, state and ZIP with no street parts, so the owner stays linked", () => {
   const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Owner, { AddressLine2: "PO BOX 12" }); input.deeds.response = []; });
-  assert.ok(!r.files.includes("mailing_address.json"));
-  assert.ok(!r.files.some((f) => /^person_\d+\.json$/.test(f)));
-  assert.match(r.stderr, /mailing_address_not_written_NO_HOUSE_NUMBER/);
-  assert.match(r.stderr, /owner_not_written_no_mailing_address 1/);
+  assert.deepEqual(r.read("mailing_address"), { street_number: null, street_pre_directional_text: null, street_name: null,
+    street_suffix_type: null, street_post_directional_text: null, unit_identifier: null, city_name: "CASTLE HILLS",
+    state_code: "TX", postal_code: "78213", plus_four_postal_code: "3302", country_code: "US", route_number: null });
+  assert.ok(r.files.some((f) => /^person_\d+\.json$/.test(f)));
+  assert.ok(r.files.includes("relationship_person_has_mailing_address_1.json"));
+  assert.match(r.stderr, /mailing_address_street_not_split_NO_HOUSE_NUMBER/);
+  assert.doesNotMatch(r.stderr, /owner_not_written_no_mailing_address/);
+});
+
+test("mailing address: of a care-of line and a street line, the street line is the address", () => {
+  const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Owner, { AddressLine1: "C/O JANE DOE", AddressLine2: "205 ANTLER DR" }); input.deeds.response = []; });
+  const m = r.read("mailing_address");
+  assert.deepEqual([m.street_number, m.street_name, m.street_suffix_type, m.city_name], ["205", "ANTLER", "Dr", "CASTLE HILLS"]);
+});
+
+test("mailing address: a foreign owner address keeps only its city, and the owner stays linked", () => {
+  const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Owner, { AddressLine2: "12 RUE DE LA PAIX", AddressCity: "PARIS", AddressState: null, AddressZip: "75002", CountryCode: "FR" }); input.deeds.response = []; });
+  const m = r.read("mailing_address");
+  assert.deepEqual([m.street_name, m.city_name, m.state_code, m.postal_code, m.country_code], [null, "PARIS", null, null, null]);
+  assert.ok(r.files.some((f) => /^person_\d+\.json$/.test(f)));
+});
+
+test("site address: BCAD's unit after the street with no designator (Location.UnitNumber) is the unit", () => {
+  const line = "9342 SE LOOP 410 A9";
+  const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Location, { FullAddress: `${line} \r\nSAN ANTONIO, TX 78223`, UnitNumber: "A9" }); },
+    (dir) => { const f = path.join(dir, "address.json"); const a = JSON.parse(fs.readFileSync(f, "utf8")); fs.writeFileSync(f, JSON.stringify({ ...a, unnormalized_address: `${line} SAN ANTONIO, TX 78223` })); });
+  const a = r.read("address_1");
+  assert.deepEqual([a.street_number, a.street_pre_directional_text, a.street_name, a.unit_identifier, a.city_name], ["9342", "SE", "LOOP 410", "A9", "SAN ANTONIO"]);
+  assert.match(r.stderr, /address_unit_number_given_designator/);
 });
 
 test("property, lot and structure from the 2026 detail", () => {
