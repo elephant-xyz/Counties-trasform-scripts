@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate, MAP_LIMIT } from '../handler.js';
+import { gzipSync, inflateRawSync } from 'node:zlib';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, MAP_LIMIT } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -15,8 +15,20 @@ const CAMA_URL = 'https://gis.fultoncountyga.gov/Data/OpenData/Data/Tax_CAMAData
 const camaSource = { request: { method: 'GET', url: CAMA_URL }, file_date: '2026-02-26' };
 const BOUNDARY = { parcel_identifier: null, records: [{ GEOID: '13121', NAME: 'Fulton County' }], point_in_county: {} };
 
-function caps(pid, { res = [], com = [], apt = [], sales = [], supp = null, points = [], inCounty = true } = {}) {
+const TAX_2026_URL = 'https://services1.arcgis.com/AQDHTHDrZzfsFsB5/arcgis/rest/services/Tax_Parcels_2026/FeatureServer/1/query';
+const TAX_HIST_URL = 'https://services1.arcgis.com/AQDHTHDrZzfsFsB5/arcgis/rest/services/Sync_GlobalSearch_view/FeatureServer/2/query';
+const page = (url, order, offset) => ({ method: 'GET', multiValueQueryString: { f: ['json'], orderByFields: [order], outFields: ['*'],
+  resultOffset: [String(offset)], resultRecordCount: ['2000'], returnGeometry: ['false'], where: ['1=1'] }, url });
+const taxCap = (pid, url, order, rows) => ({ parcel_identifier: pid, records: rows.map(([, r]) => r), requests: rows.map(([o]) => page(url, order, o)) });
+const t2026 = (o) => ({ OBJECTID: 1, ParcelID: 'X', TaxYear: 2026, TotAssess: 80000, LandAssess: 20000, ImprAssess: 60000,
+  TotAppr: 200000, LandAppr: 50000, ImprAppr: 150000, ...o });
+const tHist = (o) => ({ ID: 1, TaxYear: 2020, ParcelID: 'X', ApprValue: 180000, ApprLand: 40000, ApprImpr: 140000, Assessed: 72000,
+  FultonExmp: null, AtlExmp: null, ...o });
+
+function caps(pid, { res = [], com = [], apt = [], sales = [], supp = null, points = [], inCounty = true, tax2026 = null, taxHist = null } = {}) {
   return {
+    ...(tax2026 ? { 'gis-tax-2026': taxCap(pid, TAX_2026_URL, 'OBJECTID', tax2026) } : {}),
+    ...(taxHist ? { 'gis-tax-history': taxCap(pid, TAX_HIST_URL, 'ID', taxHist) } : {}),
     cama: { parcel_identifier: pid, source: camaSource, records: { supplement: supp ? [supp] : [], sales, residential: res, commercial: com, apartment: apt } },
     'gis-address-points': { parcel_identifier: pid, records: points },
     'gis-county-boundary': { ...BOUNDARY, parcel_identifier: pid, point_in_county: Object.fromEntries(points.map((p) => [String(p.OBJECTID), inCounty])) },
@@ -174,6 +186,60 @@ test('utility: a septic entry wins over a public listing; heat pump', () => {
   assert.equal(e.utility_1.heating_fuel_type, 'Electric');
 });
 
+test('tax: one record per layer row, values as served, nulls not written, each linked to its page request', () => {
+  const pid = '01 000100010015';
+  const out = buildCounty(caps(pid, {
+    tax2026: [[4000, t2026({ ParcelID: pid })]],
+    taxHist: [[122000, tHist({ ParcelID: pid, TaxYear: 2021, ApprImpr: 0 })], [2980000, tHist({ ParcelID: pid, TaxYear: 2005, ApprImpr: null, ApprLand: null, ApprValue: null, Assessed: null })],
+      [6000, tHist({ ParcelID: pid, TaxYear: 2000, ApprValue: 0, ApprLand: 0, ApprImpr: 0, Assessed: 0 })]],
+  }), seedOf(pid, '900 SAMPLE DR'));
+  const e = byName(out);
+  const taxes = out.entities.filter((x) => /^tax_\d+$/.test(x.name)).map((x) => [x.name, x.obj]);
+  assert.deepEqual(taxes.map(([, t]) => t.tax_year), [2000, 2005, 2021, 2026]);
+  // 2026: appraised -> market/land/building, total assessed -> assessed
+  assert.deepEqual(e.tax_4, { tax_year: 2026, property_building_amount: 150000, monthly_tax_amount: null, period_start_date: null, period_end_date: null,
+    property_market_value_amount: 200000, property_land_amount: 50000, property_assessed_value_amount: 80000 });
+  assert.deepEqual(e.tax_3, { tax_year: 2021, property_building_amount: 0, monthly_tax_amount: null, period_start_date: null, period_end_date: null,
+    property_market_value_amount: 180000, property_land_amount: 40000, property_assessed_value_amount: 72000 });
+  // a row with no values is still a tax year of the parcel: required building amount null, the others not written
+  assert.deepEqual(e.tax_2, { tax_year: 2005, property_building_amount: null, monthly_tax_amount: null, period_start_date: null, period_end_date: null });
+  // zeros are kept (exempt and vacant parcels)
+  assert.equal(e.tax_1.property_market_value_amount, 0);
+  assert.equal(e.tax_1.property_assessed_value_amount, 0);
+  assert.equal(relTypes(out).property_has_tax, 4);
+  const reqOf = (from) => e[out.relationships.find((r) => r.from === from && r.type === 'tax_has_source_http_request').to];
+  assert.deepEqual(reqOf('tax_4'), page(TAX_2026_URL, 'OBJECTID', 4000));
+  assert.deepEqual(reqOf('tax_3'), page(TAX_HIST_URL, 'ID', 122000));
+  assert.deepEqual(reqOf('tax_2'), page(TAX_HIST_URL, 'ID', 2980000));
+  assert.ok(out.entities.every((x) => !('source_http_request' in x.obj)));
+  assert.equal(out.stats.tax_rows, 4);
+});
+
+test('tax: one record a year (a repeated history row: the last in layer order), negative amounts not written', () => {
+  const pid = '01 000100010018';
+  const st = {};
+  const rows = taxRows(caps(pid, {
+    taxHist: [[2000, tHist({ ID: 1, TaxYear: 2014 })], [4000, tHist({ ID: 2, TaxYear: 2014 })], [4000, tHist({ ID: 3, TaxYear: 2000, Assessed: -45520 })]],
+  }), st);
+  assert.deepEqual(rows.map((t) => [t.i, t.tax.tax_year, t.tax.source_http_request.multiValueQueryString.resultOffset[0]]), [[1, 2000, '4000'], [2, 2014, '4000']]);
+  assert.equal(rows[0].tax.property_assessed_value_amount, undefined);
+  assert.equal(rows[0].tax.property_market_value_amount, 180000);
+  assert.deepEqual(rows[1].from.tax_year, [['gis-tax-history', ['records', 1, 'TaxYear']]]);
+  assert.equal(st.tax_rows_same_year_replaced, 1);
+  assert.equal(st.tax_negative_value_not_written, 1);
+});
+
+test('tax: no tax captures (an older zip) or no rows: no tax records', () => {
+  const pid = '01 000100010016';
+  assert.equal(relTypes(buildCounty(caps(pid), seedOf(pid, '1 SAMPLE ST'))).property_has_tax, undefined);
+  assert.equal(relTypes(buildCounty(caps(pid, { tax2026: [], taxHist: [] }), seedOf(pid, '1 SAMPLE ST'))).property_has_tax, undefined);
+  // a row without a usable year is not a tax record; a row without its request is refused
+  const st = {};
+  assert.equal(taxRows(caps(pid, { taxHist: [[0, tHist({ TaxYear: null })]] }), st).length, 0);
+  assert.equal(st['tax_row_without_year_gis-tax-history'], 1);
+  assert.throws(() => taxRows({ 'gis-tax-2026': { records: [t2026()], requests: [] } }), /has no request/);
+});
+
 test('handler: reads the captures, writes entities and relationships, refuses a capture of another parcel', async () => {
   const pid = '01 000100010009';
   const seed = seedOf(pid, '800 SAMPLE DR');
@@ -208,6 +274,19 @@ function capture(root, source, files, extra = {}) {
     files: files.map(([n, b]) => ({ name: n, bytes: b.length, sha256: sha(b) })), ...extra }));
   return dir;
 }
+// a paged layer dump as capture.py writes it: features.jsonl.gz and requests.jsonl, `per` rows a page
+function taxCapture(root, dir, url, order, rows, { per = 2, source = dir, skipPage = false } = {}) {
+  const pages = [];
+  for (let o = 0; o < rows.length; o += per) {
+    const r = page(url, order, o); r.multiValueQueryString.resultRecordCount = [String(per)];
+    pages.push({ resultOffset: o, firstLine: o, lineCount: Math.min(per, rows.length - o), request: { method: 'GET', url, multiValueQueryString: r.multiValueQueryString } });
+  }
+  if (skipPage) pages.pop();
+  const d = capture(root, dir, [['features.jsonl.gz', gzipSync(Buffer.from(rows.map((r) => JSON.stringify(r)).join('\n') + '\n'))],
+    ['requests.jsonl', Buffer.from(pages.map((p) => JSON.stringify(p)).join('\n') + '\n')]]);
+  if (source !== dir) { const f = path.join(d, 'receipt.json'); writeFileSync(f, JSON.stringify({ ...JSON.parse(readFileSync(f, 'utf8')), source })); }
+  return d;
+}
 function readZip(file) {
   const buf = readFileSync(file); const o = {}; let p = 0;
   while (buf.readUInt32LE(p) === 0x04034b50) {
@@ -233,6 +312,9 @@ test('split: one zip per Tax_Parcels row with the parcel rows of every source, c
     'gis-parcels': capture(root, 'gis-parcels', [['taxparcels.jsonl', Buffer.from(`${JSON.stringify({ OBJECTID: 20, ParcelID: 'B 2', Address: '2 TEST RD' })}\n${JSON.stringify({ OBJECTID: 10, ParcelID: 'A  1', Address: '1 TEST ST' })}\n`)]]),
     'gis-address-points': capture(root, 'gis-address-points', [['addrpoints.jsonl', Buffer.from(`${JSON.stringify({ OBJECTID: 1, ParcelID: 'A  1', Status: 'Active', _x: 5, _y: 5 })}\n${JSON.stringify({ OBJECTID: 2, ParcelID: null, _x: 5, _y: 5 })}\n`)]]),
     'gis-county-boundary': capture(root, 'gis-county-boundary', [['counties.json', Buffer.from(JSON.stringify({ features: [{ attributes: { GEOID: '13121', NAME: 'Fulton County' }, geometry: { rings: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] } }] }))]]),
+    // tax layers: 2 rows a page here; the history row of 'GONE' (no Tax_Parcels row) gets no zip
+    'gis-tax-2026': taxCapture(root, 'gis-tax-2026', TAX_2026_URL, 'OBJECTID', [t2026({ OBJECTID: 1, ParcelID: 'B 2' }), t2026({ OBJECTID: 2, ParcelID: 'A  1' })]),
+    'gis-tax-history': taxCapture(root, 'gis-tax-history', TAX_HIST_URL, 'ID', [tHist({ ID: 1, ParcelID: 'A  1', TaxYear: 2001 }), tHist({ ID: 2, ParcelID: 'GONE' }), tHist({ ID: 3, ParcelID: 'A  1', TaxYear: 2002 })]),
   };
   const a = await split({ sources, out: path.join(root, 'a'), buckets: 4 });
   const b = await split({ sources, out: path.join(root, 'b'), buckets: 7 });
@@ -248,7 +330,26 @@ test('split: one zip per Tax_Parcels row with the parcel rows of every source, c
   assert.equal(cama.records.residential[0].AreaSF, '1500');
   assert.equal(cama.source.file_date, '2026-02-26');
   assert.equal(JSON.parse(z['captures/gis-county-boundary.json']).point_in_county['1'], true);
-  assert.deepEqual(JSON.parse(z['captures.json']).captures.map((c) => c.name), ['cama', 'gis-parcels', 'gis-address-points', 'gis-county-boundary']);
+  assert.deepEqual(JSON.parse(z['captures.json']).captures.map((c) => c.name), ['cama', 'gis-parcels', 'gis-address-points', 'gis-county-boundary', 'gis-tax-2026', 'gis-tax-history']);
+  assert.equal(a.stats.parcel_ids_only_in['gis-tax-history'], 1);
+  const hist = JSON.parse(z['captures/gis-tax-history.json']);
+  assert.deepEqual(hist.records.map((r) => r.TaxYear), [2001, 2002]);
+  // each row keeps the request of the page that returned it (rows 0 and 2: pages at offsets 0 and 2)
+  assert.deepEqual(hist.requests, [page(TAX_HIST_URL, 'ID', 0), page(TAX_HIST_URL, 'ID', 2)].map((r) => ({ ...r, multiValueQueryString: { ...r.multiValueQueryString, resultRecordCount: ['2'] } })));
+  const t26 = JSON.parse(z['captures/gis-tax-2026.json']);
+  assert.equal(t26.records[0].TotAppr, 200000);
+  assert.equal(t26.requests[0].multiValueQueryString.resultOffset[0], '0');
+  const bz = readZip(path.join(root, 'a', 'B_2.zip'));
+  assert.deepEqual(JSON.parse(bz['captures/gis-tax-history.json']).records, []);
+  // the zip's input runs through the handler: tax records for both layers
+  const files = {}; const rels = [];
+  await handler({ input: { parcel: JSON.parse(z['parcel.json']), source_http_request: JSON.parse(z['source_http_request.json']), captures: JSON.parse(z['captures.json']) },
+    readCapture: async (n) => z[`captures/${n}.json`], writeJson: async (n, o) => { files[n] = o; }, writeRelationship: async (r) => { rels.push(r); } });
+  assert.deepEqual([files.tax_1.tax_year, files.tax_2.tax_year, files.tax_3.tax_year], [2001, 2002, 2026]);
+  assert.equal(rels.filter((r) => r.type === 'property_has_tax').length, 3);
+  // requests.jsonl must cover features.jsonl.gz line by line
+  const bad = taxCapture(root, 'gis-tax-history-bad', TAX_HIST_URL, 'ID', [tHist({ ID: 1, ParcelID: 'A  1' })], { source: 'gis-tax-history', skipPage: true });
+  await assert.rejects(split({ sources: { ...sources, 'gis-parcels': sources['gis-parcels'], 'gis-tax-history': bad }, out: path.join(root, 'd') }), /requests.jsonl covers|on no page/);
   // a file that does not match its receipt is refused
   writeFileSync(path.join(sources['gis-parcels'], 'taxparcels.jsonl'), 'changed\n');
   await assert.rejects(split({ sources, out: path.join(root, 'c') }), /sha256/);
@@ -302,6 +403,19 @@ test('mapped work: map changes nothing written; every filled field read from a c
   assert.deepEqual(at(calls, 'address_1', 'county_name'), ['gis-county-boundary:records.0.NAME']);
   // the Seed's values (parcel ID, the street split from its address text) and fixed values are not mapped
   assert.equal(calls.some((x) => ['parcel_identifier', 'street_name', 'street_number', 'state_code', 'is_finished', 'space_type_index'].includes(x.field)), false);
+});
+
+test('mapped work: tax values are recorded from their layer row; a null value is not', () => {
+  const pid = '01 000100010017';
+  const c = caps(pid, { tax2026: [[0, t2026({ ParcelID: pid })]], taxHist: [[0, tHist({ ParcelID: pid, ApprImpr: null })]] });
+  const { calls, map } = recorder(c);
+  buildCounty(c, seedOf(pid, '100 SAMPLE ST NW'), {}, map);
+  assert.deepEqual(at(calls, 'tax_2', 'property_market_value_amount'), ['gis-tax-2026:records.0.TotAppr']);
+  assert.deepEqual(at(calls, 'tax_2', 'property_assessed_value_amount'), ['gis-tax-2026:records.0.TotAssess']);
+  assert.deepEqual(at(calls, 'tax_1', 'tax_year'), ['gis-tax-history:records.0.TaxYear']);
+  assert.deepEqual(at(calls, 'tax_1', 'property_land_amount'), ['gis-tax-history:records.0.ApprLand']);
+  assert.deepEqual(at(calls, 'tax_1', 'property_building_amount'), []);
+  assert.ok(calls.every((x) => x.entity !== 'tax_1' || x.class === 'tax'));
 });
 
 test('mapped work: handler passes ctx.map', async () => {

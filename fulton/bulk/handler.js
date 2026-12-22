@@ -8,12 +8,14 @@
 //   gis-parcels          Tax_Parcels layer 0 dump (attributes only): the parcel's site address and tax district
 //   gis-address-points   Address_Points layer: the parcel's address points (city, ZIP, WGS84 point)
 //   gis-county-boundary  the county polygon (GEOID 13121): county name, and which address points fall inside it
+//   gis-tax-2026         Tax_Parcels_2026 FeatureServer/1 dump: the parcel's 2026 digest values, each row with its page
+//   gis-tax-history      Sync_GlobalSearch_view FeatureServer/2 (Tax_HistoricParcelInfo) dump: values 2000-2025
 //
 // The rules are those of the County group published on Atlas (Atlas PRs 184 and 193), read back from its tables:
-// structure, utility, layout, sales_history and deed from the CAMA rows; the Seed from the Tax_Parcels row. Not
-// in the archive, so not written here (see README.md "Gaps"): the tax rows (Sync_GlobalSearch_view and
-// Tax_Parcels_2026 layers), the parcel polygon, acreage, land-use code, living units and subdivision (the full
-// Tax_Parcels layer). Nothing is invented for them: property_type only says whether the CAMA has a building.
+// structure, utility, layout, sales_history and deed from the CAMA rows; tax from the two tax layers; the Seed from
+// the Tax_Parcels row. Not in the archive, so not written here (see README.md "Gaps"): the parcel polygon, acreage,
+// land-use code, living units and subdivision (the full Tax_Parcels layer). Nothing is invented for them:
+// property_type only says whether the CAMA has a building.
 // No network, no filesystem: the sandbox gives the handler its input and the write calls only.
 
 export const config = { timeoutMs: 60000 };
@@ -802,9 +804,57 @@ export function buildCounty(caps, seed, stats = {}, map = null) {
   // address points when they agree (points outside the county boundary are not used)
   const site = siteAddress(seed.address, seed.request, caps, stats);
   if (site) rel('property_has_address', 'property', ent('address_1', site.address, site.from));
+  // tax: one record per tax-layer row (after the address, so the existing entities keep their mapped-work order)
+  for (const t of taxRows(caps, stats)) rel('property_has_tax', 'property', ent(`tax_${t.i}`, t.tax, t.from));
   const out = linkRequests({ entities, relationships }, seed.request);
   recordMapped(out.entities, sources, map, stats);
   return { ...out, stats };
+}
+
+// ===================================== tax =====================================
+// The published group's tax rule, read back from its 5,966,575 tax rows: one tax record per row of the parcel in the
+// Tax_Parcels_2026 layer (tax year 2026) and in the Tax_HistoricParcelInfo layer (Sync_GlobalSearch_view, tax years
+// 2000-2025), one per tax year: the history layer repeats some (parcel, year) rows (2,146 pairs, 2013-2014, always
+// the same values), and the published group kept the last row in layer order; values copied as the layer gives them (appraised = market, land, improvement = building; assessed = the
+// 40% assessment), a null or negative value not written (property_building_amount, required, as null), no exemption, taxable
+// value or bill (not in either layer). Each record is linked to the page request that returned its row.
+export const TAX_FIELDS = {
+  'gis-tax-2026': { tax_year: 'TaxYear', property_market_value_amount: 'TotAppr', property_land_amount: 'LandAppr',
+    property_building_amount: 'ImprAppr', property_assessed_value_amount: 'TotAssess' },
+  'gis-tax-history': { tax_year: 'TaxYear', property_market_value_amount: 'ApprValue', property_land_amount: 'ApprLand',
+    property_building_amount: 'ApprImpr', property_assessed_value_amount: 'Assessed' },
+};
+// a layer value: an integer as served (the layers' value fields are esriFieldTypeInteger); anything else is null
+const taxNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : num(v));
+export function taxRows(caps, stats = {}) {
+  const byYear = new Map(); // tax year -> its row; a later row of the same year replaces it (layer order, 2026 last)
+  for (const cap of ['gis-tax-history', 'gis-tax-2026']) {
+    const fields = TAX_FIELDS[cap];
+    const c = caps[cap];
+    if (!c) continue;
+    const records = c.records || []; const requests = c.requests || [];
+    records.forEach((r, i) => {
+      const req = requests[i];
+      if (!req || !req.url) throw new Error(`${cap} row ${i} has no request`);
+      const year = taxNum(r[fields.tax_year]);
+      if (year == null || year < 1000 || year > 9999) { bump(stats, `tax_row_without_year_${cap}`); return; }
+      const tax = { source_http_request: req, tax_year: year, property_building_amount: null,
+        monthly_tax_amount: null, period_start_date: null, period_end_date: null };
+      const from = { tax_year: [[cap, ['records', i, fields.tax_year]]] };
+      for (const f of ['property_market_value_amount', 'property_land_amount', 'property_building_amount', 'property_assessed_value_amount']) {
+        const v = taxNum(r[fields[f]]);
+        // a negative amount is not a value the lexicon's currency takes: not written, as published (2 history rows)
+        if (v != null && v < 0) { bump(stats, 'tax_negative_value_not_written'); continue; }
+        if (v != null) { tax[f] = v; from[f] = [[cap, ['records', i, fields[f]]]]; }
+      }
+      if (byYear.has(year)) bump(stats, 'tax_rows_same_year_replaced');
+      byYear.set(year, { year, cap, i, tax, from });
+    });
+  }
+  // oldest year first
+  const rows = [...byYear.values()].sort((a, b) => a.year - b.year);
+  bump(stats, 'tax_rows', rows.length);
+  return rows.map((t, k) => ({ ...t, i: k + 1 }));
 }
 
 function siteAddress(seedAddr, seedRequest, caps, stats) {
