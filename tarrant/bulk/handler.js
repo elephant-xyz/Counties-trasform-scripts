@@ -28,7 +28,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 83533d7165e916cdb184aaa47431825c834b3173ce2e06d6f7c38e7bbfe93964
+// master sha256 87ae57990542e1276eb23fd74acb044abc3337840c8a0ad4391c9b772822fc51
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -253,6 +253,7 @@ const enums = {
 const ALLOWED_SUFFIX = new Set(enums.street_suffix_type);
 const DIRS = new Set(enums.directional);
 const STATE_CODES = 'AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC';
+const STATE_SET = new Set(STATE_CODES.split('|'));
 const DIR_WORDS = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W', NORTHEAST: 'NE', NORTHWEST: 'NW', SOUTHEAST: 'SE', SOUTHWEST: 'SW' };
 
 // USPS Publication 28 street suffixes: common spelling -> standard abbreviation (lexicon casing).
@@ -295,6 +296,19 @@ const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
 const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
+// USPS Publication 28 secondary unit designators that take no number (C2): the word itself is the secondary
+// identifier ("0 VILLANOVA DR REAR": unit REAR). Used only for a text the rules above cannot parse.
+const NO_RANGE_DESIGNATOR = /^(REAR|FRONT|FRNT|SIDE|UPPER|UPPR|LOWER|LOWR|BASEMENT|BSMT|LOBBY|LBBY|OFFICE|OFC)$/;
+// County street-type words that are not USPS Publication 28 suffixes and have no lexicon street_suffix_type
+// (TR, TRC, PNT, PTE, OVLK/OVRLK/OVERLOOK, POINTE, CRSG, PVT). After a suffix word they stay in the street name with
+// it, as a text with no suffix keeps them ("8960 HUNTCLIFF TRC"): "5150 FOREST RUN TRC" is street FOREST RUN TRC,
+// suffix none. Never mapped to a suffix, never dropped. Used only for a text the rules above cannot parse.
+const NAME_WORDS = new Set(['TR', 'TRC', 'PNT', 'PTE', 'OVLK', 'OVRLK', 'OVERLOOK', 'POINTE', 'CRSG', 'PVT']);
+// Words a two-part unit with no designator may not contain: route words, state codes, directions, suffixes, designators.
+const ROUTE_WORDS = new Set(['US', 'SR', 'CR', 'FM', 'RM', 'RR', 'HWY', 'STATE', 'COUNTY', 'ROUTE', 'RTE']);
+const SUFFIX_WORDS = new Set([...ALLOWED_SUFFIX].map((x) => x.toUpperCase()));
+const bareUnitPart = (t) => /^[A-Z0-9]{1,4}$/.test(t) && !DIRS.has(DIR_WORDS[t] ?? t) && !SUFFIX.has(t) && !SUFFIX_WORDS.has(t) && !TWO_LETTER_SUFFIX.has(t)
+  && !UNIT_DESIGNATOR.test(t) && !NO_RANGE_DESIGNATOR.test(t) && !ROUTE_WORDS.has(t) && !NAME_WORDS.has(t) && !STATE_SET.has(t);
 // A unit value: one or more letter/digit groups joined by '-' or ' ' ("3B", "K-204", "F-100"). No '&', no lists.
 const UNIT_VALUE = /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/;
 // A unit with no designator, trailing the street: one token with a digit, or a single letter ("1", "202C", "A").
@@ -363,13 +377,17 @@ function splitLine(text, hint) {
  * fields use Elephant lexicon names.
  */
 function parseAddress(text, hint) {
-  const r = parseOne(text, hint, false);
+  const r = parseOne(text, hint, {});
   if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
-  const again = parseOne(text, hint, true);
-  return again.status === 'parsed' ? again : r;
+  // Fallbacks, tried in order only for a text the rules cannot parse, so an address that parses today never changes.
+  for (const mode of [{ twoLetter: true }, { ext: true }, { twoLetter: true, ext: true }]) {
+    const again = parseOne(text, hint, mode);
+    if (again.status === 'parsed') return again;
+  }
+  return r;
 }
 
-function parseOne(text, hint, twoLetter) {
+function parseOne(text, hint, { twoLetter = false, ext = false }) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
@@ -416,6 +434,12 @@ function parseOne(text, hint, twoLetter) {
     suffix = suffixOf(toks[sIdx]);
     nameToks = toks.slice(0, sIdx);
     let rest = toks.slice(sIdx + 1);
+    // Fallback: county street-type words after the suffix word are part of the street name ("FOREST RUN TRC").
+    if (ext) {
+      let j = 0;
+      while (j < rest.length && NAME_WORDS.has(rest[j])) j++;
+      if (j) { nameToks = toks.slice(0, sIdx + 1 + j); suffix = null; rest = rest.slice(j); }
+    }
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
     if (rest.length && DIRS.has(r0)) { post = r0; rest = rest.slice(1); }
     // City repeated after the street ("8504 HILLCREST DR MACCLENNY, MACCLENNY") or a designator with no value ("APT").
@@ -423,8 +447,12 @@ function parseOne(text, hint, twoLetter) {
     if (rest.length === 1 && UNIT_DESIGNATOR.test(rest[0])) rest = [];
     if (rest.length && !unit) {
       // Anything else after the street must look like a unit; "& 41 MCIVER W", "CR 23D", "- CR 23A N" do not.
-      if (rest.length !== 1 || !TRAILING_UNIT.test(rest[0])) return { status: 'reason', reason: 'UNPARSEABLE' };
-      unit = rest[0]; unitSource = 'trailing';
+      if (rest.length === 1 && TRAILING_UNIT.test(rest[0])) { unit = rest[0]; unitSource = 'trailing'; }
+      // Fallback: a USPS designator that takes no number ("REAR"), or a two-part unit with no designator that has a
+      // digit ("PEACHTREE RD NE B 3", "PHARR RD NW 302 F", "FOURTEENTH ST T S4"): the unit as the text writes it.
+      else if (ext && rest.length === 1 && NO_RANGE_DESIGNATOR.test(rest[0])) { unit = rest[0]; unitSource = 'designator'; }
+      else if (ext && rest.length === 2 && rest.every(bareUnitPart) && rest.some((t) => /\d/.test(t))) { unit = rest.join(' '); unitSource = 'trailing'; }
+      else return { status: 'reason', reason: 'UNPARSEABLE' };
     }
     else if (rest.length && rest.join(' ') !== unit) return { status: 'reason', reason: 'UNPARSEABLE' };
   } else {
