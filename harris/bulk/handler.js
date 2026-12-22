@@ -665,6 +665,10 @@ export function classify(a) {
   const improved = num(a.bld_val) > 0 || num(a.bld_ar) > 0;
   if (improved && out.build_status === 'VacantLand') delete out.build_status; // a "vacant" class with a building: say nothing
   else if (improved && !out.build_status) out.build_status = 'Improved';
+  // A vacant class (C1-C3, O1) with no building value or area is land: a LandParcel (lexicon #238 lists VacantLand among
+  // property_type's deprecated values, and its property_has_address rule lets only a LandParcel carry a street with no
+  // house number: option A below). build_status keeps VacantLand and the usage is kept. With a building it keeps its type.
+  if (!improved && out.property_type === 'VacantLand') out.property_type = 'LandParcel';
   return { fields: out, unmapped: sc && !m ? sc : null };
 }
 
