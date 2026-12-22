@@ -14,3 +14,15 @@ module.exports = (selector, target) => {
   fs.appendFileSync("map-calls.ndjson", `${JSON.stringify({ selector, target, text })}\n`);
   return text;
 };
+
+// map for a further capture (the glued handler's require("elephant-map").capture): path is the keys from the capture's
+// root; the value must exist there. Appended to map-calls.ndjson with the capture's name.
+module.exports.capture = (name, keys, target) => {
+  let v = JSON.parse(fs.readFileSync(`captures/${name}.json`, "utf8"));
+  for (const k of keys) {
+    if (v == null || !(k in Object(v))) throw new Error(`map: ${name} has no ${JSON.stringify(keys)}`);
+    v = v[k];
+  }
+  fs.appendFileSync("map-calls.ndjson", `${JSON.stringify({ capture: name, path: keys, target, value: v })}\n`);
+  return v;
+};

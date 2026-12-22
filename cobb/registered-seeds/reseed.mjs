@@ -5,6 +5,7 @@
 //   node cobb/registered-seeds/reseed.mjs --source parcels=<dir> --source registered-seeds=<dir> --out <dir>
 //                                            [--geometry <page key> | --no-geometry] [--allow-missing <file>]
 //                                            [--max-new N] [--parcels <file>] [--limit N] [--new-seeds]
+//                                            [--source gis-taxassessorsdaily=<dir>]
 //
 // --source parcels=<dir>           the prepared zips (<parcel>.zip, a local copy of s3://elephant-oracle-prepare/
 //                                  prepare/<st>/<county>/parcels/<date>/)
@@ -20,19 +21,26 @@
 //                                  when a published parcel has no zip and is not listed (it would vanish from the
 //                                  county). A relative path is read from the working folder, else from this folder.
 // --max-new N                      at most N prepared parcels without a published Seed (default 0); more stops the run
+// --source <layer>=<dir>           an ArcGIS layer capture (layer.mjs LAYERS: gis-taxassessorsdaily, the Tax Assessor's
+//                                  daily parcel layer). A parcel the layer has rows for gains them as a capture of its
+//                                  own, captures/<layer>.json ({source, features: [{page, attributes}]}, listed in
+//                                  captures.json after the page); the page capture is not touched. The county's
+//                                  data_extractor reads it.
 // --out                            <out>/<parcel>.zip and <out>/split-summary.json, <out>/registered-not-in-prepared.txt
 //
 // Works as a Transform split (county-pipeline `split.splitter`: dir cobb/registered-seeds, entry reseed.mjs).
 // Each zip keeps every member byte for byte except parcel.json and address.json (the registered Seed for a parcel in
 // the lookup; the prepared Seed otherwise; either without request_identifier and source_http_request since lexicon
 // #225, so the property CID is a new one), source_http_request.json (the Seed's request), captures.json (gains
-// `seed`: {registered, property_cid of the Seed written, source}) and, with --geometry, the page capture. The zips
+// `seed`: {registered, property_cid of the Seed written, source}, and the layer captures) and, with --geometry, the page
+// capture; a layer's rows are added as new members. The zips
 // are read in parcel order alongside the lookup (it is sorted by parcel_identifier), so memory holds one lookup line
 // at a time. Same inputs, same bytes.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed, seedCid } from './seeds.mjs';
+import { openLayer, layerCapture } from './layer.mjs';
 
 // ---- zip (small, non-zip64 parcel zips) ----
 const CRC = new Int32Array(256).map((_, n) => {
@@ -108,7 +116,7 @@ export function addKey(text, key, value) {
 const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
 
 /** One prepared zip with its Seed (and geometry) replaced. Returns { files, chosen, preparedCid }. */
-export function reseedZip(files, entry, { source, geometryKey } = {}) {
+export function reseedZip(files, entry, { source, geometryKey, layers = [] } = {}) {
   const get = (name) => files.find(([n]) => n === name)?.[1];
   for (const name of ['parcel.json', 'address.json', 'captures.json']) if (!get(name)) throw new Error(`no ${name}`);
   const prepared = { parcel: JSON.parse(get('parcel.json')), address: JSON.parse(get('address.json')) };
@@ -119,10 +127,18 @@ export function reseedZip(files, entry, { source, geometryKey } = {}) {
   const request = chosen.parcel.source_http_request || (get('source_http_request.json') && JSON.parse(get('source_http_request.json')));
   if (!request) throw new Error('no source_http_request for the Seed');
   const parcel = bare(chosen.parcel); const address = bare(chosen.address);
+  const added = [];
+  for (const layer of layers) {
+    const c = layerCapture(layer, String(prepared.parcel.parcel_identifier));
+    if (!c) continue;
+    if ((captures.captures || []).some((x) => x.name === c.name) || get(c.path)) throw new Error(`the zip already has a ${c.name} capture`);
+    added.push(c);
+  }
+  const listed = [...(captures.captures || []), ...added.map(({ name, path: p }) => ({ name, path: p }))];
   const replace = {
     'parcel.json': JSON.stringify(parcel),
     'address.json': JSON.stringify(address),
-    'captures.json': JSON.stringify({ ...captures, seed: { registered: !!chosen.registered, property_cid: seedCid(parcel, address), ...(source ? { source } : {}) } }),
+    'captures.json': JSON.stringify({ ...captures, ...(added.length ? { captures: listed } : {}), seed: { registered: !!chosen.registered, property_cid: seedCid(parcel, address), ...(source ? { source } : {}) } }),
   };
   const geometry = (geometryKey && entry && entry.geometry) || [];
   if (geometry.length) {
@@ -132,7 +148,8 @@ export function reseedZip(files, entry, { source, geometryKey } = {}) {
   }
   const out = files.filter(([n]) => n !== 'source_http_request.json').map(([n, b]) => [n, n in replace ? replace[n] : b]);
   out.splice(out.findIndex(([n]) => n === 'captures.json'), 0, ['source_http_request.json', JSON.stringify(request)]);
-  return { files: out, chosen, preparedCid, geometry: geometry.length };
+  for (const c of added) out.push([c.path, c.body]);
+  return { files: out, chosen, preparedCid, geometry: geometry.length, layers: added.map((c) => c.name) };
 }
 
 /**
@@ -161,6 +178,8 @@ function parseArgs(argv) {
     else if (k === '--buckets' || k === '--tmp') v(); // split options this tool does not need
     else throw new Error(`unknown argument ${k}`);
   }
+  const unknown = Object.keys(a.sources).filter((n) => !['parcels', 'registered-seeds'].includes(n));
+  a.layers = unknown; // checked by openLayer
   if (!a.sources.parcels || !a.out) throw new Error('usage: reseed.mjs --source parcels=<dir> --source registered-seeds=<dir> --out <dir> [--parcels f] [--limit N] [--geometry key]');
   if (a.geometry && a.noGeometry) throw new Error('--geometry and --no-geometry together');
   if (!a.sources['registered-seeds'] && !a.newSeeds) throw new Error('--source registered-seeds=<dir> is required (it keeps the published property IDs); --new-seeds only for tests');
@@ -175,6 +194,7 @@ export async function main(argv) {
   if (lookup && lookup.receipt.with_geometry && !a.geometry && !a.noGeometry) {
     throw new Error('the lookup carries published geometry: pass --geometry <page key> (or --no-geometry to drop it)');
   }
+  const layers = a.layers.map((n) => openLayer(n, a.sources[n]));
   const allowed = new Set();
   if (a.allowMissing) {
     const file = path.isAbsolute(a.allowMissing) || existsSync(a.allowMissing) ? a.allowMissing : path.join(import.meta.dirname, a.allowMissing);
@@ -200,6 +220,7 @@ export async function main(argv) {
   };
   const notInPrepared = [];
   const s = { zips: 0, seed_registered: 0, seed_new: 0, prepared_seed_already_registered: 0, geometry_parcels: 0, geometry_objects: 0 };
+  const layerCount = Object.fromEntries(layers.map((l) => [l.name, { features: l.features, parcels_in_layer: l.rows.size, zips_with_rows: 0, source: l.source }]));
   for (const stem of stems) {
     while (next && id(next) < stem) { if (!a.parcels && a.limit === Infinity) notInPrepared.push(id(next)); await advance(); }
     let entry;
@@ -212,7 +233,8 @@ export async function main(argv) {
     if (entry && prepared.request_identifier != null && String(prepared.request_identifier) !== String(entry.request_identifier) && !sameRequest(stem, prepared, entry)) {
       throw new Error(`${stem}.zip: request_identifier ${prepared.request_identifier} is not the published ${entry.request_identifier}`);
     }
-    const r = reseedZip(files, entry, { source, geometryKey: a.geometry });
+    const r = reseedZip(files, entry, { source, geometryKey: a.geometry, layers });
+    for (const n of r.layers) layerCount[n].zips_with_rows++;
     writeFileSync(path.join(a.out, `${stem}.zip`), writeZip(r.files));
     s.zips++;
     if (r.chosen.registered) {
@@ -223,7 +245,8 @@ export async function main(argv) {
   }
   if (!a.parcels && a.limit === Infinity) while (next) { notInPrepared.push(id(next)); await advance(); }
   writeFileSync(path.join(a.out, 'registered-not-in-prepared.txt'), notInPrepared.map((x) => `${x}\n`).join(''));
-  const summary = { ...s, registered_not_in_prepared: a.parcels || a.limit !== Infinity ? null : notInPrepared.length, allowed_missing: allowed.size, source };
+  const summary = { ...s, registered_not_in_prepared: a.parcels || a.limit !== Infinity ? null : notInPrepared.length, allowed_missing: allowed.size, source,
+    ...(layers.length ? { layers: layerCount } : {}) };
   writeFileSync(path.join(a.out, 'split-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary));
   const unexpected = notInPrepared.filter((x) => !allowed.has(x));
