@@ -126,6 +126,21 @@ test("a split-zip Seed (page lines joined with \", \") still gives BCAD's unit a
   assert.match(r.stderr, /address_unit_number_given_designator/);
 });
 
+test("a registered Seed with no address text: the site address is read from the page's own situs lines", () => {
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: null }));
+  const r = runWith(null, seed);
+  const a = r.read("address_1");
+  assert.equal(a.street_number, "205");
+  assert.equal(a.street_name, "ANTLER");
+  assert.equal(a.city_name, "CASTLE HILLS");
+  // only the street-less city line: no site address
+  const r2 = runWith((input) => {
+    for (const k of Object.keys(input)) if (k.startsWith("detail_")) input[k].response.Location = { ...input[k].response.Location, StreetNumber: null, StreetName: null, FullAddress: "\r\nCASTLE HILLS, TX 78213" };
+  }, seed);
+  assert.ok(!r2.files.includes("address_1.json"));
+  assert.match(r2.stderr, /address_repair_reason_NO_ADDRESS_TEXT/);
+});
+
 test("a vacant C1/O1 lot is a LandParcel (VacantLand is deprecated), so option A keeps its numberless situs", () => {
   const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "ANTLER DR CASTLE HILLS, TX 78213" }));
   for (const code of ["C1", "O1"]) {
