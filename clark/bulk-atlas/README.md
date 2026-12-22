@@ -48,7 +48,7 @@ node clark/bulk-atlas/split.mjs \
   --source split=<runs/elephant-splits/spl-81d8dc79…/outputs/zips/> \
   --source pages=<prepare/nv/clark/appraisal/properties/> \
   --source xapo=<prepare/nv/clark/gis-accela-xapo-points/bulk/5665a0ec…/> \
-  --source assessor=<prepare/nv/clark/assessor-extract/bulk/<captureId>/> \
+  --source assessor=<prepare/nv/clark/assessor-extract/bulk/64497e3b…/> \
   --out zips/ [--parcels list.txt] [--limit N]
 ```
 
@@ -59,12 +59,13 @@ request from the capture's `receipts.ndjson`; none when the parcel has no row). 
 the first three APN digits first, so memory holds one bucket. `add_pages.py` does the layer step alone on zips that
 already carry `gis` and `accela`.
 
-### The Assessor extract (not captured yet)
+### The Assessor extract
 
-`captures/assessor.html` is the parcel's row(s) of `GISMO/Address/MapServer/2` (`AOEXT_V`, 868,533 rows on 22 Dec 2026,
-1,000 per page, no geometry needed; about 1.05 GB of JSON, 170 MB gzipped), collected like the address points (Oracle `arcgis-layer`
-collector, `raw/<page>.json.gz` + `receipts.ndjson`) and added with `add_pages.py --layer assessor=…`. Without it the
-handler writes everything else above (units then come from the address points only).
+`captures/assessor.html` is the parcel's row(s) of `GISMO/Address/MapServer/2` (`AOEXT_V`), captured 22 Dec 2026 in the
+`arcgis-layer` form (`raw/<page>.json.gz` + `receipts.ndjson` + `receipt.json`):
+`s3://elephant-oracle-prepare/prepare/nv/clark/assessor-extract/bulk/64497e3beab755af81e243b73aaff3789e260754a02dab5ea33db5f498141c6b/`
+(874 OBJECTID pages, 868,533 rows: the layer's count that day; 122 MB). Without it the handler writes everything
+else above (units then come from the address points only).
 
 The rest (steps, input zip, sources) is described in `bulk/README.md`; source field layouts are read from
 `bulk/sources/`.
