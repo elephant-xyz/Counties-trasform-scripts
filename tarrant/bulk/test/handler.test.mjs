@@ -369,3 +369,36 @@ test('improvements: mapped work names the improvement rows', async () => {
   assert.deepEqual(util.map((m) => [m.path.join('/'), m.fields]), [['records/improvement_detail_attr/rows/0', ['cooling_system_type']]]);
   assert.ok(g.mapped.some((m) => m.entity === 'layout_1' && m.path.join('/') === 'records/improvement_detail/rows/0'));
 });
+
+test('history: earlier certified rolls add tax years and earlier deeds with their buyers', async () => {
+  const { pdLine, PD_HEADER } = await import('./fixtures.mjs');
+  const HURL = 'https://www.tad.org/content/data-download/PropertyData_2019%28Certified%29.ZIP';
+  const y = (yr, over = {}) => pdLine({ ...RES, Appraisal_Year: String(yr), Land_Value: String(yr), Improvement_Value: '1', Total_Value: String(yr + 1), Appraised_Value: String(yr + 1), ...over });
+  const c = caps('01234567', [RES], [TP_RES]);
+  c['cama-history'] = { parcel_identifier: '01234567', source: { 2017: { request: { method: 'GET', url: HURL } }, 2018: { request: { method: 'GET', url: HURL } }, 2019: { request: { method: 'GET', url: HURL } }, 2026: { request: { method: 'GET', url: HURL } } },
+    records: {
+      2017: { header: PD_HEADER, rows: [y(2017, { Owner_Name: 'ROE SAM', Deed_Date: '2010-05-01', Instrument_No: 'D210000009' })] },
+      2018: { header: PD_HEADER, rows: [y(2018, { Owner_Name: 'ROE SAM', Deed_Date: '2010-05-01', Instrument_No: 'D210000009' })] },
+      2019: { header: PD_HEADER, rows: [y(2019)] }, // the current owner's deed already: no extra sale
+      2026: { header: PD_HEADER, rows: [y(2026)] }, // the current roll's year: ignored
+    } };
+  const st = {};
+  const g = buildGroup(c, '01234567', st);
+  const taxes = ent(g, 'tax_').map((t) => t.tax_year).sort();
+  assert.deepEqual(taxes, [2017, 2018, 2019, 2026]);
+  assert.equal(ent(g, 'tax_').find((t) => t.tax_year === 2018).property_land_amount, 2018);
+  const sh = ent(g, 'sales_history_').map((s) => s.ownership_transfer_date);
+  assert.deepEqual(sh, ['2019-04-02', '2010-05-01']);
+  assert.deepEqual(ent(g, 'deed_').map((d) => d.instrument_number), ['D219000001', 'D210000009']);
+  assert.deepEqual(rels(g, 'sales_history_has_person'), [['sales_history_1', 'person_1'], ['sales_history_2', 'person_2']]);
+  assert.equal(ent(g, 'person_')[1].last_name, 'Roe');
+  assert.equal(reqOf(g, 'sales_history_2').url, HURL);
+  assert.equal(st.sales_from_history, 1);
+  // stories from the latest supplemental row
+  const SH = 'RP|AppraisalYear|AccountNumber|NumberofStories';
+  c['cama-history'].supplemental_source = { 'PropertyDataSupplemental_R_2025(Certified).ZIP': { request: { method: 'GET', url: HURL } } };
+  c['cama-history'].supplemental = { 'PropertyDataSupplemental_R_2025(Certified).ZIP': { header: SH, rows: ['R|2025|01234567|2'] } };
+  const g2 = buildGroup(c, '01234567', {});
+  assert.equal(ent(g2, 'structure_')[0].number_of_stories, 2);
+  assert.ok(g2.mapped.some((m) => m.entity === 'structure_1' && m.path.join('/') === 'supplemental/PropertyDataSupplemental_R_2025(Certified).ZIP/rows/0'));
+});

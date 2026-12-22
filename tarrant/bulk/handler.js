@@ -705,7 +705,30 @@ export function buildRecord(caps, pid) {
     info: impRows('improvement_info', TP_IMPROVEMENT_FIELDS), detail: impRows('improvement_detail', TP_DETAIL_FIELDS),
     attr: impRows('improvement_detail_attr', TP_ATTR_FIELDS),
   } : null;
+  // Earlier certified rolls (captures/cama-history.json, split since 22 Dec 2026): per year, the account's R/C rows with
+  // their index in that year's rows; a year equal to the current roll's is left out.
+  const hist = caps['cama-history'];
+  if (hist && hist.parcel_identifier !== pid) throw new Error(`cama-history capture is for ${hist.parcel_identifier}, not ${pid}`);
+  const history = [];
+  for (const [y, rec] of Object.entries((hist && hist.records) || {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (y === rollYear) continue;
+    const all = (rec.rows || []).map((l) => propertyDataRow(rec.header, l));
+    const yrows = all.map((r, at) => ({ r, at })).filter(({ r }) => r.RP === 'R' || r.RP === 'C');
+    for (const { r } of yrows) if (pad(r.Account_Num) !== pid) throw new Error(`cama-history ${y} row for ${r.Account_Num} in ${pid}`);
+    if (yrows.length) history.push({ year: y, request_url: hist.source[y].request.url, request_method: hist.source[y].request.method || 'GET', rows: yrows.map((x) => x.r), at: yrows.map((x) => x.at) });
+  }
+  // the latest certified supplemental row of the account (NumberofStories)
+  let supplemental = null;
+  for (const [file, rec] of Object.entries((hist && hist.supplemental) || {})) {
+    (rec.rows || []).forEach((l, at) => {
+      const r = propertyDataRow(rec.header, l);
+      if (pad(r.AccountNumber) !== pid) throw new Error(`supplemental row for ${r.AccountNumber} in ${pid}`);
+      if (!supplemental) supplemental = { file, at, r, request_url: hist.supplemental_source[file].request.url, request_method: hist.supplemental_source[file].request.method || 'GET' };
+    });
+  }
   return {
+    history,
+    supplemental,
     improvements,
     account: rows[0].Account_Num,
     // at: where the rows sit in the cama capture (their index in records.property_data.rows / appraisal_info.rows)
@@ -1113,6 +1136,71 @@ export function transformRecord(rec, id, stats = {}, notes = []) {
     }
   }
 
+  // History (earlier certified rolls, cama-history): one tax per earlier year (the account's first row of that roll),
+  // and one sales_history per earlier recorded deed: a Deed_Date (or instrument) the current roll does not carry,
+  // with that roll's instrument(s) as deeds and the owner of the earliest roll carrying it as the buyer. A change of
+  // owner name without a new deed is not a transfer and writes nothing.
+  if (rec.history && rec.history.length) {
+    const HROW = (h, i) => ['records', h.year, 'rows', h.at[i]];
+    let taxN = county.property_has_tax ? county.property_has_tax.length : 0;
+    const taxYears = new Set(taxN ? [files['tax_1.json'].tax_year] : []);
+    for (const h of [...rec.history].reverse()) {
+      const r = h.rows[0]; const y = num(r.Appraisal_Year);
+      const hb = { source_http_request: sourceRequest(h.request_url, h.request_method) };
+      const lv = num(r.Land_Value), iv = num(r.Improvement_Value), tv = num(r.Total_Value), av = num(r.Appraised_Value), agv = num(r.Ag_Value);
+      if (y == null || taxYears.has(y) || (lv == null && iv == null && tv == null && av == null)) continue;
+      taxYears.add(y); taxN++;
+      files[`tax_${taxN}.json`] = { ...hb, tax_year: y, property_land_amount: lv, property_building_amount: iv,
+        ...(tv != null ? { property_market_value_amount: tv } : {}), ...(av != null ? { property_assessed_value_amount: av } : {}),
+        ...(agv != null && agv > 0 ? { agricultural_valuation_amount: agv } : {}), monthly_tax_amount: null, period_start_date: null, period_end_date: null };
+      (county.property_has_tax = county.property_has_tax || []).push(rel(`relationship_property_tax_${taxN}.json`, 'property.json', `tax_${taxN}.json`));
+      notes.push({ file: `tax_${taxN}`, capture: 'cama-history', path: HROW(h, 0), fields: null });
+      bump(stats, 'tax_from_history');
+    }
+    const dateOf = (r) => { const d = str(r.Deed_Date); return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !d.startsWith('1900') ? d : null; };
+    const instKey = (rows) => rows.map((x) => instrument(x)).filter(Boolean).map((x) => JSON.stringify(x)).sort().join(',');
+    const curKey = `${date || ''}|${instKey(rows)}`;
+    const seenSales = new Set([curKey]); if (date) seenSales.add(`${date}|`);
+    const sales = new Map();
+    for (const h of rec.history) { // oldest first: the first roll carrying a deed names its buyer
+      const d = dateOf(h.rows[0]); const ik = instKey(h.rows);
+      if (!d && !ik) continue;
+      const k = `${d || ''}|${ik}`;
+      if (seenSales.has(k) || (d && d === date) || sales.has(k)) continue;
+      sales.set(k, h);
+    }
+    let shN = county.property_has_sales_history ? county.property_has_sales_history.length : 0;
+    let dN = county.sales_history_has_deed ? county.sales_history_has_deed.length : 0;
+    const byKindN = { person: Object.keys(files).filter((f) => /^person_\d+\.json$/.test(f)).length, company: Object.keys(files).filter((f) => /^company_\d+\.json$/.test(f)).length };
+    for (const h of [...sales.values()].reverse()) { // newest first
+      const r = h.rows[0]; const hb = { source_http_request: sourceRequest(h.request_url, h.request_method) };
+      shN++;
+      const sh = `sales_history_${shN}.json`;
+      files[sh] = { ...hb, ownership_transfer_date: dateOf(r) };
+      notes.push({ file: `sales_history_${shN}`, capture: 'cama-history', path: HROW(h, 0) });
+      (county.property_has_sales_history = county.property_has_sales_history || []).push(rel(`relationship_property_sales_history_${shN}.json`, 'property.json', sh));
+      const seenI = new Set();
+      h.rows.forEach((x, i) => {
+        const d = instrument(x); if (!d) return; const k = JSON.stringify(d); if (seenI.has(k)) return; seenI.add(k);
+        dN++;
+        files[`deed_${dN}.json`] = { ...hb, ...d };
+        notes.push({ file: `deed_${dN}`, capture: 'cama-history', path: HROW(h, i) });
+        (county.sales_history_has_deed = county.sales_history_has_deed || []).push(rel(`relationship_sales_history_deed_${dN}.json`, sh, `deed_${dN}.json`));
+      });
+      const own = owners(r.Owner_Name);
+      bump(stats, `history_owner_${own.kind}`);
+      own.list.forEach((o) => {
+        const f = `${o.kind}_${++byKindN[o.kind]}.json`;
+        files[f] = o.kind === 'company'
+          ? { ...hb, name: o.name, sunbiz_document_number: null }
+          : { ...hb, first_name: o.first_name, last_name: o.last_name, middle_name: o.middle_name, prefix_name: null, suffix_name: o.suffix_name, birth_date: null, us_citizenship_status: null, veteran_status: null };
+        notes.push({ file: f.replace(/\.json$/, ''), capture: 'cama-history', path: HROW(h, 0) });
+        (county[`sales_history_has_${o.kind}`] = county[`sales_history_has_${o.kind}`] || []).push(rel(`relationship_sales_history_${shN}_${f}`, sh, f));
+      });
+      bump(stats, 'sales_from_history');
+    }
+  }
+
   // structure, utility, layouts: the True Prodigy improvement files (cite the True Prodigy export's request).
   const imp = improvementRecords(rec.improvements, stats);
   if (rec.improvements && (imp.structure || imp.utility || imp.layouts.length)) {
@@ -1142,6 +1230,20 @@ export function transformRecord(rec, id, stats = {}, notes = []) {
       });
       bump(stats, 'layouts_written', imp.layouts.length);
     }
+  }
+
+  // number_of_stories: the latest certified supplemental row (NumberofStories 1..10) of an improved account; added to
+  // the structure from the improvement files, or a structure of its own.
+  const sup = rec.supplemental;
+  const stories = sup ? Number(str(sup.r.NumberofStories)) : NaN;
+  if (sup && Number.isInteger(stories) && stories >= 1 && stories <= 10 && num(a.Improvement_Value) > 0) {
+    if (!files['structure_1.json']) {
+      files['structure_1.json'] = { source_http_request: sourceRequest(sup.request_url, sup.request_method), ...nulls(STRUCTURE_REQUIRED) };
+      county.property_has_structure = rel('relationship_property_structure_1.json', 'property.json', 'structure_1.json');
+    }
+    files['structure_1.json'].number_of_stories = stories;
+    notes.push({ file: 'structure_1', capture: 'cama-history', path: ['supplemental', sup.file, 'rows', sup.at], fields: ['number_of_stories'] });
+    bump(stats, 'structure_stories');
   }
 
   // geometry: each TAD parcel polygon whose TAXPIN = GIS_Link, citing its own page request.

@@ -193,13 +193,22 @@ True Prodigy export's request:
 - TAD exports `Rooms: Bedrooms`, `Rooms: Bathrooms` and `NoOfUnits` rows without a count (the code is the attribute's
   name), and PropertyData's room columns are blank: bedroom and bathroom counts are in no TAD bulk file.
 
-### History (not in the archived files)
+### History: earlier certified rolls (`--source cama-history`, 22 Dec 2026)
 
-The archived roll is one year: one `tax` (2026) and the current owner's deed. TAD's prior certified rolls are free
-downloads in the same PropertyData layout, `https://www.tad.org/content/data-download/PropertyData_<YYYY>(Certified).ZIP`
-for 2014-2025 (72-83 MB zipped each), with `PropertyDataSupplemental_<R|C|P|M>_<YYYY>(Certified).ZIP` (2020-2025,
-`LastSaleDate`). Archived as further `cama` captures they would give twelve more tax years and each year's owner and
-deed. TAD publishes no deed or sales chain (the County Clerk's records hold it).
+`s3://elephant-oracle-prepare/prepare/tx/tarrant/cama-history/bulk/<sha256 of the file>/`: one capture per TAD
+download, `GET https://www.tad.org/content/data-download/<file>`, archived 22 Dec 2026 with the same receipts as `cama`:
+`PropertyData_<YYYY>(Certified).ZIP` for 2014-2025 (71-83 MB zipped, the PropertyData layout with 56 columns) and
+`PropertyDataSupplemental_<R|C|P|M>_<YYYY>(Certified).ZIP` for 2020-2025. The split puts each parcel account's R/C rows
+of each year, and its rows of the latest year's R and C supplemental files, verbatim in `captures/cama-history.json`.
+
+- `tax_<n>`: one per earlier roll year (2014-2025) from the account's first row, the same fields as the current `tax_1`,
+  citing that year's file.
+- `sales_history_<n>` + `deed_<n>`: every earlier recorded deed: a `Deed_Date` / instrument set no later roll carries
+  as the current owner's (`Deed_Date` 1900 is none). Its deeds are that roll's instruments; its buyer is the owner of
+  the earliest roll carrying it (person/company by the same name rules, no mailing address). An owner-name change
+  without a new deed is not a transfer and writes nothing. A sale and resale between two certified rolls is not
+  visible (TAD publishes no deed chain; the County Clerk does).
+- `structure_1.number_of_stories`: the latest supplemental row's `NumberofStories` (1-10) of an improved account.
 
 ## Mapped work (`package --record-work`)
 
