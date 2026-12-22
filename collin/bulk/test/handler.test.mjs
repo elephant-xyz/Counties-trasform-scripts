@@ -177,7 +177,39 @@ test('mobile home, joint owners, no prior year, no deed', () => {
   assert.equal(e.tax_2, undefined);
   assert.equal(e.sales_history_1, undefined);
   assert.equal(st.owner_no_deed, 1);
-  assert.equal(owner(row({ ownername: 'DOE JOHN & JANE' })).kind, 'unmapped');
+  // no deed: both owners (one surname) are linked to the property itself
+  assert.deepEqual([e.person_1.first_name, e.person_1.last_name, e.person_2.first_name, e.person_2.last_name], ['John', 'Doe', 'Jane', 'Doe']);
+  assert.equal(relTypes(g).person_has_property, 2);
+  assert.equal(relTypes(g).sales_history_has_person, undefined);
+});
+
+test('owners: joint names are read only when their order is certain', () => {
+  const names = (o) => (o.list || []).map((p) => [p.first, p.middle, p.last, p.suffix].filter(Boolean).join(' '));
+  assert.deepEqual(names(owner(row({ ownername: 'DOE JOHN & JANE' }))), ['John Doe', 'Jane Doe']);
+  assert.deepEqual(names(owner(row({ ownername: 'DOE JOHN A & JANE B' }))), ['John A Doe', 'Jane B Doe']);
+  assert.deepEqual(names(owner(row({ ownername: 'ROE SAM C JR & ALEX' }))), ['Sam C Roe Jr.', 'Alex Roe']);
+  assert.deepEqual(names(owner(row({ ownername: 'DOE JOHN & JANE K DOE' }))), ['John Doe', 'Jane K Doe']);
+  // second owner on ownernameaddtl: natural order when it ends with the first owner's surname, else roll order
+  assert.deepEqual(names(owner(row({ ownername: 'DOE JOHN &', ownernameaddtl: 'JANE Q DOE' }))), ['John Doe', 'Jane Q Doe']);
+  assert.deepEqual(names(owner(row({ ownername: 'DOE JOHN &', ownernameaddtl: 'DOE JANE' }))), ['John Doe', 'Jane Doe']);
+  // not certain: two full words after "&", an addtl name without the surname, life estates, three owners, c/o
+  assert.equal(owner(row({ ownername: 'DOE JOHN & JANE ROE' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN &', ownernameaddtl: 'ROE JANE' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN & JANE - LE' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN & JANE & SAM' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN', ownernameaddtl: 'C/O SAMPLE MGMT' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN ETAL' })).kind, 'unmapped');
+  assert.equal(owner(row({ ownername: 'DOE JOHN' })).kind, 'person');
+});
+
+test('layouts: living area of a residential improvement and the pool flag', () => {
+  const g = buildGroup(cap(row({ imprvmainarea: '1800', imprvyearbuilt: '1999', imprvpoolflag: true, currvalimprv: '100' })), null, '9001', {});
+  const e = byName(g);
+  assert.deepEqual([e.layout_1.space_type, e.layout_1.size_square_feet, e.layout_1.livable_area_sq_ft, e.layout_1.built_year, e.layout_1.is_finished], ['Living Area', 1800, 1800, 1999, true]);
+  assert.deepEqual([e.layout_2.space_type, e.layout_2.is_exterior, e.layout_2.space_type_index], ['Pool Area', true, '2']);
+  assert.equal(relTypes(g).property_has_layout, 2);
+  const v = byName(buildGroup(cap(row({ propcategorycode: 'C1', currvalimprv: '0', imprvmainarea: '0', imprvpoolflag: false })), null, '9001', {}));
+  assert.equal(v.layout_1, undefined);
 });
 
 test('personal and mineral accounts are not parcels; classify table', () => {
