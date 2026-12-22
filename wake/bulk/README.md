@@ -21,7 +21,8 @@ The rules are ported from the published conversion: `wake/transform/county/trans
 
 All under `s3://elephant-oracle-prepare/prepare/nc/wake/`. `split.mjs` takes `--source gis-parcels=<dir>` and
 `--source cama=<dir>`. Each one points at a local copy of the capture folders below, or at a folder that holds them.
-It also takes `--source registered-seeds=<dir>` (required; see "Seed and property CIDs").
+It also takes `--source registered-seeds=<dir>` (required; see "Seed and property CIDs") and, optionally,
+`--source gis-address-points=<dir>` (condominium units, below).
 
 | Source | Capture | File | What | Rows |
 |---|---|---|---|---|
@@ -32,6 +33,7 @@ It also takes `--source registered-seeds=<dir>` (required; see "Seed and propert
 | `cama` | `bulk/7c651bd8…` | `Qualified_Sales_Past_24Months.xlsx` | Qualified sales of the last 24 months (read straight from the workbook, streamed) | |
 | `cama` | `bulk/8c489828…` | `Real_Estate_Full853_11242026.zip` | Tax bill file (`services.wake.gov/collection_extracts/`), fixed width, one 853-character line per bill | 439,830 bills |
 | `cama` | `bulk/8c489828…` | `roll_Dec2023.csv.gz`, `roll_Nov2019.csv.gz` | The Dec 2023 / Nov 2019 roll workbooks (`Real_Est_Data_Final_*.xlsx`, archived in 3 pieces each in the same prefix) as CSV: card, values, sales and deed columns | |
+| `gis-address-points` | `bulk/40957d48…` | `raw/NNNNN.json.gz`, `receipts.ndjson` | The county's EnerGov Address Points layer (`maps.wakegov.com/arcgis/rest/services/EnerGov/portal/MapServer/0`, captured 22 Dec 2026, OBJECTID keyset pages of 2,000, no geometry), each page checked against `receipt.json` and its response sha256 against `receipts.ndjson`. A property that needs a unit on its address gets the points with a unit (`ST_MISC`) at its own PIN, house number and street name as `captures/gis-address-points.json`; the handler takes the unit when the situs and `STMISC` give none and exactly one unit is there (several give none), as Clark does with its address points | 646,506 points, 105,988 with a unit |
 
 Every file read is checked against its capture's `receipt.json` sha256. The download request of each Tax
 Administration file comes from its `<file>.receipt.json`.
@@ -40,8 +42,8 @@ Not used, and why:
 - **`recorder-tyler`**: there are no objects under `prepare/nc/wake/recorder-tyler/` (nothing archived).
 - **`appraisal`**: about 179,000 per-account HTML page scrapes and notes from earlier probes. They cover only part of
   the county and repeat what the extract holds. Not a bulk source.
-- **`gis-address-points`**: 42 batches of the EnerGov address-point layer from a Raleigh permit recheck. They cover one
-  town and add no County-group field.
+- **`gis-address-points` `bulk/e9bdce0b…`**: 42 batches of the same layer from a Raleigh permit recheck (one town only);
+  the county-wide capture above replaces it.
 - The other `gis-parcels` captures are by-PIN permit-recheck queries (attributes only; one Raleigh batch set of 4,155
   polygons with no per-file request).
 
