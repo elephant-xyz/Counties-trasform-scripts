@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync, inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, MAP_LIMIT } from '../handler.js';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -70,8 +70,12 @@ test('residential: property, structure, utility, rooms, site address with city/Z
   const reqOf = (from) => e[out.relationships.find((r) => r.from === from && r.type.endsWith('_has_source_http_request')).to];
   assert.deepEqual(reqOf('property'), { method: 'GET', url: CAMA_URL });
   assert.deepEqual(reqOf('parcel'), seedRequest(0));
-  assert.deepEqual(reqOf('address'), seedRequest(0));
+  // lexicon #238: the Seed's address (unnormalized_address) is no class of the County group, so it is not linked
+  assert.equal(out.relationships.some((r) => r.from === 'address'), false);
   assert.deepEqual(reqOf('address_1'), seedRequest(0));
+  assert.deepEqual(reqOf('location'), seedRequest(0));
+  assert.equal(out.relationships.filter((r) => r.type === 'normalized_address_has_source_http_request').length, 1);
+  assert.equal(out.relationships.filter((r) => r.type === 'location_has_source_http_request').length, 1);
   assert.equal(out.relationships.filter((r) => r.type === 'structure_has_source_http_request').length, 1);
   assert.equal(out.entities.filter((x) => x.name.startsWith('source_http_request_')).length, 2);
   assert.equal(e.structure_1.number_of_buildings, 1);
@@ -92,8 +96,11 @@ test('residential: property, structure, utility, rooms, site address with city/Z
   assert.equal(e.address_1.city_name, 'ATLANTA');
   assert.equal(e.address_1.postal_code, '30301');
   assert.equal(e.address_1.county_name, 'Fulton');
-  assert.equal(e.address_1.latitude, 33.7);
-  assert.deepEqual(relTypes(out), { property_has_parcel: 1, property_has_structure: 1, property_has_utility: 1, property_has_layout: 7, property_has_address: 1 });
+  // normalized_address: every required field present, no township/range/section/block or point (lexicon #238)
+  for (const k of ['street_pre_directional_text', 'unit_identifier', 'plus_four_postal_code', 'route_number']) assert.equal(e.address_1[k], null, k);
+  for (const k of ['township', 'range', 'section', 'block', 'latitude', 'longitude']) assert.equal(k in e.address_1, false, k);
+  assert.deepEqual(e.location, { township: null, range: null, section: null, block: null, latitude: 33.7, longitude: -84.4 });
+  assert.deepEqual(relTypes(out), { property_has_parcel: 1, property_has_structure: 1, property_has_utility: 1, property_has_layout: 7, property_has_address: 1, property_has_location: 1 });
 });
 
 test('condo unit: unit kept from the site address; points outside the county are not used', () => {
@@ -106,19 +113,135 @@ test('condo unit: unit kept from the site address; points outside the county are
   const e = byName(out);
   assert.equal(e.address_1.unit_identifier, '4B');
   assert.equal(e.address_1.city_name ?? null, null);
-  assert.equal(e.address_1.latitude, undefined);
+  assert.equal(e.location.latitude, undefined);
 });
 
-test('vacant land: LandParcel, no structure/utility/rooms; "0" house number gets no structured address', () => {
+test('vacant land: LandParcel, no structure/utility/rooms; "0" house number gives the street with street_number null', () => {
   const pid = '01 000100010003';
-  const out = buildCounty(caps(pid, { supp: { ParcelID: pid, Water: 'Well', Sewer: 'Septic/Approved' } }), seedOf(pid, '0 SAMPLE RD'));
+  const out = buildCounty(caps(pid, {
+    supp: { ParcelID: pid, Water: 'Well', Sewer: 'Septic/Approved' },
+    points: [{ OBJECTID: 9, ParcelID: pid, Status: 'Active', PrefCity: 'Atlanta', City: 'Atlanta', Zip: '30301', _x: -84.4, _y: 33.7 }],
+  }), seedOf(pid, '0 SAMPLE RD NW'));
   const e = byName(out);
   assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.structure_1, undefined);
   assert.equal(e.utility_1, undefined);
-  assert.equal(e.address_1, undefined);
+  // decision of 18 Dec (option A): published with the parts that are known; nothing invented
+  assert.deepEqual(e.address_1, { street_number: null, street_pre_directional_text: null, street_name: 'SAMPLE', street_suffix_type: 'Rd',
+    street_post_directional_text: 'NW', unit_identifier: null, city_name: 'ATLANTA', state_code: 'GA', postal_code: '30301',
+    plus_four_postal_code: null, route_number: null, country_code: 'US', county_name: 'Fulton', municipality_name: 'Atlanta' });
   assert.equal(out.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
-  assert.deepEqual(relTypes(out), { property_has_parcel: 1 });
+  assert.equal(out.stats.address_partial, 1);
+  assert.deepEqual(relTypes(out), { property_has_parcel: 1, property_has_address: 1, property_has_location: 1 });
+});
+
+test('no address link where the live schema needs what the source lacks: a building with no number, an unparseable text', () => {
+  const pid = '01 000100010013';
+  // a building needs a street number (property_to_normalized_address); the parcel still gets its location
+  let out = buildCounty(caps(pid, { res: [resCard({ ParcelID: pid })] }), seedOf(pid, '0 SAMPLE WALK'));
+  assert.equal(byName(out).address_1, undefined);
+  assert.equal(out.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+  assert.deepEqual(relTypes(out).property_has_location, 1);
+  assert.equal(relTypes(out).property_has_address, undefined);
+  // land whose text has no street the rules can split keeps no street name, which every address needs
+  out = buildCounty(caps(pid), seedOf(pid, '0 SAMPLE RD REAR'));
+  assert.equal(byName(out).address_1, undefined);
+  assert.equal(out.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+  // an empty layer address (the Seed text is the parcel ID) is no address text
+  out = buildCounty(caps(pid), seedOf(pid, ''));
+  assert.equal(out.stats.address_not_written_NO_ADDRESS_TEXT, 1);
+});
+
+test('streetParts: the street of a numberless address, never a number', () => {
+  assert.deepEqual(streetParts('100 SAMPLE ST', {}).reason, null);
+  assert.equal(streetParts('0 SAMPLE ST', {}).fields.street_name, 'SAMPLE');
+  assert.equal(streetParts('0 SAMPLE ST', {}).fields.street_number, null);
+  assert.equal(streetParts('SAMPLE ST', {}).fields.street_name, 'SAMPLE');
+  assert.deepEqual(streetParts('12-B-3 SAMPLE', {}).fields, {});
+  assert.deepEqual(streetParts('48 SAMPLE AVE NE CONDO 1 & 2', {}), { fields: {}, reason: 'UNPARSEABLE' });
+  assert.equal(partialAllowed({ street_name: 'SAMPLE' }, 'LandParcel'), true);
+  assert.equal(partialAllowed({ street_name: 'SAMPLE' }, 'Building'), false);
+  assert.equal(partialAllowed({}, 'LandParcel'), false);
+});
+
+// a Tax_Parcels row with the county's split of its address (AddrNumber … AddrUnit), as the gis-parcels capture holds it
+const parcelRow = (pid, address, parts) => ({ OBJECTID: 1, ParcelID: pid, TaxYear: 2027, Address: address, AddrNumber: null,
+  AddrPreDir: null, AddrStreet: null, AddrSuffix: null, AddrPosDir: null, AddrUntTyp: null, AddrUnit: null, TaxDist: '05', ...parts });
+const parcelsCap = (pid, address, parts) => ({ parcel_identifier: pid, records: [parcelRow(pid, address, parts)] });
+const street = (r) => r && Object.fromEntries(['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type',
+  'street_post_directional_text', 'unit_identifier'].map((k) => [k, r.fields[k] ?? null]));
+
+test('countyStreetParts: a unit with no designator, split where the county splits it', () => {
+  const r = countyStreetParts(parcelsCap('X', '100 SAMPLE RD NE B 3', { AddrNumber: '100', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NE', AddrUnit: 'B 3' }), '100 SAMPLE RD NE B 3');
+  assert.deepEqual(street(r), { street_number: '100', street_pre_directional_text: null, street_name: 'SAMPLE', street_suffix_type: 'Rd',
+    street_post_directional_text: 'NE', unit_identifier: 'B 3' });
+  assert.equal(streetParts('100 SAMPLE RD NE B 3', {}).reason, 'UNPARSEABLE'); // the text alone cannot tell
+  assert.deepEqual(r.from.unit_identifier, [['gis-parcels', ['records', 0, 'AddrUnit']]]);
+  for (const [text, parts, unit] of [
+    ['101 SAMPLE PKY 30 A', { AddrNumber: '101', AddrStreet: 'SAMPLE', AddrSuffix: 'PKY', AddrUnit: '30 A' }, '30 A'],
+    ['102 SAMPLE RD NW 302 F', { AddrNumber: '102', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NW', AddrUnit: '302 F' }, '302 F'],
+    ['103 SAMPLE MEMORIAL 12-3', { AddrNumber: '103', AddrStreet: 'SAMPLE MEMORIAL', AddrUnit: '12-3' }, '12-3'],
+    ['104 SAMPLE RD NE # #126', { AddrNumber: '104', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NE', AddrUntTyp: '#', AddrUnit: '#126' }, '126'],
+    ['105 SAMPLE AVE UNIT 4B', { AddrNumber: '105', AddrStreet: 'SAMPLE', AddrSuffix: 'AVE', AddrUntTyp: 'UNIT', AddrUnit: '4B' }, '4B'],
+  ]) assert.equal(countyStreetParts(parcelsCap('X', text, parts), text).fields.unit_identifier, unit, text);
+});
+
+test('countyStreetParts: a street the rules cannot read is taken at the county field boundaries', () => {
+  const one = (text, parts) => street(countyStreetParts(parcelsCap('X', text, parts), text));
+  // a name holding a suffix word, with no suffix
+  assert.deepEqual(one('200 SAMPLE CREEK OVERLOOK', { AddrNumber: '200', AddrStreet: 'SAMPLE CREEK OVERLOOK' }), { street_number: '200',
+    street_pre_directional_text: null, street_name: 'SAMPLE CREEK OVERLOOK', street_suffix_type: null, street_post_directional_text: null, unit_identifier: null });
+  // a county suffix that is no lexicon suffix stays in the name, as the rules keep it ("8960 SAMPLE TRC" parses that way)
+  assert.equal(one('201 SAMPLE RUN TRC', { AddrNumber: '201', AddrStreet: 'SAMPLE RUN', AddrSuffix: 'TRC' }).street_name, 'SAMPLE RUN TRC');
+  assert.equal(streetParts('202 SAMPLE TRC', {}).fields.street_name, 'SAMPLE TRC');
+  // a name ending in a direction word, then the post-directional and a unit
+  assert.deepEqual(one('203 SAMPLE COURT NORTH NW 302', { AddrNumber: '203', AddrStreet: 'SAMPLE COURT NORTH', AddrPosDir: 'NW', AddrUnit: '302' }),
+    { street_number: '203', street_pre_directional_text: null, street_name: 'SAMPLE COURT NORTH', street_suffix_type: null, street_post_directional_text: 'NW', unit_identifier: '302' });
+  const r = countyStreetParts(parcelsCap('X', '201 SAMPLE RUN TRC', { AddrNumber: '201', AddrStreet: 'SAMPLE RUN', AddrSuffix: 'TRC' }), '201 SAMPLE RUN TRC');
+  assert.deepEqual(r.from.street_name, [['gis-parcels', ['records', 0, 'AddrStreet']], ['gis-parcels', ['records', 0, 'AddrSuffix']]]);
+});
+
+test('countyStreetParts: the text decides when the split is not that text or not what the rules read', () => {
+  const none = (text, parts, rows = null) => assert.equal(countyStreetParts(rows || parcelsCap('X', text, parts), text), null, text);
+  // a text the rules read: the same parts as the text gives (a direction word in front is a pre-directional, as in the text)
+  for (const [text, parts] of [['300 NORTH SAMPLE DR # 5', { AddrNumber: '300', AddrStreet: 'NORTH SAMPLE', AddrSuffix: 'DR', AddrUntTyp: '#', AddrUnit: '5' }],
+    ['301 SAMPLE RIDGE', { AddrNumber: '301', AddrStreet: 'SAMPLE RIDGE' }], ['302 SAMPLE TRACE 13A', { AddrNumber: '302', AddrStreet: 'SAMPLE TRACE', AddrUnit: '13A' }],
+    ['303 SAMPLE TRCE', { AddrNumber: '303', AddrStreet: 'SAMPLE', AddrPosDir: 'TRCE' }]])
+    assert.deepEqual(street(countyStreetParts(parcelsCap('X', text, parts), text)), street(streetParts(text, {})), text);
+  none('310 SAMPLE RD B 3', { AddrNumber: '310', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'B 4' }); // not the text
+  // a street the rules cannot read, whose fields the rules do not read as the county labels them either
+  none('311 SAMPLE CREEK OVERLOOK TRC', { AddrNumber: '311', AddrStreet: 'SAMPLE CREEK OVERLOOK', AddrPosDir: 'TRC' });
+  none('312 SAMPLE RD BLDG/STE 1 UNIT 101', { AddrNumber: '312', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: 'BLDG/STE', AddrUnit: '1 UNIT 101' });
+  none('0 SAMPLE RD REAR', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'REAR' }); // no house number
+  none('313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }); // street_name pattern
+  none("314 SAMPLE'S WAY", { AddrNumber: '314', AddrStreet: "SAMPLE'S", AddrSuffix: 'WAY' });
+  none('315 SAMPLE ST', { AddrNumber: '315', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' }, { records: [] });
+  const two = parcelsCap('X', '316 SAMPLE ST', { AddrNumber: '316', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' });
+  none('316 SAMPLE ST', null, { records: [...two.records, ...two.records] });
+});
+
+test('site address from the county split: written, mapped to the Tax_Parcels row; the text where the split does not fit', () => {
+  const pid = '01 000100010021';
+  const text = '100 SAMPLE RD NE B 3';
+  const c = { ...caps(pid, { res: [resCard({ ParcelID: pid })] }),
+    'gis-parcels': parcelsCap(pid, text, { AddrNumber: '100', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NE', AddrUnit: 'B 3' }) };
+  const calls = [];
+  const out = buildCounty(c, seedOf(pid, text), {}, (capture, keys, info) => calls.push({ capture, keys, ...info }));
+  const e = byName(out);
+  assert.equal(e.address_1.street_name, 'SAMPLE');
+  assert.equal(e.address_1.unit_identifier, 'B 3');
+  assert.equal(out.stats.address_from_county_fields, 1);
+  assert.equal(out.stats.address_repaired, 1);
+  assert.equal(relTypes(out).property_has_address, 1);
+  const refs = (f) => calls.filter((x) => x.entity === 'address_1' && x.field === f).map((x) => `${x.capture}:${x.keys.join('.')}`);
+  assert.deepEqual(refs('unit_identifier'), ['gis-parcels:records.0.AddrUnit']);
+  assert.deepEqual(refs('street_number'), ['gis-parcels:records.0.AddrNumber']);
+  // the split is not the Seed's text: the text is parsed (and here cannot be)
+  c['gis-parcels'].records[0].AddrUnit = 'B 4';
+  const out2 = buildCounty(c, seedOf(pid, text), {});
+  assert.equal(out2.stats.address_from_text, 1);
+  assert.equal(out2.stats.address_not_written_UNPARSEABLE, 1);
+  assert.equal(byName(out2).address_1, undefined);
 });
 
 test('commercial with several cards: buildings counted, first card area and year, no utility', () => {
@@ -249,7 +372,7 @@ test('handler: reads the captures, writes entities and relationships, refuses a 
     readCapture: async (n) => JSON.stringify(cs[n]), writeJson: async (n, o) => { files[n] = o; }, writeRelationship: async (r) => { rels.push(r); } });
   await handler(ctx(c));
   assert.ok(files.property && files.structure_1 && files.address_1);
-  assert.ok(rels.every((r) => r.from && r.to && (files[r.from] || ['parcel', 'address'].includes(r.from)) && (files[r.to] || r.to === 'parcel')));
+  assert.ok(rels.every((r) => r.from && r.to && (files[r.from] || r.from === 'parcel') && (files[r.to] || r.to === 'parcel')));
   await assert.rejects(handler(ctx({ ...c, cama: { ...c.cama, parcel_identifier: 'OTHER' } })), /not 01 000100010009/);
 });
 
@@ -399,7 +522,7 @@ test('mapped work: map changes nothing written; every filled field read from a c
   assert.deepEqual(at(calls, 'deed_2', 'deed_type'), ['cama:records.sales.1.InstrType']);
   // every active point that holds the agreed value; a retired point is not read; two points give no lat/long
   assert.deepEqual(at(calls, 'address_1', 'postal_code'), ['gis-address-points:records.0.Zip', 'gis-address-points:records.2.Zip']);
-  assert.deepEqual(at(calls, 'address_1', 'latitude'), []);
+  assert.deepEqual(at(calls, 'location', 'latitude'), []);
   assert.deepEqual(at(calls, 'address_1', 'county_name'), ['gis-county-boundary:records.0.NAME']);
   // the Seed's values (parcel ID, the street split from its address text) and fixed values are not mapped
   assert.equal(calls.some((x) => ['parcel_identifier', 'street_name', 'street_number', 'state_code', 'is_finished', 'space_type_index'].includes(x.field)), false);
