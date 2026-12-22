@@ -653,6 +653,12 @@ function main() {
       build_status: hasImprovement ? "Improved" : "VacantLand",
     };
   }
+  // Unimproved vacant land (LUC 100, or an unmapped R-class LUC with no improvement) is a LandParcel: lexicon #238 lists
+  // VacantLand among property_type's deprecated values, and its property_has_address rule lets only a LandParcel carry a
+  // street with no house number (Option A below). Nothing is lost: build_status stays VacantLand and the usage is kept.
+  // A vacant-coded parcel with a building (card or building value) keeps its type.
+  const landRetyped = cls.property_type === "VacantLand" && !hasImprovement;
+  if (landRetyped) cls.property_type = "LandParcel";
   const style = resCards.length ? txt(resCards[0]["Style"]).toUpperCase() : "";
   const styled = STYLE_PROPERTY[style] && cls.property_usage_type === "Residential" && cls.build_status === "Improved";
   if (styled) {
@@ -670,7 +676,7 @@ function main() {
   const accessoryFrom = (layouts.accessories || []).flatMap((a) => (a.rows || []).map((r) => [r, "Description"]));
   const clsFrom = (field) => [
     ...classFrom,
-    ...(byImprovement && ["property_type", "build_status"].includes(field) ? improvementFrom : []),
+    ...((byImprovement && ["property_type", "build_status"].includes(field)) || (landRetyped && field === "property_type") ? improvementFrom : []),
     ...(luc === "614" ? [...improvementFrom, ...accessoryFrom] : []),
     ...(styled && field in STYLE_PROPERTY[style] ? [[resCards[0], "Style"]] : []),
   ];
