@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { inflateRawSync } from 'node:zlib';
-import { buildGroup, excelDate, handler, owner, seedOf } from '../handler.js';
+import { buildGroup, excelDate, handler, owner, seedOf, streetParts } from '../handler.js';
 import { split } from '../split.mjs';
 
 const REQUEST = { method: 'GET', url: 'https://example.test/tax_assessor_property_ownership_data.zip' };
@@ -90,11 +90,21 @@ test('residential: property, lot, tax, sales with deeds, owners, structure, util
   assert.ok(g.entities.every((e) => !('source_http_request' in e.obj) && !('request_identifier' in e.obj)));
   const linked = new Set(g.relationships.filter((x) => x.type.endsWith('_has_source_http_request')).map((x) => x.from));
   for (const e of g.entities) if (!reqs.includes(e)) assert.ok(linked.has(e.name), `${e.name} not linked to its request`);
-  assert.ok(linked.has('parcel') && linked.has('address'));
+  // lexicon #238: the Seed's address (unnormalized_address) is no class of the County group, so it is not linked
+  assert.ok(linked.has('parcel') && !linked.has('address'));
+  assert.ok(!g.relationships.some((x) => x.from === 'address' || x.to === 'address'));
+  assert.equal(rels(g, 'normalized_address_has_source_http_request').length, 2); // address_1 and the mailing address
+  assert.equal(rels(g, 'location_has_source_http_request').length, 1);
   assert.deepEqual(rels(g, 'deed_has_source_http_request').map((x) => [x.from, x.to]), [['deed_1', 'source_http_request_1'], ['deed_2', 'source_http_request_1']]);
   assert.equal(ents(g, 'person').length, 2);
   assert.equal(rels(g, 'sales_history_has_person').every((x) => x.from === 'sales_history_1'), true);
   assert.equal(rels(g, 'person_has_mailing_address').length, 2);
+  // the mailing address is a normalized_address too: a PO box keeps no street part, city/state/ZIP from their columns
+  assert.deepEqual(g.entities.find((e) => e.name === 'mailing_address_1').obj, { street_number: null, street_pre_directional_text: null,
+    street_name: null, street_suffix_type: null, street_post_directional_text: null, unit_identifier: null, city_name: 'TESTVILLE',
+    state_code: 'GA', postal_code: '30000', plus_four_postal_code: null, route_number: null, country_code: 'US' });
+  assert.deepEqual(ents(g, 'location'), [{ township: null, range: null, section: null, block: null }]);
+  assert.deepEqual(rels(g, 'property_has_location').map((x) => [x.from, x.to]), [['property_1', 'location_1']]);
   const [st] = ents(g, 'structure');
   assert.deepEqual([st.foundation_type, st.exterior_wall_material_primary, st.roof_material_type, st.finished_basement_area, st.unfinished_basement_area, st.number_of_buildings],
     ['Full Basement', 'Brick', 'Composition', 400, 600, 1]);
@@ -103,6 +113,8 @@ test('residential: property, lot, tax, sales with deeds, owners, structure, util
   assert.deepEqual(ents(g, 'layout').map((l) => l.space_type).sort(), ['Bedroom', 'Bedroom', 'Bedroom', 'Full Bathroom', 'Full Bathroom', 'Half Bathroom / Powder Room']);
   const a1 = g.entities.find((e) => e.name === 'address_1').obj;
   assert.deepEqual([a1.street_number, a1.street_name, a1.street_suffix_type, a1.city_name, a1.postal_code, a1.county_name], ['12', 'EXAMPLE', 'Dr', 'TESTVILLE', '30000', 'Gwinnett']);
+  for (const k of ['route_number', 'plus_four_postal_code', 'unit_identifier']) assert.equal(a1[k], null, k);
+  for (const k of ['township', 'range', 'section', 'block']) assert.equal(k in a1, false, k);
   assert.deepEqual(rels(g, 'property_has_address').map((x) => [x.from, x.to]), [['property_1', 'address_1']]);
   assert.deepEqual(rels(g, 'property_has_parcel').map((x) => x.to), ['parcel']);
 });
@@ -150,8 +162,36 @@ test('vacant land: no buildings, legal acreage lot when the land row has no size
   assert.equal(ents(g, 'utility').length, 0);
   assert.deepEqual(ents(g, 'sales_history').map((s) => s.ownership_transfer_date), [null]);
   assert.equal(ents(g, 'company').length, 1);
-  assert.equal(rels(g, 'property_has_address').length, 0); // no house number: the shared rules give no address_1
+  // no house number and not a LandParcel: the live schema needs a street number, so no address_1 (still a location)
+  assert.equal(rels(g, 'property_has_address').length, 0);
+  assert.equal(rels(g, 'property_has_location').length, 1);
   assert.equal(g.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(g.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+});
+
+test('land parcel with no house number: published with street_number null (option A); nothing invented', () => {
+  const pid = 'R9999 031';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '0 EXAMPLE RD', PROPCLAS: '105', PCDESC: 'Residential Lot' }), [], land({ PIN: pid })), pid);
+  assert.equal(ents(g, 'property')[0].property_type, 'LandParcel');
+  const a1 = g.entities.find((e) => e.name === 'address_1').obj;
+  assert.deepEqual([a1.street_number, a1.street_name, a1.street_suffix_type, a1.city_name, a1.state_code, a1.postal_code],
+    [null, 'EXAMPLE', 'Rd', 'TESTVILLE', 'GA', '30000']);
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.equal(g.stats.address_partial, 1);
+  // no street at all: no address (the live schema needs a street name on every address)
+  const none = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '', PROPCLAS: '105', PCDESC: 'Residential Lot' }), [], land({ PIN: pid })), pid);
+  assert.equal(rels(none, 'property_has_address').length, 0);
+  assert.equal(none.stats.address_not_written_NO_ADDRESS_TEXT, 1);
+  assert.equal(rels(none, 'property_has_location').length, 1);
+});
+
+test('streetParts: the street of a numberless address, never a number', () => {
+  assert.equal(streetParts('100 SAMPLE ST, TESTVILLE, GA 30000', {}).reason, null);
+  const p = streetParts('0 SAMPLE ST, TESTVILLE, GA 30000', {});
+  assert.deepEqual([p.reason, p.fields.street_number, p.fields.street_name, p.fields.city_name, p.fields.postal_code], ['NO_HOUSE_NUMBER', null, 'SAMPLE', 'TESTVILLE', '30000']);
+  assert.equal(streetParts('SAMPLE ST', {}).fields.street_name, 'SAMPLE');
+  assert.deepEqual(streetParts('12-B-3 SAMPLE', {}).fields, {});
+  assert.deepEqual(streetParts(null, {}), { fields: {}, reason: 'NO_ADDRESS_TEXT' });
 });
 
 test('commercial, several buildings: one Building layout per improvement row, structure under each, nothing dropped', () => {
@@ -190,7 +230,7 @@ test('handler writes through ctx and refuses a capture for another parcel', asyn
   assert.ok(written.some(([n]) => n === 'property_1'));
   assert.ok(written.some(([n]) => n === 'address_1'));
   assert.ok(!written.some(([n]) => n === 'parcel' || n === 'address'));
-  for (const r of relsOut) for (const end of [r.from, r.to]) assert.ok(end === 'parcel' || end === 'address' || written.some(([n]) => n === end), `${r.name} -> ${end}`);
+  for (const r of relsOut) for (const end of [r.from, r.to]) assert.ok(end === 'parcel' || written.some(([n]) => n === end), `${r.name} -> ${end}`);
   await assert.rejects(handler(ctx({ ...c, parcel_identifier: 'R9999 061' })), /not R9999 060/);
 });
 
@@ -288,7 +328,9 @@ test('map: each filled field is recorded from the keys of the capture it was rea
   assert.deepEqual(recorded(calls, 'deed_1', 'instrument_number'), [at(3, 'Doc1Num')]);
   assert.deepEqual(recorded(calls, 'company_1', 'name'), [at(0, 'OWNERNAME2')]);
   assert.deepEqual(recorded(calls, 'person_1', 'first_name'), [at(0, 'OWNERNAME1')]);
-  assert.deepEqual(recorded(calls, 'mailing_address_1', 'unnormalized_address'), ['OWNERADDRESS1', 'OWNERCITY', 'OWNERSTATE', 'OWNERZIP'].map((k) => at(0, k)));
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'street_name'), [at(0, 'OWNERADDRESS1')]);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'city_name'), [at(0, 'OWNERCITY')]);
+  assert.deepEqual(recorded(calls, 'mailing_address_1', 'postal_code'), [at(0, 'OWNERZIP')]);
   assert.deepEqual(recorded(calls, 'utility_1', 'sewer_type'), [at(3, 'Sewer')]);
   const bldg2 = Object.entries(e).find(([n, o]) => n.startsWith('layout_') && o.space_type === 'Building' && o.building_number === 2)[0];
   assert.deepEqual(recorded(calls, bldg2, 'built_year'), [at(2, 'YrBuilt')]);
@@ -297,7 +339,7 @@ test('map: each filled field is recorded from the keys of the capture it was rea
     assert.ok(e[x.entity] && e[x.entity][x.field] != null, `${x.entity}.${x.field}`);
     assert.ok(x.keys.reduce((node, k) => node[k], caps[x.capture]) != null, x.keys.join('.'));
   }
-  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'address');
+  assert.equal(calls.find((x) => x.entity === 'mailing_address_1').class, 'normalized_address');
 });
 
 test('handler(ctx): records through ctx.map when elephant-cli offers it', async () => {
