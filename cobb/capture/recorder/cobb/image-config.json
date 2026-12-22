@@ -1,0 +1,6 @@
+{
+ "concurrency": 1,
+ "indexPerImage": 4,
+ "docsPerTurn": 1,
+ "note": "Read every image turn. concurrency = page images of one document fetched side by side (one paced slot per group, same tab and session); indexPerImage = index requests per image turn (4, unchanged); docsPerTurn = documents per image turn. The harvester lowers concurrency itself on trouble (lastStepDown). Ramp 2026-12-02: 1 -> 2 -> 3 -> 4, >= 30 min per step (cobb/image-ramp.py)."
+}
