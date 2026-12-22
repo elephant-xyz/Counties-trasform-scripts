@@ -531,7 +531,7 @@ test('Clark pages: a condo with no unit in any capture keeps its address without
   assert.equal(ent(held.g, 'property_1').ownership_estate_type, undefined);
   assert.equal(ent(held.g, 'address_1').unit_identifier, null);
   assert.equal(held.stats.condo_estate_held_no_unit, 1);
-  const none = build({ situs: null }, pagesOf());
+  const none = build({ situs: null }, pagesOf({ ext: null }));
   assert.equal(ent(none.g, 'property_1').ownership_estate_type, 'Condominium');
   assert.equal(none.stats.estate_condominium_no_address, 1);
   // a unit of another street is not taken
@@ -543,6 +543,29 @@ test('Clark pages: a condo with no unit in any capture keeps its address without
   // a home that is no condo is untouched
   const home = build({ propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strunit: '' })] }));
   assert.equal(ent(home.g, 'property_1').ownership_estate_type, undefined);
+});
+
+test('Clark pages: a parcel Atlas published without a site address takes the county situs (extract, else one address point)', () => {
+  // the extract's situs fields, cited by the extract's request; the address point gives the city
+  const fromExt = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strno: 1405, strdir: null, strname: 'MANASSAS', strtype: 'RDG', strunit: null })],
+    xapo: [pointRow({ houseNumberStart: '1405', streetDirection: '', streetName: 'MANASSAS', streetSuffix: 'RDG', unitStart: '', city: 'MESQUITE', zip: '' })] }));
+  const a = ent(fromExt.g, 'address_1');
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code], ['1405', 'MANASSAS', 'Rdg', 'MESQUITE', 'NV']);
+  assert.ok(linked(fromExt.g, 'address_1', 'normalized_address_has_source_http_request').some((r) => r.url === EXT_URL || String(r.url).startsWith(EXT_URL.split('?')[0])));
+  assert.equal(fromExt.stats.site_address_from_county_situs, 1);
+  assert.ok(fromExt.g.relationships.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
+  // no extract: the one active address point
+  const fromPoint = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ houseNumberStart: '1130', streetDirection: '', streetName: 'DREAMCATCHER', streetSuffix: 'DR', unitStart: '', city: 'MESQUITE' })] }));
+  assert.deepEqual([ent(fromPoint.g, 'address_1').street_number, ent(fromPoint.g, 'address_1').street_name], ['1130', 'DREAMCATCHER']);
+  // two different situs among the address points: none is taken, no address is invented
+  const two = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '' }), pointRow({ houseNumberStart: '9', streetName: 'OTHER', unitStart: '' })] }));
+  assert.equal(ent(two.g, 'address_1'), undefined); assert.equal(two.stats.address_repair_reason_NO_SITE_ADDRESS, 1);
+  // a LandParcel whose county situs has house number 0 gets its address without a street number (option A)
+  const zero = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: [extRow({ STATELANDUSE: '12.000', strno: 0, strdir: null, strname: 'RANDON COLE', strtype: 'LN', strunit: null })] }));
+  assert.deepEqual([ent(zero.g, 'address_1').street_number, ent(zero.g, 'address_1').street_name], [null, 'RANDON COLE']);
+  // a published site address is never replaced by the county situs
+  const kept = build({ propertyType: 'LandParcel' }, pagesOf({ ext: [extRow({ STATELANDUSE: '12.000', strno: 1, strname: 'ELSEWHERE', strtype: 'LN', strunit: null })] }));
+  assert.equal(ent(kept.g, 'address_1').street_name, 'BUFFALO'); assert.equal(kept.stats.site_address_from_county_situs, undefined);
 });
 
 test('Clark pages: the address point unit comes first; several units at one street address give none', () => {

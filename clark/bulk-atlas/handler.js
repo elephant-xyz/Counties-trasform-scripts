@@ -1222,13 +1222,41 @@ export function startsWithHouseNumber(street) {
   return m[2] !== want;
 }
 
+/**
+ * Clark: the parcel's situs from the county's own pages, for a parcel whose published group has no site address: the
+ * Assessor extract's situs fields (strno, strfrac, strdir, strname, strtype, strunit), else the one active address
+ * point (houseNumberStart, streetDirection, streetName, streetSuffix, unitStart). A house number 0 or blank is left
+ * out (the no-number rule then applies). {unnormalized_address, city_name, state_code, source_http_request} or null.
+ */
+export function countySitus(pages) {
+  if (!pages) return null;
+  const line = (parts) => parts.map((v) => str(v)).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const no = (v) => { const t = str(v); return t && !/^0+$/.test(t) ? t : null; };
+  const points = (pages.points || []).filter((p) => str(p.attributes.streetName) && (str(p.attributes.addressStatus) || 'A') === 'A');
+  const pointCity = (() => { const c = [...new Set(points.map((p) => (str(p.attributes.city) || '').toUpperCase()).filter(Boolean))]; return c.length === 1 ? c[0] : null; })();
+  const x = pages.extract ? pages.extract.attributes : null;
+  if (x && str(x.strname)) {
+    const unit = situsUnit(x.strunit);
+    const text = line([no(x.strno), x.strfrac, x.strdir, x.strname, x.strtype, unit ? `UNIT ${unit}` : null]);
+    return { unnormalized_address: text, city_name: pointCity, state_code: 'NV', source_http_request: pages.extract.request };
+  }
+  const keys = [...new Set(points.map((p) => line([no(p.attributes.houseNumberStart), p.attributes.streetDirection, p.attributes.streetName, p.attributes.streetSuffix])))];
+  if (keys.length !== 1) return null; // no address point, or several situs: none is the parcel's
+  const pt = points[0].attributes; const unit = situsUnit(pt.unitStart);
+  return { unnormalized_address: line([keys[0], unit ? `UNIT ${unit}` : null]), city_name: pointCity, state_code: 'NV', source_http_request: points[0].request };
+}
+
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
-  const seedAddr = group.entities[seedKey];
+  let seedAddr = group.entities[seedKey];
   if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  if (!seedAddr.unnormalized_address && group.countySitus) { // Clark: the county's own situs for a parcel Atlas published without one
+    seedAddr = { ...group.countySitus, country_code: seedAddr.country_code || 'US' };
+    bump(stats, 'site_address_from_county_situs');
+  }
   if (!seedAddr.unnormalized_address) { // no site address at all: do not link an address that cannot validate
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_NO_SITE_ADDRESS');
@@ -1634,6 +1662,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
     run(group, recipe, caps, step, pid, stats);
   }
   if (pages && (pages.gis || pages.roll)) clarkOverlay(group, pages, stats);
+  if (pages) group.countySitus = countySitus(pages);
   if (h.repair_address !== false) { repairSiteAddress(group, stats); applyCondo(group, stats); }
   addLocation(group, stats);
   const cls = { ...cls0, ...classes(group) };
