@@ -102,7 +102,17 @@ test("single-family report maps classes, values, layouts and provenance", () => 
   assert.equal(out["property.json"].property_type, "SingleFamily");
   assert.equal(out["property.json"].property_usage_type, "Residential");
   assert.equal(out["property.json"].parcel_identifier, PARID);
-  assert.equal(out["address.json"].county_name, undefined, "Cobb is not in the lexicon county enum");
+  // lexicon #238: address_1 is a normalized_address (every required field, county_name Cobb, no township/range/
+  // section/block), the Seed's unnormalized address is not written, and every parcel has a location
+  assert.ok(!out["address.json"], "the unnormalized Seed address is not linked");
+  assert.deepEqual(out["address_1.json"], { street_number: "100", street_pre_directional_text: null, street_name: "TEST",
+    street_suffix_type: "St", street_post_directional_text: null, unit_identifier: null, city_name: null, state_code: "GA",
+    postal_code: null, plus_four_postal_code: null, route_number: null, county_name: "Cobb", country_code: "US",
+    municipality_name: out["address_1.json"].municipality_name });
+  assert.deepEqual(out["location.json"], { township: null, range: null, section: null, block: null });
+  assert.ok(out["relationship_property_location.json"]);
+  for (const k of ["street_name", "city_name", "state_code", "postal_code"]) assert.ok(k in out["mailing_address_1.json"], k);
+  assert.ok(!("unnormalized_address" in out["mailing_address_1.json"]));
   assert.equal(out["tax_2026.json"].property_market_value_amount, 300000);
   assert.equal(out["tax_2026.json"].property_assessed_value_amount, 120000);
   assert.equal(out["sales_history_1.json"].ownership_transfer_date, "2022-03-08");
@@ -233,7 +243,7 @@ test("tax district variants keep the base city and get a jurisdiction type", () 
   for (const [district, type, city] of cases) {
     const out = run(page({ district }));
     assert.equal(out["tax_jurisdiction.json"].jurisdiction_type, type, district);
-    assert.equal(out["address.json"].municipality_name, city, district);
+    assert.equal(out["address_1.json"].municipality_name, city, district);
   }
 });
 
@@ -285,6 +295,22 @@ test("trailing & / AND owner continuation joins into full_name for sale matching
   assert.equal(sepMail.length, 2);
 });
 
+test("no house number: a LandParcel keeps its street with street_number null (option A); other types get no address", () => {
+  // property_to_normalized_address: a street name always, a street number unless the property is a LandParcel
+  const land = run(page({ situs: "0 TEST RD", luc: "300", cls: "C5", desc: "Commercial land", res: false }));
+  assert.equal(land["property.json"].property_type, "LandParcel");
+  assert.equal(land["address_1.json"].street_number, null);
+  assert.equal(land["address_1.json"].street_name, "TEST");
+  assert.equal(land["address_1.json"].street_suffix_type, "Rd");
+  assert.ok(land["relationship_property_address_1.json"]);
+  assert.ok(land["relationship_property_location.json"]);
+  const vacant = run(page({ situs: "TEST RD", luc: "100", cls: "R5", desc: "Vacant residential", res: false }));
+  assert.equal(vacant["property.json"].property_type, "VacantLand");
+  assert.ok(!vacant["address_1.json"], "VacantLand needs a street number");
+  assert.ok(!vacant["relationship_property_address_1.json"]);
+  assert.ok(vacant["relationship_property_location.json"], "the location is written for every parcel");
+});
+
 test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County property_has_address", () => {
   // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit.
   const condo = run(page({ style: "CONDOMINIUM" }));
@@ -317,13 +343,13 @@ test("class 106 condo: no County property_has_address without a unit, kept with 
   assert.equal(withUnit["address_1.json"].unit_identifier, "5");
   assert.equal(withUnit["address_1.json"].street_number, "100");
   assert.ok(withUnit["relationship_property_address_1.json"], "property_has_address kept when the situs has a unit");
-  assert.ok(withUnit["address.json"]);
+  assert.ok(!withUnit["address.json"]);
   const sf = run(page());
   assert.equal(sf["property.json"].property_type, "SingleFamily");
   assert.equal(sf["address_1.json"].street_number, "100");
   assert.equal(sf["address_1.json"].unit_identifier, null);
   assert.ok(sf["relationship_property_address_1.json"]);
-  assert.ok(sf["address.json"]);
+  assert.ok(!sf["address.json"]);
 });
 
 test("a deed link with a stray backslash in the book is kept as a valid URI", () => {
@@ -365,7 +391,7 @@ test("with elephant-cli map, every written value read from the page is mapped fr
   assert.deepEqual(from("file_1", "original_url"), ["Click Here"], "the deed link (its href is a unit under it)");
   assert.deepEqual(from("person_1", "first_name"), ["DOE JANE Q &", "DOE JOHN", "DOE JANE Q & DOE JOHN"], "the owner name lines the buyer was parsed from, and the grantee they complete");
   assert.deepEqual(from("mailing_address_1", "postal_code"), ["MARIETTA GA 30060 1234"]);
-  assert.ok(mapCalls.filter((c) => c.target.entity === "mailing_address_1").every((c) => c.target.class === "address"));
+  assert.ok(mapCalls.filter((c) => c.target.entity === "mailing_address_1").every((c) => c.target.class === "normalized_address"));
   assert.deepEqual(from("structure_1", "foundation_type"), ["FULL"]);
   assert.deepEqual(from("structure_1", "number_of_stories"), ["2"]);
   const layoutsFrom = (field) => mapCalls.filter((c) => /^layout_\d+$/.test(c.target.entity) && c.target.field === field).map((c) => c.text);

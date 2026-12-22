@@ -70,12 +70,26 @@ Inputs in the working directory: `input.html`, `property_seed.json`,
 The four mappings return what the five-parse bundle wrote to `owners/*.json`; nothing is
 written outside `data/` any more.
 
-Entities: `property`, `parcel`, `address` (unnormalized; `county_name` omitted because the
-lexicon enum has no "Cobb"; set `COUNTY_NAME` in `data_extractor.js` once it does), `lot`, `tax` (one per year on the page, 2016 onward),
+Entities: `property`, `parcel`, `address_1` (the situs as a `normalized_address`, `county_name` Cobb; see below),
+`location` (every parcel; township, range, section and block null: the report gives none), `lot`, `tax` (one per year on the page, 2016 onward),
 `tax_jurisdiction`, `sales_history`, `deed`, `file` (Superior Court deed link), `person` /
 `company` (buyers; the current owner through the sale that made them owner),
-`mailing_address` (an `address`), `layout`, `structure`, `property_improvement`
-(assessor-listed permits).
+`mailing_address` (a `normalized_address`: the street line split by the shared rules when they parse it, city, state
+and ZIP from the city line), `layout`, `structure`, `property_improvement` (assessor-listed permits).
+
+Lexicon #238 (17 Dec 2026) replaced the County group's `address` class with `normalized_address` and moved township,
+range, section and block into `location` (`property_has_location`, required). The script no longer writes
+`data/address.json`, so the Seed's unnormalized address is not linked. The situs is split by the synced
+`_shared/address-repair` rules into `address_1` (`property_has_address`). A situs the rules cannot repair follows the
+18 Dec decision (option A) as far as the live schema allows: `property_to_normalized_address` needs a street name on
+every address, a street number unless the property is a `LandParcel`, and a unit for units and condos. So a
+`LandParcel` whose street is known without its number (`0 TEST RD`) gets `address_1` with `street_number` null, and any
+other gets no `address_1` and no link. Nothing is invented. Each parcel logs one `[cobb] address repaired |
+partial <reason> | not_written <reason>` line.
+
+**The glued handler must file `relationship_property_location.json` as `property_has_location`.** The runtime in
+county-pipeline-configuration (`scripts/county-handler-runtime.js`) files only the relationship keys it lists, and
+`property_has_location` is not among them yet. Until it is, the group fails the live schema on that link.
 
 `data/source_payload.ndjson` holds every parsed page fact, the raw class/LUC and other
 codes, the lexicon-gap fields and the mapping warnings. It is outside lexicon validation
