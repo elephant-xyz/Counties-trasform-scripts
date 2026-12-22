@@ -32,7 +32,7 @@ export const saleRecord = (over = {}) => ({ PIN: 'U-23-33-15-ZZZ-000000-00020.0'
 
 // ---------- capture folders ----------
 const sha = (b) => createHash('sha256').update(b).digest('hex');
-function receipt(dir, source, files, url) {
+function receipt(dir, source, files, url, request = { method: 'GET', url }) {
   const described = files.map(([name, bytes]) => ({ name, bytes: bytes.length, sha256: sha(bytes), contentType: 'application/octet-stream' }));
   const lines = described.slice().sort((a, b) => (Buffer.from(a.name) < Buffer.from(b.name) ? -1 : 1)).map((f) => `${f.sha256}  ${f.name}\n`).join('');
   const captureId = sha(Buffer.from(lines));
@@ -40,7 +40,7 @@ function receipt(dir, source, files, url) {
   for (const [name, bytes] of files) { mkdirSync(path.dirname(path.join(capDir, name)), { recursive: true }); writeFileSync(path.join(capDir, name), bytes); }
   writeFileSync(path.join(capDir, 'receipt.json'), JSON.stringify({
     schema: 'oracle.prepare-receipt.v1', state: 'fl', county: 'hillsborough', source, kind: 'bulk', captureId,
-    capturedAt: '2026-12-11T00:00:00.000Z', tool: 'test', request: { method: 'GET', url }, files: described,
+    capturedAt: '2026-12-11T00:00:00.000Z', tool: 'test', request, files: described,
   }));
   return capDir;
 }
@@ -60,22 +60,33 @@ export function arcgisCapture(dir, source, layer, pages, { fields = '*' } = {}) 
 
 /** A dBASE III file of the allsales.dbf layout, zipped as allsales_09_18_2026.zip. */
 const DBF_FIELDS = [['PIN', 29], ['FOLIO', 10], ['DOR_CODE', 4], ['NBHC', 16], ['S_DATE', 8], ['VI', 1], ['QU', 1], ['REA_CD', 3], ['S_AMT', 16], ['SUB', 3], ['STR', 6], ['S_TYPE', 3], ['OR_BK', 8], ['OR_PG', 8], ['GRANTOR', 75], ['GRANTEE', 75], ['DOC_NUM', 10]];
-export function dbf(records, { deleted = [] } = {}) {
-  const recLen = 1 + DBF_FIELDS.reduce((s, [, l]) => s + l, 0); const headLen = 32 + 32 * DBF_FIELDS.length + 1;
+export function dbf(records, { deleted = [], fields = DBF_FIELDS } = {}) {
+  const DBF = fields;
+  const recLen = 1 + DBF.reduce((s, [, l]) => s + l, 0); const headLen = 32 + 32 * DBF.length + 1;
   const all = [...records.map((r) => [r, false]), ...deleted.map((r) => [r, true])];
   const b = Buffer.alloc(headLen + recLen * all.length + 1, 0x20);
   b.fill(0, 0, headLen); b[0] = 3; b.writeUInt32LE(all.length, 4); b.writeUInt16LE(headLen, 8); b.writeUInt16LE(recLen, 10);
-  DBF_FIELDS.forEach(([n, l], i) => { b.write(n, 32 + 32 * i, 'latin1'); b[32 + 32 * i + 11] = 67; b[32 + 32 * i + 16] = l; });
+  DBF.forEach(([n, l], i) => { b.write(n, 32 + 32 * i, 'latin1'); b[32 + 32 * i + 11] = 67; b[32 + 32 * i + 16] = l; });
   b[headLen - 1] = 0x0d;
   all.forEach(([r, del], i) => {
     let p = headLen + recLen * i; b[p++] = del ? 0x2a : 0x20;
-    for (const [n, l] of DBF_FIELDS) { b.write(String(r[n] ?? '').padEnd(l).slice(0, l), p, 'latin1'); p += l; }
+    for (const [n, l] of DBF) { b.write(String(r[n] ?? '').padEnd(l).slice(0, l), p, 'latin1'); p += l; }
   });
   b[b.length - 1] = 0x1a;
   return b;
 }
 export function salesCapture(dir, records, opts) {
   return receipt(dir, 'hcpa-sales', [['allsales_09_18_2026.zip', zipFiles([['allsales.dbf', dbf(records, opts)], ['allsales.doc', 'doc']])]], 'https://downloads.hcpafl.org/');
+}
+
+/** An HCPA October parcel archive (<year>_10_parcels.zip, its .dbf with the value columns the handler reads). */
+const ROLL_FIELDS = [['FOLIO', 10], ['STRAP', 22], ['JUST', 19], ['LAND', 19], ['BLDG', 19], ['EXF', 19], ['ASD_VAL', 19], ['TAX_VAL', 19]];
+// the download postback as the receipt records it, and as the capture (lexicon source_http_request) carries it
+export const rollReceiptRequest = (ctl) => ({ method: 'POST', url: 'https://downloads.hcpafl.org/?subfolder=_shapefile_archives', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `__EVENTTARGET=grdFiles%24ctl00%24ctl${ctl}%24ctl00&__EVENTARGUMENT=` });
+export const rollRequest = (ctl) => ({ method: 'POST', url: 'https://downloads.hcpafl.org', multiValueQueryString: { subfolder: ['_shapefile_archives'] }, headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `__EVENTTARGET=grdFiles%24ctl00%24ctl${ctl}%24ctl00&__EVENTARGUMENT=` });
+export const rollRecord = (over = {}) => ({ FOLIO: '0000010000', STRAP: '153323ZZZ000000000200A', JUST: '290000.00000', LAND: '95000.00000', BLDG: '190000.00000', EXF: '5000.00000', ASD_VAL: '240000.00000', TAX_VAL: '190000.00000', ...over });
+export function rollCapture(dir, year, records, { request = rollReceiptRequest('46') } = {}) {
+  return receipt(dir, `hcpa-roll-${year}`, [[`${year}_10_parcels.zip`, zipFiles([[`${year}_10_parcel.dbf`, dbf(records, { fields: ROLL_FIELDS })], [`${year}_10_historic.dbf`, dbf([], { fields: ROLL_FIELDS })], [`${year}_10_parcel.prj`, 'prj']])]], request.url, request);
 }
 
 /** A registered Seeds lookup (as _shared/registered-seeds/build.py --geometry --requests writes it). */

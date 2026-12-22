@@ -5,10 +5,10 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { inflateRawSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { split, parseArgs } from '../split.mjs';
+import { split, parseArgs, lexiconRequest } from '../split.mjs';
 import { SALES_REQUEST } from '../handler.js';
 import { seedCid } from '../registered-seeds.mjs';
-import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup } from './fixtures.mjs';
+import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup, rollCapture, rollRecord, rollRequest } from './fixtures.mjs';
 
 const ROOT = mkdtempSync(path.join(tmpdir(), 'hillsborough-split-test-'));
 after(() => rmSync(ROOT, { recursive: true, force: true }));
@@ -56,6 +56,11 @@ test('parseArgs', () => {
   assert.throws(() => parseArgs(['--source', 'hcpa-parcels=p', '--out', 'z']), /usage/);
   assert.throws(() => parseArgs(['--source', 'hcpa-parcels=p', '--source', 'hcpa-owners=o', '--source', 'hcpa-exemptions=e', '--source', 'hcpa-sales=s', '--source', 'x=y', '--out', 'z']), /unknown source/);
   assert.throws(() => parseArgs(['--nope']), /unknown option/);
+  const base = ['--source', 'hcpa-parcels=p', '--source', 'hcpa-owners=o', '--source', 'hcpa-exemptions=e', '--source', 'hcpa-sales=s', '--out', 'z'];
+  assert.equal(parseArgs([...base, '--source', 'hcpa-roll-2025=r']).sources['hcpa-roll-2025'], 'r');
+  assert.throws(() => parseArgs([...base, '--source', 'hcpa-roll-2026=r']), /year before/);
+  assert.deepEqual(lexiconRequest({ method: 'POST', url: 'https://downloads.hcpafl.org/?subfolder=_shapefile_archives', body: 'b' }), { method: 'POST', url: 'https://downloads.hcpafl.org', multiValueQueryString: { subfolder: ['_shapefile_archives'] }, body: 'b' });
+  assert.deepEqual(lexiconRequest({ method: 'GET', url: 'https://downloads.hcpafl.org/a/b/' }), { method: 'GET', url: 'https://downloads.hcpafl.org/a/b' });
 });
 
 test('one zip per layer 0 STRAP, a capture per page, registered Seeds and boundaries kept', async () => {
@@ -133,4 +138,23 @@ test('without a lookup every Seed is built from layer 0', async () => {
   const out = fresh('out');
   const { stats } = await split({ sources: sources({ withLookup: false }), out, buckets: 2, taxYear: 2026 });
   assert.deepEqual([stats.seed_registered, stats.seed_new, stats.with_geometry], [0, 3, 0]);
+});
+
+test('roll archives: one hcpa-roll-<YYYY> capture per parcel the archive has, citing the download postback', async () => {
+  const s = sources();
+  s['hcpa-roll-2025'] = rollCapture(fresh('roll'), 2025, [rollRecord(), rollRecord({ STRAP: 'RETIRED0000000000000U' }), rollRecord({ STRAP: C, JUST: '1.00000' })]);
+  const out = fresh('out');
+  const { stats } = await split({ ...parseArgs(['--out', out, ...Object.entries(s).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+  assert.equal(stats['hcpa-roll-2025_records'], 3); assert.equal(stats['hcpa-roll-2025_records_without_parcel'], 1);
+  const z = unzip(path.join(out, `${A}.zip`));
+  const cap = z['captures/hcpa-roll-2025.json'];
+  assert.deepEqual(cap.request, rollRequest('46'));
+  assert.deepEqual([cap.page.file, cap.page.member], ['2025_10_parcels.zip', '2025_10_parcel.dbf']);
+  assert.equal(cap.rows[0].JUST, '290000.00000');
+  assert.equal(z['captures.json'].captures.at(-1).name, 'hcpa-roll-2025');
+  assert.ok(z['captures.json'].provenance['hcpa-roll-2025'].prepare_prefix.startsWith('prepare/fl/hillsborough/hcpa-roll-2025/bulk/'));
+  assert.ok(!unzip(path.join(out, `${B}.zip`))['captures/hcpa-roll-2025.json']);
+  // a receipt whose request is not the postback is refused
+  const bad = { ...sources(), 'hcpa-roll-2025': rollCapture(fresh('roll'), 2025, [rollRecord()], { request: { method: 'GET', url: 'https://downloads.hcpafl.org/' } }) };
+  await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /postback/);
 });
