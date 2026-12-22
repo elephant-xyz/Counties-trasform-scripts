@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildGroup, seedFiles, dcadRequest, rollKey, parseOwner, mailingLine, deedRef, trwLevy, levyComplete, classify, layouts, primaryBuilding, handler } from '../handler.js';
+import { buildGroup, seedFiles, dcadRequest, rollKey, parseOwner, mailingOf, repairSiteAddress, streetWithoutNumber, uspsState, deedRef, trwLevy, levyComplete, classify, layouts, primaryBuilding, handler } from '../handler.js';
 import { parseCsvLine, trwRow, zipEntries, memberStream } from '../split.mjs';
 import { zipFiles } from '../zip.mjs';
 
@@ -90,7 +90,9 @@ test('residential: property, lot, structure, utility, layouts, taxes, sales, dee
   assert.equal(t22.tax_year, 2022); assert.equal(t22.property_assessed_value_amount, 200000); assert.equal(t22.homestead_cap_loss_amount, 20000);
   assert.equal(reqOf(g, 'tax_1').multiValueQueryString.id[0].endsWith('DCAD2022_CERTIFIED_07252022.ZIP'), true);
   assert.deepEqual(reqOf(g, 'tax_2'), ROLLS['2026_CURRENT']);
-  for (const n of ['parcel', 'address', 'address_1', 'property_1']) assert.deepEqual(reqOf(g, n), ROLLS['2026_CURRENT']);
+  for (const n of ['parcel', 'address_1', 'location_1', 'property_1']) assert.deepEqual(reqOf(g, n), ROLLS['2026_CURRENT']);
+  // lexicon #238: the Seed's address is no class of the County group, so it is not linked
+  assert.equal(g.relationships.some((r) => r.from === 'address' || r.to === 'address'), false);
   assert.ok(g.entities.every((e) => !('source_http_request' in e.obj) && !('request_identifier' in e.obj)));
   // one source_http_request entity per distinct request
   const reqs = g.entities.filter((e) => /^source_http_request_\d+$/.test(e.name)).map((e) => JSON.stringify(e.obj));
@@ -102,10 +104,19 @@ test('residential: property, lot, structure, utility, layouts, taxes, sales, dee
   assert.equal(c.deed[0].instrument_number, '202300000001');
   assert.deepEqual([c.person[0].last_name, c.person[0].first_name, c.person[0].middle_name], ['Sample', 'Jane', 'Q']);
   assert.equal(rels(g, 'sales_history_has_person')[0].from, 'sales_history_1');
-  assert.equal(c.mailing_address[0].unnormalized_address, '100 EXAMPLE ST, DALLAS, TEXAS 75201-0001');
-  // the Seed address is repaired into address_1 and linked from property_has_address
+  // the owner's mailing address is a normalized_address (lexicon #238): street parts, city, USPS state, ZIP+4
+  assert.deepEqual(c.mailing_address[0], { street_number: '100', street_pre_directional_text: null, street_name: 'EXAMPLE', street_suffix_type: 'St',
+    street_post_directional_text: null, unit_identifier: null, city_name: 'DALLAS', state_code: 'TX', postal_code: '75201', plus_four_postal_code: '0001',
+    country_code: 'US', route_number: null });
+  assert.equal(rels(g, 'person_has_mailing_address')[0].to, 'mailing_address_1');
+  assert.equal(rels(g, 'normalized_address_has_source_http_request').length, 2); // address_1 and mailing_address_1
+  // the Seed address is repaired into a normalized_address address_1 linked from property_has_address: no unnormalized
+  // text and no township/range/section/block on it; block and lot are on the location
   assert.equal(rels(g, 'property_has_address')[0].to, 'address_1');
   assert.equal(c.address[0].street_name, 'EXAMPLE'); assert.equal(c.address[0].street_suffix_type, 'St');
+  for (const k of ['unnormalized_address', 'township', 'range', 'section', 'block', 'lot']) assert.equal(k in c.address[0], false, k);
+  assert.equal(rels(g, 'property_has_location')[0].to, 'location_1');
+  assert.deepEqual(c.location[0], { township: null, range: null, section: null, block: '1', lot: '2' });
 });
 
 test('condo unit: Condominium estate, unit kept in the repaired address', () => {
@@ -174,8 +185,7 @@ test('multi-dwelling and duplex rules; owner, mailing and deed parsers', () => {
   assert.deepEqual(parseOwner('DOE JOHN A JR & MARY'), { kind: 'person', last_name: 'Doe', first_name: 'John', middle_name: 'A', suffix_name: 'Jr.' });
   assert.equal(parseOwner('R&N SAMPLE INVESTMENTS LLC').name, 'R&N SAMPLE INVESTMENTS LLC');
   assert.equal(parseOwner('SAMPLE FAMILY TRUST &').name, 'SAMPLE FAMILY TRUST');
-  assert.equal(mailingLine({ OWNER_ADDRESS_LINE2: '1 MAIN ST', OWNER_CITY: 'TORONTO M5S 2B7', OWNER_STATE: 'ONTARIO', OWNER_ZIPCODE: '00000-0000', OWNER_COUNTRY: 'CANADA' }),
-    '1 MAIN ST, TORONTO M5S 2B7, ONTARIO 00000-0000, CANADA');
+  assert.equal(mailingOf({ OWNER_ADDRESS_LINE2: '1 MAIN ST', OWNER_CITY: 'TORONTO M5S 2B7', OWNER_STATE: 'ONTARIO', OWNER_ZIPCODE: '00000-0000', OWNER_COUNTRY: 'CANADA' }), null);
   assert.deepEqual(deedRef('vol2004182/7985 dd09162004 co-dc'), { volume: '2004182', page: '7985' });
   assert.equal(deedRef('              CO-DALLAS'), null);
   assert.equal(trwLevy([{ YEAR: '2026', LEVY: '00000012345' }, { YEAR: '2026', LEVY: '00000000005' }], 2026), 123.5);
@@ -284,7 +294,7 @@ test('map: the same entities with and without it; every recorded path is a scala
     assert.ok(e && e.obj[c.field] != null, `${c.entity}.${c.field} is not a written field`);
   }
   // classes: the entity name without its _<n>; the owner's mailing address is an address
-  assert.ok(calls.filter((c) => c.entity.startsWith('mailing_address')).every((c) => c.class === 'address'));
+  assert.ok(calls.filter((c) => c.entity.startsWith('mailing_address')).every((c) => c.class === 'normalized_address'));
   assert.ok(calls.filter((c) => c.entity === 'tax_2').every((c) => c.class === 'tax'));
 });
 
@@ -301,7 +311,8 @@ test('map: every field read from a capture is recorded from its columns; the See
   assert.deepEqual(from('layout_8', 'size_square_feet'), [`${cur}.RES_ADDL.0.AREA_SIZE`]);
   assert.deepEqual(from('layout_9', 'space_type'), [`${cur}.RES_DETAIL.0.POOL_IND`]);
   assert.ok(from('lot_1', 'lot_area_sqft').includes(`${cur}.LAND.0.AREA_SIZE`));
-  assert.ok(from('mailing_address_1', 'unnormalized_address').includes(`${cur}.ACCOUNT_INFO.0.OWNER_ADDRESS_LINE2`));
+  assert.ok(from('mailing_address_1', 'street_name').includes(`${cur}.ACCOUNT_INFO.0.OWNER_ADDRESS_LINE2`));
+  assert.deepEqual(from('location_1', 'block'), [`${cur}.ACCOUNT_INFO.0.LEGAL2`]);
   // every filled field of an entity built from the captures is recorded; the repaired site address (from the Seed) is not
   const SKIP = /^(address|source_http_request)(_\d+)?$/;
   for (const e of g.entities) {
@@ -339,4 +350,45 @@ test('handler passes ctx.map to buildGroup; writes the same files with or withou
   const withMap = await run((capture, keys) => { n++; return at(caps[capture], keys); });
   assert.deepEqual(withMap, await run(undefined));
   assert.ok(n > 0);
+});
+
+test('lexicon #238 option A: a LandParcel situs without a house number keeps its address, street_number null', () => {
+  const req = dcadRequest(URL_CUR);
+  const land = { property_type: 'LandParcel' };
+  const seed = (o) => seedFiles(info('00000100000000100', o), req).address;
+  let st = {};
+  const a = repairSiteAddress(seed({ STREET_NUM: '0', FULL_STREET_NAME: 'N EXAMPLE RD' }), land, st, req);
+  assert.equal(a.street_number, null); assert.equal(a.street_name, 'EXAMPLE'); assert.equal(a.street_pre_directional_text, 'N');
+  assert.equal(a.street_suffix_type, 'Rd'); assert.equal(a.city_name, 'DALLAS'); assert.equal(a.postal_code, '75201'); assert.equal(a.plus_four_postal_code, '0001');
+  assert.equal(st.address_option_a_land_no_house_number, 1);
+  // not a LandParcel: the lexicon needs a street_number, so no address (the reason is counted)
+  st = {};
+  assert.equal(repairSiteAddress(seed({ STREET_NUM: '0' }), { property_type: 'SingleFamily' }, st, req), null);
+  assert.deepEqual(st, { address_repair_reason_NO_HOUSE_NUMBER: 1 });
+  st = {};
+  assert.equal(repairSiteAddress(seed({ STREET_NUM: '0' }), { property_type: 'VacantLand' }, st, req), null); // never retyped
+  // land with no street at all: the lexicon needs a street_name, so no address; the city is never read as a street
+  st = {};
+  assert.equal(repairSiteAddress(seed({ STREET_NUM: '', FULL_STREET_NAME: '' }), land, st, req), null);
+  assert.deepEqual(st, { address_repair_reason_NO_HOUSE_NUMBER: 1 });
+  assert.equal(streetWithoutNumber('DALLAS, TX 75201', { city: 'DALLAS', state: 'TX' }), null);
+  assert.equal(streetWithoutNumber('TX', { state: 'TX' }), null);
+  assert.equal(streetWithoutNumber('100 EXAMPLE ST, DALLAS, TX', {}), null); // has a number: the normal rules apply
+  // a land parcel with a full address is repaired as before
+  st = {};
+  assert.equal(repairSiteAddress(seed({}), land, st, req).street_number, '100');
+});
+
+test('lexicon #238 mailing address: parsed street line with the city, state and ZIP columns, else not written', () => {
+  assert.equal(uspsState('TEXAS'), 'TX'); assert.equal(uspsState('tx'), 'TX'); assert.equal(uspsState('NEW  YORK'), 'NY'); assert.equal(uspsState('ONTARIO'), null);
+  const st = {};
+  const m = mailingOf(info('00000100000000110', { OWNER_ADDRESS_LINE2: '4 SAMPLE AVE APT 3', OWNER_CITY: 'AUSTIN', OWNER_ZIPCODE: '78701' }), st);
+  assert.equal(m.fields.street_number, '4'); assert.equal(m.fields.unit_identifier, '3'); assert.equal(m.fields.city_name, 'AUSTIN');
+  assert.equal(m.fields.state_code, 'TX'); assert.equal(m.fields.postal_code, '78701'); assert.equal(m.fields.plus_four_postal_code, null);
+  assert.equal(mailingOf(info('00000100000000111', { OWNER_ADDRESS_LINE2: 'PO BOX 123' }), st), null);
+  assert.equal(mailingOf(info('00000100000000112', { OWNER_CITY: 'TORONTO', OWNER_STATE: 'ONTARIO', OWNER_COUNTRY: 'CANADA' }), st), null);
+  assert.equal(mailingOf(info('00000100000000113', { OWNER_ADDRESS_LINE3: 'STE 9' }), st), null);
+  assert.equal(mailingOf(info('00000100000000114', { OWNER_ADDRESS_LINE2: '' }), st), null);
+  assert.deepEqual(st, { mailing_address_written: 1, mailing_address_not_written_NO_HOUSE_NUMBER: 1, mailing_address_not_written_NOT_US_STATE: 1,
+    mailing_address_not_written_SEVERAL_LINES: 1, mailing_address_not_written_NO_ADDRESS_TEXT: 1 });
 });
