@@ -147,14 +147,17 @@ test('condo without a unit in its situs: address written without one, estate hel
   assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
 });
 
-test('vacant land: VacantLand, acreage lot, no structure, unsplittable owner name keeps no owner', () => {
+test('vacant land: LandParcel (as Harris #1013), acreage lot, no structure, unsplittable owner name keeps no owner', () => {
   const a = '00000100000000020';
   const g = buildGroup(cap(a, { ACCOUNT_INFO: [info(a, { DIVISION_CD: 'COM', OWNER_NAME1: 'ALPHA BETA GAMMA DELTA', DEED_TXFR_DATE: '', LEGAL4: '' })],
     ACCOUNT_APPRL_YEAR: [apprl(a, { SPTD_CODE: 'C12', DIVISION_CD: 'COM', IMPR_VAL: '0', BLDG_CLASS_CD: 'LAND ONLY' })],
     COM_DETAIL: [{ ACCOUNT_NUM: a, TAX_OBJ_ID: a, BLDG_CLASS_DESC: 'LAND ONLY', GROSS_BLDG_AREA: '0', NUM_UNITS: '0', PCT_COMPLETE: '1.00' }],
     LAND: [land(a, { FRONT_DIM: '0', DEPTH_DIM: '0', AREA_SIZE: '2.500', AREA_UOM_DESC: 'ACRE' })] }), trw(a, []), a, {});
   const c = byClass(g);
-  assert.equal(c.property[0].property_type, 'VacantLand'); assert.equal(c.property[0].property_usage_type, 'Commercial'); assert.equal(c.property[0].build_status, 'VacantLand');
+  assert.equal(c.property[0].property_type, 'LandParcel'); assert.equal(c.property[0].property_usage_type, 'Commercial'); assert.equal(c.property[0].build_status, 'VacantLand');
+  // a vacant class with an improvement value keeps VacantLand
+  assert.equal(classify(apprl(a, { SPTD_CODE: 'C12', IMPR_VAL: '1000.00' }), [], [], {}).property_type, 'VacantLand');
+  assert.equal(classify(apprl(a, { SPTD_CODE: 'C11', IMPR_VAL: '0' }), [], [], {}).property_type, 'LandParcel');
   assert.equal(c.lot[0].lot_area_sqft, 108900); assert.equal(c.lot[0].lot_size_acre, 2.5); assert.equal(c.lot[0].lot_type, 'GreaterThanOneQuarterAcre');
   assert.equal(c.structure, undefined); assert.equal(c.layout, undefined);
   assert.equal(c.sales_history, undefined); // no date, no deed, no owner
