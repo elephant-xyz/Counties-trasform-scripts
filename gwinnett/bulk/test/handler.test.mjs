@@ -390,3 +390,30 @@ test('handler(ctx): records through ctx.map when elephant-cli offers it', async 
     map: (capture, keys, target) => calls.push({ capture, keys, target }) });
   assert.ok(calls.some((x) => x.target.entity === 'property_1' && x.target.field === 'property_usage_type'));
 });
+
+test('condo common area with no house number: street-only address written, condo estate held (option A + decision of 22 Dec); improved or Unit still none', () => {
+  const pid = 'R9999 041';
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE DR', PROPCLAS: '122', PCDESC: 'Res Condo Common Area', DWLGVAL1: '0', OTHVAL1: '0' }), [], land({ PIN: pid })), pid);
+  const [p] = ents(g, 'property');
+  assert.equal(p.property_type, 'LandParcel');
+  assert.equal(p.property_usage_type, 'ResidentialCommonElementsAreas');
+  assert.equal(p.ownership_estate_type, null);
+  const a1 = g.entities.find((e) => e.name === 'address_1').obj;
+  assert.deepEqual([a1.street_number, a1.street_name, a1.street_suffix_type, a1.unit_identifier], [null, 'EXAMPLE', 'Dr', null]);
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.equal(g.stats.address_partial, 1);
+  assert.equal(g.stats.condo_estate_held_no_unit, 1);
+  // a commercial condo common area (class 322) the same way
+  const c = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE DR', PROPCLAS: '322', PCDESC: 'Comm Condo Common Area', DWLGVAL1: '0', OTHVAL1: '0' }), [], land({ PIN: pid })), pid);
+  assert.equal(rels(c, 'property_has_address').length, 1);
+  assert.equal(ents(c, 'property')[0].ownership_estate_type, null);
+  // no street at all: no address, and the estate is kept
+  const none = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '', PROPCLAS: '122', PCDESC: 'Res Condo Common Area', DWLGVAL1: '0', OTHVAL1: '0' }), [], land({ PIN: pid })), pid);
+  assert.equal(rels(none, 'property_has_address').length, 0);
+  assert.equal(ents(none, 'property')[0].ownership_estate_type, 'Condominium');
+  assert.equal(none.stats.condo_estate_held_no_unit, undefined);
+  // an office condo (Unit) with no house number still writes no address
+  const office = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE DR', PROPCLAS: '355', PCDESC: 'Office Condominium' }), [], land({ PIN: pid })), pid);
+  assert.equal(rels(office, 'property_has_address').length, 0);
+  assert.equal(ents(office, 'property')[0].ownership_estate_type, 'Condominium');
+});
