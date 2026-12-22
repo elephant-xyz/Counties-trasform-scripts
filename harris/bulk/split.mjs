@@ -16,6 +16,10 @@
 //           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-jur-exempt/bulk/<captureId>/ (receipt.json, Real_jur_exempt.zip
 //           and its members jur_exempt.txt.gz, jur_value.txt.gz, jur_tax_dist_exempt_value_rate.txt, jur_exemption_dscr.txt),
 //           every receipt file checked against its sha256.
+// --source hcad-building-land=<dir>  optional: the buildings capture
+//           s3://elephant-oracle-prepare/prepare/tx/harris/hcad-building-land/bulk/<captureId>/ (receipt.json, Real_building_land.zip,
+//           Code_description_real.zip and the members building_res, building_other, structural_elem1, structural_elem2,
+//           fixtures, extra_features as .txt.gz), every receipt file checked against its sha256.
 // --out     folder for <account>.zip (13-digit HCAD account number)
 // --parcels optional newline-delimited account allowlist; --limit N keeps the first N accounts (roll order) after it
 //
@@ -42,7 +46,7 @@ import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
-import { seedFiles, sourceRequest, str, SOURCE, PARCELS, EXEMPT } from './handler.js';
+import { seedFiles, sourceRequest, str, SOURCE, PARCELS, EXEMPT, BUILDINGS } from './handler.js';
 import { zipFiles } from './zip.mjs';
 
 const MEMBERS = { real_acct: 'real_acct.txt.gz', permits: 'hcad-permits.txt.gz', parcel_tieback: 'parcel_tieback.txt.gz', jurisdictions: 'desc_r_12_real_jurisdictions.txt' };
@@ -96,6 +100,34 @@ export async function openCapture(dir0) {
 const EXEMPT_MEMBERS = { jur_exempt: 'jur_exempt.txt.gz', jur_value: 'jur_value.txt.gz', rates: 'jur_tax_dist_exempt_value_rate.txt', dscr: 'jur_exemption_dscr.txt' };
 const EXEMPT_HEADERS = { jur_exempt: 'acct,tax_district,exempt_cat,exempt_val', jur_value: 'acct,tax_district,tp_cd,pct_district,appraised_val,taxable_val',
   rates: 'RP_TYPE,tax_dist,name,exempt_cd,prop,curr,exempt_val,exempt_rate', dscr: 'exempt_cat,exemption_dscr' };
+
+const BUILDING_MEMBERS = { building_res: 'building_res.txt.gz', building_other: 'building_other.txt.gz', structural_elem1: 'structural_elem1.txt.gz',
+  structural_elem2: 'structural_elem2.txt.gz', fixtures: 'fixtures.txt.gz', extra_features: 'extra_features.txt.gz' };
+
+/** Verifies the buildings capture (every receipt file against its sha256; the members the split reads). */
+export async function openBuildings(dir0) {
+  const dir = captureDir(dir0);
+  const receipt = JSON.parse(readFileSync(path.join(dir, 'receipt.json'), 'utf8'));
+  if (receipt.source !== BUILDINGS) throw new Error(`${dir}: receipt is for source ${receipt.source}, not ${BUILDINGS}`);
+  const files = {};
+  for (const f of receipt.files) {
+    const sha = await sha256File(path.join(dir, f.name));
+    if (sha !== f.sha256) throw new Error(`${path.join(dir, f.name)}: sha256 ${sha} is not the receipt's ${f.sha256}`);
+    files[f.name] = f;
+  }
+  for (const m of Object.values(BUILDING_MEMBERS)) if (!files[m]) throw new Error(`${dir}: the receipt lists no ${m}`);
+  let zipReceipt = null;
+  if (files['Real_building_land.zip.receipt.json']) zipReceipt = JSON.parse(readFileSync(path.join(dir, 'Real_building_land.zip.receipt.json'), 'utf8'));
+  const provenance = {
+    request: sourceRequest(receipt.request.url),
+    captured_at: receipt.capturedAt,
+    archived_at: receipt.archivedAt,
+    prepare_key: `prepare/${receipt.state}/${receipt.county}/${receipt.source}/${receipt.kind}/${receipt.captureId}/`,
+    ...(zipReceipt ? { download: { sha256: zipReceipt.sha256, bytes: zipReceipt.bytes, last_modified: zipReceipt.headers?.['last-modified'] ?? null, fetched_at: zipReceipt.fetched_at } } : {}),
+    members: Object.fromEntries(Object.entries(BUILDING_MEMBERS).map(([k, m]) => [k, { file: m, sha256: files[m].sha256 }])),
+  };
+  return { dir, provenance };
+}
 
 /** Verifies the exemptions capture (every receipt file against its sha256; the members the split reads). */
 export async function openExempt(dir0) {
@@ -191,8 +223,10 @@ export async function* realAcctRows(file) {
   }
 }
 
-async function* plainRows(file, name, check, header = null) {
-  let head = null;
+// rejoin: a row cut by a line break inside a field (HCAD extra_features.txt has 198) is rejoined with that break
+// when its two pieces make exactly one row; anything else still fails.
+async function* plainRows(file, name, check, header = null, rejoin = false) {
+  let head = null; let held = null;
   for await (const [n, l] of tsv(file)) {
     const line = l.replace(/\r$/, '');
     if (!head) {
@@ -200,13 +234,23 @@ async function* plainRows(file, name, check, header = null) {
       if (header && head.join() !== header) throw new Error(`${name} header ${head.join()}, expected ${header}`);
       continue;
     }
-    if (!line) continue;
-    const r = line.split('\t');
+    let r;
+    if (held) {
+      const more = line.split('\t');
+      if (held.r.length + more.length - 1 !== head.length) throw new Error(`${name} line ${held.n}: ${held.r.length} fields, expected ${head.length}`);
+      r = [...held.r.slice(0, -1), `${held.r[held.r.length - 1]}\r\n${more[0]}`, ...more.slice(1)];
+      held = null;
+    } else {
+      if (!line) continue;
+      r = line.split('\t');
+      if (rejoin && r.length < head.length) { held = { r, n }; continue; }
+    }
     if (r.length !== head.length) throw new Error(`${name} line ${n}: ${r.length} fields, expected ${head.length}`);
     const o = toObj(head, r);
     check(o, n);
     yield o;
   }
+  if (held) throw new Error(`${name} line ${held.n}: ${held.r.length} fields, expected ${head.length}`);
 }
 
 function parseArgs(argv) {
@@ -221,8 +265,8 @@ function parseArgs(argv) {
     else if (k === '--tmp') { a.tmp = v; i++; }
     else throw new Error(`unknown option ${k}`);
   }
-  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> [--source ${PARCELS}=<dir>] [--source ${EXEMPT}=<dir>] --out <dir> [--parcels <file>] [--limit N]`);
-  for (const n of Object.keys(a.sources)) if (![SOURCE, PARCELS, EXEMPT].includes(n)) throw new Error(`unknown source ${n} (Harris has ${SOURCE}, ${PARCELS} and ${EXEMPT})`);
+  if (!a.sources[SOURCE] || !a.out) throw new Error(`usage: split.mjs --source ${SOURCE}=<dir> [--source ${PARCELS}=<dir>] [--source ${EXEMPT}=<dir>] [--source ${BUILDINGS}=<dir>] --out <dir> [--parcels <file>] [--limit N]`);
+  for (const n of Object.keys(a.sources)) if (![SOURCE, PARCELS, EXEMPT, BUILDINGS].includes(n)) throw new Error(`unknown source ${n} (Harris has ${SOURCE}, ${PARCELS}, ${EXEMPT} and ${BUILDINGS})`);
   if (a.limit != null && !(a.limit > 0)) throw new Error('--limit must be a positive number');
   return a;
 }
@@ -236,6 +280,7 @@ export async function split(opts) {
   const optional = Object.keys(OPTIONAL).filter((k) => members[k]);
   const shapes = opts.sources[PARCELS] ? await openShapes(opts.sources[PARCELS]) : null;
   const exempt = opts.sources[EXEMPT] ? await openExempt(opts.sources[EXEMPT]) : null;
+  const buildings = opts.sources[BUILDINGS] ? await openBuildings(opts.sources[BUILDINGS]) : null;
   for (const m of missing) console.error(`split: ${m} is not in capture ${provenance.prepare_key}: no ${m.replace(/\.txt\.gz$/, '')} rows in the zips`);
   const allow = opts.parcels ? new Set(readFileSync(opts.parcels, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) : null;
   mkdirSync(opts.out, { recursive: true });
@@ -243,6 +288,8 @@ export async function split(opts) {
   const stats = { real_acct_rows: 0, accounts_selected: 0, permit_rows: 0, permit_rows_kept: 0, tieback_rows: 0, tieback_rows_kept: 0, parcels_written: 0, bytes_written: 0, orphan_permit_accounts: 0, orphan_tieback_accounts: 0 };
   for (const k of optional) Object.assign(stats, { [`${k}_rows`]: 0, [`${k}_rows_kept`]: 0, [`orphan_${k}_accounts`]: 0 });
   if (missing.length) stats.missing_members = missing;
+  if (buildings) for (const k of Object.keys(BUILDING_MEMBERS)) Object.assign(stats, { [`${k}_rows`]: 0, [`${k}_rows_kept`]: 0 });
+  if (buildings) Object.assign(stats, { orphan_building_accounts: 0, accounts_with_building_rows: 0 });
   if (exempt) Object.assign(stats, { jur_exempt_rows: 0, jur_exempt_rows_kept: 0, jur_value_rows: 0, jur_value_rows_kept: 0, orphan_jur_exempt_accounts: 0, accounts_with_exemption_rows: 0 });
   if (shapes) Object.assign(stats, { gis_features: 0, gis_features_without_account: 0, gis_features_kept: 0, orphan_parcels_accounts: 0, accounts_with_shape: 0 });
   try {
@@ -317,6 +364,20 @@ export async function split(opts) {
         }
       }
     }
+    // building rows (Real_building_land.zip members), each file as written
+    if (buildings) {
+      for (const [k, m] of Object.entries(BUILDING_MEMBERS)) {
+        const name = m.replace(/\.gz$/, '');
+        const check = (r, n) => { if (!/^\d{13}$/.test(r.acct.trim())) throw new Error(`${name} line ${n}: bad acct`); };
+        for await (const o of plainRows(path.join(buildings.dir, m), name, check, null, true)) {
+          stats[`${k}_rows`]++;
+          const key = o.acct.trim();
+          if (selected && !selected.has(key)) continue;
+          stats[`${k}_rows_kept`]++;
+          await put(key, k, o);
+        }
+      }
+    }
     await Promise.all(outs.map((s) => new Promise((res, rej) => s.end((e) => (e ? rej(e) : res())))));
     // 3. the jurisdiction code table (small)
     const jur = new Map();
@@ -339,7 +400,7 @@ export async function split(opts) {
         if (!line) continue;
         const [k, kind, row] = JSON.parse(line);
         let g = per.get(k);
-        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], parcels: [], jur_exempt: [], jur_value: [], ...Object.fromEntries(optional.map((o) => [o, []])) }));
+        if (!g) per.set(k, (g = { real_acct: [], permits: [], parcel_tieback: [], parcels: [], jur_exempt: [], jur_value: [], ...Object.fromEntries(Object.keys(BUILDING_MEMBERS).map((b) => [b, []])), ...Object.fromEntries(optional.map((o) => [o, []])) }));
         g[kind].push(row);
       }
       for (const pid of [...per.keys()].sort()) {
@@ -350,13 +411,15 @@ export async function split(opts) {
           for (const o of optional) if (g[o].length) stats[`orphan_${o}_accounts`]++;
           if (g.parcels.length) stats.orphan_parcels_accounts++;
           if (g.jur_exempt.length) stats.orphan_jur_exempt_accounts++;
+          if (Object.keys(BUILDING_MEMBERS).some((b) => g[b].length)) stats.orphan_building_accounts++;
           continue;
         }
         if (g.real_acct.length > 1) throw new Error(`account ${pid} has ${g.real_acct.length} real_acct rows`);
         found.add(pid);
         const a = g.real_acct[0];
         const codes = new Set([...(str(a.jurs) || '').split(' '), ...g.permits.map((p) => str(p.agency_id))].filter(Boolean));
-        const { parcels, jur_exempt, jur_value, ...rest } = g;
+        const { parcels, jur_exempt, jur_value, building_res, building_other, structural_elem1, structural_elem2, fixtures, extra_features, ...rest } = g;
+        const bRecords = { building_res, building_other, structural_elem1, structural_elem2, fixtures, extra_features };
         const records = { ...rest, jurisdictions: [...codes].sort().filter((c) => jur.has(c)).map((c) => jur.get(c)) };
         const { parcel, address, request } = seedFiles(a, provenance.request);
         // each capture names its own request, so elephant-cli (--embed-captures) links each source_document to the
@@ -386,6 +449,12 @@ export async function split(opts) {
           extra.push([`captures/${EXEMPT}.json`, JSON.stringify({ parcel_identifier: pid, source: exempt.provenance, records: { jur_exempt, jur_value, rates: rateRows } })]);
           stats.accounts_with_exemption_rows++;
         }
+        if (buildings && Object.values(bRecords).some((v) => v.length)) {
+          captures.push({ name: BUILDINGS, path: `captures/${BUILDINGS}.json`, request: buildings.provenance.request });
+          prov[BUILDINGS] = buildings.provenance;
+          extra.push([`captures/${BUILDINGS}.json`, JSON.stringify({ parcel_identifier: pid, source: buildings.provenance, records: bRecords })]);
+          stats.accounts_with_building_rows++;
+        }
         const zip = zipFiles([
           ['parcel.json', JSON.stringify(parcel)],
           ['address.json', JSON.stringify(address)],
@@ -403,7 +472,7 @@ export async function split(opts) {
     rmSync(tmp, { recursive: true, force: true });
   }
   stats.seconds = Math.round((Date.now() - started) / 100) / 10;
-  return { county: 'harris-tx', source: provenance, ...(shapes ? { shapes: shapes.provenance } : {}), ...(exempt ? { exempt: exempt.provenance } : {}), stats };
+  return { county: 'harris-tx', source: provenance, ...(shapes ? { shapes: shapes.provenance } : {}), ...(exempt ? { exempt: exempt.provenance } : {}), ...(buildings ? { buildings: buildings.provenance } : {}), stats };
 }
 
 if (process.argv[1] === import.meta.filename) {
