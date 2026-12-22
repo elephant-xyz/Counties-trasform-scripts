@@ -702,7 +702,13 @@ export function structureForm(bt, units) {
   return null;
 }
 
-/** property_type from the land use description and the primary building. */
+/**
+ * property_type from the land use description and the primary building. Common areas (land use "... COMMON AREA",
+ * "... - COMMON") and right of way / wasteland are land parcels: lexicon #238 deprecated the property_type values
+ * ResidentialCommonElementsAreas and VacantLand (current: LandParcel / Building / Unit / ManufacturedHome), and its
+ * property_has_address rule lets only a LandParcel carry a street with no house number. Nothing is lost: vacancy stays
+ * in build_status and the common-area use in property_usage_type (ResidentialCommonElementsAreas).
+ */
 export function propertyType(desc, bt, units) {
   const d = desc || '';
   const byBuilding = (fallback) => {
@@ -713,8 +719,8 @@ export function propertyType(desc, bt, units) {
     if (bt === 'TOWNHOUSE') return 'Townhouse';
     return fallback;
   };
-  if (/COMMON AREA$|- COMMON$/.test(d)) return 'ResidentialCommonElementsAreas';
-  if (/^(RIGHT OF WAY|WASTELAND)/.test(d)) return 'VacantLand';
+  if (/COMMON AREA$|- COMMON$/.test(d)) return 'LandParcel';
+  if (/^(RIGHT OF WAY|WASTELAND)/.test(d)) return 'LandParcel';
   if (/^(CONDOMINIUM|CONDO AFFORDABLE)/.test(d)) return 'Condominium';
   if (/^TOWN ?HOUSE/.test(d)) return 'Townhouse';
   if (/^MOBILE HOME (HS|SUBDIVISION)/.test(d)) return byBuilding('MobileHome');
