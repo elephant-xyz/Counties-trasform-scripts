@@ -1133,7 +1133,15 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   // property
   const usage = P.desc && USAGE_N.has(P.desc) ? USAGE_N.get(P.desc) : null;
   if (P.desc && !USAGE_N.has(P.desc)) bump(stats, 'unmapped_landuse_description');
-  const ptype = propertyType(P.desc, bt, pUnits);
+  // Unimproved vacant land is a LandParcel: the county flags the parcel vacant (vacorimprov VAC), it has no building row
+  // and no building value. Lexicon #238 lets only a LandParcel carry a site street with no house number (option A), as
+  // Harris (#1013), Collin (#1012), Gwinnett (#1010) and Cobb (#1009). Nothing is lost: build_status stays VacantLand and
+  // the land use stays in property_usage_type. A condominium keeps its type; a vacant-flagged parcel with a building keeps
+  // the type its land use gives.
+  const typed = propertyType(P.desc, bt, pUnits);
+  const landRetyped = P.vac === 'VAC' && !buildings.length && !(P.bldg > 0) && typed !== 'LandParcel' && typed !== 'Condominium';
+  const ptype = landRetyped ? 'LandParcel' : typed;
+  if (landRetyped) bump(stats, 'vacant_land_typed_land_parcel');
   // ApartmentUnit only for a parcel that is one unit (condo_town_flag 1 or a condominium land use): a whole lot whose
   // building the Assessor types as a condominium is not an apartment unit, and its site address carries no unit.
   const form = primary ? structureForm(bt, pUnits) : null;
@@ -1158,7 +1166,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const unitsAt = buildings.map((r) => [r.attributes, 'resunits']);
   const propName = ent('property', prop, {
     parcel_identifier: [[PA, 'parcelid']],
-    property_type: [...at('desc'), ...bAt('bldgtype', 'resunits')], property_usage_type: at('desc'), property_legal_description_text: at('legal'),
+    property_type: landRetyped ? at('vac', 'bldg') : [...at('desc'), ...bAt('bldgtype', 'resunits')], property_usage_type: at('desc'), property_legal_description_text: at('legal'),
     structure_form: [...bAt('bldgtype', 'resunits'), ...at('condo', 'desc')], ownership_estate_type: P.condo === 1 ? at('condo') : at('desc'),
     build_status: at('vac'), property_structure_built_year: bAt('yearbuilt'), property_effective_built_year: bAt('effyearblt'),
     livable_floor_area: at('heated'), total_area: bAt('totalarea'), number_of_units: unitsAt, number_of_units_type: unitsAt,

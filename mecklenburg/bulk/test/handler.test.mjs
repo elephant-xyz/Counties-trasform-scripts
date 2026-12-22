@@ -219,6 +219,34 @@ test('vacant land: no building, no structure or rooms; square-foot land unit', (
   assert.equal(seedFiles(caps(pid, { gis, cama: [camaRow(pid, { location_address: null, locationcity: 'UNINC' })] }), pid).address.unnormalized_address, null);
 });
 
+test('unimproved vacant land is a LandParcel and keeps a street-only site address; with a building or as a condo it keeps its type', () => {
+  const pid = '10000014';
+  const blank = { bldgtype: ' ', yearbuilt: null, effyearblt: null, finarea: null, totalarea: null, bedrooms: null, fullbath: null, halfbath: null, extwall: ' ', heat: ' ', heatfuel: ' ' };
+  const run = (over, camaOver = {}) => {
+    const gis = [gisRow(pid, { ...blank, vacorimprov: 'VAC', totalbldgval: 0, heatedarea: 0, address: 'EXAMPLE DR CHARLOTTE NC', ...over })];
+    const c = caps(pid, { gis, cama: [camaRow(pid, { location_address: 'EXAMPLE DR CHARLOTTE NC', ...camaOver })] });
+    const stats = {};
+    const g = buildGroup(c, pid, stats, seedFiles(c, pid));
+    return { g, e: byName(g), stats };
+  };
+  const v = run({});
+  assert.equal(v.e.property.property_type, 'LandParcel');
+  assert.equal(v.e.property.build_status, 'VacantLand');
+  assert.equal(v.e.property.property_usage_type, USAGE['SINGLE FAMILY RESIDENTIAL']);
+  assert.equal(v.stats.vacant_land_typed_land_parcel, 1);
+  assert.equal(relsOf(v.g, 'property_has_address').length, 1);
+  assert.equal(v.e.address_1.street_number, null);
+  assert.equal(v.e.address_1.street_name, 'EXAMPLE');
+  // improved, or vacant-flagged with a building value: the land use's type, and no street-only link
+  for (const over of [{ vacorimprov: 'IMP' }, { totalbldgval: 1000 }]) {
+    const r = run(over);
+    assert.equal(r.e.property.property_type, 'SingleFamily');
+    assert.equal(relsOf(r.g, 'property_has_address').length, 0);
+  }
+  // a vacant condominium keeps its type
+  assert.equal(run({ landuse_description: 'CONDOMINIUM', condo_town_flag: 1 }, { landuse_description: 'CONDOMINIUM' }).e.property.property_type, 'Condominium');
+});
+
 test('commercial: LandParcel, company owner, care-of line skipped, no rooms from fixture counts', () => {
   const pid = '10000005';
   const gis = [gisRow(pid, { landuse_description: 'COMMERCIAL', lusecode: 'C700', bldgtype: 'RETAIL FREESTANDING', resunits: 0, bedrooms: 0, fullbath: 6, halfbath: 2, heat: 'PACKAGE ROOF', heatfuel: 'ELECTRIC', foundation: 'SLAB-COMMMERCIAL' })];
