@@ -44,7 +44,7 @@ import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { createGunzip, createGzip, createInflateRaw, gunzipSync } from 'node:zlib';
-import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, rollYear, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
+import { COUNTY, PARCELS, OWNERS, EXEMPTIONS, SALES, REGISTERED, SALES_REQUEST, rollYear, rollLayout, seedFiles, homeKey, styleEvidence, nameStyle } from './handler.js';
 import { openRegisteredSeeds, registeredSeeds, chooseSeed } from './registered-seeds.mjs';
 import { zipFiles } from './zip.mjs';
 
@@ -260,8 +260,9 @@ export async function split(opts) {
     const y = rollYear(n);
     const zips = [...cap.files.values()].filter((f) => new RegExp(`^${y}_10_parcels\\.zip$`, 'i').test(f.name));
     if (zips.length !== 1) throw new Error(`${cap.dir}: expected one ${y}_10_parcels.zip, found ${zips.length}`);
-    // the parcel table (<YYYY>_10_parcel[_4_public].dbf); some archives also hold <YYYY>_10_historic.dbf (old lot lines)
-    const members = zipMembers(zips[0].file).filter((m) => new RegExp(`(^|/)${y}_10_parcel[^/]*\\.dbf$`, 'i').test(m.name));
+    // the parcel table (<YYYY>_10_parcel[s][_4_public].dbf; 2022: `2022_10 parcels_4_GOV.dbf`, with a space); some archives
+    // also hold <YYYY>_10_historic.dbf (old lot lines)
+    const members = zipMembers(zips[0].file).filter((m) => new RegExp(`(^|/)${y}_10[ _]parcel[^/]*\\.dbf$`, 'i').test(m.name));
     if (members.length !== 1) throw new Error(`${zips[0].file}: expected one ${y}_10_parcel*.dbf, found ${members.length}`);
     const req = cap.receipt.request;
     if (!req || req.method !== 'POST' || !req.url || !/__EVENTTARGET=/.test(String(req.body || ''))) throw new Error(`${cap.dir}/receipt.json: request is not the downloads page postback`);
@@ -336,6 +337,12 @@ export async function split(opts) {
     stats[`${roll.n}_records`] = 0;
     stats[`${roll.n}_records_without_parcel`] = 0;
     for await (const r of dbfRecords(roll.zip.file, roll.dbf)) {
+      if (!stats[`${roll.n}_records`]) {
+        // refuse an archive whose columns are neither known layout, rather than write captures the handler cannot read
+        const L = rollLayout(r);
+        if (!L || !Object.prototype.hasOwnProperty.call(r, 'STRAP')) throw new Error(`${roll.zip.file}/${roll.dbf.name}: unknown column layout (${Object.keys(r).join(', ')})`);
+        stats[`${roll.n}_layout`] = L.name;
+      }
       stats[`${roll.n}_records`]++;
       const pid = r.STRAP;
       if (!pid || !strapRows.has(pid)) { stats[`${roll.n}_records_without_parcel`]++; continue; }

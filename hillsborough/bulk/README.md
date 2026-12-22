@@ -30,7 +30,7 @@ All under `s3://elephant-oracle-prepare/prepare/fl/hillsborough/` (us-east-1). `
 | `hcpa-owners` | `bulk/95374796…` | layer 5 (Owners): FOLIO, OWNER_NUM, OWNER_NAME, 423 pages (11 Dec 2026) | 844,844 |
 | `hcpa-exemptions` | `bulk/3daa79c2…` | layer 3 (Exemptions), 327 pages (26 Nov 2026) | 651,230 |
 | `hcpa-sales` | `bulk/faf08e81…` | `allsales_09_18_2026.zip` from the HCPA downloads page: `allsales.dbf`, every recorded sale | 2,453,187 |
-| `hcpa-roll-<YYYY>` | not archived yet (see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
+| `hcpa-roll-<YYYY>` | `hcpa-roll-<YYYY>/bulk/<sha256 of the zip>/`, all 22 years 2004–2025 archived 22 Dec 2026 (3.6 GB; see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
 | `registered-seeds` | `registered-seeds/baguqeerawjou…w7h7rcua/` | The Seeds and boundaries of the published County group (Atlas #330), built by `_shared/registered-seeds/build.py --geometry --requests` | 528,620 |
 
 The ArcGIS captures are `collect_arcgis.py` page archives (`hillsborough/capture/collect_arcgis.py`): each
@@ -57,8 +57,18 @@ refuses anything else; it becomes the capture's request):
 (`ctl46` is `2025_10_parcels.zip` on 22 Dec 2026: the target is the file's row on the page, `ctl04` for 2004 up in
 steps of 2.) Rows are joined by `STRAP`; rows whose STRAP is not in layer 0 are counted
 (`hcpa-roll-<YYYY>_records_without_parcel`). The split reads only the parcel table (some archives also hold
-`<YYYY>_10_historic.dbf`). Field names are the same from 2010 to 2025 (checked: 2010, 2020, 2025); 2010 and 2020
-store values as dBASE floats (`4.62860400000e+006`), rounded to cents by the handler.
+`<YYYY>_10_historic.dbf`). The value columns, checked in every archive (22 Dec 2026, all 22 archived):
+
+| Roll years | Parcel table | Value columns | Layout (`ROLL_LAYOUTS`) |
+|---|---|---|---|
+| 2004–2007 | `<YYYY>_10_parcel_4_public.dbf` | `MARKET_VAL`, `TAX_VALUE` only (no assessed, land or building value) | `early` |
+| 2008 | `2008_10_parcel_4_public.dbf` | `JUST`, `TAX_VAL`, `LAND`, `BLDG`, `EXF`; no `ASD_VAL` | `current` |
+| 2009–2025 | `<YYYY>_10_parcel_4_public.dbf` (2009–2020), `2021_10_parcels_4_public.dbf` (in `2021_10_parcels.ZIP`), `2022_10 parcels_4_GOV.dbf` (with a space), `<YYYY>_10_parcels.dbf` (2023, 2024), `2025_10_parcel.dbf` | `JUST`, `ASD_VAL`, `TAX_VAL`, `LAND`, `BLDG`, `EXF` | `current` |
+
+The layout is decided by the row's columns, not the year. The split refuses an archive whose first row has neither
+`JUST` nor `MARKET_VAL` (or no `STRAP`), and records each archive's layout (`hcpa-roll-<YYYY>_layout`). A column an
+archive does not have gives a null value and no mapped work. Older archives store values as dBASE floats
+(`4.62860400000e+006`), rounded to cents by the handler.
 
 ### Join keys
 
@@ -99,7 +109,7 @@ exemptions follow the HCPA overlays of `bulk/handler.js`.
 | location | layer 0 | township / range / section from the `STRAP` (lexicon #238 moved them off the address); `block` null |
 | lot | layer 0 | `ACREAGE` -> `lot_area_sqft`, `lot_size_acre`, `lot_type` |
 | tax | layer 0 | tax year 2026 (`--tax-year`): market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, exemption `EXF` (`ASD_VAL - EXF = TAX_VAL` on every row), land `LAND`, building `BLDG` |
-| tax (prior years) | `hcpa-roll-<YYYY>` | one tax per archive, tax year YYYY, newest first: market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, land `LAND`, building `BLDG`. No exemption amount: the archives' `EXF` is the extra-features value (`JUST = LAND + BLDG + EXF`), not layer 0's exemption total |
+| tax (prior years) | `hcpa-roll-<YYYY>` | one tax per archive, tax year YYYY, newest first: market `JUST`, assessed `ASD_VAL`, taxable `TAX_VAL`, land `LAND`, building `BLDG` (2004–2007: market `MARKET_VAL`, taxable `TAX_VALUE`, the rest null; 2008: no assessed value). No exemption amount: the archives' `EXF` is the extra-features value (`JUST = LAND + BLDG + EXF`), not layer 0's exemption total |
 | tax_jurisdiction + tax_exemption | layer 3 | one county jurisdiction on the tax row; one exemption per row (`EX_CODE` -> type as `bulk/sources/hcpa-exemptions-arcgis.json`, `EX_VALUE`) |
 | sales_history + deed | allsales.dbf, layer 0 | every dated record of the file (`S_DATE`, `S_AMT`, `QU` / `REA_CD` -> `sale_type`, `S_TYPE` -> `deed_type`, book / page / `DOC_NUM`), plus layer 0's `SALE1`–`SALE3` that the file (cut 18 Sep 2026) does not have; book `0` dropped |
 | person / company + mailing_address | layer 5, layer 0 | every owner name of layer 5 (`OWNER_NUM` order; layer 0 `OWNER` when layer 5 has none) through the statewide `owner()` with the county's measured name style; linked to the newest dated sale (or to one undated sale when there is none); mailing address (a lexicon `normalized_address`) from `ADDR_1`, `ADDR_2`, `CITY`, `STATE`, `ZIP`, `COUNTRY`: the street line split by the shared address-repair rules (street parts null for a PO box, care-of line or foreign address), city / state / ZIP from their columns when they pass the lexicon patterns (a foreign address keeps only its city). None for a masked (confidential) owner |
