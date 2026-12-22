@@ -925,6 +925,11 @@ function ownershipBlock(caps) {
 // The word after the comma is a unit only when it holds a digit ("4B", "12-A") or is one letter that a master address
 // point of the parcel names as its unit at this street address (txt_addr_unit). Anything else (REAR, FRONT, LOT,
 // BLDG, EXT, a direction, an unconfirmed letter) is no unit: it is dropped from the text and returned as `rejected`.
+// A "(n)" right after the street ("9533 FOREST DR (2) CHARLOTTE NC") is the county's marker for a street name that
+// repeats in the county (Charlotte has more than one FOREST DR): the parcel's master address points never carry it
+// ("9533 FOREST DR", nme_street FOREST, txt_addr_unit empty), nor does the parcel layer's streetname for most parcels,
+// and no normalized_address field holds it (it is neither a unit nor a building). It is dropped from the street text, never folded into street_name, and returned as `marker` (only when present).
+const STREET_MARKER = / \((\d{1,2})\)$/;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function siteText(address, points = []) {
   const t = str(address && address.unnormalized_address);
@@ -932,12 +937,15 @@ export function siteText(address, points = []) {
     for (const c of [str(address.city_name), 'UNINC']) {
       const m = c && t.match(new RegExp(`^(.*?) ${esc(c)} NC(?: -?(\\d{5}))?$`));
       if (!m) continue;
-      const u = m[1].match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
-      const street = u ? u[1].trim() : m[1];
+      const [head, ...tail] = m[1].split(',');
+      const mk = head.trimEnd().match(STREET_MARKER);
+      const body = mk ? [head.trimEnd().slice(0, -mk[0].length), ...tail].join(',') : m[1];
+      const u = body.match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
+      const street = u ? u[1].trim() : body;
       const word = u ? u[2].toUpperCase() : null;
       const confirmed = (w) => points.some((p) => { const pu = str(p.attributes.txt_addr_unit); return pu && pu.toUpperCase() === w && str(p.attributes.address) === `${street} ${pu}`; });
       const unit = word && (/\d/.test(word) || (/^[A-Z]$/.test(word) && confirmed(word))) ? word : null;
-      return { text: `${street}${unit ? ` UNIT ${unit}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit, rejected: word && !unit ? word : null };
+      return { text: `${street}${unit ? ` UNIT ${unit}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit, rejected: word && !unit ? word : null, ...(mk ? { marker: mk[1] } : {}) };
     }
   }
   return { text: t, city: null, street: t && str(t.split(',')[0]), unit: null, rejected: null };
@@ -962,6 +970,7 @@ export function repairSiteAddress(seed, prop, points, stats, from = {}) {
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const st = siteText(sa, points);
   if (st.rejected) bump(stats, 'address_word_after_comma_not_a_unit');
+  if (st.marker) bump(stats, 'address_street_marker_dropped');
   let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
   // A LandParcel whose site text names only the street ("NANTZ RD UNINC NC", "8TH ST CHARLOTTE NC"): the lexicon's
   // property_has_address rule needs no street_number for a LandParcel, so it is linked to the street with no number.
