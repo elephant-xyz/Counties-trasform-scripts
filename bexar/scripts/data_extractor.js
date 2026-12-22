@@ -233,7 +233,9 @@ function propertyType(sc) {
   if (/^E/.test(sc || "")) return mainImp && /^LA/.test(mainCode(mainImp)) ? "SingleFamily" : "LandParcel";
   if (/^[FJ]/.test(sc || "")) return improved ? "Building" : "LandParcel";
   warn(`unmapped state code ${sc} for property_type`);
-  return improved ? "Building" : "VacantLand";
+  // An unimproved parcel with no mapped state code (none, X exempt, G3, bare C) is land: LandParcel, as above
+  // (VacantLand is deprecated in lexicon #238 and keeps Option A from applying to a street-only situs).
+  return improved ? "Building" : "LandParcel";
 }
 function mainCode(imp) {
   const d = (imp.Details || []).find((x) => x.IsMainArea);
@@ -309,7 +311,9 @@ recordMapped("property", propertyObj, {
 {
   const seedText = clean(seedAddress.unnormalized_address);
   const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
-  const fromPage = lines.length >= 2 && lines.join(" ") === seedText;
+  // The Seed joins the two lines with a space (page captures) or with ", " (Transform's bulk split zips): both are
+  // the page's own lines.
+  const fromPage = lines.length >= 2 && (lines.join(" ") === seedText || lines.join(", ") === seedText);
   // BCAD prints the unit (Location.UnitNumber) after the street with no designator ("9342 SE LOOP 410 A9", "100 BOERNE
   // STAGE AIRFIELD 7"): with no street type before it the rules would read it as part of the street name. When the
   // street line ends with exactly that unit, it is given the designator UNIT so the rules split it as the unit.
