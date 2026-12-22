@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "VA",
+ "county": "richmond-city",
+ "sourceKey": "richmond-city-va-city-energov",
+ "permitNumber": "GASR-174245-2026",
+ "requestIdentifier": "richmond-city-va-city-energov:GASR-174245-2026",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://energov.richmondgov.com/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"GASR-174245-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:59:36.302Z"
+ }
+}

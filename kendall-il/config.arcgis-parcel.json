@@ -1,0 +1,30 @@
+{
+  "countyName": "Kendall",
+  "state": "IL",
+  "fips": "17093",
+  "layer": "https://maps.co.kendall.il.us/server/rest/services/Hosted/Current_Cadastral_Features/FeatureServer/1/query",
+  "idField": "pin",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "site_address",
+    "owner": [
+      "owner_name"
+    ],
+    "mail_street": [
+      "owner_addr1",
+      "owner_addr2"
+    ],
+    "mail_city": "owner_csz",
+    "legal": [
+      "legal"
+    ],
+    "zoning": "zoning",
+    "use_code": "class",
+    "acres": [
+      "gross_acres",
+      "gis_acres"
+    ],
+    "assessed_value": "total_assessed",
+    "tax_amount": "tax_billed"
+  }
+}

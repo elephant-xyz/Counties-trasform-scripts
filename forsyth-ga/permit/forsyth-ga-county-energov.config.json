@@ -1,0 +1,11 @@
+{
+  "key": "forsyth-ga-county-energov",
+  "name": "Forsyth County EnerGov Customer Self Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "forsyth",
+  "countyName": "Forsyth",
+  "fips": "13117",
+  "endpoint": "https://css.forsythco.com/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 forsyth-ga/permit/forsyth-ga-county-energov.js"
+}

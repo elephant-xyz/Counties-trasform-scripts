@@ -1,0 +1,29 @@
+{
+  "key": "riverside-ca-corona-socrata",
+  "name": "City of Corona CorStat Building Permits (Socrata)",
+  "vendor": "socrata",
+  "state": "CA",
+  "county": "riverside",
+  "countyName": "Riverside",
+  "fips": "06065",
+  "endpoint": "https://corstat.coronaca.gov/resource/2agx-camz.json",
+  "script": "elephant-xyz/county-scripts#102 riverside-ca/permit/riverside-ca-corona-socrata.js",
+  "fields": {
+    "permit_number": "permit_no",
+    "parcel": "site_apn",
+    "address": "site_addr",
+    "city": "site_city",
+    "state": "site_state",
+    "zip": "site_zip",
+    "status": "status",
+    "applied": "applied",
+    "issued": "issued",
+    "type": [
+      "permittype",
+      "permitsubtype"
+    ],
+    "description": [
+      "description"
+    ]
+  }
+}

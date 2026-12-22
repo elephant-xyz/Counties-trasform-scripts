@@ -1,0 +1,1798 @@
+{
+ "displayFieldName": "PIN",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PIN": "PIN",
+  "PINDESC": "PINDesc",
+  "SPN": "spn",
+  "POLYCAT": "PolyCat",
+  "X_COORD": "X_COORD",
+  "Y_COORD": "Y_COORD",
+  "GLOBALID": "GlobalID",
+  "PARCELID": "ParcelID",
+  "PIDDESC": "PIDDesc",
+  "SCH": "SCH",
+  "AIN": "AIN",
+  "STS": "STS",
+  "OWNNAM": "OWNNAM",
+  "OWNNAM2": "OWNNAM2",
+  "OWNNAM3": "OWNNAM3",
+  "OWNICO": "OWNICO",
+  "DBA": "DBA",
+  "MAILSTRNBR": "MAILSTRNBR",
+  "MAILSTRDIR": "MAILSTRDIR",
+  "MAILSTRNAM": "MAILSTRNAM",
+  "MAILSTRTYP": "MAILSTRTYP",
+  "MAILSTRSFX": "MAILSTRSFX",
+  "MAILSTRUNT": "MAILSTRUNT",
+  "MAILCTYNAM": "MAILCTYNAM",
+  "MAILSTENAM": "MAILSTENAM",
+  "MAILZIP5": "MAILZIP5",
+  "MAILZIP4": "MAILZIP4",
+  "PRPSTRNUM": "PRPSTRNUM",
+  "PRPSTRDIR": "PRPSTRDIR",
+  "PRPSTRNAM": "PRPSTRNAM",
+  "PRPSTRTYP": "PRPSTRTYP",
+  "PRPSTRSFX": "PRPSTRSFX",
+  "PRPSTRUNT": "PRPSTRUNT",
+  "PRPADDRESS": "PRPADDRESS",
+  "PRPCTYNAM": "PRPCTYNAM",
+  "PRPSTENAM": "PRPSTENAM",
+  "PRPZIP5": "PRPZIP5",
+  "PRPZIP4": "PRPZIP4",
+  "CMNADRNBR": "CMNADRNBR",
+  "ATD": "ATD",
+  "SUBNAM": "SUBNAM",
+  "NHDNBR": "NHDNBR",
+  "NHDNAM": "NHDNAM",
+  "TAXCLS": "TAXCLS",
+  "VALACR": "VALACR",
+  "VALACT": "VALACT",
+  "VALACTCHG": "VALACTCHG",
+  "VALFLAG": "VALFLAG",
+  "TAXCLS2": "TAXCLS2",
+  "VALACR2": "VALACR2",
+  "VALACT2": "VALACT2",
+  "VALACTCHG2": "VALACTCHG2",
+  "VALFLAG2": "VALFLAG2",
+  "TAXCLS3": "TAXCLS3",
+  "VALACR3": "VALACR3",
+  "VALACT3": "VALACT3",
+  "VALACTCHG3": "VALACTCHG3",
+  "VALFLAG3": "VALFLAG3",
+  "TAXCLS4": "TAXCLS4",
+  "VALACR4": "VALACR4",
+  "VALACT4": "VALACT4",
+  "VALACTCHG4": "VALACTCHG4",
+  "VALFLAG4": "VALFLAG4",
+  "TAXCLS5": "TAXCLS5",
+  "VALACR5": "VALACR5",
+  "VALACT5": "VALACT5",
+  "VALACTCHG5": "VALACTCHG5",
+  "VALFLAG5": "VALFLAG5",
+  "TAXCLS6": "TAXCLS6",
+  "VALACR6": "VALACR6",
+  "VALACT6": "VALACT6",
+  "VALACTCHG6": "VALACTCHG6",
+  "VALFLAG6": "VALFLAG6",
+  "LGLRNG": "LGLRNG",
+  "LGLTWN": "LGLTWN",
+  "LGLSEC": "LGLSEC",
+  "LGLQTR": "LGLQTR",
+  "LGLSUBCD": "LGLSUBCD",
+  "LGLBLK": "LGLBLK",
+  "LGLLOT": "LGLLOT",
+  "LGLKEY": "LGLKEY",
+  "LGLSQFT": "LGLSQFT",
+  "LGLRCP": "LGLRCP",
+  "LGLRNG2": "LGLRNG2",
+  "LGLTWN2": "LGLTWN2",
+  "LGLSEC2": "LGLSEC2",
+  "LGLQTR2": "LGLQTR2",
+  "LGLSUBCD2": "LGLSUBCD2",
+  "LGLBLK2": "LGLBLK2",
+  "LGLLOT2": "LGLLOT2",
+  "LGLKEY2": "LGLKEY2",
+  "LGLSQFT2": "LGLSQFT2",
+  "LGLRCP2": "LGLRCP2",
+  "LGLRNG3": "LGLRNG3",
+  "LGLTWN3": "LGLTWN3",
+  "LGLSEC3": "LGLSEC3",
+  "LGLQTR3": "LGLQTR3",
+  "LGLSUBCD3": "LGLSUBCD3",
+  "LGLBLK3": "LGLBLK3",
+  "LGLLOT3": "LGLLOT3",
+  "LGLKEY3": "LGLKEY3",
+  "LGLSQFT3": "LGLSQFT3",
+  "LGLRCP3": "LGLRCP3",
+  "LGLRNG4": "LGLRNG4",
+  "LGLTWN4": "LGLTWN4",
+  "LGLSEC4": "LGLSEC4",
+  "LGLQTR4": "LGLQTR4",
+  "LGLSUBCD4": "LGLSUBCD4",
+  "LGLBLK4": "LGLBLK4",
+  "LGLLOT4": "LGLLOT4",
+  "LGLKEY4": "LGLKEY4",
+  "LGLSQFT4": "LGLSQFT4",
+  "LGLRCP4": "LGLRCP4",
+  "STTSTRC": "STTSTRC",
+  "STTTYPUSE": "STTTYPUSE",
+  "STTYRBLT": "STTYRBLT",
+  "STTGRSAREA": "STTGRSAREA",
+  "STTBSTAREA": "STTBSTAREA",
+  "STTBSTTYP": "STTBSTTYP",
+  "STTGARTYP": "STTGARTYP",
+  "STTNBRFLR": "STTNBRFLR",
+  "STTTYPCNS": "STTTYPCNS",
+  "STTNBRBLDG": "STTNBRBLDG",
+  "STTNBRUNT": "STTNBRUNT",
+  "STTSTRC2": "STTSTRC2",
+  "STTTYPUSE2": "STTTYPUSE2",
+  "STTYRBLT2": "STTYRBLT2",
+  "STTGRSARE2": "STTGRSARE2",
+  "STTBSTARE2": "STTBSTARE2",
+  "STTBSTTYP2": "STTBSTTYP2",
+  "STTGARTYP2": "STTGARTYP2",
+  "STTNBRFLR2": "STTNBRFLR2",
+  "STTTYPCNS2": "STTTYPCNS2",
+  "STTNBRBLD2": "STTNBRBLD2",
+  "STTNBRUNT2": "STTNBRUNT2",
+  "STTSTRC3": "STTSTRC3",
+  "STTTYPUSE3": "STTTYPUSE3",
+  "STTYRBLT3": "STTYRBLT3",
+  "STTGRSARE3": "STTGRSARE3",
+  "STTBSTARE3": "STTBSTARE3",
+  "STTBSTTYP3": "STTBSTTYP3",
+  "STTGARTYP3": "STTGARTYP3",
+  "STTNBRFLR3": "STTNBRFLR3",
+  "STTTYPCNS3": "STTTYPCNS3",
+  "STTNBRBLD3": "STTNBRBLD3",
+  "STTNBRUNT3": "STTNBRUNT3",
+  "STTSTRC4": "STTSTRC4",
+  "STTTYPUSE4": "STTTYPUSE4",
+  "STTYRBLT4": "STTYRBLT4",
+  "STTGRSARE4": "STTGRSARE4",
+  "STTBSTARE4": "STTBSTARE4",
+  "STTBSTTYP4": "STTBSTTYP4",
+  "STTGARTYP4": "STTGARTYP4",
+  "STTNBRFLR4": "STTNBRFLR4",
+  "STTTYPCNS4": "STTTYPCNS4",
+  "STTNBRBLD4": "STTNBRBLD4",
+  "STTNBRUNT4": "STTNBRUNT4",
+  "DOCNBR": "DOCNBR",
+  "SLSDT": "SLSDT",
+  "SLSAMT": "SLSAMT",
+  "SLSCD": "SLSCD",
+  "DEDTYP": "DEDTYP",
+  "DOCNBR2": "DOCNBR2",
+  "SLSDT2": "SLSDT2",
+  "SLSAMT2": "SLSAMT2",
+  "SLSCD2": "SLSCD2",
+  "DEDTYP2": "DEDTYP2",
+  "DOCNBR3": "DOCNBR3",
+  "SLSDT3": "SLSDT3",
+  "SLSAMT3": "SLSAMT3",
+  "SLSCD3": "SLSCD3",
+  "DEDTYP3": "DEDTYP3",
+  "DOCNBR4": "DOCNBR4",
+  "SLSDT4": "SLSDT4",
+  "SLSAMT4": "SLSAMT4",
+  "SLSCD4": "SLSCD4",
+  "DEDTYP4": "DEDTYP4",
+  "PRSBUSCD1": "PRSBUSCD1",
+  "PRSBUSCD2": "PRSBUSCD2",
+  "VALCOMCHG": "VALCOMCHG",
+  "QUAL": "QUAL",
+  "IMPARA": "IMPARA",
+  "LNDARA": "LNDARA",
+  "COMARA": "COMARA",
+  "TOTACR": "TOTACR",
+  "CHGDT002": "CHGDT002",
+  "ASMDT": "ASMDT",
+  "RELSCH": "RELSCH",
+  "INCYR": "INCYR",
+  "EXCYR": "EXCYR",
+  "ANXYR": "ANXYR",
+  "DEMYR": "DEMYR",
+  "ALTATD": "ALTATD",
+  "USRFLDA": "USRFLDA",
+  "USRFLDB": "USRFLDB",
+  "USRFLDC": "USRFLDC",
+  "USRFLDD": "USRFLDD",
+  "ASMASDTOT": "ASMASDTOT",
+  "ASMASDLND": "ASMASDLND",
+  "ASMASDIMP": "ASMASDIMP",
+  "ASMASDPRS": "ASMASDPRS",
+  "ASMBSETOT": "ASMBSETOT",
+  "ASMBSELND": "ASMBSELND",
+  "ASMBSEIMP": "ASMBSEIMP",
+  "ASMBSEPRS": "ASMBSEPRS",
+  "TOTACTVAL": "TOTACTVAL",
+  "TOTACTLNDV": "TOTACTLNDV",
+  "TOTACTIMPV": "TOTACTIMPV",
+  "PYRTOTVAL": "PYRTOTVAL",
+  "TOTBSELNDA": "TOTBSELNDA",
+  "TOTBSEIMPA": "TOTBSEIMPA",
+  "TOTBSEA": "TOTBSEA",
+  "TTD": "TTD",
+  "PAYCD": "PAYCD",
+  "GENPD": "GENPD",
+  "FI": "FI",
+  "SID": "SID",
+  "SIDDST": "SIDDST",
+  "SIDASM": "SIDASM",
+  "GENBIL": "GENBIL",
+  "GENBIL1": "GENBIL1",
+  "GENBIL2": "GENBIL2",
+  "GENBIL3": "GENBIL3",
+  "MOREOWN": "MOREOWN",
+  "MOREVAL": "MOREVAL",
+  "MORELGL": "MORELGL",
+  "MORESTT": "MORESTT",
+  "MORESLS": "MORESLS",
+  "BPCTYCD": "BPCTYCD",
+  "MILL_LEVY": "MILL_LEVY",
+  "AUMENTUM_PIN": "AUMENTUM_PIN",
+  "MLS_UNC": "MLS_UNC",
+  "MLS_HTTP": "MLS_HTTP",
+  "SHAPE.AREA": "SHAPE.AREA",
+  "SHAPE.LEN": "SHAPE.LEN"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 13
+  },
+  {
+   "name": "PINDESC",
+   "type": "esriFieldTypeInteger",
+   "alias": "PINDesc"
+  },
+  {
+   "name": "SPN",
+   "type": "esriFieldTypeString",
+   "alias": "spn",
+   "length": 16
+  },
+  {
+   "name": "POLYCAT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PolyCat"
+  },
+  {
+   "name": "X_COORD",
+   "type": "esriFieldTypeInteger",
+   "alias": "X_COORD"
+  },
+  {
+   "name": "Y_COORD",
+   "type": "esriFieldTypeInteger",
+   "alias": "Y_COORD"
+  },
+  {
+   "name": "GLOBALID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelID",
+   "length": 255
+  },
+  {
+   "name": "PIDDESC",
+   "type": "esriFieldTypeInteger",
+   "alias": "PIDDesc"
+  },
+  {
+   "name": "SCH",
+   "type": "esriFieldTypeString",
+   "alias": "SCH",
+   "length": 6
+  },
+  {
+   "name": "AIN",
+   "type": "esriFieldTypeString",
+   "alias": "AIN",
+   "length": 13
+  },
+  {
+   "name": "STS",
+   "type": "esriFieldTypeString",
+   "alias": "STS",
+   "length": 1
+  },
+  {
+   "name": "OWNNAM",
+   "type": "esriFieldTypeString",
+   "alias": "OWNNAM",
+   "length": 41
+  },
+  {
+   "name": "OWNNAM2",
+   "type": "esriFieldTypeString",
+   "alias": "OWNNAM2",
+   "length": 41
+  },
+  {
+   "name": "OWNNAM3",
+   "type": "esriFieldTypeString",
+   "alias": "OWNNAM3",
+   "length": 41
+  },
+  {
+   "name": "OWNICO",
+   "type": "esriFieldTypeString",
+   "alias": "OWNICO",
+   "length": 41
+  },
+  {
+   "name": "DBA",
+   "type": "esriFieldTypeString",
+   "alias": "DBA",
+   "length": 41
+  },
+  {
+   "name": "MAILSTRNBR",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRNBR",
+   "length": 5
+  },
+  {
+   "name": "MAILSTRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRDIR",
+   "length": 2
+  },
+  {
+   "name": "MAILSTRNAM",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRNAM",
+   "length": 20
+  },
+  {
+   "name": "MAILSTRTYP",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRTYP",
+   "length": 4
+  },
+  {
+   "name": "MAILSTRSFX",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRSFX",
+   "length": 2
+  },
+  {
+   "name": "MAILSTRUNT",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTRUNT",
+   "length": 10
+  },
+  {
+   "name": "MAILCTYNAM",
+   "type": "esriFieldTypeString",
+   "alias": "MAILCTYNAM",
+   "length": 40
+  },
+  {
+   "name": "MAILSTENAM",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTENAM",
+   "length": 2
+  },
+  {
+   "name": "MAILZIP5",
+   "type": "esriFieldTypeString",
+   "alias": "MAILZIP5",
+   "length": 5
+  },
+  {
+   "name": "MAILZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "MAILZIP4",
+   "length": 4
+  },
+  {
+   "name": "PRPSTRNUM",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRNUM",
+   "length": 5
+  },
+  {
+   "name": "PRPSTRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRDIR",
+   "length": 2
+  },
+  {
+   "name": "PRPSTRNAM",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRNAM",
+   "length": 20
+  },
+  {
+   "name": "PRPSTRTYP",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRTYP",
+   "length": 4
+  },
+  {
+   "name": "PRPSTRSFX",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRSFX",
+   "length": 2
+  },
+  {
+   "name": "PRPSTRUNT",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTRUNT",
+   "length": 10
+  },
+  {
+   "name": "PRPADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "PRPADDRESS",
+   "length": 49
+  },
+  {
+   "name": "PRPCTYNAM",
+   "type": "esriFieldTypeString",
+   "alias": "PRPCTYNAM",
+   "length": 40
+  },
+  {
+   "name": "PRPSTENAM",
+   "type": "esriFieldTypeString",
+   "alias": "PRPSTENAM",
+   "length": 2
+  },
+  {
+   "name": "PRPZIP5",
+   "type": "esriFieldTypeString",
+   "alias": "PRPZIP5",
+   "length": 5
+  },
+  {
+   "name": "PRPZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "PRPZIP4",
+   "length": 4
+  },
+  {
+   "name": "CMNADRNBR",
+   "type": "esriFieldTypeInteger",
+   "alias": "CMNADRNBR"
+  },
+  {
+   "name": "ATD",
+   "type": "esriFieldTypeString",
+   "alias": "ATD",
+   "length": 5
+  },
+  {
+   "name": "SUBNAM",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNAM",
+   "length": 46
+  },
+  {
+   "name": "NHDNBR",
+   "type": "esriFieldTypeString",
+   "alias": "NHDNBR",
+   "length": 10
+  },
+  {
+   "name": "NHDNAM",
+   "type": "esriFieldTypeString",
+   "alias": "NHDNAM",
+   "length": 46
+  },
+  {
+   "name": "TAXCLS",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS",
+   "length": 4
+  },
+  {
+   "name": "VALACR",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR"
+  },
+  {
+   "name": "VALACT",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT"
+  },
+  {
+   "name": "VALACTCHG",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG"
+  },
+  {
+   "name": "VALFLAG",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG",
+   "length": 3
+  },
+  {
+   "name": "TAXCLS2",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS2",
+   "length": 4
+  },
+  {
+   "name": "VALACR2",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR2"
+  },
+  {
+   "name": "VALACT2",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT2"
+  },
+  {
+   "name": "VALACTCHG2",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG2"
+  },
+  {
+   "name": "VALFLAG2",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG2",
+   "length": 3
+  },
+  {
+   "name": "TAXCLS3",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS3",
+   "length": 4
+  },
+  {
+   "name": "VALACR3",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR3"
+  },
+  {
+   "name": "VALACT3",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT3"
+  },
+  {
+   "name": "VALACTCHG3",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG3"
+  },
+  {
+   "name": "VALFLAG3",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG3",
+   "length": 3
+  },
+  {
+   "name": "TAXCLS4",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS4",
+   "length": 4
+  },
+  {
+   "name": "VALACR4",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR4"
+  },
+  {
+   "name": "VALACT4",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT4"
+  },
+  {
+   "name": "VALACTCHG4",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG4"
+  },
+  {
+   "name": "VALFLAG4",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG4",
+   "length": 3
+  },
+  {
+   "name": "TAXCLS5",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS5",
+   "length": 4
+  },
+  {
+   "name": "VALACR5",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR5"
+  },
+  {
+   "name": "VALACT5",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT5"
+  },
+  {
+   "name": "VALACTCHG5",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG5"
+  },
+  {
+   "name": "VALFLAG5",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG5",
+   "length": 3
+  },
+  {
+   "name": "TAXCLS6",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCLS6",
+   "length": 4
+  },
+  {
+   "name": "VALACR6",
+   "type": "esriFieldTypeDouble",
+   "alias": "VALACR6"
+  },
+  {
+   "name": "VALACT6",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACT6"
+  },
+  {
+   "name": "VALACTCHG6",
+   "type": "esriFieldTypeInteger",
+   "alias": "VALACTCHG6"
+  },
+  {
+   "name": "VALFLAG6",
+   "type": "esriFieldTypeString",
+   "alias": "VALFLAG6",
+   "length": 3
+  },
+  {
+   "name": "LGLRNG",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLRNG"
+  },
+  {
+   "name": "LGLTWN",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLTWN"
+  },
+  {
+   "name": "LGLSEC",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLSEC"
+  },
+  {
+   "name": "LGLQTR",
+   "type": "esriFieldTypeString",
+   "alias": "LGLQTR",
+   "length": 2
+  },
+  {
+   "name": "LGLSUBCD",
+   "type": "esriFieldTypeString",
+   "alias": "LGLSUBCD",
+   "length": 7
+  },
+  {
+   "name": "LGLBLK",
+   "type": "esriFieldTypeString",
+   "alias": "LGLBLK",
+   "length": 32
+  },
+  {
+   "name": "LGLLOT",
+   "type": "esriFieldTypeString",
+   "alias": "LGLLOT",
+   "length": 4
+  },
+  {
+   "name": "LGLKEY",
+   "type": "esriFieldTypeString",
+   "alias": "LGLKEY",
+   "length": 16
+  },
+  {
+   "name": "LGLSQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGLSQFT"
+  },
+  {
+   "name": "LGLRCP",
+   "type": "esriFieldTypeString",
+   "alias": "LGLRCP",
+   "length": 32
+  },
+  {
+   "name": "LGLRNG2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLRNG2"
+  },
+  {
+   "name": "LGLTWN2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLTWN2"
+  },
+  {
+   "name": "LGLSEC2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLSEC2"
+  },
+  {
+   "name": "LGLQTR2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLQTR2",
+   "length": 2
+  },
+  {
+   "name": "LGLSUBCD2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLSUBCD2",
+   "length": 7
+  },
+  {
+   "name": "LGLBLK2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLBLK2",
+   "length": 32
+  },
+  {
+   "name": "LGLLOT2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLLOT2",
+   "length": 4
+  },
+  {
+   "name": "LGLKEY2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLKEY2",
+   "length": 16
+  },
+  {
+   "name": "LGLSQFT2",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGLSQFT2"
+  },
+  {
+   "name": "LGLRCP2",
+   "type": "esriFieldTypeString",
+   "alias": "LGLRCP2",
+   "length": 32
+  },
+  {
+   "name": "LGLRNG3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLRNG3"
+  },
+  {
+   "name": "LGLTWN3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLTWN3"
+  },
+  {
+   "name": "LGLSEC3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLSEC3"
+  },
+  {
+   "name": "LGLQTR3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLQTR3",
+   "length": 2
+  },
+  {
+   "name": "LGLSUBCD3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLSUBCD3",
+   "length": 7
+  },
+  {
+   "name": "LGLBLK3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLBLK3",
+   "length": 32
+  },
+  {
+   "name": "LGLLOT3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLLOT3",
+   "length": 4
+  },
+  {
+   "name": "LGLKEY3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLKEY3",
+   "length": 16
+  },
+  {
+   "name": "LGLSQFT3",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGLSQFT3"
+  },
+  {
+   "name": "LGLRCP3",
+   "type": "esriFieldTypeString",
+   "alias": "LGLRCP3",
+   "length": 32
+  },
+  {
+   "name": "LGLRNG4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLRNG4"
+  },
+  {
+   "name": "LGLTWN4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLTWN4"
+  },
+  {
+   "name": "LGLSEC4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LGLSEC4"
+  },
+  {
+   "name": "LGLQTR4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLQTR4",
+   "length": 2
+  },
+  {
+   "name": "LGLSUBCD4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLSUBCD4",
+   "length": 7
+  },
+  {
+   "name": "LGLBLK4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLBLK4",
+   "length": 32
+  },
+  {
+   "name": "LGLLOT4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLLOT4",
+   "length": 4
+  },
+  {
+   "name": "LGLKEY4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLKEY4",
+   "length": 16
+  },
+  {
+   "name": "LGLSQFT4",
+   "type": "esriFieldTypeDouble",
+   "alias": "LGLSQFT4"
+  },
+  {
+   "name": "LGLRCP4",
+   "type": "esriFieldTypeString",
+   "alias": "LGLRCP4",
+   "length": 32
+  },
+  {
+   "name": "STTSTRC",
+   "type": "esriFieldTypeString",
+   "alias": "STTSTRC",
+   "length": 50
+  },
+  {
+   "name": "STTTYPUSE",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPUSE",
+   "length": 50
+  },
+  {
+   "name": "STTYRBLT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTYRBLT"
+  },
+  {
+   "name": "STTGRSAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTGRSAREA"
+  },
+  {
+   "name": "STTBSTAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTBSTAREA"
+  },
+  {
+   "name": "STTBSTTYP",
+   "type": "esriFieldTypeString",
+   "alias": "STTBSTTYP",
+   "length": 4
+  },
+  {
+   "name": "STTGARTYP",
+   "type": "esriFieldTypeString",
+   "alias": "STTGARTYP",
+   "length": 3
+  },
+  {
+   "name": "STTNBRFLR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRFLR"
+  },
+  {
+   "name": "STTTYPCNS",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPCNS",
+   "length": 50
+  },
+  {
+   "name": "STTNBRBLDG",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRBLDG"
+  },
+  {
+   "name": "STTNBRUNT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRUNT"
+  },
+  {
+   "name": "STTSTRC2",
+   "type": "esriFieldTypeString",
+   "alias": "STTSTRC2",
+   "length": 50
+  },
+  {
+   "name": "STTTYPUSE2",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPUSE2",
+   "length": 50
+  },
+  {
+   "name": "STTYRBLT2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTYRBLT2"
+  },
+  {
+   "name": "STTGRSARE2",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTGRSARE2"
+  },
+  {
+   "name": "STTBSTARE2",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTBSTARE2"
+  },
+  {
+   "name": "STTBSTTYP2",
+   "type": "esriFieldTypeString",
+   "alias": "STTBSTTYP2",
+   "length": 4
+  },
+  {
+   "name": "STTGARTYP2",
+   "type": "esriFieldTypeString",
+   "alias": "STTGARTYP2",
+   "length": 3
+  },
+  {
+   "name": "STTNBRFLR2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRFLR2"
+  },
+  {
+   "name": "STTTYPCNS2",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPCNS2",
+   "length": 50
+  },
+  {
+   "name": "STTNBRBLD2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRBLD2"
+  },
+  {
+   "name": "STTNBRUNT2",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRUNT2"
+  },
+  {
+   "name": "STTSTRC3",
+   "type": "esriFieldTypeString",
+   "alias": "STTSTRC3",
+   "length": 50
+  },
+  {
+   "name": "STTTYPUSE3",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPUSE3",
+   "length": 50
+  },
+  {
+   "name": "STTYRBLT3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTYRBLT3"
+  },
+  {
+   "name": "STTGRSARE3",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTGRSARE3"
+  },
+  {
+   "name": "STTBSTARE3",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTBSTARE3"
+  },
+  {
+   "name": "STTBSTTYP3",
+   "type": "esriFieldTypeString",
+   "alias": "STTBSTTYP3",
+   "length": 4
+  },
+  {
+   "name": "STTGARTYP3",
+   "type": "esriFieldTypeString",
+   "alias": "STTGARTYP3",
+   "length": 3
+  },
+  {
+   "name": "STTNBRFLR3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRFLR3"
+  },
+  {
+   "name": "STTTYPCNS3",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPCNS3",
+   "length": 50
+  },
+  {
+   "name": "STTNBRBLD3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRBLD3"
+  },
+  {
+   "name": "STTNBRUNT3",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRUNT3"
+  },
+  {
+   "name": "STTSTRC4",
+   "type": "esriFieldTypeString",
+   "alias": "STTSTRC4",
+   "length": 50
+  },
+  {
+   "name": "STTTYPUSE4",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPUSE4",
+   "length": 50
+  },
+  {
+   "name": "STTYRBLT4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTYRBLT4"
+  },
+  {
+   "name": "STTGRSARE4",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTGRSARE4"
+  },
+  {
+   "name": "STTBSTARE4",
+   "type": "esriFieldTypeInteger",
+   "alias": "STTBSTARE4"
+  },
+  {
+   "name": "STTBSTTYP4",
+   "type": "esriFieldTypeString",
+   "alias": "STTBSTTYP4",
+   "length": 4
+  },
+  {
+   "name": "STTGARTYP4",
+   "type": "esriFieldTypeString",
+   "alias": "STTGARTYP4",
+   "length": 3
+  },
+  {
+   "name": "STTNBRFLR4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRFLR4"
+  },
+  {
+   "name": "STTTYPCNS4",
+   "type": "esriFieldTypeString",
+   "alias": "STTTYPCNS4",
+   "length": 50
+  },
+  {
+   "name": "STTNBRBLD4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRBLD4"
+  },
+  {
+   "name": "STTNBRUNT4",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "STTNBRUNT4"
+  },
+  {
+   "name": "DOCNBR",
+   "type": "esriFieldTypeString",
+   "alias": "DOCNBR",
+   "length": 32
+  },
+  {
+   "name": "SLSDT",
+   "type": "esriFieldTypeString",
+   "alias": "SLSDT",
+   "length": 10
+  },
+  {
+   "name": "SLSAMT",
+   "type": "esriFieldTypeDouble",
+   "alias": "SLSAMT"
+  },
+  {
+   "name": "SLSCD",
+   "type": "esriFieldTypeString",
+   "alias": "SLSCD",
+   "length": 16
+  },
+  {
+   "name": "DEDTYP",
+   "type": "esriFieldTypeString",
+   "alias": "DEDTYP",
+   "length": 8
+  },
+  {
+   "name": "DOCNBR2",
+   "type": "esriFieldTypeString",
+   "alias": "DOCNBR2",
+   "length": 32
+  },
+  {
+   "name": "SLSDT2",
+   "type": "esriFieldTypeString",
+   "alias": "SLSDT2",
+   "length": 10
+  },
+  {
+   "name": "SLSAMT2",
+   "type": "esriFieldTypeDouble",
+   "alias": "SLSAMT2"
+  },
+  {
+   "name": "SLSCD2",
+   "type": "esriFieldTypeString",
+   "alias": "SLSCD2",
+   "length": 16
+  },
+  {
+   "name": "DEDTYP2",
+   "type": "esriFieldTypeString",
+   "alias": "DEDTYP2",
+   "length": 8
+  },
+  {
+   "name": "DOCNBR3",
+   "type": "esriFieldTypeString",
+   "alias": "DOCNBR3",
+   "length": 32
+  },
+  {
+   "name": "SLSDT3",
+   "type": "esriFieldTypeString",
+   "alias": "SLSDT3",
+   "length": 10
+  },
+  {
+   "name": "SLSAMT3",
+   "type": "esriFieldTypeDouble",
+   "alias": "SLSAMT3"
+  },
+  {
+   "name": "SLSCD3",
+   "type": "esriFieldTypeString",
+   "alias": "SLSCD3",
+   "length": 16
+  },
+  {
+   "name": "DEDTYP3",
+   "type": "esriFieldTypeString",
+   "alias": "DEDTYP3",
+   "length": 8
+  },
+  {
+   "name": "DOCNBR4",
+   "type": "esriFieldTypeString",
+   "alias": "DOCNBR4",
+   "length": 32
+  },
+  {
+   "name": "SLSDT4",
+   "type": "esriFieldTypeString",
+   "alias": "SLSDT4",
+   "length": 10
+  },
+  {
+   "name": "SLSAMT4",
+   "type": "esriFieldTypeDouble",
+   "alias": "SLSAMT4"
+  },
+  {
+   "name": "SLSCD4",
+   "type": "esriFieldTypeString",
+   "alias": "SLSCD4",
+   "length": 16
+  },
+  {
+   "name": "DEDTYP4",
+   "type": "esriFieldTypeString",
+   "alias": "DEDTYP4",
+   "length": 8
+  },
+  {
+   "name": "PRSBUSCD1",
+   "type": "esriFieldTypeString",
+   "alias": "PRSBUSCD1",
+   "length": 6
+  },
+  {
+   "name": "PRSBUSCD2",
+   "type": "esriFieldTypeString",
+   "alias": "PRSBUSCD2",
+   "length": 4
+  },
+  {
+   "name": "VALCOMCHG",
+   "type": "esriFieldTypeString",
+   "alias": "VALCOMCHG",
+   "length": 3
+  },
+  {
+   "name": "QUAL",
+   "type": "esriFieldTypeString",
+   "alias": "QUAL",
+   "length": 1
+  },
+  {
+   "name": "IMPARA",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "IMPARA"
+  },
+  {
+   "name": "LNDARA",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "LNDARA"
+  },
+  {
+   "name": "COMARA",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COMARA"
+  },
+  {
+   "name": "TOTACR",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTACR"
+  },
+  {
+   "name": "CHGDT002",
+   "type": "esriFieldTypeInteger",
+   "alias": "CHGDT002"
+  },
+  {
+   "name": "ASMDT",
+   "type": "esriFieldTypeString",
+   "alias": "ASMDT",
+   "length": 10
+  },
+  {
+   "name": "RELSCH",
+   "type": "esriFieldTypeString",
+   "alias": "RELSCH",
+   "length": 9
+  },
+  {
+   "name": "INCYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "INCYR"
+  },
+  {
+   "name": "EXCYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "EXCYR"
+  },
+  {
+   "name": "ANXYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ANXYR"
+  },
+  {
+   "name": "DEMYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "DEMYR"
+  },
+  {
+   "name": "ALTATD",
+   "type": "esriFieldTypeString",
+   "alias": "ALTATD",
+   "length": 4
+  },
+  {
+   "name": "USRFLDA",
+   "type": "esriFieldTypeString",
+   "alias": "USRFLDA",
+   "length": 5
+  },
+  {
+   "name": "USRFLDB",
+   "type": "esriFieldTypeString",
+   "alias": "USRFLDB",
+   "length": 5
+  },
+  {
+   "name": "USRFLDC",
+   "type": "esriFieldTypeString",
+   "alias": "USRFLDC",
+   "length": 5
+  },
+  {
+   "name": "USRFLDD",
+   "type": "esriFieldTypeString",
+   "alias": "USRFLDD",
+   "length": 40
+  },
+  {
+   "name": "ASMASDTOT",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMASDTOT"
+  },
+  {
+   "name": "ASMASDLND",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMASDLND"
+  },
+  {
+   "name": "ASMASDIMP",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMASDIMP"
+  },
+  {
+   "name": "ASMASDPRS",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMASDPRS"
+  },
+  {
+   "name": "ASMBSETOT",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMBSETOT"
+  },
+  {
+   "name": "ASMBSELND",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMBSELND"
+  },
+  {
+   "name": "ASMBSEIMP",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMBSEIMP"
+  },
+  {
+   "name": "ASMBSEPRS",
+   "type": "esriFieldTypeInteger",
+   "alias": "ASMBSEPRS"
+  },
+  {
+   "name": "TOTACTVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTACTVAL"
+  },
+  {
+   "name": "TOTACTLNDV",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTACTLNDV"
+  },
+  {
+   "name": "TOTACTIMPV",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTACTIMPV"
+  },
+  {
+   "name": "PYRTOTVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "PYRTOTVAL"
+  },
+  {
+   "name": "TOTBSELNDA",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTBSELNDA"
+  },
+  {
+   "name": "TOTBSEIMPA",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTBSEIMPA"
+  },
+  {
+   "name": "TOTBSEA",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTBSEA"
+  },
+  {
+   "name": "TTD",
+   "type": "esriFieldTypeString",
+   "alias": "TTD",
+   "length": 5
+  },
+  {
+   "name": "PAYCD",
+   "type": "esriFieldTypeString",
+   "alias": "PAYCD",
+   "length": 1
+  },
+  {
+   "name": "GENPD",
+   "type": "esriFieldTypeDouble",
+   "alias": "GENPD"
+  },
+  {
+   "name": "FI",
+   "type": "esriFieldTypeString",
+   "alias": "FI",
+   "length": 10
+  },
+  {
+   "name": "SID",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SID"
+  },
+  {
+   "name": "SIDDST",
+   "type": "esriFieldTypeString",
+   "alias": "SIDDST",
+   "length": 35
+  },
+  {
+   "name": "SIDASM",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SIDASM"
+  },
+  {
+   "name": "GENBIL",
+   "type": "esriFieldTypeDouble",
+   "alias": "GENBIL"
+  },
+  {
+   "name": "GENBIL1",
+   "type": "esriFieldTypeDouble",
+   "alias": "GENBIL1"
+  },
+  {
+   "name": "GENBIL2",
+   "type": "esriFieldTypeDouble",
+   "alias": "GENBIL2"
+  },
+  {
+   "name": "GENBIL3",
+   "type": "esriFieldTypeDouble",
+   "alias": "GENBIL3"
+  },
+  {
+   "name": "MOREOWN",
+   "type": "esriFieldTypeString",
+   "alias": "MOREOWN",
+   "length": 1
+  },
+  {
+   "name": "MOREVAL",
+   "type": "esriFieldTypeString",
+   "alias": "MOREVAL",
+   "length": 1
+  },
+  {
+   "name": "MORELGL",
+   "type": "esriFieldTypeString",
+   "alias": "MORELGL",
+   "length": 1
+  },
+  {
+   "name": "MORESTT",
+   "type": "esriFieldTypeString",
+   "alias": "MORESTT",
+   "length": 1
+  },
+  {
+   "name": "MORESLS",
+   "type": "esriFieldTypeString",
+   "alias": "MORESLS",
+   "length": 1
+  },
+  {
+   "name": "BPCTYCD",
+   "type": "esriFieldTypeString",
+   "alias": "BPCTYCD",
+   "length": 2
+  },
+  {
+   "name": "MILL_LEVY",
+   "type": "esriFieldTypeDouble",
+   "alias": "MILL_LEVY"
+  },
+  {
+   "name": "AUMENTUM_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "AUMENTUM_PIN",
+   "length": 9
+  },
+  {
+   "name": "MLS_UNC",
+   "type": "esriFieldTypeString",
+   "alias": "MLS_UNC",
+   "length": 70
+  },
+  {
+   "name": "MLS_HTTP",
+   "type": "esriFieldTypeString",
+   "alias": "MLS_HTTP",
+   "length": 64
+  },
+  {
+   "name": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.AREA"
+  },
+  {
+   "name": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.LEN"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 71,
+    "PIN": "41-283-06-001",
+    "PINDESC": 1,
+    "SPN": "30196528306001",
+    "POLYCAT": 1,
+    "X_COORD": 3044352,
+    "Y_COORD": 1667714,
+    "GLOBALID": "{9C24A8E6-9A09-485A-B722-2B2A1A9B65A3}",
+    "PARCELID": "41-283-06-001",
+    "PIDDESC": 1,
+    "SCH": "078257",
+    "AIN": "41-283-06-001",
+    "STS": "1",
+    "OWNNAM": "HICKS REBECCA ROSSER",
+    "OWNNAM2": null,
+    "OWNNAM3": null,
+    "OWNICO": null,
+    "DBA": null,
+    "MAILSTRNBR": "32460",
+    "MAILSTRDIR": null,
+    "MAILSTRNAM": "INVERNESS",
+    "MAILSTRTYP": "DR",
+    "MAILSTRSFX": null,
+    "MAILSTRUNT": null,
+    "MAILCTYNAM": "EVERGREEN",
+    "MAILSTENAM": "CO",
+    "MAILZIP5": "80439",
+    "MAILZIP4": "8858",
+    "PRPSTRNUM": "32460",
+    "PRPSTRDIR": null,
+    "PRPSTRNAM": "INVERNESS",
+    "PRPSTRTYP": "DR",
+    "PRPSTRSFX": null,
+    "PRPSTRUNT": null,
+    "PRPADDRESS": "32460 INVERNESS DR",
+    "PRPCTYNAM": "EVERGREEN",
+    "PRPSTENAM": "CO",
+    "PRPZIP5": "80439",
+    "PRPZIP4": "8858",
+    "CMNADRNBR": 94800,
+    "ATD": "4495",
+    "SUBNAM": "HIWAN SECOND FLG",
+    "NHDNBR": "8103",
+    "NHDNAM": "Genesee/Hiwan",
+    "TAXCLS": "1112",
+    "VALACR": 0.0,
+    "VALACT": 326010,
+    "VALACTCHG": 0,
+    "VALFLAG": null,
+    "TAXCLS2": "1212",
+    "VALACR2": 0.0,
+    "VALACT2": 520422,
+    "VALACTCHG2": 0,
+    "VALFLAG2": null,
+    "TAXCLS3": null,
+    "VALACR3": 0.0,
+    "VALACT3": 0,
+    "VALACTCHG3": 0,
+    "VALFLAG3": null,
+    "TAXCLS4": null,
+    "VALACR4": 0.0,
+    "VALACT4": 0,
+    "VALACTCHG4": 0,
+    "VALFLAG4": null,
+    "TAXCLS5": null,
+    "VALACR5": 0.0,
+    "VALACT5": 0,
+    "VALACTCHG5": 0,
+    "VALFLAG5": null,
+    "TAXCLS6": null,
+    "VALACR6": 0.0,
+    "VALACT6": 0,
+    "VALACTCHG6": 0,
+    "VALFLAG6": null,
+    "LGLRNG": 71,
+    "LGLTWN": 4,
+    "LGLSEC": 28,
+    "LGLQTR": "SW",
+    "LGLSUBCD": "350400",
+    "LGLBLK": null,
+    "LGLLOT": "0177",
+    "LGLKEY": null,
+    "LGLSQFT": 42689.0,
+    "LGLRCP": "2011093160",
+    "LGLRNG2": null,
+    "LGLTWN2": null,
+    "LGLSEC2": null,
+    "LGLQTR2": null,
+    "LGLSUBCD2": null,
+    "LGLBLK2": null,
+    "LGLLOT2": null,
+    "LGLKEY2": null,
+    "LGLSQFT2": 0.0,
+    "LGLRCP2": null,
+    "LGLRNG3": null,
+    "LGLTWN3": null,
+    "LGLSEC3": null,
+    "LGLQTR3": null,
+    "LGLSUBCD3": null,
+    "LGLBLK3": null,
+    "LGLLOT3": null,
+    "LGLKEY3": null,
+    "LGLSQFT3": 0.0,
+    "LGLRCP3": null,
+    "LGLRNG4": null,
+    "LGLTWN4": null,
+    "LGLSEC4": null,
+    "LGLQTR4": null,
+    "LGLSUBCD4": null,
+    "LGLBLK4": null,
+    "LGLLOT4": null,
+    "LGLKEY4": null,
+    "LGLSQFT4": 0.0,
+    "LGLRCP4": null,
+    "STTSTRC": "Single Family",
+    "STTTYPUSE": "Split Level",
+    "STTYRBLT": 1970,
+    "STTGRSAREA": 2212,
+    "STTBSTAREA": 0,
+    "STTBSTTYP": null,
+    "STTGARTYP": "ATG",
+    "STTNBRFLR": 0,
+    "STTTYPCNS": "FR - Frame-Average",
+    "STTNBRBLDG": 1,
+    "STTNBRUNT": 0,
+    "STTSTRC2": null,
+    "STTTYPUSE2": null,
+    "STTYRBLT2": 0,
+    "STTGRSARE2": 0,
+    "STTBSTARE2": 0,
+    "STTBSTTYP2": null,
+    "STTGARTYP2": null,
+    "STTNBRFLR2": 0,
+    "STTTYPCNS2": null,
+    "STTNBRBLD2": 0,
+    "STTNBRUNT2": 0,
+    "STTSTRC3": null,
+    "STTTYPUSE3": null,
+    "STTYRBLT3": 0,
+    "STTGRSARE3": 0,
+    "STTBSTARE3": 0,
+    "STTBSTTYP3": null,
+    "STTGARTYP3": null,
+    "STTNBRFLR3": 0,
+    "STTTYPCNS3": null,
+    "STTNBRBLD3": 0,
+    "STTNBRUNT3": 0,
+    "STTSTRC4": null,
+    "STTTYPUSE4": null,
+    "STTYRBLT4": 0,
+    "STTGRSARE4": 0,
+    "STTBSTARE4": 0,
+    "STTBSTTYP4": null,
+    "STTGARTYP4": null,
+    "STTNBRFLR4": 0,
+    "STTTYPCNS4": null,
+    "STTNBRBLD4": 0,
+    "STTNBRUNT4": 0,
+    "DOCNBR": "2011093160",
+    "SLSDT": "10132011",
+    "SLSAMT": 0.0,
+    "SLSCD": "DQHVsaleNDFee",
+    "DEDTYP": "BDEED",
+    "DOCNBR2": "F1070080",
+    "SLSDT2": "06132000",
+    "SLSAMT2": 0.0,
+    "SLSCD2": "DQHVsaleNDFee",
+    "DEDTYP2": "DCTF",
+    "DOCNBR3": "87140608",
+    "SLSDT3": "11111987",
+    "SLSAMT3": 0.0,
+    "SLSCD3": "DQHVsaleNDFee",
+    "DEDTYP3": "QCJT",
+    "DOCNBR4": "79033783",
+    "SLSDT4": "04161979",
+    "SLSAMT4": 112000.0,
+    "SLSCD4": "QualifiedSale",
+    "DEDTYP4": "Other",
+    "PRSBUSCD1": null,
+    "PRSBUSCD2": null,
+    "VALCOMCHG": null,
+    "QUAL": null,
+    "IMPARA": 8,
+    "LNDARA": 8,
+    "COMARA": 8,
+    "TOTACR": 0.98,
+    "CHGDT002": 0,
+    "ASMDT": null,
+    "RELSCH": null,
+    "INCYR": 0,
+    "EXCYR": 0,
+    "ANXYR": 0,
+    "DEMYR": 0,
+    "ALTATD": null,
+    "USRFLDA": null,
+    "USRFLDB": null,
+    "USRFLDC": null,
+    "USRFLDD": null,
+    "ASMASDTOT": 52798,
+    "ASMASDLND": 22169,
+    "ASMASDIMP": 30629,
+    "ASMASDPRS": 0,
+    "ASMBSETOT": 0,
+    "ASMBSELND": 0,
+    "ASMBSEIMP": 0,
+    "ASMBSEPRS": 0,
+    "TOTACTVAL": 846432,
+    "TOTACTLNDV": 326010,
+    "TOTACTIMPV": 520422,
+    "PYRTOTVAL": 846432,
+    "TOTBSELNDA": 0,
+    "TOTBSEIMPA": 0,
+    "TOTBSEA": 0,
+    "TTD": "4495",
+    "PAYCD": "1",
+    "GENPD": 4525.1,
+    "FI": null,
+    "SID": 0,
+    "SIDDST": null,
+    "SIDASM": 0,
+    "GENBIL": 4525.1,
+    "GENBIL1": 3588.74,
+    "GENBIL2": 3597.96,
+    "GENBIL3": 0.0,
+    "MOREOWN": null,
+    "MOREVAL": null,
+    "MORELGL": null,
+    "MORESTT": null,
+    "MORESLS": null,
+    "BPCTYCD": "JF",
+    "MILL_LEVY": 91.3199,
+    "AUMENTUM_PIN": "300078257",
+    "MLS_UNC": null,
+    "MLS_HTTP": null,
+    "SHAPE.AREA": 42232.1048721787,
+    "SHAPE.LEN": 855.789603981784
+   }
+  }
+ ]
+}

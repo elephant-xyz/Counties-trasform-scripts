@@ -1,0 +1,13 @@
+{
+  "countyName": "Clackamas",
+  "state": "OR",
+  "fips": "41005",
+  "layer": "https://services3.arcgis.com/I2eWXOndpF9m8oKC/arcgis/rest/services/Taxlots/FeatureServer/0/query",
+  "idField": "PARCEL_NUMBER",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SITUS",
+    "situs_city": "SITUS_CITY",
+    "situs_zip": "SITUS_ZIP"
+  }
+}

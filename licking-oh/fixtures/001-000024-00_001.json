@@ -1,0 +1,913 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102723,
+  "latestWkid": 3735
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEADDR",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 221,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEADDRNO",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADDRNO",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITESTREET",
+   "type": "esriFieldTypeString",
+   "alias": "SITESTREET",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITECITY",
+   "type": "esriFieldTypeString",
+   "alias": "SITECITY",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITEZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITEZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAXACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAUVACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "CAUVACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "GISACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGALDESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGALDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PLATNAME1",
+   "type": "esriFieldTypeString",
+   "alias": "PLATNAME1",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PLATNAME2",
+   "type": "esriFieldTypeString",
+   "alias": "PLATNAME2",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PLATBOOK",
+   "type": "esriFieldTypeString",
+   "alias": "PLATBOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSTRUMENT",
+   "type": "esriFieldTypeString",
+   "alias": "INSTRUMENT",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXID",
+   "type": "esriFieldTypeString",
+   "alias": "TAXID",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDIST",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MUNICORP",
+   "type": "esriFieldTypeString",
+   "alias": "MUNICORP",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOL",
+   "type": "esriFieldTypeString",
+   "alias": "SCHOOL",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeInteger",
+   "alias": "LUC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDUSE",
+   "type": "esriFieldTypeString",
+   "alias": "LANDUSE",
+   "sqlType": "sqlTypeOther",
+   "length": 55,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "CLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROUTING",
+   "type": "esriFieldTypeString",
+   "alias": "ROUTING",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROUTEMAP",
+   "type": "esriFieldTypeString",
+   "alias": "ROUTEMAP",
+   "sqlType": "sqlTypeOther",
+   "length": 13,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROUTEID",
+   "type": "esriFieldTypeString",
+   "alias": "ROUTEID",
+   "sqlType": "sqlTypeOther",
+   "length": 21,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NHID",
+   "type": "esriFieldTypeString",
+   "alias": "NHID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NHNAME",
+   "type": "esriFieldTypeString",
+   "alias": "NHNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 112,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UTILITIES",
+   "type": "esriFieldTypeString",
+   "alias": "UTILITIES",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELLING",
+   "type": "esriFieldTypeString",
+   "alias": "DWELLING",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YEARBUILT",
+   "type": "esriFieldTypeInteger",
+   "alias": "YEARBUILT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STORIES",
+   "type": "esriFieldTypeString",
+   "alias": "STORIES",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SFLA",
+   "type": "esriFieldTypeInteger",
+   "alias": "SFLA",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ROOMS",
+   "type": "esriFieldTypeInteger",
+   "alias": "ROOMS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BEDROOMS",
+   "type": "esriFieldTypeInteger",
+   "alias": "BEDROOMS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MKTLNDVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "MKTLNDVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAUVLNDVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "CAUVLNDVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MKTIMPVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "MKTIMPVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MKTTOTVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "MKTTOTVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NETTOTVAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "NETTOTVAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TIF",
+   "type": "esriFieldTypeString",
+   "alias": "TIF",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAUV",
+   "type": "esriFieldTypeString",
+   "alias": "CAUV",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNEROCC",
+   "type": "esriFieldTypeString",
+   "alias": "OWNEROCC",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOMESTEAD",
+   "type": "esriFieldTypeString",
+   "alias": "HOMESTEAD",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BANKRUPTCY",
+   "type": "esriFieldTypeString",
+   "alias": "BANKRUPTCY",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CERTDELQ",
+   "type": "esriFieldTypeString",
+   "alias": "CERTDELQ",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FORECLOSURE",
+   "type": "esriFieldTypeString",
+   "alias": "FORECLOSURE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXLIEN",
+   "type": "esriFieldTypeString",
+   "alias": "TAXLIEN",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1FROM",
+   "type": "esriFieldTypeString",
+   "alias": "T1FROM",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1TO",
+   "type": "esriFieldTypeString",
+   "alias": "T1TO",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "T1DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1XFERTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T1XFERTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1DEEDTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T1DEEDTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1DEEDLINK",
+   "type": "esriFieldTypeString",
+   "alias": "T1DEEDLINK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1SALEAMT",
+   "type": "esriFieldTypeDouble",
+   "alias": "T1SALEAMT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1VALID",
+   "type": "esriFieldTypeString",
+   "alias": "T1VALID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T1PARCELS",
+   "type": "esriFieldTypeInteger",
+   "alias": "T1PARCELS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2FROM",
+   "type": "esriFieldTypeString",
+   "alias": "T2FROM",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2TO",
+   "type": "esriFieldTypeString",
+   "alias": "T2TO",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "T2DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2XFERTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T2XFERTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2DEEDTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T2DEEDTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2DEEDLINK",
+   "type": "esriFieldTypeString",
+   "alias": "T2DEEDLINK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2SALEAMT",
+   "type": "esriFieldTypeDouble",
+   "alias": "T2SALEAMT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2VALID",
+   "type": "esriFieldTypeString",
+   "alias": "T2VALID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T2PARCELS",
+   "type": "esriFieldTypeInteger",
+   "alias": "T2PARCELS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3FROM",
+   "type": "esriFieldTypeString",
+   "alias": "T3FROM",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3TO",
+   "type": "esriFieldTypeString",
+   "alias": "T3TO",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "T3DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3XFERTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T3XFERTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3DEEDTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "T3DEEDTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3DEEDLINK",
+   "type": "esriFieldTypeString",
+   "alias": "T3DEEDLINK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3SALEAMT",
+   "type": "esriFieldTypeDouble",
+   "alias": "T3SALEAMT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3VALID",
+   "type": "esriFieldTypeString",
+   "alias": "T3VALID",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "T3PARCELS",
+   "type": "esriFieldTypeInteger",
+   "alias": "T3PARCELS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILADDR",
+   "type": "esriFieldTypeString",
+   "alias": "MAILADDR",
+   "sqlType": "sqlTypeOther",
+   "length": 110,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILCAREOF",
+   "type": "esriFieldTypeString",
+   "alias": "MAILCAREOF",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILATTN",
+   "type": "esriFieldTypeString",
+   "alias": "MAILATTN",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILCITY",
+   "type": "esriFieldTypeString",
+   "alias": "MAILCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILST",
+   "type": "esriFieldTypeString",
+   "alias": "MAILST",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILZIP",
+   "type": "esriFieldTypeString",
+   "alias": "MAILZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILZIP4",
+   "type": "esriFieldTypeString",
+   "alias": "MAILZIP4",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMBOFORM",
+   "type": "esriFieldTypeString",
+   "alias": "COMBOFORM",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDLANG",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDLANG",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SPLITLIST",
+   "type": "esriFieldTypeString",
+   "alias": "SPLITLIST",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EPINCOUNT",
+   "type": "esriFieldTypeInteger",
+   "alias": "EPINCOUNT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "URL",
+   "type": "esriFieldTypeString",
+   "alias": "URL",
+   "sqlType": "sqlTypeOther",
+   "length": 84,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 29,
+    "PARCEL": "001-000024-00.001",
+    "OWNERNAME": "ASHBROOK RICHARD & CHRISTINE",
+    "SITEADDR": "7860 BENNER RD ",
+    "SITEADDRNO": "7860",
+    "SITESTREET": "BENNER RD",
+    "SITECITY": "JOHNSTOWN",
+    "SITEZIP": "43031",
+    "TAXACRES": 5.02,
+    "CAUVACRES": 0,
+    "GISACRES": 5.01796159888048,
+    "LEGALDESC": "5.023 AC LOT 1 & 2 WEST DIV R14 T4 Q3",
+    "PLATNAME1": null,
+    "PLATNAME2": null,
+    "PLATBOOK": null,
+    "INSTRUMENT": "729-0395",
+    "TAXID": "001",
+    "TAXDIST": "001: BENNINGTON T-NRDGE LSD",
+    "TOWNSHIP": "BENNINGTON",
+    "MUNICORP": null,
+    "SCHOOL": "NORTHRIDGE LSD",
+    "LUC": 511,
+    "LANDUSE": "511: Single family unplatted 0-09.9",
+    "CLASS": "Residential",
+    "ROUTING": "001-006.00-133.000",
+    "ROUTEMAP": "6",
+    "ROUTEID": "133",
+    "NHID": "06700",
+    "NHNAME": "06700: Bennington Twp",
+    "UTILITIES": "278 - Electric Well Septic",
+    "DWELLING": "Single Family",
+    "YEARBUILT": 1886,
+    "STORIES": "2",
+    "SFLA": 1692,
+    "ROOMS": 5,
+    "BEDROOMS": 3,
+    "MKTLNDVAL": 87800,
+    "CAUVLNDVAL": 0,
+    "MKTIMPVAL": 123500,
+    "MKTTOTVAL": 211300,
+    "NETTOTVAL": 211300,
+    "TIF": "No",
+    "CAUV": "No",
+    "OWNEROCC": "Yes",
+    "HOMESTEAD": "No",
+    "BANKRUPTCY": "No",
+    "CERTDELQ": "No",
+    "FORECLOSURE": "No",
+    "TAXLIEN": "No",
+    "T1FROM": null,
+    "T1TO": null,
+    "T1DATE": null,
+    "T1XFERTYPE": null,
+    "T1DEEDTYPE": null,
+    "T1DEEDLINK": null,
+    "T1SALEAMT": null,
+    "T1VALID": null,
+    "T1PARCELS": null,
+    "T2FROM": null,
+    "T2TO": null,
+    "T2DATE": null,
+    "T2XFERTYPE": null,
+    "T2DEEDTYPE": null,
+    "T2DEEDLINK": null,
+    "T2SALEAMT": null,
+    "T2VALID": null,
+    "T2PARCELS": null,
+    "T3FROM": null,
+    "T3TO": null,
+    "T3DATE": null,
+    "T3XFERTYPE": null,
+    "T3DEEDTYPE": null,
+    "T3DEEDLINK": null,
+    "T3SALEAMT": null,
+    "T3VALID": null,
+    "T3PARCELS": null,
+    "MAILADDR": "7860 BENNER RD ",
+    "MAILCAREOF": null,
+    "MAILATTN": null,
+    "MAILCITY": "JOHNSTOWN",
+    "MAILST": "OH",
+    "MAILZIP": "43031",
+    "MAILZIP4": null,
+    "COMBOFORM": "No",
+    "DEEDLANG": "No",
+    "SPLITLIST": "No",
+    "EPINCOUNT": 1,
+    "URL": "https://ontrac.lickingcounty.gov/?p=001-000024-00.001",
+    "GlobalID": "35d56e2e-4001-4f9a-a343-a1d41555858f",
+    "Shape__Area": 218582.4072265625,
+    "Shape__Length": 1875.8923060860998
+   }
+  }
+ ]
+}

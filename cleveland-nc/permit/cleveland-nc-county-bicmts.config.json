@@ -1,0 +1,11 @@
+{
+  "key": "cleveland-nc-county-bicmts",
+  "name": "Cleveland County Building Inspections permit search",
+  "vendor": "custom",
+  "state": "NC",
+  "county": "cleveland",
+  "fips": "37045",
+  "endpoint": "https://www.clevelandcounty.com/ccbicmts/bicmts_search.php?page=search",
+  "status": "recorded",
+  "reason": "Recorded: the PHPRunner inquiry (www.clevelandcounty.com/ccbicmts/bicmts_list.php) is a table of permit COMMENTS (Permit Number, Seq, Comments, Date Modified, Applicant Address - empty in every row seen), 7888 rows for numbers containing '26'; newest comments 2026-12-09 (e.g. BP00189260 seq 3 'DISAPPROVED. ORIGINAL HOME STILL STANDING'). It prints no permit type, status, issue date, site address or parcel number, so a Property Improvement record cannot be built or linked (3 requests). Note: the page also carries injected spam text (the site looks compromised); not followed."
+}

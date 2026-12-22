@@ -1,0 +1,21 @@
+{
+  "countyName": "Anderson",
+  "state": "SC",
+  "fips": "45007",
+  "layer": "https://propertyviewer.andersoncountysc.org/arcgis/rest/services/PropertyViewer/MapServer/36/query",
+  "idField": "TMS",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "DESCRIPTIO"
+    ],
+    "market_value": "MRKT_VALUE",
+    "sale_price": "SALE_PRICE",
+    "deed_book": "DBOOK",
+    "deed_page": "DPAGE",
+    "owner": [
+      "TAXOWNSTR"
+    ],
+    "situs": "PHYS_ADDR"
+  }
+}

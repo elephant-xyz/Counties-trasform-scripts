@@ -1,0 +1,38 @@
+{
+  "key": "bristol-ma-attleboro-permiteyes",
+  "name": "Town of Attleboro PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "bristol",
+  "countyName": "Bristol",
+  "fips": "25005",
+  "endpoint": "https://permiteyes.us/attleboro/ajax/getpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 bristol-ma/permit/bristol-ma-attleboro-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "COC",
+    "Insp.",
+    "Fee",
+    "Sign Off",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Site Address",
+    "Applicant",
+    "Owner",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    "Att."
+  ],
+  "city": "ATTLEBORO",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=16",
+    "source": "county-scripts bristol-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 16"
+  }
+}

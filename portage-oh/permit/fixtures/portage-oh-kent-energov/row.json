@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OH",
+ "county": "portage",
+ "sourceKey": "portage-oh-kent-energov",
+ "permitNumber": "BLDC2026-00324",
+ "requestIdentifier": "portage-oh-kent-energov:BLDC2026-00324",
+ "recordDate": "2026-04-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cityofkentoh-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDC2026-00324\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:56:51.158Z"
+ }
+}

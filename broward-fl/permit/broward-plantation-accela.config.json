@@ -1,0 +1,11 @@
+{
+  "key": "broward-plantation-accela",
+  "name": "City of Plantation Accela",
+  "vendor": "accela",
+  "state": "FL",
+  "county": "broward",
+  "fips": "12011",
+  "endpoint": "https://aca.plantation.org/CitizenAccess/Cap/CapHome.aspx?TabName=Building&module=Building",
+  "status": "recorded",
+  "reason": "Blocked: the Accela search page (aca.plantation.org/CitizenAccess/Cap/CapHome.aspx?module=Building) embeds Cloudflare's bot-detection script (/cdn-cgi/challenge-platform/scripts/jsd/main.js); the shared accela code (permit/accela.js refuseHumanCheck) refuses it as a human check and stops after 2 requests (robots.txt, search page). Rule: never bypass a bot check; stricter outcome taken. No script committed."
+}

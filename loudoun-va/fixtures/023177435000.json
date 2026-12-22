@@ -1,0 +1,152 @@
+{
+ "displayFieldName": "PA_SUBD_NAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PA_TYPE": "PA_TYPE",
+  "PA_PLAT_NUM": "PA_PLAT_NUM",
+  "PA_SUBD_NAME": "PA_SUBD_NAME",
+  "PA_LEGAL_SQFT": "PA_LEGAL_SQFT",
+  "VPC_PARCEL_KEY": "VPC_PARCEL_KEY",
+  "VPC_TXMP": "VPC_TXMP",
+  "VPC_PRI_STR_ADDR": "VPC_PRI_STR_ADDR",
+  "VPC_PRI_CTYST": "VPC_PRI_CTYST",
+  "VPC_LOT": "VPC_LOT",
+  "VPC_RES_COM": "VPC_RES_COM",
+  "VPC_PRIZONE_SUBCD": "VPC_PRIZONE_SUBCD",
+  "VPC_PROJ_APL_KEY": "VPC_PROJ_APL_KEY",
+  "VPC_ELECDIST_SUBCD": "VPC_ELECDIST_SUBCD",
+  "VPC_MULTIZONE_FLG": "VPC_MULTIZONE_FLG",
+  "SHAPE_Length": "SHAPE_Length",
+  "SHAPE_Area": "SHAPE_Area",
+  "VPC_REC_NBR": "VPC_REC_NBR"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PA_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "PA_TYPE",
+   "length": 1
+  },
+  {
+   "name": "PA_PLAT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "PA_PLAT_NUM",
+   "length": 9
+  },
+  {
+   "name": "PA_SUBD_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "PA_SUBD_NAME",
+   "length": 30
+  },
+  {
+   "name": "PA_LEGAL_SQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "PA_LEGAL_SQFT"
+  },
+  {
+   "name": "VPC_PARCEL_KEY",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_PARCEL_KEY",
+   "length": 18
+  },
+  {
+   "name": "VPC_TXMP",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_TXMP",
+   "length": 14
+  },
+  {
+   "name": "VPC_PRI_STR_ADDR",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_PRI_STR_ADDR",
+   "length": 60
+  },
+  {
+   "name": "VPC_PRI_CTYST",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_PRI_CTYST",
+   "length": 35
+  },
+  {
+   "name": "VPC_LOT",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_LOT",
+   "length": 10
+  },
+  {
+   "name": "VPC_RES_COM",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_RES_COM",
+   "length": 1
+  },
+  {
+   "name": "VPC_PRIZONE_SUBCD",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_PRIZONE_SUBCD",
+   "length": 6
+  },
+  {
+   "name": "VPC_PROJ_APL_KEY",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_PROJ_APL_KEY",
+   "length": 20
+  },
+  {
+   "name": "VPC_ELECDIST_SUBCD",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_ELECDIST_SUBCD",
+   "length": 6
+  },
+  {
+   "name": "VPC_MULTIZONE_FLG",
+   "type": "esriFieldTypeString",
+   "alias": "VPC_MULTIZONE_FLG",
+   "length": 1
+  },
+  {
+   "name": "SHAPE_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE_Length"
+  },
+  {
+   "name": "SHAPE_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE_Area"
+  },
+  {
+   "name": "VPC_REC_NBR",
+   "type": "esriFieldTypeInteger",
+   "alias": "VPC_REC_NBR"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 15388,
+    "PA_TYPE": "B",
+    "PA_PLAT_NUM": "1979-0001",
+    "PA_SUBD_NAME": "FOREST RIDGE",
+    "PA_LEGAL_SQFT": 10018.8,
+    "VPC_PARCEL_KEY": "023177435000      ",
+    "VPC_TXMP": "/95/A4A///383/",
+    "VPC_PRI_STR_ADDR": "157 APPLEGATE DR                                            ",
+    "VPC_PRI_CTYST": "STERLING VA 20164                  ",
+    "VPC_LOT": "383       ",
+    "VPC_RES_COM": "R",
+    "VPC_PRIZONE_SUBCD": "R2    ",
+    "VPC_PROJ_APL_KEY": "                    ",
+    "VPC_ELECDIST_SUBCD": "STRLNG",
+    "VPC_MULTIZONE_FLG": "N",
+    "SHAPE_Length": 410.74597932466946,
+    "SHAPE_Area": 10029.811867280743,
+    "VPC_REC_NBR": 5624368
+   }
+  }
+ ]
+}

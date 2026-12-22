@@ -1,0 +1,14 @@
+{
+  "key": "orange-fl-winter-park-energov",
+  "name": "City of Winter Park EnerGov Self Service",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "orange",
+  "countyName": "Orange",
+  "fips": "12095",
+  "endpoint": "https://selfservice.cityofwinterpark.org/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 orange-fl/permit/orange-fl-winter-park-energov.js",
+  "skip": "county already has property_improvement on Atlas",
+  "status": "recorded",
+  "reason": "Skipped: the county's Atlas page already has property_improvement (work/atlas_groups.json)."
+}

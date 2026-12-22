@@ -36,7 +36,8 @@ describe("Cobb qPublic capture helpers", () => {
     expect(hasSummarySection(`<html>${heading("Composite Summary")}${heading("Owner")}</html>`)).toBe(true);
     expect(hasSummarySection(`<html><a>Composite Summary</a>${heading("Map")}</html>`)).toBe(false);
     expect(classifyPage({ title: "Just a moment...", html: "<div id=cf-chl-widget></div>" })).toBe("challenge");
-    expect(classifyPage({ title: "qPublic.net - Cobb County, GA", html: "<p>not found</p>" })).toBe("not-report");
+    expect(classifyPage({ title: "qPublic - Cobb County, GA - Report", html: "<p>loading</p>" })).toBe("not-ready");
+    expect(classifyPage({ title: "qPublic - Cobb County, GA - Report: 01234567890", html: "<p>half</p>" })).toBe("partial-report");
   });
 
   // Page chrome around the report: scripts (one holding a literal "</main>"),

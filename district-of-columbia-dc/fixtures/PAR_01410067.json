@@ -1,0 +1,1428 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "GLOBALID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "MAR_ID",
+   "alias": "Master Address Repository Identifier",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "RECORDATION_DT",
+   "alias": "Recordation Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "SQUARE",
+   "alias": "Square",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "SUFFIX",
+   "alias": "Suffix",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "RES",
+   "alias": "Reservation",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PAR",
+   "alias": "Parcel",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "LOT",
+   "alias": "Lot",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "LOT_TYPE",
+   "alias": "Lot Type",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "OF_LOT_SEQ",
+   "alias": "Of Lot Sequence",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "BOOK_NUM",
+   "alias": "Book Number",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "PAGE_NUM",
+   "alias": "Page Number",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "UNDERLIES_CONDO",
+   "alias": "Underlies Condo",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "CONDO_BOOK_NUM",
+   "alias": "Condo Book Number",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "CONDO_PAGE_NUM",
+   "alias": "Condo Page Number",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "EFFECTIVETAXYEAR",
+   "alias": "Effective Tax Year",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "QUADRANT",
+   "alias": "Quadrant",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "COL",
+   "alias": "Common Ownership",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "SSL",
+   "alias": "Square, Suffix, Lot",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "ARN",
+   "alias": "Assessor ID Number",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "ASRNAME",
+   "alias": "Assessor Name",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "PROPTYPE",
+   "alias": "Property Type",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "TRIGROUP",
+   "alias": "Triennial Tax Assessment Group",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "USECODE",
+   "alias": "Use Code",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "LANDAREA",
+   "alias": "Land Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PRMSWARD",
+   "alias": "Premise Ward",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "PREMISEADD",
+   "alias": "Premise Address",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "NBHD",
+   "alias": "Neighborhood Assessment Code",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "NBHDNAME",
+   "alias": "Neighborhood Assessment Name",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "SUBNBHD",
+   "alias": "Sub-Neighborhood Assessment Name",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "UNITNUMBER",
+   "alias": "Unit Number",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "OWNERNAME",
+   "alias": "Owner Name",
+   "type": "esriFieldTypeString",
+   "length": 70
+  },
+  {
+   "name": "CAREOFNAME",
+   "alias": "Care Of Name",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "ADDRESS1",
+   "alias": "Tax Billing Address",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "ADDRESS2",
+   "alias": "Tax Billing Address 2",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "CITYSTZIP",
+   "alias": "City, State, Zip",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "OLDLAND",
+   "alias": "Old Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "OLDIMPR",
+   "alias": "Old Improvemnet Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "OLDTOTAL",
+   "alias": "Old Total Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NEWLAND",
+   "alias": "Proposed Land value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NEWIMPR",
+   "alias": "Proposed Improvement Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "NEWTOTAL",
+   "alias": "Proposed Total Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PHASELAND",
+   "alias": "Current Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PHASEBUILD",
+   "alias": "Current Build Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PARTPART",
+   "alias": "Not Part and Part",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "VACLNDUSE",
+   "alias": "Vacant Land Use",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "LOWNUMBER",
+   "alias": "Low House Number",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "STREETNAME",
+   "alias": "Street Name",
+   "type": "esriFieldTypeString",
+   "length": 40
+  },
+  {
+   "name": "QDRNTNAME",
+   "alias": "Quadrant Name",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "DELCODE",
+   "alias": "Delete Code",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "HSTDCODE",
+   "alias": "Homestead Code",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "CLASSTYPE",
+   "alias": "Class Type",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "TAXRATE",
+   "alias": "Tas Rate",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIXEDUSE",
+   "alias": "Mixed Use",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "MIX1TXTYPE",
+   "alias": "Mix 1 Tax Type",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "MIX1CLASS",
+   "alias": "Mix 1 Class",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "MIX1RATE",
+   "alias": "Mix 1 Rate",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX1LNDPCT",
+   "alias": "Mix 1 Land Percentage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX1LNDVAL",
+   "alias": "Mix 1 Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX1BLDPCT",
+   "alias": "Mix 1 Building Percentage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX1BLDVAL",
+   "alias": "Mix 1 Building Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX2TXTYPE",
+   "alias": "Mix 2 Tax Type",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "MIX2CLASS",
+   "alias": "Mix 2 Class",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "MIX2RATE",
+   "alias": "Mix 2 Rate",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX2LNDPCT",
+   "alias": "Mix 2 Land Percentage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX2LNDVAL",
+   "alias": "Mix 2 Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX2BLDPCT",
+   "alias": "Mix 2 Building Percentage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "MIX2BLDVAL",
+   "alias": "Mix 2 Building Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "OWNOCCT",
+   "alias": "Owner-Occupied Units",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "COOPUNITS",
+   "alias": "Occupied Co-Op Units",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PCHILDCODE",
+   "alias": "Parent Child Code",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "ABTLOTCODE",
+   "alias": "Abutting Lot SSL",
+   "type": "esriFieldTypeString",
+   "length": 12
+  },
+  {
+   "name": "SALEPRICE",
+   "alias": "Sale Price",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "SALEDATE",
+   "alias": "Sale Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "INSTNO",
+   "alias": "Instrument Number",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "ACCEPTCODE",
+   "alias": "Acceptance Code",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "SALETYPE",
+   "alias": "Sale Type",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "MORTGAGECO",
+   "alias": "Mortgage Company Key",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "ASSESSMENT",
+   "alias": "Assessment",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ANNUALTAX",
+   "alias": "Annual Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "EXTRACTDAT",
+   "alias": "Extract Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "CAPCURR",
+   "alias": "Assessment Cap For Current Year",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CAPPROP",
+   "alias": "Assessment Cap For Proposed Year",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1YEAR",
+   "alias": "Current Year Description (1st Half)",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CY1TXSALE",
+   "alias": "Current Year Tax Sale Flag (1st Half)",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "CY1TAX",
+   "alias": "Current Year Tax (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1PEN",
+   "alias": "Current Year Penalty (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1INT",
+   "alias": "Current Year Interest (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1FEE",
+   "alias": "Current Year Fee (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1TOTDUE",
+   "alias": "Current Year Total Due (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1COLL",
+   "alias": "Current Year Collection (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1BAL",
+   "alias": "Current Year Balance (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY1CR",
+   "alias": "Current Year Credits Received (1st Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2YEAR",
+   "alias": "Current Year Description (2nd Half)",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CY2TXSALE",
+   "alias": "Current Year Tax Sale Flag (2nd Half)",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CY2TAX",
+   "alias": "Current Year Tax (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2PEN",
+   "alias": "Current Year Penalty (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2INT",
+   "alias": "Current Year Interest (2ndHalf)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2FEE",
+   "alias": "Current Year Fee (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2TOTDUE",
+   "alias": "Current Year Total Due (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2COLL",
+   "alias": "Current Year Collection (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2BAL",
+   "alias": "Current Year Balance (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CY2CR",
+   "alias": "Current Year Credits Received (2nd Half)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1YEAR",
+   "alias": "Prior Year 1 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY1TXSALE",
+   "alias": "Prior Year 1 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY1TAX",
+   "alias": "Prior Year 1 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1PEN",
+   "alias": "Prior Year 1 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1INT",
+   "alias": "Prior Year 1 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1FEE",
+   "alias": "Prior Year 1 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1TOTDUE",
+   "alias": "Prior Year 1 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1COLL",
+   "alias": "Prior Year 1 Collection",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "PY1BAL",
+   "alias": "Prior Year 1 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY1CR",
+   "alias": "Prior Year 1 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2YEAR",
+   "alias": "Prior Year 2 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY2TXSALE",
+   "alias": "Prior Year 2 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY2TAX",
+   "alias": "Prior Year 2 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2PEN",
+   "alias": "Prior Year 2 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2INT",
+   "alias": "Prior Year 2 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2FEE",
+   "alias": "Prior Year 2 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2TOTDUE",
+   "alias": "Prior Year 2 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2COLL",
+   "alias": "Prior Year 2 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2BAL",
+   "alias": "Prior Year 2 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY2CR",
+   "alias": "Prior Year 2 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3YEAR",
+   "alias": "Prior Year 3 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY3TXSALE",
+   "alias": "Prior Year 3 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY3TAX",
+   "alias": "Prior Year 3 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3PEN",
+   "alias": "Prior Year 3 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3INT",
+   "alias": "Prior Year 3 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3FEE",
+   "alias": "Prior Year 3 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3TOTDUE",
+   "alias": "Prior Year 3 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3COLL",
+   "alias": "Prior Year 3 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3BAL",
+   "alias": "Prior Year 3 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY3CR",
+   "alias": "Prior Year 3 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4YEAR",
+   "alias": "Prior Year 4 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY4TXSALE",
+   "alias": "Prior Year 4 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY4TAX",
+   "alias": "Prior Year 4 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4PEN",
+   "alias": "Prior Year 4 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4INT",
+   "alias": "Prior Year 4 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4FEE",
+   "alias": "Prior Year 4 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4TOTDUE",
+   "alias": "Prior Year 4 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4COLL",
+   "alias": "Prior Year 4 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4BAL",
+   "alias": "Prior Year 4 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY4CR",
+   "alias": "Prior Year 4 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5YEAR",
+   "alias": "Prior Year 5 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY5TXSALE",
+   "alias": "Prior Year 5 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY5TAX",
+   "alias": "Prior Year 5 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5PEN",
+   "alias": "Prior Year 5 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5INT",
+   "alias": "Prior Year 5 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5FEE",
+   "alias": "Prior Year 5 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5TOTDUE",
+   "alias": "Prior Year 5 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5COLL",
+   "alias": "Prior Year 5 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5BAL",
+   "alias": "Prior Year 5 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY5CR",
+   "alias": "Prior Year 5 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6YEAR",
+   "alias": "Prior Year 6 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY6TXSALE",
+   "alias": "Prior Year 6 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY6TAX",
+   "alias": "Prior Year 6 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6PEN",
+   "alias": "Prior Year 6 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6INT",
+   "alias": "Prior Year 6 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6FEE",
+   "alias": "Prior Year 6 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6TOTDUE",
+   "alias": "Prior Year 6 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6COLL",
+   "alias": "Prior Year 6 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6BAL",
+   "alias": "Prior Year 6 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY6CR",
+   "alias": "Prior Year 6 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7YEAR",
+   "alias": "Prior Year 7 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY7TXSALE",
+   "alias": "Prior Year 7 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY7TAX",
+   "alias": "Prior Year 7 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7PEN",
+   "alias": "Prior Year 7 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7INT",
+   "alias": "Prior Year 7 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7FEE",
+   "alias": "Prior Year 7 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7TOTDUE",
+   "alias": "Prior Year 7 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7COLL",
+   "alias": "Prior Year 7 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7BAL",
+   "alias": "Prior Year 7 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY7CR",
+   "alias": "Prior Year 7 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8YEAR",
+   "alias": "Prior Year 8 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY8TXSALE",
+   "alias": "Prior Year 8 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY8TAX",
+   "alias": "Prior Year 8 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8PEN",
+   "alias": "Prior Year 8 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8INT",
+   "alias": "Prior Year 8 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8FEE",
+   "alias": "Prior Year 8 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8TOTDUE",
+   "alias": "Prior Year 8 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8COLL",
+   "alias": "Prior Year 8 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8BAL",
+   "alias": "Prior Year 8 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY8CR",
+   "alias": "Prior Year 8 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9YEAR",
+   "alias": "Prior Year 9 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY9TXSALE",
+   "alias": "Prior Year 9 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY9TAX",
+   "alias": "Prior Year 9 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9PEN",
+   "alias": "Prior Year 9 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9INT",
+   "alias": "Prior Year 9 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9FEE",
+   "alias": "Prior Year 9 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9TOTDUE",
+   "alias": "Prior Year 9 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9COLL",
+   "alias": "Prior Year 9 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9BAL",
+   "alias": "Prior Year 9 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY9CR",
+   "alias": "Prior Year 9 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10YEAR",
+   "alias": "Prior Year 10 Description",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY10TXSALE",
+   "alias": "Prior Year 10 Tax Sale Flag",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "PY10TAX",
+   "alias": "Prior Year 10 Tax",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10PEN",
+   "alias": "Prior Year 10 Penalty",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10INT",
+   "alias": "Prior Year 10 Interest",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10FEE",
+   "alias": "Prior Year 10 Fee",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10TOTDUE",
+   "alias": "Prior Year 10 Total Due",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10COLL",
+   "alias": "Prior Year 10 Collection",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10BAL",
+   "alias": "Prior Year 10 Balance",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PY10CR",
+   "alias": "Prior Year 10 Credits Received",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "OWNNAME2",
+   "alias": "Owner Name 2",
+   "type": "esriFieldTypeString",
+   "length": 70
+  },
+  {
+   "name": "DEEDS",
+   "alias": "Deeds",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CONDOLOT",
+   "alias": "Condo Lot",
+   "type": "esriFieldTypeString",
+   "length": 1
+  },
+  {
+   "name": "CONDO_REGIME_NUM",
+   "alias": "Condo Regime Number",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "CREATEDBYRECORD",
+   "alias": "Created By Record",
+   "type": "esriFieldTypeGUID",
+   "length": 38
+  },
+  {
+   "name": "RETIREDBYRECORD",
+   "alias": "Retired By Record",
+   "type": "esriFieldTypeGUID",
+   "length": 38
+  },
+  {
+   "name": "STATEDAREA",
+   "alias": "Stated Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STATEDAREAUNIT",
+   "alias": "Stated Area Unit",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "CALCULATEDAREA",
+   "alias": "Calculated Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CREATED_DATE",
+   "alias": "Created Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "LAST_EDITED_DATE",
+   "alias": "Modified Date",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ISHISTORIC",
+   "alias": "Is Historic",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "RECORD",
+   "alias": "Record",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "RETIRING_RECORD",
+   "alias": "Retiring Record",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "SE_ANNO_CAD_DATA",
+   "alias": "SE_ANNO_CAD_DATA",
+   "type": "esriFieldTypeBlob"
+  },
+  {
+   "name": "GLOBALID",
+   "alias": "GLOBALID",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 21790005,
+    "MAR_ID": null,
+    "RECORDATION_DT": null,
+    "SQUARE": "PAR",
+    "SUFFIX": "0141",
+    "RES": null,
+    "PAR": "0141",
+    "LOT": "0067",
+    "LOT_TYPE": 6,
+    "OF_LOT_SEQ": 0,
+    "BOOK_NUM": "3188 & 121",
+    "PAGE_NUM": "Y & 26",
+    "UNDERLIES_CONDO": null,
+    "CONDO_BOOK_NUM": null,
+    "CONDO_PAGE_NUM": null,
+    "EFFECTIVETAXYEAR": null,
+    "QUADRANT": "NE",
+    "COL": "Y",
+    "SSL": "PAR 01410067",
+    "ARN": "429",
+    "ASRNAME": "OLUBUSAYO OJO",
+    "PROPTYPE": "Industrial-Warehouse (1 Story)",
+    "TRIGROUP": null,
+    "USECODE": "074",
+    "LANDAREA": 8717.0,
+    "PRMSWARD": "5",
+    "PREMISEADD": "1216 MOUNT OLIVET RD NE WASHINGTON DC 20002",
+    "NBHD": "005",
+    "NBHDNAME": "Brentwood",
+    "SUBNBHD": "C",
+    "UNITNUMBER": null,
+    "OWNERNAME": "1352/1354 CORPORATION",
+    "CAREOFNAME": null,
+    "ADDRESS1": "2120 W VIRGINIA AVE NE",
+    "ADDRESS2": null,
+    "CITYSTZIP": "WASHINGTON DC 20002-1834",
+    "OLDLAND": 537930.0,
+    "OLDIMPR": 513470.0,
+    "OLDTOTAL": 1051400.0,
+    "NEWLAND": 537930.0,
+    "NEWIMPR": 655860.0,
+    "NEWTOTAL": 1193790.0,
+    "PHASELAND": 537930.0,
+    "PHASEBUILD": 646820.0,
+    "PARTPART": "N",
+    "VACLNDUSE": null,
+    "LOWNUMBER": "1216",
+    "STREETNAME": "MOUNT OLIVET RD",
+    "QDRNTNAME": "NE",
+    "DELCODE": "N",
+    "HSTDCODE": null,
+    "CLASSTYPE": "2",
+    "TAXRATE": 1.65,
+    "MIXEDUSE": null,
+    "MIX1TXTYPE": null,
+    "MIX1CLASS": null,
+    "MIX1RATE": 0.0,
+    "MIX1LNDPCT": 0.0,
+    "MIX1LNDVAL": 0.0,
+    "MIX1BLDPCT": 0.0,
+    "MIX1BLDVAL": 0.0,
+    "MIX2TXTYPE": null,
+    "MIX2CLASS": null,
+    "MIX2RATE": 0.0,
+    "MIX2LNDPCT": 0.0,
+    "MIX2LNDVAL": 0.0,
+    "MIX2BLDPCT": 0.0,
+    "MIX2BLDVAL": 0.0,
+    "OWNOCCT": 0.0,
+    "COOPUNITS": 0.0,
+    "PCHILDCODE": null,
+    "ABTLOTCODE": null,
+    "SALEPRICE": 170000.0,
+    "SALEDATE": 1143608400000,
+    "INSTNO": null,
+    "ACCEPTCODE": "Market Sale",
+    "SALETYPE": "Improved",
+    "MORTGAGECO": null,
+    "ASSESSMENT": 1184750.0,
+    "ANNUALTAX": 19548.38,
+    "EXTRACTDAT": 1796360400000,
+    "CAPCURR": 1184750.0,
+    "CAPPROP": 1193790.0,
+    "CY1YEAR": "2026",
+    "CY1TXSALE": null,
+    "CY1TAX": 9774.19,
+    "CY1PEN": 977.42,
+    "CY1INT": 1319.49,
+    "CY1FEE": 1954.84,
+    "CY1TOTDUE": 14025.94,
+    "CY1COLL": 0.0,
+    "CY1BAL": 14025.94,
+    "CY1CR": 0.0,
+    "CY2YEAR": "2026",
+    "CY2TXSALE": null,
+    "CY2TAX": 9774.19,
+    "CY2PEN": 977.42,
+    "CY2INT": 439.83,
+    "CY2FEE": 0.0,
+    "CY2TOTDUE": 11191.44,
+    "CY2COLL": 0.0,
+    "CY2BAL": 11191.44,
+    "CY2CR": 0.0,
+    "PY1YEAR": "2025",
+    "PY1TXSALE": null,
+    "PY1TAX": 17348.1,
+    "PY1PEN": 1734.8,
+    "PY1INT": 4683.96,
+    "PY1FEE": 1734.81,
+    "PY1TOTDUE": 25501.67,
+    "PY1COLL": 0,
+    "PY1BAL": 25501.67,
+    "PY1CR": 0.0,
+    "PY2YEAR": "2024",
+    "PY2TXSALE": "RS",
+    "PY2TAX": 16140.3,
+    "PY2PEN": 807.02,
+    "PY2INT": 3268.35,
+    "PY2FEE": 2194.03,
+    "PY2TOTDUE": 22409.7,
+    "PY2COLL": 9684.18,
+    "PY2BAL": 12725.52,
+    "PY2CR": 0.0,
+    "PY3YEAR": "2023",
+    "PY3TXSALE": null,
+    "PY3TAX": 16017.06,
+    "PY3PEN": 1601.7,
+    "PY3INT": 2282.47,
+    "PY3FEE": 1601.71,
+    "PY3TOTDUE": 21502.94,
+    "PY3COLL": 21502.94,
+    "PY3BAL": 0.0,
+    "PY3CR": 0.0,
+    "PY4YEAR": "2022",
+    "PY4TXSALE": null,
+    "PY4TAX": 15702.4,
+    "PY4PEN": 785.12,
+    "PY4INT": 1059.93,
+    "PY4FEE": 1570.24,
+    "PY4TOTDUE": 19117.69,
+    "PY4COLL": 19117.69,
+    "PY4BAL": 0.0,
+    "PY4CR": 991.31,
+    "PY5YEAR": "2021",
+    "PY5TXSALE": null,
+    "PY5TAX": 15513.96,
+    "PY5PEN": 1551.4,
+    "PY5INT": 1470.25,
+    "PY5FEE": 1551.4,
+    "PY5TOTDUE": 20087.01,
+    "PY5COLL": 20087.01,
+    "PY5BAL": 0.0,
+    "PY5CR": 0.0,
+    "PY6YEAR": "2020",
+    "PY6TXSALE": null,
+    "PY6TAX": 14653.82,
+    "PY6PEN": 1465.38,
+    "PY6INT": 3846.54,
+    "PY6FEE": 0.0,
+    "PY6TOTDUE": 19965.74,
+    "PY6COLL": 19965.74,
+    "PY6BAL": 0.0,
+    "PY6CR": 0.0,
+    "PY7YEAR": "2019",
+    "PY7TXSALE": null,
+    "PY7TAX": 13728.98,
+    "PY7PEN": 2745.8,
+    "PY7INT": 1713.9,
+    "PY7FEE": 0.0,
+    "PY7TOTDUE": 18188.68,
+    "PY7COLL": 18188.68,
+    "PY7BAL": 0.0,
+    "PY7CR": 0.0,
+    "PY8YEAR": "2018",
+    "PY8TXSALE": null,
+    "PY8TAX": 13604.9,
+    "PY8PEN": 0.0,
+    "PY8INT": 0.0,
+    "PY8FEE": 0.0,
+    "PY8TOTDUE": 13604.9,
+    "PY8COLL": 13604.9,
+    "PY8BAL": 0.0,
+    "PY8CR": 0.0,
+    "PY9YEAR": "2017",
+    "PY9TXSALE": null,
+    "PY9TAX": 0.0,
+    "PY9PEN": 0.0,
+    "PY9INT": 0.0,
+    "PY9FEE": 0.0,
+    "PY9TOTDUE": 0.0,
+    "PY9COLL": 0.0,
+    "PY9BAL": 0.0,
+    "PY9CR": 0.0,
+    "PY10YEAR": "2016",
+    "PY10TXSALE": null,
+    "PY10TAX": 0.0,
+    "PY10PEN": 0.0,
+    "PY10INT": 0.0,
+    "PY10FEE": 0.0,
+    "PY10TOTDUE": 0.0,
+    "PY10COLL": 0.0,
+    "PY10BAL": 0.0,
+    "PY10CR": 0.0,
+    "OWNNAME2": null,
+    "DEEDS": null,
+    "CONDOLOT": "N",
+    "CONDO_REGIME_NUM": null,
+    "CREATEDBYRECORD": "{789035EB-5005-4B4A-A9E1-9E73CDA9EA32}",
+    "RETIREDBYRECORD": null,
+    "STATEDAREA": 8717.0,
+    "STATEDAREAUNIT": 109405,
+    "CALCULATEDAREA": 8603.0,
+    "CREATED_DATE": 1193889600000,
+    "LAST_EDITED_DATE": 1772992168000,
+    "ISHISTORIC": null,
+    "RECORD": null,
+    "RETIRING_RECORD": null,
+    "SE_ANNO_CAD_DATA": null,
+    "GLOBALID": "{AB5B26F1-E63D-4F98-94C3-FADDA5C8B65C}",
+    "Shape__Area": 0,
+    "Shape__Length": 0
+   }
+  }
+ ]
+}

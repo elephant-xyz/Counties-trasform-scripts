@@ -1,0 +1,11 @@
+{
+  "key": "ramsey-mn-saint-paul-energov",
+  "name": "City of Saint Paul EnerGov Self-Service (PAULIE)",
+  "vendor": "energov",
+  "state": "MN",
+  "county": "ramsey",
+  "countyName": "Ramsey",
+  "fips": "27123",
+  "endpoint": "https://cityofstpaulmn-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#101 ramsey-mn/permit/ramsey-mn-saint-paul-energov.js"
+}

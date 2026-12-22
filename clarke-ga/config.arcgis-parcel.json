@@ -1,0 +1,24 @@
+{
+  "countyName": "Clarke",
+  "state": "GA",
+  "fips": "13059",
+  "layer": "https://services2.arcgis.com/xSEULKvB31odt3XQ/arcgis/rest/services/Parcel/FeatureServer/0/query",
+  "idField": "PARCEL_NO",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "acres": "ACRES",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "mail_street": [
+      "OWNER_ADD"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATE",
+    "mail_zip": "ZIP",
+    "situs": "PAR_ADD"
+  }
+}

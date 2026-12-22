@@ -1,0 +1,11 @@
+{
+  "key": "san-diego-ca-county-accela",
+  "name": "San Diego County Accela Citizen Access (LUEG-PDS)",
+  "vendor": "accela",
+  "state": "CA",
+  "county": "san-diego",
+  "countyName": "San Diego",
+  "fips": "06073",
+  "endpoint": "https://publicservices.sandiegocounty.gov/CitizenAccess/Cap/CapDetail.aspx",
+  "script": "elephant-xyz/county-scripts#102 san-diego-ca/permit/san-diego-ca-county-accela.js"
+}

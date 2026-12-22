@@ -1,0 +1,11 @@
+{
+  "key": "baldwin-al-daphne-energov",
+  "name": "City of Daphne EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "AL",
+  "county": "baldwin",
+  "countyName": "Baldwin",
+  "fips": "01003",
+  "endpoint": "https://cityofdaphneal-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 baldwin-al/permit/baldwin-al-daphne-energov.js"
+}

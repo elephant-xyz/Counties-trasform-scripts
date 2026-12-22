@@ -1,0 +1,3 @@
+# permit-summit-sc707
+
+Reader for the Summit County OH Fiscal Office permit table SC707_PERMIT (county-scripts `summit-oh/permit/summit-oh-county-fiscal-sc707-permit.js`). The capture `document.csv` is `SC707_PERMIT.CSV`, the only member of the free zip on the Fiscal Office Data Downloads page; the request recorded is that zip's GET (the Elephant CLI reads captures as text, so the prepare script unzips it and saves the member whole). Needs `listSelect: true`: the handler keeps the row whose permit number `captures.json` names. Read: permit number, reason (WHY), permit date (as issued), parcel (7-digit county id). AMOUNT is a valuation, not a fee; there is no address. `pipeline.mjs` accepts `document.csv` as the capture only for `listSelect` sources.

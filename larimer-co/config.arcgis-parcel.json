@@ -1,0 +1,24 @@
+{
+  "countyName": "Larimer",
+  "state": "CO",
+  "fips": "08069",
+  "layer": "https://maps1.larimer.org/arcgis/rest/services/MapServices/Parcels/MapServer/3/query",
+  "idField": "PARCELNUM",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_desc": "ACCTTYPE",
+    "owner": [
+      "NAME",
+      "NAME1"
+    ],
+    "mail_street": [
+      "MAILINGADDRESS"
+    ],
+    "mail_city": "MAILINGCITY",
+    "mail_state": "MAILINGSTATE",
+    "mail_zip": "MAILINGZIPCODE",
+    "situs": "LOCADDRESS",
+    "situs_city": "LOCCITY",
+    "situs_zip": "LOCZIPCODE"
+  }
+}

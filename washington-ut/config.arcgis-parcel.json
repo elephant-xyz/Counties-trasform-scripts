@@ -1,0 +1,20 @@
+{
+  "countyName": "Washington",
+  "state": "UT",
+  "fips": "49053",
+  "layer": "https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Washington_LIR/FeatureServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SUBDIV_NAME",
+    "use_code": "PROP_CLASS",
+    "year_built": "BUILT_YR",
+    "living_area": "BLDG_SQFT",
+    "units": "HOUSE_CNT",
+    "acres": "PARCEL_ACRES",
+    "land_value": "LAND_MKT_VALUE",
+    "market_value": "TOTAL_MKT_VALUE",
+    "situs": "PARCEL_ADD",
+    "situs_city": "PARCEL_CITY"
+  }
+}

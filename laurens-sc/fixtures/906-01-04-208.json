@@ -1,0 +1,194 @@
+{
+ "displayFieldName": "Name1",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TMS": "TMS",
+  "Name1": "Name1",
+  "Name2": "Name2",
+  "Owner": "Owner",
+  "Mailing_Address": "Mailing Address",
+  "Mailing_City_State_ZIP": "Mailing City State ZIP",
+  "Sale_Price": "Sale Price",
+  "Sale_Date": "Sale Date",
+  "Deed_Book": "Deed Book",
+  "Deed_Page": "Deed Page",
+  "Plat_Book": "Plat Book",
+  "Plat_Page": "Plat Page",
+  "Property_Address": "Property Address",
+  "Neighborhood": "Neighborhood",
+  "District": "District",
+  "Fire_Code": "Fire Code",
+  "Town_Code": "Town Code",
+  "Lots": "Lots",
+  "Acres": "Acres",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "Test_Date": "Test_Date"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TMS",
+   "type": "esriFieldTypeString",
+   "alias": "TMS",
+   "length": 20
+  },
+  {
+   "name": "Name1",
+   "type": "esriFieldTypeString",
+   "alias": "Name1",
+   "length": 50
+  },
+  {
+   "name": "Name2",
+   "type": "esriFieldTypeString",
+   "alias": "Name2",
+   "length": 50
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 70
+  },
+  {
+   "name": "Mailing_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 50
+  },
+  {
+   "name": "Mailing_City_State_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City State ZIP",
+   "length": 50
+  },
+  {
+   "name": "Sale_Price",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Price",
+   "length": 10
+  },
+  {
+   "name": "Sale_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Date",
+   "length": 10
+  },
+  {
+   "name": "Deed_Book",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Book",
+   "length": 10
+  },
+  {
+   "name": "Deed_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Deed Page",
+   "length": 10
+  },
+  {
+   "name": "Plat_Book",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Book",
+   "length": 10
+  },
+  {
+   "name": "Plat_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Plat Page",
+   "length": 10
+  },
+  {
+   "name": "Property_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Property Address",
+   "length": 50
+  },
+  {
+   "name": "Neighborhood",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 50
+  },
+  {
+   "name": "District",
+   "type": "esriFieldTypeString",
+   "alias": "District",
+   "length": 10
+  },
+  {
+   "name": "Fire_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Fire Code",
+   "length": 10
+  },
+  {
+   "name": "Town_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Town Code",
+   "length": 10
+  },
+  {
+   "name": "Lots",
+   "type": "esriFieldTypeString",
+   "alias": "Lots",
+   "length": 10
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeString",
+   "alias": "Acres",
+   "length": 10
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "Test_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Test_Date",
+   "length": 8
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 433517,
+    "TMS": "906-01-04-208",
+    "Name1": "MARK III PROPERTIES LLC",
+    "Name2": "",
+    "Owner": "MARK III PROPERTIES LLC",
+    "Mailing_Address": "PO BOX 170248",
+    "Mailing_City_State_ZIP": "SPARTANBURG SC 29301",
+    "Sale_Price": "15",
+    "Sale_Date": "20210415",
+    "Deed_Book": "1571",
+    "Deed_Page": "249",
+    "Plat_Book": "B77",
+    "Plat_Page": "2-5",
+    "Property_Address": "1115 SIPSEY CIR",
+    "Neighborhood": null,
+    "District": "55X",
+    "Fire_Code": "",
+    "Town_Code": "LA",
+    "Lots": "1",
+    "Acres": ".00",
+    "Shape.STArea()": 8762.517578125,
+    "Shape.STLength()": 398.2951730429863,
+    "Test_Date": 1797452567000
+   }
+  }
+ ]
+}

@@ -1,0 +1,402 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102713,
+  "latestWkid": 2258,
+  "vcsWkid": 115702,
+  "latestVcsWkid": 115702
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Account_No",
+   "type": "esriFieldTypeString",
+   "alias": "Account_No",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 35,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Lat",
+   "type": "esriFieldTypeString",
+   "alias": "Lat",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Long",
+   "type": "esriFieldTypeString",
+   "alias": "Long",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Block",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Unit",
+   "type": "esriFieldTypeString",
+   "alias": "Unit",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sub",
+   "type": "esriFieldTypeString",
+   "alias": "Sub",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner_List",
+   "type": "esriFieldTypeString",
+   "alias": "Owner_List",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Arroyo",
+   "type": "esriFieldTypeString",
+   "alias": "Arroyo",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Lot",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Acrage",
+   "type": "esriFieldTypeString",
+   "alias": "Acrage",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edited_dat",
+   "type": "esriFieldTypeDate",
+   "alias": "Edited_dat",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tract",
+   "type": "esriFieldTypeString",
+   "alias": "Tract",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LATLONGUPC",
+   "type": "esriFieldTypeString",
+   "alias": "LATLONGUPC",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Created_by",
+   "type": "esriFieldTypeString",
+   "alias": "Created_by",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Created_da",
+   "type": "esriFieldTypeDate",
+   "alias": "Created_da",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Floor",
+   "type": "esriFieldTypeString",
+   "alias": "Floor",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Phase",
+   "type": "esriFieldTypeString",
+   "alias": "Phase",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Suite",
+   "type": "esriFieldTypeString",
+   "alias": "Suite",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Model_Cond",
+   "type": "esriFieldTypeString",
+   "alias": "Model_Cond",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Bk_Pg",
+   "type": "esriFieldTypeString",
+   "alias": "Bk_Pg",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Reception_",
+   "type": "esriFieldTypeString",
+   "alias": "Reception_",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TEXT_STRIN",
+   "type": "esriFieldTypeString",
+   "alias": "TEXT_STRIN",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMPLETE",
+   "type": "esriFieldTypeString",
+   "alias": "COMPLETE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Plan_No",
+   "type": "esriFieldTypeString",
+   "alias": "Plan_No",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRACT_20",
+   "type": "esriFieldTypeString",
+   "alias": "TRACT_20",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Survey_typ",
+   "type": "esriFieldTypeString",
+   "alias": "Survey_typ",
+   "sqlType": "sqlTypeOther",
+   "length": 65,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Area_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Area_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Latitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Longitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Acrage_tot",
+   "type": "esriFieldTypeSingle",
+   "alias": "Acrage_tot",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeString",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Situs",
+   "type": "esriFieldTypeString",
+   "alias": "Situs",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 1,
+    "Account_No": "R142800",
+    "Editor": "PGOODMAN",
+    "Lat": "35\u00b0 14' 27.037\"",
+    "Long": "-106\u00b0 15' 9.422\"",
+    "Block": " ",
+    "Unit": " ",
+    "Sub": "MOUNTAIN SPRING RANCH",
+    "Owner_List": "CAMPBELL FARMING CORP",
+    "Arroyo": " ",
+    "Lot": " ",
+    "Acrage": "1.03 ac",
+    "Edited_dat": 1786406400000,
+    "Tract": "11",
+    "LATLONGUPC": "35\u00b0 14' 27.037\"-106\u00b0 15' 9.422\"",
+    "Created_by": "EAI",
+    "Created_da": 1457049600000,
+    "Floor": " ",
+    "Phase": " ",
+    "Parcel": " ",
+    "Suite": " ",
+    "Model_Cond": " ",
+    "Bk_Pg": " ",
+    "Reception_": " ",
+    "Parcel_ID": "1036068321352",
+    "TEXT_STRIN": "1036068321352",
+    "COMPLETE": " ",
+    "Plan_No": " ",
+    "TRACT_20": " 11",
+    "Survey_typ": " ",
+    "Area_Type": " ",
+    "Latitude": 0,
+    "Longitude": 0,
+    "Acrage_tot": 0,
+    "GlobalID": "{774ABFB4-C9CA-4C55-AD64-4824F3BDECE2}",
+    "Situs": "0",
+    "Shape__Area": 7014231.411621094,
+    "Shape__Length": 11495.095600622155
+   }
+  }
+ ]
+}

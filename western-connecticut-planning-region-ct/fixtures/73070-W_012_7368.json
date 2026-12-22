@@ -1,0 +1,564 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "SHAPE__Area",
+  "shapeLengthFieldName": "SHAPE__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "Town_Name",
+   "type": "esriFieldTypeString",
+   "alias": "Town Name",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Location",
+   "type": "esriFieldTypeString",
+   "alias": "Location",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAMA_Link",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_Link",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_ID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Type",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Unit_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Unit_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Link",
+   "type": "esriFieldTypeString",
+   "alias": "Link",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Collection_year",
+   "type": "esriFieldTypeString",
+   "alias": "Collection_year",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor",
+   "type": "esriFieldTypeString",
+   "alias": "Editor",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Editor_Comment",
+   "type": "esriFieldTypeString",
+   "alias": "Editor Comment",
+   "sqlType": "sqlTypeOther",
+   "length": 8000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Edit_Date",
+   "type": "esriFieldTypeDate",
+   "alias": "Edit_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "link_1",
+   "type": "esriFieldTypeString",
+   "alias": "Link_From_CAMA",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Location_1",
+   "type": "esriFieldTypeString",
+   "alias": "Location_CAMA",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Property_City",
+   "type": "esriFieldTypeString",
+   "alias": "Property_City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Property_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Property_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Co_Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Co_Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Address",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_City",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_City",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_State",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_State",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Mailing_Zip",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing_Zip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Total",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Assessed_Building",
+   "type": "esriFieldTypeDouble",
+   "alias": "Assessed_Building",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Pre_Yr_Assessed_Total",
+   "type": "esriFieldTypeDouble",
+   "alias": "Pre_Yr_Assessed_Total",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Land",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Land",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Building",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Building",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Appraised_Outbuilding",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraised_Outbuilding",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Valuation_Year",
+   "type": "esriFieldTypeDouble",
+   "alias": "Valuation_Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land_Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zone",
+   "type": "esriFieldTypeString",
+   "alias": "Zone",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State_Use",
+   "type": "esriFieldTypeString",
+   "alias": "State_Use",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "State_Use_Description",
+   "type": "esriFieldTypeString",
+   "alias": "State_Use_Description",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EYB",
+   "type": "esriFieldTypeDouble",
+   "alias": "EYB",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AYB",
+   "type": "esriFieldTypeDouble",
+   "alias": "AYB",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Model",
+   "type": "esriFieldTypeString",
+   "alias": "Model",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Condition",
+   "type": "esriFieldTypeString",
+   "alias": "Condition",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Living_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Living_Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Effective_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Effective_Area",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Total_Rooms",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total_Rooms",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Bedroom",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Bedroom",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Baths",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Baths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Number_of_Half_Baths",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number_of_Half_Baths",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sale_Price",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale_Price",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Sale_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Sale_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Sale_Date",
+   "type": "esriFieldTypeString",
+   "alias": "Prior_Sale_Date",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Book_Page",
+   "type": "esriFieldTypeString",
+   "alias": "Prior_Book_Page",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Prior_Sale_Price",
+   "type": "esriFieldTypeDouble",
+   "alias": "Prior_Sale_Price",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Occupancy",
+   "type": "esriFieldTypeDouble",
+   "alias": "Occupancy",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FIPS",
+   "type": "esriFieldTypeString",
+   "alias": "FIPS Code",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COG",
+   "type": "esriFieldTypeString",
+   "alias": "CouncilsOfGovernments",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Full_Address",
+   "type": "esriFieldTypeString",
+   "alias": "Full Location Address",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Full_Mailing",
+   "type": "esriFieldTypeString",
+   "alias": "Full Mailing Address",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SHAPE__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SHAPE__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 784549,
+    "Town_Name": "Stamford",
+    "Location": null,
+    "CAMA_Link": "73070-W 012 7368",
+    "Parcel_ID": null,
+    "Parcel_Type": null,
+    "Unit_Type": null,
+    "Link": "W 012 7368",
+    "Collection_year": "2025",
+    "Editor": null,
+    "Editor_Comment": null,
+    "Edit_Date": null,
+    "link_1": "73070-W 012 7368",
+    "Location_1": "293 ROCKY RAPIDS ROAD",
+    "Property_City": "Stamford",
+    "Property_Zip": "06903",
+    "Owner": "MAIER SYLVIA ET AL",
+    "Co_Owner": "MAIER ANDRE SUR CL",
+    "Mailing_Address": "71 PHEASANT RIDGE ROAD",
+    "Mailing_City": "REDDING",
+    "Mailing_State": "CT",
+    "Mailing_Zip": "06896-1721",
+    "Assessed_Total": 732980,
+    "Assessed_Land": 388260,
+    "Assessed_Building": 311510,
+    "Pre_Yr_Assessed_Total": 732980,
+    "Appraised_Land": 554660,
+    "Appraised_Building": 445010,
+    "Appraised_Outbuilding": 15650,
+    "Valuation_Year": 2024,
+    "Land_Acres": 1.68,
+    "Zone": "RA1",
+    "State_Use": "101",
+    "State_Use_Description": "Single Family",
+    "EYB": 1994,
+    "AYB": 1962,
+    "Model": "1.00000000",
+    "Condition": "A",
+    "Living_Area": 3948,
+    "Effective_Area": 3488,
+    "Total_Rooms": 11,
+    "Number_of_Bedroom": 4,
+    "Number_of_Baths": 3,
+    "Number_of_Half_Baths": 0,
+    "Sale_Price": 1105000,
+    "Sale_Date": "7/5/2023 0:00",
+    "Prior_Sale_Date": "12/27/2016 0:00",
+    "Prior_Book_Page": "11646/0260",
+    "Prior_Sale_Price": 617500,
+    "Occupancy": 1,
+    "FIPS": "090010202002",
+    "COG": "Western CT",
+    "Full_Address": "Stamford, 06903, CT",
+    "Full_Mailing": "71 PHEASANT RIDGE ROAD, REDDING, 06896-1721, CT",
+    "SHAPE__Area": 12018.46484375,
+    "SHAPE__Length": 489.4941141664256
+   }
+  }
+ ]
+}

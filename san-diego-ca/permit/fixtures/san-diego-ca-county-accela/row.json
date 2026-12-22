@@ -1,0 +1,38 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CA",
+ "county": "san-diego",
+ "sourceKey": "san-diego-ca-county-accela",
+ "permitNumber": "PDS2026-ENFCOM-005349",
+ "requestIdentifier": "san-diego-ca-county-accela:PDS2026-ENFCOM-005349",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://publicservices.sandiegocounty.gov/CitizenAccess/Cap/CapDetail.aspx",
+  "multiValueQueryString": {
+   "Module": [
+    "LUEG-PDS"
+   ],
+   "TabName": [
+    "LUEG-PDS"
+   ],
+   "capID1": [
+    "26CAP"
+   ],
+   "capID2": [
+    "00000"
+   ],
+   "capID3": [
+    "03KNO"
+   ],
+   "agencyCode": [
+    "COSD"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "accela",
+  "capturedAt": "2026-12-17T08:24:34.497Z"
+ }
+}

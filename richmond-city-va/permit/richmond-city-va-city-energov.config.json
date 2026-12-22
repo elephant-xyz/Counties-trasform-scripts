@@ -1,0 +1,11 @@
+{
+  "key": "richmond-city-va-city-energov",
+  "name": "City of Richmond EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "VA",
+  "county": "richmond-city",
+  "countyName": "Richmond city",
+  "fips": "51760",
+  "endpoint": "https://energov.richmondgov.com/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 richmond-city-va/permit/richmond-city-va-city-energov.js"
+}

@@ -1,0 +1,33 @@
+{
+  "key": "jefferson-ky-louisville-all-permits-historical",
+  "name": "Louisville Metro All Permits (Historical)",
+  "vendor": "arcgis",
+  "state": "KY",
+  "county": "jefferson",
+  "countyName": "Jefferson",
+  "fips": "21111",
+  "endpoint": "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/Louisville_Metro_KY_All_Permits_(Historical)/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#97 jefferson-ky/permit/jefferson-ky-louisville-all-permits-historical.js",
+  "fields": {
+    "permit_number": "PERMITNUMBER",
+    "address": "ADDRESS",
+    "city": "CITY",
+    "state": "STATE",
+    "zip": "ZIPCODE",
+    "status": "STATUS",
+    "issued": "ISSUEDATE",
+    "fee": "PERMITFEE",
+    "type": [
+      "PERMITTYPE",
+      "PERMITTYPEKEY",
+      "CATEGORYNAME",
+      "WORKTYPE"
+    ],
+    "action": [
+      "WORKTYPE"
+    ],
+    "contractor": [
+      "CONTRACTOR"
+    ]
+  }
+}

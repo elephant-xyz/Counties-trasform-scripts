@@ -1,0 +1,23 @@
+{
+  "countyName": "Loudoun",
+  "state": "VA",
+  "fips": "51107",
+  "layer": "https://logis.loudoun.gov/gis/rest/services/COL/LMIS_ParcelsPlatfile/MapServer/0/query",
+  "idField": "VPC_PARCEL_KEY",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "PA_SUBD_NAME",
+    "zoning": "VPC_PRIZONE_SUBCD",
+    "lot_sqft": "PA_LEGAL_SQFT",
+    "use_code": "VPC_RES_COM",
+    "situs": "VPC_PRI_STR_ADDR"
+  },
+  "useCodes": {
+    "R": {
+      "property_usage_type": "Residential"
+    },
+    "C": {
+      "property_usage_type": "Commercial"
+    }
+  }
+}

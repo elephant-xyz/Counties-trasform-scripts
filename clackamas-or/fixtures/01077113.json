@@ -1,0 +1,89 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_NUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TLNO",
+   "type": "esriFieldTypeString",
+   "alias": "TLNO",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_ZIP",
+   "type": "esriFieldTypeInteger",
+   "alias": "SITUS_ZIP",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXCODE",
+   "type": "esriFieldTypeString",
+   "alias": "TAXCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 9695594,
+    "PARCEL_NUMBER": "01077113",
+    "TLNO": "51E26  00900",
+    "SITUS_CITY": "MOLALLA",
+    "SITUS_ZIP": 97038,
+    "SITUS": "34272 S HWY 213",
+    "TAXCODE": "067005"
+   }
+  }
+ ]
+}

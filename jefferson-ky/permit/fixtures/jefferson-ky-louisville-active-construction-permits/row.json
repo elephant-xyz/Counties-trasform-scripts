@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "KY",
+ "county": "jefferson",
+ "sourceKey": "jefferson-ky-louisville-active-construction-permits",
+ "permitNumber": "COM-ELC-26-02358",
+ "requestIdentifier": "jefferson-ky-louisville-active-construction-permits:COM-ELC-26-02358",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/active_construction_permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMIT_NUMBER='COM-ELC-26-02358'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:56:51.695Z"
+ }
+}

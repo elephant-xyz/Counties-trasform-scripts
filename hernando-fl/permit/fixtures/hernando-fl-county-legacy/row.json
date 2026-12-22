@@ -1,0 +1,20 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "hernando",
+ "sourceKey": "hernando-fl-county-legacy",
+ "permitNumber": "140751",
+ "parcelId": "140751",
+ "requestIdentifier": "hernando-fl-county-legacy:140751",
+ "recordDate": null,
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://pvweb.hernandopa-fl.us/",
+  "body": "ctl00%24MainContent%24txt_KeyNumber=140751&ctl00%24MainContent%24btn_SearchParcel=Search"
+ },
+ "source": {
+  "vendor": "custom",
+  "capturedAt": "2026-12-17T08:27:19.420Z"
+ }
+}

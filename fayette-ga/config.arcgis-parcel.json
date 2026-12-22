@@ -1,0 +1,31 @@
+{
+  "countyName": "Fayette",
+  "state": "GA",
+  "fips": "13113",
+  "layer": "https://services5.arcgis.com/Hg5aLg4LtSINzVWa/arcgis/rest/services/TaxParcels_public/FeatureServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "PRPRTYDSCRP"
+    ],
+    "subdivision": "CNVYNAME",
+    "use_code": "CLASSCD",
+    "use_desc": "CLASSDSCRP",
+    "year_built": "RESYRBLT",
+    "living_area": "RESFLRAREA",
+    "land_value": "LNDVALUE",
+    "assessed_value": "CNTASSDVAL",
+    "taxable_value": "CNTTXBLVAL",
+    "owner": [
+      "OWNERNME1"
+    ],
+    "mail_street": [
+      "PSTLADDRESS"
+    ],
+    "mail_city": "PSTLCITY",
+    "mail_state": "PSTLSTATE",
+    "mail_zip": "PSTLZIP5",
+    "situs": "SITEADDRESS"
+  }
+}

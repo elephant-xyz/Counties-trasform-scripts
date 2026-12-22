@@ -1,0 +1,29 @@
+{
+  "countyName": "Kent",
+  "state": "DE",
+  "fips": "10001",
+  "layer": "https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer/0/query",
+  "idField": "Name",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_desc": "PropertyUse",
+    "subdivision": "Description",
+    "year_built": "YearBuilt",
+    "acres": "DEEDACREAGE",
+    "land_value": "LANDASSESSMENT",
+    "building_value": "IMPROVE",
+    "assessed_value": "TOTALASSESSMENT",
+    "owner": [
+      "OWNERNAME",
+      "SECONDARYOWNER"
+    ],
+    "mail_street": [
+      "MAILINGADDRESS",
+      "MAILINGADDRESS2"
+    ],
+    "mail_city": "OWNERCITY",
+    "mail_state": "OWNERSTATE",
+    "mail_zip": "OWNERZIP",
+    "situs": "LOCATION"
+  }
+}

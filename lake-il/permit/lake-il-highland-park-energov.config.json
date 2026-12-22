@@ -1,0 +1,18 @@
+{
+  "key": "lake-il-highland-park-energov",
+  "name": "City of Highland Park EnerGov self service",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "lake",
+  "countyName": "Lake",
+  "fips": "17097",
+  "endpoint": "https://selfservice.cityhpil.com/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 lake-il/permit/lake-il-highland-park-energov.js",
+  "parcelPattern": "^[0-9]{10,12}$",
+  "parcelLookup": {
+    "layer": "https://services3.arcgis.com/HESxeTbDliKKvec2/arcgis/rest/services/OpenData_ParcelPolygons/FeatureServer/0/query",
+    "idField": "PIN",
+    "situs": "situs_addr_line_1_First",
+    "source": "county-scripts lake-il/county.js (Lake County OpenData_ParcelPolygons layer 0, idField PIN)"
+  }
+}

@@ -1,0 +1,275 @@
+{
+ "displayFieldName": "AREA_NUM",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "AREA_NUM": "AREA_NUM",
+  "BLOCK_NUM": "BLOCK_NUM",
+  "LOT_NUM": "LOT_NUM",
+  "ASSESSOR_NUM": "ASSESSOR_NUM",
+  "ACREAGE": "ACREAGE",
+  "ACREAGE_CALC": "ACREAGE_CALC",
+  "PARCEL_CODE": "PARCEL_CODE",
+  "created_date": "created_date",
+  "last_edited_date": "last_edited_date",
+  "PARID": "PARID",
+  "JUR": "JUR",
+  "TAXYR": "TAXYR",
+  "ALT_ID": "ALT_ID",
+  "ZONING": "ZONING",
+  "PROPERTY_ADDRESS": "PROPERTY_ADDRESS",
+  "MAILING_ADDRESS": "MAILING_ADDRESS",
+  "OWNER": "OWNER",
+  "CLASS": "CLASS",
+  "LUC": "LUC",
+  "ROLLTYPE": "ROLLTYPE",
+  "LEGAL_DESCRIPTION": "LEGAL_DESCRIPTION",
+  "XCOORD": "XCOORD",
+  "YCOORD": "YCOORD",
+  "TAXDIST": "TAXDIST",
+  "SPECUSE": "SPECUSE",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "SUBDIV_CODE": "SUBDIV_CODE",
+  "SPECIAL_NUM": "SPECIAL_NUM",
+  "GlobalID": "GlobalID",
+  "created_user": "created_user",
+  "last_edited_user": "last_edited_user",
+  "OBJECTID_1": "OBJECTID"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "AREA_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "AREA_NUM",
+   "length": 2
+  },
+  {
+   "name": "BLOCK_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK_NUM",
+   "length": 3
+  },
+  {
+   "name": "LOT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "LOT_NUM",
+   "length": 3
+  },
+  {
+   "name": "ASSESSOR_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "ASSESSOR_NUM",
+   "length": 8
+  },
+  {
+   "name": "ACREAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACREAGE"
+  },
+  {
+   "name": "ACREAGE_CALC",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACREAGE_CALC"
+  },
+  {
+   "name": "PARCEL_CODE",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PARCEL_CODE"
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "length": 8
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "length": 8
+  },
+  {
+   "name": "PARID",
+   "type": "esriFieldTypeString",
+   "alias": "PARID",
+   "length": 30
+  },
+  {
+   "name": "JUR",
+   "type": "esriFieldTypeString",
+   "alias": "JUR",
+   "length": 6
+  },
+  {
+   "name": "TAXYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "TAXYR"
+  },
+  {
+   "name": "ALT_ID",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_ID",
+   "length": 30
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "length": 8
+  },
+  {
+   "name": "PROPERTY_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "PROPERTY_ADDRESS",
+   "length": 283
+  },
+  {
+   "name": "MAILING_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING_ADDRESS",
+   "length": 339
+  },
+  {
+   "name": "OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER",
+   "length": 205
+  },
+  {
+   "name": "CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "CLASS",
+   "length": 4
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "LUC",
+   "length": 4
+  },
+  {
+   "name": "ROLLTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "ROLLTYPE",
+   "length": 10
+  },
+  {
+   "name": "LEGAL_DESCRIPTION",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESCRIPTION",
+   "length": 182
+  },
+  {
+   "name": "XCOORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "XCOORD"
+  },
+  {
+   "name": "YCOORD",
+   "type": "esriFieldTypeDouble",
+   "alias": "YCOORD"
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDIST",
+   "length": 5
+  },
+  {
+   "name": "SPECUSE",
+   "type": "esriFieldTypeString",
+   "alias": "SPECUSE",
+   "length": 20
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "SUBDIV_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIV_CODE",
+   "length": 6
+  },
+  {
+   "name": "SPECIAL_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "SPECIAL_NUM",
+   "length": 12
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "created_user",
+   "length": 255
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "length": 255
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "AREA_NUM": "01",
+    "BLOCK_NUM": "001",
+    "LOT_NUM": "002",
+    "ASSESSOR_NUM": "01001002",
+    "ACREAGE": 0.0,
+    "ACREAGE_CALC": 1.231,
+    "PARCEL_CODE": 1,
+    "created_date": null,
+    "last_edited_date": null,
+    "PARID": "1899335",
+    "JUR": "048",
+    "TAXYR": 2026,
+    "ALT_ID": "01001002",
+    "ZONING": "10-CM",
+    "PROPERTY_ADDRESS": "0 WATER ST, TOLEDO OH 43604",
+    "MAILING_ADDRESS": "650 W PEACHTREE SQ NW, ATLANTA GA 30308-1925",
+    "OWNER": "PENNSYLVANIA LINES LLC",
+    "CLASS": "U",
+    "LUC": "840",
+    "ROLLTYPE": "RP_OH",
+    "LEGAL_DESCRIPTION": "8  9  31 NW 1/4 PT LAWRENCE LANDS 30 FT ST RIP IN CTR WATER ST BET MAGNOLIA AND BUFFALO STS",
+    "XCOORD": null,
+    "YCOORD": null,
+    "TAXDIST": "18",
+    "SPECUSE": null,
+    "Shape.STArea()": 53606.17544967944,
+    "Shape.STLength()": 3734.868731725286,
+    "SUBDIV_CODE": "19160",
+    "SPECIAL_NUM": "SP 419-C",
+    "GlobalID": "{063D8087-E0CD-4925-A876-31E9FCBF8F6A}",
+    "created_user": null,
+    "last_edited_user": null,
+    "OBJECTID_1": 90865
+   }
+  }
+ ]
+}

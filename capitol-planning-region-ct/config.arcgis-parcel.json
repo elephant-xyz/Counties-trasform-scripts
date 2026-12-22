@@ -1,0 +1,34 @@
+{
+  "countyName": "Capitol Planning Region",
+  "state": "CT",
+  "fips": "09110",
+  "layer": "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer_2025/FeatureServer/0/query",
+  "idField": "CAMA_Link",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "State_Use",
+    "use_desc": "State_Use_Description",
+    "zoning": "Zone",
+    "year_built": "AYB",
+    "living_area": "Living_Area",
+    "acres": "Land_Acres",
+    "land_value": "Assessed_Land",
+    "building_value": "Assessed_Building",
+    "assessed_value": "Assessed_Total",
+    "sale_date": "Sale_Date",
+    "sale_price": "Sale_Price",
+    "owner": [
+      "Owner",
+      "Co_Owner"
+    ],
+    "mail_street": [
+      "Mailing_Address"
+    ],
+    "mail_city": "Mailing_City",
+    "mail_state": "Mailing_State",
+    "mail_zip": "Mailing_Zip",
+    "situs": "Location_1",
+    "situs_city": "Property_City",
+    "situs_zip": "Property_Zip"
+  }
+}

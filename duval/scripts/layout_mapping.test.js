@@ -114,3 +114,43 @@ test("does not copy parcel-level room counts across multiple buildings", () => {
     .filter((item) => item.record.space_type === "Building")
     .forEach((item) => assert.equal(item.record.adjustable_area_sq_ft, null));
 });
+
+test("does not turn a commercial building's Baths fixture count into bathrooms", () => {
+  const building = (number, type, attributes) => `
+    <div class="actualBuildingData">
+      <span id="building_${number}_lblBuildingNumber">Building ${number}</span>
+      <span id="building_${number}_lblBuildingType">${type}</span>
+      <table id="building_${number}_gridBuildingArea">
+        <tr><th>Type</th><th>Gross Area</th><th>Heated Area</th><th>Effective Area</th></tr>
+        <tr><td>Base Area</td><td>1000</td><td>1000</td><td>900</td></tr>
+        <tr><td>Total</td><td>1000</td><td>1000</td><td>900</td></tr>
+      </table>
+      <table id="building_${number}_gridBuildingAttributes">
+        <tr><th>Element</th><th>Code</th><th>Detail</th></tr>
+        ${attributes
+          .map(([label, value]) => `<tr><td>${label}</td><td>${value}</td><td></td></tr>`)
+          .join("")}
+      </table>
+    </div>`;
+  const layouts = runMapping(
+    `<html><body>
+      <span id="ctl00_cphBody_lblRealEstateNumber">006217-0400</span>
+      <div id="details_buildings">
+        ${building(1, "1401 - SUPERMARKET", [["Stories", "1.000"], ["Restrooms", "4.000"], ["Baths", "32.000"]])}
+        ${building(2, "0101 - SINGLE FAMILY", [["Bedrooms", "3.000"], ["Baths", "2.000"]])}
+      </div>
+    </body></html>`,
+    "006217-0400",
+  );
+  const records = layouts.map((item) => item.record);
+  const bathrooms = (n) =>
+    records.filter(
+      (r) => r.building_number === n && /Bathroom/.test(r.space_type),
+    ).length;
+  assert.equal(bathrooms(1), 0);
+  assert.equal(bathrooms(2), 2);
+  assert.equal(
+    records.filter((r) => r.building_number === 2 && /Bedroom/.test(r.space_type)).length,
+    3,
+  );
+});

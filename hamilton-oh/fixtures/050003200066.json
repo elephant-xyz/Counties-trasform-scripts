@@ -1,0 +1,768 @@
+{
+ "displayFieldName": "NAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "NAME": "Name",
+  "UNIT": "Condo Unit",
+  "CONDONAME": "Condominium Name",
+  "PHASE": "Condominium Phase",
+  "PERCENTOWN": "Percentage Own",
+  "CONDOMTCH": "CONDOMTCH",
+  "BOOK": "Book",
+  "PAGE": "Page",
+  "PARCEL": "Parcel",
+  "MLTOWN": "Multi Own",
+  "PARCELID": "Parcel ID",
+  "GRPPCLID": "Group Parcel ID",
+  "PNTPCLID": "Parent Parcel ID",
+  "PROPTYID": "Property ID",
+  "AUDPCLID": "Auditor Parcel ID",
+  "AUDPTYID": "Auditor Property ID",
+  "TAXDST": "Tax District",
+  "OWNER6": "Owner (initial 6 characters)",
+  "OWNNM1": "Owner Name 1",
+  "OWNNM2": "Owner Name 2",
+  "OWNAD1": "Owner Address 1",
+  "OWNAD1A": "Owner Address 1A",
+  "OWNAD2": "Owner Address 2",
+  "LGLDS1": "Legal Description 1",
+  "LGLDS2": "Legal Description 2",
+  "LGLDS3": "Legal Description 3",
+  "PREVOWN1": "Previous Owner 1",
+  "PREVOWN2": "Previous Owner 2",
+  "SPLFLG": "Split Flag",
+  "NEWFLG": "New Parcel Flag",
+  "MKTLND": "Market Land Value",
+  "MKTIMP": "Market Improvement Value",
+  "MKTCAU": "Market Agricultural Value",
+  "CLASS": "Land Use Class",
+  "NHBDNO": "Neighborhood Number",
+  "ADDRNO": "Address Number",
+  "ADDRST": "Address Street",
+  "ADDRSF": "Address Suffix",
+  "BANKCD": "Bank Code",
+  "MLNM1": "Mailing Name 1",
+  "MLNM2": "Mailing Name 2",
+  "MLADR1": "Mailing Address 1",
+  "MLADR1A": "Mailing Address 1A",
+  "MLADR2": "Mailing Address 2",
+  "CNTDUE": "CNTDUE",
+  "DLNQDT": "Delinquent Date",
+  "CNTSTG": "CNTSTG",
+  "CNTTRM": "CNTTRM",
+  "CNTFLG": "CNTFLG",
+  "RECST": "RECST",
+  "SALDAT": "Sale Date",
+  "NUMPCL": "Number of Parcel",
+  "SALTYP": "Sale Type",
+  "SALAMT": "Sale Amount",
+  "SALSRC": "Sale Source",
+  "VALID": "Valid",
+  "SALCNV": "Sale Conversion",
+  "DEEDNO": "Deed Number",
+  "INSTTY": "INSTTY",
+  "ACREDEED": "Deeded Acreage",
+  "UNIT_1": "Unit",
+  "LOC_ST_IND": "LOC_ST_IND",
+  "LOC_ST_DIR": "LOC_ST_DIR",
+  "LOC_SEC_NO": "LOC_SEC_NO",
+  "SCHOOL_CODE": "School Code",
+  "BOR_FLAG": "Board of Appeal Flag",
+  "HMSD_FLAG": "Homestead Flag",
+  "PARSTAT": "PARSTAT",
+  "RED_25_FLAG": "RED_25_FLAG",
+  "DIV_FLAG": "DIV_FLAG",
+  "MKT_TOTAL_VAL": "Total Market Value",
+  "FORECL_FLAG": "Foreclosure Flag",
+  "ANNUAL_TAXES": "Annual Taxes",
+  "FRONT_FOOTAGE": "Front Footage",
+  "TAXES_PAID": "Taxes Paid",
+  "PAR_DELETED": "Parcel Deleted",
+  "DELQ_TAXES": "Delinquent Taxes",
+  "LGLDS4": "Legal Description 4",
+  "CONVEY_NO": "Conveyance Number",
+  "OWNER48": "Owner",
+  "EXLUCODE": "Existing Land Use Code",
+  "NUM_UNITS": "Number of Units",
+  "SE_ANNO_CAD_DATA": "SE_ANNO_CAD_DATA",
+  "TAXDST_DIS": "Tax District Name",
+  "DATE_CREATED": "Date Created",
+  "OWNADCITY": "Owner City",
+  "OWNADSTATE": "Owner State",
+  "OWNADZIP": "Owner Zipcode",
+  "APPRAR": "Appraisal Area Code",
+  "APPRAR_DIS": "Appraisal Area Name",
+  "CONBUILD_FLAG": "CONBUILD_FLAG",
+  "CURYR_FLAG": "Current Year Flag",
+  "RENT_REG_FLAG": "Rental Registration Flag",
+  "SCHOOL_CODE_DIS": "School Code Name",
+  "DELQ_TAXES_PD": "Delinquent Taxes Paid",
+  "SHAPE.AREA": "SHAPE.AREA",
+  "SHAPE.LEN": "SHAPE.LEN"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "length": 50
+  },
+  {
+   "name": "UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "Condo Unit",
+   "length": 30
+  },
+  {
+   "name": "CONDONAME",
+   "type": "esriFieldTypeString",
+   "alias": "Condominium Name",
+   "length": 56
+  },
+  {
+   "name": "PHASE",
+   "type": "esriFieldTypeString",
+   "alias": "Condominium Phase",
+   "length": 30
+  },
+  {
+   "name": "PERCENTOWN",
+   "type": "esriFieldTypeString",
+   "alias": "Percentage Own",
+   "length": 30
+  },
+  {
+   "name": "CONDOMTCH",
+   "type": "esriFieldTypeString",
+   "alias": "CONDOMTCH",
+   "length": 85
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "Book",
+   "length": 4
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "Page",
+   "length": 4
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel",
+   "length": 4
+  },
+  {
+   "name": "MLTOWN",
+   "type": "esriFieldTypeInteger",
+   "alias": "Multi Own"
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "length": 12
+  },
+  {
+   "name": "GRPPCLID",
+   "type": "esriFieldTypeString",
+   "alias": "Group Parcel ID",
+   "length": 12
+  },
+  {
+   "name": "PNTPCLID",
+   "type": "esriFieldTypeString",
+   "alias": "Parent Parcel ID",
+   "length": 12
+  },
+  {
+   "name": "PROPTYID",
+   "type": "esriFieldTypeString",
+   "alias": "Property ID",
+   "length": 14
+  },
+  {
+   "name": "AUDPCLID",
+   "type": "esriFieldTypeString",
+   "alias": "Auditor Parcel ID",
+   "length": 11
+  },
+  {
+   "name": "AUDPTYID",
+   "type": "esriFieldTypeString",
+   "alias": "Auditor Property ID",
+   "length": 13
+  },
+  {
+   "name": "TAXDST",
+   "type": "esriFieldTypeInteger",
+   "alias": "Tax District"
+  },
+  {
+   "name": "OWNER6",
+   "type": "esriFieldTypeString",
+   "alias": "Owner (initial 6 characters)",
+   "length": 25
+  },
+  {
+   "name": "OWNNM1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 1",
+   "length": 100
+  },
+  {
+   "name": "OWNNM2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Name 2",
+   "length": 100
+  },
+  {
+   "name": "OWNAD1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 1",
+   "length": 100
+  },
+  {
+   "name": "OWNAD1A",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 1A",
+   "length": 50
+  },
+  {
+   "name": "OWNAD2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 2",
+   "length": 50
+  },
+  {
+   "name": "LGLDS1",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 1",
+   "length": 25
+  },
+  {
+   "name": "LGLDS2",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 2",
+   "length": 25
+  },
+  {
+   "name": "LGLDS3",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 3",
+   "length": 25
+  },
+  {
+   "name": "PREVOWN1",
+   "type": "esriFieldTypeString",
+   "alias": "Previous Owner 1",
+   "length": 25
+  },
+  {
+   "name": "PREVOWN2",
+   "type": "esriFieldTypeString",
+   "alias": "Previous Owner 2",
+   "length": 25
+  },
+  {
+   "name": "SPLFLG",
+   "type": "esriFieldTypeString",
+   "alias": "Split Flag",
+   "length": 1
+  },
+  {
+   "name": "NEWFLG",
+   "type": "esriFieldTypeString",
+   "alias": "New Parcel Flag",
+   "length": 1
+  },
+  {
+   "name": "MKTLND",
+   "type": "esriFieldTypeDouble",
+   "alias": "Market Land Value"
+  },
+  {
+   "name": "MKTIMP",
+   "type": "esriFieldTypeDouble",
+   "alias": "Market Improvement Value"
+  },
+  {
+   "name": "MKTCAU",
+   "type": "esriFieldTypeDouble",
+   "alias": "Market Agricultural Value"
+  },
+  {
+   "name": "CLASS",
+   "type": "esriFieldTypeInteger",
+   "alias": "Land Use Class"
+  },
+  {
+   "name": "NHBDNO",
+   "type": "esriFieldTypeInteger",
+   "alias": "Neighborhood Number"
+  },
+  {
+   "name": "ADDRNO",
+   "type": "esriFieldTypeString",
+   "alias": "Address Number",
+   "length": 16
+  },
+  {
+   "name": "ADDRST",
+   "type": "esriFieldTypeString",
+   "alias": "Address Street",
+   "length": 50
+  },
+  {
+   "name": "ADDRSF",
+   "type": "esriFieldTypeString",
+   "alias": "Address Suffix",
+   "length": 4
+  },
+  {
+   "name": "BANKCD",
+   "type": "esriFieldTypeInteger",
+   "alias": "Bank Code"
+  },
+  {
+   "name": "MLNM1",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Name 1",
+   "length": 100
+  },
+  {
+   "name": "MLNM2",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Name 2",
+   "length": 100
+  },
+  {
+   "name": "MLADR1",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 1",
+   "length": 100
+  },
+  {
+   "name": "MLADR1A",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 1A",
+   "length": 100
+  },
+  {
+   "name": "MLADR2",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address 2",
+   "length": 100
+  },
+  {
+   "name": "CNTDUE",
+   "type": "esriFieldTypeInteger",
+   "alias": "CNTDUE"
+  },
+  {
+   "name": "DLNQDT",
+   "type": "esriFieldTypeInteger",
+   "alias": "Delinquent Date"
+  },
+  {
+   "name": "CNTSTG",
+   "type": "esriFieldTypeString",
+   "alias": "CNTSTG",
+   "length": 2
+  },
+  {
+   "name": "CNTTRM",
+   "type": "esriFieldTypeString",
+   "alias": "CNTTRM",
+   "length": 2
+  },
+  {
+   "name": "CNTFLG",
+   "type": "esriFieldTypeString",
+   "alias": "CNTFLG",
+   "length": 1
+  },
+  {
+   "name": "RECST",
+   "type": "esriFieldTypeString",
+   "alias": "RECST",
+   "length": 1
+  },
+  {
+   "name": "SALDAT",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "length": 8
+  },
+  {
+   "name": "NUMPCL",
+   "type": "esriFieldTypeInteger",
+   "alias": "Number of Parcel"
+  },
+  {
+   "name": "SALTYP",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Type",
+   "length": 2
+  },
+  {
+   "name": "SALAMT",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Amount"
+  },
+  {
+   "name": "SALSRC",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Source",
+   "length": 1
+  },
+  {
+   "name": "VALID",
+   "type": "esriFieldTypeString",
+   "alias": "Valid",
+   "length": 1
+  },
+  {
+   "name": "SALCNV",
+   "type": "esriFieldTypeInteger",
+   "alias": "Sale Conversion"
+  },
+  {
+   "name": "DEEDNO",
+   "type": "esriFieldTypeDouble",
+   "alias": "Deed Number"
+  },
+  {
+   "name": "INSTTY",
+   "type": "esriFieldTypeString",
+   "alias": "INSTTY",
+   "length": 2
+  },
+  {
+   "name": "ACREDEED",
+   "type": "esriFieldTypeDouble",
+   "alias": "Deeded Acreage"
+  },
+  {
+   "name": "UNIT_1",
+   "type": "esriFieldTypeString",
+   "alias": "Unit",
+   "length": 8
+  },
+  {
+   "name": "LOC_ST_IND",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ST_IND",
+   "length": 1
+  },
+  {
+   "name": "LOC_ST_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_ST_DIR",
+   "length": 2
+  },
+  {
+   "name": "LOC_SEC_NO",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_SEC_NO",
+   "length": 3
+  },
+  {
+   "name": "SCHOOL_CODE",
+   "type": "esriFieldTypeInteger",
+   "alias": "School Code"
+  },
+  {
+   "name": "BOR_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "Board of Appeal Flag",
+   "length": 1
+  },
+  {
+   "name": "HMSD_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "Homestead Flag",
+   "length": 1
+  },
+  {
+   "name": "PARSTAT",
+   "type": "esriFieldTypeString",
+   "alias": "PARSTAT",
+   "length": 1
+  },
+  {
+   "name": "RED_25_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "RED_25_FLAG",
+   "length": 1
+  },
+  {
+   "name": "DIV_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "DIV_FLAG",
+   "length": 1
+  },
+  {
+   "name": "MKT_TOTAL_VAL",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Market Value"
+  },
+  {
+   "name": "FORECL_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "Foreclosure Flag",
+   "length": 1
+  },
+  {
+   "name": "ANNUAL_TAXES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Annual Taxes"
+  },
+  {
+   "name": "FRONT_FOOTAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Front Footage"
+  },
+  {
+   "name": "TAXES_PAID",
+   "type": "esriFieldTypeDouble",
+   "alias": "Taxes Paid"
+  },
+  {
+   "name": "PAR_DELETED",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Deleted",
+   "length": 2
+  },
+  {
+   "name": "DELQ_TAXES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Delinquent Taxes"
+  },
+  {
+   "name": "LGLDS4",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description 4",
+   "length": 20
+  },
+  {
+   "name": "CONVEY_NO",
+   "type": "esriFieldTypeInteger",
+   "alias": "Conveyance Number"
+  },
+  {
+   "name": "OWNER48",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 48
+  },
+  {
+   "name": "EXLUCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Existing Land Use Code",
+   "length": 11
+  },
+  {
+   "name": "NUM_UNITS",
+   "type": "esriFieldTypeDouble",
+   "alias": "Number of Units"
+  },
+  {
+   "name": "SE_ANNO_CAD_DATA",
+   "type": "esriFieldTypeBlob",
+   "alias": "SE_ANNO_CAD_DATA"
+  },
+  {
+   "name": "TAXDST_DIS",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District Name",
+   "length": 50
+  },
+  {
+   "name": "DATE_CREATED",
+   "type": "esriFieldTypeDate",
+   "alias": "Date Created",
+   "length": 8
+  },
+  {
+   "name": "OWNADCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Owner City",
+   "length": 50
+  },
+  {
+   "name": "OWNADSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "Owner State",
+   "length": 50
+  },
+  {
+   "name": "OWNADZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Zipcode",
+   "length": 15
+  },
+  {
+   "name": "APPRAR",
+   "type": "esriFieldTypeDouble",
+   "alias": "Appraisal Area Code"
+  },
+  {
+   "name": "APPRAR_DIS",
+   "type": "esriFieldTypeString",
+   "alias": "Appraisal Area Name",
+   "length": 50
+  },
+  {
+   "name": "CONBUILD_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "CONBUILD_FLAG",
+   "length": 6
+  },
+  {
+   "name": "CURYR_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "Current Year Flag",
+   "length": 6
+  },
+  {
+   "name": "RENT_REG_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "Rental Registration Flag",
+   "length": 6
+  },
+  {
+   "name": "SCHOOL_CODE_DIS",
+   "type": "esriFieldTypeString",
+   "alias": "School Code Name",
+   "length": 50
+  },
+  {
+   "name": "DELQ_TAXES_PD",
+   "type": "esriFieldTypeDouble",
+   "alias": "Delinquent Taxes Paid"
+  },
+  {
+   "name": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.AREA"
+  },
+  {
+   "name": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.LEN"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 12,
+    "NAME": "050003200066",
+    "UNIT": null,
+    "CONDONAME": null,
+    "PHASE": null,
+    "PERCENTOWN": null,
+    "CONDOMTCH": null,
+    "BOOK": "500",
+    "PAGE": "0320",
+    "PARCEL": "0066",
+    "MLTOWN": 0,
+    "PARCELID": "050003200066",
+    "GRPPCLID": "050003200066",
+    "PNTPCLID": null,
+    "PROPTYID": "05000320006600",
+    "AUDPCLID": "50003200066",
+    "AUDPTYID": "5000320006600",
+    "TAXDST": 42,
+    "OWNER6": "BRINKE",
+    "OWNNM1": "BRINKER THOMAS D & KAITLYN R BRINKER",
+    "OWNNM2": null,
+    "OWNAD1": "307 BISHOPRIDGE DR",
+    "OWNAD1A": null,
+    "OWNAD2": "CINCINNATI OH 45255",
+    "LGLDS1": "BISHOPSBRIDGE DR         ",
+    "LGLDS2": "30.02 X 300 IRR LOT 30   ",
+    "LGLDS3": "REGENTS PARK SUB BL C",
+    "PREVOWN1": null,
+    "PREVOWN2": null,
+    "SPLFLG": "Y",
+    "NEWFLG": "N",
+    "MKTLND": 138760.0,
+    "MKTIMP": 688750.0,
+    "MKTCAU": 0.0,
+    "CLASS": 510,
+    "NHBDNO": 0,
+    "ADDRNO": "307",
+    "ADDRST": "BISHOPSBRIDGE",
+    "ADDRSF": "DR",
+    "BANKCD": 0,
+    "MLNM1": "COTALITY",
+    "MLNM2": "ATTN: TAX DEPARTMENT",
+    "MLADR1": "3001 HACKBERRY RD",
+    "MLADR1A": null,
+    "MLADR2": "IRVING TX 750630156",
+    "CNTDUE": null,
+    "DLNQDT": null,
+    "CNTSTG": null,
+    "CNTTRM": null,
+    "CNTFLG": null,
+    "RECST": null,
+    "SALDAT": 1686787200000,
+    "NUMPCL": 1,
+    "SALTYP": null,
+    "SALAMT": 775000.0,
+    "SALSRC": null,
+    "VALID": null,
+    "SALCNV": 0,
+    "DEEDNO": 0.0,
+    "INSTTY": "WD",
+    "ACREDEED": 1.291,
+    "UNIT_1": null,
+    "LOC_ST_IND": null,
+    "LOC_ST_DIR": null,
+    "LOC_SEC_NO": null,
+    "SCHOOL_CODE": null,
+    "BOR_FLAG": "Y",
+    "HMSD_FLAG": "N",
+    "PARSTAT": null,
+    "RED_25_FLAG": null,
+    "DIV_FLAG": "N",
+    "MKT_TOTAL_VAL": null,
+    "FORECL_FLAG": null,
+    "ANNUAL_TAXES": null,
+    "FRONT_FOOTAGE": null,
+    "TAXES_PAID": 18034.31,
+    "PAR_DELETED": null,
+    "DELQ_TAXES": 0.0,
+    "LGLDS4": null,
+    "CONVEY_NO": 333177,
+    "OWNER48": "BRINKER THOMAS D & KAITLYN R BRINKER            ",
+    "EXLUCODE": "SF",
+    "NUM_UNITS": 0.0,
+    "SE_ANNO_CAD_DATA": null,
+    "TAXDST_DIS": null,
+    "DATE_CREATED": null,
+    "OWNADCITY": null,
+    "OWNADSTATE": null,
+    "OWNADZIP": null,
+    "APPRAR": null,
+    "APPRAR_DIS": null,
+    "CONBUILD_FLAG": null,
+    "CURYR_FLAG": null,
+    "RENT_REG_FLAG": null,
+    "SCHOOL_CODE_DIS": null,
+    "DELQ_TAXES_PD": null,
+    "SHAPE.AREA": 0,
+    "SHAPE.LEN": 0
+   }
+  }
+ ]
+}

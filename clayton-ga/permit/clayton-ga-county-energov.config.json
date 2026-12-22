@@ -1,0 +1,11 @@
+{
+  "key": "clayton-ga-county-energov",
+  "name": "Clayton County Community Development EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "clayton",
+  "countyName": "Clayton",
+  "fips": "13063",
+  "endpoint": "https://claytoncountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 clayton-ga/permit/clayton-ga-county-energov.js"
+}

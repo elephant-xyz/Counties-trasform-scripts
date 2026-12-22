@@ -1,0 +1,393 @@
+{
+ "displayFieldName": "StreetName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "GPIN": "GPIN",
+  "TaxMapNumber": "TaxMapNumber",
+  "LotNumber": "LotNumber",
+  "ParcelType": "ParcelType",
+  "DataSource": "DataSource",
+  "ParcelRecordationStatus": "ParcelRecordationStatus",
+  "Acreage": "Acreage",
+  "StreetNumber": "StreetNumber",
+  "StreetName": "StreetName",
+  "StreetType": "StreetType",
+  "UnitNumber": "UnitNumber",
+  "City": "City",
+  "ZipCode": "ZipCode",
+  "GSIN": "GSIN",
+  "SubdivisionName": "SubdivisionName",
+  "SubdivisionLandbay": "SubdivisionLandbay",
+  "SubdivisionPhase": "SubdivisionPhase",
+  "SubdivisionSection": "SubdivisionSection",
+  "SubdivisionBlock": "SubdivisionBlock",
+  "DeedInstrument": "DeedInstrument",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "RecordedDate": "RecordedDate",
+  "LastEditDate": "LastEditDate",
+  "GlobalID": "GlobalID",
+  "CAMA_MAPBLOLOT": "CAMA_MAPBLOLOT",
+  "CAMA_OWNER_CUR": "CAMA_OWNER_CUR",
+  "CAMA_ADDRESS2": "CAMA_ADDRESS2",
+  "CAMA_ADDRESS3": "CAMA_ADDRESS3",
+  "CAMA_UNIT": "CAMA_UNIT",
+  "CAMA_CITY": "CAMA_CITY",
+  "CAMA_STATE": "CAMA_STATE",
+  "CAMA_ZIPCODE": "CAMA_ZIPCODE",
+  "CAMA_BOOK": "CAMA_BOOK",
+  "CAMA_PAGE": "CAMA_PAGE",
+  "CAMA_CONVEYANCE": "CAMA_CONVEYANCE",
+  "CAMA_GPIN": "CAMA_GPIN",
+  "CAMA_DeedAcre": "CAMA_DeedAcre",
+  "CAMA_TaxAcreage1": "CAMA_TaxAcreage1",
+  "CAMA_TaxAcreage2": "CAMA_TaxAcreage2",
+  "CAMA_USECODE": "CAMA_USECODE",
+  "CAMA_USECODE2": "CAMA_USECODE2",
+  "CAMA_SQFTABV": "CAMA_SQFTABV",
+  "CAMA_SQFTABV2": "CAMA_SQFTABV2",
+  "CAMA_Account": "CAMA_Account",
+  "CAMA_Account2": "CAMA_Account2",
+  "Shape_Length": "Shape_Length",
+  "Shape_Area": "Shape_Area"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "GPIN",
+   "type": "esriFieldTypeString",
+   "alias": "GPIN",
+   "length": 15
+  },
+  {
+   "name": "TaxMapNumber",
+   "type": "esriFieldTypeString",
+   "alias": "TaxMapNumber",
+   "length": 22
+  },
+  {
+   "name": "LotNumber",
+   "type": "esriFieldTypeString",
+   "alias": "LotNumber",
+   "length": 10
+  },
+  {
+   "name": "ParcelType",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ParcelType"
+  },
+  {
+   "name": "DataSource",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "DataSource"
+  },
+  {
+   "name": "ParcelRecordationStatus",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelRecordationStatus",
+   "length": 10
+  },
+  {
+   "name": "Acreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acreage"
+  },
+  {
+   "name": "StreetNumber",
+   "type": "esriFieldTypeInteger",
+   "alias": "StreetNumber"
+  },
+  {
+   "name": "StreetName",
+   "type": "esriFieldTypeString",
+   "alias": "StreetName",
+   "length": 25
+  },
+  {
+   "name": "StreetType",
+   "type": "esriFieldTypeString",
+   "alias": "StreetType",
+   "length": 8
+  },
+  {
+   "name": "UnitNumber",
+   "type": "esriFieldTypeString",
+   "alias": "UnitNumber",
+   "length": 6
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 20
+  },
+  {
+   "name": "ZipCode",
+   "type": "esriFieldTypeString",
+   "alias": "ZipCode",
+   "length": 5
+  },
+  {
+   "name": "GSIN",
+   "type": "esriFieldTypeString",
+   "alias": "GSIN",
+   "length": 12
+  },
+  {
+   "name": "SubdivisionName",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionName",
+   "length": 40
+  },
+  {
+   "name": "SubdivisionLandbay",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionLandbay",
+   "length": 5
+  },
+  {
+   "name": "SubdivisionPhase",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionPhase",
+   "length": 5
+  },
+  {
+   "name": "SubdivisionSection",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionSection",
+   "length": 5
+  },
+  {
+   "name": "SubdivisionBlock",
+   "type": "esriFieldTypeString",
+   "alias": "SubdivisionBlock",
+   "length": 5
+  },
+  {
+   "name": "DeedInstrument",
+   "type": "esriFieldTypeString",
+   "alias": "DeedInstrument",
+   "length": 15
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 5
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 4
+  },
+  {
+   "name": "RecordedDate",
+   "type": "esriFieldTypeDate",
+   "alias": "RecordedDate",
+   "length": 8
+  },
+  {
+   "name": "LastEditDate",
+   "type": "esriFieldTypeDate",
+   "alias": "LastEditDate",
+   "length": 8
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGUID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "CAMA_MAPBLOLOT",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_MAPBLOLOT",
+   "length": 20
+  },
+  {
+   "name": "CAMA_OWNER_CUR",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_OWNER_CUR",
+   "length": 255
+  },
+  {
+   "name": "CAMA_ADDRESS2",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_ADDRESS2",
+   "length": 40
+  },
+  {
+   "name": "CAMA_ADDRESS3",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_ADDRESS3",
+   "length": 40
+  },
+  {
+   "name": "CAMA_UNIT",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_UNIT",
+   "length": 8
+  },
+  {
+   "name": "CAMA_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_CITY",
+   "length": 35
+  },
+  {
+   "name": "CAMA_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_STATE",
+   "length": 10
+  },
+  {
+   "name": "CAMA_ZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_ZIPCODE",
+   "length": 10
+  },
+  {
+   "name": "CAMA_BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_BOOK",
+   "length": 5
+  },
+  {
+   "name": "CAMA_PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_PAGE",
+   "length": 5
+  },
+  {
+   "name": "CAMA_CONVEYANCE",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_CONVEYANCE",
+   "length": 15
+  },
+  {
+   "name": "CAMA_GPIN",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_GPIN",
+   "length": 20
+  },
+  {
+   "name": "CAMA_DeedAcre",
+   "type": "esriFieldTypeDouble",
+   "alias": "CAMA_DeedAcre"
+  },
+  {
+   "name": "CAMA_TaxAcreage1",
+   "type": "esriFieldTypeDouble",
+   "alias": "CAMA_TaxAcreage1"
+  },
+  {
+   "name": "CAMA_TaxAcreage2",
+   "type": "esriFieldTypeDouble",
+   "alias": "CAMA_TaxAcreage2"
+  },
+  {
+   "name": "CAMA_USECODE",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_USECODE",
+   "length": 3
+  },
+  {
+   "name": "CAMA_USECODE2",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_USECODE2",
+   "length": 3
+  },
+  {
+   "name": "CAMA_SQFTABV",
+   "type": "esriFieldTypeInteger",
+   "alias": "CAMA_SQFTABV"
+  },
+  {
+   "name": "CAMA_SQFTABV2",
+   "type": "esriFieldTypeInteger",
+   "alias": "CAMA_SQFTABV2"
+  },
+  {
+   "name": "CAMA_Account",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_Account",
+   "length": 6
+  },
+  {
+   "name": "CAMA_Account2",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA_Account2",
+   "length": 6
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 693,
+    "GPIN": "7202-85-9380",
+    "TaxMapNumber": "170-01-000-0002A",
+    "LotNumber": "0002A",
+    "ParcelType": 1,
+    "DataSource": 3200,
+    "ParcelRecordationStatus": "Active",
+    "Acreage": 3.63,
+    "StreetNumber": 999,
+    "StreetName": "LOUDOUN",
+    "StreetType": "DR",
+    "UnitNumber": null,
+    "City": "HAYMARKET",
+    "ZipCode": "20169",
+    "GSIN": null,
+    "SubdivisionName": null,
+    "SubdivisionLandbay": null,
+    "SubdivisionPhase": null,
+    "SubdivisionSection": null,
+    "SubdivisionBlock": null,
+    "DeedInstrument": "200606160091450",
+    "DeedBook": null,
+    "DeedPage": null,
+    "RecordedDate": 690681600000,
+    "LastEditDate": 1564617600000,
+    "GlobalID": "{84F09D82-B0D0-4643-879B-E89DB3D0A455}",
+    "CAMA_MAPBLOLOT": "7202-85-9380",
+    "CAMA_OWNER_CUR": "TWINING DIANA REUTER ",
+    "CAMA_ADDRESS2": "42020 VILLAGE PLAZA CENTER  # 120-5",
+    "CAMA_ADDRESS3": "ALDIE, VA",
+    "CAMA_UNIT": "",
+    "CAMA_CITY": "ALDIE",
+    "CAMA_STATE": "VA",
+    "CAMA_ZIPCODE": "20105",
+    "CAMA_BOOK": "",
+    "CAMA_PAGE": "",
+    "CAMA_CONVEYANCE": "200606160091450",
+    "CAMA_GPIN": "7202-85-9380",
+    "CAMA_DeedAcre": 3.63,
+    "CAMA_TaxAcreage1": 3.63,
+    "CAMA_TaxAcreage2": null,
+    "CAMA_USECODE": "971",
+    "CAMA_USECODE2": null,
+    "CAMA_SQFTABV": 0,
+    "CAMA_SQFTABV2": null,
+    "CAMA_Account": "089357",
+    "CAMA_Account2": null,
+    "Shape_Length": 1883.7160163074893,
+    "Shape_Area": 131786.0071466276
+   }
+  }
+ ]
+}

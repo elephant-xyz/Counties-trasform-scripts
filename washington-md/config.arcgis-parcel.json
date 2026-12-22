@@ -1,0 +1,51 @@
+{
+  "countyName": "Washington",
+  "state": "MD",
+  "fips": "24043",
+  "layer": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_PropertyData/MapServer/0/query",
+  "idField": "ACCTID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3"
+    ],
+    "subdivision": "DESCSUBD",
+    "zoning": "ZONING",
+    "use_code": "LU",
+    "use_desc": "DESCLU",
+    "year_built": "YEARBLT",
+    "units": "BLDG_UNITS",
+    "acres": "ACRES",
+    "land_value": "NFMLNDVL",
+    "building_value": "NFMIMPVL",
+    "market_value": "NFMTTLVL",
+    "sale_date": "TRADATE",
+    "sale_price": "CONSIDR1",
+    "deed_book": "DR1LIBER",
+    "deed_page": "DR1FOLIO",
+    "mail_street": [
+      "OWNADD1",
+      "OWNADD2"
+    ],
+    "mail_city": "OWNCITY",
+    "mail_state": "OWNSTATE",
+    "mail_zip": "OWNERZIP",
+    "situs": "ADDRESS",
+    "situs_city": "CITY",
+    "situs_zip": "ZIPCODE"
+  },
+  "useCodes": {
+    "M": {
+      "property_usage_type": "Residential"
+    },
+    "CC": {
+      "property_usage_type": "Commercial",
+      "ownership_estate_type": "Condominium",
+      "property_type": "Unit"
+    },
+    "E": {},
+    "EC": {}
+  }
+}

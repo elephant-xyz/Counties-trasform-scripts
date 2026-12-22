@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CO",
+ "county": "larimer",
+ "sourceKey": "larimer-co-larimer-county-energov",
+ "permitNumber": "26-ENER0106",
+ "requestIdentifier": "larimer-co-larimer-county-energov:26-ENER0106",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://onlineportal.larimer.org/EnerGov_Prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"26-ENER0106\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:01:44.821Z"
+ }
+}

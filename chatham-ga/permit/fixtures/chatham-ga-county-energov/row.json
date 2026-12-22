@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "chatham",
+ "sourceKey": "chatham-ga-county-energov",
+ "permitNumber": "BLDR-1226-2681",
+ "requestIdentifier": "chatham-ga-county-energov:BLDR-1226-2681",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://chathamcountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDR-1226-2681\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:57:22.364Z"
+ }
+}

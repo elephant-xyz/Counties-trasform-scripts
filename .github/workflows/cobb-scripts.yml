@@ -1,0 +1,36 @@
+name: Cobb scripts
+
+on:
+  pull_request:
+    paths:
+      - "cobb/scripts/**"
+      - "cobb/registered-seeds/**"
+      - "cobb/workflows/runtime/src/counties/cobb/capture.mjs"
+      - "cobb/workflows/runtime/tests/cobb-capture-retry.test.mjs"
+      - ".github/workflows/cobb-scripts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: cheerio for the tests (the scripts get it from elephant-cli)
+        run: npm install --no-save --prefix "$RUNNER_TEMP/deps" cheerio@1.0.0
+      - name: Cobb transform tests
+        run: NODE_PATH="$RUNNER_TEMP/deps/node_modules" node --test cobb/scripts/cobb_transform.test.js
+      - name: Cobb split (registered Seeds, assessor layer) tests
+        run: node --test cobb/registered-seeds/test/*.test.mjs
+      - name: qPublic capture plug-in deps (the runtime gets them from the Oracle kit)
+        working-directory: cobb/workflows/runtime
+        run: |
+          echo '{"private": true}' > package.json
+          npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps vitest@4 cheerio@1.1.2 adm-zip@0.6
+      - name: qPublic capture retry tests
+        working-directory: cobb/workflows/runtime
+        run: ./node_modules/.bin/vitest run tests/cobb-capture-retry.test.mjs

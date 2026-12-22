@@ -1,0 +1,26 @@
+{
+  "key": "boulder-co-boulder-county-gis",
+  "name": "Boulder County Accela records layer (OP_Accela_Point)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "boulder",
+  "countyName": "Boulder",
+  "fips": "08013",
+  "endpoint": "https://maps.bouldercounty.org/arcgis/rest/services/PLANNING/OP_Accela_Point/MapServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 boulder-co/permit/boulder-co-boulder-county-gis.js",
+  "fields": {
+    "permit_number": "CAPID",
+    "parcel": "ParcelNumber",
+    "address": "Address",
+    "status": "ApplicationStatus",
+    "applied": "ApplicationDate",
+    "type": [
+      "DocketType",
+      "Type",
+      "Subtype"
+    ],
+    "description": [
+      "Description"
+    ]
+  }
+}

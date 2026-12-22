@@ -1,0 +1,31 @@
+{
+  "countyName": "Oklahoma",
+  "state": "OK",
+  "fips": "40109",
+  "layer": "https://services8.arcgis.com/euhkr1dAJeQBIjV0/arcgis/rest/services/TaxParcelsPublics_view/FeatureServer/0/query",
+  "idField": "accountno",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal"
+    ],
+    "subdivision": "subname",
+    "use_desc": "accttype",
+    "acres": "acres",
+    "land_value": "landvalue",
+    "market_value": "currentmarket",
+    "assessed_value": "currentassessed",
+    "taxable_value": "netassessed",
+    "owner": [
+      "name1"
+    ],
+    "mail_street": [
+      "mailingaddress1"
+    ],
+    "mail_city": "city",
+    "mail_state": "state",
+    "mail_zip": "zipcode",
+    "situs": "location",
+    "situs_city": "locationcity"
+  }
+}

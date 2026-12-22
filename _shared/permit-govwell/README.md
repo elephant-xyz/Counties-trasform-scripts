@@ -1,0 +1,5 @@
+# permit-govwell
+
+Reader for GovWell public permit dashboards (county-scripts lane P3d GovWell scripts, e.g. `utah-ut/permit/utah-ut-payson-govwell.js`): `input.json` is the answer of the anonymous GraphQL query `getRecordOnViewDashboardView(recordUuid)` (POST `https://app.govwell.com/api/graphql`) for one record of a city's published public dashboard. Read: permit number (`displayIdentifier`), type (`recordTemplate.name`), submitted and issued dates (local day by `utcOffsetHours` in the config), site address, parcel (`parcelDisplayName`, or the location field named by `parcelField` in the config when the display name is not the county's own id: Fairview TN `LRSN`, Camden GA `Name`, kept as printed), and public form fields (description, contractor, owner-builder question). Only cities that publish a permit dashboard can be read; GovWell has no other anonymous permit list.
+
+`VENDOR.rows(text)` returns the records of one capture; `VENDOR.normalize(record, CONFIG)` returns the permit in the shape `_shared/permit-common/common.js` turns into the Property Improvement group. `node _shared/permit-common/build.mjs <county>` inlines this file into each handler.

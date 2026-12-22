@@ -1,0 +1,28 @@
+{
+  "key": "denver-co-denver-residential-permits",
+  "name": "Denver Residential Construction Permits (Open Data)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "denver",
+  "countyName": "Denver",
+  "fips": "08031",
+  "endpoint": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_DEV_RESIDENTIALCONSTPERMIT_P/FeatureServer/316/query",
+  "script": "elephant-xyz/county-scripts#107 denver-co/permit/denver-co-denver-residential-permits.js",
+  "fields": {
+    "permit_number": "PERMIT_NUM",
+    "address": "ADDRESS",
+    "address_number": "ADDRESS_NUMBER",
+    "applied": "DATE_RECEIVED",
+    "issued": "DATE_ISSUED",
+    "finaled": "FINAL_DATE",
+    "fee": "PERMIT_FEE",
+    "type": [
+      "CLASS"
+    ],
+    "contractor": [
+      "CONTRACTOR_NAME"
+    ],
+    "parcel": "SCHEDNUM",
+    "completed": "DATE_CO_ISSUED"
+  }
+}

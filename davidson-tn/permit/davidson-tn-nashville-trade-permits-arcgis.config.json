@@ -1,0 +1,29 @@
+{
+  "key": "davidson-tn-nashville-trade-permits-arcgis",
+  "name": "Metro Nashville Trade Permits (open data)",
+  "vendor": "arcgis",
+  "state": "TN",
+  "county": "davidson",
+  "countyName": "Davidson",
+  "fips": "47037",
+  "endpoint": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Trade_Permits_View/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 davidson-tn/permit/davidson-tn-nashville-trade-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "parcel": "Parcel",
+    "address": "Address",
+    "city": "City",
+    "state": "State",
+    "zip": "Zip",
+    "status": "Case_Status",
+    "issued": "Date_Issued",
+    "type": [
+      "Permit_Type_Description",
+      "Permit_Subtype_Description"
+    ],
+    "description": [
+      "Purpose"
+    ],
+    "applied": "Date_Entered"
+  }
+}

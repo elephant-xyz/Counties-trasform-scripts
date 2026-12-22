@@ -1,0 +1,38 @@
+{
+  "countyName": "Henrico",
+  "state": "VA",
+  "fips": "51087",
+  "layer": "https://portal.henrico.gov/mapping/rest/services/Layers/Tax_Parcels_and_CAMA_Data_External/FeatureServer/0/query",
+  "idField": "GPIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESCRIPTION"
+    ],
+    "subdivision": "SUBDIVISION_NAME",
+    "use_code": "USE_CODE",
+    "use_desc": "USE_DESCRIPTION",
+    "year_built": "YEAR_BUILT",
+    "units": "NUMBER_UNITS_APARTMENT",
+    "acres": [
+      "ACREAGE",
+      "PARCEL_ACREAGE"
+    ],
+    "tax_year": "TAX_YEAR",
+    "land_value": "LAND_VALUE_CURRENT",
+    "building_value": "IMPROVEMENTS_VALUE_CURRENT",
+    "sale_date": "LAST_SALE_DATE",
+    "sale_price": "LAST_SALE_PRICE",
+    "deed_book": "DEED_BOOK",
+    "deed_page": "DEED_PAGE",
+    "living_area": "SQFT_FINISHED",
+    "situs": "FULL_ADDRESS",
+    "situs_number": "HOUSE_NUMBER",
+    "situs_predir": "PRE_DIR",
+    "situs_street": "ST_NAME",
+    "situs_suffix": "ST_TYPE",
+    "situs_postdir": "SUF_DIR",
+    "situs_unit": "UNIT",
+    "situs_zip": "ZIP_CODE"
+  }
+}

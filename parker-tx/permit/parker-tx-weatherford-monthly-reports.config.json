@@ -1,0 +1,13 @@
+{
+  "key": "parker-tx-weatherford-monthly-reports",
+  "name": "City of Weatherford monthly construction permit reports",
+  "vendor": "files",
+  "state": "TX",
+  "county": "parker",
+  "countyName": "Parker",
+  "fips": "48367",
+  "endpoint": "https://weatherfordtx.gov/1441/Monthly-Construction-Permit-Reports",
+  "script": "elephant-xyz/county-scripts#104 parker-tx/permit/parker-tx-weatherford-monthly-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it."
+}

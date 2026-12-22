@@ -1,0 +1,23 @@
+{
+  "countyName": "Deschutes",
+  "state": "OR",
+  "fips": "41017",
+  "layer": "https://maps.deschutes.org/arcgis/rest/services/Dial2_Taxlots/MapServer/0/query",
+  "idField": "Taxlot_Assessor_Account.TAXLOT",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "Taxlot_Assessor_Account.Address",
+    "situs_city": "Taxlot_Assessor_Account.City",
+    "situs_zip": "Taxlot_Assessor_Account.Zip",
+    "subdivision": "Taxlot_Assessor_Account.Subdivision",
+    "owner": [
+      "dbo_GIS_MAILING.OWNER"
+    ],
+    "mail_street": [
+      "dbo_GIS_MAILING.M_ADDRESS"
+    ],
+    "mail_city": "dbo_GIS_MAILING.M_CITY",
+    "mail_state": "dbo_GIS_MAILING.M_STATE",
+    "mail_zip": "dbo_GIS_MAILING.M_ZIP"
+  }
+}

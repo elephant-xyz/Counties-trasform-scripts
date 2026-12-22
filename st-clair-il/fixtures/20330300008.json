@@ -1,0 +1,790 @@
+{
+ "displayFieldName": "SITENAME",
+ "fieldAliases": {
+  "st_area(shape)": "st_area(shape)",
+  "st_length(shape)": "st_length(shape)",
+  "objectid": "OBJECTID",
+  "parcel_number": "PARCEL_NUMBER",
+  "acreage": "Acreage",
+  "hectares": "Hectares",
+  "parcelid": "PARCELID",
+  "sitenum": "SITENUM",
+  "sitepref": "SITEPREF",
+  "sitename": "SITENAME",
+  "sitetype": "SITETYPE",
+  "sitesuff": "SITESUFF",
+  "siteunit": "SITEUNIT",
+  "sitecity": "SITECITY",
+  "sitest": "SITEST",
+  "sitezip": "SITEZIP",
+  "siteadr1": "SITEADR1",
+  "siteadr2": "SITEADR2",
+  "legal1": "LEGAL1",
+  "legal2": "LEGAL2",
+  "legal3": "LEGAL3",
+  "legal4": "LEGAL4",
+  "subdivnum": "SUBDIVNUM",
+  "subdiv": "SUBDIV",
+  "owner": "OWNER",
+  "address": "ADDRESS",
+  "address2": "ADDRESS2",
+  "cityst": "CITYST",
+  "zipcode": "ZIPCODE",
+  "lendcd": "LENDCD",
+  "document_number1": "DOCUMENT_NUMBER1",
+  "trust_number": "TRUST_NUMBER",
+  "twp": "TWP",
+  "twpname": "TWPNAME",
+  "tcacode": "TCACODE",
+  "class": "CLASS",
+  "landuse": "LANDUSE",
+  "totacre": "TOTACRE",
+  "landval": "LANDVAL",
+  "bldgval": "BLDGVAL",
+  "farmhome": "FARMHOME",
+  "farmland": "FARMLAND",
+  "farmdwel": "FARMDWEL",
+  "farmbldg": "FARMBLDG",
+  "totamt": "TOTAMT",
+  "status": "STATUS",
+  "alt_name": "ALT_NAME",
+  "alt_address": "ALT_ADDRESS",
+  "alt_address2": "ALT_ADDRESS2",
+  "alt_cityst": "ALT_CITYST",
+  "alt_zipcode": "ALT_ZIPCODE",
+  "alt_lendcd": "ALT_LENDCD",
+  "alt_relationship": "ALT_RELATIONSHIP",
+  "neighborhood_code": "NEIGHBORHOOD_CODE",
+  "neighborhood_description": "NEIGHBORHOOD_DESCRIPTION",
+  "paryear": "PARYEAR",
+  "c_id": "C_ID",
+  "c_name": "C_NAME",
+  "dd_id": "DD_ID",
+  "dd_name": "DD_NAME",
+  "ec_id": "EC_ID",
+  "ec_name": "EC_NAME",
+  "ee_id": "EE_ID",
+  "ee_name": "EE_NAME",
+  "eh_id": "EH_ID",
+  "eh_name": "EH_NAME",
+  "eu_id": "EU_ID",
+  "eu_name": "EU_NAME",
+  "fd_id": "FD_ID",
+  "fd_name": "FD_NAME",
+  "lt_id": "LT_ID",
+  "lt_name": "LT_NAME",
+  "lv_id": "LV_ID",
+  "lv_name": "LV_NAME",
+  "ly_id": "LY_ID",
+  "ly_name": "LY_NAME",
+  "ma_id": "MA_ID",
+  "ma_name": "MA_NAME",
+  "md_id": "MD_ID",
+  "md_name": "MD_NAME",
+  "pk_id": "PK_ID",
+  "pk_name": "PK_NAME",
+  "sd_id": "SD_ID",
+  "sd_name": "SD_NAME",
+  "ss_id": "SS_ID",
+  "ss_name": "SS_NAME",
+  "tf_id": "TF_ID",
+  "tf_name": "TF_NAME",
+  "tt_id": "TT_ID",
+  "tt_name": "TT_NAME",
+  "ttr_id": "TTR_ID",
+  "ttr_name": "TTR_NAME",
+  "vc_id": "VC_ID",
+  "vc_name": "VC_NAME",
+  "wa_id": "WA_ID",
+  "wa_name": "WA_NAME",
+  "ez_id": "EZ_ID",
+  "ez_name": "EZ_NAME",
+  "legaltmp": "LEGALTMP"
+ },
+ "fields": [
+  {
+   "name": "st_area(shape)",
+   "type": "esriFieldTypeDouble",
+   "alias": "st_area(shape)"
+  },
+  {
+   "name": "st_length(shape)",
+   "type": "esriFieldTypeDouble",
+   "alias": "st_length(shape)"
+  },
+  {
+   "name": "objectid",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "parcel_number",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_NUMBER",
+   "length": 11
+  },
+  {
+   "name": "acreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acreage"
+  },
+  {
+   "name": "hectares",
+   "type": "esriFieldTypeDouble",
+   "alias": "Hectares"
+  },
+  {
+   "name": "parcelid",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELID",
+   "length": 15
+  },
+  {
+   "name": "sitenum",
+   "type": "esriFieldTypeString",
+   "alias": "SITENUM",
+   "length": 6
+  },
+  {
+   "name": "sitepref",
+   "type": "esriFieldTypeString",
+   "alias": "SITEPREF",
+   "length": 2
+  },
+  {
+   "name": "sitename",
+   "type": "esriFieldTypeString",
+   "alias": "SITENAME",
+   "length": 20
+  },
+  {
+   "name": "sitetype",
+   "type": "esriFieldTypeString",
+   "alias": "SITETYPE",
+   "length": 4
+  },
+  {
+   "name": "sitesuff",
+   "type": "esriFieldTypeString",
+   "alias": "SITESUFF",
+   "length": 2
+  },
+  {
+   "name": "siteunit",
+   "type": "esriFieldTypeString",
+   "alias": "SITEUNIT",
+   "length": 5
+  },
+  {
+   "name": "sitecity",
+   "type": "esriFieldTypeString",
+   "alias": "SITECITY",
+   "length": 20
+  },
+  {
+   "name": "sitest",
+   "type": "esriFieldTypeString",
+   "alias": "SITEST",
+   "length": 2
+  },
+  {
+   "name": "sitezip",
+   "type": "esriFieldTypeString",
+   "alias": "SITEZIP",
+   "length": 10
+  },
+  {
+   "name": "siteadr1",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADR1",
+   "length": 25
+  },
+  {
+   "name": "siteadr2",
+   "type": "esriFieldTypeString",
+   "alias": "SITEADR2",
+   "length": 25
+  },
+  {
+   "name": "legal1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL1",
+   "length": 100
+  },
+  {
+   "name": "legal2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL2",
+   "length": 40
+  },
+  {
+   "name": "legal3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL3",
+   "length": 40
+  },
+  {
+   "name": "legal4",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL4",
+   "length": 40
+  },
+  {
+   "name": "subdivnum",
+   "type": "esriFieldTypeInteger",
+   "alias": "SUBDIVNUM"
+  },
+  {
+   "name": "subdiv",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDIV",
+   "length": 100
+  },
+  {
+   "name": "owner",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER",
+   "length": 30
+  },
+  {
+   "name": "address",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "length": 30
+  },
+  {
+   "name": "address2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS2",
+   "length": 30
+  },
+  {
+   "name": "cityst",
+   "type": "esriFieldTypeString",
+   "alias": "CITYST",
+   "length": 20
+  },
+  {
+   "name": "zipcode",
+   "type": "esriFieldTypeString",
+   "alias": "ZIPCODE",
+   "length": 10
+  },
+  {
+   "name": "lendcd",
+   "type": "esriFieldTypeString",
+   "alias": "LENDCD",
+   "length": 10
+  },
+  {
+   "name": "document_number1",
+   "type": "esriFieldTypeString",
+   "alias": "DOCUMENT_NUMBER1",
+   "length": 15
+  },
+  {
+   "name": "trust_number",
+   "type": "esriFieldTypeString",
+   "alias": "TRUST_NUMBER",
+   "length": 30
+  },
+  {
+   "name": "twp",
+   "type": "esriFieldTypeString",
+   "alias": "TWP",
+   "length": 2
+  },
+  {
+   "name": "twpname",
+   "type": "esriFieldTypeString",
+   "alias": "TWPNAME",
+   "length": 20
+  },
+  {
+   "name": "tcacode",
+   "type": "esriFieldTypeString",
+   "alias": "TCACODE",
+   "length": 5
+  },
+  {
+   "name": "class",
+   "type": "esriFieldTypeString",
+   "alias": "CLASS",
+   "length": 4
+  },
+  {
+   "name": "landuse",
+   "type": "esriFieldTypeString",
+   "alias": "LANDUSE",
+   "length": 4
+  },
+  {
+   "name": "totacre",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTACRE"
+  },
+  {
+   "name": "landval",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDVAL"
+  },
+  {
+   "name": "bldgval",
+   "type": "esriFieldTypeDouble",
+   "alias": "BLDGVAL"
+  },
+  {
+   "name": "farmhome",
+   "type": "esriFieldTypeDouble",
+   "alias": "FARMHOME"
+  },
+  {
+   "name": "farmland",
+   "type": "esriFieldTypeDouble",
+   "alias": "FARMLAND"
+  },
+  {
+   "name": "farmdwel",
+   "type": "esriFieldTypeDouble",
+   "alias": "FARMDWEL"
+  },
+  {
+   "name": "farmbldg",
+   "type": "esriFieldTypeDouble",
+   "alias": "FARMBLDG"
+  },
+  {
+   "name": "totamt",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAMT"
+  },
+  {
+   "name": "status",
+   "type": "esriFieldTypeString",
+   "alias": "STATUS",
+   "length": 1
+  },
+  {
+   "name": "alt_name",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_NAME",
+   "length": 30
+  },
+  {
+   "name": "alt_address",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_ADDRESS",
+   "length": 30
+  },
+  {
+   "name": "alt_address2",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_ADDRESS2",
+   "length": 30
+  },
+  {
+   "name": "alt_cityst",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_CITYST",
+   "length": 20
+  },
+  {
+   "name": "alt_zipcode",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_ZIPCODE",
+   "length": 10
+  },
+  {
+   "name": "alt_lendcd",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_LENDCD",
+   "length": 10
+  },
+  {
+   "name": "alt_relationship",
+   "type": "esriFieldTypeString",
+   "alias": "ALT_RELATIONSHIP",
+   "length": 10
+  },
+  {
+   "name": "neighborhood_code",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHOOD_CODE",
+   "length": 10
+  },
+  {
+   "name": "neighborhood_description",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHOOD_DESCRIPTION",
+   "length": 40
+  },
+  {
+   "name": "paryear",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARYEAR"
+  },
+  {
+   "name": "c_id",
+   "type": "esriFieldTypeString",
+   "alias": "C_ID",
+   "length": 5
+  },
+  {
+   "name": "c_name",
+   "type": "esriFieldTypeString",
+   "alias": "C_NAME",
+   "length": 20
+  },
+  {
+   "name": "dd_id",
+   "type": "esriFieldTypeString",
+   "alias": "DD_ID",
+   "length": 5
+  },
+  {
+   "name": "dd_name",
+   "type": "esriFieldTypeString",
+   "alias": "DD_NAME",
+   "length": 20
+  },
+  {
+   "name": "ec_id",
+   "type": "esriFieldTypeString",
+   "alias": "EC_ID",
+   "length": 5
+  },
+  {
+   "name": "ec_name",
+   "type": "esriFieldTypeString",
+   "alias": "EC_NAME",
+   "length": 20
+  },
+  {
+   "name": "ee_id",
+   "type": "esriFieldTypeString",
+   "alias": "EE_ID",
+   "length": 5
+  },
+  {
+   "name": "ee_name",
+   "type": "esriFieldTypeString",
+   "alias": "EE_NAME",
+   "length": 20
+  },
+  {
+   "name": "eh_id",
+   "type": "esriFieldTypeString",
+   "alias": "EH_ID",
+   "length": 5
+  },
+  {
+   "name": "eh_name",
+   "type": "esriFieldTypeString",
+   "alias": "EH_NAME",
+   "length": 20
+  },
+  {
+   "name": "eu_id",
+   "type": "esriFieldTypeString",
+   "alias": "EU_ID",
+   "length": 5
+  },
+  {
+   "name": "eu_name",
+   "type": "esriFieldTypeString",
+   "alias": "EU_NAME",
+   "length": 20
+  },
+  {
+   "name": "fd_id",
+   "type": "esriFieldTypeString",
+   "alias": "FD_ID",
+   "length": 5
+  },
+  {
+   "name": "fd_name",
+   "type": "esriFieldTypeString",
+   "alias": "FD_NAME",
+   "length": 20
+  },
+  {
+   "name": "lt_id",
+   "type": "esriFieldTypeString",
+   "alias": "LT_ID",
+   "length": 5
+  },
+  {
+   "name": "lt_name",
+   "type": "esriFieldTypeString",
+   "alias": "LT_NAME",
+   "length": 20
+  },
+  {
+   "name": "lv_id",
+   "type": "esriFieldTypeString",
+   "alias": "LV_ID",
+   "length": 5
+  },
+  {
+   "name": "lv_name",
+   "type": "esriFieldTypeString",
+   "alias": "LV_NAME",
+   "length": 20
+  },
+  {
+   "name": "ly_id",
+   "type": "esriFieldTypeString",
+   "alias": "LY_ID",
+   "length": 5
+  },
+  {
+   "name": "ly_name",
+   "type": "esriFieldTypeString",
+   "alias": "LY_NAME",
+   "length": 20
+  },
+  {
+   "name": "ma_id",
+   "type": "esriFieldTypeString",
+   "alias": "MA_ID",
+   "length": 5
+  },
+  {
+   "name": "ma_name",
+   "type": "esriFieldTypeString",
+   "alias": "MA_NAME",
+   "length": 20
+  },
+  {
+   "name": "md_id",
+   "type": "esriFieldTypeString",
+   "alias": "MD_ID",
+   "length": 5
+  },
+  {
+   "name": "md_name",
+   "type": "esriFieldTypeString",
+   "alias": "MD_NAME",
+   "length": 20
+  },
+  {
+   "name": "pk_id",
+   "type": "esriFieldTypeString",
+   "alias": "PK_ID",
+   "length": 5
+  },
+  {
+   "name": "pk_name",
+   "type": "esriFieldTypeString",
+   "alias": "PK_NAME",
+   "length": 20
+  },
+  {
+   "name": "sd_id",
+   "type": "esriFieldTypeString",
+   "alias": "SD_ID",
+   "length": 5
+  },
+  {
+   "name": "sd_name",
+   "type": "esriFieldTypeString",
+   "alias": "SD_NAME",
+   "length": 20
+  },
+  {
+   "name": "ss_id",
+   "type": "esriFieldTypeString",
+   "alias": "SS_ID",
+   "length": 5
+  },
+  {
+   "name": "ss_name",
+   "type": "esriFieldTypeString",
+   "alias": "SS_NAME",
+   "length": 20
+  },
+  {
+   "name": "tf_id",
+   "type": "esriFieldTypeString",
+   "alias": "TF_ID",
+   "length": 5
+  },
+  {
+   "name": "tf_name",
+   "type": "esriFieldTypeString",
+   "alias": "TF_NAME",
+   "length": 20
+  },
+  {
+   "name": "tt_id",
+   "type": "esriFieldTypeString",
+   "alias": "TT_ID",
+   "length": 5
+  },
+  {
+   "name": "tt_name",
+   "type": "esriFieldTypeString",
+   "alias": "TT_NAME",
+   "length": 20
+  },
+  {
+   "name": "ttr_id",
+   "type": "esriFieldTypeString",
+   "alias": "TTR_ID",
+   "length": 5
+  },
+  {
+   "name": "ttr_name",
+   "type": "esriFieldTypeString",
+   "alias": "TTR_NAME",
+   "length": 20
+  },
+  {
+   "name": "vc_id",
+   "type": "esriFieldTypeString",
+   "alias": "VC_ID",
+   "length": 5
+  },
+  {
+   "name": "vc_name",
+   "type": "esriFieldTypeString",
+   "alias": "VC_NAME",
+   "length": 20
+  },
+  {
+   "name": "wa_id",
+   "type": "esriFieldTypeString",
+   "alias": "WA_ID",
+   "length": 5
+  },
+  {
+   "name": "wa_name",
+   "type": "esriFieldTypeString",
+   "alias": "WA_NAME",
+   "length": 20
+  },
+  {
+   "name": "ez_id",
+   "type": "esriFieldTypeString",
+   "alias": "EZ_ID",
+   "length": 5
+  },
+  {
+   "name": "ez_name",
+   "type": "esriFieldTypeString",
+   "alias": "EZ_NAME",
+   "length": 20
+  },
+  {
+   "name": "legaltmp",
+   "type": "esriFieldTypeString",
+   "alias": "LEGALTMP",
+   "length": 500
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "st_area(shape)": 437606.87591020414,
+    "st_length(shape)": 3303.7530350623324,
+    "objectid": 8,
+    "parcel_number": "20330300008",
+    "acreage": 10.046072,
+    "hectares": 4.065501,
+    "parcelid": "20-33.0-300-008",
+    "sitenum": "",
+    "sitepref": "",
+    "sitename": "STATE RT 159",
+    "sitetype": "",
+    "sitesuff": "",
+    "siteunit": "",
+    "sitecity": "LENZBURG",
+    "sitest": "IL",
+    "sitezip": "622550000",
+    "siteadr1": "STATE RT 159",
+    "siteadr2": "LENZBURG, IL 62255",
+    "legal1": "LENZBURG TWP SEC 33 LOT/SEC-33-SUBL/TWP-3S-BLK/RG-7W LOT 17 PT SW 10. AC",
+    "legal2": "",
+    "legal3": "",
+    "legal4": "",
+    "subdivnum": 4590,
+    "subdiv": "LENZBURG TWP SEC 33",
+    "owner": "STATE OF ILLINOIS",
+    "address": "1100 EASTPORT PLAZA DR",
+    "address2": "",
+    "cityst": "COLLINSVILLE IL",
+    "zipcode": "62234",
+    "lendcd": "",
+    "document_number1": "",
+    "trust_number": "",
+    "twp": "19",
+    "twpname": "LENZBURG            ",
+    "tcacode": "19002",
+    "class": "0090",
+    "landuse": "9000",
+    "totacre": 10.05000019,
+    "landval": 0.0,
+    "bldgval": 0.0,
+    "farmhome": 0.0,
+    "farmland": 0.0,
+    "farmdwel": 0.0,
+    "farmbldg": 0.0,
+    "totamt": 0.0,
+    "status": "C",
+    "alt_name": "STATE OF ILL DEPT OF TRANS",
+    "alt_address": "ATTN: LAND ACQUISITION",
+    "alt_address2": "1100 EASTPORT PLAZA DR",
+    "alt_cityst": "COLLINSVILLE IL",
+    "alt_zipcode": "622346102",
+    "alt_lendcd": "273",
+    "alt_relationship": "MORTGAGE",
+    "neighborhood_code": "1905     ",
+    "neighborhood_description": "1905 SW LENZBURG TWP",
+    "paryear": 2026,
+    "c_id": "C001",
+    "c_name": "ST CLAIR CO OTHER",
+    "dd_id": "",
+    "dd_name": "",
+    "ec_id": "EC522",
+    "ec_name": "SWIC DIST #522",
+    "ee_id": "",
+    "ee_name": "",
+    "eh_id": "",
+    "eh_name": "",
+    "eu_id": "EU060",
+    "eu_name": "NEW ATHENS UNIT #60",
+    "fd_id": "FDNA",
+    "fd_name": "NEW ATHENS FIRE",
+    "lt_id": "",
+    "lt_name": "",
+    "lv_id": "",
+    "lv_name": "",
+    "ly_id": "LYNA",
+    "ly_name": "NEW ATHENS DIST LIB",
+    "ma_id": "",
+    "ma_name": "",
+    "md_id": "",
+    "md_name": "",
+    "pk_id": "",
+    "pk_name": "",
+    "sd_id": "",
+    "sd_name": "",
+    "ss_id": "",
+    "ss_name": "",
+    "tf_id": "",
+    "tf_name": "",
+    "tt_id": "TTLNZ",
+    "tt_name": "LENZBURG TWP",
+    "ttr_id": "TTLNR",
+    "ttr_name": "LENZBURG ROAD",
+    "vc_id": "",
+    "vc_name": "",
+    "wa_id": "",
+    "wa_name": "",
+    "ez_id": "",
+    "ez_name": "",
+    "legaltmp": "LENZBURG TWP SEC 33 LOT/SEC-33-SUBL/TWP-3S-BLK/RG-7W LOT 17 PT SW 10. AC"
+   }
+  }
+ ]
+}

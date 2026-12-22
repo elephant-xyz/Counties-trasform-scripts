@@ -1,0 +1,19 @@
+{
+  "key": "sumner-tn-hendersonville-energov",
+  "name": "City of Hendersonville EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "TN",
+  "county": "sumner",
+  "countyName": "Sumner",
+  "fips": "47165",
+  "endpoint": "https://hendersonvilletn-energovweb.tylerhost.net/apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 sumner-tn/permit/sumner-tn-hendersonville-energov.js",
+  "parcelPattern": "^\\d{6}[0-9A-Z ]{8}[0-9A-Z]$",
+  "parcelLookup": {
+    "layer": "https://tnmap.tn.gov/arcgis/rest/services/ENVIRONMENTAL/COMPTROLLER_OLG_LANDUSE/MapServer/2/query",
+    "idField": "GISLINK",
+    "situs": "ADDRESS",
+    "zip": "ZIP",
+    "where": "COUNTY='SUMNER'"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "york-pa-springettsbury-permits-report",
+  "name": "Springettsbury Township Permits Approved Report",
+  "vendor": "files",
+  "state": "PA",
+  "county": "york",
+  "fips": "42133",
+  "endpoint": "https://springettsbury.com/construction/community-development/building-permits/",
+  "script": "elephant-xyz/county-scripts#107 york-pa/permit/york-pa-springettsbury-permits-report.js",
+  "status": "recorded",
+  "reason": "The report host closed the connection (fetch failed, UND_ERR_SOCKET) on two attempts. Not tested further."
+}

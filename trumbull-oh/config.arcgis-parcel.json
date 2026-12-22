@@ -1,0 +1,1463 @@
+{
+  "countyName": "Trumbull",
+  "state": "OH",
+  "fips": "39155",
+  "layer": "https://webgis.co.trumbull.oh.us/gisserver/rest/services/Maps/TaxParcels/MapServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "first-last",
+  "fields": {
+    "situs_number": "mlocStrNo",
+    "situs_street": "mlocStrName",
+    "owner": [
+      "DeededOwner"
+    ],
+    "mail_street": [
+      "TaxpStreetNumber",
+      "TaxpStreetName",
+      "TaxpStreetSuffix",
+      "TaxpStreetSuffixDir"
+    ],
+    "mail_city": "TaxpCity",
+    "mail_state": "TaxpState",
+    "mail_zip": "TaxpZipcode",
+    "legal": [
+      "mlegalDescription"
+    ],
+    "use_code": "mClassificationId",
+    "acres": "macres",
+    "land_value": "MKT_Land_Value",
+    "building_value": "MKT_Impr_Value",
+    "market_value": "MKT_Total_Value",
+    "tax_amount": "AnnualTax",
+    "sale_date": "InstumentDate",
+    "sale_price": "SaleAmount",
+    "instrument": "INSTRUMENT_NUM"
+  },
+  "useCodes": {
+    "100": {
+      "property_usage_type": "Agricultural"
+    },
+    "101": {
+      "property_usage_type": "Agricultural"
+    },
+    "102": {
+      "property_usage_type": "Agricultural"
+    },
+    "103": {
+      "property_usage_type": "Agricultural"
+    },
+    "104": {
+      "property_usage_type": "Agricultural"
+    },
+    "105": {
+      "property_usage_type": "Agricultural"
+    },
+    "106": {
+      "property_usage_type": "Agricultural"
+    },
+    "107": {
+      "property_usage_type": "Agricultural"
+    },
+    "108": {
+      "property_usage_type": "Agricultural"
+    },
+    "109": {
+      "property_usage_type": "Agricultural"
+    },
+    "110": {
+      "property_usage_type": "Agricultural"
+    },
+    "111": {
+      "property_usage_type": "Agricultural"
+    },
+    "112": {
+      "property_usage_type": "Agricultural"
+    },
+    "113": {
+      "property_usage_type": "Agricultural"
+    },
+    "114": {
+      "property_usage_type": "Agricultural"
+    },
+    "115": {
+      "property_usage_type": "Agricultural"
+    },
+    "116": {
+      "property_usage_type": "Agricultural"
+    },
+    "117": {
+      "property_usage_type": "Agricultural"
+    },
+    "118": {
+      "property_usage_type": "Agricultural"
+    },
+    "119": {
+      "property_usage_type": "Agricultural"
+    },
+    "120": {
+      "property_usage_type": "Agricultural"
+    },
+    "121": {
+      "property_usage_type": "Agricultural"
+    },
+    "122": {
+      "property_usage_type": "Agricultural"
+    },
+    "123": {
+      "property_usage_type": "Agricultural"
+    },
+    "124": {
+      "property_usage_type": "Agricultural"
+    },
+    "125": {
+      "property_usage_type": "Agricultural"
+    },
+    "126": {
+      "property_usage_type": "Agricultural"
+    },
+    "127": {
+      "property_usage_type": "Agricultural"
+    },
+    "128": {
+      "property_usage_type": "Agricultural"
+    },
+    "129": {
+      "property_usage_type": "Agricultural"
+    },
+    "130": {
+      "property_usage_type": "Agricultural"
+    },
+    "131": {
+      "property_usage_type": "Agricultural"
+    },
+    "132": {
+      "property_usage_type": "Agricultural"
+    },
+    "133": {
+      "property_usage_type": "Agricultural"
+    },
+    "134": {
+      "property_usage_type": "Agricultural"
+    },
+    "135": {
+      "property_usage_type": "Agricultural"
+    },
+    "136": {
+      "property_usage_type": "Agricultural"
+    },
+    "137": {
+      "property_usage_type": "Agricultural"
+    },
+    "138": {
+      "property_usage_type": "Agricultural"
+    },
+    "139": {
+      "property_usage_type": "Agricultural"
+    },
+    "140": {
+      "property_usage_type": "Agricultural"
+    },
+    "141": {
+      "property_usage_type": "Agricultural"
+    },
+    "142": {
+      "property_usage_type": "Agricultural"
+    },
+    "143": {
+      "property_usage_type": "Agricultural"
+    },
+    "144": {
+      "property_usage_type": "Agricultural"
+    },
+    "145": {
+      "property_usage_type": "Agricultural"
+    },
+    "146": {
+      "property_usage_type": "Agricultural"
+    },
+    "147": {
+      "property_usage_type": "Agricultural"
+    },
+    "148": {
+      "property_usage_type": "Agricultural"
+    },
+    "149": {
+      "property_usage_type": "Agricultural"
+    },
+    "150": {
+      "property_usage_type": "Agricultural"
+    },
+    "151": {
+      "property_usage_type": "Agricultural"
+    },
+    "152": {
+      "property_usage_type": "Agricultural"
+    },
+    "153": {
+      "property_usage_type": "Agricultural"
+    },
+    "154": {
+      "property_usage_type": "Agricultural"
+    },
+    "155": {
+      "property_usage_type": "Agricultural"
+    },
+    "156": {
+      "property_usage_type": "Agricultural"
+    },
+    "157": {
+      "property_usage_type": "Agricultural"
+    },
+    "158": {
+      "property_usage_type": "Agricultural"
+    },
+    "159": {
+      "property_usage_type": "Agricultural"
+    },
+    "160": {
+      "property_usage_type": "Agricultural"
+    },
+    "161": {
+      "property_usage_type": "Agricultural"
+    },
+    "162": {
+      "property_usage_type": "Agricultural"
+    },
+    "163": {
+      "property_usage_type": "Agricultural"
+    },
+    "164": {
+      "property_usage_type": "Agricultural"
+    },
+    "165": {
+      "property_usage_type": "Agricultural"
+    },
+    "166": {
+      "property_usage_type": "Agricultural"
+    },
+    "167": {
+      "property_usage_type": "Agricultural"
+    },
+    "168": {
+      "property_usage_type": "Agricultural"
+    },
+    "169": {
+      "property_usage_type": "Agricultural"
+    },
+    "170": {
+      "property_usage_type": "Agricultural"
+    },
+    "171": {
+      "property_usage_type": "Agricultural"
+    },
+    "172": {
+      "property_usage_type": "Agricultural"
+    },
+    "173": {
+      "property_usage_type": "Agricultural"
+    },
+    "174": {
+      "property_usage_type": "Agricultural"
+    },
+    "175": {
+      "property_usage_type": "Agricultural"
+    },
+    "176": {
+      "property_usage_type": "Agricultural"
+    },
+    "177": {
+      "property_usage_type": "Agricultural"
+    },
+    "178": {
+      "property_usage_type": "Agricultural"
+    },
+    "179": {
+      "property_usage_type": "Agricultural"
+    },
+    "180": {
+      "property_usage_type": "Agricultural"
+    },
+    "181": {
+      "property_usage_type": "Agricultural"
+    },
+    "182": {
+      "property_usage_type": "Agricultural"
+    },
+    "183": {
+      "property_usage_type": "Agricultural"
+    },
+    "184": {
+      "property_usage_type": "Agricultural"
+    },
+    "185": {
+      "property_usage_type": "Agricultural"
+    },
+    "186": {
+      "property_usage_type": "Agricultural"
+    },
+    "187": {
+      "property_usage_type": "Agricultural"
+    },
+    "188": {
+      "property_usage_type": "Agricultural"
+    },
+    "189": {
+      "property_usage_type": "Agricultural"
+    },
+    "190": {
+      "property_usage_type": "Agricultural"
+    },
+    "191": {
+      "property_usage_type": "Agricultural"
+    },
+    "192": {
+      "property_usage_type": "Agricultural"
+    },
+    "193": {
+      "property_usage_type": "Agricultural"
+    },
+    "194": {
+      "property_usage_type": "Agricultural"
+    },
+    "195": {
+      "property_usage_type": "Agricultural"
+    },
+    "196": {
+      "property_usage_type": "Agricultural"
+    },
+    "197": {
+      "property_usage_type": "Agricultural"
+    },
+    "198": {
+      "property_usage_type": "Agricultural"
+    },
+    "199": {
+      "property_usage_type": "Agricultural"
+    },
+    "300": {
+      "property_usage_type": "Industrial"
+    },
+    "301": {
+      "property_usage_type": "Industrial"
+    },
+    "302": {
+      "property_usage_type": "Industrial"
+    },
+    "303": {
+      "property_usage_type": "Industrial"
+    },
+    "304": {
+      "property_usage_type": "Industrial"
+    },
+    "305": {
+      "property_usage_type": "Industrial"
+    },
+    "306": {
+      "property_usage_type": "Industrial"
+    },
+    "307": {
+      "property_usage_type": "Industrial"
+    },
+    "308": {
+      "property_usage_type": "Industrial"
+    },
+    "309": {
+      "property_usage_type": "Industrial"
+    },
+    "310": {
+      "property_usage_type": "Industrial"
+    },
+    "311": {
+      "property_usage_type": "Industrial"
+    },
+    "312": {
+      "property_usage_type": "Industrial"
+    },
+    "313": {
+      "property_usage_type": "Industrial"
+    },
+    "314": {
+      "property_usage_type": "Industrial"
+    },
+    "315": {
+      "property_usage_type": "Industrial"
+    },
+    "316": {
+      "property_usage_type": "Industrial"
+    },
+    "317": {
+      "property_usage_type": "Industrial"
+    },
+    "318": {
+      "property_usage_type": "Industrial"
+    },
+    "319": {
+      "property_usage_type": "Industrial"
+    },
+    "320": {
+      "property_usage_type": "Industrial"
+    },
+    "321": {
+      "property_usage_type": "Industrial"
+    },
+    "322": {
+      "property_usage_type": "Industrial"
+    },
+    "323": {
+      "property_usage_type": "Industrial"
+    },
+    "324": {
+      "property_usage_type": "Industrial"
+    },
+    "325": {
+      "property_usage_type": "Industrial"
+    },
+    "326": {
+      "property_usage_type": "Industrial"
+    },
+    "327": {
+      "property_usage_type": "Industrial"
+    },
+    "328": {
+      "property_usage_type": "Industrial"
+    },
+    "329": {
+      "property_usage_type": "Industrial"
+    },
+    "330": {
+      "property_usage_type": "Industrial"
+    },
+    "331": {
+      "property_usage_type": "Industrial"
+    },
+    "332": {
+      "property_usage_type": "Industrial"
+    },
+    "333": {
+      "property_usage_type": "Industrial"
+    },
+    "334": {
+      "property_usage_type": "Industrial"
+    },
+    "335": {
+      "property_usage_type": "Industrial"
+    },
+    "336": {
+      "property_usage_type": "Industrial"
+    },
+    "337": {
+      "property_usage_type": "Industrial"
+    },
+    "338": {
+      "property_usage_type": "Industrial"
+    },
+    "339": {
+      "property_usage_type": "Industrial"
+    },
+    "340": {
+      "property_usage_type": "Industrial"
+    },
+    "341": {
+      "property_usage_type": "Industrial"
+    },
+    "342": {
+      "property_usage_type": "Industrial"
+    },
+    "343": {
+      "property_usage_type": "Industrial"
+    },
+    "344": {
+      "property_usage_type": "Industrial"
+    },
+    "345": {
+      "property_usage_type": "Industrial"
+    },
+    "346": {
+      "property_usage_type": "Industrial"
+    },
+    "347": {
+      "property_usage_type": "Industrial"
+    },
+    "348": {
+      "property_usage_type": "Industrial"
+    },
+    "349": {
+      "property_usage_type": "Industrial"
+    },
+    "350": {
+      "property_usage_type": "Industrial"
+    },
+    "351": {
+      "property_usage_type": "Industrial"
+    },
+    "352": {
+      "property_usage_type": "Industrial"
+    },
+    "353": {
+      "property_usage_type": "Industrial"
+    },
+    "354": {
+      "property_usage_type": "Industrial"
+    },
+    "355": {
+      "property_usage_type": "Industrial"
+    },
+    "356": {
+      "property_usage_type": "Industrial"
+    },
+    "357": {
+      "property_usage_type": "Industrial"
+    },
+    "358": {
+      "property_usage_type": "Industrial"
+    },
+    "359": {
+      "property_usage_type": "Industrial"
+    },
+    "360": {
+      "property_usage_type": "Industrial"
+    },
+    "361": {
+      "property_usage_type": "Industrial"
+    },
+    "362": {
+      "property_usage_type": "Industrial"
+    },
+    "363": {
+      "property_usage_type": "Industrial"
+    },
+    "364": {
+      "property_usage_type": "Industrial"
+    },
+    "365": {
+      "property_usage_type": "Industrial"
+    },
+    "366": {
+      "property_usage_type": "Industrial"
+    },
+    "367": {
+      "property_usage_type": "Industrial"
+    },
+    "368": {
+      "property_usage_type": "Industrial"
+    },
+    "369": {
+      "property_usage_type": "Industrial"
+    },
+    "370": {
+      "property_usage_type": "Industrial"
+    },
+    "371": {
+      "property_usage_type": "Industrial"
+    },
+    "372": {
+      "property_usage_type": "Industrial"
+    },
+    "373": {
+      "property_usage_type": "Industrial"
+    },
+    "374": {
+      "property_usage_type": "Industrial"
+    },
+    "375": {
+      "property_usage_type": "Industrial"
+    },
+    "376": {
+      "property_usage_type": "Industrial"
+    },
+    "377": {
+      "property_usage_type": "Industrial"
+    },
+    "378": {
+      "property_usage_type": "Industrial"
+    },
+    "379": {
+      "property_usage_type": "Industrial"
+    },
+    "380": {
+      "property_usage_type": "Industrial"
+    },
+    "381": {
+      "property_usage_type": "Industrial"
+    },
+    "382": {
+      "property_usage_type": "Industrial"
+    },
+    "383": {
+      "property_usage_type": "Industrial"
+    },
+    "384": {
+      "property_usage_type": "Industrial"
+    },
+    "385": {
+      "property_usage_type": "Industrial"
+    },
+    "386": {
+      "property_usage_type": "Industrial"
+    },
+    "387": {
+      "property_usage_type": "Industrial"
+    },
+    "388": {
+      "property_usage_type": "Industrial"
+    },
+    "389": {
+      "property_usage_type": "Industrial"
+    },
+    "390": {
+      "property_usage_type": "Industrial"
+    },
+    "391": {
+      "property_usage_type": "Industrial"
+    },
+    "392": {
+      "property_usage_type": "Industrial"
+    },
+    "393": {
+      "property_usage_type": "Industrial"
+    },
+    "394": {
+      "property_usage_type": "Industrial"
+    },
+    "395": {
+      "property_usage_type": "Industrial"
+    },
+    "396": {
+      "property_usage_type": "Industrial"
+    },
+    "397": {
+      "property_usage_type": "Industrial"
+    },
+    "398": {
+      "property_usage_type": "Industrial"
+    },
+    "399": {
+      "property_usage_type": "Industrial"
+    },
+    "400": {
+      "property_usage_type": "Commercial"
+    },
+    "401": {
+      "property_usage_type": "Commercial"
+    },
+    "402": {
+      "property_usage_type": "Commercial"
+    },
+    "403": {
+      "property_usage_type": "Commercial"
+    },
+    "404": {
+      "property_usage_type": "Commercial"
+    },
+    "405": {
+      "property_usage_type": "Commercial"
+    },
+    "406": {
+      "property_usage_type": "Commercial"
+    },
+    "407": {
+      "property_usage_type": "Commercial"
+    },
+    "408": {
+      "property_usage_type": "Commercial"
+    },
+    "409": {
+      "property_usage_type": "Commercial"
+    },
+    "410": {
+      "property_usage_type": "Commercial"
+    },
+    "411": {
+      "property_usage_type": "Commercial"
+    },
+    "412": {
+      "property_usage_type": "Commercial"
+    },
+    "413": {
+      "property_usage_type": "Commercial"
+    },
+    "414": {
+      "property_usage_type": "Commercial"
+    },
+    "415": {
+      "property_usage_type": "Commercial"
+    },
+    "416": {
+      "property_usage_type": "Commercial"
+    },
+    "417": {
+      "property_usage_type": "Commercial"
+    },
+    "418": {
+      "property_usage_type": "Commercial"
+    },
+    "419": {
+      "property_usage_type": "Commercial"
+    },
+    "420": {
+      "property_usage_type": "Commercial"
+    },
+    "421": {
+      "property_usage_type": "Commercial"
+    },
+    "422": {
+      "property_usage_type": "Commercial"
+    },
+    "423": {
+      "property_usage_type": "Commercial"
+    },
+    "424": {
+      "property_usage_type": "Commercial"
+    },
+    "425": {
+      "property_usage_type": "Commercial"
+    },
+    "426": {
+      "property_usage_type": "Commercial"
+    },
+    "427": {
+      "property_usage_type": "Commercial"
+    },
+    "428": {
+      "property_usage_type": "Commercial"
+    },
+    "429": {
+      "property_usage_type": "Commercial"
+    },
+    "430": {
+      "property_usage_type": "Commercial"
+    },
+    "431": {
+      "property_usage_type": "Commercial"
+    },
+    "432": {
+      "property_usage_type": "Commercial"
+    },
+    "433": {
+      "property_usage_type": "Commercial"
+    },
+    "434": {
+      "property_usage_type": "Commercial"
+    },
+    "435": {
+      "property_usage_type": "Commercial"
+    },
+    "436": {
+      "property_usage_type": "Commercial"
+    },
+    "437": {
+      "property_usage_type": "Commercial"
+    },
+    "438": {
+      "property_usage_type": "Commercial"
+    },
+    "439": {
+      "property_usage_type": "Commercial"
+    },
+    "440": {
+      "property_usage_type": "Commercial"
+    },
+    "441": {
+      "property_usage_type": "Commercial"
+    },
+    "442": {
+      "property_usage_type": "Commercial"
+    },
+    "443": {
+      "property_usage_type": "Commercial"
+    },
+    "444": {
+      "property_usage_type": "Commercial"
+    },
+    "445": {
+      "property_usage_type": "Commercial"
+    },
+    "446": {
+      "property_usage_type": "Commercial"
+    },
+    "447": {
+      "property_usage_type": "Commercial"
+    },
+    "448": {
+      "property_usage_type": "Commercial"
+    },
+    "449": {
+      "property_usage_type": "Commercial"
+    },
+    "450": {
+      "property_usage_type": "Commercial"
+    },
+    "451": {
+      "property_usage_type": "Commercial"
+    },
+    "452": {
+      "property_usage_type": "Commercial"
+    },
+    "453": {
+      "property_usage_type": "Commercial"
+    },
+    "454": {
+      "property_usage_type": "Commercial"
+    },
+    "455": {
+      "property_usage_type": "Commercial"
+    },
+    "456": {
+      "property_usage_type": "Commercial"
+    },
+    "457": {
+      "property_usage_type": "Commercial"
+    },
+    "458": {
+      "property_usage_type": "Commercial"
+    },
+    "459": {
+      "property_usage_type": "Commercial"
+    },
+    "460": {
+      "property_usage_type": "Commercial"
+    },
+    "461": {
+      "property_usage_type": "Commercial"
+    },
+    "462": {
+      "property_usage_type": "Commercial"
+    },
+    "463": {
+      "property_usage_type": "Commercial"
+    },
+    "464": {
+      "property_usage_type": "Commercial"
+    },
+    "465": {
+      "property_usage_type": "Commercial"
+    },
+    "466": {
+      "property_usage_type": "Commercial"
+    },
+    "467": {
+      "property_usage_type": "Commercial"
+    },
+    "468": {
+      "property_usage_type": "Commercial"
+    },
+    "469": {
+      "property_usage_type": "Commercial"
+    },
+    "470": {
+      "property_usage_type": "Commercial"
+    },
+    "471": {
+      "property_usage_type": "Commercial"
+    },
+    "472": {
+      "property_usage_type": "Commercial"
+    },
+    "473": {
+      "property_usage_type": "Commercial"
+    },
+    "474": {
+      "property_usage_type": "Commercial"
+    },
+    "475": {
+      "property_usage_type": "Commercial"
+    },
+    "476": {
+      "property_usage_type": "Commercial"
+    },
+    "477": {
+      "property_usage_type": "Commercial"
+    },
+    "478": {
+      "property_usage_type": "Commercial"
+    },
+    "479": {
+      "property_usage_type": "Commercial"
+    },
+    "480": {
+      "property_usage_type": "Commercial"
+    },
+    "481": {
+      "property_usage_type": "Commercial"
+    },
+    "482": {
+      "property_usage_type": "Commercial"
+    },
+    "483": {
+      "property_usage_type": "Commercial"
+    },
+    "484": {
+      "property_usage_type": "Commercial"
+    },
+    "485": {
+      "property_usage_type": "Commercial"
+    },
+    "486": {
+      "property_usage_type": "Commercial"
+    },
+    "487": {
+      "property_usage_type": "Commercial"
+    },
+    "488": {
+      "property_usage_type": "Commercial"
+    },
+    "489": {
+      "property_usage_type": "Commercial"
+    },
+    "490": {
+      "property_usage_type": "Commercial"
+    },
+    "491": {
+      "property_usage_type": "Commercial"
+    },
+    "492": {
+      "property_usage_type": "Commercial"
+    },
+    "493": {
+      "property_usage_type": "Commercial"
+    },
+    "494": {
+      "property_usage_type": "Commercial"
+    },
+    "495": {
+      "property_usage_type": "Commercial"
+    },
+    "496": {
+      "property_usage_type": "Commercial"
+    },
+    "497": {
+      "property_usage_type": "Commercial"
+    },
+    "498": {
+      "property_usage_type": "Commercial"
+    },
+    "499": {
+      "property_usage_type": "Commercial"
+    },
+    "500": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "501": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "502": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "503": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "504": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "505": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "506": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "507": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "508": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "509": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "510": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "511": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "512": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "513": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "514": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "515": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "516": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "517": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "518": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "519": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "520": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "521": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "522": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "523": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "524": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "525": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "526": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "527": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "528": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "529": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex"
+    },
+    "530": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "531": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "532": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "533": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "534": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "535": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "536": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "537": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "538": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "539": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex"
+    },
+    "550": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "551": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "552": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "553": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "554": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "555": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "556": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "557": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "558": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "559": {
+      "property_usage_type": "Residential",
+      "structure_form": "ApartmentUnit",
+      "property_type": "Unit",
+      "ownership_estate_type": "Condominium"
+    },
+    "560": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "600": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "601": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "602": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "603": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "604": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "605": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "606": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "607": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "608": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "609": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "610": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "611": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "612": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "613": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "614": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "615": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "616": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "617": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "618": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "619": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "620": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "621": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "622": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "623": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "624": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "625": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "626": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "627": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "628": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "629": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "630": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "631": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "632": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "633": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "634": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "635": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "636": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "637": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "638": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "639": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "640": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "641": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "642": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "643": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "644": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "645": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "646": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "647": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "648": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "649": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "650": {
+      "property_usage_type": "PublicSchool"
+    },
+    "651": {
+      "property_usage_type": "PublicSchool"
+    },
+    "652": {
+      "property_usage_type": "PublicSchool"
+    },
+    "653": {
+      "property_usage_type": "PublicSchool"
+    },
+    "654": {
+      "property_usage_type": "PublicSchool"
+    },
+    "655": {
+      "property_usage_type": "PublicSchool"
+    },
+    "656": {
+      "property_usage_type": "PublicSchool"
+    },
+    "657": {
+      "property_usage_type": "PublicSchool"
+    },
+    "658": {
+      "property_usage_type": "PublicSchool"
+    },
+    "659": {
+      "property_usage_type": "PublicSchool"
+    },
+    "660": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "661": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "662": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "663": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "664": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "665": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "666": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "667": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "668": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "669": {
+      "property_usage_type": "ForestParkRecreation"
+    },
+    "670": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "671": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "672": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "673": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "674": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "675": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "676": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "677": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "678": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "679": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "680": {
+      "property_usage_type": "NonProfitCharity"
+    },
+    "681": {
+      "property_usage_type": "NonProfitCharity"
+    },
+    "682": {
+      "property_usage_type": "NonProfitCharity"
+    },
+    "683": {
+      "property_usage_type": "NonProfitCharity"
+    },
+    "684": {
+      "property_usage_type": "NonProfitCharity"
+    },
+    "685": {
+      "property_usage_type": "Church"
+    },
+    "686": {
+      "property_usage_type": "Church"
+    },
+    "687": {
+      "property_usage_type": "Church"
+    },
+    "688": {
+      "property_usage_type": "Church"
+    },
+    "689": {
+      "property_usage_type": "Church"
+    },
+    "690": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "691": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "692": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "693": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "694": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "695": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "696": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "697": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "698": {
+      "property_usage_type": "MortuaryCemetery"
+    },
+    "699": {
+      "property_usage_type": "MortuaryCemetery"
+    }
+  }
+}

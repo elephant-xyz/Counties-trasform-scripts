@@ -1,0 +1,333 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PINEXT",
+   "type": "esriFieldTypeString",
+   "alias": "PINEXT",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME1",
+   "type": "esriFieldTypeString",
+   "alias": "NAME1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NAME2",
+   "type": "esriFieldTypeString",
+   "alias": "NAME2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD1",
+   "type": "esriFieldTypeString",
+   "alias": "ADD1",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeInteger",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCADD",
+   "type": "esriFieldTypeString",
+   "alias": "LOCADD",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCCITY",
+   "type": "esriFieldTypeString",
+   "alias": "LOCCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOCZIP",
+   "type": "esriFieldTypeInteger",
+   "alias": "LOCZIP",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXAREA",
+   "type": "esriFieldTypeString",
+   "alias": "TAXAREA",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXAREA_X",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAXAREA_X",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXAREA_Y",
+   "type": "esriFieldTypeDouble",
+   "alias": "TAXAREA_Y",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDGS",
+   "type": "esriFieldTypeInteger",
+   "alias": "BLDGS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCTNO",
+   "type": "esriFieldTypeString",
+   "alias": "ACCTNO",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "STATUS",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACTUALVAL",
+   "type": "esriFieldTypeString",
+   "alias": "ACTUALVAL",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXYEAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "TAXYEAR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEDT",
+   "type": "esriFieldTypeDate",
+   "alias": "SALEDT",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEP",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALEP",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPVAC",
+   "type": "esriFieldTypeString",
+   "alias": "IMPVAC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubNo",
+   "type": "esriFieldTypeString",
+   "alias": "SubNo",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SubDivisio",
+   "type": "esriFieldTypeString",
+   "alias": "SubDivisio",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONINGCODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZONINGCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONINGDESC",
+   "type": "esriFieldTypeString",
+   "alias": "ZONINGDESC",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CalcArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "CalcArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CalcAcres",
+   "type": "esriFieldTypeDouble",
+   "alias": "CalcAcres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 152,
+    "PIN": "4038-00-46-9891",
+    "PINEXT": " ",
+    "NAME1": "COFER NEMTPM E TRUSTEE",
+    "NAME2": " ",
+    "ADD1": "312 HATTERAS RIDGE",
+    "CITY": "SIX MILE",
+    "STATE": "SC",
+    "ZIP": 296820000,
+    "LOCADD": "312  HATTERAS RDG",
+    "LOCCITY": "SIX MILE",
+    "LOCZIP": 296820000,
+    "TAXAREA": "A16",
+    "TAXAREA_X": 0,
+    "TAXAREA_Y": 0,
+    "BLDGS": 1,
+    "ACRES": 0.57,
+    "ACCTNO": "R0011918",
+    "STATUS": "A",
+    "ACTUALVAL": "0",
+    "TAXYEAR": 2027,
+    "SALEDT": null,
+    "SALEP": 0,
+    "IMPVAC": " ",
+    "SubNo": " ",
+    "SubDivisio": " ",
+    "ZONINGCODE": " ",
+    "ZONINGDESC": " ",
+    "CalcArea": 26097.6169792,
+    "CalcAcres": 0.599118847089,
+    "Shape__Area": 3604.79296875,
+    "Shape__Length": 271.61308750381284
+   }
+  }
+ ]
+}

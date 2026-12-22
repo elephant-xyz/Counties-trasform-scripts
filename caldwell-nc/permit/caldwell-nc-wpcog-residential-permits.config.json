@@ -1,0 +1,13 @@
+{
+  "key": "caldwell-nc-wpcog-residential-permits",
+  "name": "Caldwell County Residential Building Permits 2010-2025 (WPCOG ArcGIS)",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "caldwell",
+  "countyName": "Caldwell",
+  "fips": "37027",
+  "endpoint": "https://services1.arcgis.com/HFXT3ZVvUhhNGNnw/arcgis/rest/services/Caldwell_2010to2024_Res/FeatureServer/1/query/query",
+  "script": "elephant-xyz/county-scripts#104 caldwell-nc/permit/caldwell-nc-wpcog-residential-permits.js",
+  "status": "recorded",
+  "reason": "No permit in the year to 2026-12-09 (windows of 1, 7, 30 and 365 days). No rows."
+}

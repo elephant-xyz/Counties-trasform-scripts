@@ -1,0 +1,656 @@
+
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	City of New Braunfels Building Permits
+</title><link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" /><link rel="stylesheet" href="/resources/demos/style.css" />
+    <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script>
+        $(function () {
+            $("#txtStartDate").datepicker(
+                {
+                    showButtonPanel: false,
+                    changeMonth: true,
+                    changeYear: true, yearRange: '-6:+0',
+                    showOtherMonths: true,
+                    selectOtherMonths: true
+                }
+            );
+            $("#txtEndDate").datepicker(
+                {
+                    showButtonPanel: false,
+                    changeMonth: true,
+                    changeYear: true, yearRange: '-6:+0',
+                    showOtherMonths: true,
+                    selectOtherMonths: true
+                }
+            );
+        });
+        function PrintPage() {
+            window.print();
+        }
+    </script>
+    <style type="text/css">
+        .auto-style1 {
+            text-align: center;
+        }
+
+        .grid_line {
+            border-style: solid;
+            border-width: 1px;
+        }
+
+        .auto-style3 {
+            border-style: solid;
+            border-width: 1px;
+        }
+
+        .inspection-header {
+            border-width: 1px;
+            background-color: #DEB887;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+        }
+
+        .auto-style5 {
+            border-width: 1px;
+            
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            height: 22px;
+            
+        }
+
+        .auto-style15 {
+            border-width: 1px;
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            height: 21px;
+        }
+
+        .CaseDetail {
+            border-width: 1px;  
+            border-color:black;
+            color: black;
+            font-family:Arial ;
+            text-align: left;
+            height: 30px;
+        }
+
+        .NoRecords {
+            border-width: 1px;            
+            color: green;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size:15px;
+            text-align: center;
+            height: 30px;
+        }
+        .auto-style16 {
+            border-width: 1px;
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;            
+            width: 214px;
+            height: 24px;
+        }
+        .auto-style17 {
+            border-width: 1px;
+            font-family: Arial, Helvetica, sans-serif;
+            width: 170px;
+            height: 30px;
+        }
+        .auto-style18 {
+            border-width: 1px;
+            width: 257px;
+            height: 30px;
+        }
+        .auto-style19 {
+            border-width: 1px;
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            width: 170px;
+        }
+        .auto-style20 {
+            border-width: 1px;
+            font-family: Arial, Helvetica, sans-serif;
+            width: 170px;
+        }
+        .auto-style25 {
+            border-width: 1px;
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            text-align: center;
+            width: 257px;
+        }
+        .auto-style26 {
+            border-width: 1px;
+            width: 257px;          
+        }
+        .auto-style29 {
+            border-style: solid;
+            border-width: 1px;
+            width: 151px;
+            height:25px;
+        }
+        .auto-style30 {
+            border-width: 1px;
+            background-color: green;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            width: 63px;
+            height: 24px;
+        }
+        .auto-style32 {
+            border-style: solid;
+            border-width: 1px;
+            width: 101px;
+            height: 25px;
+        }
+        .auto-style33 {
+            border-style: solid;
+            border-width: 1px;
+            width: 63px;
+            height: 25px;
+        }
+    </style>
+
+
+
+</head>
+<body>
+    <div id="pnlPage">
+	
+        <form method="post" action="./default.aspx" onsubmit="javascript:return WebForm_OnSubmit();" id="form1">
+	<div class="aspNetHidden">
+	<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+	<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+	<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+	</div>
+	
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+	if (!theForm) {
+    theForm = document.form1;
+}
+	function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+	//]]>
+</script>
+
+	
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZGqoC1ORvvWFWHejZADJVhMgzY9_3xm-lSY7IRRfjdjEfZywFA2&amp;t=639319885590353778" type="text/javascript"></script>
+
+	
+<script src="/WebResource.axd?d=x2nkrMJGXkMELz33nwnakCkn891hKyz40Yetn_tsXXUo2d5Jnp-UIS-Uz1h-jfWHbTerJbETIW7fh-hbtz1P_qhQU9I1&amp;t=639319885590353778" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+function WebForm_OnSubmit() {
+if (typeof(ValidatorOnSubmit) == "function" && ValidatorOnSubmit() == false) return false;
+return true;
+}
+	//]]>
+</script>
+
+	<div class="aspNetHidden">
+
+		<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="CA0B0334" />
+		<input type="hidden" name="__VIEWSTATEENCRYPTED" id="__VIEWSTATEENCRYPTED" value="" />
+		<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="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" />
+	</div>
+
+            <div>
+                <div id="pnlSearch">
+		
+                    <table align="center" class="auto-style3" style="width: 600px;">
+                        <tr>
+                            <td align="center" colspan="2">
+                                <span id="lblData"></span>
+                                <img alt="html cleaner" height="75" src="https://www.nbtexas.org/ImageRepository/Document?documentID=8826" width="199" />&nbsp;</td>
+                        </tr>
+
+                        <tr>
+                            <td align="center" colspan="2" class="auto-style1"><strong>City of New Braunfels Building Permits</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style19"><strong>Search Field</strong></td>
+                            <td class="auto-style25"></td>
+                        </tr>
+
+                        <tr>
+                            <td class="auto-style17">Permit 
+			Number <span class="error"></span></td>
+                            <td class="auto-style18">
+                                <input name="txtPermitNumber" type="text" value="RP2026-3342" id="txtPermitNumber" />
+
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Permit Type</td>
+                            <td class="auto-style26">
+                                <select name="ddlPermitType" id="ddlPermitType">
+			<option selected="selected" value="">** All Permit Types **</option>
+			<option value="Building Alternate Method Request (AMR)">Building Alternate Method Request (AMR)</option>
+			<option value="Building Construction Board of Appeals">Building Construction Board of Appeals</option>
+			<option value="Building Inspection Request">Building Inspection Request</option>
+			<option value="Commercial - Accessory Building">Commercial - Accessory Building</option>
+			<option value="Commercial - Accessory Building (epr)">Commercial - Accessory Building (epr)</option>
+			<option value="Commercial - Addition">Commercial - Addition</option>
+			<option value="Commercial - Addition (epr)">Commercial - Addition (epr)</option>
+			<option value="Commercial - Alteration">Commercial - Alteration</option>
+			<option value="Commercial - Alteration-Remodel">Commercial - Alteration-Remodel</option>
+			<option value="Commercial - Alteration-Remodel (clone)">Commercial - Alteration-Remodel (clone)</option>
+			<option value="Commercial - Alteration-Remodel (epr)">Commercial - Alteration-Remodel (epr)</option>
+			<option value="Commercial - Deck">Commercial - Deck</option>
+			<option value="Commercial - Deck (epr)">Commercial - Deck (epr)</option>
+			<option value="Commercial - Demolition">Commercial - Demolition</option>
+			<option value="Commercial - Demolition (epr)">Commercial - Demolition (epr)</option>
+			<option value="Commercial - Drainage">Commercial - Drainage</option>
+			<option value="Commercial - Drainage (epr)">Commercial - Drainage (epr)</option>
+			<option value="Commercial - Driveway">Commercial - Driveway</option>
+			<option value="Commercial - Driveway (epr)">Commercial - Driveway (epr)</option>
+			<option value="Commercial - Electrical">Commercial - Electrical</option>
+			<option value="Commercial - Fence">Commercial - Fence</option>
+			<option value="Commercial - Fence (epr)">Commercial - Fence (epr)</option>
+			<option value="Commercial - Finish Out">Commercial - Finish Out</option>
+			<option value="Commercial - Finish Out (clone)">Commercial - Finish Out (clone)</option>
+			<option value="Commercial - Finish Out (epr)">Commercial - Finish Out (epr)</option>
+			<option value="Commercial - Flatwork">Commercial - Flatwork</option>
+			<option value="Commercial - Flatwork (clone)">Commercial - Flatwork (clone)</option>
+			<option value="Commercial - Flatwork (epr)">Commercial - Flatwork (epr)</option>
+			<option value="Commercial - Flood">Commercial - Flood</option>
+			<option value="Commercial - Foundation">Commercial - Foundation</option>
+			<option value="Commercial - Foundation (clone)">Commercial - Foundation (clone)</option>
+			<option value="Commercial - Foundation (epr)">Commercial - Foundation (epr)</option>
+			<option value="Commercial - Garage Carport">Commercial - Garage Carport</option>
+			<option value="Commercial - Garage-Carport">Commercial - Garage-Carport</option>
+			<option value="Commercial - Garage-Carport (clone)">Commercial - Garage-Carport (clone)</option>
+			<option value="Commercial - Garage-Carport (epr)">Commercial - Garage-Carport (epr)</option>
+			<option value="Commercial - Historical">Commercial - Historical</option>
+			<option value="Commercial - Interior Demo">Commercial - Interior Demo</option>
+			<option value="Commercial - Interior Demo (epr)">Commercial - Interior Demo (epr)</option>
+			<option value="Commercial - Irrigation">Commercial - Irrigation</option>
+			<option value="Commercial - Manufactured Building">Commercial - Manufactured Building</option>
+			<option value="Commercial - Manufactured Building (epr)">Commercial - Manufactured Building (epr)</option>
+			<option value="Commercial - Mechanical">Commercial - Mechanical</option>
+			<option value="Commercial - Move">Commercial - Move</option>
+			<option value="Commercial - New Build">Commercial - New Build</option>
+			<option value="Commercial - New Build (clone)">Commercial - New Build (clone)</option>
+			<option value="Commercial - New Build (epr)">Commercial - New Build (epr)</option>
+			<option value="Commercial - New Occupant Certificate">Commercial - New Occupant Certificate</option>
+			<option value="Commercial - Paving">Commercial - Paving</option>
+			<option value="Commercial - Plumbing">Commercial - Plumbing</option>
+			<option value="Commercial - Pool-Spa">Commercial - Pool-Spa</option>
+			<option value="Commercial - Pool-Spa (epr)">Commercial - Pool-Spa (epr)</option>
+			<option value="Commercial - PostApprvl Plan Change(epr)">Commercial - PostApprvl Plan Change(epr)</option>
+			<option value="Commercial - Repair">Commercial - Repair</option>
+			<option value="Commercial - Retaining Wall">Commercial - Retaining Wall</option>
+			<option value="Commercial - Retaining Wall (epr)">Commercial - Retaining Wall (epr)</option>
+			<option value="Commercial - Roofing">Commercial - Roofing</option>
+			<option value="Commercial - Roofing (epr)">Commercial - Roofing (epr)</option>
+			<option value="Commercial - Sidewalk">Commercial - Sidewalk</option>
+			<option value="Commercial - Sidewalk (epr)">Commercial - Sidewalk (epr)</option>
+			<option value="Commercial - Sign">Commercial - Sign</option>
+			<option value="Commercial - Sign (Billboard)">Commercial - Sign (Billboard)</option>
+			<option value="Commercial - Sign (epr)">Commercial - Sign (epr)</option>
+			<option value="Commercial - Sign (On Premise)">Commercial - Sign (On Premise)</option>
+			<option value="Commercial - Site Work">Commercial - Site Work</option>
+			<option value="Commercial - Sitework (limited)">Commercial - Sitework (limited)</option>
+			<option value="Commercial - Solar Installation">Commercial - Solar Installation</option>
+			<option value="Commercial - Stand Alone">Commercial - Stand Alone</option>
+			<option value="Commercial - Subdivision">Commercial - Subdivision</option>
+			<option value="Commercial - Swimming Pool">Commercial - Swimming Pool</option>
+			<option value="Commercial-Manufactured Building (clone)">Commercial-Manufactured Building (clone)</option>
+			<option value="Commercial:  Demolition">Commercial:  Demolition</option>
+			<option value="Complaint - Building">Complaint - Building</option>
+			<option value="Development Svcs –PreDevelopment Meeting">Development Svcs –PreDevelopment Meeting</option>
+			<option value="Engineering - Grading">Engineering - Grading</option>
+			<option value="Engineering - Infrastructure Const">Engineering - Infrastructure Const</option>
+			<option value="Floodplain Development Permit">Floodplain Development Permit</option>
+			<option value="Historic - Certificate of Alteration">Historic - Certificate of Alteration</option>
+			<option value="Historic - Certificate of Alteration Admin">Historic - Certificate of Alteration Admin</option>
+			<option value="Historic - Eligibility for Tax Incentive">Historic - Eligibility for Tax Incentive</option>
+			<option value="Historic Landmark">Historic Landmark</option>
+			<option value="Historical Property Alteration">Historical Property Alteration</option>
+			<option value="Historical Tax Certification">Historical Tax Certification</option>
+			<option value="Historical Tax Verification">Historical Tax Verification</option>
+			<option value="Letter of Certif - Final Plat">Letter of Certif - Final Plat</option>
+			<option value="Letter of Certif - MasterPlan">Letter of Certif - MasterPlan</option>
+			<option value="Letter of Certif - PreliminaryPlat">Letter of Certif - PreliminaryPlat</option>
+			<option value="Plan Development - Concept Plan (Amendment)">Plan Development - Concept Plan (Amendment)</option>
+			<option value="Plan Development - Concept Plan (Original)">Plan Development - Concept Plan (Original)</option>
+			<option value="Plan Development - Detail Plan (Amendment Administrative)">Plan Development - Detail Plan (Amendment Administrative)</option>
+			<option value="Plan Development - Detail Plan (Amendment)">Plan Development - Detail Plan (Amendment)</option>
+			<option value="Plan Development - Detail Plan (Original)">Plan Development - Detail Plan (Original)</option>
+			<option value="Planning Access Mgmt Board of Adjust">Planning Access Mgmt Board of Adjust</option>
+			<option value="Planning Admin - General">Planning Admin - General</option>
+			<option value="Planning AHZDP">Planning AHZDP</option>
+			<option value="Planning Alternative Sign Plan">Planning Alternative Sign Plan</option>
+			<option value="Planning Annexation">Planning Annexation</option>
+			<option value="Planning Banner Permit">Planning Banner Permit</option>
+			<option value="Planning Building Design Standard Appeal">Planning Building Design Standard Appeal</option>
+			<option value="Planning Building Design Standards Appeal">Planning Building Design Standards Appeal</option>
+			<option value="Planning Code of Ordinances Amendment">Planning Code of Ordinances Amendment</option>
+			<option value="Planning Conditional Sign Permit">Planning Conditional Sign Permit</option>
+			<option value="Planning Council Special">Planning Council Special</option>
+			<option value="Planning Development Agreement">Planning Development Agreement</option>
+			<option value="Planning ETJ Removal Request">Planning ETJ Removal Request</option>
+			<option value="Planning Fee Waiver">Planning Fee Waiver</option>
+			<option value="Planning Fee Waiver Request">Planning Fee Waiver Request</option>
+			<option value="Planning Future Land Use Amendment">Planning Future Land Use Amendment</option>
+			<option value="Planning General Administrative Application">Planning General Administrative Application</option>
+			<option value="Planning General Council Requests">Planning General Council Requests</option>
+			<option value="Planning Grant Application">Planning Grant Application</option>
+			<option value="Planning Historic District">Planning Historic District</option>
+			<option value="Planning Historic Landmark">Planning Historic Landmark</option>
+			<option value="Planning Home Occupation Certification">Planning Home Occupation Certification</option>
+			<option value="Planning Landscape Inspections">Planning Landscape Inspections</option>
+			<option value="Planning Landscaping">Planning Landscaping</option>
+			<option value="Planning Legal Lot Determination">Planning Legal Lot Determination</option>
+			<option value="Planning Legal Lot Determination Letter">Planning Legal Lot Determination Letter</option>
+			<option value="Planning License Agreement">Planning License Agreement</option>
+			<option value="Planning Limited Purpose Annexation">Planning Limited Purpose Annexation</option>
+			<option value="Planning Master Framework Plan Amendment">Planning Master Framework Plan Amendment</option>
+			<option value="Planning Municipal Utility District (MUD)">Planning Municipal Utility District (MUD)</option>
+			<option value="Planning National Historic Preservation">Planning National Historic Preservation</option>
+			<option value="Planning Non-Annexation Agreement">Planning Non-Annexation Agreement</option>
+			<option value="Planning Non-Conforming Use">Planning Non-Conforming Use</option>
+			<option value="Planning Non-Conforming Use Registration">Planning Non-Conforming Use Registration</option>
+			<option value="Planning Offsite Parking Agreement">Planning Offsite Parking Agreement</option>
+			<option value="Planning Ordinance Amendment">Planning Ordinance Amendment</option>
+			<option value="Planning Parking By Permit">Planning Parking By Permit</option>
+			<option value="Planning Plan Development - Concept Plan">Planning Plan Development - Concept Plan</option>
+			<option value="Planning Plan Development - Detail Plan">Planning Plan Development - Detail Plan</option>
+			<option value="Planning Property Registration">Planning Property Registration</option>
+			<option value="Planning Regional Thoroughfare Plan Amendment">Planning Regional Thoroughfare Plan Amendment</option>
+			<option value="Planning Residential Buffer Wall Objection">Planning Residential Buffer Wall Objection</option>
+			<option value="Planning Right of Way Abandonment">Planning Right of Way Abandonment</option>
+			<option value="Planning Right of Way Determination">Planning Right of Way Determination</option>
+			<option value="Planning Right of Way Encroachment">Planning Right of Way Encroachment</option>
+			<option value="Planning Sector Plan">Planning Sector Plan</option>
+			<option value="Planning Sector Plan Amendment">Planning Sector Plan Amendment</option>
+			<option value="Planning Short Term Rental">Planning Short Term Rental</option>
+			<option value="Planning Short Term Rental Determination">Planning Short Term Rental Determination</option>
+			<option value="Planning Special Event">Planning Special Event</option>
+			<option value="Planning Special Use Permit">Planning Special Use Permit</option>
+			<option value="Planning Street Banners">Planning Street Banners</option>
+			<option value="Planning Street Closure Abandonment">Planning Street Closure Abandonment</option>
+			<option value="Planning Street Name Change">Planning Street Name Change</option>
+			<option value="Planning Temporary On Premise Banner Permit">Planning Temporary On Premise Banner Permit</option>
+			<option value="Planning Temporary Outdoor Dining Permit">Planning Temporary Outdoor Dining Permit</option>
+			<option value="Planning Temporary Street Banner">Planning Temporary Street Banner</option>
+			<option value="Planning Temporary Vendor Permit">Planning Temporary Vendor Permit</option>
+			<option value="Planning Tree Removal">Planning Tree Removal</option>
+			<option value="Planning Tree Removal Permit">Planning Tree Removal Permit</option>
+			<option value="Planning Valet Parking Permit">Planning Valet Parking Permit</option>
+			<option value="Planning Variance">Planning Variance</option>
+			<option value="Planning Vendor Permit">Planning Vendor Permit</option>
+			<option value="Planning Vested Rights Determination">Planning Vested Rights Determination</option>
+			<option value="Planning Voluntary Annexation">Planning Voluntary Annexation</option>
+			<option value="Planning Waiver Request">Planning Waiver Request</option>
+			<option value="Planning Zone Verification Letter">Planning Zone Verification Letter</option>
+			<option value="Planning Zoning Change">Planning Zoning Change</option>
+			<option value="Planning Zoning Verification Letter">Planning Zoning Verification Letter</option>
+			<option value="Platting Amending Plat">Platting Amending Plat</option>
+			<option value="Platting Amending Plat (epr)">Platting Amending Plat (epr)</option>
+			<option value="Platting Amendment to Plat">Platting Amendment to Plat</option>
+			<option value="Platting Final Plat">Platting Final Plat</option>
+			<option value="Platting Final Plat (epr)">Platting Final Plat (epr)</option>
+			<option value="Platting Master Plan">Platting Master Plan</option>
+			<option value="Platting Master Plan (epr)">Platting Master Plan (epr)</option>
+			<option value="Platting Minor Plat">Platting Minor Plat</option>
+			<option value="Platting Minor Plat (epr)">Platting Minor Plat (epr)</option>
+			<option value="Platting Plat Revision">Platting Plat Revision</option>
+			<option value="Platting Plat Revisions">Platting Plat Revisions</option>
+			<option value="Platting Preliminary Final Plat">Platting Preliminary Final Plat</option>
+			<option value="Platting Preliminary Plat">Platting Preliminary Plat</option>
+			<option value="Platting Preliminary Plat (epr)">Platting Preliminary Plat (epr)</option>
+			<option value="Platting Replat">Platting Replat</option>
+			<option value="Platting Replat (epr)">Platting Replat (epr)</option>
+			<option value="Platting Sector Plan">Platting Sector Plan</option>
+			<option value="Platting Sector Plan (epr)">Platting Sector Plan (epr)</option>
+			<option value="Platting Vacating Plat">Platting Vacating Plat</option>
+			<option value="Residential - Accessory Building">Residential - Accessory Building</option>
+			<option value="Residential - Addition">Residential - Addition</option>
+			<option value="Residential - Addition (epr)">Residential - Addition (epr)</option>
+			<option value="Residential - Alteration">Residential - Alteration</option>
+			<option value="Residential - Alteration-Remodel">Residential - Alteration-Remodel</option>
+			<option value="Residential - Alteration-Remodel (epr)">Residential - Alteration-Remodel (epr)</option>
+			<option value="Residential - Deck">Residential - Deck</option>
+			<option value="Residential - Deck-Patio">Residential - Deck-Patio</option>
+			<option value="Residential - Demolition">Residential - Demolition</option>
+			<option value="Residential - Drainage">Residential - Drainage</option>
+			<option value="Residential - Driveway">Residential - Driveway</option>
+			<option value="Residential - Electrical">Residential - Electrical</option>
+			<option value="Residential - Fence">Residential - Fence</option>
+			<option value="Residential - Flatwork">Residential - Flatwork</option>
+			<option value="Residential - Flood">Residential - Flood</option>
+			<option value="Residential - Foundation">Residential - Foundation</option>
+			<option value="Residential - Garage Carport">Residential - Garage Carport</option>
+			<option value="Residential - Garage/Carport">Residential - Garage/Carport</option>
+			<option value="Residential - Historical">Residential - Historical</option>
+			<option value="Residential - Irrigation">Residential - Irrigation</option>
+			<option value="Residential - Manufactured Home">Residential - Manufactured Home</option>
+			<option value="Residential - Manufactured Home (epr)">Residential - Manufactured Home (epr)</option>
+			<option value="Residential - Mechanical">Residential - Mechanical</option>
+			<option value="Residential - Miscellaneous">Residential - Miscellaneous</option>
+			<option value="Residential - Move">Residential - Move</option>
+			<option value="Residential - New Build">Residential - New Build</option>
+			<option value="Residential - New Build (clone)">Residential - New Build (clone)</option>
+			<option value="Residential - New Build (epr)">Residential - New Build (epr)</option>
+			<option value="Residential - Plumbing">Residential - Plumbing</option>
+			<option value="Residential - Pool-Spa">Residential - Pool-Spa</option>
+			<option value="Residential - Pool-Spa (epr)">Residential - Pool-Spa (epr)</option>
+			<option value="Residential - PostAppvl Plan Change(epr)">Residential - PostAppvl Plan Change(epr)</option>
+			<option value="Residential - Repair">Residential - Repair</option>
+			<option value="Residential - Retaining Wall">Residential - Retaining Wall</option>
+			<option value="Residential - Roofing">Residential - Roofing</option>
+			<option value="Residential - Sidewalk">Residential - Sidewalk</option>
+			<option value="Residential - Site Work">Residential - Site Work</option>
+			<option value="Residential - Solar Installation">Residential - Solar Installation</option>
+			<option value="Residential - Swimming Pool">Residential - Swimming Pool</option>
+			<option value="Residential-3rd Party Home Backup Power">Residential-3rd Party Home Backup Power</option>
+			<option value="Residential:  Demolition">Residential:  Demolition</option>
+			<option value="Sidewalk Development Agreement">Sidewalk Development Agreement</option>
+			<option value="Stormwater Connection Eligibility">Stormwater Connection Eligibility</option>
+			<option value="Traffic Impact Analysis Determination">Traffic Impact Analysis Determination</option>
+			<option value="TTAB - Variance Request">TTAB - Variance Request</option>
+			<option value="ZBA - Appeal of Admin Decision">ZBA - Appeal of Admin Decision</option>
+			<option value="ZBA - Special Exception">ZBA - Special Exception</option>
+			<option value="ZBA - Variance">ZBA - Variance</option>
+			<option value="Zoning - Special Use Permit">Zoning - Special Use Permit</option>
+			<option value="Zoning - Zone Change">Zoning - Zone Change</option>
+
+		</select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Applicant Name</td>
+                            <td class="auto-style26">
+                                <input name="txtApplicantName" type="text" id="txtApplicantName" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Contractor Name</td>
+                            <td class="auto-style26">
+                                <input name="txtContractorName" type="text" id="txtContractorName" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Contractor Type</td>
+                            <td class="auto-style26">
+                                <select name="ddlContractorType" id="ddlContractorType">
+			<option selected="selected" value="">** All Contractor Types **</option>
+			<option value="all non state regulated contractors">all non state regulated contractors</option>
+			<option value="Concrete Only">Concrete Only</option>
+			<option value="CONTACT">CONTACT</option>
+			<option value="CONTRACTOR">CONTRACTOR</option>
+			<option value="Demolition">Demolition</option>
+			<option value="Electrical Contractor">Electrical Contractor</option>
+			<option value="ENGINEER">ENGINEER</option>
+			<option value="Excavation">Excavation</option>
+			<option value="Fence">Fence</option>
+			<option value="Foundation">Foundation</option>
+			<option value="General">General</option>
+			<option value="General Contractor - Commercial">General Contractor - Commercial</option>
+			<option value="General Contractor - Residential Only">General Contractor - Residential Only</option>
+			<option value="General-Com">General-Com</option>
+			<option value="General-Res">General-Res</option>
+			<option value="House Mover">House Mover</option>
+			<option value="Improvements">Improvements</option>
+			<option value="Irrigation Contractor/Irrigator">Irrigation Contractor/Irrigator</option>
+			<option value="Irrigator">Irrigator</option>
+			<option value="Journeyman Electrician">Journeyman Electrician</option>
+			<option value="Maintenance Electrician">Maintenance Electrician</option>
+			<option value="Master Electric">Master Electric</option>
+			<option value="Master Electrician">Master Electrician</option>
+			<option value="Master Plumber">Master Plumber</option>
+			<option value="Master Sign Electrician">Master Sign Electrician</option>
+			<option value="Mechanical">Mechanical</option>
+			<option value="Mechanical/HVAC Contractor">Mechanical/HVAC Contractor</option>
+			<option value="NA">NA</option>
+			<option value="Owned Prop Only">Owned Prop Only</option>
+			<option value="Owner as Contractor">Owner as Contractor</option>
+			<option value="OWNER-BUILDER">OWNER-BUILDER</option>
+			<option value="Paving">Paving</option>
+			<option value="Plumbing Contractor">Plumbing Contractor</option>
+			<option value="Pool">Pool</option>
+			<option value="Propane Supplier">Propane Supplier</option>
+			<option value="Remodeling">Remodeling</option>
+			<option value="Roofing">Roofing</option>
+			<option value="Sign">Sign</option>
+			<option value="Sign Electrician">Sign Electrician</option>
+			<option value="Sign Installer">Sign Installer</option>
+			<option value="Site Development">Site Development</option>
+			<option value="Water Treatment/Softener Installer">Water Treatment/Softener Installer</option>
+			<option value="Wireman">Wireman</option>
+
+		</select></td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Permit Address</td>
+                            <td class="auto-style26">
+                                <input name="txtLocationAddress" type="text" id="txtLocationAddress" style="width:299px;" /></td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">Date Permit Submitted</td>
+                            <td class="auto-style26">
+                               From:&nbsp;&nbsp;<input name="txtStartDate" type="text" id="txtStartDate" style="width:72px;" />&nbsp;<span id="cvFromDate" style="color:Red;visibility:hidden;">*</span> To:
+                                <input name="txtEndDate" type="text" id="txtEndDate" style="width:72px;" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="auto-style20">&nbsp;</td>
+                            <td class="auto-style26">
+                                &nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td align="right" colspan="2">
+                                <input type="submit" name="btnSearch" value="Search" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;btnSearch&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="btnSearch" />
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <a id="lbClearSearch" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;lbClearSearch&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, true))">Clear Search</a>
+                                
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="center" colspan="2"><div id="vsPage" style="color:Red;display:none;">
+
+		</div></td>
+                        </tr>
+                    </table>
+                    <br />
+                
+	</div>
+                
+
+                <div id="pnlSearchResults">
+		
+                    <table align="center" width="90%">
+                           <tr>
+                            <td colspan="2" class="auto-style16">
+                                <span id="lblResultCount">Records Returned: 1</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <a id="lbExport" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;lbExport&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, true))" style="color:Wheat;">Export To Excel</a>
+
+
+                            </td>
+                            
+                        </tr>
+
+                    </table>
+
+                    <div>
+			<table cellspacing="3" cellpadding="3" align="Center" rules="all" border="1" id="gvPermits" style="color:Black;width:90%;">
+				<tr class="auto-style5">
+					<th scope="col">&nbsp;</th><th scope="col">Permit Group</th><th scope="col">Submit Date</th><th scope="col">Permit Number</th><th scope="col">Permit Type Name</th><th scope="col">Permit Address</th><th scope="col">Permit Label</th><th scope="col">County</th><th scope="col">Applicant Name</th><th scope="col">Contractor Name</th><th scope="col">Contractor Type</th><th scope="col">Status</th><th scope="col">Status Date</th>
+				</tr><tr>
+					<td>
+                                    <a id="gvPermits_NewRevision_0" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;gvPermits$ctl02$NewRevision&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, true))" style="color:Black;">
+                            View
+                                    </a>
+                                </td><td>Building</td><td>12/9/2026</td><td style="white-space:nowrap;">RP2026-3342</td><td>Residential - Flatwork</td><td>1008 SLIGHT ST</td><td>FLATWORK CHAD SIVULA</td><td>Comal</td><td>Evan  Ross</td><td>EVAN DEAN ROSS CONSTRUCTION</td><td>General Contractor - Commercial</td><td>IN REVIEW</td><td>12/11/2026</td>
+				</tr>
+			</table>
+		</div>
+                    <br />
+                
+	</div>
+
+                
+            </div>
+        
+<script type="text/javascript">
+//<![CDATA[
+var Page_ValidationSummaries =  new Array(document.getElementById("vsPage"));
+	var Page_Validators =  new Array(document.getElementById("cvFromDate"));
+	//]]>
+</script>
+
+<script type="text/javascript">
+//<![CDATA[
+var cvFromDate = document.all ? document.all["cvFromDate"] : document.getElementById("cvFromDate");
+	cvFromDate.errormessage = "From Date must precede To Date!";
+	cvFromDate.evaluationfunction = "CustomValidatorEvaluateIsValid";
+	//]]>
+</script>
+
+	
+<script type="text/javascript">
+//<![CDATA[
+
+var Page_ValidationActive = false;
+if (typeof(ValidatorOnLoad) == "function") {
+    ValidatorOnLoad();
+}
+
+function ValidatorOnSubmit() {
+    if (Page_ValidationActive) {
+        return ValidatorCommonOnSubmit();
+    }
+    else {
+        return true;
+    }
+}
+        //]]>
+</script>
+</form>
+    
+</div>
+</body>
+</html>

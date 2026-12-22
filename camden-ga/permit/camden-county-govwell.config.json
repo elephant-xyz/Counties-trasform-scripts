@@ -1,0 +1,15 @@
+{
+  "key": "camden-county-govwell",
+  "name": "Camden County Monthly Building Permits (GovWell public dashboard)",
+  "vendor": "govwell",
+  "state": "GA",
+  "county": "camden",
+  "countyName": "Camden",
+  "fips": "13039",
+  "endpoint": "https://app.govwell.com/api/graphql",
+  "script": "elephant-xyz/county-scripts#144 camden-ga/permit/camden-county-govwell.js",
+  "utcOffsetHours": -5,
+  "parcelField": "Name",
+  "parcelPattern": "^[0-9A-Z][0-9A-Z ]{6,14}$",
+  "parcelPatternSource": "county-scripts camden-ga/county.js (2025_Tax_Parcels, idField Name, idPattern ^[0-9A-Z][0-9A-Z ]{6,14}$); the record's location field Name prints it (e.g. '065D   035')"
+}

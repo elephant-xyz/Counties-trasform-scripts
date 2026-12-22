@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MO",
+ "county": "st-louis-city",
+ "sourceKey": "st-louis-city-mo-sldc-arcgis-building-permits",
+ "permitNumber": "103",
+ "requestIdentifier": "st-louis-city-mo-sldc-arcgis-building-permits:103",
+ "recordDate": "2025-03-05",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Building_Permits/FeatureServer/1/query",
+  "multiValueQueryString": {
+   "where": [
+    "OBJECTID=103"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:33:02.223Z"
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "key": "guilford-nc-greensboro-arcgis",
+  "name": "Greensboro Building Permits MapServer",
+  "vendor": "arcgis",
+  "state": "NC",
+  "county": "guilford",
+  "countyName": "Guilford",
+  "fips": "37081",
+  "endpoint": "https://gis.greensboro-nc.gov/arcgis/rest/services/EngineeringInspections/BuildingPermits_MS/MapServer/6/query/query",
+  "script": "elephant-xyz/county-scripts#115 guilford-nc/permit/guilford-nc-greensboro-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNum",
+    "address_number": "StNumber",
+    "address_predir": "StPrefix",
+    "address_street": "StName",
+    "address_suffix": "StType",
+    "address_unit": "StApt",
+    "city": "City",
+    "status": "StatusCurrent",
+    "issued": "IssuedDate",
+    "finaled": "FinalCODate",
+    "fee": "PermitFee",
+    "type": [
+      "ApplicationType",
+      "OccupancyDesc"
+    ],
+    "description": [
+      "Description"
+    ],
+    "contractor": [
+      "Contractor"
+    ]
+  },
+  "linkNote": "The layer prints no parcel number, and the Guilford parcel layer county.js reads (NC OneMap, parno) carries no site address for Guilford (siteadd empty), so no exact-address link is possible: permits are reported unlinked."
+}

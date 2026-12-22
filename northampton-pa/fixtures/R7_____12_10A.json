@@ -1,0 +1,478 @@
+{
+ "displayFieldName": "OWNERS_NAME_1",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "PARCEL_ID": "PARCEL ID",
+  "CAMA_ID": "CAMA ID",
+  "MAP": "MAP",
+  "BLOCK": "BLOCK",
+  "LOT": "LOT",
+  "SCHDIST": "SCHOOL DISTRICT",
+  "MUNI": "MUNICIPALITY",
+  "FLAG": "FLAG",
+  "GIS_ACREAGE": "GIS ACREAGE",
+  "ASMT_ACREAGE": "ASSESSMENT ACREAGE",
+  "DEED": "DEED",
+  "LOCATION": "LOCATION",
+  "LUC": "LAND USE CODE",
+  "NBHD": "NEIGHBORHOOD CODE",
+  "TOTAL_VALUE": "TOTAL MARKET VALUE",
+  "BLDG_VALUE": "BUILDING MARKET VALUE",
+  "LAND_VALUE": "LAND MARKET VALUE",
+  "TOTAL_ASSESSED_VALUE": "TOTAL ASSESSED VALUE",
+  "BUILDING_ASSESSMENT": "BUILDING ASSESSED VALUE",
+  "LAND_ASSESSMENT": "LAND ASSESSED VALUE",
+  "SALE_PRICE": "SALE PRICE",
+  "SALE_DATE": "SALE DATE",
+  "SALE_VALIDITY_CODE": "SALE VALIDITY CODE",
+  "SALE_TYPE": "SALE TYPE",
+  "SQFT_LIVING_AREA": "GLA SQFT",
+  "OWNERS_NAME_1": "OWNER LINE 1",
+  "OWNERS_NAME_2": "OWNER LINE 2",
+  "MAIL_ADDRESS_1": "MAIL ADDRESS LINE 1",
+  "MAIL_ADDRESS_2": "MAIL ADDRESS LINE 2",
+  "MAIL_ADDRESS_3": "MAIL ADDRESS LINE 3",
+  "NOTE_3_GIS_CODE": "GIS CODE",
+  "FLAG_1_319_515": "CLEAN AND GREEN",
+  "FLAG_2_LERTA": "LERTA",
+  "FLAG_3_HMSTD": "HOMESTEAD",
+  "FLAG_4_FMSTD": "FARMSTEAD",
+  "FLAG_5_ACT_43": "ACT 43",
+  "FLAG_6_ACT_66": "ACT 66",
+  "FLAG_7_ACT_149": "ACT 149",
+  "FLAG_9_BILL": "BILL",
+  "FLAG_10_KOZ": "KOZ",
+  "NUMBER_OF_CARDS": "NUMBER OF CARDS",
+  "NUMBER_OF_STORIES": "NUMBER OF STORIES",
+  "EXTERIOR": "EXTERIOR",
+  "BASEMENT": "BASEMENT",
+  "YEAR_BUILT": "YEAR BUILT",
+  "BUILDING_STYLE": "BUILDING STYLE",
+  "NUMBER_OF_BEDROOMS": "NUMBER OF BEDROOMS",
+  "NUMBER_OF_BATHS": "NUMBER OF BATHS",
+  "NUMBER_HALF_BATHS": "NUMBER OF HALF BATHS",
+  "TOTAL_ROOMS": "TOTAL ROOMS",
+  "SWIMMING_POOL": "SWIMMING POOL",
+  "COMM_CARDS": "COMMERCIAL CARDS",
+  "COMMERCIAL_STRUCTURE_TYPE": "COMMERCIAL STRUCTURE TYPE",
+  "IMPROVEMENT_NAME": "IMPROVEMENT NAME",
+  "COM_YEAR_BUILT": "COM_YEAR_BUILT",
+  "RES_YEAR_BUILT": "RES_YEAR_BUILT",
+  "OWNERS_HIDENAME": "OWNERS_HIDENAME",
+  "NOTECD1": "NOTECD1",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL ID",
+   "length": 18
+  },
+  {
+   "name": "CAMA_ID",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA ID",
+   "length": 23
+  },
+  {
+   "name": "MAP",
+   "type": "esriFieldTypeString",
+   "alias": "MAP",
+   "length": 7
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "length": 3
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "LOT",
+   "length": 8
+  },
+  {
+   "name": "SCHDIST",
+   "type": "esriFieldTypeString",
+   "alias": "SCHOOL DISTRICT",
+   "length": 2
+  },
+  {
+   "name": "MUNI",
+   "type": "esriFieldTypeString",
+   "alias": "MUNICIPALITY",
+   "length": 2
+  },
+  {
+   "name": "FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "FLAG",
+   "length": 1
+  },
+  {
+   "name": "GIS_ACREAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "GIS ACREAGE"
+  },
+  {
+   "name": "ASMT_ACREAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "ASSESSMENT ACREAGE"
+  },
+  {
+   "name": "DEED",
+   "type": "esriFieldTypeString",
+   "alias": "DEED",
+   "length": 17
+  },
+  {
+   "name": "LOCATION",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION",
+   "length": 50
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "LAND USE CODE",
+   "length": 4
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHOOD CODE",
+   "length": 8
+  },
+  {
+   "name": "TOTAL_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL MARKET VALUE"
+  },
+  {
+   "name": "BLDG_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "BUILDING MARKET VALUE"
+  },
+  {
+   "name": "LAND_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LAND MARKET VALUE"
+  },
+  {
+   "name": "TOTAL_ASSESSED_VALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTAL ASSESSED VALUE"
+  },
+  {
+   "name": "BUILDING_ASSESSMENT",
+   "type": "esriFieldTypeDouble",
+   "alias": "BUILDING ASSESSED VALUE"
+  },
+  {
+   "name": "LAND_ASSESSMENT",
+   "type": "esriFieldTypeDouble",
+   "alias": "LAND ASSESSED VALUE"
+  },
+  {
+   "name": "SALE_PRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALE PRICE"
+  },
+  {
+   "name": "SALE_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "SALE DATE",
+   "length": 8
+  },
+  {
+   "name": "SALE_VALIDITY_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "SALE VALIDITY CODE",
+   "length": 2
+  },
+  {
+   "name": "SALE_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SALE TYPE",
+   "length": 1
+  },
+  {
+   "name": "SQFT_LIVING_AREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "GLA SQFT"
+  },
+  {
+   "name": "OWNERS_NAME_1",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER LINE 1",
+   "length": 50
+  },
+  {
+   "name": "OWNERS_NAME_2",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER LINE 2",
+   "length": 50
+  },
+  {
+   "name": "MAIL_ADDRESS_1",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL ADDRESS LINE 1",
+   "length": 70
+  },
+  {
+   "name": "MAIL_ADDRESS_2",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL ADDRESS LINE 2",
+   "length": 70
+  },
+  {
+   "name": "MAIL_ADDRESS_3",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL ADDRESS LINE 3",
+   "length": 70
+  },
+  {
+   "name": "NOTE_3_GIS_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "GIS CODE",
+   "length": 40
+  },
+  {
+   "name": "FLAG_1_319_515",
+   "type": "esriFieldTypeString",
+   "alias": "CLEAN AND GREEN",
+   "length": 6
+  },
+  {
+   "name": "FLAG_2_LERTA",
+   "type": "esriFieldTypeString",
+   "alias": "LERTA",
+   "length": 6
+  },
+  {
+   "name": "FLAG_3_HMSTD",
+   "type": "esriFieldTypeString",
+   "alias": "HOMESTEAD",
+   "length": 6
+  },
+  {
+   "name": "FLAG_4_FMSTD",
+   "type": "esriFieldTypeString",
+   "alias": "FARMSTEAD",
+   "length": 6
+  },
+  {
+   "name": "FLAG_5_ACT_43",
+   "type": "esriFieldTypeString",
+   "alias": "ACT 43",
+   "length": 6
+  },
+  {
+   "name": "FLAG_6_ACT_66",
+   "type": "esriFieldTypeString",
+   "alias": "ACT 66",
+   "length": 6
+  },
+  {
+   "name": "FLAG_7_ACT_149",
+   "type": "esriFieldTypeString",
+   "alias": "ACT 149",
+   "length": 6
+  },
+  {
+   "name": "FLAG_9_BILL",
+   "type": "esriFieldTypeString",
+   "alias": "BILL",
+   "length": 6
+  },
+  {
+   "name": "FLAG_10_KOZ",
+   "type": "esriFieldTypeString",
+   "alias": "KOZ",
+   "length": 6
+  },
+  {
+   "name": "NUMBER_OF_CARDS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NUMBER OF CARDS"
+  },
+  {
+   "name": "NUMBER_OF_STORIES",
+   "type": "esriFieldTypeDouble",
+   "alias": "NUMBER OF STORIES"
+  },
+  {
+   "name": "EXTERIOR",
+   "type": "esriFieldTypeString",
+   "alias": "EXTERIOR",
+   "length": 2
+  },
+  {
+   "name": "BASEMENT",
+   "type": "esriFieldTypeString",
+   "alias": "BASEMENT",
+   "length": 1
+  },
+  {
+   "name": "YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "YEAR BUILT"
+  },
+  {
+   "name": "BUILDING_STYLE",
+   "type": "esriFieldTypeString",
+   "alias": "BUILDING STYLE",
+   "length": 2
+  },
+  {
+   "name": "NUMBER_OF_BEDROOMS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NUMBER OF BEDROOMS"
+  },
+  {
+   "name": "NUMBER_OF_BATHS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NUMBER OF BATHS"
+  },
+  {
+   "name": "NUMBER_HALF_BATHS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "NUMBER OF HALF BATHS"
+  },
+  {
+   "name": "TOTAL_ROOMS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "TOTAL ROOMS"
+  },
+  {
+   "name": "SWIMMING_POOL",
+   "type": "esriFieldTypeString",
+   "alias": "SWIMMING POOL",
+   "length": 3
+  },
+  {
+   "name": "COMM_CARDS",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COMMERCIAL CARDS"
+  },
+  {
+   "name": "COMMERCIAL_STRUCTURE_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "COMMERCIAL STRUCTURE TYPE",
+   "length": 3
+  },
+  {
+   "name": "IMPROVEMENT_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "IMPROVEMENT NAME",
+   "length": 50
+  },
+  {
+   "name": "COM_YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COM_YEAR_BUILT"
+  },
+  {
+   "name": "RES_YEAR_BUILT",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "RES_YEAR_BUILT"
+  },
+  {
+   "name": "OWNERS_HIDENAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERS_HIDENAME",
+   "length": 128
+  },
+  {
+   "name": "NOTECD1",
+   "type": "esriFieldTypeString",
+   "alias": "NOTECD1",
+   "length": 2
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 219988494,
+    "PARCEL_ID": "R7     12 10A",
+    "CAMA_ID": "R7     12 10A     0719",
+    "MAP": "R7",
+    "BLOCK": "12",
+    "LOT": "10A",
+    "SCHDIST": "07",
+    "MUNI": "19",
+    "FLAG": null,
+    "GIS_ACREAGE": 4.9,
+    "ASMT_ACREAGE": 4.9,
+    "DEED": "834   000435",
+    "LOCATION": "2096 POLK VALLEY RD ",
+    "LUC": "110",
+    "NBHD": "1901",
+    "TOTAL_VALUE": 247000,
+    "BLDG_VALUE": 165500,
+    "LAND_VALUE": 81500,
+    "TOTAL_ASSESSED_VALUE": 123500,
+    "BUILDING_ASSESSMENT": 82700,
+    "LAND_ASSESSMENT": 40800,
+    "SALE_PRICE": 32600,
+    "SALE_DATE": 678326400000,
+    "SALE_VALIDITY_CODE": "0",
+    "SALE_TYPE": "1",
+    "SQFT_LIVING_AREA": 2755,
+    "OWNERS_NAME_1": "HERMAN STEWART T ET AL",
+    "OWNERS_NAME_2": null,
+    "MAIL_ADDRESS_1": "2096 POLK VALLEY RD",
+    "MAIL_ADDRESS_2": null,
+    "MAIL_ADDRESS_3": "HELLERTOWN PA 18055-9542",
+    "NOTE_3_GIS_CODE": "111",
+    "FLAG_1_319_515": null,
+    "FLAG_2_LERTA": null,
+    "FLAG_3_HMSTD": "2005",
+    "FLAG_4_FMSTD": null,
+    "FLAG_5_ACT_43": null,
+    "FLAG_6_ACT_66": null,
+    "FLAG_7_ACT_149": null,
+    "FLAG_9_BILL": null,
+    "FLAG_10_KOZ": null,
+    "NUMBER_OF_CARDS": 1,
+    "NUMBER_OF_STORIES": 2.0,
+    "EXTERIOR": "04",
+    "BASEMENT": "4",
+    "YEAR_BUILT": null,
+    "BUILDING_STYLE": "08",
+    "NUMBER_OF_BEDROOMS": 5,
+    "NUMBER_OF_BATHS": 3,
+    "NUMBER_HALF_BATHS": 1,
+    "TOTAL_ROOMS": 9,
+    "SWIMMING_POOL": null,
+    "COMM_CARDS": null,
+    "COMMERCIAL_STRUCTURE_TYPE": null,
+    "IMPROVEMENT_NAME": null,
+    "COM_YEAR_BUILT": null,
+    "RES_YEAR_BUILT": 1992,
+    "OWNERS_HIDENAME": null,
+    "NOTECD1": null,
+    "Shape.STArea()": 224965.56030273438,
+    "Shape.STLength()": 1882.66353754303
+   }
+  }
+ ]
+}

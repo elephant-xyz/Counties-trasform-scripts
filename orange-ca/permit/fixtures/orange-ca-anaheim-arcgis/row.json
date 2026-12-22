@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CA",
+ "county": "orange",
+ "sourceKey": "orange-ca-anaheim-arcgis",
+ "permitNumber": "BLD2025-05115",
+ "requestIdentifier": "orange-ca-anaheim-arcgis:BLD2025-05115",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.anaheim.net/server/rest/services/GIS/Accela_BuildingPermits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "CASENUMBER='BLD2025-05115'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:21:33.583Z"
+ }
+}

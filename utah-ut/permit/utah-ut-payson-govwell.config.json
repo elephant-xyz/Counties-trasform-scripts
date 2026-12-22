@@ -1,0 +1,14 @@
+{
+  "key": "utah-ut-payson-govwell",
+  "name": "Payson City Permits (GovWell public dashboard)",
+  "vendor": "govwell",
+  "state": "UT",
+  "county": "utah",
+  "countyName": "Utah",
+  "fips": "49049",
+  "endpoint": "https://app.govwell.com/api/graphql",
+  "script": "elephant-xyz/county-scripts#144 utah-ut/permit/utah-ut-payson-govwell.js",
+  "utcOffsetHours": -7,
+  "parcelPattern": "^[0-9][0-9]{5,12}$",
+  "parcelPatternSource": "county-scripts utah-ut/county.js idPattern (UGRC Parcels_Utah_LIR)"
+}

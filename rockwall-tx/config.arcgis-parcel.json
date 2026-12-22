@@ -1,0 +1,30 @@
+{
+  "countyName": "Rockwall",
+  "state": "TX",
+  "fips": "48397",
+  "layer": "https://services9.arcgis.com/9RjmpzvuPPeYSNdf/arcgis/rest/services/CAD_Data_to_Address_Lookup/FeatureServer/0/query",
+  "idField": "pid",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legaldesc"
+    ],
+    "acres": "legalacre",
+    "tax_year": "valueyear",
+    "land_value": "ownerland",
+    "building_value": "ownerimpro",
+    "market_value": "ownermarke",
+    "sale_date": "deeddt",
+    "owner": [
+      "fileasname"
+    ],
+    "mail_street": [
+      "owneraddr"
+    ],
+    "situs_number": "streetnum",
+    "situs_street": "streetnam",
+    "situs_suffix": "streetsuf",
+    "situs_city": "streetcity",
+    "situs_zip": "streetzip"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "key": "douglas-co-county-opendata-arcgis",
+  "name": "Douglas County Building Permits (OpenData ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "douglas",
+  "countyName": "Douglas",
+  "fips": "08035",
+  "endpoint": "https://services.arcgis.com/seTexOicoRXDvRsJ/arcgis/rest/services/OpenData/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#137 douglas-co/permit/douglas-co-county-opendata-arcgis.js",
+  "fields": {
+    "permit_number": "PERMIT_NUMBER",
+    "address": "ORIGINAL_ADDRESS_1",
+    "city": "ORIGINAL_CITY",
+    "state": "ORIGINAL_STATE",
+    "zip": "ORIGINAL_ZIP",
+    "status": "STATUS_CURRENT",
+    "applied": "APPLIED_DATE",
+    "issued": "ISSUED_DATE",
+    "finaled": "COMPLETED_DATE",
+    "type": [
+      "PERMIT_JOB_TYPE",
+      "CONSTRUCTION_CATEGORY",
+      "DESCRIPTION"
+    ],
+    "action": [
+      "SCOPE_OF_WORK"
+    ]
+  },
+  "parcelPattern": "^\\d{12}$",
+  "parcelLookup": {
+    "layer": "https://services.arcgis.com/seTexOicoRXDvRsJ/arcgis/rest/services/OpenData/FeatureServer/5/query",
+    "idField": "STATE_PARCEL_NO",
+    "situs": [
+      "ADDRESS_NUMBER",
+      "PRE_DIRECTION_CODE",
+      "STREET_NAME",
+      "STREET_TYPE_CODE"
+    ],
+    "source": "Douglas County's own Property_Location_Data table (same OpenData service as the permit layer): STATE_PARCEL_NO, the 12-digit parcel number of the county format; the Colorado public parcels layer leaves many Douglas situsAdd empty"
+  }
+}

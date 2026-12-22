@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "hidalgo",
+ "sourceKey": "hidalgo-tx-weslaco-energov",
+ "permitNumber": "RES-000607-2027",
+ "requestIdentifier": "hidalgo-tx-weslaco-energov:RES-000607-2027",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://permitting.weslacotx.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"RES-000607-2027\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:26:44.967Z"
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "countyName": "Riverside",
+  "state": "CA",
+  "fips": "06065",
+  "layer": "https://gis.conserveriverside.com/arcgis/rest/services/PublicServices/Parcel_Info_Public/FeatureServer/0/query",
+  "idField": "apn",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "situs_street",
+    "situs_city": "city",
+    "use_desc": "class_code",
+    "subdivision": "subdivision_name",
+    "acres": "recorded_acreage",
+    "mail_street": [
+      "mail_street"
+    ],
+    "mail_city": "mail_city"
+  }
+}

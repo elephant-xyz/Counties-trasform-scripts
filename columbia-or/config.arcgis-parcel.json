@@ -1,0 +1,42 @@
+{
+  "countyName": "Columbia",
+  "state": "OR",
+  "fips": "41009",
+  "layer": "https://gis.columbiacountymaps.com/server/rest/services/TaxlotWb/MapServer/0/query",
+  "idField": "ACCOUNT_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "PRIMARY_SI",
+    "owner": [
+      "OWNER"
+    ],
+    "mail_street": [
+      "M_ADDRESS"
+    ],
+    "mail_city": "M_CITY",
+    "mail_state": "M_STATE",
+    "mail_zip": "ZIP",
+    "acres": "ACRES",
+    "lot_sqft": "SQFT",
+    "use_code": "PROPERTY_C",
+    "units": "NUMHOUSES"
+  },
+  "situsCities": [
+    "CLATSKANIE",
+    "RAINIER",
+    "ST HELENS",
+    "ST. HELENS",
+    "SAINT HELENS",
+    "SCAPPOOSE",
+    "VERNONIA",
+    "COLUMBIA CITY",
+    "PRESCOTT",
+    "DEER ISLAND",
+    "WARREN",
+    "MIST",
+    "YANKTON",
+    "MARSHLAND",
+    "QUINCY",
+    "WESTPORT"
+  ]
+}

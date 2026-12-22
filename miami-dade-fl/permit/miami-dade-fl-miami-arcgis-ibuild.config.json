@@ -1,0 +1,27 @@
+{
+  "key": "miami-dade-fl-miami-arcgis-ibuild",
+  "name": "City of Miami iBuild Building Permits (ArcGIS MapServer)",
+  "vendor": "arcgis",
+  "state": "FL",
+  "county": "miami-dade",
+  "countyName": "Miami Dade",
+  "fips": "12086",
+  "endpoint": "https://gis.miami.gov/gis/rest/services/Maps/iBuildPermits/MapServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#102 miami-dade-fl/permit/miami-dade-fl-miami-arcgis-ibuild.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "parcel": "FOLIO",
+    "address": "FULLADDR",
+    "status": "PermitStatus",
+    "issued": "PermitIssuedDate",
+    "type": [
+      "PermitType",
+      "MasterPermitType",
+      "ApplicationType"
+    ],
+    "description": [
+      "ScopeOfWork",
+      "ProjectName"
+    ]
+  }
+}

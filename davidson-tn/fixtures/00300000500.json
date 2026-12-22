@@ -1,0 +1,436 @@
+{
+ "displayFieldName": "APN",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "FeatureType": "Feature Type",
+  "FloorOrder": "Floor Order",
+  "UnitID": "Unit ID",
+  "ParID": "ParID",
+  "DateEst": "Date Established",
+  "Tract": "Census Tract",
+  "Council": "Council District",
+  "TaxDist": "Tax District",
+  "ParType": "Parcel Type",
+  "Owner": "Owner",
+  "OwnDate": "Owner Instrument Date",
+  "SaleCode": "Sale Code",
+  "SaleSrc": "Sale Source",
+  "ValidSale": "Valid Sale",
+  "OwnInstr": "Owner Instrument",
+  "OwnAddr1": "Owner Address 1",
+  "OwnAddr2": "Owner Address 2",
+  "OwnAddr3": "Owner Address 3",
+  "OwnCity": "Owner City",
+  "OwnState": "Owner State",
+  "OwnCountry": "Owner Country",
+  "OwnZip": "Owner Zip Code",
+  "PropAddr": "Property Address",
+  "PropHouse": "Property House Number",
+  "PropStreet": "Property Street",
+  "PropSuite": "Property Suite",
+  "PropCity": "Property City",
+  "PropState": "Property State",
+  "PropZip": "Property Zip Code",
+  "LegalDesc": "Legal Description",
+  "PropInstr": "Property Instrument",
+  "PropDate": "Property Date",
+  "Front": "Frontage",
+  "Side": "Side",
+  "IsRegular": "Is Regular?",
+  "LUCode": "Landuse Code",
+  "LUDesc": "Landuse Description",
+  "AssessDate": "AssessDate",
+  "PropFraction": "Propery House Ext",
+  "StatedArea": "Stated Area",
+  "SalePrice": "Sale Price",
+  "Acres": "Acreage",
+  "LandAppr": "Land Appraised Value",
+  "ImprAppr": "Improved Appraised Value",
+  "TotlAppr": "Total Appraised Value",
+  "LandAssd": "Land Assessed Value",
+  "ImprAssd": "Improved Assessed Value",
+  "TotlAssd": "Total Assessed Value",
+  "STANPAR": "Parcel Number",
+  "DeededAcreage": "Deeded Acreage",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "APN": "APN",
+  "Zoning": "Zoning"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "FeatureType",
+   "type": "esriFieldTypeString",
+   "alias": "Feature Type",
+   "length": 25
+  },
+  {
+   "name": "FloorOrder",
+   "type": "esriFieldTypeInteger",
+   "alias": "Floor Order"
+  },
+  {
+   "name": "UnitID",
+   "type": "esriFieldTypeString",
+   "alias": "Unit ID",
+   "length": 30
+  },
+  {
+   "name": "ParID",
+   "type": "esriFieldTypeInteger",
+   "alias": "ParID"
+  },
+  {
+   "name": "DateEst",
+   "type": "esriFieldTypeDate",
+   "alias": "Date Established",
+   "length": 8
+  },
+  {
+   "name": "Tract",
+   "type": "esriFieldTypeString",
+   "alias": "Census Tract",
+   "length": 20
+  },
+  {
+   "name": "Council",
+   "type": "esriFieldTypeString",
+   "alias": "Council District",
+   "length": 2
+  },
+  {
+   "name": "TaxDist",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District",
+   "length": 10
+  },
+  {
+   "name": "ParType",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Type",
+   "length": 4
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 200
+  },
+  {
+   "name": "OwnDate",
+   "type": "esriFieldTypeDate",
+   "alias": "Owner Instrument Date",
+   "length": 8
+  },
+  {
+   "name": "SaleCode",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Code",
+   "length": 4
+  },
+  {
+   "name": "SaleSrc",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Source",
+   "length": 4
+  },
+  {
+   "name": "ValidSale",
+   "type": "esriFieldTypeString",
+   "alias": "Valid Sale",
+   "length": 1
+  },
+  {
+   "name": "OwnInstr",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Instrument",
+   "length": 55
+  },
+  {
+   "name": "OwnAddr1",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 1",
+   "length": 100
+  },
+  {
+   "name": "OwnAddr2",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 2",
+   "length": 100
+  },
+  {
+   "name": "OwnAddr3",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Address 3",
+   "length": 100
+  },
+  {
+   "name": "OwnCity",
+   "type": "esriFieldTypeString",
+   "alias": "Owner City",
+   "length": 100
+  },
+  {
+   "name": "OwnState",
+   "type": "esriFieldTypeString",
+   "alias": "Owner State",
+   "length": 4
+  },
+  {
+   "name": "OwnCountry",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Country",
+   "length": 10
+  },
+  {
+   "name": "OwnZip",
+   "type": "esriFieldTypeString",
+   "alias": "Owner Zip Code",
+   "length": 20
+  },
+  {
+   "name": "PropAddr",
+   "type": "esriFieldTypeString",
+   "alias": "Property Address",
+   "length": 150
+  },
+  {
+   "name": "PropHouse",
+   "type": "esriFieldTypeString",
+   "alias": "Property House Number",
+   "length": 15
+  },
+  {
+   "name": "PropStreet",
+   "type": "esriFieldTypeString",
+   "alias": "Property Street",
+   "length": 95
+  },
+  {
+   "name": "PropSuite",
+   "type": "esriFieldTypeString",
+   "alias": "Property Suite",
+   "length": 20
+  },
+  {
+   "name": "PropCity",
+   "type": "esriFieldTypeString",
+   "alias": "Property City",
+   "length": 100
+  },
+  {
+   "name": "PropState",
+   "type": "esriFieldTypeString",
+   "alias": "Property State",
+   "length": 4
+  },
+  {
+   "name": "PropZip",
+   "type": "esriFieldTypeString",
+   "alias": "Property Zip Code",
+   "length": 5
+  },
+  {
+   "name": "LegalDesc",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description",
+   "length": 250
+  },
+  {
+   "name": "PropInstr",
+   "type": "esriFieldTypeString",
+   "alias": "Property Instrument",
+   "length": 55
+  },
+  {
+   "name": "PropDate",
+   "type": "esriFieldTypeDate",
+   "alias": "Property Date",
+   "length": 8
+  },
+  {
+   "name": "Front",
+   "type": "esriFieldTypeInteger",
+   "alias": "Frontage"
+  },
+  {
+   "name": "Side",
+   "type": "esriFieldTypeInteger",
+   "alias": "Side"
+  },
+  {
+   "name": "IsRegular",
+   "type": "esriFieldTypeString",
+   "alias": "Is Regular?",
+   "length": 1
+  },
+  {
+   "name": "LUCode",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Code",
+   "length": 4
+  },
+  {
+   "name": "LUDesc",
+   "type": "esriFieldTypeString",
+   "alias": "Landuse Description",
+   "length": 50
+  },
+  {
+   "name": "AssessDate",
+   "type": "esriFieldTypeDate",
+   "alias": "AssessDate",
+   "length": 8
+  },
+  {
+   "name": "PropFraction",
+   "type": "esriFieldTypeString",
+   "alias": "Propery House Ext",
+   "length": 10
+  },
+  {
+   "name": "StatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Stated Area"
+  },
+  {
+   "name": "SalePrice",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Price"
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acreage"
+  },
+  {
+   "name": "LandAppr",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Appraised Value"
+  },
+  {
+   "name": "ImprAppr",
+   "type": "esriFieldTypeDouble",
+   "alias": "Improved Appraised Value"
+  },
+  {
+   "name": "TotlAppr",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Appraised Value"
+  },
+  {
+   "name": "LandAssd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Assessed Value"
+  },
+  {
+   "name": "ImprAssd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Improved Assessed Value"
+  },
+  {
+   "name": "TotlAssd",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Assessed Value"
+  },
+  {
+   "name": "STANPAR",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number",
+   "length": 255
+  },
+  {
+   "name": "DeededAcreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "Deeded Acreage"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "length": 255
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "FeatureType": "Robertson",
+    "FloorOrder": null,
+    "UnitID": null,
+    "ParID": 163,
+    "DateEst": 149317200000,
+    "Tract": "37010202",
+    "Council": "10",
+    "TaxDist": "GSD",
+    "ParType": "PAR",
+    "Owner": "JONES, ARSDELL ETUX",
+    "OwnDate": 149317200000,
+    "SaleCode": null,
+    "SaleSrc": null,
+    "ValidSale": null,
+    "OwnInstr": "DB-00004857 0000095A",
+    "OwnAddr1": "P O BOX 424",
+    "OwnAddr2": null,
+    "OwnAddr3": null,
+    "OwnCity": "GREENBRIER",
+    "OwnState": "TN",
+    "OwnCountry": "US        ",
+    "OwnZip": "37073",
+    "PropAddr": "0 TINNIN RD",
+    "PropHouse": "0",
+    "PropStreet": "TINNIN  RD",
+    "PropSuite": null,
+    "PropCity": "GOODLETTSVILLE",
+    "PropState": "TN",
+    "PropZip": "37072",
+    "LegalDesc": "ASSESSED IN ROBERTSON COUNTY",
+    "PropInstr": "DB-00004857 0000095",
+    "PropDate": 149317200000,
+    "Front": 0,
+    "Side": 0,
+    "IsRegular": "N",
+    "LUCode": "080",
+    "LUDesc": "VACANT RURAL LAND",
+    "AssessDate": 1735711200000,
+    "PropFraction": null,
+    "StatedArea": 3.3,
+    "SalePrice": 40000.0,
+    "Acres": 3.3,
+    "LandAppr": 51900.0,
+    "ImprAppr": 0.0,
+    "TotlAppr": 51900.0,
+    "LandAssd": 0.0,
+    "ImprAssd": 0.0,
+    "TotlAssd": 0.0,
+    "STANPAR": "00300000500",
+    "DeededAcreage": 3.3,
+    "Shape.STArea()": 126044.84006292153,
+    "Shape.STLength()": 2831.7660166229243,
+    "APN": "00300000500",
+    "Zoning": "AR2A"
+   }
+  }
+ ]
+}

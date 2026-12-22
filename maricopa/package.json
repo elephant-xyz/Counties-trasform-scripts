@@ -1,0 +1,13 @@
+{
+  "name": "oracle-county-maricopa-az",
+  "private": true,
+  "type": "module",
+  "description": "Maricopa AZ county + permit transforms and harvesters (moved from county-repair-job 2026-12-01)",
+  "dependencies": {
+    "@duckdb/node-api": "1.4.1-r.4",
+    "@ipld/car": "5.4.7",
+    "@ipld/dag-cbor": "10.0.2",
+    "@ipld/dag-json": "11.0.1",
+    "multiformats": "14.0.5"
+  }
+}

@@ -53,14 +53,22 @@ Sarasota). A recipe that asks for the first two is refused.
 
 | Entry | Holds |
 |---|---|
-| `parcel.json`, `address.json` | The Seed, written by the anchor's base step |
+| `parcel.json`, `address.json` | The Seed, written by the anchor's base step, without `request_identifier` and `source_http_request` (lexicon #225) |
+| `source_http_request.json` | The Seed's request (its parcel's); the CLI passes it as `ctx.input.source_http_request` |
 | `captures.json` | `recipe` and one capture per source |
 | `captures/recipe.json` | The county's handler steps and each source's `fields` |
 | `captures/<source>.json` | `{parcel_identifier, source, records}`: the parcel's records as they are in the file |
 
 `source` is the archived capture's provenance (request, capture time, Oracle prepare key, sha256, member) and what
-the file name says (file date, tax year). Each new record's `source_http_request` comes from it; a statewide row
-carries the request of the page it came from.
+the file name says (file date, tax year). Each new record's request comes from it; a statewide row carries the
+request of the page it came from.
+
+Since lexicon #225 no entity is written with `request_identifier` or `source_http_request`: the steps still build
+them (and a published group's entities carry them), and the handler writes each distinct request once as
+`source_http_request_<n>`, linked by `<class>_has_source_http_request`. The parcel ID comes from `ctx.input.parcel`
+(the CLI no longer passes `request_identifier`). The Seed's `parcel` links to the input's `source_http_request.json`;
+its `address` links to the request the base group's Seed address cites (Clark's published Seed addresses cite the
+address-point layer, not the parcel layer), else to the input's. Every property CID is new.
 
 ## Run
 

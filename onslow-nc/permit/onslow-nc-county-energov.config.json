@@ -1,0 +1,11 @@
+{
+  "key": "onslow-nc-county-energov",
+  "name": "Onslow County Civic Access (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "onslow",
+  "countyName": "Onslow",
+  "fips": "37133",
+  "endpoint": "https://onslowcountync-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 onslow-nc/permit/onslow-nc-county-energov.js"
+}

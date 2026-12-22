@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "KY",
+ "county": "jefferson",
+ "sourceKey": "jefferson-ky-louisville-active-permits-legacy",
+ "permitNumber": "BL1088146",
+ "requestIdentifier": "jefferson-ky-louisville-active-permits-legacy:BL1088146",
+ "recordDate": "2019-02-08",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/Louisville_Metro_KY_Active_Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMITNUMBER='BL1088146'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:10:50.088Z"
+ }
+}

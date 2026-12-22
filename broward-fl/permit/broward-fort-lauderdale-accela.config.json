@@ -1,0 +1,11 @@
+{
+  "key": "broward-fort-lauderdale-accela",
+  "name": "City of Fort Lauderdale Permits",
+  "vendor": "accela",
+  "state": "FL",
+  "county": "broward",
+  "fips": "12011",
+  "endpoint": "https://aca-prod.accela.com/FTL/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+  "status": "recorded",
+  "reason": "Blocked, not requested: aca-prod.accela.com (Fort Lauderdale agency FTL) answers a Cloudflare managed challenge (seen 2026-12-16; coordinator decision). Bot checks are not bypassed."
+}

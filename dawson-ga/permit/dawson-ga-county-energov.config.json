@@ -1,0 +1,11 @@
+{
+  "key": "dawson-ga-county-energov",
+  "name": "Dawson County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "dawson",
+  "countyName": "Dawson",
+  "fips": "13085",
+  "endpoint": "https://dawsoncountyga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 dawson-ga/permit/dawson-ga-county-energov.js"
+}

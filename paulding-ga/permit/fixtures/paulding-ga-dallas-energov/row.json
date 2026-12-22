@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "paulding",
+ "sourceKey": "paulding-ga-dallas-energov",
+ "permitNumber": "CO-004406-2026",
+ "requestIdentifier": "paulding-ga-dallas-energov:CO-004406-2026",
+ "recordDate": "2026-12-11",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://dallasga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"CO-004406-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:59:43.211Z"
+ }
+}

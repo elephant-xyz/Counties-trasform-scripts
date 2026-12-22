@@ -1,0 +1,50 @@
+{
+  "countyName": "Montgomery",
+  "state": "PA",
+  "fips": "42091",
+  "layer": "https://gis.montcopa.org/arcgis/rest/services/Parcels/GIS_BOA_LAND/MapServer/0/query",
+  "idField": "PARCEL_NUMBER",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL1",
+      "LEGAL2",
+      "LEGAL3"
+    ],
+    "subdivision": "SUBDIVISION",
+    "zoning": "ZONING",
+    "use_code": "LAND_USE",
+    "year_built": "YEAR_BUILT",
+    "living_area": "SFLA",
+    "acres": "LAND_ACRES",
+    "market_value": "TOTAL_APPRAISAL",
+    "assessed_value": "TOTAL_ASSESSMENT",
+    "sale_date": "SALE_DATE",
+    "sale_price": "CONSIDERATION",
+    "deed_book": "DEED_BOOK",
+    "deed_page": "DEED_PAGE",
+    "owner": [
+      "OWN1",
+      "OWN2"
+    ],
+    "mail_street": [
+      "ADDR1",
+      "ADDR2"
+    ],
+    "mail_city": "ADDR3",
+    "mail_zip": "ZIP1_ZIP2",
+    "situs_number": "LOC_NO",
+    "situs_predir": "LOC_DIR",
+    "situs_street": "LOC_STR",
+    "situs_suffix": "LOC_SUF",
+    "situs_unit": "LOC_UNITNO",
+    "situs_zip": "LOC_ZIP1_ZIP2"
+  },
+  "useCodes": {
+    "1101": {
+      "property_usage_type": "Residential",
+      "property_type": "Building",
+      "structure_form": "SingleFamilyDetached"
+    }
+  }
+}

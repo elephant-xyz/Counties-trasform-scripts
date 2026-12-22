@@ -1,0 +1,30 @@
+{
+  "key": "east-baton-rouge-la-ebr-open-data",
+  "name": "EBR Building Permits (Open Data BR)",
+  "vendor": "socrata",
+  "state": "LA",
+  "county": "east-baton-rouge",
+  "countyName": "East Baton Rouge",
+  "fips": "22033",
+  "endpoint": "https://data.brla.gov/resource/7fq7-8j7r.json",
+  "script": "elephant-xyz/county-scripts#107 east-baton-rouge-la/permit/east-baton-rouge-la-ebr-open-data.js",
+  "fields": {
+    "permit_number": "permitnumber",
+    "address": "streetaddress",
+    "zip": "zip",
+    "issued": "issueddate",
+    "fee": "permitfee",
+    "type": [
+      "permittype"
+    ],
+    "description": [
+      "projectdescription"
+    ],
+    "contractor": [
+      "contractorname"
+    ],
+    "city": "city1",
+    "state": "state1",
+    "applied": "creationdate"
+  }
+}

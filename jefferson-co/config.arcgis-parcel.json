@@ -1,0 +1,45 @@
+{
+  "countyName": "Jefferson",
+  "state": "CO",
+  "fips": "08059",
+  "layer": "https://gisportal.jeffco.us/server2/rest/services/Parcel/MapServer/20/query",
+  "idField": "PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SUBNAM",
+    "use_code": "TAXCLS",
+    "use_desc": "STTSTRC",
+    "year_built": "STTYRBLT",
+    "units": "STTNBRUNT",
+    "acres": "TOTACR",
+    "land_value": "TOTACTLNDV",
+    "building_value": "TOTACTIMPV",
+    "market_value": "TOTACTVAL",
+    "assessed_value": "ASMASDTOT",
+    "sale_date": "SLSDT",
+    "sale_price": "SLSAMT",
+    "instrument": "DOCNBR",
+    "owner": [
+      "OWNNAM",
+      "OWNNAM2",
+      "OWNNAM3"
+    ],
+    "mail_street": [
+      "MAILSTRNBR",
+      "MAILSTRDIR",
+      "MAILSTRNAM",
+      "MAILSTRTYP",
+      "MAILSTRSFX",
+      "MAILSTRUNT"
+    ],
+    "mail_city": "MAILCTYNAM",
+    "mail_state": "MAILSTENAM",
+    "mail_zip": "MAILZIP5",
+    "situs": "PRPADDRESS",
+    "situs_city": "PRPCTYNAM",
+    "situs_zip": "PRPZIP5"
+  },
+  "dateFormats": {
+    "sale_date": "MMDDYYYY"
+  }
+}

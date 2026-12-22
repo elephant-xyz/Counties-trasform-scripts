@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MD",
+ "county": "baltimore",
+ "sourceKey": "baltimore-md-county-cityworks-arcgis",
+ "permitNumber": "C26-00988",
+ "requestIdentifier": "baltimore-md-county-cityworks-arcgis:C26-00988",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://bcgisdata.baltimorecountymd.gov/arcgis/rest/services/DevelopmentManagement/ActiveDevelopment/MapServer/4/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMITNO='C26-00988'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T07:57:09.349Z"
+ }
+}

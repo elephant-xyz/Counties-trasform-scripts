@@ -1,0 +1,215 @@
+{
+ "displayFieldName": "PIN",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "OBJECTID": "OBJECTID",
+  "PIN": "PIN",
+  "ADRNO": "ADRNO",
+  "ADRADD": "ADRADD",
+  "ADRDIR": "ADRDIR",
+  "ADRSTR": "ADRSTR",
+  "ADRSUF": "ADRSUF",
+  "OWN1": "OWN1",
+  "OWN2": "OWN2",
+  "MAIL1": "MAIL1",
+  "MAIL2": "MAIL2",
+  "MADDR1": "MADDR1",
+  "MADDR2": "MADDR2",
+  "MADDR3": "MADDR3",
+  "LEGAL1": "LEGAL1",
+  "LEGAL2": "LEGAL2",
+  "LEGAL3": "LEGAL3",
+  "ACRES": "ACRES",
+  "DISTRICT": "DISTRICT",
+  "NBHD": "NBHD",
+  "LUC": "LUC",
+  "IMPDATE": "IMPDATE",
+  "FULLADDR": "Full Address",
+  "Shape.STLength()": "Shape_Length",
+  "Shape.STArea()": "Shape_Area"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeInteger",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "length": 12
+  },
+  {
+   "name": "ADRNO",
+   "type": "esriFieldTypeDouble",
+   "alias": "ADRNO"
+  },
+  {
+   "name": "ADRADD",
+   "type": "esriFieldTypeString",
+   "alias": "ADRADD",
+   "length": 10
+  },
+  {
+   "name": "ADRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "ADRDIR",
+   "length": 2
+  },
+  {
+   "name": "ADRSTR",
+   "type": "esriFieldTypeString",
+   "alias": "ADRSTR",
+   "length": 50
+  },
+  {
+   "name": "ADRSUF",
+   "type": "esriFieldTypeString",
+   "alias": "ADRSUF",
+   "length": 8
+  },
+  {
+   "name": "OWN1",
+   "type": "esriFieldTypeString",
+   "alias": "OWN1",
+   "length": 205
+  },
+  {
+   "name": "OWN2",
+   "type": "esriFieldTypeString",
+   "alias": "OWN2",
+   "length": 205
+  },
+  {
+   "name": "MAIL1",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL1",
+   "length": 40
+  },
+  {
+   "name": "MAIL2",
+   "type": "esriFieldTypeString",
+   "alias": "MAIL2",
+   "length": 40
+  },
+  {
+   "name": "MADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR1",
+   "length": 134
+  },
+  {
+   "name": "MADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR2",
+   "length": 80
+  },
+  {
+   "name": "MADDR3",
+   "type": "esriFieldTypeString",
+   "alias": "MADDR3",
+   "length": 122
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL1",
+   "length": 60
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL2",
+   "length": 60
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL3",
+   "length": 60
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES"
+  },
+  {
+   "name": "DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "DISTRICT",
+   "length": 40
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "NBHD",
+   "length": 8
+  },
+  {
+   "name": "LUC",
+   "type": "esriFieldTypeString",
+   "alias": "LUC",
+   "length": 4
+  },
+  {
+   "name": "IMPDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "IMPDATE",
+   "length": 8
+  },
+  {
+   "name": "FULLADDR",
+   "type": "esriFieldTypeString",
+   "alias": "Full Address",
+   "length": 225
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 682,
+    "OBJECTID": 648599,
+    "PIN": "570230.088.",
+    "ADRNO": 4353,
+    "ADRADD": null,
+    "ADRDIR": null,
+    "ADRSTR": "BAUMAN",
+    "ADRSUF": "LN",
+    "OWN1": "BAUMAN DEVELOPMENT LLC",
+    "OWN2": null,
+    "MAIL1": "BAUMAN DEVELOPMENT LLC",
+    "MAIL2": null,
+    "MADDR1": "1768 HAPPY VALLEY DRIVE",
+    "MADDR2": null,
+    "MADDR3": "FAIRFIELD OH 45014",
+    "LEGAL1": null,
+    "LEGAL2": null,
+    "LEGAL3": null,
+    "ACRES": 62.8898,
+    "DISTRICT": "BATAVIA VIL-BATAVIA TWP/BATAVIA LSD",
+    "NBHD": "C4486000",
+    "LUC": "199",
+    "IMPDATE": 1797442296000,
+    "FULLADDR": "4353 BAUMAN LN",
+    "Shape.STLength()": 10648.094369900971,
+    "Shape.STArea()": 2743900.784348968
+   }
+  }
+ ]
+}

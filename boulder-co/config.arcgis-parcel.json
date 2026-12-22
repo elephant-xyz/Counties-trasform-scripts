@@ -1,0 +1,30 @@
+{
+  "countyName": "Boulder",
+  "state": "CO",
+  "fips": "08013",
+  "layer": "https://maps.bouldercounty.org/arcgis/rest/services/PARCELS/PARCELS_OWNER/MapServer/0/query",
+  "idField": "ParcelNo",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Legal"
+    ],
+    "subdivision": "SubDscr",
+    "use_desc": "AcctType",
+    "owner": [
+      "OwnerName"
+    ],
+    "mail_street": [
+      "MailAddr1",
+      "MailAddr2"
+    ],
+    "mail_city": "MailCity",
+    "mail_state": "MailState",
+    "mail_zip": "MailZip",
+    "situs_number": "StrNum",
+    "situs_predir": "StrPrx",
+    "situs_street": "Street",
+    "situs_suffix": "StrSuf",
+    "situs_unit": "StrUnit"
+  }
+}

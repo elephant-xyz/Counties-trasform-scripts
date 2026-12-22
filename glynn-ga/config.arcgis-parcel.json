@@ -1,0 +1,40 @@
+{
+  "countyName": "Glynn",
+  "state": "GA",
+  "fips": "13127",
+  "layer": "https://services.arcgis.com/5iWzb1srkjPDXmpL/arcgis/rest/services/CAMA_Data_2026/FeatureServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "subdivision": "SUBDNAME",
+    "zoning": "ZONE_1",
+    "use_code": "PARDAT3",
+    "use_desc": "PARDAT2",
+    "year_built": "DWELDAT2",
+    "living_area": "DWELDAT4",
+    "units": "UNITS",
+    "acres": "LEGDAT7",
+    "land_value": "ASMT",
+    "building_value": "ASMT1",
+    "market_value": "ASMT2",
+    "owner": [
+      "OWNDAT",
+      "OWNDAT1"
+    ],
+    "mail_street": [
+      "OWNDAT2",
+      "OWNDAT3"
+    ],
+    "mail_city": "OWNDAT4",
+    "mail_state": "OWNDAT5",
+    "mail_zip": "OWNDAT6",
+    "situs_number": "LEGDAT2",
+    "situs_street": "LEGDAT3",
+    "situs_suffix": "LEGDAT4",
+    "situs_city": "LEGDAT5",
+    "situs_zip": "LEGDAT6"
+  }
+}

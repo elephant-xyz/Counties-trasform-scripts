@@ -1,0 +1,13 @@
+{
+  "key": "surry-nc-county-permit-reports",
+  "name": "Surry County monthly building permit reports",
+  "vendor": "files",
+  "state": "NC",
+  "county": "surry",
+  "countyName": "Surry",
+  "fips": "37171",
+  "endpoint": "https://www.co.surry.nc.us/departments/(a_through_j)/inspections/monthly_building_permits.php",
+  "script": "elephant-xyz/county-scripts#104 surry-nc/permit/surry-nc-county-permit-reports.js",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). No handler was built: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it."
+}

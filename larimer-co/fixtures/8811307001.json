@@ -1,0 +1,148 @@
+{
+ "displayFieldName": "PARCELNUM",
+ "fieldAliases": {
+  "OBJECTID_1": "OBJECTID_1",
+  "PARCELNUM": "Parcel Number",
+  "LOCADDRESS": "Site Address",
+  "NAME": "Name",
+  "NAME1": "Name1",
+  "ACCTTYPE": "ACCTTYPE",
+  "MAILINGADDRESS": "Mailing Address",
+  "MAILINGCITY": "Mailing City",
+  "MAILINGSTATE": "Mailing State",
+  "MAILINGZIPCODE": "Mailing Zipcode",
+  "TAXDIST": "Tax District",
+  "LOCCITY": "Site City",
+  "LOCZIPCODE": "Site ZIP",
+  "SCHEDNUM": "Schedule Number",
+  "IS_INCORPORATED": "IS_INCORPORATED",
+  "IS_INCORPORATED_NAME": "IS_INCORPORATED_NAME",
+  "RUNDATE": "RUNDATE"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "PARCELNUM",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Number",
+   "length": 30
+  },
+  {
+   "name": "LOCADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Site Address",
+   "length": 100
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "length": 60
+  },
+  {
+   "name": "NAME1",
+   "type": "esriFieldTypeString",
+   "alias": "Name1",
+   "length": 60
+  },
+  {
+   "name": "ACCTTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "ACCTTYPE",
+   "length": 15
+  },
+  {
+   "name": "MAILINGADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 50
+  },
+  {
+   "name": "MAILINGCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "length": 50
+  },
+  {
+   "name": "MAILINGSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "length": 2
+  },
+  {
+   "name": "MAILINGZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zipcode",
+   "length": 10
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District",
+   "length": 10
+  },
+  {
+   "name": "LOCCITY",
+   "type": "esriFieldTypeString",
+   "alias": "Site City",
+   "length": 50
+  },
+  {
+   "name": "LOCZIPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "Site ZIP",
+   "length": 10
+  },
+  {
+   "name": "SCHEDNUM",
+   "type": "esriFieldTypeString",
+   "alias": "Schedule Number",
+   "length": 7
+  },
+  {
+   "name": "IS_INCORPORATED",
+   "type": "esriFieldTypeString",
+   "alias": "IS_INCORPORATED",
+   "length": 10
+  },
+  {
+   "name": "IS_INCORPORATED_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "IS_INCORPORATED_NAME",
+   "length": 40
+  },
+  {
+   "name": "RUNDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "RUNDATE",
+   "length": 8
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID_1": 5911169,
+    "PARCELNUM": "8811307001",
+    "LOCADDRESS": "5111 INSPIRATION DR",
+    "NAME": "BOXELDER HEIGHTS OWNERS ASSOCIATION",
+    "NAME1": null,
+    "ACCTTYPE": "Non Taxable",
+    "MAILINGADDRESS": "300 BOARDWALK DR UNIT 6B",
+    "MAILINGCITY": "FORT COLLINS",
+    "MAILINGSTATE": "CO",
+    "MAILINGZIPCODE": "805253093",
+    "TAXDIST": "1000",
+    "LOCCITY": "FORT COLLINS",
+    "LOCZIPCODE": "80524",
+    "SCHEDNUM": "1634583",
+    "IS_INCORPORATED": "NO",
+    "IS_INCORPORATED_NAME": null,
+    "RUNDATE": 1796916288000
+   }
+  }
+ ]
+}

@@ -29,7 +29,7 @@ A newer kit cannot simply take this overlay. Kit 0.199.0 to 0.213.0 rewrote
 
 | Runtime path | Kind | What changed for Cobb | For every county? |
 |---|---|---|---|
-| `src/counties/cobb/capture.mjs` | added | qPublic capture plug-in. The fresh browser context per two parcels gets past the Cloudflare managed challenge, which the user approved for qPublic only. It stores the trimmed page (`<title>` plus `main#maincontent`) and keeps the full page as `page.full.html.gz` | No |
+| `src/counties/cobb/capture.mjs` | added | qPublic capture plug-in. The fresh browser context per two parcels gets past the Cloudflare managed challenge, which the user approved for qPublic only. It stores the trimmed page (`<title>` plus `main#maincontent`) and keeps the full page as `page.full.html.gz`. A page that is not ready after 3 attempts of 45 s is thrown (retryable) and kept as `page.not-ready.html.gz`; only a blank report is dead | No |
 | `src/counties/cobb/permit-profile.mjs` | added | Permit profile with nine jurisdictions. Routing is by the seed's tax district | No |
 | `src/counties/cobb/permit-inputs.mjs` | added | Maps the tax district (`tax_dist`) to a routing token | No |
 | `src/counties/permit-profiles.mjs` | changed | Registers the Cobb profile | No |

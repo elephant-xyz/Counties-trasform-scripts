@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OR",
+ "county": "multnomah",
+ "sourceKey": "multnomah-or-portland-demolition-permits-arcgis",
+ "permitNumber": "2024-089599-000-00-RS",
+ "requestIdentifier": "multnomah-or-portland-demolition-permits-arcgis:2024-089599-000-00-RS",
+ "recordDate": "2026-12-03",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://www.portlandmaps.com/od/rest/services/COP_OpenData_PlanningDevelopment/MapServer/126/query",
+  "multiValueQueryString": {
+   "where": [
+    "APPLICATION='2024-089599-000-00-RS'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:34:22.297Z"
+ }
+}

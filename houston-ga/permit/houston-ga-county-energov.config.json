@@ -1,0 +1,11 @@
+{
+  "key": "houston-ga-county-energov",
+  "name": "Houston County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "houston",
+  "countyName": "Houston",
+  "fips": "13153",
+  "endpoint": "https://houstoncountyga-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 houston-ga/permit/houston-ga-county-energov.js"
+}

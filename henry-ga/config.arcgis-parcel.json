@@ -1,0 +1,19 @@
+{
+  "countyName": "Henry",
+  "state": "GA",
+  "fips": "13151",
+  "layer": "https://services1.arcgis.com/W8nsWsU3ZKxVPuk7/arcgis/rest/services/HenryCountyParcels/FeatureServer/0/query",
+  "idField": "PARCEL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "SUBDIVISION_NAME",
+    "use_code": "LAND_USE_CODE",
+    "acres": "ACRES",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "situs_number": "STREET_NUM",
+    "situs_street": "STREET_NAME",
+    "situs_suffix": "STREET_TYPE"
+  }
+}

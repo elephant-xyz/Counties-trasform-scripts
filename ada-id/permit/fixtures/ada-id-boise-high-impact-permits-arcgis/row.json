@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "ID",
+ "county": "ada",
+ "sourceKey": "ada-id-boise-high-impact-permits-arcgis",
+ "permitNumber": "BLD26-02995",
+ "requestIdentifier": "ada-id-boise-high-impact-permits-arcgis:BLD26-02995",
+ "recordDate": "2026-12-08",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/WHM6qC35aMtyAAlN/arcgis/rest/services/PDS_BuildingPermits_HighImpact/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "RecordID='BLD26-02995'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:00:29.461Z"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "newport-news-va-city-energov",
+  "name": "City of Newport News EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "VA",
+  "county": "newport-news",
+  "countyName": "Newport News city",
+  "fips": "51700",
+  "endpoint": "https://cssprod.nnva.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 newport-news-va/permit/newport-news-va-city-energov.js"
+}

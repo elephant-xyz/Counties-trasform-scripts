@@ -1,0 +1,3 @@
+# permit-medina-permitlist
+
+Reader for the Medina County OH Building Department "Permits Issued" day list (county-scripts `medina-oh/permit/medina-oh-county-building.js`): `input.html` is `permitList.php?code=R|C&sDate=MM/DD/YY&eDate=MM/DD/YY` for the permit's issue day. The portal has no page for one permit, so the config sets `listSelect: true` (see `_shared/permit-common/README.md`): the handler keeps the entry whose permit number `captures.json` names. Read: permit number, project type and section (Building / Electrical / HVAC), issue date, PPN (county parcel number, printed on Building entries, sometimes with dashes), location street line, contractor (else electrician). Not read: estimated value (not a fee), owner names. The township is not a postal city.

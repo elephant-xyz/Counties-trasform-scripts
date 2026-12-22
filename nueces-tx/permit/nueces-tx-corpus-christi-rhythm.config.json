@@ -1,0 +1,11 @@
+{
+  "key": "nueces-tx-corpus-christi-rhythm",
+  "name": "City of Corpus Christi Dynamic Portal (Infor Rhythm)",
+  "vendor": "custom",
+  "state": "TX",
+  "county": "nueces",
+  "fips": "48355",
+  "endpoint": "https://corpuschristi-prd.rhythmlabs.infor.com/",
+  "status": "recorded",
+  "reason": "Recorded (blocked by rule): Infor Rhythm for Civics is a JavaScript app (Liferay) whose home page holds no permit data; its bundle (CivicsCommon.js) gets data only after an anonymous sign-in call (/delegate/civics-api/api/anonymous/auth) that issues a session. Rule: never use a login or token flow; on gaps the stricter outcome. Not called (3 requests: robots, home, bundle)."
+}

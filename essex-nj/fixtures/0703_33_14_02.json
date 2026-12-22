@@ -1,0 +1,464 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAMS_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PAMS_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCL_MUN",
+   "type": "esriFieldTypeString",
+   "alias": "PCL_MUN",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCLBLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "PCLBLOCK",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCLLOT",
+   "type": "esriFieldTypeString",
+   "alias": "PCLLOT",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCLQCODE",
+   "type": "esriFieldTypeString",
+   "alias": "PCLQCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 11,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCLLASTUPD",
+   "type": "esriFieldTypeDate",
+   "alias": "PCLLASTUPD",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN_NODUP",
+   "type": "esriFieldTypeString",
+   "alias": "PIN_NODUP",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GIS_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "GIS_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CD_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "CD_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_CLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COUNTY",
+   "type": "esriFieldTypeString",
+   "alias": "COUNTY",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MUN_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "MUN_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_LOC",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_LOC",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 35,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ST_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ST_ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "CITY_STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_VAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "LAND_VAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPRVT_VAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "IMPRVT_VAL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NET_VALUE",
+   "type": "esriFieldTypeInteger",
+   "alias": "NET_VALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAST_YR_TX",
+   "type": "esriFieldTypeDouble",
+   "alias": "LAST_YR_TX",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CALC_ACRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "CALC_ACRE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_LOTS1",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_LOTS1",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADD_LOTS2",
+   "type": "esriFieldTypeString",
+   "alias": "ADD_LOTS2",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FAC_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "FAC_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_USE",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_USE",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDG_CLASS",
+   "type": "esriFieldTypeString",
+   "alias": "BLDG_CLASS",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_BOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_PAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_DATE",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YR_CONSTR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "YR_CONSTR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALES_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "SALES_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALE_PRICE",
+   "type": "esriFieldTypeInteger",
+   "alias": "SALE_PRICE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELL",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "DWELL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMM_DWELL",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "COMM_DWELL",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OLD_PROPID",
+   "type": "esriFieldTypeString",
+   "alias": "OLD_PROPID",
+   "sqlType": "sqlTypeOther",
+   "length": 29,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP5",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP5",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP_PLUS4",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP_PLUS4",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCL_PBDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "PCL_PBDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PCL_GUID",
+   "type": "esriFieldTypeString",
+   "alias": "PCL_GUID",
+   "sqlType": "sqlTypeOther",
+   "length": 36,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 3294256,
+    "PAMS_PIN": "0703_33_14.02",
+    "PCL_MUN": "0703",
+    "PCLBLOCK": "33",
+    "PCLLOT": "14.02",
+    "PCLQCODE": " ",
+    "PCLLASTUPD": null,
+    "PIN_NODUP": "0703_33_14.02",
+    "GIS_PIN": "0703_33_14.02",
+    "CD_CODE": "0703",
+    "PROP_CLASS": "2",
+    "COUNTY": "ESSEX",
+    "MUN_NAME": "CALDWELL BORO TWP",
+    "PROP_LOC": "51 CENTRAL AVE",
+    "OWNER_NAME": "",
+    "ST_ADDRESS": "51 CENTRAL AVE",
+    "CITY_STATE": "CALDWELL, NJ",
+    "ZIP_CODE": "07006",
+    "LAND_VAL": 217600,
+    "IMPRVT_VAL": 135400,
+    "NET_VALUE": 353000,
+    "LAST_YR_TX": 11239.52,
+    "BLDG_DESC": null,
+    "LAND_DESC": "45X290 IRR",
+    "CALC_ACRE": 0,
+    "ADD_LOTS1": null,
+    "ADD_LOTS2": null,
+    "FAC_NAME": null,
+    "PROP_USE": null,
+    "BLDG_CLASS": "17",
+    "DEED_BOOK": null,
+    "DEED_PAGE": null,
+    "DEED_DATE": null,
+    "YR_CONSTR": 1926,
+    "SALES_CODE": null,
+    "SALE_PRICE": 0,
+    "DWELL": 1,
+    "COMM_DWELL": null,
+    "OLD_PROPID": "00033    00014   B",
+    "ZIP5": "07006",
+    "ZIP_PLUS4": null,
+    "PCL_PBDATE": 1772427600000,
+    "PCL_GUID": "871f8d04-9c4b-48ac-9a4a-ef8862605524",
+    "Shape__Area": 2092.4609375,
+    "Shape__Length": 267.79216415902914
+   }
+  }
+ ]
+}

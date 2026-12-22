@@ -1,0 +1,273 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102667,
+  "latestWkid": 2240
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PARCELID",
+   "alias": "Parcel Identification Number",
+   "type": "esriFieldTypeString",
+   "length": 30
+  },
+  {
+   "name": "BUILDING",
+   "alias": "Building Number",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "USECD",
+   "alias": "Assessing Use Code",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "USEDSCRP",
+   "alias": "Assessing Use Description",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "NGHBRHDCD",
+   "alias": "Assessing Neighbornood Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "CLASSCD",
+   "alias": "Property Class Code",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "CLASSDSCRP",
+   "alias": "Property Class",
+   "type": "esriFieldTypeString",
+   "length": 100
+  },
+  {
+   "name": "SITEADDRESS",
+   "alias": "Site Address",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "CNVYNAME",
+   "alias": "Sub or Condo Name",
+   "type": "esriFieldTypeString",
+   "length": 250
+  },
+  {
+   "name": "PSTLADDRESS",
+   "alias": "Postal Address",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "PSTLCITY",
+   "alias": "Postal City",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "PSTLSTATE",
+   "alias": "Postal State",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "PSTLZIP5",
+   "alias": "Postal Zip 5",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "PSTLZIP4",
+   "alias": "Postal Zip +4",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "FLOORCOUNT",
+   "alias": "Number of Floors",
+   "type": "esriFieldTypeSmallInteger"
+  },
+  {
+   "name": "BLDGAREA",
+   "alias": "Building Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "RESFLRAREA",
+   "alias": "Residential Floor Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "RESYRBLT",
+   "alias": "Residential Year Built",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "RESSTRTYP",
+   "alias": "Residential Structure Type",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "STRCLASS",
+   "alias": "Structure Class",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "CLASSMOD",
+   "alias": "Structure Class Modifier",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "LNDVALUE",
+   "alias": "Land Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PRVASSDVAL",
+   "alias": "Previous Assessed Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CNTASSDVAL",
+   "alias": "Current Assessed Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ASSDVALYRCG",
+   "alias": "Assessed Value Year Over Year Change",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ASSDPCNTCG",
+   "alias": "Assessed Value % Change",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "PRVTXBLVAL",
+   "alias": "Previous Taxable Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "CNTTXBLVAL",
+   "alias": "Current Taxable Value",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TXBLVALYRCHG",
+   "alias": "Taxable Value Year Over Year Change",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "TXBLPCNTCHG",
+   "alias": "Taxable Value % Change",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "STATEDAREA",
+   "alias": "Stated Area",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "ZONING",
+   "alias": "Zoning",
+   "type": "esriFieldTypeString",
+   "length": 8
+  },
+  {
+   "name": "TAXYEAR",
+   "alias": "Tax Year",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "Shape.STArea()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "Shape.STLength()",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "GlobalID",
+   "alias": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  },
+  {
+   "name": "Link",
+   "alias": "Property Information Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "TaxBillLink",
+   "alias": "Tax Bill Link",
+   "type": "esriFieldTypeString",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "PARCELID": "184   270",
+    "BUILDING": null,
+    "USECD": "100",
+    "USEDSCRP": "Single Family Residential",
+    "NGHBRHDCD": "02044",
+    "CLASSCD": "R3",
+    "CLASSDSCRP": "Residential  1-5 acres",
+    "SITEADDRESS": "7960 SHAKERAG TRCE",
+    "CNVYNAME": "Shakerag Farms",
+    "PSTLADDRESS": "7960 SHAKERAG TRCE",
+    "PSTLCITY": "SUWANEE",
+    "PSTLSTATE": "GA",
+    "PSTLZIP5": "30024",
+    "PSTLZIP4": null,
+    "FLOORCOUNT": 2,
+    "BLDGAREA": 2288.0,
+    "RESFLRAREA": 1120.0,
+    "RESYRBLT": 2004.0,
+    "RESSTRTYP": "1",
+    "STRCLASS": "B-",
+    "CLASSMOD": "1.1",
+    "LNDVALUE": 195000.0,
+    "PRVASSDVAL": 551880.0,
+    "CNTASSDVAL": 547720.0,
+    "ASSDVALYRCG": -4160.0,
+    "ASSDPCNTCG": 0.75,
+    "PRVTXBLVAL": 220752.0,
+    "CNTTXBLVAL": 219088.0,
+    "TXBLVALYRCHG": -1664.0,
+    "TXBLPCNTCHG": 0.75,
+    "STATEDAREA": 0.19,
+    "ZONING": "PUD",
+    "TAXYEAR": "2027",
+    "Shape__Area": 8438.605347760755,
+    "Shape__Length": 381.1815932695789,
+    "GlobalID": "{847C4A3D-3750-4138-A221-247435CBED5F}",
+    "Link": "https://qpublic.schneidercorp.com/Application.aspx?AppID=1027&LayerID=21667&PageTypeID=4&PageID=9230&Q=405063294&KeyValue=184+++270",
+    "TaxBillLink": "https://forsythproperty.assurancegov.com/Property/Search"
+   }
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102645,
+  "latestWkid": 2229
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "sqlType": "sqlTypeOther",
+   "length": 9,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_NBR",
+   "type": "esriFieldTypeInteger",
+   "alias": "SITUS_NBR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_PREDIR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_PREDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_TYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TYPEUSE",
+   "type": "esriFieldTypeString",
+   "alias": "TYPEUSE",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_VALUE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_VALUE",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPR_VALUE",
+   "type": "esriFieldTypeString",
+   "alias": "IMPR_VALUE",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PERS_VALUE",
+   "type": "esriFieldTypeString",
+   "alias": "PERS_VALUE",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXEM_VALUE",
+   "type": "esriFieldTypeString",
+   "alias": "EXEM_VALUE",
+   "sqlType": "sqlTypeOther",
+   "length": 14,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HOX_FLAG",
+   "type": "esriFieldTypeString",
+   "alias": "HOX_FLAG",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACREAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACREAGE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BASE_YEAR",
+   "type": "esriFieldTypeInteger",
+   "alias": "BASE_YEAR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAX_STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "TAX_STATUS",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRA",
+   "type": "esriFieldTypeString",
+   "alias": "TRA",
+   "sqlType": "sqlTypeOther",
+   "length": 7,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_ADDRESS",
+   "sqlType": "sqlTypeOther",
+   "length": 250,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "APN": "027336215",
+    "SITUS_NBR": 25658,
+    "SITUS_PREDIR": null,
+    "SITUS_NAME": "JANE",
+    "SITUS_TYPE": "ST",
+    "SITUS_CITY": "SAN BERNARDINO",
+    "SITUS_ZIP": "92404",
+    "TYPEUSE": "510",
+    "LAND_VALUE": "86,937",
+    "IMPR_VALUE": "202,857",
+    "PERS_VALUE": "0",
+    "EXEM_VALUE": "7,000",
+    "HOX_FLAG": "Y",
+    "ACREAGE": 0.24,
+    "BASE_YEAR": 2015,
+    "TAX_STATUS": "1",
+    "TRA": "0018142",
+    "SITUS_ADDRESS": "25658 JANE ST SAN BERNARDINO CA 92404"
+   }
+  }
+ ]
+}

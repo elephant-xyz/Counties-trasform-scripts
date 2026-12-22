@@ -1,0 +1,110 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102739,
+  "latestWkid": 2277
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "PROP_ID",
+   "alias": "PROP_ID",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "GRANTEE_DOC",
+   "alias": "GRANTEE_DOC",
+   "type": "esriFieldTypeString",
+   "length": 70
+  },
+  {
+   "name": "CURRENT_DOC",
+   "alias": "CURRENT_DOC",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "DATE_DOC",
+   "alias": "DATE_DOC",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "file_as_name",
+   "alias": "file_as_name",
+   "type": "esriFieldTypeString",
+   "length": 70
+  },
+  {
+   "name": "pct_ownership",
+   "alias": "pct_ownership",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "legal_acreage",
+   "alias": "legal_acreage",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "hood_name",
+   "alias": "hood_name",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "land_total_sqft",
+   "alias": "land_total_sqft",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "situs_display",
+   "alias": "situs_display",
+   "type": "esriFieldTypeString",
+   "length": 141
+  },
+  {
+   "name": "FloodPlainYN",
+   "alias": "FloodPlainYN",
+   "type": "esriFieldTypeString",
+   "length": 10
+  },
+  {
+   "name": "MCADPropertyURL",
+   "alias": "MCADPropertyURL",
+   "type": "esriFieldTypeString",
+   "length": 150
+  },
+  {
+   "name": "GlobalID",
+   "alias": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 13,
+    "PROP_ID": 143696,
+    "GRANTEE_DOC": "MOORE CAREY L & LINDA K",
+    "CURRENT_DOC": "2018013820",
+    "DATE_DOC": 1524700800000,
+    "file_as_name": "MOORE CAREY L & LINDA K",
+    "pct_ownership": 100.0,
+    "legal_acreage": 0.3908,
+    "hood_name": "HARRIS CREEK",
+    "land_total_sqft": 17025.0,
+    "situs_display": "311 BLUEBONNET CIR MCGREGOR, 76657",
+    "FloodPlainYN": null,
+    "MCADPropertyURL": "https://www.mclennancad.org/property-detail/143696/2025",
+    "GlobalID": "{49A5236E-D3C7-4E0B-BE51-C620C924D0E5}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "key": "bibb-ga-macon-legacy-permits-arcgis",
+  "name": "Macon-Bibb Building Permits 1997-2017 (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "GA",
+  "county": "bibb",
+  "countyName": "Bibb",
+  "fips": "13021",
+  "endpoint": "https://services2.arcgis.com/zPFLSOZ5HzUzzTQb/arcgis/rest/services/BuildingPermits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#141 bibb-ga/permit/bibb-ga-macon-legacy-permits-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNo",
+    "address": "Location",
+    "status": "Status",
+    "issued": "PrintDate",
+    "type": [
+      "PermitType"
+    ]
+  },
+  "parcelPattern": "^[0-9A-Z][0-9A-Z]{4,11}$"
+}

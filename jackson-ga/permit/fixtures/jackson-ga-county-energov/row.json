@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "GA",
+ "county": "jackson",
+ "sourceKey": "jackson-ga-county-energov",
+ "permitNumber": "BLDR - 26 - 7297",
+ "requestIdentifier": "jackson-ga-county-energov:BLDR - 26 - 7297",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://jacksoncountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"BLDR - 26 - 7297\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:31.734Z"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scope": "22,391 failed parcels of System run 042045c3 (loop 1), live handler 2.0.7 (3c59803a)",
+ "site_addresses_written": 7588,
+ "no_site_address": 14803,
+ "groups": {
+  "NO_SITUS": 5692,
+  "IMPROVED_NO_NUMBER": 2258,
+  "CITY_ZIP_ONLY": 5707,
+  "UNPARSEABLE": 486,
+  "SCHEMA_PATTERN_FAIL": 187,
+  "LAND_NO_STREET": 113,
+  "UNIT_MISSING": 55,
+  "SECONDARY_SITUS": 1,
+  "ORDINAL_FIX": 304,
+  "passing": 7565,
+  "OUTPUT_LIMIT": 23
+ }
+}

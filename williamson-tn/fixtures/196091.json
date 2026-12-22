@@ -1,0 +1,359 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857,
+  "vcsWkid": 105790,
+  "latestVcsWkid": 3855
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Calculated",
+   "type": "esriFieldTypeDouble",
+   "alias": "Calculated",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_TYP",
+   "type": "esriFieldTypeInteger",
+   "alias": "PARCEL_TYP",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LRSN",
+   "type": "esriFieldTypeInteger",
+   "alias": "LRSN",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COUNTY",
+   "type": "esriFieldTypeString",
+   "alias": "COUNTY",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIGHBORHD",
+   "type": "esriFieldTypeInteger",
+   "alias": "NEIGHBORHD",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_TYP",
+   "type": "esriFieldTypeInteger",
+   "alias": "PROP_TYP",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "ADDRESS",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_1",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_1",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNER_2",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_2",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_STREET",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_STREET",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_CITY",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_STATE",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWN_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "OWN_ZIP",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_BK_LS",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_BK_LS",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_PG_LS",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_PG_LS",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONSIDER_L",
+   "type": "esriFieldTypeInteger",
+   "alias": "CONSIDER_L",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_BK_LT",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_BK_LT",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEED_PG_LT",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_PG_LT",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CONSIDER_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "CONSIDER_1",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQFT_ASSES",
+   "type": "esriFieldTypeInteger",
+   "alias": "SQFT_ASSES",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMP_ASSES",
+   "type": "esriFieldTypeInteger",
+   "alias": "IMP_ASSES",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMP_VAL",
+   "type": "esriFieldTypeInteger",
+   "alias": "IMP_VAL",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_ASSES",
+   "type": "esriFieldTypeInteger",
+   "alias": "LAND_ASSES",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_MARKE",
+   "type": "esriFieldTypeInteger",
+   "alias": "LAND_MARKE",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTAL_ASSE",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTAL_ASSE",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTAL_MARK",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTAL_MARK",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AC",
+   "type": "esriFieldTypeDouble",
+   "alias": "AC",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACC",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACC",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GISLINK",
+   "type": "esriFieldTypeString",
+   "alias": "GISLINK",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 26,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 1,
+    "Calculated": 1.11350228,
+    "PIN": "047H A 01500 00001047H",
+    "PARCEL_TYP": 1,
+    "LRSN": 196091,
+    "PARCEL_ID": "047H A 01500 00001047H",
+    "COUNTY": "094",
+    "CITY": "255",
+    "NEIGHBORHD": 1820,
+    "PROP_TYP": 102500,
+    "ADDRESS": "7115 GLENHAVEN DR",
+    "OWNER_1": "LANGDON FAMILY REV TRUST",
+    "OWNER_2": " ",
+    "OWN_STREET": "2914 LIGHTS SAILS CT",
+    "OWN_CITY": "MENIFREE",
+    "OWN_STATE": "CA",
+    "OWN_ZIP": "92585",
+    "DEED_BK_LS": "8566",
+    "DEED_PG_LS": "468",
+    "CONSIDER_L": 335000,
+    "DEED_BK_LT": "8566",
+    "DEED_PG_LT": "468",
+    "CONSIDER_1": 335000,
+    "SQFT_ASSES": 1702,
+    "IMP_ASSES": 80000,
+    "IMP_VAL": 320000,
+    "LAND_ASSES": 22500,
+    "LAND_MARKE": 90000,
+    "TOTAL_ASSE": 102500,
+    "TOTAL_MARK": 410000,
+    "AC": 0,
+    "ACC": 0,
+    "GISLINK": "047H A 01500",
+    "Shape__Area": 6892.9921875,
+    "Shape__Length": 368.02298683127515
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "countyName": "Canyon",
+  "state": "ID",
+  "fips": "16027",
+  "layer": "https://maps.canyonco.org/arcgisserver/rest/services/Assessor/CCPublicTaxparcels/MapServer/0/query",
+  "idField": "ACCOUNT",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "Legal"
+    ],
+    "subdivision": "SubName",
+    "acres": "ACRES",
+    "land_value": "FCVLand",
+    "building_value": "FCVImp",
+    "market_value": "FCVTotal",
+    "situs": "SiteAddress"
+  }
+}

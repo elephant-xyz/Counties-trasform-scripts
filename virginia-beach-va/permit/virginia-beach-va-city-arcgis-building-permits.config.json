@@ -1,0 +1,34 @@
+{
+  "key": "virginia-beach-va-city-arcgis-building-permits",
+  "name": "City of Virginia Beach Building Permits (ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "VA",
+  "county": "virginia-beach",
+  "countyName": "Virginia Beach city",
+  "fips": "51810",
+  "endpoint": "https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/Building_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#137 virginia-beach-va/permit/virginia-beach-va-city-arcgis-building-permits.js",
+  "fields": {
+    "permit_number": "Building_Permits_PermitNumber",
+    "parcel": "Building_Permits_GPIN_Text",
+    "address": "Building_Permits_StreetAddress",
+    "city": "Building_Permits_City",
+    "state": "Building_Permits_State",
+    "zip": "Building_Permits_Zip",
+    "status": "Building_Permits_Status",
+    "applied": "Building_Permits_ApplicationDat",
+    "issued": "Building_Permits_IssueDate",
+    "finaled": "Building_Permits_FinalDate",
+    "type": [
+      "Building_Permits_PermitType",
+      "Building_Permits_ConstructionTy"
+    ],
+    "action": [
+      "Building_Permits_WorkType"
+    ],
+    "description": [
+      "Building_Permits_WorkDesc"
+    ]
+  },
+  "parcelPattern": "^[0-9][0-9]{10,17}$"
+}

@@ -1,0 +1,435 @@
+county: Collin
+state: TX
+slug: collin
+fips: "48085"
+snapshot_time: "2026-11-25T00:00:00Z"
+egress_country_at_probe: CA   # non-US egress; several TX portals 403/timeout, likely geo
+required_history_boundary: all-available   # decided by the user 2026-11-27: "go as many years as the data is available"
+required_history_boundary_note: "no cutoff year; each source is harvested back to its earliest record, and dated permits are never filtered by year"
+appraisal:
+  custodian: Collin Central Appraisal District
+  interactive_portal:
+    url: "https://esearch.collincad.org/"
+    access: cloudflare-managed-challenge
+    decision: do-not-scrape
+  bulk_source:
+    url: "https://data.texas.gov/resource/5tkr-3759.json"
+    dataset: "Collin CAD Appraisal Data - 2026"
+    mode: socrata-soql-plain-http
+    attribution: Collin Central Appraisal District
+    license: not-stated
+  preliminary_source:
+    dataset_id: nne4-8riu
+    rows: 512915
+  alt_bulk: "https://link.collincad.org/public/folder/1j1vp-rhx06rqkh3vz2ipw/AppraisalData/LiteDatabaseCurrent.zip"
+parcel:
+  canonical_source: tax_roll
+  tax_roll_year: 2026
+  tax_roll_status: certified   # 502,665 Certified + 4 Preliminary
+  roll_total_accounts: 502669  # Real 461216, Personal 38855, Mobile Home 2593, Mineral 5
+  assessed_parcel_count: 463809  # Real + Mobile Home
+  gis_source: "https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4"
+  gis_feature_count: 441838      # 6669 features with null propID
+  discrepancy_threshold_pct: 2.0
+  discrepancy_explanation: "GIS is one polygon per land parcel; UDI/condo units and mobile homes on leased land carry no unique polygon; 6669 GIS features have no propID. Tax roll is canonical; geometry joined where available. Not yet approved."
+  separately_assessed_without_geometry: acknowledged
+  identifier:
+    name: propid
+    alt: geoid
+    format: "integer string (e.g. 2527929); geoid like R-8174-00U-0230-1"
+    join: "GIS propID == roll propid"
+  identifier_proven: true        # 5/5 GIS propIDs found in certified roll
+permits:
+  expected_jurisdiction_count: 35   # 30 cities + unincorporated + 4 districts seen as issuers in CAD feed
+  assumes_unified_countywide_history: false
+  secondary_sources:
+    - name: "Collin CAD Building Permits"
+      url: "https://data.texas.gov/resource/82ee-gbj5.json"
+      rows: 117991
+      earliest_issued: "2023-01-01"
+      portal_kind: appraisal-copy
+      historical_records: false
+      has_license_number: false
+      note: "appraiser's copy of city permits; partial (Plano 6309 rows); builder name only"
+  jurisdictions:
+    - jurisdiction: Allen
+      status: supported
+      vendor: tyler-energov
+      url: "https://cityofallentx-energovweb.tylerhost.net/apps/selfservice"
+      historical_records: true
+      adapter: new-energov
+    - jurisdiction: Anna
+      status: supported
+      vendor: smartgov
+      url: "https://ci-anna-tx.smartgovcommunity.com/Public/Home"
+      historical_records: true
+      adapter: new-smartgov
+    - jurisdiction: Blue Ridge
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://blueridgecity.com/open-records"
+        system_scope: "paper building permits, all years"
+        route: records-first
+    - jurisdiction: Celina
+      status: supported
+      vendor: mgo-connect+legacy-mygov
+      url: "https://public.mygov.us/celina_tx"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Carrollton
+      status: blocked
+      vendor: cityview
+      url: "https://cityserve.cityofcarrollton.com/CityViewPortal"
+      historical_records: false
+      reason: "timeout/403 from non-US egress; re-probe from US"
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://www.cityofcarrollton.com"
+        system_scope: "CityServe permits for Collin-county addresses"
+        route: api-first
+    - jurisdiction: Dallas
+      status: supported
+      vendor: accela
+      url: "https://aca-prod.accela.com/DALLASTX"
+      historical_records: true
+      adapter: reuse-accela
+      note: "pre-2025 POSSE history not verified"
+    - jurisdiction: Farmersville
+      status: supported
+      vendor: opengov
+      url: "https://farmersvilletx.portal.opengov.com"
+      historical_records: true
+      adapter: new-opengov
+    - jurisdiction: Frisco
+      status: supported
+      vendor: etrakit
+      url: "https://etrakit.friscotexas.gov/etrakit/"
+      historical_records: true
+      adapter: new-etrakit
+    - jurisdiction: Fairview
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: Town Secretary
+        request_email: "Permits@FairviewTexas.org"
+        system_scope: "building permits, all years"
+        route: records-first
+    - jurisdiction: Garland
+      status: blocked
+      vendor: unknown
+      historical_records: false
+      reason: "no city-linked search; etrakit host times out from non-US egress"
+      records_request:
+        recipient_office: City Secretary
+        request_email: "BuildingInspections@GarlandTX.gov"
+        system_scope: "permits for Collin-county addresses"
+        route: records-first
+    - jurisdiction: Josephine
+      status: supported
+      vendor: mygov
+      url: "https://public.mygov.us/josephine_tx"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Lavon
+      status: supported
+      vendor: mygov
+      url: "https://public.mygov.us/lavon_tx"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Lowry Crossing
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://www.lowrycrossingtexas.org/services/permits.php"
+        system_scope: "paper permits"
+        route: records-first
+    - jurisdiction: Lucas
+      status: blocked
+      vendor: unknown
+      historical_records: false
+      reason: "lucastexas.us 403 from non-US egress"
+      records_request:
+        recipient_office: City Secretary
+        request_email: "permits@lucastexas.us"
+        system_scope: "building permits"
+        route: api-first
+    - jurisdiction: McKinney
+      status: blocked
+      vendor: tyler-energov
+      url: "https://egov.mckinneytexas.org/EnerGov_Prod/SelfService"
+      historical_records: false
+      reason: "Cloudflare 403/timeout from non-US egress; re-probe from US"
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://egov.mckinneytexas.org/EnerGov_Prod/SelfService"
+        system_scope: "EnerGov permits"
+        route: api-first
+    - jurisdiction: Melissa
+      status: supported
+      vendor: camino+legacy-mygov
+      url: "https://public.mygov.us/melissa"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Murphy
+      status: manual-only
+      vendor: municipal-online-services
+      historical_records: false
+      reason: "login-only"
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://murphytx.mycusthelp.com/webapp/_rs/supporthome.aspx"
+        system_scope: "building permits; also Permit Issued Reports murphytx.org/951"
+        route: records-first
+    - jurisdiction: New Hope
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: Town Secretary
+        request_email: "buildingofficial@newhopetx.gov"
+        system_scope: "paper permits"
+        route: records-first
+    - jurisdiction: Nevada
+      status: supported
+      vendor: mygov
+      url: "https://public.mygov.us/nevada_tx"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Parker
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: City Secretary
+        request_email: "frontdesk@parkertexas.us"
+        system_scope: "building permits"
+        route: records-first
+    - jurisdiction: Plano
+      status: supported
+      vendor: etrakit
+      url: "https://trakit.plano.gov/etrakit_prod/"
+      historical_records: true
+      adapter: new-etrakit
+      note: "Clariti migration pending"
+    - jurisdiction: Princeton
+      status: supported
+      vendor: tyler-energov
+      url: "https://princetontx-energovweb.tylerhost.net/apps/selfservice"
+      historical_records: true
+      adapter: new-energov
+    - jurisdiction: Prosper
+      status: supported
+      vendor: tyler-energov
+      url: "https://prospertx-energovweb.tylerhost.net/apps/SelfService"
+      historical_records: true
+      adapter: new-energov
+    - jurisdiction: Richardson
+      status: supported
+      vendor: custom-domino
+      url: "https://discovery.cor.gov/public/permits/permitInquiry.nsf/index.html"
+      historical_records: true
+      earliest: 1996
+      adapter: new-custom
+    - jurisdiction: Royse City
+      status: supported
+      vendor: mygov
+      url: "https://public.mygov.us/roysecity_tx"
+      historical_records: true
+      adapter: new-mygov
+    - jurisdiction: Sachse
+      status: supported
+      vendor: smartgov
+      url: "https://ci-sachse-tx.smartgovcommunity.com/Public/Home"
+      historical_records: true
+      adapter: new-smartgov
+    - jurisdiction: St. Paul
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: Town Secretary
+        request_email: "townhall@stpaultexas.us"
+        system_scope: "paper permits"
+        route: records-first
+    - jurisdiction: Van Alstyne
+      status: manual-only
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: City Secretary
+        request_email: "permits@cityofvanalstyne.us"
+        system_scope: "building permits"
+        route: records-first
+    - jurisdiction: Weston
+      status: supported
+      vendor: civicgov
+      url: "https://civicgov4.com/tx_weston/portal/"
+      historical_records: true
+      adapter: new-civicgov
+    - jurisdiction: Wylie
+      status: blocked
+      vendor: citizenserve
+      historical_records: false
+      reason: "official link 404; legacy host timeout"
+      records_request:
+        recipient_office: City Secretary
+        request_portal_url: "https://www.wylietexas.gov/city_government/city_secretary/public_information_requests.php"
+        system_scope: "building permits"
+        route: records-first
+    - jurisdiction: unincorporated Collin County
+      status: blocked
+      vendor: tyler-energov
+      url: "https://erpmunispub.collincountytx.gov/energovprod/selfservice"
+      historical_records: false
+      reason: "timeout/403 from non-US egress; EnerGov only since 2023-11-01"
+      records_request:
+        recipient_office: Collin County Development Services
+        request_email: "DevelopmentServices@collincountytx.gov"
+        system_scope: "pre-2023-11 and EnerGov permits"
+        route: api-first
+    - jurisdiction: Collin County WCID 3
+      status: excluded
+      exclusion: "approved by the user 2026-11-25; no records-request office could be identified; permits issued by this district are not collected; CAD-feed rows naming it stay secondary-source evidence only"
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: unknown
+        system_scope: "permits attributed to district in CAD feed"
+        route: records-first
+    - jurisdiction: Collin County MUD 5
+      status: excluded
+      exclusion: "approved by the user 2026-11-25; no records-request office could be identified; permits issued by this district are not collected; CAD-feed rows naming it stay secondary-source evidence only"
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: unknown
+        system_scope: "same"
+        route: records-first
+    - jurisdiction: Collin County MUD 1
+      status: excluded
+      exclusion: "approved by the user 2026-11-25; no records-request office could be identified; permits issued by this district are not collected; CAD-feed rows naming it stay secondary-source evidence only"
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: unknown
+        system_scope: "same"
+        route: records-first
+    - jurisdiction: North Collin County MUD 1
+      status: excluded
+      exclusion: "approved by the user 2026-11-25; no records-request office could be identified; permits issued by this district are not collected; CAD-feed rows naming it stay secondary-source evidence only"
+      vendor: none
+      historical_records: false
+      records_request:
+        recipient_office: unknown
+        system_scope: "same"
+        route: records-first
+corporate_registry:
+  scope:
+    rule: "taxpayer_county_code = 43"
+    matches: "taxpayer mailing address (the feed has no registered-office or registered-agent address)"
+    expected_rows: 180051
+    approved_on: "2026-11-26"
+    publication: query-db-only
+    loaded:
+      on: "2026-11-27"
+      file: "run/data/identity/comptroller-collin.jsonl (outside Git)"
+      sha256: "a5b308735f2726de7dd6e5b3ff5678026b6a6213e6708cc3d4c3969935ce2b99"
+      dataset_rows_updated: "2026-11-25"
+      loader: "run/load-tx-comptroller.py (idempotent)"
+      query_db: "companies 180051, business_registrations 180051, business_registration_addresses 180051 (source_system tx_comptroller_franchise); 176738 carry an SOS/COA file number"
+      gaps: "no officers or registered agents in the Comptroller extract; SOS direct is paid per search"
+  official_bulk:
+    name: "Comptroller Active Franchise Taxpayers"
+    url: "https://data.texas.gov/resource/9cir-efmm.json"
+    rows: 3553590
+    has_sos_file_number: true
+  detail_lookup:
+    name: "Comptroller Franchise Tax Account Status"
+    url: "https://mycpa.cpa.state.tx.us/coa/"
+    probe: 200-no-captcha-in-html
+  sos_direct:
+    url: "https://www.sos.state.tx.us/corp/sosda/index.shtml"
+    access: paid-account-per-search
+    status: not-available
+licensing:
+  tdlr:
+    bulk: "https://data.texas.gov/resource/7358-krk7.json"
+    rows: 976150
+    detail: "https://www.tdlr.texas.gov/LicenseSearch/"
+    trades:
+      - electrical
+      - elevator
+      - water-well
+      - sign-electrical
+    note: "open extract includes A/C Contractor (20480) and A/C Technician (61316); current licenses only (expirations 2025-2028), no issue date, no history, no business-to-licensee relationship"
+    snapshot:
+      file: "run/data/identity/tdlr-trades-tx.jsonl (outside Git)"
+      scope: "statewide, 16 construction-trade license types"
+      rows: 172898
+      sha256: "f60761d352361c60710d7572ff476900532300bc3d0106c2feda3e0c11d96661"
+      retrieved_at: "2026-11-27T02:24:02Z"
+      query_db: "not loaded: the Query DB has no contractor-license table (schema gap); kept as the private snapshot"
+    adequacy: inadequate   # current-only; supports lookup of license numbers printed on permits, not historical attribution
+  tsbpe_plumbing:
+    url: "https://tsbpe.texas.gov/free-licensee-list/"
+    lists: "RMP (9414 rows, has LICENSE_DATE, LIC_STATUS incl. Expired, PLUMB_COMPANY), MP, JP (zip), TP, PI"
+    probe: "Cloudflare challenge blocks curl (403); the lists load in a real browser"
+    status: not-acquired   # needs a manual browser download into run/data/identity/tsbpe/
+  general_building_roofing: none-in-texas
+destination:
+  writes_in_scope: true
+  proven: true
+  kind: local-postgres
+  environment_classification: local-development (non-production; bound to 127.0.0.1 only)
+  stack: "collin/stack/docker-compose.yml (compose project collin-oracle): Restate 1.7.2 + Postgres 16.16 with PostGIS 3.7.0"
+  database: elephant
+  role: postgres
+  endpoint: "127.0.0.1:5432 (container collin-oracle-postgres-1)"
+  cluster_system_identifier: "7712223757429702694"
+  writer_connection: direct (unpooled)
+  credentials: "DATABASE_URL in collin/stack/.env (mode 0600, outside Git); never printed"
+  schema_source: "elephant-xyz/elephant-query-db @ a23cb77: drizzle journal 9/9 applied (0000,0001,0002,0005,0007,0009,0010,0011,0012) plus standalone idempotent 0003,0004,0006,0008; 70 public tables, 285 indexes"
+  independent_identity_sources:
+    - "Docker engine record (docker inspect): container collin-oracle-postgres-1 id 696ca9f10707, image collin-oracle-postgis:16, port 5432 bound to 127.0.0.1 only, started 2026-11-25T21:27:01Z"
+    - "In-container socket session (docker compose exec psql): pg_control_system().system_identifier = 7712223757429702694"
+    - "Host TCP session using the configured DATABASE_URL: same system_identifier 7712223757429702694, database elephant, role postgres, port 5432, PostgreSQL 16.16"
+  proven_on: "2026-11-25"
+  note: "Switched from AWS to the local stack by user decision on 2026-11-25; AWS Batch workers are not used for this run"
+publication:
+  in_scope: true
+  upload_node: missing   # Filebase unapproved
+  atlas_access: admin-via-gh
+  cli: "Elephant CLI 2 (2.0.0-alpha.0, build 94db3af) at ~/.local/elephant-cli-2; 1.58.1 unusable (hard-coded stale manifest URL, no export-tables)"
+approved_exceptions:
+  - gate: parcel
+    reason: "Certified roll data.texas.gov 5tkr-3759 is the canonical parcel list; parcels with no GIS polygon are kept, not dropped; 4.7% GIS gap explained by condo/UDI units and mobile homes without their own polygon"
+    approver: user
+    approved_on: "2026-11-25"
+    canonical_denominator: "463809 Real + Mobile Home accounts (certified 2026 roll)"
+    seed_decision: "seed from certified roll; join GIS geometry by propid where present"
+    excluded_population: none
+    coverage_effect: "about 21971 assessed accounts carry no polygon; geometry left empty, never fabricated"
+  - gate: permit_jurisdiction_exclusion
+    reason: "No records-request office could be identified for Collin County WCID 3, Collin County MUD 5, Collin County MUD 1, North Collin County MUD 1; excluded from permit coverage"
+    approver: user
+    approved_on: "2026-11-25"
+    jurisdictions: "Collin County WCID 3; Collin County MUD 5; Collin County MUD 1; North Collin County MUD 1"
+    coverage_effect: "permits issued by these districts are not collected; Collin CAD permit-feed rows naming them (about 738 rows) remain secondary-source evidence only; the districts stay listed in the catalog with status excluded"
+
+  - gate: corporate_registry_scope
+    reason: "Collin scope for Comptroller Active Franchise Taxpayers (data.texas.gov 9cir-efmm) is taxpayer_county_code = 43, which reflects the taxpayer mailing address because the feed has no registered-office address; loaded into the internal Query DB only because the live lexicon has no corporate-registry data group"
+    approver: user
+    approved_on: "2026-11-26"
+    coverage_effect: "about 180051 entities; entities registered elsewhere with a Collin mailing address are in scope, Collin entities mailing elsewhere are not; nothing from this source is published"
+  - gate: identity_baseline_licensing
+    reason: "Corporate registry loaded (Comptroller, 180051 entities). Contractor licensing is inadequate: TDLR open extract is current-only (no issue dates, history or business-licensee link); TSBPE lists not acquired (Cloudflare); Texas issues no general-building or roofing license"
+    approver: user
+    approved_on: "2026-11-27"
+    decision: "harvest city permit portals now with the licensing gap recorded"
+    coverage_effect: "contractor names kept raw; license numbers printed on permits may be checked against the current TDLR snapshot only; permits without a license number get no contractor/license attribution; no company_id stamped from name matching"

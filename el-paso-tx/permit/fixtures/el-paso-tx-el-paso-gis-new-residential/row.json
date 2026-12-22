@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "el-paso",
+ "sourceKey": "el-paso-tx-el-paso-gis-new-residential",
+ "permitNumber": "BRNN24-00166",
+ "requestIdentifier": "el-paso-tx-el-paso-gis-new-residential:BRNN24-00166",
+ "recordDate": "2026-05-05",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.elpasotexas.gov/arcgis/rest/services/Planning/NewResidential/FeatureServer/1/query",
+  "multiValueQueryString": {
+   "where": [
+    "B1_ALT_ID='BRNN24-00166'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:27:11.255Z"
+ }
+}

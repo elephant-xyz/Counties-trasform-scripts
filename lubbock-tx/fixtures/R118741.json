@@ -1,0 +1,285 @@
+{
+ "displayFieldName": "OName",
+ "fieldAliases": {
+  "PROP_ID": "PROP_ID",
+  "QuickRefID": "QuickRefID",
+  "MapNumber": "MapNumber",
+  "SaleDate": "SaleDate",
+  "InstrNum": "InstrNum",
+  "OName": "OName",
+  "OAddr1": "OAddr1",
+  "OAddr2": "OAddr2",
+  "OAddr3": "OAddr3",
+  "OwnerCity": "OwnerCity",
+  "OwnerState": "OwnerState",
+  "OwnerZip": "OwnerZip",
+  "Situs": "Situs",
+  "SitusSNo": "SitusSNo",
+  "SitusPrDir": "SitusPrDir",
+  "SitusSNm": "SitusSNm",
+  "SitusPoDir": "SitusPoDir",
+  "SitusSTp": "SitusSTp",
+  "SitusApt": "SitusApt",
+  "Legal": "Legal",
+  "LegalLoc": "LegalLoc",
+  "DeedDate": "DeedDate",
+  "DeedBook": "DeedBook",
+  "DeedPage": "DeedPage",
+  "NbhdCode": "NbhdCode",
+  "TaxUnits": "TaxUnits",
+  "TotalValue": "TotalValue",
+  "LandValue": "LandValue",
+  "LandSizeAC": "LandSizeAC",
+  "LandSizeFT": "LandSizeFT",
+  "IMPClass": "IMPClass",
+  "YearBuilt": "YearBuilt",
+  "TotSqftLvg": "TotSqftLvg",
+  "PPSft": "PPSft",
+  "ObjectID_1": "ObjectID_1"
+ },
+ "fields": [
+  {
+   "name": "PROP_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_ID",
+   "length": 12
+  },
+  {
+   "name": "QuickRefID",
+   "type": "esriFieldTypeString",
+   "alias": "QuickRefID",
+   "length": 20
+  },
+  {
+   "name": "MapNumber",
+   "type": "esriFieldTypeString",
+   "alias": "MapNumber",
+   "length": 60
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "SaleDate",
+   "length": 8
+  },
+  {
+   "name": "InstrNum",
+   "type": "esriFieldTypeString",
+   "alias": "InstrNum",
+   "length": 20
+  },
+  {
+   "name": "OName",
+   "type": "esriFieldTypeString",
+   "alias": "OName",
+   "length": 254
+  },
+  {
+   "name": "OAddr1",
+   "type": "esriFieldTypeString",
+   "alias": "OAddr1",
+   "length": 64
+  },
+  {
+   "name": "OAddr2",
+   "type": "esriFieldTypeString",
+   "alias": "OAddr2",
+   "length": 64
+  },
+  {
+   "name": "OAddr3",
+   "type": "esriFieldTypeString",
+   "alias": "OAddr3",
+   "length": 64
+  },
+  {
+   "name": "OwnerCity",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerCity",
+   "length": 40
+  },
+  {
+   "name": "OwnerState",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerState",
+   "length": 2
+  },
+  {
+   "name": "OwnerZip",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerZip",
+   "length": 10
+  },
+  {
+   "name": "Situs",
+   "type": "esriFieldTypeString",
+   "alias": "Situs",
+   "length": 254
+  },
+  {
+   "name": "SitusSNo",
+   "type": "esriFieldTypeString",
+   "alias": "SitusSNo",
+   "length": 20
+  },
+  {
+   "name": "SitusPrDir",
+   "type": "esriFieldTypeString",
+   "alias": "SitusPrDir",
+   "length": 5
+  },
+  {
+   "name": "SitusSNm",
+   "type": "esriFieldTypeString",
+   "alias": "SitusSNm",
+   "length": 64
+  },
+  {
+   "name": "SitusPoDir",
+   "type": "esriFieldTypeString",
+   "alias": "SitusPoDir",
+   "length": 5
+  },
+  {
+   "name": "SitusSTp",
+   "type": "esriFieldTypeString",
+   "alias": "SitusSTp",
+   "length": 5
+  },
+  {
+   "name": "SitusApt",
+   "type": "esriFieldTypeString",
+   "alias": "SitusApt",
+   "length": 20
+  },
+  {
+   "name": "Legal",
+   "type": "esriFieldTypeString",
+   "alias": "Legal",
+   "length": 254
+  },
+  {
+   "name": "LegalLoc",
+   "type": "esriFieldTypeString",
+   "alias": "LegalLoc",
+   "length": 20
+  },
+  {
+   "name": "DeedDate",
+   "type": "esriFieldTypeDate",
+   "alias": "DeedDate",
+   "length": 8
+  },
+  {
+   "name": "DeedBook",
+   "type": "esriFieldTypeString",
+   "alias": "DeedBook",
+   "length": 20
+  },
+  {
+   "name": "DeedPage",
+   "type": "esriFieldTypeString",
+   "alias": "DeedPage",
+   "length": 20
+  },
+  {
+   "name": "NbhdCode",
+   "type": "esriFieldTypeString",
+   "alias": "NbhdCode",
+   "length": 20
+  },
+  {
+   "name": "TaxUnits",
+   "type": "esriFieldTypeString",
+   "alias": "TaxUnits",
+   "length": 60
+  },
+  {
+   "name": "TotalValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotalValue"
+  },
+  {
+   "name": "LandValue",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandValue"
+  },
+  {
+   "name": "LandSizeAC",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandSizeAC"
+  },
+  {
+   "name": "LandSizeFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandSizeFT"
+  },
+  {
+   "name": "IMPClass",
+   "type": "esriFieldTypeString",
+   "alias": "IMPClass",
+   "length": 20
+  },
+  {
+   "name": "YearBuilt",
+   "type": "esriFieldTypeInteger",
+   "alias": "YearBuilt"
+  },
+  {
+   "name": "TotSqftLvg",
+   "type": "esriFieldTypeDouble",
+   "alias": "TotSqftLvg"
+  },
+  {
+   "name": "PPSft",
+   "type": "esriFieldTypeDouble",
+   "alias": "PPSft"
+  },
+  {
+   "name": "ObjectID_1",
+   "type": "esriFieldTypeOID",
+   "alias": "ObjectID_1"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "PROP_ID": "R118741",
+    "QuickRefID": "R118741",
+    "MapNumber": "136",
+    "SaleDate": 1407369600000,
+    "InstrNum": "2014-34517",
+    "OName": "GAROS, SHEILA",
+    "OAddr1": "2817 22ND ST ",
+    "OAddr2": null,
+    "OAddr3": null,
+    "OwnerCity": "LUBBOCK",
+    "OwnerState": "TX",
+    "OwnerZip": "79410",
+    "Situs": "2817 22ND ST, LUBBOCK, TX  79410",
+    "SitusSNo": "2817",
+    "SitusPrDir": null,
+    "SitusSNm": "22ND",
+    "SitusPoDir": null,
+    "SitusSTp": "ST",
+    "SitusApt": null,
+    "Legal": "MAXEY PL BLK 2 L 6",
+    "LegalLoc": "S551000",
+    "DeedDate": 1411516800000,
+    "DeedBook": null,
+    "DeedPage": null,
+    "NbhdCode": "0305AB",
+    "TaxUnits": "1 GLB,SLB,CLB,HSP,WHP",
+    "TotalValue": 437466.0,
+    "LandValue": 50000.0,
+    "LandSizeAC": 0.2238,
+    "LandSizeFT": 9750.0,
+    "IMPClass": "RV7",
+    "YearBuilt": 1942,
+    "TotSqftLvg": 2466.0,
+    "PPSft": 177.399,
+    "ObjectID_1": 17833
+   }
+  }
+ ]
+}

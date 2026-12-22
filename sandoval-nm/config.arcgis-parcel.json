@@ -1,0 +1,15 @@
+{
+  "countyName": "Sandoval",
+  "state": "NM",
+  "fips": "35043",
+  "layer": "https://services3.arcgis.com/CkhxOCyQmitz4nLa/arcgis/rest/services/Sandoval_County_Parcels/FeatureServer/0/query",
+  "idField": "Parcel_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "Sub",
+    "owner": [
+      "Owner_List"
+    ],
+    "situs": "Situs"
+  }
+}

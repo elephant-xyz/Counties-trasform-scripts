@@ -1,0 +1,506 @@
+{
+ "displayFieldName": "LOCATION",
+ "fieldAliases": {
+  "OWNER": "Owner",
+  "JTOWNER": "Joint Owner",
+  "LOCATION": "Location",
+  "PARCEL_NUM": "Parcel No",
+  "OBJECTID": "OBJECTID",
+  "GRANTEE": "Grantee",
+  "GRANTOR": "Grantor",
+  "ACCOUNTNO": "Account No",
+  "PARCELNUM": "PARCELNUM",
+  "ASSOCPAR": "Associated Parcel",
+  "SITUS_CITY": "City",
+  "SITUS_STATE": "State",
+  "MAILING": "Mailing Address",
+  "MAILING_CITY": "Mailing City",
+  "MAILING_ST": "Mailing State",
+  "MAILING_ZIP": "Mailing Zip code",
+  "SITUS_ZIP": "Zip Code",
+  "LOT": "Lot",
+  "BLOCK": "Block",
+  "LEGAL": "Legal Description",
+  "STRNUMBER": "Street Number",
+  "STRDIR": "Street Direction",
+  "STRNAME": "Street Name",
+  "STRMODE": "Street Mode",
+  "STRUNIT": "Unit No",
+  "SCN": "SCN",
+  "NBHD": "Neighborhood",
+  "NBDESC": "Neighborhood Description",
+  "LANDCODE": "LANDCODE",
+  "ECON": "ECON",
+  "POINTER": "Parcel Report",
+  "SPRICE": "Sale Price",
+  "TIMEADJUSTEDSALEPRICE": "Time Adjusted Sale Price",
+  "SADJ": "Sale Adjustment",
+  "SDATE": "Sale Date",
+  "SQUAL": "Sale Qualification",
+  "SRECPT": "Reception No",
+  "PROPTYPE": "Property Type",
+  "ARCH1ST": "Architectural Style",
+  "AYB1ST": "Year Built",
+  "EFFYRBLT1ST": "Effective Year Built",
+  "TOTHTSQF": "Total Heated Sq Ft",
+  "RMS1ST": "No Rooms",
+  "BDRMS1ST": "Bed Rooms",
+  "BTHS1ST": "Bath Rooms",
+  "TOTNOUNITS": "Total No Units",
+  "TOTNOBLDGS": "Total No of Buildings",
+  "BLDGUSE": "Building Use",
+  "LNDUSE": "Lan Use",
+  "STATUS": "Status",
+  "TAC": "TAC",
+  "JURISDICTION": "Jurisdiction",
+  "ZONING": "Zoning",
+  "TOTVALCUR": "Total Value",
+  "LNDVALCUR": "Land Value",
+  "IMPVALCUR": "Improvement Value",
+  "Acres": "Acres",
+  "FRPARCEL": "Created From Parcel",
+  "FRACCTNO": "Created From Account No",
+  "TOTSCHASSCUR": "TOTSCHASSCUR",
+  "TOTNONSCHASSCUR": "TOTNONSCHASSCUR",
+  "TOTSCHASSPRE": "TOTSCHASSPRE",
+  "TOTNONSCHASSPRE": "TOTNONSCHASSPRE",
+  "tax_auth": "tax_auth"
+ },
+ "fields": [
+  {
+   "name": "OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 150
+  },
+  {
+   "name": "JTOWNER",
+   "type": "esriFieldTypeString",
+   "alias": "Joint Owner",
+   "length": 600
+  },
+  {
+   "name": "LOCATION",
+   "type": "esriFieldTypeString",
+   "alias": "Location",
+   "length": 50
+  },
+  {
+   "name": "PARCEL_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel No",
+   "length": 15
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "GRANTEE",
+   "type": "esriFieldTypeString",
+   "alias": "Grantee",
+   "length": 200
+  },
+  {
+   "name": "GRANTOR",
+   "type": "esriFieldTypeString",
+   "alias": "Grantor",
+   "length": 200
+  },
+  {
+   "name": "ACCOUNTNO",
+   "type": "esriFieldTypeString",
+   "alias": "Account No",
+   "length": 255
+  },
+  {
+   "name": "PARCELNUM",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELNUM",
+   "length": 15
+  },
+  {
+   "name": "ASSOCPAR",
+   "type": "esriFieldTypeString",
+   "alias": "Associated Parcel",
+   "length": 15
+  },
+  {
+   "name": "SITUS_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "length": 50
+  },
+  {
+   "name": "SITUS_STATE",
+   "type": "esriFieldTypeString",
+   "alias": "State",
+   "length": 50
+  },
+  {
+   "name": "MAILING",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "length": 255
+  },
+  {
+   "name": "MAILING_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "length": 50
+  },
+  {
+   "name": "MAILING_ST",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "length": 20
+  },
+  {
+   "name": "MAILING_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Zip code",
+   "length": 15
+  },
+  {
+   "name": "SITUS_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "Zip Code",
+   "length": 5
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "Lot",
+   "length": 3
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "Block",
+   "length": 2
+  },
+  {
+   "name": "LEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description",
+   "length": 4000
+  },
+  {
+   "name": "STRNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "Street Number",
+   "length": 10
+  },
+  {
+   "name": "STRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "Street Direction",
+   "length": 10
+  },
+  {
+   "name": "STRNAME",
+   "type": "esriFieldTypeString",
+   "alias": "Street Name",
+   "length": 50
+  },
+  {
+   "name": "STRMODE",
+   "type": "esriFieldTypeString",
+   "alias": "Street Mode",
+   "length": 10
+  },
+  {
+   "name": "STRUNIT",
+   "type": "esriFieldTypeString",
+   "alias": "Unit No",
+   "length": 50
+  },
+  {
+   "name": "SCN",
+   "type": "esriFieldTypeString",
+   "alias": "SCN",
+   "length": 10
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood",
+   "length": 50
+  },
+  {
+   "name": "NBDESC",
+   "type": "esriFieldTypeString",
+   "alias": "Neighborhood Description",
+   "length": 50
+  },
+  {
+   "name": "LANDCODE",
+   "type": "esriFieldTypeString",
+   "alias": "LANDCODE",
+   "length": 20
+  },
+  {
+   "name": "ECON",
+   "type": "esriFieldTypeString",
+   "alias": "ECON",
+   "length": 20
+  },
+  {
+   "name": "POINTER",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Report",
+   "length": 100
+  },
+  {
+   "name": "SPRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Sale Price"
+  },
+  {
+   "name": "TIMEADJUSTEDSALEPRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "Time Adjusted Sale Price"
+  },
+  {
+   "name": "SADJ",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Adjustment",
+   "length": 10
+  },
+  {
+   "name": "SDATE",
+   "type": "esriFieldTypeDate",
+   "alias": "Sale Date",
+   "length": 8
+  },
+  {
+   "name": "SQUAL",
+   "type": "esriFieldTypeString",
+   "alias": "Sale Qualification",
+   "length": 20
+  },
+  {
+   "name": "SRECPT",
+   "type": "esriFieldTypeString",
+   "alias": "Reception No",
+   "length": 50
+  },
+  {
+   "name": "PROPTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "Property Type",
+   "length": 20
+  },
+  {
+   "name": "ARCH1ST",
+   "type": "esriFieldTypeString",
+   "alias": "Architectural Style",
+   "length": 20
+  },
+  {
+   "name": "AYB1ST",
+   "type": "esriFieldTypeInteger",
+   "alias": "Year Built"
+  },
+  {
+   "name": "EFFYRBLT1ST",
+   "type": "esriFieldTypeInteger",
+   "alias": "Effective Year Built"
+  },
+  {
+   "name": "TOTHTSQF",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Heated Sq Ft"
+  },
+  {
+   "name": "RMS1ST",
+   "type": "esriFieldTypeInteger",
+   "alias": "No Rooms"
+  },
+  {
+   "name": "BDRMS1ST",
+   "type": "esriFieldTypeInteger",
+   "alias": "Bed Rooms"
+  },
+  {
+   "name": "BTHS1ST",
+   "type": "esriFieldTypeString",
+   "alias": "Bath Rooms",
+   "length": 10
+  },
+  {
+   "name": "TOTNOUNITS",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total No Units"
+  },
+  {
+   "name": "TOTNOBLDGS",
+   "type": "esriFieldTypeInteger",
+   "alias": "Total No of Buildings"
+  },
+  {
+   "name": "BLDGUSE",
+   "type": "esriFieldTypeString",
+   "alias": "Building Use",
+   "length": 50
+  },
+  {
+   "name": "LNDUSE",
+   "type": "esriFieldTypeString",
+   "alias": "Lan Use",
+   "length": 50
+  },
+  {
+   "name": "STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "Status",
+   "length": 10
+  },
+  {
+   "name": "TAC",
+   "type": "esriFieldTypeString",
+   "alias": "TAC",
+   "length": 10
+  },
+  {
+   "name": "JURISDICTION",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Jurisdiction"
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning",
+   "length": 200
+  },
+  {
+   "name": "TOTVALCUR",
+   "type": "esriFieldTypeDouble",
+   "alias": "Total Value"
+  },
+  {
+   "name": "LNDVALCUR",
+   "type": "esriFieldTypeDouble",
+   "alias": "Land Value"
+  },
+  {
+   "name": "IMPVALCUR",
+   "type": "esriFieldTypeDouble",
+   "alias": "Improvement Value"
+  },
+  {
+   "name": "Acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "FRPARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "Created From Parcel",
+   "length": 15
+  },
+  {
+   "name": "FRACCTNO",
+   "type": "esriFieldTypeString",
+   "alias": "Created From Account No",
+   "length": 20
+  },
+  {
+   "name": "TOTSCHASSCUR",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTSCHASSCUR"
+  },
+  {
+   "name": "TOTNONSCHASSCUR",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTNONSCHASSCUR"
+  },
+  {
+   "name": "TOTSCHASSPRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTSCHASSPRE"
+  },
+  {
+   "name": "TOTNONSCHASSPRE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTNONSCHASSPRE"
+  },
+  {
+   "name": "tax_auth",
+   "type": "esriFieldTypeString",
+   "alias": "tax_auth",
+   "length": 255
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OWNER": "BLM",
+    "JTOWNER": null,
+    "LOCATION": "2348 6 1/2 RD",
+    "PARCEL_NUM": "2433-214-00-003",
+    "OBJECTID": 3631,
+    "GRANTEE": null,
+    "GRANTOR": null,
+    "ACCOUNTNO": "R000005",
+    "PARCELNUM": "243321400003",
+    "ASSOCPAR": "5000-000-00-352",
+    "SITUS_CITY": "MACK",
+    "SITUS_STATE": "CO",
+    "MAILING": "2815 H RD",
+    "MAILING_CITY": "GRAND JUNCTION",
+    "MAILING_ST": "CO",
+    "MAILING_ZIP": "81506",
+    "SITUS_ZIP": "81525",
+    "LOT": "003",
+    "BLOCK": "00",
+    "LEGAL": "ALL SECS 13 THRU 36 INC 8S 103W 6TH PM  EXC PTS SEC 13 + 24 + EXC PT IN GARFIELD CO 8S 103W",
+    "STRNUMBER": "2348",
+    "STRDIR": "",
+    "STRNAME": "6 1/2",
+    "STRMODE": "RD",
+    "STRUNIT": "",
+    "SCN": "0",
+    "NBHD": "27.00",
+    "NBDESC": "AREA 27",
+    "LANDCODE": "GL07",
+    "ECON": "27",
+    "POINTER": "https://emap.mesacounty.us/assessor_lookup/Assessor_Parcel_Report.aspx?Account=R000005",
+    "SPRICE": null,
+    "TIMEADJUSTEDSALEPRICE": null,
+    "SADJ": null,
+    "SDATE": null,
+    "SQUAL": null,
+    "SRECPT": null,
+    "PROPTYPE": "Exempt",
+    "ARCH1ST": null,
+    "AYB1ST": null,
+    "EFFYRBLT1ST": null,
+    "TOTHTSQF": null,
+    "RMS1ST": null,
+    "BDRMS1ST": null,
+    "BTHS1ST": null,
+    "TOTNOUNITS": null,
+    "TOTNOBLDGS": null,
+    "BLDGUSE": null,
+    "LNDUSE": "9514",
+    "STATUS": null,
+    "TAC": "12704",
+    "JURISDICTION": 0,
+    "ZONING": "AFT ",
+    "TOTVALCUR": 186140.0,
+    "LNDVALCUR": 186140.0,
+    "IMPVALCUR": 0.0,
+    "Acres": 13213.36657592,
+    "FRPARCEL": "2431-281-00-914",
+    "FRACCTNO": "0",
+    "TOTSCHASSCUR": 46540.0,
+    "TOTNONSCHASSCUR": 46540.0,
+    "TOTSCHASSPRE": 50260.0,
+    "TOTNONSCHASSPRE": 50260.0,
+    "tax_auth": null
+   }
+  }
+ ]
+}

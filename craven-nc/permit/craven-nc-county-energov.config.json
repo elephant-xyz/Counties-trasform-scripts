@@ -1,0 +1,11 @@
+{
+  "key": "craven-nc-county-energov",
+  "name": "Craven County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "craven",
+  "countyName": "Craven",
+  "fips": "37049",
+  "endpoint": "https://selfservice.cravencountync.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 craven-nc/permit/craven-nc-county-energov.js"
+}

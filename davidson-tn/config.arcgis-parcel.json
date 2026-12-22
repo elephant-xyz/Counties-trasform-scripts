@@ -1,0 +1,40 @@
+{
+  "countyName": "Davidson",
+  "state": "TN",
+  "fips": "47037",
+  "layer": "https://maps.nashville.gov/arcgis/rest/services/Cadastral/Parcels/MapServer/0/query",
+  "idField": "STANPAR",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LegalDesc"
+    ],
+    "zoning": "Zoning",
+    "use_code": "LUCode",
+    "use_desc": "LUDesc",
+    "acres": [
+      "DeededAcreage",
+      "Acres"
+    ],
+    "land_value": "LandAppr",
+    "building_value": "ImprAppr",
+    "market_value": "TotlAppr",
+    "assessed_value": "TotlAssd",
+    "sale_date": "OwnDate",
+    "sale_price": "SalePrice",
+    "instrument": "OwnInstr",
+    "owner": [
+      "Owner"
+    ],
+    "mail_street": [
+      "OwnAddr1",
+      "OwnAddr2"
+    ],
+    "mail_city": "OwnCity",
+    "mail_state": "OwnState",
+    "mail_zip": "OwnZip",
+    "situs": "PropAddr",
+    "situs_city": "PropCity",
+    "situs_zip": "PropZip"
+  }
+}

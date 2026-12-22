@@ -1,0 +1,11 @@
+{
+  "key": "pickens-sc-county-energov",
+  "name": "Pickens County Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "pickens",
+  "countyName": "Pickens",
+  "fips": "45077",
+  "endpoint": "https://energovweb.pickenscountysc.us/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 pickens-sc/permit/pickens-sc-county-energov.js"
+}

@@ -1,0 +1,11 @@
+{
+  "key": "bell-tx-temple-permit-reports",
+  "name": "City of Temple weekly and monthly permit reports",
+  "vendor": "files",
+  "state": "TX",
+  "county": "bell",
+  "fips": "48027",
+  "endpoint": "https://www.templetx.gov/departments/city_departments/building_permits___inspections/permitreports.php",
+  "status": "recorded",
+  "reason": "The source publishes report files (one file lists many permits). Not scripted or transformed, as P1 and P2 did for every report-file source: with Elephant CLI build 230def2 a Transform v2 handler reads captures as text only, so PDF/XLSX reports cannot be read (CLI v2.4.0 adds readCaptureBytes/ocr()), and a report row carries no request that names one permit, so no property-level Seed can cite it. Temple: weekly permit report PDFs and an xlsx newspaper report (catalog notes)."
+}

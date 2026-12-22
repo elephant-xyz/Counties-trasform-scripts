@@ -1,0 +1,40 @@
+{
+  "countyName": "Aransas",
+  "state": "TX",
+  "fips": "48007",
+  "layer": "https://services8.arcgis.com/91dtIBbR8eaxrmHR/arcgis/rest/services/AransasCADWebService/FeatureServer/0/query",
+  "idField": "prop_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "legal_desc",
+      "legal_desc2",
+      "legal_desc3"
+    ],
+    "acres": "legal_acreage",
+    "tax_year": "owner_tax_yr",
+    "land_value": "land_val",
+    "building_value": "imprv_val",
+    "market_value": "market",
+    "sale_date": "Deed_Date",
+    "deed_book": "Volume",
+    "deed_page": "Page",
+    "instrument": "Number",
+    "owner": [
+      "file_as_name"
+    ],
+    "mail_street": [
+      "addr_line2",
+      "addr_line3"
+    ],
+    "mail_city": "addr_city",
+    "mail_state": "addr_state",
+    "mail_zip": "zip",
+    "situs_number": "situs_num",
+    "situs_predir": "situs_street_prefx",
+    "situs_street": "situs_street",
+    "situs_suffix": "situs_street_sufix",
+    "situs_city": "situs_city",
+    "situs_zip": "situs_zip"
+  }
+}

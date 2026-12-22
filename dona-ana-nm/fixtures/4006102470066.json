@@ -1,0 +1,366 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102713,
+  "latestWkid": 2258
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAP_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "MAP_CODE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACCOUNTNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNTNUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELNUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAREOFNAME",
+   "type": "esriFieldTypeString",
+   "alias": "CAREOFNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "MAILADDR1",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "MAILADDR2",
+   "sqlType": "sqlTypeOther",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDHOLDER",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDHOLDER",
+   "sqlType": "sqlTypeOther",
+   "length": 125,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSADDRS",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSADDRS",
+   "sqlType": "sqlTypeOther",
+   "length": 55,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RESIDENTIAL_YEAR_BUILT",
+   "type": "esriFieldTypeInteger",
+   "alias": "RESIDENTIAL_YEAR_BUILT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT",
+   "type": "esriFieldTypeString",
+   "alias": "LOT",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NEIGHBORHOOD",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHOOD",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SCHOOLDISTRICT",
+   "type": "esriFieldTypeInteger",
+   "alias": "SCHOOLDISTRICT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXAREA",
+   "type": "esriFieldTypeString",
+   "alias": "TAXAREA",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RNGE",
+   "type": "esriFieldTypeString",
+   "alias": "RNGE",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SECTION",
+   "type": "esriFieldTypeInteger",
+   "alias": "SECTION",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TRS",
+   "type": "esriFieldTypeString",
+   "alias": "TRS",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALACRES",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALSQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALSQFT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLDGVALUE",
+   "type": "esriFieldTypeInteger",
+   "alias": "BLDGVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDVALUE",
+   "type": "esriFieldTypeInteger",
+   "alias": "LANDVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "created_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 331,
+    "MAP_CODE": "4-006-102-470-066",
+    "last_edited_date": 1793912071582,
+    "ACCOUNTNUMBER": "R1203060",
+    "PARCELNUMBER": "4006102470066",
+    "OWNERNAME": "VO BAR RANCH LLC",
+    "CAREOFNAME": "VIC HORN",
+    "MAILADDR1": "2160 N HWY 118",
+    "MAILADDR2": "",
+    "CITY": "ALPINE",
+    "STATE": "TX",
+    "ZIP": "79830",
+    "DEEDHOLDER": "",
+    "SITUSADDRS": "5738 CR E-076",
+    "RESIDENTIAL_YEAR_BUILT": 1925,
+    "LOT": "",
+    "BLOCK": "",
+    "SUBNAME": "",
+    "NEIGHBORHOOD": "515",
+    "SCHOOLDISTRICT": 12,
+    "TAXAREA": "11OUT_R",
+    "TOWNSHIP": "17S",
+    "RNGE": "1E",
+    "SECTION": 36,
+    "TRS": "17S 1E 36",
+    "TOTALACRES": 40.20999908,
+    "TOTALSQFT": null,
+    "BLDGVALUE": 68018,
+    "LANDVALUE": 10106,
+    "GlobalID": "31f3ce82-0516-460f-b036-12b7872afc70",
+    "created_user": "rebeccama_donaana",
+    "created_date": 1793912071582,
+    "last_edited_user": "rebeccama_donaana",
+    "Shape__Area": 1751046.3169555664,
+    "Shape__Length": 5293.089473662449
+   }
+  }
+ ]
+}

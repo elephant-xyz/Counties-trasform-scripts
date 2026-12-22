@@ -1,0 +1,241 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102723,
+  "latestWkid": 3735
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "County",
+   "type": "esriFieldTypeString",
+   "alias": "County",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LocalParcelID",
+   "type": "esriFieldTypeString",
+   "alias": "LocalParcelID",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StateParcelID",
+   "type": "esriFieldTypeString",
+   "alias": "StateParcelID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StateLUC",
+   "type": "esriFieldTypeString",
+   "alias": "Land Use",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SitusAddressAll",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Address All",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailAddressAll",
+   "type": "esriFieldTypeString",
+   "alias": "Mail Address",
+   "sqlType": "sqlTypeOther",
+   "length": 300,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailNumber",
+   "type": "esriFieldTypeString",
+   "alias": "MailNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailStreetPrefix",
+   "type": "esriFieldTypeString",
+   "alias": "MailStreetPrefix",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailStreetName",
+   "type": "esriFieldTypeString",
+   "alias": "MailStreetName",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailStreetSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "MailStreetSuffix",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailUnitNumber",
+   "type": "esriFieldTypeString",
+   "alias": "MailUnitNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailCity",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailZip",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailState",
+   "type": "esriFieldTypeString",
+   "alias": "Mail State",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LandArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LandArea_PY",
+   "type": "esriFieldTypeDouble",
+   "alias": "LandArea_PY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CurrentTo",
+   "type": "esriFieldTypeDate",
+   "alias": "Export Date",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAMADataSite",
+   "type": "esriFieldTypeString",
+   "alias": "CAMA Data",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 5232910,
+    "County": "Montgomery",
+    "LocalParcelID": "A01 00101 0001",
+    "StateParcelID": "39113-A01 00101 0001",
+    "StateLUC": "511: Res-Custom Code",
+    "SitusAddressAll": "11974  FREDERICK PIKE  VANDALIA 45377",
+    "MailAddressAll": "  ",
+    "MailNumber": null,
+    "MailStreetPrefix": null,
+    "MailStreetName": null,
+    "MailStreetSuffix": null,
+    "MailUnitNumber": null,
+    "MailCity": "",
+    "MailZip": "",
+    "MailState": "",
+    "LandArea": 2,
+    "LandArea_PY": 0,
+    "CurrentTo": 1698814800000,
+    "CAMADataSite": "https://www.mcrealestate.org/Datalets/Datalet.aspx?mode=PROFILEALL&UseSearch=no&pin=A01%2000101%200001",
+    "GlobalID": "f4044bd1-fedc-4081-9c40-e8b29cc0744c",
+    "Shape__Area": 76368.07507324219,
+    "Shape__Length": 1117.9508700234373
+   }
+  }
+ ]
+}
