@@ -529,6 +529,7 @@ const REASONS = ['NO_ADDRESS_TEXT', 'NO_HOUSE_NUMBER', 'UNPARSEABLE', 'SCHEMA_PA
 
 export const SOURCE = 'hcad-real-acct-owner';
 export const PARCELS = 'hcad-parcels';
+export const EXEMPT = 'hcad-jur-exempt';
 
 // ===================================== helpers =====================================
 export const str = (v) => (v == null ? null : String(v).replace(/\s+/g, ' ').trim() || null);
@@ -654,6 +655,69 @@ export function jurisdictionType(name) {
   if (/\b(WCID|FWSD)\b/.test(n)) return 'Water District';
   if (/\b(ID|LID|MGMT DIST|MGT DIST|MMD)\b/.test(n)) return 'Improvement District';
   return null;
+}
+
+// ===================================== tax exemptions =====================================
+// HCAD exemption category (jur_exemption_dscr.txt) -> lexicon tax_exemption.exemption_type. Only where the HCAD
+// description is one of the lexicon's types; every other category (TOT total, ABT abatement, HIS historical, POL
+// pollution control, SOL solar, PRO prorated, UND under minimum value, disaster tiers ...) is written with its value
+// and a null type: the lexicon has no type for it.
+export const EXEMPTION_TYPE = {
+  RES: 'Homestead', PAR: 'Homestead', APR: 'Homestead', FIR: 'Homestead', // residential homestead (full, partial, apportioned, fire destroyed)
+  OVR: 'Senior', POV: 'Senior', APO: 'Senior', SUR: 'Senior', // over-65 and its surviving spouse
+  DIS: 'Wid/Vet/Dis', PDS: 'Wid/Vet/Dis', APD: 'Wid/Vet/Dis', // disability
+  V11: 'Wid/Vet/Dis', V12: 'Wid/Vet/Dis', V13: 'Wid/Vet/Dis', V14: 'Wid/Vet/Dis', V21: 'Wid/Vet/Dis', V22: 'Wid/Vet/Dis',
+  V23: 'Wid/Vet/Dis', V24: 'Wid/Vet/Dis', VS1: 'Wid/Vet/Dis', VS2: 'Wid/Vet/Dis', VS3: 'Wid/Vet/Dis', VS4: 'Wid/Vet/Dis',
+  VTX: 'Wid/Vet/Dis', VCH: 'Wid/Vet/Dis', // disabled veterans and their survivors
+  SSA: 'Wid/Vet/Dis', SSD: 'Wid/Vet/Dis', SSP: 'Wid/Vet/Dis', SST: 'Wid/Vet/Dis', STT: 'Wid/Vet/Dis', STX: 'Wid/Vet/Dis', // surviving spouses
+  LIH: 'Affordable Housing', // low income housing
+};
+
+/**
+ * The account's exemptions from the hcad-jur-exempt capture: one per jur_exempt.txt row (taxing unit, category),
+ * in file order; an exact duplicate row once. ecap.records: { jur_exempt: [rows], jur_value: [rows],
+ * rates: [rows of jur_tax_dist_exempt_value_rate.txt for the account's units] }.
+ * Returns [{ district, obj, from }] (obj without source_http_request / tax_year).
+ */
+export function exemptionsOf(ecap, id, stats = {}) {
+  const recs = ecap.records || {};
+  const value = new Map();
+  for (const v of recs.jur_value || []) {
+    if (str(v.acct) !== id) throw new Error(`${id}: jur_value row for account ${str(v.acct)}`);
+    const d = str(v.tax_district);
+    if (value.has(d)) bump(stats, 'exemption_jur_value_duplicate_unit'); else value.set(d, v);
+  }
+  // jur_tax_dist_exempt_value_rate.txt rows: `curr` is the unit's current rate per $100 of value (= percent), the same on
+  // every row of a unit; the row of the exemption's own category is cited when the split kept it
+  const rateOf = (district, cat) => {
+    const rows = (recs.rates || []).filter((r) => str(r.tax_dist) === district);
+    return rows.find((r) => str(r.exempt_cd) === cat) || rows[0] || null;
+  };
+  const seen = new Set(); const out = [];
+  for (const e of recs.jur_exempt || []) {
+    if (str(e.acct) !== id) throw new Error(`${id}: jur_exempt row for account ${str(e.acct)}`);
+    const district = str(e.tax_district), cat = str(e.exempt_cat), val = num(e.exempt_val);
+    if (!district || !cat) { bump(stats, 'exemption_not_written_blank'); continue; }
+    if (cat === 'NONE') { bump(stats, 'exemption_not_written_none'); continue; } // HCAD's row for a unit with no exemption
+    const key = `${district}|${cat}|${str(e.exempt_val)}`;
+    if (seen.has(key)) { bump(stats, 'exemption_not_written_duplicate'); continue; }
+    seen.add(key);
+    const v = value.get(district), r = rateOf(district, cat);
+    const taxable = v ? num(v.taxable_val) : null, curr = r ? num(r.curr) : null;
+    const type = EXEMPTION_TYPE[cat] || null;
+    if (!type) bump(stats, `exemption_type_null_${cat}`);
+    out.push({
+      district,
+      obj: {
+        exemption_type: type,
+        ...(val != null ? { exemption_value: val } : {}),
+        ...(taxable != null ? { taxable_value_amount: taxable } : {}),
+        ...(curr != null ? { tax_rate: curr } : {}),
+      },
+      from: { exemption_type: [[e, 'exempt_cat']], exemption_value: [[e, 'exempt_val']], taxable_value_amount: [[v, 'taxable_val']], tax_rate: [[r, 'curr']] },
+    });
+  }
+  return out;
 }
 
 // ===================================== permits =====================================
@@ -1024,8 +1088,9 @@ export function recorder(map, capture, name = SOURCE) {
  * "parcel" and "address" (written by the split, linked here, never rewritten). seedLink: {names, request}, the Seed's
  * entities and the input's source_http_request.json (linkRequests). map: ctx.map, to record each written field's
  * source values as mapped work (recorder). pcap: captures/hcad-parcels.json (geometriesOf), or null: no geometry.
+ * ecap: captures/hcad-jur-exempt.json (exemptionsOf), or null: no tax_exemption.
  */
-export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null) {
+export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pcap = null, ecap = null) {
   const recs = cap.records || {};
   const rows = recs.real_acct || [];
   if (rows.length !== 1) throw new Error(`${pid}: ${rows.length} real_acct rows (expected exactly 1)`);
@@ -1118,6 +1183,7 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pc
   const names = new Map((recs.jurisdictions || []).map((j) => [str(j.Code), str(j.Description)]));
   const jurRows = new Map((recs.jurisdictions || []).map((j) => [str(j.Code), j])); // where each name was read
   const codes = [...new Set((str(a.jurs) || '').split(' ').filter(Boolean))];
+  const jurEntity = new Map(); // jurs code -> its tax_jurisdiction entity
   codes.forEach((code, i) => {
     if (!tax1) { bump(stats, 'jurisdiction_without_tax_row'); return; }
     const name = names.get(code);
@@ -1131,7 +1197,25 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pc
       return { jurisdiction_name: named, jurisdiction_type: named };
     })());
     rel('tax_has_tax_jurisdiction', tax1, j);
+    jurEntity.set(code, j);
   });
+
+  // exemptions per taxing unit (hcad-jur-exempt capture), linked from that unit's tax_jurisdiction of the 2026 roll
+  if (ecap) {
+    const ereq = sourceRequest(ecap.source.request.url);
+    const recordExempt = recorder(map, ecap, EXEMPT);
+    let n = 0;
+    for (const { district, obj, from } of exemptionsOf(ecap, id, stats)) {
+      const j = jurEntity.get(district);
+      if (!j) { bump(stats, tax1 ? 'exemption_unit_not_in_jurs' : 'exemption_without_tax_row'); continue; }
+      const name = `tax_exemption_${++n}`;
+      const fields = { tax_year: ty, ...obj };
+      entities.push({ name, obj: { source_http_request: ereq, ...fields } });
+      recordExempt(name, fields, from);
+      rel('tax_jurisdiction_has_tax_exemption', j, name);
+      bump(stats, 'exemption_written');
+    }
+  }
 
   // permits (permits.txt): HCAD's issuing-agency permits; field checks and non-permit categories are not permits
   const agencies = new Map((recs.jurisdictions || []).map((j) => [str(j.Code), str(j.Description)]));
@@ -1207,7 +1291,12 @@ export async function handler(ctx) {
     pcap = JSON.parse(await ctx.readCapture(PARCELS));
     if (pcap.parcel_identifier !== pid) throw new Error(`capture ${PARCELS} is for ${pcap.parcel_identifier}, not ${pid}`);
   }
-  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap);
+  let ecap = null;
+  if (listed.includes(EXEMPT)) {
+    ecap = JSON.parse(await ctx.readCapture(EXEMPT));
+    if (ecap.parcel_identifier !== pid) throw new Error(`capture ${EXEMPT} is for ${ecap.parcel_identifier}, not ${pid}`);
+  }
+  const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap, ecap);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
