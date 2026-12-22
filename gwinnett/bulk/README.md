@@ -90,13 +90,17 @@ Ported from the converter above, rule for rule, so every published record is reb
   number unless the property is a `LandParcel`, and a unit for units and condos. So a `LandParcel` whose street is known
   without its number (`0 SAMPLE RD`) gets address_1 with `street_number` null (`address_partial` in the log); any other
   gets no address_1 and no `property_has_address` (`address_not_written_<reason>`). Nothing is invented. The Seed is
-  never changed.
+  never changed. A condo whose situs has no unit (e.g. a townhouse condo with its own house number; decision of 22 Dec,
+  as Clark and Cobb) keeps address_1 without a unit and goes without the condo markers the lexicon ties to a unit:
+  `ownership_estate_type` Condominium and the ApartmentUnit form derived from the CAMA building type
+  (`condo_estate_held_no_unit`). `property_type` and usage stay as the roll says. A `property_type` Unit (classes
+  355-357, office/retail/warehouse condos) still needs its unit: no address. The legal description's unit is never taken.
 - location: every property, linked by `property_has_location`; township, range, section and block null (the digest
   gives none of them, nor a point). It cites the Seed's request, as address_1 does.
 
 Whole county, run in Node over all 315,343 split zips: 0 errors; 846,145 sales (the published count); 305,803
 buildings. address_1 is built for 299,602 parcels (95.0%). No address_1 for 7,974 (NO_HOUSE_NUMBER), 7,013
-(UNIT_REQUIRED_NOT_FOUND) and 754 (UNPARSEABLE). The largest parcel (`R7237 102`, 69 buildings) needs 296 output
+(UNIT_REQUIRED_NOT_FOUND; before the 22 Dec condo hold, which leaves only `property_type` Unit there) and 754 (UNPARSEABLE). The largest parcel (`R7237 102`, 69 buildings) needs 296 output
 files, below Transform's 512.
 
 Recording what was mapped: with elephant-cli's `map` (`package --embed-captures --record-work`, Transform's

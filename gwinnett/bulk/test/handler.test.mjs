@@ -119,17 +119,33 @@ test('residential: property, lot, tax, sales with deeds, owners, structure, util
   assert.deepEqual(rels(g, 'property_has_parcel').map((x) => x.to), ['parcel']);
 });
 
-test('condo without a unit in the site address: no property_has_address (the shared unit rule), Seed untouched', () => {
+test('condo without a unit in the site address: address written, condo estate and ApartmentUnit form held (as Clark #997 / Cobb #1009); a Unit still needs one', () => {
   const pid = 'R9999 020';
-  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT', PROPCLAS: '106', PCDESC: 'Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT', PROPCLAS: '106', PCDESC: 'Condominium', LEGAL1: 'UNIT 12 BLDG B EXAMPLE CONDOS' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
   const [p] = ents(g, 'property');
   assert.equal(p.property_type, 'Condominium');
-  assert.equal(p.ownership_estate_type, 'Condominium');
-  assert.equal(p.structure_form, 'ApartmentUnit');
-  assert.equal(rels(g, 'property_has_address').length, 0);
-  assert.equal(g.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  const unit = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT UNIT 204', PROPCLAS: '106', PCDESC: 'Condominium' }), [], land({ PIN: pid })), pid);
+  assert.equal(p.property_usage_type, 'Residential');
+  assert.equal(p.ownership_estate_type, null);
+  assert.equal(p.structure_form, null);
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  const a1 = g.entities.find((e) => e.name === 'address_1').obj;
+  assert.deepEqual([a1.street_number, a1.street_name, a1.unit_identifier], ['5', 'EXAMPLE', null]); // never the legal's UNIT 12
+  assert.equal(g.stats.condo_estate_held_no_unit, 1);
+  assert.equal(g.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+  assert.deepEqual(rels(g, 'property_has_parcel').map((x) => x.to), ['parcel']); // the Seed parcel, untouched
+  // with a unit in the situs, all kept
+  const unit = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT UNIT 204', PROPCLAS: '106', PCDESC: 'Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
   assert.equal(unit.entities.find((e) => e.name === 'address_1').obj.unit_identifier, '204');
+  assert.equal(ents(unit, 'property')[0].ownership_estate_type, 'Condominium');
+  assert.equal(ents(unit, 'property')[0].structure_form, 'ApartmentUnit');
+  assert.equal(unit.stats.condo_estate_held_no_unit, undefined);
+  // an office condo (class 355, property_type Unit) needs its unit whatever the estate: no address without one
+  const office = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '5 EXAMPLE CT', PROPCLAS: '355', PCDESC: 'Office Condominium' }), [], land({ PIN: pid })), pid);
+  assert.equal(ents(office, 'property')[0].property_type, 'Unit');
+  assert.equal(ents(office, 'property')[0].ownership_estate_type, 'Condominium');
+  assert.equal(rels(office, 'property_has_address').length, 0);
+  assert.equal(office.stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.equal(office.stats.condo_estate_held_no_unit, undefined);
 });
 
 test('townhome class with a CAMA Condominium building: TownhouseRowhouse, address kept; a condo class keeps ApartmentUnit', () => {
@@ -146,8 +162,11 @@ test('townhome class with a CAMA Condominium building: TownhouseRowhouse, addres
   assert.equal(ents(sfr, 'property')[0].structure_form, undefined);
   assert.equal(rels(sfr, 'property_has_address').length, 1);
   const condo = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE DR', PROPCLAS: '106', PCDESC: 'Residential Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
-  assert.equal(ents(condo, 'property')[0].structure_form, 'ApartmentUnit');
-  assert.equal(rels(condo, 'property_has_address').length, 0);
+  // a condo class keeps ApartmentUnit when its situs has a unit; without one it is held with the estate (test above)
+  assert.equal(ents(condo, 'property')[0].structure_form, null);
+  assert.equal(rels(condo, 'property_has_address').length, 1);
+  const condoUnit = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: '7 EXAMPLE DR APT 3', PROPCLAS: '106', PCDESC: 'Residential Condominium' }), [imp({ PIN: pid, BldgType: 'Condominium' })], land({ PIN: pid })), pid);
+  assert.equal(ents(condoUnit, 'property')[0].structure_form, 'ApartmentUnit');
 });
 
 test('vacant land: no buildings, legal acreage lot when the land row has no size, owner on an undated sale', () => {
