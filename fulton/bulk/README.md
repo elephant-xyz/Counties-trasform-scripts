@@ -17,6 +17,7 @@ capture time, sha256 per file); the splitter checks every file against it before
 | `gis-county-boundary` | `gis-county-boundary/bulk/ceced0c03444b453c02f1113265ae081359826e2cec57b8dc1996c271c643b0a/` | `counties.json` (GEOID 13121) | county name; address points outside the polygon are not used |
 | `gis-tax-2026` | `gis-tax-2026/bulk/186a4ce2f7eec0f9f9864aec57a0978b5cd6fa24c586593e76f77c82ed967a5c/` | `features.jsonl.gz` (373,306 rows) + `requests.jsonl` (187 pages); `Tax_Parcels_2026/FeatureServer/1`, read 18 Dec 2026 | tax year 2026: appraised and assessed values |
 | `gis-tax-history` | `gis-tax-history/bulk/80803b880f1007def6c0d5106ad9679d7ecc14b8a417ab2d3912d92692009d83/` | `features.jsonl.gz` (6,035,800 rows) + `requests.jsonl` (3,018 pages); `Sync_GlobalSearch_view/FeatureServer/2` (`Tax_HistoricParcelInfo`), read 18 Dec 2026 | tax years 2000–2025: appraised and assessed values |
+| `gis-parcel-geometry` (optional) | not archived yet | `features.jsonl.gz` + `requests.jsonl`, the same paged form; Tax_Parcels `MapServer/0/query` read exactly as the Seed's request (`outFields=*`, `outSR=4326`, `returnGeometry=true`, `orderByFields=OBJECTID`, 2000 a page), each line a feature's attributes plus its `geometry` | the parcel polygon |
 
 The two tax captures are paged ArcGIS reads (`where=1=1`, `outFields=*`, `returnGeometry=false`, `f=json`,
 `resultRecordCount=2000`, `resultOffset` paging ordered by `OBJECTID` / `ID`, one request at a time):
@@ -74,30 +75,40 @@ Every CAMA-derived entity is linked (`<class>_has_source_http_request`) to the C
 | `layout` | CAMA residential | per card: `TotBed` × Bedroom, `FixBath` × Full Bathroom, `FixHalf` × Half Bathroom / Powder Room; `space_type_index` 1…n across the parcel; `is_finished` true, `is_exterior` false; `building_number` = card when the parcel has more than one card |
 | `sales_history` | CAMA Sales | one per distinct (date, price), `purchase_price_amount` = `Price` (0 kept: the county records it), `ownership_transfer_date` = `SaleDate`, null when it is not a calendar date between 1800 and the file date |
 | `deed` | CAMA Sales | one per distinct (Book, Page, deed type) within a sale, linked by `sales_history_has_deed`; `deed_type` from `InstrType` where the name is a lexicon type (Warranty, Quit Claim→Quitclaim, Special Warranty, Executor/Executrix→Personal Representative, Tax, Corrective Warranty→Correction, Administrators→Administrator's, Sheriff's, Deed in Lieu of Foreclosure, Guardianship→Guardian's); other instruments: book and page only |
+| `person`, `company` | Tax_Parcels_2026 `Owner` | the digest writes one owner string. An organization (LLC, INC, TRUST, CHURCH, CITY, …) is one `company` with the name as written. People are written `LAST FIRST [MIDDLE] [SUFFIX]`: the first owner is a `person` (surname with its particle, `MC KINNEY`; 1–3 given names; `MR`/`MRS`/`MS`/`DR` the prefix, `JR`/`SR`/`II`/`III`/`IV` the suffix; `ET AL` dropped). A further owner is written only when its own surname is written out and is the first owner's (`SMITH JOHN & SMITH MARY`, also `SMITH JOHN SMITH MARY`); `& MARY` (surname implied) or `& JONES MARY` (surname or given name first?) is not written, nor is a name that does not have that shape (`owner_<reason>` in the log). They are the buyers of the newest dated sale (`sales_history_has_person` / `_company`), or of one undated `sales_history` written for them when the parcel has no dated sale. Linked to the digest row's page request |
+| `mailing_address_1` (`normalized_address`) | Tax_Parcels_2026 `OwnerAddr1`, `OwnerAddr2` | `OwnerAddr1` split by the shared address rules (street parts null when they cannot split it, e.g. a PO box), `OwnerAddr2` `CITY ST 12345[-6789]` → city, state, ZIP, plus-four, country `US`. Written only when `OwnerAddr2` has that form (foreign and empty lines: `mailing_address_not_us_form`). Linked from every owner (`person_has_mailing_address`, `company_has_mailing_address`) |
+| `lot` | Tax_Parcels_2026 `LandAcres` | `lot_size_acre` = `LandAcres` as served, `lot_area_sqft` = acres × 43,560 rounded, `lot_type` the quarter-acre class; no lot when the acreage is null or 0 |
+| `property.subdivision`, `property.number_of_units` | Tax_Parcels_2026 `Subdiv`, `LivUnits` | subdivision as written; units: the apartment rows' sum when the CAMA has them (unchanged), else `LivUnits` as served (0 for land). The property is then linked to the digest page request too |
+| `location.lot`, `location.block` | Tax_Parcels_2026 `SubdivLot`, `SubdivBlck` | the plat lot and block as written; the location is then linked to the digest page request too |
+| `geometry` | `gis-parcel-geometry` (optional) | one `geometry` per outer ring of the parcel's polygon (ArcGIS outer rings run clockwise; holes are not written), points as served (WGS84), linked by `parcel_has_geometry`. Its page request is the Seed's request, so both share one `source_http_request` |
 | `tax` | Tax_Parcels_2026 + Tax_HistoricParcelInfo | one record per row of the parcel in either layer (2026 from `Tax_Parcels_2026`, 2000–2025 from the history layer), `tax_year` = `TaxYear`; 2026: `property_market_value_amount` = `TotAppr`, `property_land_amount` = `LandAppr`, `property_building_amount` = `ImprAppr`, `property_assessed_value_amount` = `TotAssess`; history: `ApprValue`, `ApprLand`, `ApprImpr`, `Assessed` in the same order. One record a tax year: the history layer repeats 2,146 (parcel, year) pairs of 2013–2014 (always with the same values), and the last row in layer order is kept, as published. Values as served (0 kept); a null or negative value is not written (`property_building_amount`, required, stays null; one negative assessed value in the county). No exemption, taxable value or bill: neither layer has them. Each record is linked to the request of the page its row came from. Records `tax_1…n` oldest year first |
 | `address_1` (`normalized_address`) | Seed text + Tax_Parcels split + address points + boundary | the Seed's `unnormalized_address` split by the generated `_shared/address-repair` block (`parseAddress`), at the county's own split (`AddrNumber` … `AddrUnit` of the Tax_Parcels row) when the row's parts joined are that text: the unit is `AddrUnit` (`3694 … RD NE B 3`: unit `B 3`), and a street the rules cannot read is taken at the county's field boundaries (`CAULEY CREEK OVERLOOK`), normalized by the same rules (`countyStreetParts`, counted as `address_from_county_fields`, else `address_from_text`); `city_name` (USPS `PrefCity`), `postal_code`, `municipality_name` (`City`) when the parcel's active in-county address points agree on one value; `county_name` from the boundary. Linked by `property_has_address` and `normalized_address_has_source_http_request` (the Seed's request). An address the rules cannot split (reason code in the log): decision of 18 Dec (option A) as far as the live schema allows. `property_to_normalized_address` needs a street name on every address and a street number unless the property is a `LandParcel`, so a `LandParcel` whose street is known without its number (`0 SAMPLE RD`) is written with `street_number` null (`address_partial`); any other gets no address and no link (`address_not_written_<reason>`). Nothing is invented. The Seed's `address.json` is never rewritten |
 | `location` | address points | `township`, `range`, `section`, `block` null (no Fulton source gives them); `latitude`/`longitude` of the parcel's address point when it has exactly one active in-county point. Linked by `property_has_location` and `location_has_source_http_request` (the Seed's request) on every parcel |
 
 Relationships: `property_has_parcel` (to the Seed parcel), `property_has_address`, `property_has_location`, `property_has_structure`,
-`property_has_utility`, `property_has_layout`, `property_has_sales_history`, `sales_history_has_deed`, `property_has_tax`.
+`property_has_utility`, `property_has_layout`, `property_has_sales_history`, `sales_history_has_deed`, `property_has_tax`,
+`property_has_lot`, `sales_history_has_person`, `sales_history_has_company`, `person_has_mailing_address`,
+`company_has_mailing_address`, `parcel_has_geometry`.
 
-Seller names (`OldOwner`) are not written: they are the previous owner, not a buyer, and the published group did
-not carry them either.
+Seller names (`OldOwner`, the grantor) are not written: the County schema has no grantor. `sales_history_has_person`
+has no role and the group uses it for the buyers, so a seller linked there would read as a buyer; `deed` has no party
+fields. `property_legal_description_text` stays null: no Fulton source has a legal description (not the CAMA export,
+not Tax_Parcels layer 0, Tax_Parcels_2026, Tax_HistoricParcelInfo or PropertyProfile).
 
 ## Gaps (data the published group has that the archive does not)
 
 The published County group also read sources that are **not** in the prepare archive. They are not invented here,
 so a group from this handler lacks:
 
-| Published | Rows | Its source (not archived) |
+| Published | Rows | Its source |
 |---|---|---|
-| `geometry` (parcel polygon), `lot.lot_size_acre` | 373,793 / 371,644 | Tax_Parcels layer 0 with geometry and `LandAcres` |
-| `property_type` (SingleFamily, Condominium, Townhouse, …), `property_usage_type`, `number_of_units` (`LivUnits`), `subdivision` | 373,793 / 361,664 / 366,801 / 10,911 | Tax_Parcels layer 0 fields `LUCode`, `ClassCode`, `LivUnits`, `Subdiv` |
+| `geometry` (parcel polygon) | 373,793 | Tax_Parcels layer 0 with geometry: not archived. The handler writes it when the zip holds `gis-parcel-geometry` (above); about 187 pages, ~360 MB of JSON |
+| `property_type` (SingleFamily, Condominium, Townhouse, …), `property_usage_type` | 373,793 / 361,664 | `LUCode`, `ClassCode` of the archived Tax_Parcels_2026 rows: not mapped (the published code table is not in this repository) |
 
-The archived `taxparcels.jsonl` was dumped with only the address and tax-district fields. Archiving a full
-Tax_Parcels dump (all fields, with geometry) would let this handler carry those entities; until then `property_type`
-is only `Building`/`LandParcel`. (The tax rows were a gap until 18 Dec 2026: the two tax layers are now archived, see
-"Tax" below.)
+`lot`, `subdivision`, `number_of_units` (`LivUnits`), the owners and their mailing address come from the archived
+Tax_Parcels_2026 rows since 22 Dec 2026 (see Mapping). Until the code table is mapped, `property_type` is only
+`Building`/`LandParcel`. (The tax rows were a gap until 18 Dec 2026: the two tax layers are now archived, see "Tax"
+below.)
 
 ## Changes against the published group (sample of 2,572 parcels)
 
@@ -137,7 +148,7 @@ source value, as `elephant-cli units` lists it, `to` the field), linked from its
 # local copies of the four capture folders (receipt.json and its files), read only
 aws --profile oracle-prepare s3 cp --recursive s3://elephant-oracle-prepare/prepare/ga/fulton/cama/bulk/db892220ec5ce9f2daf21b69d65f8a8a3014f79828e476fcb0c21de825fc7b5c/ raw/cama/
 # … the same for gis-parcels/1bb05d3a…, gis-address-points/80c86f0b…, gis-county-boundary/ceced0c0…,
-# gis-tax-2026/186a4ce2…, gis-tax-history/80803b88…
+# gis-tax-2026/186a4ce2…, gis-tax-history/80803b88… (and, once archived, gis-parcel-geometry: --source gis-parcel-geometry=raw/…)
 node fulton/bulk/split.mjs --source cama=raw/cama --source gis-parcels=raw/gis-parcels \
   --source gis-address-points=raw/gis-address-points --source gis-county-boundary=raw/gis-county-boundary \
   --source gis-tax-2026=raw/gis-tax-2026 --source gis-tax-history=raw/gis-tax-history \
@@ -235,3 +246,33 @@ Address results on the 200: 167 repaired, 25 written with `street_number` null (
 written, the only findings (`missing required property 'property_has_address'`): 4 UNPARSEABLE (buildings with a
 unit the rules do not split, e.g. `… NE B 209`, `… CONDO 123`), 3 `LandParcel` `0 <street> REAR` (no street the
 rules can split), 1 building with house number 0.
+
+## Owners, mailing address, lot, plat lot and block, geometry (22 Dec 2026)
+
+The 2026 digest rows (`gis-tax-2026`, already in every zip) hold the owner, the mailing address, the acreage, the
+subdivision with its plat lot and block, and the living units; the handler now writes them (see Mapping). Nothing in
+`split.mjs` changes for them. `split.mjs` takes an optional `gis-parcel-geometry` capture for the parcel polygon.
+
+Whole county, the owner rule over the 373,306 digest rows: 275,382 with a person first (22,757 of them with a
+second owner of the same written surname), 96,442 companies, 1,386 names not written, 96 empty; 96,360 further owners
+not written (surname not written out). 371,049 rows have an acreage (a lot), 371,523 a US mailing line.
+
+200 random parcels of split `spl-7819b001…` (seed 20261222), main vs this change:
+
+| | main | this change |
+|---|---|---|
+| parcels with `person` / `company` | 0 / 0 | 157 / 43 (172 people, 43 companies; 60 further owners not written) |
+| `mailing_address_1` | 0 | 200 (192 with the street split) |
+| `lot` | 0 | 200 |
+| `property.subdivision` / `property.number_of_units` | 0 / 0 | 3 / 199 |
+| `location.lot` / `location.block` | 0 / 0 | 20 / 3 |
+| `sales_history` (one undated for owners without a dated sale) | 841 | 850 |
+| `tax` (every parcel-year 2000–2026 in the captures) | 3,324 | 3,324 |
+| every other class and field | | unchanged |
+| elephant-cli v2.10.0 `transform --embed-captures` + `validate`, live schema (the harness writes the Seed `parcel`) | 198/200 | 198/200 |
+
+The same 2 fail in both, `missing required property 'property_has_address'` (address text the rules cannot split).
+
+Geometry, 40 parcels of one real Tax_Parcels page (`resultOffset=100000`, read 22 Dec 2026 as the Seed's request),
+put in the zips as `gis-parcel-geometry`: 41 polygons on 40 parcels, the geometry's request equals the Seed's request on
+all 40; v2.10.0 `validate` 39/40, as without the geometry (the same `property_has_address` failure).
