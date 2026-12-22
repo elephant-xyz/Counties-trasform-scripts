@@ -15,6 +15,12 @@
 //                             prepare/tx/tarrant/registered-seeds/<county group cid>/), built with --geometry.
 //                             Required: without it every parcel would get a new property ID. The receipt must be
 //                             Tarrant's (county tarrant-tx); at least 95% of its accounts must be in PropertyData.
+// --source cama-history=<dir> optional: local copy of .../tarrant/cama-history/bulk/ (one capture per earlier certified
+//                             roll, PropertyData_<YYYY>(Certified).ZIP, TAD's legacy PropertyData layout); each parcel
+//                             account's rows of each year go in captures/cama-history.json
+//                             {parcel_identifier, source: {<year>: provenance}, records: {<year>: {header, rows}},
+//                             supplemental_source, supplemental: {<file>: {header, rows}}} (the latest year's
+//                             PropertyDataSupplemental_<R|C>_<YYYY>(Certified).ZIP rows)
 // --expect-group-cid          the Atlas County group CID the lookup must have been built from (receipt.source.cid)
 // --new-seeds                 run without the lookup (tests only: every Seed is built anew); needs --limit or --parcels
 // --parcels                   only these accounts (first column of each line; padded to TAD's 8 digits)
@@ -285,6 +291,64 @@ export async function split(args) {
     log(`${member.name}: ${kept} rows for ${acc.size} accounts`);
   }
 
+  // 2c. Earlier certified rolls (--source cama-history: one capture per PropertyData_<YYYY>(Certified).ZIP, the same
+  // PropertyData layout): every R/C row of a parcel account, verbatim, by roll year. Optional.
+  const history = {}; const supplemental = {};
+  if (args.sources['cama-history']) {
+    const hcaps = findReceipts(args.sources['cama-history']).filter((c) => c.receipt.source === 'cama-history');
+    const byYear = new Map();
+    for (const c of hcaps) for (const f of c.receipt.files) { const m = /^PropertyData_(\d{4})\(Certified\)\.ZIP$/i.exec(f.name); if (m) (byYear.get(m[1]) || byYear.set(m[1], []).get(m[1])).push([c, f.name]); }
+    if (!byYear.size) throw new Error(`${args.sources['cama-history']}: no PropertyData_<YYYY>(Certified).ZIP capture`);
+    for (const year of [...byYear.keys()].sort()) {
+      const [c, file] = byYear.get(year).sort((a, b) => (a[0].receipt.capturedAt < b[0].receipt.capturedAt ? 1 : -1))[0]; // latest capture of the year
+      log(`verify ${c.dir}`); await verifyCapture(c);
+      const z = path.join(c.dir, file);
+      const member = zipEntries(z).find((e) => /\.txt$/i.test(e.name));
+      if (!member) throw new Error(`${z}: no .txt member`);
+      let hdr = null; let read = 0; let kept = 0;
+      for await (const line of createInterface({ input: memberStream(z, member), crlfDelay: Infinity })) {
+        if (!line) continue;
+        if (hdr == null) { hdr = line; const h = hdr.split('|'); if (h[0] !== 'RP' || h[2] !== 'Account_Num' || h[1] !== 'Appraisal_Year') throw new Error(`${z}: header is not the PropertyData layout`); continue; }
+        read++;
+        const f = line.split('|');
+        if (f[0] !== 'R' && f[0] !== 'C') continue;
+        const pid = pad(f[2]);
+        if (!accounts.has(pid)) continue;
+        kept++;
+        await buckets.put(pid, 'hist', [year, line]);
+      }
+      history[year] = { ...fileProvenance(c, file, member.name), header: hdr };
+      summary[`history_${year}_rows_read`] = read; summary[`history_${year}_rows_kept`] = kept;
+      log(`${file}: ${kept} rows of parcel accounts`);
+    }
+    summary.history_years = Object.keys(history);
+    // the latest year's supplemental files (R and C; P and M are not parcels): every row of a parcel account, verbatim
+    const sup = new Map();
+    for (const c of hcaps) for (const f of c.receipt.files) { const m = /^PropertyDataSupplemental_([RC])_(\d{4})\(Certified\)\.ZIP$/i.exec(f.name); if (m) (sup.get(m[2]) || sup.set(m[2], []).get(m[2])).push([c, f.name]); }
+    if (sup.size) {
+      const year = [...sup.keys()].sort().at(-1);
+      for (const [c, file] of sup.get(year).sort((a, b) => (a[1] < b[1] ? -1 : 1))) {
+        log(`verify ${c.dir}`); await verifyCapture(c);
+        const z = path.join(c.dir, file);
+        const member = zipEntries(z).find((e) => /\.txt$/i.test(e.name));
+        if (!member) throw new Error(`${z}: no .txt member`);
+        let hdr = null; let kept = 0;
+        for await (const line of createInterface({ input: memberStream(z, member), crlfDelay: Infinity })) {
+          if (!line) continue;
+          if (hdr == null) { hdr = line; const h = hdr.split('|'); if (h[2] !== 'AccountNumber' || !h.includes('NumberofStories')) throw new Error(`${z}: header is not the supplemental layout`); continue; }
+          const f = line.split('|');
+          if (f[0] !== 'R' && f[0] !== 'C') continue;
+          const pid = pad(f[2]);
+          if (!accounts.has(pid)) continue;
+          kept++;
+          await buckets.put(pid, 'sup', [file, line]);
+        }
+        supplemental[file] = { ...fileProvenance(c, file, member.name), year, header: hdr };
+        summary[`supplemental_${file}_rows_kept`] = kept;
+      }
+    }
+  }
+
   // 3. OD_Parcels pages (in page order): every feature whose TAXPIN is a parcel's GIS_Link.
   const pageDir = path.join(gisCap.dir, 'pages');
   const pages = readdirSync(pageDir).filter((f) => f.endsWith('.receipt.json')).sort();
@@ -307,7 +371,7 @@ export async function split(args) {
   summary.accounts_with_geometry = withGeo.size;
   const gr = gisCap.receipt;
   const gisSource = { request: gr.request, capture_id: gr.captureId, captured_at: gr.capturedAt, prepare_prefix: prepareKey(gr, ''), pages: pages.length };
-  summary.captures = { ...provenance, gis_parcels: gisSource };
+  summary.captures = { ...provenance, gis_parcels: gisSource, ...(Object.keys(history).length ? { cama_history: Object.fromEntries(Object.entries(history).map(([y, { header: _h, ...p }]) => [y, p])) } : {}) };
   log(`OD_Parcels: ${summary.gis_features_kept} features for ${withGeo.size} accounts`);
 
   // 4. Registered Seeds: one line per published account; one the selected PropertyData accounts no longer have is
@@ -335,7 +399,7 @@ export async function split(args) {
     for await (const line of createInterface({ input: createReadStream(buckets.file(i)).pipe(createGunzip()), crlfDelay: Infinity })) {
       if (!line) continue;
       const [pid, kind, v] = JSON.parse(line);
-      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], ii: [], id: [], ia: [], gis: [], seed: [] }));
+      let g = per.get(pid); if (!g) per.set(pid, (g = { pd: [], tp: [], ii: [], id: [], ia: [], gis: [], seed: [], hist: [], sup: [] }));
       g[kind].push(v);
     }
     for (const pid of [...per.keys()].sort()) {
@@ -365,6 +429,15 @@ export async function split(args) {
       // Published boundaries win; OD_Parcels only for an account the group has none for.
       const regGeo = seed.registered && seed.registered.geometry && seed.registered.geometry.length ? seed.registered.geometry : null;
       const extra = [];
+      if (Object.keys(history).length) {
+        const records = {};
+        for (const y of Object.keys(history)) records[y] = { header: history[y].header, rows: g.hist.filter(([yr]) => yr === y).map(([, l]) => l) };
+        const source = Object.fromEntries(Object.entries(history).map(([y, { header: _h, ...prov }]) => [y, prov]));
+        const supRecords = {}; const supSource = {};
+        for (const [file, { header, ...prov }] of Object.entries(supplemental)) { supRecords[file] = { header, rows: g.sup.filter(([f]) => f === file).map(([, l]) => l) }; supSource[file] = prov; }
+        captures.push({ name: 'cama-history', path: 'captures/cama-history.json', provenance: [...Object.values(source), ...Object.values(supSource)] });
+        extra.push(['captures/cama-history.json', JSON.stringify({ parcel_identifier: pid, source, records, ...(Object.keys(supplemental).length ? { supplemental_source: supSource, supplemental: supRecords } : {}) })]);
+      }
       if (regGeo) {
         captures.push({ name: 'registered-geometry', path: 'captures/registered-geometry.json', provenance: [seedSource] });
         extra.push(['captures/registered-geometry.json', JSON.stringify({ parcel_identifier: pid, property_cid: seed.registered.property_cid, source: seedSource, geometry: regGeo })]);
