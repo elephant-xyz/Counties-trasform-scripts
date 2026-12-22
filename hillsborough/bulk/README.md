@@ -31,6 +31,7 @@ All under `s3://elephant-oracle-prepare/prepare/fl/hillsborough/` (us-east-1). `
 | `hcpa-exemptions` | `bulk/3daa79c2…` | layer 3 (Exemptions), 327 pages (26 Nov 2026) | 651,230 |
 | `hcpa-sales` | `bulk/faf08e81…` | `allsales_09_18_2026.zip` from the HCPA downloads page: `allsales.dbf`, every recorded sale | 2,453,187 |
 | `hcpa-roll-<YYYY>` | `hcpa-roll-<YYYY>/bulk/<sha256 of the zip>/`, all 22 years 2004–2025 archived 22 Dec 2026 (3.6 GB; see "Prior roll years") | `<YYYY>_10_parcels.zip` from the downloads page's `_shapefile_archives` folder: the October parcel archive of roll year YYYY (2004–2025, 95–203 MB each), its `<YYYY>_10_parcel[_4_public].dbf` | ~470,000–528,000 per year |
+| `hcpa-roll-history` | `hcpa-roll-history/bulk/80660da3…beec2e/` (22 Dec 2026) | The 22 `hcpa-roll-<YYYY>` captures above, each copied unchanged into its own `hcpa-roll-<YYYY>/` folder, plus a receipt listing every year's `receipt.json` with its sha256: one source for a Transform split, which takes at most 20 sources | 22 archives |
 | `registered-seeds` | `registered-seeds/baguqeerawjou…w7h7rcua/` | The Seeds and boundaries of the published County group (Atlas #330), built by `_shared/registered-seeds/build.py --geometry --requests` | 528,620 |
 
 The ArcGIS captures are `collect_arcgis.py` page archives (`hillsborough/capture/collect_arcgis.py`): each
@@ -45,6 +46,10 @@ Layer 0 holds one roll year (`--tax-year`, 2026). HCPA publishes every earlier O
 shapefile on its downloads page (`https://downloads.hcpafl.org/?subfolder=_shapefile_archives`; "archived in the Fall
 so they best reflect tax values after TRIM notices, corrections and appeals", `READ_ME_shapefile_archives.docx`).
 Each archive is one source, `--source hcpa-roll-<YYYY>=<dir>`, any number of them, all of a year before `--tax-year`.
+Several archives can also come as one source, `--source hcpa-roll-history=<dir>` (a Transform split takes at most 20
+sources): its receipt lists each `hcpa-roll-<YYYY>/receipt.json` with its sha256, a folder it does not list is refused,
+and each year folder is then read and checked exactly as the `hcpa-roll-<YYYY>` source it holds (same captures, same
+`prepare_prefix`, the year's own capture). A year may not be given both ways.
 Its capture folder holds `<YYYY>_10_parcels.zip` and a receipt whose `request` is the download postback (the split
 refuses anything else; it becomes the capture's request):
 

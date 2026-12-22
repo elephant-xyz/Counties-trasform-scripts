@@ -16,6 +16,12 @@
 //                              October parcel archive <YYYY>_10_parcels.zip (downloads page, _shapefile_archives; its
 //                              <YYYY>_10_parcel*.dbf holds that roll year's values). Its receipt's `request` must be the download
 //                              postback ({method: POST, url, headers, body}): it becomes the capture's request.
+//             hcpa-roll-history optional, instead of (or with other years than) hcpa-roll-<YYYY> sources:
+//                              prepare/fl/hillsborough/hcpa-roll-history/bulk/<id>/, one folder holding several roll
+//                              archives, each in its own hcpa-roll-<YYYY>/ subfolder exactly as its own capture (zip +
+//                              receipt.json), plus a receipt (source hcpa-roll-history) listing every
+//                              hcpa-roll-<YYYY>/receipt.json with its sha256. Each year is then read and checked as the
+//                              hcpa-roll-<YYYY> source it holds (Transform takes at most 20 sources per split).
 //             registered-seeds optional: prepare/fl/hillsborough/registered-seeds/<county group cid>/, the published
 //                              Seeds and boundaries (_shared/registered-seeds/build.py --geometry --requests)
 //           The three ArcGIS sources are collect_arcgis.py page archives: pages/oid_<start>_<end>.json.gz (the raw
@@ -64,6 +70,24 @@ export function captureDir(dir, source) {
   const found = readdirSync(dir).sort().map((n) => path.join(dir, n)).filter((p) => statSync(p).isDirectory() && existsSync(path.join(p, 'receipt.json')));
   if (found.length !== 1) throw new Error(`${source}: expected one capture folder with a receipt.json under ${dir}, found ${found.length}`);
   return found[0];
+}
+
+/**
+ * The hcpa-roll-<YYYY> sources held in one hcpa-roll-history capture: its receipt lists each year's
+ * hcpa-roll-<YYYY>/receipt.json (sha256-checked here); each year folder is then opened as its own capture.
+ */
+export async function rollHistorySources(dir) {
+  const cap = await openCapture(dir, ROLL_HISTORY);
+  const sources = {};
+  for (const f of cap.files.values()) {
+    const m = /^(hcpa-roll-\d{4})\/receipt\.json$/.exec(f.name);
+    if (!m) throw new Error(`${cap.dir}/receipt.json: ${f.name} is not an hcpa-roll-<YYYY>/receipt.json`);
+    sources[m[1]] = path.dirname(f.file);
+  }
+  if (!Object.keys(sources).length) throw new Error(`${cap.dir}/receipt.json: lists no roll archive`);
+  const unlisted = readdirSync(cap.dir).filter((n) => statSync(path.join(cap.dir, n)).isDirectory() && !sources[n]);
+  if (unlisted.length) throw new Error(`${cap.dir}: folders not in the receipt: ${unlisted.join(', ')}`);
+  return { cap, sources };
 }
 
 /** A capture's receipt and its files, every listed file present and checked against its sha256. */
@@ -221,7 +245,7 @@ export function parseArgs(argv) {
   const need = [PARCELS, OWNERS, EXEMPTIONS, SALES];
   if (!a.out || need.some((n) => !a.sources[n])) throw new Error(`usage: split.mjs ${need.map((n) => `--source ${n}=<dir>`).join(' ')} [--source ${REGISTERED}=<dir>] --out <dir> [--parcels <file>] [--limit N] [--shard i/n]`);
   for (const n of Object.keys(a.sources)) {
-    if (![...need, REGISTERED].includes(n) && rollYear(n) == null) throw new Error(`unknown source ${n}`);
+    if (![...need, REGISTERED, ROLL_HISTORY].includes(n) && rollYear(n) == null) throw new Error(`unknown source ${n}`);
     if (rollYear(n) != null && rollYear(n) >= a.taxYear) throw new Error(`${n}: a roll archive must be of a year before --tax-year ${a.taxYear}`);
   }
   if (a.limit != null && !(Number.isInteger(a.limit) && a.limit > 0)) throw new Error('--limit must be a positive integer');
@@ -243,11 +267,24 @@ export function lexiconRequest(req) {
 }
 
 const pageNo = (p) => String(p.oid_start).padStart(7, '0');
+export const ROLL_HISTORY = 'hcpa-roll-history';
 
 export async function split(opts) {
   const started = Date.now();
   const caps = {};
-  for (const n of [PARCELS, OWNERS, EXEMPTIONS, SALES]) caps[n] = await openCapture(opts.sources[n], n);
+  // hcpa-roll-history: its years become hcpa-roll-<YYYY> sources (each checked as its own capture below)
+  const sources = { ...opts.sources };
+  let history = null;
+  if (sources[ROLL_HISTORY]) {
+    history = await rollHistorySources(sources[ROLL_HISTORY]);
+    delete sources[ROLL_HISTORY];
+    for (const [n, d] of Object.entries(history.sources)) {
+      if (sources[n]) throw new Error(`${n}: given both on its own and in ${ROLL_HISTORY}`);
+      if (rollYear(n) >= opts.taxYear) throw new Error(`${n} (in ${ROLL_HISTORY}): a roll archive must be of a year before --tax-year ${opts.taxYear}`);
+      sources[n] = d;
+    }
+  }
+  for (const n of [PARCELS, OWNERS, EXEMPTIONS, SALES]) caps[n] = await openCapture(sources[n], n);
   const pages = Object.fromEntries(ARCGIS.map((n) => [n, arcgisPages(caps[n])]));
   const salesZip = [...caps[SALES].files.values()].filter((f) => /^allsales_\d\d_\d\d_\d{4}\.zip$/.test(f.name));
   if (salesZip.length !== 1) throw new Error(`${caps[SALES].dir}: expected one allsales_<MM>_<DD>_<YYYY>.zip, found ${salesZip.length}`);
@@ -255,8 +292,8 @@ export async function split(opts) {
   if (!dbf) throw new Error(`${salesZip[0].file}: no allsales.dbf`);
   // prior roll years: one October parcel archive each (<YYYY>_10_parcels.zip holding one .dbf)
   const rolls = [];
-  for (const n of Object.keys(opts.sources).filter((x) => rollYear(x) != null).sort()) {
-    const cap = await openCapture(opts.sources[n], n);
+  for (const n of Object.keys(sources).filter((x) => rollYear(x) != null).sort()) {
+    const cap = await openCapture(sources[n], n);
     const y = rollYear(n);
     const zips = [...cap.files.values()].filter((f) => new RegExp(`^${y}_10_parcels\\.zip$`, 'i').test(f.name));
     if (zips.length !== 1) throw new Error(`${cap.dir}: expected one ${y}_10_parcels.zip, found ${zips.length}`);
@@ -270,8 +307,8 @@ export async function split(opts) {
     rolls.push({ n, year: y, zip: zips[0], dbf: members[0], request: lexiconRequest(req) });
   }
   let lookup = null;
-  if (opts.sources[REGISTERED]) {
-    lookup = openRegisteredSeeds(opts.sources[REGISTERED], { county: COUNTY, ...(opts.expectGroupCid ? { groupCid: opts.expectGroupCid } : {}) });
+  if (sources[REGISTERED]) {
+    lookup = openRegisteredSeeds(sources[REGISTERED], { county: COUNTY, ...(opts.expectGroupCid ? { groupCid: opts.expectGroupCid } : {}) });
     if (lookup.receipt.with_geometry == null) throw new Error('the registered Seeds lookup was built without --geometry (Hillsborough carries the published boundaries)');
     if (!lookup.receipt.with_requests) throw new Error('the registered Seeds lookup was built without --requests (the boundaries cite their published request)');
   }
@@ -289,6 +326,7 @@ export async function split(opts) {
     const r = caps[n].receipt;
     provenance[n] = { prepare_prefix: caps[n].prefix, capture_id: r.captureId, captured_at: r.capturedAt, tool: r.tool ?? null, request_url: r.request?.url ?? null };
   }
+  if (history) provenance[ROLL_HISTORY] = { prepare_prefix: history.cap.prefix, capture_id: history.cap.receipt.captureId, years: Object.keys(history.sources).sort() };
   if (lookup) provenance[REGISTERED] = { atlas: lookup.receipt.source, built_at: lookup.receipt.built_at, properties: lookup.receipt.properties };
 
   // Pass 1, layer 0: the parcel list, FOLIO -> STRAP, homes per street address (shared address rules: two or more
