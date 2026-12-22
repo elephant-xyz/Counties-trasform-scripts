@@ -1,0 +1,31 @@
+{
+ "handler": "live 2.0.2 (3c24b0c)",
+ "sample_parcels": 65,
+ "seed_unnormalized_address": 65,
+ "site_addresses_linked": 16,
+ "fill": {
+  "street_number": 15,
+  "street_pre_directional_text": 6,
+  "street_name": 16,
+  "street_suffix_type": 16,
+  "street_post_directional_text": 0,
+  "unit_identifier": 1,
+  "city_name": 16,
+  "state_code": 16,
+  "postal_code": 16,
+  "plus_four_postal_code": 0
+ },
+ "reasons": {
+  "address_repaired": 16,
+  "address_repaired_land_street_only": 1,
+  "address_repair_reason_NO_HOUSE_NUMBER": 47,
+  "address_repair_reason_UNIT_REQUIRED_NOT_FOUND": 2
+ },
+ "property_type": {
+  "LandParcel": 1,
+  "SingleFamily": 9,
+  "ResidentialCommonElementsAreas": 18,
+  "Condominium": 2,
+  "VacantLand": 35
+ }
+}

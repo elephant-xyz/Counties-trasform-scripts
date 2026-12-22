@@ -10,7 +10,7 @@ Central Appraisal District (HCAD) files and GIS parcel shapes archived in Oracle
 | `handler.js` | Per-account County handler for `elephant-cli package` (self-contained ES module, about 60 KB) |
 | `sync-address.mjs` | Writes / checks the GENERATED `_shared/address-repair` block in `handler.js` (never edit it by hand) |
 | `zip.mjs` | Deterministic zip writer (copy of `bulk/zip.mjs`) |
-| `test/handler.test.mjs`, `test/owners-deeds.test.mjs`, `test/shapes.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
+| `test/handler.test.mjs`, `test/owners-deeds.test.mjs`, `test/shapes.test.mjs`, `test/exemptions.test.mjs` | `node --test harris/bulk/test/*.test.mjs`: synthetic fixtures only |
 
 ## Raw source
 
@@ -47,6 +47,25 @@ summary names the receipt's `Parcels.zip`, and that it reads the summary's featu
 | No `HCAD_NUM_1` (not an account: not written) | 10,793 | 11,829 |
 | Account not in the 2026 roll (not written) | 57 | 63 |
 | Joined to a roll account | 1,536,000 | 1,543,051 |
+
+### Exemptions (`hcad-jur-exempt`, optional)
+
+`s3://elephant-oracle-prepare/prepare/tx/harris/hcad-jur-exempt/bulk/21b2927f5f29bb035b8d567d6358132e2fe71be8c2f4dcc94ec5af0afe0bcd83/`
+(`receipt.json`: captured 2026-12-22 from `GET https://download.hcad.org/data/CAMA/2026/Real_jur_exempt.zip`, 114,435,331
+bytes, Last-Modified 20 Dec 2026; `Real_jur_exempt.zip.receipt.json` has the headers). The whole zip is kept beside the
+members the split reads:
+
+| Member | Rows | Used for |
+|---|---|---|
+| `jur_exempt.txt.gz` | 14,728,185 (`acct tax_district exempt_cat exempt_val`), one per account, taxing unit and exemption category; `NONE` = the unit gives the account no exemption | tax_exemption |
+| `jur_value.txt.gz` | 14,243,185: per account and taxing unit, `appraised_val` and `taxable_val` | `taxable_value_amount` |
+| `jur_tax_dist_exempt_value_rate.txt` | 44,863: per taxing unit and category, the unit's proposed (`prop`) and current (`curr`) rate per $100 | `tax_rate` (`curr`, the same on every row of a unit) |
+| `jur_exemption_dscr.txt` | 50 category codes and names | the `exemption_type` table in `handler.js` (`EXEMPTION_TYPE`) |
+
+`jur_exempt_cd.txt` (one line per account listing its categories) and `jur_value`'s split per unit are only in the zip.
+HCAD served this file a week after `Real_acct_owner.zip` (13 Dec); both are the 2026 roll, joined on `acct` and the `jurs`
+unit codes. Each account with `jur_exempt` rows gets `captures/hcad-jur-exempt.json` (its `jur_exempt` and `jur_value`
+rows, and for each of its units the rate rows of its own categories, or the unit's first row when none is listed).
 
 The earlier capture `01fc4b0c8ffa1b1bc65c5edf7ee7adde73d97cdf568c934a2cabd92913fa3d0b/` (13 Nov, without `owners.txt`
 and `deeds.txt`) still splits: the split logs the missing members, lists them in `split-summary.json`
@@ -95,6 +114,7 @@ against the published County group (`prepare/tx/harris/parcels/2026-12-06/<acct>
 | sales_history, deed | `deeds.txt` | Rules of the published converter (`harris/transform/harris-tx/transform.mjs` `readDeeds`): one dated sales_history (`ownership_transfer_date` = `dos`) and, when `clerk_id` is not blank, one deed (`instrument_number` = `clerk_id`, the County Clerk's instrument / film code) per distinct (`dos`, `clerk_id`), oldest first (then by `deed_id`). Not written: an unparseable date (or before 1800), a date after the capture day (`captured_at`), an exact duplicate. No price: Texas is a non-disclosure state. HCAD's 12/30/1899 is kept as a date, as published |
 | person, company | `owners.txt` | Every owner line in `ln_num` order through `harrisOwner` (same file; it uses fl-statewide `owner`/`isMask`, inlined in the handler): Texas organisation words and the Florida list make a company (name as written), otherwise a person from the first owner of the line ("LAST FIRST MIDDLE"); the same parsed owner once. Not written: confidentiality masks, placeholders (`CURRENT OWNER`, `UNKNOWN` ...), non-names. `pct_own` and `aka` have no lexicon home. Linked from the latest dated sales_history (`sales_history_has_person` / `sales_history_has_company`); an account with owners but no usable deed gets one undated sales_history carrying them |
 | geometry | `hcad-parcels` | One geometry per outer ring of every GIS feature whose `HCAD_NUM_1` is the account (fid order, then ring order), `polygon` = the ring as `{latitude, longitude}` points, closed as written; linked from the Seed's `parcel` (`parcel_has_geometry`), citing `GET .../GIS/Parcels.zip` (`geometry_has_source_http_request`). As published before 9 Dec (`harris/transform/harris-tx/transform.mjs`). Holes have no lexicon home and are dropped; a ring of fewer than 4 points (1 in the county) and the same ring twice on one account (7) are not written. No `latitude`/`longitude`: those are a point, and HCAD gives none |
+| tax_exemption | `hcad-jur-exempt` | One per `jur_exempt.txt` row (unit, category) of the account, linked from that unit's tax_jurisdiction (`tax_jurisdiction_has_tax_exemption`), citing `GET .../CAMA/2026/Real_jur_exempt.zip`. `tax_year` = the roll year (`yr`), `exemption_value` = `exempt_val`, `taxable_value_amount` = the unit's `taxable_val` (`jur_value.txt`), `tax_rate` = the unit's `curr` (rate per $100 of value, which is a percent). `exemption_type` only where the HCAD category is a lexicon type: residential homestead (RES, PAR, APR, FIR) `Homestead`; over-65 (OVR, POV, APO, SUR) `Senior`; disability, disabled veterans and surviving spouses (DIS, PDS, APD, V11..V24, VS1..VS4, VTX, VCH, SSA, SSD, SSP, SST, STT, STX) `Wid/Vet/Dis`; LIH `Affordable Housing`; any other category (TOT, SOL, UND, POL, PRO, CCF, HIS ...) null with its value. Not written: `NONE` rows, an exact duplicate row, a unit that is not one of the account's `jurs` codes (`exemption_unit_not_in_jurs`), or an account with no 2026 tax row (no jurisdictions) |
 | property_improvement | `permits.txt` | Permits v1 rules (`harris/transform/harris-tx-permits/transform.mjs`, Atlas 165): only rows with an issuing agency in `desc_r_12`; HCAD field checks (`000`/blank agency) and categories 09, 39, 16, 35, 50, 60 are not permits. `permit_number` when `id` has 6+ digits, `improvement_type`/`action` from the category, `permit_issue_date` (12/30/1899 = none) |
 
 Every entity links (`<class>_has_source_http_request`) to the `source_http_request` entity it was read from: the
@@ -123,6 +143,14 @@ constants (`permit_required`), the address repaired from the Seed (`address_1`) 
 
 ## Known gaps (need a person)
 
+- **Building detail needs a capture:** HCAD publishes every building's detail in `GET
+  https://download.hcad.org/data/CAMA/2026/Real_building_land.zip` (234,690,916 bytes, Last-Modified 20 Dec 2026):
+  `building_res.txt` / `building_other.txt` (one row per building: quality, year built and remodelled, living / gross /
+  base area, structure type), `structural_elem1.txt` / `structural_elem2.txt` (foundation, exterior wall, roof, heating,
+  cooling ... per building), `fixtures.txt` (bedrooms, baths, stories, fireplaces ...), `exterior.txt` (sub-areas),
+  `extra_features*.txt` (pools, sheds, paving), `land.txt`. No capture in Oracle prepare holds it, so the group has no
+  structure, layout or utility. Code tables: `Code_description_real.zip` (173,650 bytes) from the same folder.
+
 - **Shapes need both captures:** without `--source hcad-parcels` the zips carry no shapes and the group has no
   geometry, as before. Each ring adds 3 output files (geometry, `parcel_has_geometry`, its request link).
 - **Same-day transfers:** two instruments recorded on the same day are two sales_history entities with the same
@@ -143,7 +171,10 @@ aws --profile oracle-prepare s3 cp --recursive \
   s3://elephant-oracle-prepare/prepare/tx/harris/hcad-real-acct-owner/bulk/ raw/hcad/
 aws --profile oracle-prepare s3 cp --recursive \
   s3://elephant-oracle-prepare/prepare/tx/harris/hcad-parcels/bulk/19c94ec211ccfd834012ba05f2001175dd04a0b88d5a0331f653de04c516225e/ raw/hcad-parcels/
-node harris/bulk/split.mjs --source hcad-real-acct-owner=raw/hcad --source hcad-parcels=raw/hcad-parcels --out zips/ \
+aws --profile oracle-prepare s3 cp --recursive \
+  s3://elephant-oracle-prepare/prepare/tx/harris/hcad-jur-exempt/bulk/21b2927f5f29bb035b8d567d6358132e2fe71be8c2f4dcc94ec5af0afe0bcd83/ raw/hcad-jur-exempt/
+node harris/bulk/split.mjs --source hcad-real-acct-owner=raw/hcad --source hcad-parcels=raw/hcad-parcels \
+  --source hcad-jur-exempt=raw/hcad-jur-exempt --out zips/ \
   [--parcels list.txt] [--limit N] [--tmp <dir>]
 elephant-cli package --input-zip zips/<acct>.zip --handler harris/bulk/handler.js --data-group County \
   --timeout-ms 120000 --output-dir out/<acct> --json

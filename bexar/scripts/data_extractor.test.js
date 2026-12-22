@@ -93,6 +93,35 @@ test("option A: a LandParcel situs with a street but no house number keeps its a
   assert.ok(r.files.includes("location.json"));
 });
 
+test("a vacant C1/O1 lot is a LandParcel (VacantLand is deprecated), so option A keeps its numberless situs", () => {
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "ANTLER DR CASTLE HILLS, TX 78213" }));
+  for (const code of ["C1", "O1"]) {
+    const r = runWith((input) => {
+      for (const k of Object.keys(input)) if (k.startsWith("detail_")) {
+        const d = input[k].response;
+        d.Improvements = [];
+        d.Land = d.Land.map((l) => ({ ...l, StateCode: code }));
+        d.Location = { ...d.Location, StreetNumber: "", FullAddress: "ANTLER DR \r\nCASTLE HILLS, TX 78213" };
+      }
+    }, seed);
+    assert.equal(r.read("property").property_type, "LandParcel", code);
+    assert.equal(r.read("property").build_status, "VacantLand", code);
+    assert.equal(r.read("address_1").street_number, null, code);
+    assert.equal(r.read("address_1").street_name, "ANTLER", code);
+    assert.match(r.stderr, /address_option_a_land_no_house_number/);
+  }
+  // improved C1: a Building, which needs a house number, so the numberless situs is not written
+  const r = runWith((input) => {
+    for (const k of Object.keys(input)) if (k.startsWith("detail_")) {
+      const d = input[k].response;
+      d.Improvements = d.Improvements.map((i) => ({ ...i, ImprvStateCode: { ...(i.ImprvStateCode || {}), Code: "C1" } }));
+      d.Location = { ...d.Location, StreetNumber: "", FullAddress: "ANTLER DR \r\nCASTLE HILLS, TX 78213" };
+    }
+  }, seed);
+  assert.equal(r.read("property").property_type, "Building");
+  assert.ok(!r.files.includes("address_1.json"));
+});
+
 test("mailing address: a PO box is not written, and neither is an owner it was the only edge of", () => {
   const r = runWith((input) => { for (const k of Object.keys(input)) if (k.startsWith("detail_")) Object.assign(input[k].response.Owner, { AddressLine2: "PO BOX 12" }); input.deeds.response = []; });
   assert.ok(!r.files.includes("mailing_address.json"));

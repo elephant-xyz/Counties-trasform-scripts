@@ -143,8 +143,12 @@ test('no address link where the live schema needs what the source lacks: a build
   assert.equal(out.stats.address_not_written_NO_HOUSE_NUMBER, 1);
   assert.deepEqual(relTypes(out).property_has_location, 1);
   assert.equal(relTypes(out).property_has_address, undefined);
-  // land whose text has no street the rules can split keeps no street name, which every address needs
+  // land with no number keeps its street; REAR is a USPS designator that takes no number, so it is the unit
   out = buildCounty(caps(pid), seedOf(pid, '0 SAMPLE RD REAR'));
+  assert.deepEqual([byName(out).address_1.street_number, byName(out).address_1.street_name, byName(out).address_1.street_suffix_type,
+    byName(out).address_1.unit_identifier], [null, 'SAMPLE', 'Rd', 'REAR']);
+  // land whose text has no street the rules can split keeps no street name, which every address needs
+  out = buildCounty(caps(pid), seedOf(pid, '0 SAMPLE RD & 41 MCIVER W'));
   assert.equal(byName(out).address_1, undefined);
   assert.equal(out.stats.address_not_written_NO_HOUSE_NUMBER, 1);
   // an empty layer address (the Seed text is the parcel ID) is no address text
@@ -175,7 +179,7 @@ test('countyStreetParts: a unit with no designator, split where the county split
   const r = countyStreetParts(parcelsCap('X', '100 SAMPLE RD NE B 3', { AddrNumber: '100', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NE', AddrUnit: 'B 3' }), '100 SAMPLE RD NE B 3');
   assert.deepEqual(street(r), { street_number: '100', street_pre_directional_text: null, street_name: 'SAMPLE', street_suffix_type: 'Rd',
     street_post_directional_text: 'NE', unit_identifier: 'B 3' });
-  assert.equal(streetParts('100 SAMPLE RD NE B 3', {}).reason, 'UNPARSEABLE'); // the text alone cannot tell
+  assert.equal(streetParts('100 SAMPLE RD NE B 3', {}).fields.unit_identifier, 'B 3'); // the text alone gives the same unit
   assert.deepEqual(r.from.unit_identifier, [['gis-parcels', ['records', 0, 'AddrUnit']]]);
   for (const [text, parts, unit] of [
     ['101 SAMPLE PKY 30 A', { AddrNumber: '101', AddrStreet: 'SAMPLE', AddrSuffix: 'PKY', AddrUnit: '30 A' }, '30 A'],
@@ -209,8 +213,10 @@ test('countyStreetParts: the text decides when the split is not that text or not
     ['303 SAMPLE TRCE', { AddrNumber: '303', AddrStreet: 'SAMPLE', AddrPosDir: 'TRCE' }]])
     assert.deepEqual(street(countyStreetParts(parcelsCap('X', text, parts), text)), street(streetParts(text, {})), text);
   none('310 SAMPLE RD B 3', { AddrNumber: '310', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'B 4' }); // not the text
-  // a street the rules cannot read, whose fields the rules do not read as the county labels them either
-  none('311 SAMPLE CREEK OVERLOOK TRC', { AddrNumber: '311', AddrStreet: 'SAMPLE CREEK OVERLOOK', AddrPosDir: 'TRC' });
+  // a county label the rules do not read the same way (TRC as a post-directional): the street is the text's
+  const trc = '311 SAMPLE CREEK OVERLOOK TRC';
+  assert.deepEqual(street(countyStreetParts(parcelsCap('X', trc, { AddrNumber: '311', AddrStreet: 'SAMPLE CREEK OVERLOOK', AddrPosDir: 'TRC' }), trc)),
+    street(streetParts(trc, {})));
   none('312 SAMPLE RD BLDG/STE 1 UNIT 101', { AddrNumber: '312', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: 'BLDG/STE', AddrUnit: '1 UNIT 101' });
   none('0 SAMPLE RD REAR', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'REAR' }); // no house number
   none('313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }); // street_name pattern
@@ -236,12 +242,11 @@ test('site address from the county split: written, mapped to the Tax_Parcels row
   const refs = (f) => calls.filter((x) => x.entity === 'address_1' && x.field === f).map((x) => `${x.capture}:${x.keys.join('.')}`);
   assert.deepEqual(refs('unit_identifier'), ['gis-parcels:records.0.AddrUnit']);
   assert.deepEqual(refs('street_number'), ['gis-parcels:records.0.AddrNumber']);
-  // the split is not the Seed's text: the text is parsed (and here cannot be)
+  // the split is not the Seed's text: the text is parsed (the shared rules read the two-part unit "B 3" from the text)
   c['gis-parcels'].records[0].AddrUnit = 'B 4';
   const out2 = buildCounty(c, seedOf(pid, text), {});
   assert.equal(out2.stats.address_from_text, 1);
-  assert.equal(out2.stats.address_not_written_UNPARSEABLE, 1);
-  assert.equal(byName(out2).address_1, undefined);
+  assert.equal(byName(out2).address_1.unit_identifier, 'B 3');
 });
 
 test('commercial with several cards: buildings counted, first card area and year, no utility', () => {

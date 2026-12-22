@@ -1,0 +1,25 @@
+{
+ "parcels": 116,
+ "site_addresses": 79,
+ "fill": {
+  "street_number": "23/79",
+  "street_pre_directional_text": "5/79",
+  "street_name": "79/79",
+  "street_suffix_type": "72/79",
+  "street_post_directional_text": "1/79",
+  "unit_identifier": "0/79",
+  "city_name": "78/79",
+  "state_code": "79/79",
+  "postal_code": "68/79",
+  "plus_four_postal_code": "9/79"
+ },
+ "property_type": {
+  "(registered Seed property)": 14,
+  "LandParcel": 79,
+  "Building": 2,
+  "SingleFamily": 18,
+  "ManufacturedHome": 1,
+  "Townhouse": 1,
+  "Duplex": 1
+ }
+}

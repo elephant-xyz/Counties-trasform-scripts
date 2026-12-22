@@ -1,0 +1,26 @@
+{
+ "parcels": 116,
+ "site_addresses": 23,
+ "fill": {
+  "street_number": "23/23",
+  "street_pre_directional_text": "2/23",
+  "street_name": "23/23",
+  "street_suffix_type": "21/23",
+  "street_post_directional_text": "0/23",
+  "unit_identifier": "0/23",
+  "city_name": "23/23",
+  "state_code": "23/23",
+  "postal_code": "22/23",
+  "plus_four_postal_code": "8/23"
+ },
+ "property_type": {
+  "(registered Seed property)": 14,
+  "VacantLand": 73,
+  "LandParcel": 6,
+  "Building": 2,
+  "SingleFamily": 18,
+  "ManufacturedHome": 1,
+  "Townhouse": 1,
+  "Duplex": 1
+ }
+}

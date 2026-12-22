@@ -972,3 +972,33 @@ Permits that cannot be linked are left out.
 - Acworth: the city has no portal and keeps permits as paper forms.
 - The rest of the Accela list walk, 2005 to 2022-11.
 - Georgia official identity (Secretary of State corporations, contractor licences).
+
+## Lot and utility coverage check (2026-12-22)
+
+The 15 Dec County output had `lot` on 28% of parcels and no `utility`. Checked again on 200 parcels drawn at random
+(seed 20261222) from the 11 Dec split `spl-14f6682f…` (266,254 zips), against the captures and the official sources.
+
+**What the captures hold.** The qPublic report has no land module. Its only land facts are the summary's `Acres` and
+`LandSquareFootage`, and they are 0 on 158 of the 200 pages (most subdivision lots). The full page
+(`page.full.html.gz`) holds no more. No page has a heating, cooling, water, sewer, electric or plumbing fact: the
+residential card lists stories, walls, style, basement, areas, rooms, baths, fireplaces and garage; the commercial card
+lists year built, structure and area.
+
+**What the transform writes.** The current scripts, run on the 200 captures: 200 ok, `lot` on 42 (every page with
+`Acres` > 0, which also covers the 4 pages with paving or fencing), `utility` on none. Every land fact on the page is
+mapped; nothing is dropped.
+
+**Official source with more lot data.** The Tax Assessor's daily parcel layer
+`https://gis.cobbcounty.gov/gisserver/rest/services/tax/taxassessorsdaily/MapServer/0` (the official Parcel Viewer's
+layer, `CobbParcels`) now answers from this machine without a VPN. 280,269 features, `maxRecordCount` 1000,
+attributes `ACRES`, `ACRE_DEEDED`, `LAND_SQFT`, `LOTNUM`, `BLOCK`, `MLOTNUM`, plus owner, situs, class and values.
+`ACRES` > 0 on 116,333 features (42%). On the 200 parcels: 197 found, and 31 of the 158 pages with `Acres` 0 have
+`ACRES` > 0 there (`LAND_SQFT` on 30 of them), which would take `lot` from 42 to 73 of 200. `BLOCK` is set on 55,059
+features and `LOTNUM` on 230,210 (the County group's `location.block` is null today: the report gives none).
+Size: about 43 MB as JSON for `PIN, PARID, ACRES, ACRE_DEEDED, LAND_SQFT, LOTNUM, BLOCK, MLOTNUM` without geometry
+(280 pages of 1,000), about 210 MB with every attribute. Licence: the service says "Copyright Cobb County. All rights
+reserved."; the same parcel data is sold under a no-derivatives, no-redistribution licence (section 4). It is not
+captured, and needs a licence decision before it is.
+
+The layer has no utility field either. No official Cobb source publishes per-parcel heating, cooling, water or sewer
+facts, so `utility` stays unwritten.
