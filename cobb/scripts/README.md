@@ -55,7 +55,33 @@ elephant-cli validate out/ --output-csv errors.csv
 ```
 
 Inputs in the working directory: `input.html`, `property_seed.json`,
-`unnormalized_address.json` (the CLI stages them from the prepared ZIP).
+`unnormalized_address.json` (the CLI stages them from the prepared ZIP), and, when the split added it,
+`captures/gis-taxassessorsdaily.json`.
+
+## Assessor parcel layer (lot number, block, missing acreage)
+
+The report has no lot number or block, and prints `Acres` as 0 on most subdivision lots. The Tax
+Assessor's daily parcel layer (`https://gis.cobbcounty.gov/gisserver/rest/services/tax/taxassessorsdaily/MapServer/0`,
+`CobbParcels`) has the lot number, the block and the acreage. It is captured whole, attributes only (`s3://elephant-oracle-prepare/prepare/ga/cobb/
+gis-taxassessorsdaily/bulk/<capture id>/`: `raw/NNNNN.json.gz` as served, `receipts.ndjson`, `receipt.json`), and the
+split (`../registered-seeds/reseed.mjs --source gis-taxassessorsdaily=<capture>`) adds each parcel's rows (matched on
+`PARID`, qPublic's KeyValue) to its zip as a second capture, `captures/gis-taxassessorsdaily.json`. The glued handler
+stages every further capture at its own path (county-pipeline-configuration `scripts/county-handler-runtime.js`).
+
+| Layer field | Lexicon field | Rule |
+|---|---|---|
+| `BLOCK` | `location.block` | trimmed; blank is null |
+| `LOTNUM` | `location.lot` | trimmed; blank is null (the key is left out) |
+| `ACRES` | `lot.lot_size_acre` (and `lot_type`) | only when the report's `Acres` is 0 or empty, the value is above 0, and the row's polygon is the parcel's own (`PIN` = `PARID`; a condo unit is drawn on its building's polygon) |
+
+The report's `Acres` is `ACRES` cut to 3 decimals (38 of the 40 sample parcels that have both). `LAND_SQFT` is not
+mapped: it is another measure than the report's `LandSquareFootage` (which follows `ACRES`), equal to it on 4 of 35 and
+once off by a digit (124,581 for 1,245,816). A report value is never replaced; an `ACRES` that differs from it is noted
+in `source_payload` warnings. A field
+the parcel's rows disagree on is not used. Each layer value is recorded as mapped work from its row's attribute
+(`require("elephant-map").capture("gis-taxassessorsdaily", ["features", i, "attributes", "BLOCK"], target)`, which the
+glued handler offers for a further capture). The rows are kept in `source_payload.assessor_layer`. Layer copyright text: "Copyright Cobb County.
+All rights reserved." (use approved, 22 Dec 2026).
 
 ## What it writes
 
@@ -71,7 +97,7 @@ The four mappings return what the five-parse bundle wrote to `owners/*.json`; no
 written outside `data/` any more.
 
 Entities: `property`, `parcel`, `address_1` (the situs as a `normalized_address`, `county_name` Cobb; see below),
-`location` (every parcel; township, range, section and block null: the report gives none), `lot`, `tax` (one per year on the page, 2016 onward),
+`location` (every parcel; block and lot number from the assessor layer, below; township, range and section null), `lot`, `tax` (one per year on the page, 2016 onward),
 `tax_jurisdiction`, `sales_history`, `deed`, `file` (Superior Court deed link), `person` /
 `company` (buyers; the current owner through the sale that made them owner),
 `mailing_address` (a `normalized_address`: the street line split by the shared rules when they parse it, city, state

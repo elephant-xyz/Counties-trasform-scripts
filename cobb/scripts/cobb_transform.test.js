@@ -26,9 +26,9 @@ const gridT = (id, headers, rows) =>
     .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`)
     .join("")}</tbody></table>`;
 
-function page({ situs = "100 TEST ST", luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, bldg = "$200,000", district = "(4) MARIETTA", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
+function page({ situs = "100 TEST ST", luc = "101", cls = "R3", desc = "Residential 1 family", owner1 = "DOE JANE Q", owner2 = "", sales = [], permits = [], parcel = PARID, style = "RANCH", wall = "MYSTERY WALL", res = true, bldg = "$200,000", district = "(4) MARIETTA", acres = "0.5", landSf = "21780", acc = [["OUTDR COOK", "2020", "1"], ["PAVING ASP", "1990", "5,000"], ["ODD THING", "2000", "40"]] } = {}) {
   return `<html><body>
-${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", situs], ["Class", `${cls} - ${desc}`], ["Acres", "0.5"], ["LandSquareFootage", "21780"], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
+${section("03", "Composite Summary", twoCol([["ParcelNumber", parcel], ["PropertyAddress", situs], ["Class", `${cls} - ${desc}`], ["Acres", acres], ["LandSquareFootage", landSf], ["Neighborhood", "00000000 - TEST"], ["TaxDistrict", district], ["SubdivisionName", "TEST SUB"]]))}
 ${section("07", "Owner", `<span id="ctlBodyPane_ctl07_ctl01_sprLnkOwnerName1_lnkUpmSearchLinkSuppressed_lblSearch">${owner1}</span><span id="ctlBodyPane_ctl07_ctl01_sprLblOwnerName2_lblSuppressed">${owner2 ? `<br>${owner2}` : ""}</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress1"><br>100 TEST ST</span><span id="ctlBodyPane_ctl07_ctl01_lblAddress2"></span><span id="ctlBodyPane_ctl07_ctl01_lblCityStZip"><br>MARIETTA GA 30060 1234</span><span id="ctlBodyPane_ctl07_ctl01_lblUpdated"><br>Owner Info Last Updated 1/2/2026</span>`)}
 ${section("08", "Appraised Values - Fair Market Values", gridT("ctlBodyPane_ctl08_ctl01_gvValuationHistoricalAppr", ["Year", "Property Class", "LUC", "Appraised Land", "Appraised Building Value", "Total Appraised Value"], [["2026", cls, luc, "$100,000", bldg, "$300,000"], ["2025", cls, luc, "$90,000", "$190,000", "$280,000"]]))}
 ${section("10", "Assessed Values - 40% of Fair Market Values", gridT("ctlBodyPane_ctl10_ctl01_gvValuationHistoricalAsmt", ["Year", "Assessed Land", "Assessed Building Value", "Total Assessed Value"], [["2026", "$40,000", "$80,000", "$120,000"], ["2025", "$36,000", "$76,000", "$112,000"]]))}
@@ -42,12 +42,16 @@ ${sales.length ? section("18", "Sales Information", gridT("ctlBodyPane_ctl18_ctl
 
 // withMap: run with the elephant-map test double (test/elephant-map) on NODE_PATH, as the glued handler offers
 // elephant-cli's map; its calls come back as out.mapCalls.
-function run(html, { withMap = false } = {}) {
+function run(html, { withMap = false, files = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cobb-test-"));
   const env = withMap
     ? { ...process.env, NODE_PATH: [path.join(__dirname, "test"), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) }
     : process.env;
   fs.writeFileSync(path.join(dir, "input.html"), html);
+  for (const [name, body] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), typeof body === "string" ? body : JSON.stringify(body));
+  }
   // lexicon #225: the Seed has no request fields (its request is the input's source_http_request.json)
   fs.writeFileSync(path.join(dir, "property_seed.json"), JSON.stringify({ parcel_id: PARID }));
   fs.writeFileSync(path.join(dir, "unnormalized_address.json"), JSON.stringify({ full_address: "100 TEST ST", county_jurisdiction: "Cobb" }));
@@ -477,4 +481,74 @@ test("a building/unit slash pair keeps both parts as the unit (BLDG/UNIT 600/630
   // a single designator is unchanged
   const one = run(page({ situs: "100 TEST ST UNIT 5", luc: "106", cls: "R3", desc: "Residential condominium" }));
   assert.equal(one["address_1.json"].unit_identifier, "5");
+});
+
+// The split adds the parcel's rows of the Tax Assessor's daily parcel layer as captures/gis-taxassessorsdaily.json.
+const LAYER_FILE = "captures/gis-taxassessorsdaily.json";
+const layerRow = (a) => ({ page: 0, attributes: { OBJECTID: 1, PIN: PARID, PARID, ACRES: 0, ACRE_DEEDED: 0, LAND_SQFT: null, LOTNUM: null, BLOCK: " ", ...a } });
+const layerDoc = (...rows) => ({ source: { source: "gis-taxassessorsdaily", capture_id: "test" }, features: rows });
+
+test("assessor layer: lot and block go to location; acreage fills only what the report prints as 0", () => {
+  const zero = page({ acres: "0", landSf: "0", acc: [] });
+  const before = run(zero);
+  assert.equal(before["lot.json"], undefined, "a report with Acres 0 and no paving or fencing gives no lot");
+  assert.deepEqual(before["location.json"], { township: null, range: null, section: null, block: null });
+
+  const out = run(zero, { files: { [LAYER_FILE]: layerDoc(layerRow({ ACRES: 0.309, LAND_SQFT: 13461, LOTNUM: "121F", BLOCK: "A " })) } });
+  assert.deepEqual(out["location.json"], { township: null, range: null, section: null, block: "A", lot: "121F" });
+  assert.equal(out["lot.json"].lot_size_acre, 0.309);
+  assert.equal(out["lot.json"].lot_area_sqft, null, "the layer's LAND_SQFT is another measure; not used");
+  assert.equal(out["lot.json"].lot_type, "GreaterThanOneQuarterAcre");
+  const payload = JSON.parse(out["source_payload.ndjson"]);
+  assert.equal(payload.assessor_layer.lot_size_acre_from, "gis-taxassessorsdaily");
+  assert.equal(payload.assessor_layer.rows.length, 1);
+  // everything else is what the report alone gives
+  const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !["location.json", "lot.json", "relationship_property_lot.json", "source_payload.ndjson"].includes(k)));
+  assert.deepEqual(strip(out), strip(before));
+});
+
+test("assessor layer: a report value is never replaced; a differing layer value is only noted", () => {
+  const out = run(page(), { files: { [LAYER_FILE]: layerDoc(layerRow({ ACRES: 0.49, LAND_SQFT: 21000, LOTNUM: "7", BLOCK: null })) } });
+  assert.equal(out["lot.json"].lot_size_acre, 0.5);
+  assert.equal(out["lot.json"].lot_area_sqft, 21780);
+  assert.deepEqual(out["location.json"], { township: null, range: null, section: null, block: null, lot: "7" });
+  const w = JSON.parse(out["source_payload.ndjson"]).warnings.map((x) => x.field);
+  assert.deepEqual(w.filter((f) => f.startsWith("gis-")), ["gis-taxassessorsdaily.ACRES"]);
+  // the report's Acres is ACRES cut to 3 decimals: 0.5009 is the same value
+  const same = run(page(), { files: { [LAYER_FILE]: layerDoc(layerRow({ ACRES: 0.5009 })) } });
+  assert.deepEqual(JSON.parse(same["source_payload.ndjson"]).warnings.filter((x) => x.field.startsWith("gis-")), []);
+  // without the layer, the output is the one main gives
+  const plain = run(page());
+  assert.deepEqual(plain["lot.json"], out["lot.json"]);
+});
+
+test("assessor layer: rows of another parcel, a condo unit on its building's polygon, rows that disagree", () => {
+  const zero = page({ acres: "0", landSf: "", acc: [] });
+  const other = run(zero, { files: { [LAYER_FILE]: layerDoc(layerRow({ PIN: "99000000020", PARID: "99000000020", ACRES: 2, LOTNUM: "9" })) } });
+  assert.equal(other["lot.json"], undefined);
+  assert.deepEqual(other["location.json"], { township: null, range: null, section: null, block: null });
+  // a condo unit: its row is drawn on the building's polygon (PIN 99000009010), whose ACRES is not the unit's lot
+  const unit = run(zero, { files: { [LAYER_FILE]: layerDoc(layerRow({ PIN: "99000009010", ACRES: 0.0346, LOTNUM: "12", BLOCK: "C" })) } });
+  assert.equal(unit["lot.json"], undefined);
+  assert.deepEqual(unit["location.json"], { township: null, range: null, section: null, block: "C", lot: "12" });
+  const split = run(zero, { files: { [LAYER_FILE]: layerDoc(layerRow({ ACRES: 1.2, LOTNUM: "3", BLOCK: "B" }), layerRow({ OBJECTID: 2, ACRES: 1.4, LOTNUM: "3", BLOCK: "B" })) } });
+  assert.deepEqual(split["location.json"], { township: null, range: null, section: null, block: "B", lot: "3" });
+  assert.equal(split["lot.json"], undefined, "two rows with different ACRES give no acreage");
+  const lotDisagree = run(zero, { files: { [LAYER_FILE]: layerDoc(layerRow({ LOTNUM: "3" }), layerRow({ OBJECTID: 2, LOTNUM: "4" })) } });
+  assert.deepEqual(lotDisagree["location.json"], { township: null, range: null, section: null, block: null });
+});
+
+test("assessor layer, with elephant-cli map: each layer value is mapped from its row's attribute; page mapping unchanged", () => {
+  const zero = page({ acres: "0", landSf: "0", acc: [] });
+  const files = { [LAYER_FILE]: layerDoc(layerRow({ PIN: "99000000099", PARID: "99000000099", LOTNUM: "1" }), layerRow({ OBJECTID: 2, ACRES: 0.309, LOTNUM: "121F", BLOCK: "A" })) };
+  const out = run(zero, { withMap: true, files });
+  const layerCalls = out.mapCalls.filter((c) => c.capture);
+  assert.deepEqual(layerCalls.map((c) => [c.target.entity, c.target.field, c.path.join("/"), c.value]), [
+    ["location", "block", "features/1/attributes/BLOCK", "A"],
+    ["location", "lot", "features/1/attributes/LOTNUM", "121F"],
+    ["lot", "lot_size_acre", "features/1/attributes/ACRES", 0.309],
+    ["lot", "lot_type", "features/1/attributes/ACRES", 0.309],
+  ]);
+  const plain = run(zero, { withMap: true });
+  assert.deepEqual(out.mapCalls.filter((c) => !c.capture), plain.mapCalls);
 });

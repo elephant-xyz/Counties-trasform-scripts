@@ -8,6 +8,8 @@
 //                              give the same output
 //   property_seed.json         seed: parcel_id (or parcel.json: parcel_identifier)
 //   unnormalized_address.json  seed: full_address
+//   captures/gis-taxassessorsdaily.json  optional: this parcel's rows of the Tax Assessor's daily parcel layer
+//                              (the split adds it; see readAssessorLayer). Without it the output is unchanged.
 // Writes data/*.json (lexicon entities and relationship files) and
 // data/source_payload.ndjson (every parsed page fact, including lexicon gaps and
 // raw codes, outside lexicon validation).
@@ -556,6 +558,61 @@ function districtType(code, name) {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// The Tax Assessor's daily parcel layer (gis.cobbcounty.gov .../tax/taxassessorsdaily/MapServer/0, CobbParcels).
+// The split (cobb/registered-seeds/reseed.mjs --source gis-taxassessorsdaily=<capture>) adds this parcel's rows, as
+// served, to the zip as the capture `captures/gis-taxassessorsdaily.json` ({source, features: [{page, attributes}]}).
+// It gives what the report does not: the lot number and block in the plat (LOTNUM, BLOCK) and, on most subdivision
+// lots, the acreage the report prints as 0 (ACRES; the report's Acres is ACRES cut to 3 decimals). Its LAND_SQFT is
+// not used: it is another measure than the report's LandSquareFootage (which follows ACRES), equal to it on few
+// parcels and sometimes off by a digit. Only rows whose PARID (the tax parcel,
+// qPublic's KeyValue) is this parcel are read, and the acreage only from a row whose polygon is the
+// parcel's own (PIN = PARID): a condo unit is drawn on its building's polygon (another PIN), whose area is not the
+// unit's lot. A field the rows disagree on is not used.
+// ---------------------------------------------------------------------------
+const LAYER = "gis-taxassessorsdaily";
+const LAYER_FILES = [`captures/${LAYER}.json`, `${LAYER}.json`];
+function readAssessorLayer(parcelId, warn) {
+  const file = LAYER_FILES.find((f) => fs.existsSync(path.join(process.cwd(), f)));
+  if (!file) return null;
+  const doc = JSON.parse(fs.readFileSync(path.join(process.cwd(), file), "utf8"));
+  // [index in the capture's features, attributes]
+  const rows = (Array.isArray(doc.features) ? doc.features : [])
+    .map((f, i) => [i, (f && f.attributes) || {}])
+    .filter(([, a]) => txt(a.PARID) === parcelId);
+  if (!rows.length) {
+    warn(LAYER, file, "the layer capture has no row for this parcel; not used");
+    return { source: doc.source || null, rows: [], values: {}, from: {} };
+  }
+  // One value per field: the rows' common value (blank text is no value); rows that disagree give none. `from` keeps,
+  // per value, the capture paths it was read from (for elephant-cli's map).
+  const own = rows.filter(([, a]) => txt(a.PIN) === parcelId);
+  const from = {};
+  const one = (key, field, clean, list = rows) => {
+    const read = list.map(([i, a]) => [i, clean(a[field])]).filter(([, v]) => v != null);
+    const vals = [...new Set(read.map(([, v]) => JSON.stringify(v)))];
+    if (vals.length > 1) warn(`${LAYER}.${field}`, vals.join(" | "), "the parcel's layer rows disagree; not used");
+    if (vals.length !== 1) return null;
+    from[key] = read.map(([i]) => ["features", i, "attributes", field]);
+    return JSON.parse(vals[0]);
+  };
+  const text = (v) => (txt(v) ? txt(v) : null);
+  const positive = (v) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
+  const values = {
+    acres: one("acres", "ACRES", positive, own),
+    lot: one("lot", "LOTNUM", text),
+    block: one("block", "BLOCK", text),
+  };
+  return { source: doc.source || null, rows: rows.map(([, a]) => a), values, from };
+}
+
+// Records a layer value's mapped work: elephant-cli's map for a further capture (the glued handler offers it as
+// require("elephant-map").capture(name, path, target), path the keys from the capture's root). Nothing otherwise.
+function mapLayer(entity, field, paths) {
+  if (!elephantMap || typeof elephantMap.capture !== "function" || !paths) return;
+  paths.forEach((p) => elephantMap.capture(LAYER, p, { entity, field }));
+}
+
 function main() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const seed = readJSON("property_seed.json") || readJSON("parcel.json");
@@ -784,13 +841,31 @@ function main() {
     });
     writeRel("relationship_property_address_1.json", "property.json", "address_1.json");
   }
-  // ---- location (lexicon #238: township, range, section and block moved off the address; the report gives none) ----
-  writeJSON("location.json", { ...prov(), township: null, range: null, section: null, block: null });
+  // ---- location (lexicon #238: township, range, section and block moved off the address) ----
+  // The report gives none of them. The assessor layer gives the plat's block (BLOCK) and lot number (LOTNUM).
+  // Township, range and section stay null: Georgia is not surveyed in townships (its land lot and district are
+  // the first digits of the PIN, not these fields).
+  const layer = readAssessorLayer(pageParcel, warn);
+  const lv = (layer && layer.values) || {};
+  writeJSON("location.json", {
+    ...prov(), township: null, range: null, section: null, block: lv.block ?? null,
+    ...(lv.lot != null ? { lot: lv.lot } : {}),
+  });
+  if (lv.block != null) mapLayer("location", "block", layer.from.block);
+  if (lv.lot != null) mapLayer("location", "lot", layer.from.lot);
   writeRel("relationship_property_location.json", "property.json", "location.json");
 
   // ---- lot ----
-  const acres = toNum(summary["Acres"]);
+  // The report's Acres and LandSquareFootage when above 0. When the report prints Acres 0 (or nothing), the assessor
+  // layer's ACRES when above 0. A report value is never replaced; a layer ACRES that is not the report's Acres (cut
+  // to its 3 decimals) is only noted (source_payload warnings).
+  const pageAcres = toNum(summary["Acres"]);
   const landSf = toInt(summary["LandSquareFootage"]);
+  const acres = pageAcres && pageAcres > 0 ? pageAcres : lv.acres ?? null;
+  const lotFrom = { acres: pageAcres && pageAcres > 0 ? "page" : acres != null ? LAYER : null };
+  if (pageAcres && pageAcres > 0 && lv.acres != null && Math.floor(lv.acres * 1000 + 1e-9) / 1000 !== pageAcres) {
+    warn(`${LAYER}.ACRES`, `${lv.acres} (report Acres ${pageAcres})`, "differs from the report; the report's value kept");
+  }
   const lotFx = layouts.lot || {};
   const lot = {
     ...prov(),
@@ -816,12 +891,14 @@ function main() {
   // on most residential parcels.
   const lotFacts = Object.entries(lot).filter(([k, v]) => !["source_http_request", "request_identifier"].includes(k) && v != null);
   if (lotFacts.length) {
+    // A value from the layer is mapped from the layer's row (mapLayer, below), not from a page element.
     writeJSON("lot.json", lot, {
-      lot_type: at(summary, "Acres"),
-      lot_size_acre: at(summary, "Acres"),
+      lot_type: lotFrom.acres === "page" ? at(summary, "Acres") : [],
+      lot_size_acre: lotFrom.acres === "page" ? at(summary, "Acres") : [],
       lot_area_sqft: at(summary, "LandSquareFootage"),
       ...sourcesOf(lotFx),
     });
+    if (lotFrom.acres === LAYER) ["lot_size_acre", "lot_type"].forEach((f) => mapLayer("lot", f, layer.from.acres));
   }
 
   // ---- tax (one per year on the page) ----
@@ -1132,6 +1209,9 @@ function main() {
           unparsed: owner.unparsed,
           linked_via_sale: ownerLinkedVia == null ? null : ownerLinkedVia + 1,
         }
+      : null,
+    assessor_layer: layer
+      ? { source: layer.source, rows: layer.rows, lot_size_acre_from: lotFrom.acres }
       : null,
     appraised_values: stripLinks(appraised),
     assessed_values: stripLinks(assessed),
