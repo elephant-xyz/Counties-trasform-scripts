@@ -319,13 +319,23 @@ test("no house number: a LandParcel keeps its street with street_number null (op
   assert.ok(!built["address_1.json"]);
 });
 
-test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County property_has_address", () => {
-  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit.
+test("a condo whose situs has no unit: address written, condo estate held (as Clark #997); a Unit still needs one", () => {
+  // The lexicon refuses property_has_address without unit_identifier for a condominium estate or apartment unit, so
+  // the estate and the derived ApartmentUnit form are held and the postal address (which has no unit) is written.
   const condo = run(page({ style: "CONDOMINIUM" }));
-  assert.equal(condo["property.json"].ownership_estate_type, "Condominium");
-  assert.ok(!condo["address_1.json"], "no structured site address without its unit");
-  assert.ok(!condo["relationship_property_address_1.json"], "no County property_has_address");
-  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked either");
+  assert.equal(condo["property.json"].property_type, "Condominium");
+  assert.equal(condo["property.json"].ownership_estate_type, null);
+  assert.equal(condo["property.json"].structure_form, null);
+  assert.equal(condo["address_1.json"].street_number, "100");
+  assert.equal(condo["address_1.json"].unit_identifier, null);
+  assert.ok(condo["relationship_property_address_1.json"]);
+  assert.ok(!condo["address.json"], "the unnormalized Seed address is not linked");
+  // An office condo (property_type Unit) needs its unit whatever the estate: no address without one.
+  const office = run(page({ luc: "355", cls: "C3", res: false }));
+  assert.equal(office["property.json"].property_type, "Unit");
+  assert.equal(office["property.json"].ownership_estate_type, "Condominium");
+  assert.ok(!office["address_1.json"], "no structured site address without its unit");
+  assert.ok(!office["relationship_property_address_1.json"], "no County property_has_address");
   // A whole apartment complex has no unit and keeps its structured site address.
   const apt = run(page({ luc: "211", cls: "R5", desc: "Apartments" }));
   assert.equal(apt["property.json"].property_type, "Apartment");
@@ -337,20 +347,21 @@ test("a condo whose situs has no unit gets UNIT_REQUIRED_NOT_FOUND: no County pr
   assert.ok(sf["relationship_property_address_1.json"]);
 });
 
-test("class 106 condo: no County property_has_address without a unit, kept with one; single-family unchanged", () => {
-  // 1.0.4 (#809) lost this guard and wrote property_has_address with unit_identifier null for class 106 parcels.
+test("class 106 condo: without a unit the estate is held and the address written; with one, all kept; single-family unchanged", () => {
+  // 1.0.4 (#809) wrote property_has_address with unit_identifier null while keeping the Condominium estate (invalid).
   const condo = { luc: "106", cls: "R3", desc: "Residential Condominium" };
   const noUnit = run(page(condo));
   assert.equal(noUnit["property.json"].property_type, "Condominium");
-  assert.equal(noUnit["property.json"].ownership_estate_type, "Condominium");
-  assert.ok(!noUnit["address_1.json"], "no structured site address without its unit");
-  assert.ok(!noUnit["relationship_property_address_1.json"], "no County property_has_address");
-  assert.ok(!noUnit["address.json"], "the unnormalized Seed address is not linked either");
-  assert.ok(!Object.values(noUnit).some((v) => v && typeof v === "object" && "unit_identifier" in v && v.unit_identifier === null && "street_name" in v), "no address with unit_identifier null");
+  assert.equal(noUnit["property.json"].ownership_estate_type, null);
+  assert.equal(noUnit["property.json"].structure_form, null);
+  assert.equal(noUnit["address_1.json"].unit_identifier, null);
+  assert.ok(noUnit["relationship_property_address_1.json"]);
+  assert.ok(!noUnit["address.json"], "the unnormalized Seed address is not linked");
   const withUnit = run(page({ ...condo, situs: "100 TEST ST UNIT 5" }));
   assert.equal(withUnit["address_1.json"].unit_identifier, "5");
   assert.equal(withUnit["address_1.json"].street_number, "100");
   assert.ok(withUnit["relationship_property_address_1.json"], "property_has_address kept when the situs has a unit");
+  assert.equal(withUnit["property.json"].ownership_estate_type, "Condominium");
   assert.ok(!withUnit["address.json"]);
   const sf = run(page());
   assert.equal(sf["property.json"].property_type, "SingleFamily");

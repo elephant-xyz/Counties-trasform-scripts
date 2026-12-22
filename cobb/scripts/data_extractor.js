@@ -710,6 +710,20 @@ function main() {
     livable_floor_area: livable >= 10 ? String(livable) : null,
     total_area: commercialArea >= 10 ? String(commercialArea) : null,
   };
+  // A condo whose situs (the postal address) has no unit, e.g. a townhouse or detached condo with its own house number
+  // (Cobb's address points carry no unit either): decision of 22 Dec, as Clark (#997). The address is written without a
+  // unit and the condo markers the lexicon's property_has_address rule ties to a unit are held: ownership_estate_type
+  // Condominium (and the like) and the ApartmentUnit / Loft structure_form Cobb derives from the LUC or style. Logged as
+  // "[cobb] condo_estate_held_no_unit". property_type and usage stay as the source says; a property_type Unit is not
+  // changed (it still needs a unit).
+  {
+    const s0 = streetParts(txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null);
+    if (!s0.reason && !s0.fields.unit_identifier && property.property_type !== "Unit" && LEXICON_NEEDS_UNIT(property)) {
+      if (["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(property.ownership_estate_type)) property.ownership_estate_type = null;
+      if (["ApartmentUnit", "Loft"].includes(property.structure_form)) property.structure_form = null;
+      console.log("[cobb] condo_estate_held_no_unit");
+    }
+  }
   const classFields = ["property_type", "property_usage_type", "build_status", "structure_form", "ownership_estate_type", "number_of_units_type", "number_of_units"];
   writeJSON("property.json", property, {
     parcel_identifier: at(summary, "ParcelNumber"),
