@@ -1060,6 +1060,7 @@ function classes(group) {
 // (address_partial); any other such property gets no address and no property_has_address (address_not_written_<code>).
 // Nothing is invented.
 const UNIT_FORMS = new Set(['ApartmentUnit', 'Loft']);
+const HELD_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
 function repairSiteAddress(group, seedRequest, stats) {
   const seedKey = group.seed.address;
   const seedAddr = group.entities[seedKey];
@@ -1076,12 +1077,23 @@ function repairSiteAddress(group, seedRequest, stats) {
     bump(stats, `address_repair_reason_${reason}`);
     if (!(prop?.property_type === 'LandParcel' && fields.street_name && !unitNeeded)) { bump(stats, `address_not_written_${reason}`); return; }
     bump(stats, 'address_partial');
-  } else if (unitNeeded && !fields.unit_identifier) {
+  } else if (unitNeeded && !fields.unit_identifier && prop?.property_type === 'Unit') {
+    // A property_type Unit (an office or warehouse condo) needs its unit whatever the estate: no address without one.
     // The lexicon's property_to_normalized_address also needs a unit for structure_form ApartmentUnit/Loft (a CAMA
     // "Condominium" building on a non-condo class); unitRequired does not check structure_form.
     bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND');
     bump(stats, 'address_not_written_UNIT_REQUIRED_NOT_FOUND');
     return;
+  } else if (unitNeeded && !fields.unit_identifier) {
+    // A condo whose situs (the roll's PROPERTYSTREET, the postal address) has no unit, e.g. a townhouse condo with its
+    // own house number: decision of 22 Dec, as Clark (#997) and Cobb (#1009). The address is written without a unit and
+    // the condo markers the lexicon ties to a unit are held: ownership_estate_type Condominium (and the like) and the
+    // ApartmentUnit / Loft structure_form Gwinnett derives from the CAMA building type "Condominium". property_type
+    // and usage stay as the roll says. Counted as condo_estate_held_no_unit. The legal description's unit is never taken.
+    if (HELD_ESTATES.has(prop.ownership_estate_type)) prop.ownership_estate_type = null;
+    if (UNIT_FORMS.has(prop.structure_form)) prop.structure_form = null;
+    bump(stats, 'condo_estate_held_no_unit');
+    bump(stats, 'address_repaired');
   } else bump(stats, 'address_repaired');
   const f = { ...ADDRESS_NULLS, ...fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) {
