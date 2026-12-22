@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines } from '../handler.js';
+import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines, classifyGis } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -153,18 +153,40 @@ test('condo unit account (no polygon): Seed from the extract, unit required and 
   assert.equal(e.deed_1.book, '017000');
 });
 
-test('vacant land: no transfer, no owner without a transfer; land with no house number keeps only the Seed address', () => {
+test('vacant land: no transfer, no owner without a transfer; unimproved land with no house number is a LandParcel with a numberless address', () => {
   const hub = hubRow({ PIN_NUM: '0000000003', REID: '0000003', LAND_CLASS_DECODE: 'Vacant', LAND_VAL: '50000', TOTAL_VALUE_ASSD: '50000', DEED_ACRES: '12.5', SITE_ADDRESS: '0 SAMPLE RD', STNUM: '0', STNAME: 'SAMPLE', STYPE: 'RD' });
   const stats = {};
   const r = buildGroup(gisProp('0000000003', '0000003', hub), { parcel_identifier: '0000000003', hub: [hub], layer: [], features: [] }, null, URLS, stats);
   const e = byName(r); const t = types(r);
-  assert.equal(e.property.property_type, 'VacantLand');
+  // lexicon #238: VacantLand is deprecated; unimproved vacant land is a LandParcel, build_status keeps VacantLand
+  assert.equal(e.property.property_type, 'LandParcel');
   assert.equal(e.property.build_status, 'VacantLand');
   assert.equal(e.lot.lot_type, 'GreaterThanOneQuarterAcre');
   assert.equal(t.property_has_sales_history, undefined);
-  assert.equal(t.property_has_address, undefined);
-  assert.equal(stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
+  assert.equal(t.property_has_address, 1);
+  assert.equal(e.address_1.street_number, null); assert.equal(e.address_1.street_name, 'SAMPLE');
+  assert.equal(stats.address_option_a_land_no_house_number, 1);
   assert.equal(t.property_has_location, 1);
+});
+
+test('vacant or HOA land is a LandParcel only when unimproved; a vacant-classed parcel with a building keeps its type', () => {
+  const g = (o) => classifyGis({ LAND_CLASS_DECODE: '', TYPE_USE_DECODE: '', DESIGN_STYLE_DECODE: '', BLDG_VAL: '0', ...o });
+  assert.deepEqual([g({ LAND_CLASS_DECODE: 'HOA' }).property_type, g({ LAND_CLASS_DECODE: 'HOA' }).property_usage_type], ['LandParcel', 'ResidentialCommonElementsAreas']);
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant' }).property_type, 'LandParcel');
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant' }).build_status, 'VacantLand');
+  assert.equal(g({ LAND_CLASS_DECODE: 'Vacant', BLDG_VAL: '5000' }).property_type, 'VacantLand');
+  assert.equal(g({ LAND_CLASS_DECODE: 'HOA', BLDG_VAL: '5000' }).property_type, 'ResidentialCommonElementsAreas');
+});
+
+test('a street-type word the shared rules keep in the name (CRSG) agrees with the source parts STNAME + STYPE', () => {
+  const hub = hubRow({ PIN_NUM: '0000000006', REID: '0000006', LAND_CLASS_DECODE: 'Residential', TYPE_USE_DECODE: 'SINGLFAM', BLDG_VAL: '300000',
+    SITE_ADDRESS: '8920 SAMPLE RIDGE CRSG', STNUM: '8920', STNAME: 'SAMPLE RIDGE', STYPE: 'CRSG', CITY_DECODE: 'KNIGHTDALE', ZIPNUM: '27545' });
+  const stats = {};
+  const r = buildGroup(gisProp('0000000006', '0000006', hub), { parcel_identifier: '0000000006', hub: [hub], layer: [], features: [] }, null, URLS, stats);
+  const e = byName(r);
+  assert.equal(types(r).property_has_address, 1);
+  assert.deepEqual([e.address_1.street_number, e.address_1.street_name, e.address_1.street_suffix_type], ['8920', 'SAMPLE RIDGE CRSG', null]);
+  assert.equal(stats.address_repair_disagrees_with_source_parts, undefined);
 });
 
 test('option A: a LandParcel situs with a street but no house number keeps its address, street_number null', () => {

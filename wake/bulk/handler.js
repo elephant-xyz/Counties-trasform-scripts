@@ -799,6 +799,12 @@ export function classifyGis(p) {
   if (s.attachment_type) out.structure.attachment_type = s.attachment_type;
   if (land === 'Vacant') out.build_status = 'VacantLand';
   else if (bldg > 0 || use) out.build_status = 'Improved';
+  // Unimproved vacant land and HOA common areas (no type-and-use, no building value) are land parcels: lexicon #238
+  // deprecated the property_type values VacantLand and ResidentialCommonElementsAreas (current: LandParcel / Building /
+  // Unit / ManufacturedHome), and its property_has_address rule lets only a LandParcel carry a street with no house
+  // number (Option A). Nothing is lost: build_status keeps VacantLand and property_usage_type the use
+  // (ResidentialCommonElementsAreas for HOA land). A vacant-classed parcel with a building keeps its type.
+  if ((out.property_type === 'VacantLand' || out.property_type === 'ResidentialCommonElementsAreas') && !use && !(bldg > 0)) out.property_type = 'LandParcel';
   return out;
 }
 
@@ -832,7 +838,8 @@ export function classifyCards(cards, stats = {}) {
   if (kind === 'condo-unit') { prop.property_type = res ? 'Condominium' : 'Unit'; prop.ownership_estate_type = 'Condominium'; }
   else if (kind === 'leasehold') { prop.property_type = improved ? 'Building' : 'LandParcel'; prop.ownership_estate_type = 'Leasehold'; }
   else {
-    if (lc === 'V' && !improved) prop.property_type = 'VacantLand';
+    // unimproved vacant land is a LandParcel (VacantLand is deprecated, lexicon #238); build_status keeps VacantLand
+    if (lc === 'V' && !improved) prop.property_type = 'LandParcel';
     if (res?.property_type) Object.assign(prop, res);
     if (f('billing') === '5') prop.ownership_estate_type = 'LifeEstate';
   }
@@ -1008,7 +1015,12 @@ export function siteAddress(seedAddress, prop, parts, stats, seedRequest = null)
   if (reason) { bump(stats, `address_repair_reason_${reason}`); return null; }
   // option A: the source's house number is empty (or 0, its no-number value)
   const number = optionA && /^0*$/.test(up(parts && parts.number)) ? '' : up(parts && parts.number);
-  if (parts && (up(parsed.fields.street_number) !== number || up(parsed.fields.street_name) !== up(parts.name)
+  // The street name agrees when it is the source's name, or the source's name and its street-type word when the
+  // shared rules keep that word in the name because it is no USPS suffix ("8920 CONWAY RIDGE CRSG": STNAME
+  // CONWAY RIDGE, STYPE CRSG -> street_name CONWAY RIDGE CRSG, no suffix).
+  const nameAgrees = up(parsed.fields.street_name) === up(parts && parts.name)
+    || (!!(parts && parts.type) && !parsed.fields.street_suffix_type && up(parsed.fields.street_name) === up(`${parts.name} ${parts.type}`));
+  if (parts && (up(parsed.fields.street_number) !== number || !nameAgrees
     || (parts.unit && up(parsed.fields.unit_identifier) !== up(parts.unit)))) { bump(stats, 'address_repair_disagrees_with_source_parts'); return null; }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) if (!f[k] && a[k] && !schemaProblem({ ...f, [k]: a[k] })) f[k] = a[k];
@@ -1109,7 +1121,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     // transform.mjs: an owner (or a deed) with no dated transfer gets one undated transfer to hang on.
     if (!transfers.length && (o || hasDeed)) transfers.push({ base, date: null, price: null, deed: hasDeed ? { book, page } : null, undated: true, src: deedSrc });
     mail = ['ADDR1', 'ADDR2', 'ADDR3'].filter((k) => str(g[k])).map((k) => ({ text: str(g[k]), at: G(k) }));
-    parts = { number: str(g.STNUM), name: str(g.STNAME), unit: str(g.STMISC) };
+    parts = { number: str(g.STNUM), name: str(g.STNAME), type: str(g.STYPE), unit: str(g.STMISC) };
     partsAt = { number: G('STNUM'), name: G('STNAME'), unit: G('STMISC') };
   } else {
     base = cardBase;
@@ -1142,7 +1154,7 @@ export function buildGroup(prop, gis, cama, urls, stats = {}, reg = null, seedRe
     mail = gisRow ? ['ADDR1', 'ADDR2', 'ADDR3'].filter((k) => str(gisRow[k])).map((k) => ({ text: str(gisRow[k]), at: [[gisRow, k]] }))
       : ['mail1', 'mail2', 'mail3'].filter((k) => f(k)).map((k) => ({ text: f(k), at: C }));
     const n = f('stnum');
-    parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), unit: f('stmisc') };
+    parts = { number: n && /^\d+$/.test(n) ? String(Number(n)) : n, name: f('stname'), type: f('stype'), unit: f('stmisc') };
     partsAt = { number: C, name: C, unit: C };
   }
   transfers.sort((x, y) => (y.date ?? '').localeCompare(x.date ?? ''));
