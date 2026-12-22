@@ -1,6 +1,6 @@
 // Synthetic Hillsborough fixtures laid out like the Oracle prepare captures (collect_arcgis.py page archives, the
 // allsales zip, a registered Seeds lookup). Made-up values only.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, renameSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
@@ -90,6 +90,21 @@ export const EARLY_ROLL_FIELDS = [['FOLIO', 10], ['STRAP', 22], ['MARKET_VAL', 1
 export const earlyRollRecord = (over = {}) => ({ FOLIO: '0000010000', STRAP: '153323ZZZ000000000200A', MARKET_VAL: '2.47069000000e+005', TAX_VALUE: '2.22069000000e+005', A_YR_BUILT: '1996', ...over });
 export function rollCapture(dir, year, records, { request = rollReceiptRequest('46'), fields = ROLL_FIELDS, member = `${year}_10_parcel.dbf` } = {}) {
   return receipt(dir, `hcpa-roll-${year}`, [[`${year}_10_parcels.zip`, zipFiles([[member, dbf(records, { fields })], [`${year}_10_historic.dbf`, dbf([], { fields })], [`${year}_10_parcel.prj`, 'prj']])]], request.url, request);
+}
+
+/** An hcpa-roll-history capture: each year's roll capture in its own hcpa-roll-<YYYY>/ folder, plus a receipt listing them. */
+export function rollHistoryCapture(dir, years, { extraFolder = null } = {}) {
+  const root = path.join(dir, 'history'); mkdirSync(root, { recursive: true });
+  const files = [];
+  for (const [year, records, opts = {}] of years) {
+    const capDir = rollCapture(path.join(dir, `tmp-${year}`), year, records, opts);
+    renameSync(capDir, path.join(root, `hcpa-roll-${year}`));
+    const r = readFileSync(path.join(root, `hcpa-roll-${year}`, 'receipt.json'));
+    files.push({ name: `hcpa-roll-${year}/receipt.json`, bytes: r.length, sha256: sha(r), contentType: 'application/json' });
+  }
+  if (extraFolder) mkdirSync(path.join(root, extraFolder));
+  writeFileSync(path.join(root, 'receipt.json'), JSON.stringify({ schema: 'oracle.prepare-receipt.v1', state: 'fl', county: 'hillsborough', source: 'hcpa-roll-history', kind: 'bulk', captureId: 'h'.repeat(64), capturedAt: '2026-12-22T00:00:00.000Z', tool: 'test', request: null, files }));
+  return root;
 }
 
 /** A registered Seeds lookup (as _shared/registered-seeds/build.py --geometry --requests writes it). */
