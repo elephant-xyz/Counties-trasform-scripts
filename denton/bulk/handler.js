@@ -21,8 +21,6 @@
 // published Seed used), so the property CID is the published one. The Seed's unnormalized site address is then
 // split by the synced _shared/address-repair rules into a structured address_1 linked from property_has_address.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1615,6 +1613,7 @@ function repairSiteAddress(g, seed, use, stats, situs = null) {
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
@@ -1625,6 +1624,9 @@ export async function handler(ctx) {
   if (seed.property && seed.address) throw new Error(`${pid}: the input has both an address and a registered property Seed`);
   // ctx.map (elephant-cli with `map`) records what each field was read from when the run records work
   const { entities, relationships, stats } = buildGroup(caps, pid, seed, {}, typeof ctx.map === 'function' ? ctx.map : null);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

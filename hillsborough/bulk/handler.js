@@ -24,8 +24,6 @@
 // parcel boundaries are the published ones (registered Seeds lookup), so property and geometry CIDs do not change.
 // Lexicon #238: the site and mailing addresses are normalized_address; township / range / section (from the STRAP)
 // are on the property's location (property_has_location); the Seed's address is not linked from the County group.
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1345,6 +1343,7 @@ export function mapNoted(map, entities, notes) {
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const meta = ctx.input.captures || {};
   const prop = meta.property;
   if (!prop || !prop.key) throw new Error('captures.json has no property description: this zip was not written by hillsborough/bulk/split.mjs');
@@ -1362,6 +1361,9 @@ export async function handler(ctx) {
   }
   const group = buildGroup(caps, meta, {}, names);
   const { entities, relationships } = linkRequests(group, ctx.input.source_http_request || null, docs);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   mapNoted(ctx.map, entities, group.mapped);

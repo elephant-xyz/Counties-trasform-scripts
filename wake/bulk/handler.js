@@ -13,8 +13,6 @@
 //
 // Rules ported from the published conversion (wake/transform/county/transform.mjs, assessor.mjs, add_sales.py,
 // add_owners.py, add_rolls_tax.py; Atlas NC/wake). Nothing the sources do not state is inferred.
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1468,6 +1466,7 @@ export function linkRequests({ entities, relationships }, seedRequest, seedNames
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const meta = ctx.input.captures || {};
   const prop = meta.property;
@@ -1487,6 +1486,9 @@ export async function handler(ctx) {
   const ap = await read(AP);
   const map = typeof ctx.map === 'function' ? ctx.map : null;
   const { entities, relationships, stats } = buildGroup(prop, gis, cama, urls, {}, reg, ctx.input.source_http_request || null, map, ap);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: prop.key, stats }));

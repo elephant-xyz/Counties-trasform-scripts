@@ -26,8 +26,6 @@
 // as buyers of the roll's last deed and the affidavit grantees as its buyers, the affidavit's sale type; zoning, sewer
 // and water from Land Components. The Seed itself is never rewritten.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1974,6 +1972,7 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes(ANCHOR)) throw new Error(`captures.json lists no ${ANCHOR}`);
@@ -1988,6 +1987,9 @@ export async function handler(ctx) {
   // group since lexicon #238: it stays in the Seed only.
   const seedLink = { names: ['parcel'], request: ctx.input.source_http_request || null };
   const { entities, relationships, stats } = buildGroup(caps, pid, {}, seedLink, typeof ctx.map === 'function' ? ctx.map : null);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

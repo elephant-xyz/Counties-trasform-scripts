@@ -345,7 +345,7 @@ test('parsers read the layouts of the source types', () => {
   assert.equal(r.row[22], '2'); assert.equal(r.land, 10.5);
 });
 
-test('handler: reads the captures, writes entities then relationships, never the Seed; refuses another parcel\'s capture', async () => {
+test('handler: reads the captures, writes the parcel, entities then relationships, never the Seed address; refuses another parcel\'s capture', async () => {
   const c = caps({ sales: [saleLine({ book: '1234', page: '56', date: '03/01/2019', price: '5000' })], roll26: [rollLine()] });
   const calls = [];
   const ctx = (input, cc) => ({
@@ -355,11 +355,15 @@ test('handler: reads the captures, writes entities then relationships, never the
   await handler(ctx({ parcel: { parcel_identifier: PID }, address: {}, source_http_request: STATE_REQ, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c));
   const firstRel = calls.findIndex((x) => x[0] === 'rel');
   assert.ok(firstRel > 0 && calls.slice(firstRel).every((x) => x[0] === 'rel'));
-  assert.ok(!calls.some((x) => x[1] === 'parcel' || x[1] === 'address'));
+  // elephant-cli transform stages no Seed: the parcel the group links is written first, once; the Seed address never
+  assert.deepEqual(calls[0], ['json', 'parcel']);
+  assert.equal(calls.filter((x) => x[1] === 'parcel').length, 1);
+  assert.ok(!calls.some((x) => x[1] === 'address'));
   assert.ok(calls.some((x) => x[1] === 'source_http_request_1'));
   assert.ok(calls.some((x) => x[1] === 'parcel_has_source_http_request') && !calls.some((x) => x[1] === 'address_has_source_http_request'));
   assert.ok(calls.some((x) => x[1] === 'property_has_location') && calls.some((x) => x[1] === 'normalized_address_has_source_http_request'));
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: 'OTHER' }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
+  await assert.rejects(handler(ctx({ parcel: null, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /parcel/);
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: PID }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });

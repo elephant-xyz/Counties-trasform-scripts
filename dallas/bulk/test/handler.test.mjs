@@ -212,6 +212,9 @@ test('handler writes through ctx; split helpers parse CSV, TRW and zip members',
   await handler({ input: { parcel: { parcel_identifier: a }, source_http_request: ROLLS['2026_CURRENT'], captures: { captures: [{ name: 'cama' }, { name: 'tax-roll' }] } }, readCapture: async (n) => JSON.stringify(caps[n]),
     writeJson: async (n, o) => written.push([n, o]), writeRelationship: async (r) => relsOut.push(r) });
   assert.ok(written.some(([n]) => n === 'property_1'));
+  // elephant-cli transform stages no Seed: the handler writes the input's parcel itself, first, and never a Seed address
+  assert.deepEqual(written[0], ['parcel', { parcel_identifier: a }]);
+  assert.ok(!written.some(([n]) => n === 'address'));
   assert.ok(relsOut.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   assert.ok(relsOut.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && written.some(([n]) => n === r.to)));
   assert.deepEqual(parseCsvLine('"A","B ""Q"", C","",""'), ['A', 'B "Q", C', '', '']);
