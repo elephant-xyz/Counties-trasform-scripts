@@ -5,8 +5,13 @@
 //                 detail = /property-details/property-detail-data?PropertyId=&Year=
 //                 rate   = /property-details/property-taxing-jurisdiction-and-rate?PropertyId=&Year=
 //                 deeds  = /property-details/property-deed-history?propertyId=
-//   parcel.json, address.json   the Seed records, copied unchanged (property CID)
+//   parcel.json, address.json   the Seed records (property CID); parcel.json is copied unchanged
 // Output: data/*.json — County-group entities and relationship_<key>_<n>.json files.
+//
+// Lexicon #238 (17 Dec 2026): the County group's addresses are normalized_address (site address_1 and the owners'
+// mailing_address: street parts only, no one-line text, no township/range/section/block) and every property needs a
+// location (property_has_location). The Seed's address (unnormalized_address) is no class of the County group, so
+// data/address.json is not written (the glued handler would link it as property_has_address).
 //
 // Since lexicon #225 no entity carries request_identifier or source_http_request: the request is its own class,
 // linked by <class>_has_source_http_request, and scripts mode (elephant-cli and Transform's glued handler) files
@@ -15,7 +20,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const { parseAddress } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
+const { parseAddress, schemaProblem } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 const TAX_YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
 const OUT = "data";
@@ -26,6 +31,61 @@ const num = (v) => (v == null || v === "" || isNaN(Number(v)) ? null : Number(v)
 const round2 = (x) => Math.round(x * 100 + 1e-7) / 100;
 const warnings = [];
 const warn = (m) => warnings.push(m);
+
+// ---------- lexicon #238: normalized_address (site and mailing) ----------
+// property_has_address is required, and its relationship schema needs a street_name on every address, a street_number
+// unless the property is a LandParcel, and a unit_identifier for units, condos, co-ops, timeshares, apartment units
+// and lofts.
+const USPS_STATE = { ALABAMA: "AL", ALASKA: "AK", ARIZONA: "AZ", ARKANSAS: "AR", CALIFORNIA: "CA", COLORADO: "CO",
+  CONNECTICUT: "CT", DELAWARE: "DE", "DISTRICT OF COLUMBIA": "DC", FLORIDA: "FL", GEORGIA: "GA", HAWAII: "HI", IDAHO: "ID",
+  ILLINOIS: "IL", INDIANA: "IN", IOWA: "IA", KANSAS: "KS", KENTUCKY: "KY", LOUISIANA: "LA", MAINE: "ME", MARYLAND: "MD",
+  MASSACHUSETTS: "MA", MICHIGAN: "MI", MINNESOTA: "MN", MISSISSIPPI: "MS", MISSOURI: "MO", MONTANA: "MT", NEBRASKA: "NE",
+  NEVADA: "NV", "NEW HAMPSHIRE": "NH", "NEW JERSEY": "NJ", "NEW MEXICO": "NM", "NEW YORK": "NY", "NORTH CAROLINA": "NC",
+  "NORTH DAKOTA": "ND", OHIO: "OH", OKLAHOMA: "OK", OREGON: "OR", PENNSYLVANIA: "PA", "RHODE ISLAND": "RI",
+  "SOUTH CAROLINA": "SC", "SOUTH DAKOTA": "SD", TENNESSEE: "TN", TEXAS: "TX", UTAH: "UT", VERMONT: "VT", VIRGINIA: "VA",
+  WASHINGTON: "WA", "WEST VIRGINIA": "WV", WISCONSIN: "WI", WYOMING: "WY", "PUERTO RICO": "PR" };
+const USPS_CODES = new Set(Object.values(USPS_STATE));
+/** A US state as its USPS code ("TX", "TEXAS" -> "TX"), else null (a foreign or unreadable state). */
+function uspsState(v) {
+  const t = v == null ? "" : String(v).replace(/[.\s]+/g, " ").trim().toUpperCase();
+  return USPS_CODES.has(t) ? t : USPS_STATE[t] || null;
+}
+/**
+ * Option A (18 Dec 2026): a parcel whose site address has no house number is still published with the parts the
+ * source gives. The lexicon accepts that only for a LandParcel with a street name, so only that case is written:
+ * the shared rules parse the street part (they need a leading house number to split the line, so "1" stands in for the
+ * missing one while parsing and is never written), and street_number is null. Returns the parsed fields or null.
+ */
+function streetWithoutNumber(text, hint) {
+  const t = text == null ? "" : String(text).trim().replace(/^0+\s+/, ""); // "0 MAIN ST": a no-number situs
+  if (!t || /^\d/.test(t)) return null;
+  const p = parseAddress(`1 ${t}`, hint);
+  if (p.status !== "parsed" || !p.fields.street_name) return null;
+  return { ...p.fields, street_number: null };
+}
+/**
+ * An owner's mailing address as a normalized_address: the street line split by the shared rules, the city, state and
+ * ZIP from the source's own fields. null (with the reason) when the line does not parse to a street address (a PO box,
+ * a foreign or unreadable address): normalized_address has no field for those.
+ */
+function mailingNormalized({ street, city, state, zip, zip4 }) {
+  const st = uspsState(state);
+  const c = city == null ? null : String(city).replace(/\s+/g, " ").trim().toUpperCase() || null;
+  const z = zip == null ? "" : String(zip).trim();
+  const z5 = /^\d{5}/.test(z) ? z.slice(0, 5) : null;
+  const z4 = zip4 != null && /^\d{4}$/.test(String(zip4).trim()) && String(zip4).trim() !== "0000" ? String(zip4).trim()
+    : (/^\d{5}-?(\d{4})$/.test(z) && !/0000$/.test(z) ? z.slice(-4) : null);
+  if (!street) return { why: "NO_ADDRESS_TEXT" };
+  if (!st) return { why: "NOT_US_STATE" };
+  const p = parseAddress([String(street).trim(), c, [st, z5].filter(Boolean).join(" ")].filter(Boolean).join(", "), { city: c, state: st });
+  if (p.status !== "parsed") return { why: p.reason };
+  const f = { ...p.fields };
+  if (!f.city_name && c && !schemaProblem({ ...f, city_name: c })) f.city_name = c;
+  if (!f.postal_code && z5) f.postal_code = z5;
+  if (!f.plus_four_postal_code && z4) f.plus_four_postal_code = z4;
+  if (schemaProblem(f)) return { why: "SCHEMA_PATTERN_FAIL" };
+  return { fields: { ...f, state_code: f.state_code || st, country_code: "US", route_number: null } };
+}
 
 function isoDate(mdY) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(clean(mdY) || "");
@@ -52,7 +112,7 @@ try {
 } catch (e) {
   elephantMap = null; // not offered: nothing is recorded
 }
-const classOfOutput = (name) => (name === "mailing_address" ? "address" : /^tax_exemption_/.test(name) ? "tax_exemption" : null);
+const classOfOutput = (name) => (/(^|_)address(_|$)/.test(name) ? "normalized_address" : /^tax_exemption_/.test(name) ? "tax_exemption" : null);
 function recordMapped(name, obj, src) {
   if (!elephantMap || name === "address" || name === "parcel") return;
   const cls = classOfOutput(name);
@@ -114,38 +174,6 @@ write("parcel", parcel);
   write(`geometry_${i + 1}`, g);
   rel("parcel_has_geometry", "parcel", `geometry_${i + 1}`);
 });
-
-// ---------- structured site address ----------
-// The lexicon wants a structured site address (street number and name). The Seed's address.json stays
-// unnormalized and unchanged (it fixes the property CID); the structured address is a new entity that only the
-// County group links. BCAD prints the situs on two lines ("21826 DOLOMITE DR" / "SAN ANTONIO, TX 78259") and the
-// Seed joins them with a space, which leaves no comma between street and city. When the detail's own lines give
-// exactly the Seed's text, the shared rules read the lines with a comma between them. When the situs gives a
-// reason code (no house number, unparseable), omit data/address.json so the County group does not link the
-// unnormalized Seed address as property_has_address.
-{
-  const seedText = clean(seedAddress.unnormalized_address);
-  const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
-  const fromPage = lines.length >= 2 && lines.join(" ") === seedText;
-  const situsText = fromPage ? lines.join(", ") : seedText;
-  const parsed = parseAddress(situsText);
-  if (parsed.status === "parsed") {
-    write("address", seedAddress);
-    const a1 = {
-      ...parsed.fields,
-      country_code: "US",
-      route_number: null,
-      township: null,
-      range: null,
-      section: null,
-      block: null,
-    };
-    write("address_1", a1);
-    // read from the page's situs lines only when they gave the text (otherwise it is the Seed's text)
-    if (fromPage) recordMapped("address_1", a1, Object.fromEntries(Object.keys(parsed.fields).map((k) => [k, [P("Location", "FullAddress")]])));
-    write("relationship_property_address_1", { from: { "/": "./property.json" }, to: { "/": "./address_1.json" } });
-  }
-}
 
 // ---------- classification ----------
 const improvements = D.Improvements || [];
@@ -242,6 +270,42 @@ recordMapped("property", propertyObj, {
 // property_has_address/lot/layout/sales_history/tax are written by the CLI's scripts-mode
 // root builder (relationship_property_<entity>.json); property_has_parcel and
 // person|company_has_property are not in its key list, so they are not emitted (findings: gaps).
+
+// ---------- structured site address (normalized_address) ----------
+// The lexicon wants a structured site address. The Seed's address.json stays unnormalized and unchanged (it fixes the
+// property CID) and is not written to data/ (no class of the County group since lexicon #238); the structured address
+// is a new normalized_address, address_1, that only the County group links. BCAD prints the situs on two lines
+// ("21826 DOLOMITE DR" / "SAN ANTONIO, TX 78259") and the Seed joins them with a space, which leaves no comma between
+// street and city. When the detail's own lines give exactly the Seed's text, the shared rules read the lines with a
+// comma between them. Option A (18 Dec 2026): a LandParcel whose situs has a street but no house number keeps its
+// address with street_number null. Any other situs the rules cannot repair (no house number, unparseable) leaves no
+// property_has_address; its reason is in the warnings (address_repair_reason_<reason>).
+{
+  const seedText = clean(seedAddress.unnormalized_address);
+  const lines = String((D.Location || {}).FullAddress || "").split(/\r?\n/).map(clean).filter(Boolean);
+  const fromPage = lines.length >= 2 && lines.join(" ") === seedText;
+  const situsText = fromPage ? lines.join(", ") : seedText;
+  let parsed = parseAddress(situsText);
+  let optionA = false;
+  if (parsed.status !== "parsed" && parsed.reason === "NO_HOUSE_NUMBER" && propertyObj.property_type === "LandParcel") {
+    const fields = streetWithoutNumber(situsText);
+    if (fields) { parsed = { status: "parsed", fields }; optionA = true; }
+  }
+  if (parsed.status === "parsed") {
+    const a1 = { ...parsed.fields, country_code: "US", route_number: null };
+    write("address_1", a1);
+    // read from the page's situs lines only when they gave the text (otherwise it is the Seed's text)
+    if (fromPage) recordMapped("address_1", a1, Object.fromEntries(Object.keys(parsed.fields).map((k) => [k, [P("Location", "FullAddress")]])));
+    write("relationship_property_address_1", { from: { "/": "./property.json" }, to: { "/": "./address_1.json" } });
+    if (optionA) warn("address_option_a_land_no_house_number");
+  } else warn(`address_repair_reason_${parsed.reason}`);
+}
+
+// ---------- location ----------
+// Lexicon #238 moved township, range, section and block from the address to the location class, and the County group
+// requires property_has_location (the glued handler links location.json from property.json). They stay null, as they
+// were on the address.
+write("location", { ...base(cur.source_http_request), township: null, range: null, section: null, block: null });
 
 // ---------- lot ----------
 if (land.length) {
@@ -605,36 +669,41 @@ if (!confidential && clean(O.FullName)) {
   const owners = Array.isArray(D.UdiOwners) && D.UdiOwners.length
     ? D.UdiOwners.flatMap((u, i) => parseParties(u.FullName || u.OwnerName).map((p) => { ownerFrom.push([P("UdiOwners", i, u.FullName ? "FullName" : "OwnerName")]); return p; }))
     : parseParties(names).map((p) => { ownerFrom.push(namesFrom); return p; });
-  const zip = /^(\d{5})(?:-?(\d{4}))?$/.exec(clean(O.AddressZip) || "");
-  const city = clean(O.AddressCity);
-  const st = clean(O.AddressState);
-  const street = lines.filter(Boolean).join(", ");
+  // Lexicon #238: the mailing address is a normalized_address: one street line (AddressLine1..3; several lines, such as
+  // a care-of line and a street, are not one street address) split by the shared rules, with AddressCity, AddressState
+  // and AddressZip. A foreign country, a PO box or a line the rules cannot parse is not written
+  // (mailing_address_not_written_<reason> in the warnings).
+  const streetLines = ["AddressLine1", "AddressLine2", "AddressLine3"].map((k, i) => ({ k, text: lines[i] })).filter((l) => l.text);
+  const streetKeys = streetLines.map((l) => l.k);
   const country = clean(O.CountryCode);
+  let mailing = null;
+  let why = null;
+  if (streetLines.length || clean(O.AddressCity)) { // else the owner has no mailing address at all
+    if (country && country !== "US") why = "NOT_US_STATE";
+    else if (streetLines.length > 1) why = "SEVERAL_LINES";
+    else {
+      const m = mailingNormalized({ street: streetLines.length ? streetLines[0].text : null, city: clean(O.AddressCity),
+        state: clean(O.AddressState), zip: clean(O.AddressZip), zip4: clean(O.AddressZip4) });
+      if (m.fields) mailing = { ...base(cur.source_http_request), ...m.fields };
+      else why = m.why;
+    }
+  }
+  if (why) warn(`mailing_address_not_written_${why}`);
   // The owner's only County-group edge here is its mailing address (person|company_has_property
   // is not expressible in scripts mode), so an owner without one is not written: a file no
   // relationship reaches fails validation. Owners that are also deed grantees are written there.
-  const ownerFiles = street || city ? owners.map((p, i) => partyFile(p, cur.source_http_request, ownerFrom[i])) : [];
+  const ownerFiles = mailing ? owners.map((p, i) => partyFile(p, cur.source_http_request, ownerFrom[i])) : [];
+  if (!mailing && owners.length) warn(`owner_not_written_no_mailing_address ${owners.length}`);
   if (ownerFiles.length) {
-    const tail = [city, [st, zip ? zip[0] : clean(O.AddressZip)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-    const mailing = {
-      ...base(cur.source_http_request),
-      unnormalized_address: [street, tail, country && country !== "US" ? country : null].filter(Boolean).join(", "),
-      city_name: city && /^[A-Z\s\-']+$/.test(city) ? city : null,
-      state_code: st && /^[A-Z]{2}$/.test(st) ? st : null,
-      postal_code: zip ? zip[1] : null,
-      plus_four_postal_code: zip && zip[2] ? zip[2] : null,
-      country_code: country || null,
-    };
     write("mailing_address", mailing);
-    const streetFrom = ["AddressLine1", "AddressLine2", "AddressLine3"].filter((k, i) => lines[i]).map((k) => P("Owner", k));
+    const street = streetKeys.map((k) => P("Owner", k));
     recordMapped("mailing_address", mailing, {
-      unnormalized_address: [...streetFrom, ...["AddressCity", "AddressState", "AddressZip"].filter((k) => clean(O[k])).map((k) => P("Owner", k)),
-        ...(country && country !== "US" ? [P("Owner", "CountryCode")] : [])],
+      street_number: street, street_pre_directional_text: street, street_name: street, street_suffix_type: street,
+      street_post_directional_text: street, unit_identifier: street,
       city_name: [P("Owner", "AddressCity")],
       state_code: [P("Owner", "AddressState")],
       postal_code: [P("Owner", "AddressZip")],
-      plus_four_postal_code: [P("Owner", "AddressZip")],
-      country_code: [P("Owner", "CountryCode")],
+      plus_four_postal_code: [P("Owner", clean(O.AddressZip4) ? "AddressZip4" : "AddressZip")],
     });
     ownerFiles.forEach((f) => rel(`${f.kind}_has_mailing_address`, f.name, "mailing_address"));
   }

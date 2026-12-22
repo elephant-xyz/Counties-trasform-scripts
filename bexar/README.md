@@ -78,6 +78,12 @@ so their CIDs change too). The lexicon now links an entity to its request by `<c
 scripts mode (elephant-cli `transform` and Transform's glued handler) files none of those relationships yet, so the
 Bexar County group carries no per-entity request until it does.
 
+Lexicon #238 (17 Dec 2026) made the County group's addresses `normalized_address` and requires a `location` on every
+property (`property_has_location`). `scripts/data_extractor.js` no longer writes the Seed's address to `data/`, writes
+the site `address_1` and the owners' `mailing_address` as `normalized_address`, and writes `location.json` (see
+`scripts/CHANGES.md`). The glued handler (county-pipeline-configuration `scripts/county-handler-runtime.js`) must file
+`relationship_property_location` under `property_has_location` before Bexar validates on #238.
+
 ```bash
 # lookup from the County group in counties/TX/bexar.json: the parcel, address, address_has_parcel, geometry and
 # parcel_has_geometry table parts (Seeds and boundaries in one file)
