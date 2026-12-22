@@ -968,6 +968,25 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
 }
 
 /**
+ * A condo whose situs has no unit (decision of 22 Dec, as Clark #997 and Cobb #1009). HCAD's situs (site_addr_1) is the
+ * account's postal address. When it parses with no unit and str_unit is blank too, the address is written
+ * without one and the condo markers the lexicon's property_to_normalized_address rule ties to a unit are held:
+ * ownership_estate_type (Condominium and the like) and the ApartmentUnit/Loft structure_form, which HCAD's state class
+ * alone gives (Z4, Z5). property_type and usage stay as the class says; a property_type Unit still needs its unit. The
+ * legal description's unit is never used. Changes `fields` (classify's own copy) and returns true when it held them.
+ */
+const CONDO_ESTATES = new Set(['Condominium', 'Cooperative', 'Timeshare', 'NonWarrantableCondo']);
+export function holdCondoWithoutUnit(fields, seedAddr) {
+  if (!CONDO_ESTATES.has(fields.ownership_estate_type) || fields.property_type === 'Unit') return false;
+  if (!seedAddr || !seedAddr.unnormalized_address || seedAddr.unit_identifier) return false;
+  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  if (parsed.status !== 'parsed' || parsed.fields.unit_identifier) return false;
+  delete fields.ownership_estate_type;
+  if (fields.structure_form === 'ApartmentUnit' || fields.structure_form === 'Loft') delete fields.structure_form;
+  return true;
+}
+
+/**
  * Whether a street (situs text after the `0` placeholder) starts with a house number rather than a street name. A
  * numbered street name (1ST, 2ND, 3RD, 5TH, 11TH, 42ND: an ordinal whose suffix matches its number) is a street name,
  * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
@@ -1144,6 +1163,7 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pc
   const seed = seedFiles(a, req);
   const { fields, unmapped } = classify(a);
   if (unmapped) bump(stats, `unmapped_state_class_${unmapped}`);
+  if (holdCondoWithoutUnit(fields, seed.address)) bump(stats, 'condo_estate_held_no_unit');
   const yr = num(a.yr_impr);
   const bldAr = num(a.bld_ar);
   const sc = str(a.state_class) || '';
