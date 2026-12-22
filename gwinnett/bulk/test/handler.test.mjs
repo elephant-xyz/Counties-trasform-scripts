@@ -155,18 +155,39 @@ test('vacant land: no buildings, legal acreage lot when the land row has no size
   const g = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE RD', PROPCLAS: '100', PCDESC: 'Vacant Residential', LEGALAC: '2.5',
     DWLGVAL1: '0', OTHVAL1: '0', OWNERNAME1: 'SAMPLE LAND LLC' }), [], land({ PIN: pid, SqFt: '0', Acres: '0', Water: '', Sewer: '' })), pid);
   const [p] = ents(g, 'property');
-  assert.deepEqual([p.property_type, p.build_status], ['VacantLand', 'VacantLand']);
+  // unimproved vacant land is a LandParcel (VacantLand is deprecated); build_status and usage keep that it is vacant land
+  assert.deepEqual([p.property_type, p.build_status, p.property_usage_type], ['LandParcel', 'VacantLand', 'Residential']);
   const [lot] = ents(g, 'lot');
   assert.deepEqual([lot.lot_size_acre, lot.lot_area_sqft, lot.lot_type], [2.5, 108900, 'GreaterThanOneQuarterAcre']);
   assert.equal(ents(g, 'structure').length, 0);
   assert.equal(ents(g, 'utility').length, 0);
   assert.deepEqual(ents(g, 'sales_history').map((s) => s.ownership_transfer_date), [null]);
   assert.equal(ents(g, 'company').length, 1);
-  // no house number and not a LandParcel: the live schema needs a street number, so no address_1 (still a location)
-  assert.equal(rels(g, 'property_has_address').length, 0);
+  // no house number on a LandParcel: address_1 with street_number null (option A), and the location
+  assert.equal(rels(g, 'property_has_address').length, 1);
+  assert.equal(g.entities.find((e) => e.name === 'address_1').obj.street_number, null);
   assert.equal(rels(g, 'property_has_location').length, 1);
-  assert.equal(g.stats.address_repair_reason_NO_HOUSE_NUMBER, 1);
-  assert.equal(g.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+  assert.equal(g.stats.address_partial, 1);
+});
+
+test('vacant or common-area class: LandParcel only when unimproved; improved parcels keep their type', () => {
+  const pid = 'R9999 032';
+  const common = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE RD', PROPCLAS: '120', PCDESC: 'Residential Common Area',
+    DWLGVAL1: '0', OTHVAL1: '0' }), [], land({ PIN: pid })), pid);
+  const [c] = ents(common, 'property');
+  assert.deepEqual([c.property_type, c.property_usage_type], ['LandParcel', 'ResidentialCommonElementsAreas']);
+  assert.equal(rels(common, 'property_has_address').length, 1);
+  // a common area with an improvement value (a pool, a clubhouse) is not unimproved land: type kept, no numberless address
+  const pool = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE RD', PROPCLAS: '120', PCDESC: 'Residential Common Area',
+    DWLGVAL1: '0', OTHVAL1: '25000' }), [], land({ PIN: pid })), pid);
+  assert.equal(ents(pool, 'property')[0].property_type, 'ResidentialCommonElementsAreas');
+  assert.equal(rels(pool, 'property_has_address').length, 0);
+  assert.equal(pool.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+  // vacant class with a building record: type kept
+  const built = buildGroup(cap(pid, roll({ PIN: pid, PROPERTYSTREET: 'EXAMPLE RD', PROPCLAS: '100', PCDESC: 'Vacant Residential' }),
+    [imp({ PIN: pid })], land({ PIN: pid })), pid);
+  assert.equal(ents(built, 'property')[0].property_type, 'VacantLand');
+  assert.equal(rels(built, 'property_has_address').length, 0);
 });
 
 test('land parcel with no house number: published with street_number null (option A); nothing invented', () => {
