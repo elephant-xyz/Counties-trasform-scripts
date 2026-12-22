@@ -24,6 +24,7 @@ handler reads the raw rows in the zip instead of a pre-joined `rows.ndjson.gz`, 
 |---|---|---|---|
 | `cama` | `cama/bulk/01dfcf12…/PropertyData.zip` (+ receipts) | member `PropertyData(Delimited).txt`: TAD "Property Data", pipe delimited with a header line, one row per account and deed instrument | `GET https://www.tad.org/content/data-download/PropertyData%28Delimited%29.ZIP` |
 | `cama` | `cama/bulk/18729dba…/TP_All_Taxing_Units.zip` (+ receipts) | member `<date>_2026_APPRAISAL_INFO.TXT` (~14 GB, fixed width, True Prodigy Legacy 8.0 export, layout `TP_Legacy8.0.32-AppraisalExportLayout.xlsx` sheet "Property") | `GET https://www.tad.org/content/data-download/000_Tarrant_All_Taxing_Units.zip` |
+| `cama` | the same `TP_All_Taxing_Units.zip` | members `<date>_2026_APPRAISAL_IMPROVEMENT_INFO.TXT` (file #7, 104 MB), `…_IMPROVEMENT_DETAIL.TXT` (#8, 1.7 GB) and `…_IMPROVEMENT_DETAIL_ATTR.TXT` (#9, 421 MB), fixed width, sheets "Improvement", "ImprovementDetail", "ImprovementDetailAttributes" | the same GET |
 | `gis-parcels` | `gis-parcels/bulk/c0896b36…/` | `pages/page-NNNN.json.gz`: TAD `OD_Parcels` MapServer layer 0, 349 pages of 2,000 OBJECTIDs, each with its page receipt | each page's own ArcGIS query URL |
 | `registered-seeds` | `registered-seeds/<county group cid>/` (`receipt.json` + `registered-seeds.ndjson.gz`) | the Seed and the published geometry of every property in the Atlas County group (`_shared/registered-seeds/build.py --geometry`) | the Atlas group in `receipt.source` |
 
@@ -39,7 +40,8 @@ against its page receipt's sha256, before anything is read.
   accounts.
 - **Parcel ID:** `Account_Num`, zero-padded to TAD's 8 digits (`03408744`). It is the `parcel_identifier` and the
   zip name.
-- **True Prodigy:** `prop_id` (cols 1-12) as a number equals `Account_Num`. Every row of the account is kept. The
+- **True Prodigy:** `prop_id` (cols 1-12) as a number equals `Account_Num`, in APPRAISAL_INFO and the three
+  improvement files. Every row of the account is kept. The
   handler takes the first row's situs. A later row with a different situs and a higher `sup_num` replaces it
   (fetch.mjs `pack`).
 - **Geometry:** OD_Parcels `TAXPIN` = the first PropertyData row's `GIS_Link`. Condo units, improvement-only accounts
@@ -52,7 +54,7 @@ against its page receipt's sha256, before anything is read.
 | `parcel.json`, `address.json` | the Seed: the registered Seed for a published account, else the handler's own `seedFor()`; without `request_identifier` and `source_http_request` (lexicon #225) |
 | `source_http_request.json` | the Seed's request (its parcel's: the PropertyData GET) |
 | `captures.json` | `{captures: [{name, path, provenance}], seed: {registered, property_cid, source, address_request?}}` (`address_request`: the Seed address's own request when it is not the parcel's, e.g. the True Prodigy GET): per source, the request, capture id and time, Oracle prepare key, sha256, zip member, Last-Modified; `seed.source` is the lookup's `receipt.source` and sha256 |
-| `captures/cama.json` | `{parcel_identifier, source, records: {property_data: {header, rows}, appraisal_info: {rows}}}`: the account's verbatim lines |
+| `captures/cama.json` | `{parcel_identifier, source, records: {property_data: {header, rows}, appraisal_info: {rows}, improvement_info: {rows}, improvement_detail: {rows}, improvement_detail_attr: {rows}}}`: the account's verbatim lines (a zip split before 22 Dec 2026 has no improvement records and gets no structure, utility or layout) |
 | `captures/gis-parcels.json` | `{parcel_identifier, source, records: [{page, request, response_sha256, attributes, geometry}]}`: the verbatim features |
 | `captures/registered-geometry.json` | `{parcel_identifier, property_cid, source, geometry: [object]}`: the property's published geometry objects (registered Seed with published geometry only) |
 
@@ -164,6 +166,41 @@ Compared with the published groups (1,000 random accounts):
   property is not linked to an address. The lexicon rejects a linked address with no street parts, and the Seed still
   links the address to the parcel. Published groups linked it.
 
+### Structure, utility and layouts (22 Dec 2026)
+
+From the True Prodigy improvement files, rows of the roll year only (`prop_val_yr` = `Appraisal_Year`), citing the
+True Prodigy export's request:
+
+- `structure_1` (`property_has_structure`): from the feature rows (file #9, `imprv_attr_desc|imprv_attr_cd`) whose code
+  names a lexicon value outright: `ExtWall` Brick / Stone / StuccoSidi / StucMasonr / VinylSidin / WoodSiding /
+  ConcFbSidi / ConcreteBl / Metal / CorrPanel / Glass / Log and `ExtCover` ConcreteBl / Metal / Log ->
+  `exterior_wall_material_primary`; `FloorType` Carpet / Hardwood / Linoleum -> `flooring_material_primary`;
+  `Foundation` ConcSlab -> Slab on Grade + Poured Concrete, PierBeamJo -> Pier and Beam; `IntWall` SheetRock / Plaster /
+  WoodPanel / Metal -> `interior_wall_surface_material_primary`, Painted -> `interior_wall_finish_primary`, WallPaper ->
+  `interior_wall_finish_secondary`; `RoofMaterial` BuiltUp / WoodShake -> `roof_covering_material`, Comp / Metal / Tile /
+  WoodShake -> `roof_material_type`; `RoofType` Flat / Gable / Hip / Mansard / Gambrel / Shed -> `roof_design_type`;
+  improvement type `ResSFAttac` -> `attachment_type` Attached. A field is written only when every mapped row of the
+  account agrees (`structure_conflict_<field>` otherwise). Not mapped (no exact lexicon value): residential `ExtCover`
+  Masonry / Frame / MultiMat (most houses), `FloorType` TileTerraz / Vinyl / Concrete, default and Unassigned codes.
+- `utility_1` (`property_has_utility`): `CentralHeatAir` CentralHea -> `heating_system_type` Central, CentralAir ->
+  `cooling_system_type` CentralAir; `HeatCool` PackageUni -> `hvac_system_configuration` PackagedUnit.
+- `layout_<n>` (`property_has_layout`), one per detail row (file #8) of a mapped type, with its area
+  (`size_square_feet`; `livable_area_sq_ft` for the living area) and `built_year`: ResMain / ResMH Living Area, ResG
+  Attached Garage, ResDG / DetachGar Detached Garage, ResCP Carport, ResP Porch, ResEP Enclosed Porch, PorchScree
+  Screened Porch, ResSW / SwimPool Pool Area, ResSS Shed, ResSR Storage Room, ResGH Greenhouse, ResB / BasementUn
+  Basement, AtticUnfin Attic. Other detail types (additions, converted garages, commercial segments, fences, paving)
+  have no lexicon space type and are counted (`layout_detail_not_mapped_<code>`).
+- TAD exports `Rooms: Bedrooms`, `Rooms: Bathrooms` and `NoOfUnits` rows without a count (the code is the attribute's
+  name), and PropertyData's room columns are blank: bedroom and bathroom counts are in no TAD bulk file.
+
+### History (not in the archived files)
+
+The archived roll is one year: one `tax` (2026) and the current owner's deed. TAD's prior certified rolls are free
+downloads in the same PropertyData layout, `https://www.tad.org/content/data-download/PropertyData_<YYYY>(Certified).ZIP`
+for 2014-2025 (72-83 MB zipped each), with `PropertyDataSupplemental_<R|C|P|M>_<YYYY>(Certified).ZIP` (2020-2025,
+`LastSaleDate`). Archived as further `cama` captures they would give twelve more tax years and each year's owner and
+deed. TAD publishes no deed or sales chain (the County Clerk's records hold it).
+
 ## Mapped work (`package --record-work`)
 
 The handler tells elephant-cli where each written field was read (`ctx.map(capture, keys, {entity, field})`), so
@@ -198,10 +235,8 @@ APPRAISAL_INFO member streams in about 30 s. A full county (~726k accounts) need
 
 ## Known gaps and quirks
 
-- **Not mapped yet:** the True Prodigy improvement (`APPRAISAL_IMPROVEMENT_INFO/DETAIL/DETAIL_ATTR`), land-detail,
-  sketch and taxing-unit (`APPRAISAL_ENTITY_INFO`, 25 GB) files. They could feed `structure`, `layout` and
-  `tax_jurisdiction`, but TAD's improvement type and attribute codes need a reviewed code table first. None of these
-  were in the published group, so nothing published is lost.
+- **Not mapped yet:** the True Prodigy land-detail, sketch and taxing-unit (`APPRAISAL_ENTITY_INFO`, 25 GB) files
+  (`tax_jurisdiction`, lot front/depth). The improvement files are mapped since 22 Dec 2026 (above).
 - PropertyData's bedroom, bathroom, garage, heat/air and structure-count columns are empty on R/C rows (layout: "no
   longer used"). `Swimming_Pool_Ind` has no home in the classes written.
 - Unparsed owner names are not written: ETAL, four or more tokens, or mixed `&` and "and" (~5% of accounts; see

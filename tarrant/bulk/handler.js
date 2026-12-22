@@ -622,6 +622,12 @@ export const TP_FIELDS = {
 };
 const tpCut = (line, [s, l]) => line.slice(s - 1, s - 1 + l).trim();
 export const tpRecord = (line) => Object.fromEntries(Object.entries(TP_FIELDS).map(([k, v]) => [k, tpCut(line, v)]));
+// File #7 Improvements, #8 Improvement Detail, #9 Improvement Features (same workbook, sheets Improvement,
+// ImprovementDetail, ImprovementDetailAttributes): 1-based start, length. Only these columns are read.
+export const TP_IMPROVEMENT_FIELDS = { prop_id: [1, 12], prop_val_yr: [13, 4], imprv_id: [17, 12], imprv_type_cd: [29, 10], imprv_type_desc: [39, 25], imprv_state_cd: [64, 5] };
+export const TP_DETAIL_FIELDS = { prop_id: [1, 12], prop_val_yr: [13, 4], imprv_id: [17, 12], imprv_det_id: [29, 12], imprv_det_type_cd: [41, 10], imprv_det_type_desc: [51, 25], imprv_det_class_cd: [76, 10], yr_built: [86, 4], imprv_det_area: [94, 15] };
+export const TP_ATTR_FIELDS = { prop_id: [1, 12], prop_val_yr: [13, 4], imprv_id: [17, 12], imprv_det_id: [29, 12], imprv_attr_id: [41, 12], imprv_attr_desc: [53, 25], imprv_attr_cd: [78, 10] };
+export const tpCols = (fields) => (line) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, tpCut(line, v)]));
 const SITUS_KEYS = ['situs_num', 'situs_street_prefx', 'situs_street', 'situs_street_suffix', 'situs_unit', 'situs_city', 'situs_zip'];
 
 // The capture files of one parcel -> the record the original transform read (fetch.mjs `pack`):
@@ -655,7 +661,21 @@ export function buildRecord(caps, pid) {
     if (!gl || str(f.attributes.TAXPIN) !== gl) throw new Error(`OD_Parcels feature TAXPIN ${f.attributes.TAXPIN} does not match GIS_Link ${gl} of ${pid}`);
     geometries.push({ request_url: f.request.url, rings: (f.geometry && f.geometry.rings) || [], at: i });
   });
+  // True Prodigy improvements of the account (split since 22 Dec 2026; older zips have none): rows of the roll year
+  // only (prop_val_yr = Appraisal_Year); `at` is the row's index in its records list.
+  const rollYear = str(rows[0].Appraisal_Year);
+  const impRows = (key, fields) => ((cama.records[key] && cama.records[key].rows) || []).map((line, at) => {
+    const r = tpCols(fields)(line);
+    if (pad(String(Number(r.prop_id))) !== pid) throw new Error(`${key} row for ${r.prop_id} in ${pid}`);
+    return { ...r, at };
+  }).filter((r) => !rollYear || r.prop_val_yr === rollYear);
+  const improvements = cama.records.improvement_detail ? {
+    request_url: src.improvement_detail.request.url, request_method: src.improvement_detail.request.method || 'GET',
+    info: impRows('improvement_info', TP_IMPROVEMENT_FIELDS), detail: impRows('improvement_detail', TP_DETAIL_FIELDS),
+    attr: impRows('improvement_detail_attr', TP_ATTR_FIELDS),
+  } : null;
   return {
+    improvements,
     account: rows[0].Account_Num,
     // at: where the rows sit in the cama capture (their index in records.property_data.rows / appraisal_info.rows)
     appraisal: { request_url: src.property_data.request.url, request_method: src.property_data.request.method || 'GET', rows, at: rows.map((r) => all.indexOf(r)) },
@@ -774,6 +794,126 @@ export function instrument(a) {
   }
   if (book && page && /\d/.test(book) && !/^0+$/.test(book) && !/^0+$/.test(page)) { out.book = String(Number(book)) === 'NaN' ? book : String(Number(book)); out.page = String(Number(page)) === 'NaN' ? page : String(Number(page)); delete out.volume; }
   return Object.keys(out).length ? out : null;
+}
+
+// ============ structure, utility, layout (True Prodigy improvement files #7-#9, added 22 Dec 2026) ============
+// TAD's codes (IMPROVEMENT_DETAIL_ATTR imprv_attr_desc / imprv_attr_cd) -> lexicon values, only where the code names
+// the lexicon value outright. A code with no exact lexicon value (residential ExtCover Masonry / Frame / MultiMat,
+// FloorType TileTerraz, HeatCool CompHVAC, ...) is not mapped. A field gets a value only when every mapped feature row
+// of the account agrees on it (two buildings with different walls: null). TAD exports no count with its
+// Rooms / NoOfUnits rows (the attribute code is the attribute's name), so bedrooms, bathrooms and units are not
+// available.
+export const ATTR_STRUCTURE = {
+  'ExtWall|Brick': { exterior_wall_material_primary: 'Brick' },
+  'ExtWall|Stone': { exterior_wall_material_primary: 'Natural Stone' },
+  'ExtWall|StuccoSidi': { exterior_wall_material_primary: 'Stucco' },
+  'ExtWall|StucMasonr': { exterior_wall_material_primary: 'Stucco' },
+  'ExtWall|VinylSidin': { exterior_wall_material_primary: 'Vinyl Siding' },
+  'ExtWall|WoodSiding': { exterior_wall_material_primary: 'Wood Siding' },
+  'ExtWall|ConcFbSidi': { exterior_wall_material_primary: 'Fiber Cement Siding' },
+  'ExtWall|ConcreteBl': { exterior_wall_material_primary: 'Concrete Block' },
+  'ExtWall|Metal': { exterior_wall_material_primary: 'Metal Siding' },
+  'ExtWall|CorrPanel': { exterior_wall_material_primary: 'Metal Siding' },
+  'ExtWall|Glass': { exterior_wall_material_primary: 'Curtain Wall' },
+  'ExtWall|Log': { exterior_wall_material_primary: 'Log' },
+  'ExtCover|ConcreteBl': { exterior_wall_material_primary: 'Concrete Block' },
+  'ExtCover|Metal': { exterior_wall_material_primary: 'Metal Siding' },
+  'ExtCover|Log': { exterior_wall_material_primary: 'Log' },
+  'FloorType|Carpet': { flooring_material_primary: 'Carpet' },
+  'FloorType|Hardwood': { flooring_material_primary: 'Solid Hardwood' },
+  'FloorType|Linoleum': { flooring_material_primary: 'Linoleum' },
+  'Foundation|ConcSlab': { foundation_type: 'Slab on Grade', foundation_material: 'Poured Concrete' },
+  'Foundation|PierBeamJo': { foundation_type: 'Pier and Beam' },
+  'IntWall|SheetRock': { interior_wall_surface_material_primary: 'Drywall' },
+  'IntWall|Plaster': { interior_wall_surface_material_primary: 'Plaster' },
+  'IntWall|WoodPanel': { interior_wall_surface_material_primary: 'Wood Paneling' },
+  'IntWall|Metal': { interior_wall_surface_material_primary: 'Metal Panels' },
+  'IntWall|Painted': { interior_wall_finish_primary: 'Paint' },
+  'IntWall|WallPaper': { interior_wall_finish_secondary: 'Wallpaper' },
+  'RoofMaterial|BuiltUp': { roof_covering_material: 'Built-Up Roof' },
+  'RoofMaterial|Comp': { roof_material_type: 'Composition' },
+  'RoofMaterial|Metal': { roof_material_type: 'Metal' },
+  'RoofMaterial|Tile': { roof_material_type: 'Tile' },
+  'RoofMaterial|WoodShake': { roof_covering_material: 'Wood Shake', roof_material_type: 'Wood' },
+  'RoofType|Flat': { roof_design_type: 'Flat' },
+  'RoofType|Gable': { roof_design_type: 'Gable' },
+  'RoofType|Hip': { roof_design_type: 'Hip' },
+  'RoofType|Mansard': { roof_design_type: 'Mansard' },
+  'RoofType|Gambrel': { roof_design_type: 'Gambrel' },
+  'RoofType|Shed': { roof_design_type: 'Shed' },
+};
+export const ATTR_UTILITY = {
+  'CentralHeatAir|CentralHea': { heating_system_type: 'Central' },
+  'CentralHeatAir|CentralAir': { cooling_system_type: 'CentralAir' },
+  'HeatCool|PackageUni': { hvac_system_configuration: 'PackagedUnit' },
+};
+// Improvement type (IMPROVEMENT_INFO imprv_type_cd) -> structure: TAD's attached single-family type.
+const IMPROVEMENT_STRUCTURE = { ResSFAttac: { attachment_type: 'Attached' } };
+// Improvement detail type (IMPROVEMENT_DETAIL imprv_det_type_cd) -> layout space; [space_type, is_finished, is_exterior]
+export const DETAIL_LAYOUT = {
+  ResMain: ['Living Area', true, false], ResMH: ['Living Area', true, false],
+  ResG: ['Attached Garage', false, false], ResDG: ['Detached Garage', false, false], DetachGar: ['Detached Garage', false, false],
+  ResCP: ['Carport', false, true], ResP: ['Porch', false, true], ResEP: ['Enclosed Porch', false, false],
+  PorchScree: ['Screened Porch', false, true], ResSW: ['Pool Area', false, true], SwimPool: ['Pool Area', false, true],
+  ResSS: ['Shed', false, true], ResSR: ['Storage Room', false, false], ResGH: ['Greenhouse', false, true],
+  ResB: ['Basement', true, false], BasementUn: ['Basement', false, false], AtticUnfin: ['Attic', false, false],
+};
+const STRUCTURE_REQUIRED = ['architectural_style_type', 'attachment_type', 'exterior_wall_material_primary', 'exterior_wall_material_secondary',
+  'exterior_wall_condition', 'exterior_wall_insulation_type', 'flooring_material_primary', 'flooring_material_secondary',
+  'subfloor_material', 'flooring_condition', 'interior_wall_structure_material', 'interior_wall_surface_material_primary',
+  'interior_wall_surface_material_secondary', 'interior_wall_finish_primary', 'interior_wall_finish_secondary',
+  'interior_wall_condition', 'roof_covering_material', 'roof_underlayment_type', 'roof_structure_material',
+  'roof_design_type', 'roof_condition', 'roof_age_years', 'gutters_material', 'gutters_condition', 'roof_material_type',
+  'foundation_type', 'foundation_material', 'foundation_waterproofing', 'foundation_condition',
+  'ceiling_structure_material', 'ceiling_surface_material', 'ceiling_insulation_type', 'ceiling_height_average',
+  'ceiling_condition', 'exterior_door_material', 'interior_door_material', 'window_frame_material',
+  'window_glazing_type', 'window_operation_type', 'window_screen_material', 'primary_framing_material',
+  'secondary_framing_material', 'structural_damage_indicators'];
+const UTILITY_REQUIRED = ['cooling_system_type', 'heating_system_type', 'public_utility_type', 'sewer_type', 'water_source_type',
+  'plumbing_system_type', 'plumbing_system_type_other_description', 'electrical_panel_capacity', 'electrical_wiring_type',
+  'hvac_condensing_unit_present', 'electrical_wiring_type_other_description', 'solar_panel_type', 'solar_panel_type_other_description',
+  'smart_home_features', 'smart_home_features_other_description', 'hvac_unit_condition', 'hvac_unit_issues'];
+const LAYOUT_NULLS = ['flooring_material_type', 'has_windows', 'window_design_type', 'window_material_type', 'window_treatment_type',
+  'furnished', 'paint_condition', 'flooring_wear', 'clutter_level', 'visible_damage', 'countertop_material',
+  'cabinet_style', 'fixture_finish_quality', 'design_style', 'natural_light_quality', 'decor_elements', 'pool_type',
+  'pool_equipment', 'spa_type', 'safety_features', 'view_type', 'lighting_features', 'condition_issues', 'pool_condition',
+  'pool_surface_type', 'pool_water_quality'];
+
+// rows: [{row, values: {field: value}}] -> {fields: {field: value}, from: {field: [row]}}: a field whose rows disagree is left out
+function agreed(rows) {
+  const vals = {}; const from = {};
+  for (const { row, values } of rows) for (const [k, v] of Object.entries(values)) { (vals[k] = vals[k] || new Set()).add(v); (from[k] = from[k] || []).push(row); }
+  const fields = {}; const used = {};
+  for (const [k, set] of Object.entries(vals)) if (set.size === 1) { fields[k] = [...set][0]; used[k] = from[k]; }
+  return { fields, from: used, conflicts: Object.keys(vals).filter((k) => vals[k].size > 1) };
+}
+
+// The account's improvement rows -> structure, utility and layout fields, each with the rows it was read from.
+export function improvementRecords(imp, stats = {}) {
+  if (!imp) { bump(stats, 'improvements_not_in_input'); return { structure: null, utility: null, layouts: [] }; }
+  const st = []; const ut = [];
+  for (const a of imp.attr) {
+    const key = `${a.imprv_attr_desc}|${a.imprv_attr_cd}`;
+    if (ATTR_STRUCTURE[key]) st.push({ row: ['improvement_detail_attr', a.at], values: ATTR_STRUCTURE[key] });
+    else if (ATTR_UTILITY[key]) ut.push({ row: ['improvement_detail_attr', a.at], values: ATTR_UTILITY[key] });
+  }
+  for (const i of imp.info) if (IMPROVEMENT_STRUCTURE[i.imprv_type_cd]) st.push({ row: ['improvement_info', i.at], values: IMPROVEMENT_STRUCTURE[i.imprv_type_cd] });
+  const s = agreed(st); const u = agreed(ut);
+  for (const k of s.conflicts) bump(stats, `structure_conflict_${k}`);
+  for (const k of u.conflicts) bump(stats, `utility_conflict_${k}`);
+  const layouts = [];
+  for (const d of imp.detail) {
+    const m = DETAIL_LAYOUT[d.imprv_det_type_cd];
+    if (!m) { bump(stats, `layout_detail_not_mapped_${d.imprv_det_type_cd || 'blank'}`); continue; }
+    const area = num(d.imprv_det_area); const yr = num(d.yr_built);
+    layouts.push({ at: d.at, space_type: m[0], is_finished: m[1], is_exterior: m[2], size_square_feet: area != null && area > 0 ? area : null,
+      built_year: yr != null && yr >= 1700 && yr <= 2100 ? yr : null });
+  }
+  return {
+    structure: Object.keys(s.fields).length ? s : null,
+    utility: Object.keys(u.fields).length ? u : null,
+    layouts,
+  };
 }
 
 // TAD city codes (layout Appendix B) -> municipality, read from the situs record's taxing units.
@@ -939,6 +1079,37 @@ export function transformRecord(rec, id, stats = {}, notes = []) {
       if (!byKind[kind].length) continue;
       county[`sales_history_has_${kind}`] = byKind[kind].map((f) => rel(`relationship_sales_history_1_${f}`, 'sales_history_1.json', f));
       if (mail) county[`${kind}_has_mailing_address`] = byKind[kind].map((f) => rel(`relationship_${f.replace('.json', '')}_mailing_address.json`, f, 'address_2.json'));
+    }
+  }
+
+  // structure, utility, layouts: the True Prodigy improvement files (cite the True Prodigy export's request).
+  const imp = improvementRecords(rec.improvements, stats);
+  if (rec.improvements && (imp.structure || imp.utility || imp.layouts.length)) {
+    const iBase = { source_http_request: sourceRequest(rec.improvements.request_url, rec.improvements.request_method) };
+    const rowPath = ([key, at]) => ['records', key, 'rows', at];
+    const noteRows = (file, from) => { for (const [field, rowsFrom] of Object.entries(from)) for (const r of rowsFrom) notes.push({ file, capture: CAMA, path: rowPath(r), fields: [field] }); };
+    if (imp.structure) {
+      files['structure_1.json'] = { ...iBase, ...nulls(STRUCTURE_REQUIRED), ...imp.structure.fields };
+      county.property_has_structure = rel('relationship_property_structure_1.json', 'property.json', 'structure_1.json');
+      noteRows('structure_1', imp.structure.from);
+      bump(stats, 'structure_written');
+    }
+    if (imp.utility) {
+      files['utility_1.json'] = { ...iBase, ...nulls(UTILITY_REQUIRED), ...imp.utility.fields };
+      county.property_has_utility = rel('relationship_property_utility_1.json', 'property.json', 'utility_1.json');
+      noteRows('utility_1', imp.utility.from);
+      bump(stats, 'utility_written');
+    }
+    if (imp.layouts.length) {
+      county.property_has_layout = imp.layouts.map((l, i) => {
+        const f = `layout_${i + 1}`;
+        files[`${f}.json`] = { ...iBase, space_type: l.space_type, space_type_index: String(i + 1), size_square_feet: l.size_square_feet,
+          ...(l.space_type === 'Living Area' && l.size_square_feet != null ? { livable_area_sq_ft: Math.round(l.size_square_feet) } : {}),
+          built_year: l.built_year, is_finished: l.is_finished, is_exterior: l.is_exterior, ...nulls(LAYOUT_NULLS) };
+        notes.push({ file: f, capture: CAMA, path: ['records', 'improvement_detail', 'rows', l.at], fields: null, except: ['space_type_index'] });
+        return rel(`relationship_property_layout_${i + 1}.json`, 'property.json', `${f}.json`);
+      });
+      bump(stats, 'layouts_written', imp.layouts.length);
     }
   }
 
