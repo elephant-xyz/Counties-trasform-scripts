@@ -146,19 +146,26 @@ test('multi-sale: transfer chain, latest sale merged, duplicate rows read once',
   assert.equal(e[deed3.to].book, '26500');
 });
 
-test('condo unit: Condominium estate; address repair needs a unit', () => {
+test('condo unit: Condominium estate with a unit; no unit in the Seed or the master points: address written, estate and form held', () => {
   const pid = '10000003';
-  const gis = [gisRow(pid, { landuse_description: 'CONDOMINIUM', lusecode: 'R300', condo_town_flag: 1, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES', address: '200 TOWER ST CHARLOTTE NC' })];
+  const gis = [gisRow(pid, { landuse_description: 'CONDOMINIUM', lusecode: 'R300', condo_town_flag: 1, bldgtype: 'RESIDENTIAL CONDOMINIUM < 7 STORIES', address: '200 TOWER ST CHARLOTTE NC', legaldesc: 'UNIT 12 TOWER CONDOS' })];
   const stats = {};
   const g = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '200 TOWER ST CHARLOTTE NC', landuse_description: 'CONDOMINIUM' })] }), pid, stats);
   const e = byName(g);
+  // decision of 22 Dec, as Clark #997 / Cobb #1009: the unit-less postal address is written and the condo markers the
+  // lexicon ties to a unit are held; property_type and usage are kept; the legal's UNIT 12 is never taken
   assert.equal(e.property.property_type, 'Condominium');
-  assert.equal(e.property.ownership_estate_type, 'Condominium');
-  assert.equal(e.property.structure_form, 'ApartmentUnit');
-  assert.equal(e.address_1, undefined);
-  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+  assert.equal(e.property.ownership_estate_type, null);
+  assert.equal(e.property.structure_form, null);
+  assert.equal(e.address_1.street_number, '200');
+  assert.equal(e.address_1.unit_identifier ?? null, null);
+  assert.equal(relsOf(g, 'property_has_address').length, 1);
+  assert.equal(stats.condo_estate_held_no_unit, 1);
+  assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
   const g2 = buildGroup(caps(pid, { gis, cama: [camaRow(pid, { location_address: '200 TOWER ST UNIT 5 CHARLOTTE NC' })] }), pid, {});
   assert.equal(byName(g2).address_1.unit_identifier, '5');
+  assert.equal(byName(g2).property.ownership_estate_type, 'Condominium');
+  assert.equal(byName(g2).property.structure_form, 'ApartmentUnit');
 });
 
 test('condo-type buildings on a non-condo lot: not an apartment unit, site address linked', () => {
@@ -177,12 +184,21 @@ test('condo-type buildings on a non-condo lot: not an apartment unit, site addre
   assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
 });
 
-test('repairSiteAddress: structure_form ApartmentUnit or Loft needs a unit, as the lexicon does', () => {
+test('repairSiteAddress: structure_form ApartmentUnit or Loft needs a unit, as the lexicon does; with none anywhere it is held', () => {
   const seed = { address: { unnormalized_address: '210 EXAMPLE RD CHARLOTTE NC', city_name: 'CHARLOTTE', source_http_request: null, request_identifier: '10000014' } };
   for (const structure_form of ['ApartmentUnit', 'Loft']) {
-    const stats = {};
-    assert.equal(repairSiteAddress(seed, { property_type: 'SingleFamily', structure_form }, [], stats), null);
-    assert.equal(stats.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+    const stats = {}; const prop = { property_type: 'Condominium', structure_form, ownership_estate_type: 'Condominium' };
+    assert.equal(repairSiteAddress(seed, prop, [], stats).street_number, '210');
+    assert.deepEqual([prop.structure_form, prop.ownership_estate_type, stats.condo_estate_held_no_unit], [null, null, 1]);
+    // a property_type Unit needs its unit whatever the estate or form: refused, nothing held
+    const s2 = {}; const unit = { property_type: 'Unit', structure_form, ownership_estate_type: 'Condominium' };
+    assert.equal(repairSiteAddress(seed, unit, [], s2), null);
+    assert.deepEqual([unit.structure_form, unit.ownership_estate_type, s2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND], [structure_form, 'Condominium', 1]);
+    // master points naming a unit at this street address (not this parcel's one): refused, nothing held
+    const s3 = {}; const p3 = { property_type: 'Condominium', structure_form, ownership_estate_type: 'Condominium' };
+    const pts = [{ attributes: { address: '210 EXAMPLE RD 1', txt_addr_unit: '1' } }, { attributes: { address: '210 EXAMPLE RD 2', txt_addr_unit: '2' } }];
+    assert.equal(repairSiteAddress(seed, p3, pts, s3), null);
+    assert.deepEqual([p3.ownership_estate_type, s3.address_repair_reason_UNIT_REQUIRED_NOT_FOUND], ['Condominium', 1]);
   }
   assert.equal(repairSiteAddress(seed, { property_type: 'SingleFamily', structure_form: 'SingleFamilyDetached' }, [], {}).street_number, '210');
 });
