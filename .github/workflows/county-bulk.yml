@@ -7,6 +7,7 @@ on:
       - "bexar/scripts/**"
       - "bexar/fixtures/bcad/**"
       - "harris/bulk/**"
+      - "clark/bulk-atlas/**"
       - "maricopa/bulk/**"
       - "collin/bulk/**"
       - "tarrant/bulk/**"
@@ -33,6 +34,8 @@ jobs:
         run: node --test bulk/test/*.test.mjs
       - name: Bexar (glued page scripts, replayed on the BCAD fixture)
         run: BEXAR_BCAD_FIXTURE="$PWD/bexar/fixtures/bcad" node --test bexar/scripts/data_extractor.test.js
+      - name: Clark (atlas-county-group)
+        run: node --test clark/bulk-atlas/test/*.test.mjs
       - name: Harris
         run: node --test harris/bulk/test/*.test.mjs
       - name: Maricopa
@@ -55,5 +58,7 @@ jobs:
         run: node --test duval/bulk/test/*.test.mjs
       - name: Hillsborough address-repair block is the synced master
         run: node hillsborough/bulk/sync-address.mjs --check
+      - name: Clark address-repair block is the synced master
+        run: node clark/bulk-atlas/sync-address.mjs --check
       - name: Address-repair blocks are the synced master
         run: node _shared/address-repair/sync.mjs --check
