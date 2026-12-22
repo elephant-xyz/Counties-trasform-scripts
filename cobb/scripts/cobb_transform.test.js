@@ -454,3 +454,16 @@ test("with elephant-cli map, a value the page shows twice is mapped from both pl
   // a buyer who is not the owner is read from the grantee alone
   assert.deepEqual(mapCalls.filter((c) => c.target.entity === "person_1" && c.target.field === "last_name").map((c) => c.text), ["ROE RICHARD"]);
 });
+
+test("a building/unit slash pair keeps both parts as the unit (BLDG/UNIT 600/630, SUITE/UNIT 4/2)", () => {
+  for (const [situs, unit] of [["3225 TEST RD BLDG/UNIT 600/630", "600 UNIT 630"], ["625 TEST LN SUITE/UNIT 4/2", "4 UNIT 2"]]) {
+    const out = run(page({ situs, luc: "106", cls: "R3", desc: "Residential condominium" }));
+    assert.equal(out["property.json"].ownership_estate_type, "Condominium", situs);
+    assert.ok(out["address_1.json"], situs);
+    assert.equal(out["address_1.json"].unit_identifier, unit, situs);
+    assert.equal(out["address_1.json"].street_name, "TEST", situs);
+  }
+  // a single designator is unchanged
+  const one = run(page({ situs: "100 TEST ST UNIT 5", luc: "106", cls: "R3", desc: "Residential condominium" }));
+  assert.equal(one["address_1.json"].unit_identifier, "5");
+});

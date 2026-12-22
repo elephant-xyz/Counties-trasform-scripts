@@ -428,8 +428,17 @@ const ADDRESS_NULLS = Object.fromEntries(["street_number", "street_pre_direction
 // { fields, reason } with the parts still known. A street with no house number ("0 SAMPLE RD", or no number at all) is
 // split by the same rules after a stand-in number that is dropped again, so street_number stays null. Any other
 // reason keeps no street part.
+// Cobb prints a building and a unit as one slash pair ("3225 SHALLOWFORD RD BLDG/UNIT 600/630", "SUITE/UNIT 4/2"):
+// the same two parts as "BLDG 600 UNIT 630", which the shared rules read as unit "600 UNIT 630". Tried only for a text
+// that does not parse as printed, so no address that parses today changes; nothing is added or dropped.
+const UNIT_WORD = "APT|APARTMENT|UNIT|STE|SUITE|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|LOT|DEPT";
+const SLASH_PAIR = new RegExp(`\\b(${UNIT_WORD})/(${UNIT_WORD})\\s+([A-Z0-9]+)/([A-Z0-9]+)\\b`, "i");
 function streetParts(text, hint) {
-  const p = parseAddress(text, hint);
+  let p = parseAddress(text, hint);
+  if (p.status !== "parsed" && SLASH_PAIR.test(String(text || ""))) {
+    const q = parseAddress(String(text).replace(SLASH_PAIR, "$1 $3 $2 $4"), hint);
+    if (q.status === "parsed") p = q;
+  }
   if (p.status === "parsed") return { fields: p.fields, reason: null };
   let fields = {};
   if (p.reason === "NO_HOUSE_NUMBER") {
