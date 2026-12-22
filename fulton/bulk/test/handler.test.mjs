@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync, inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT, ownersOf, mailingAddress, outerRings } from '../handler.js';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT, ownersOf, coOwnerForm, mailingAddress, outerRings } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -590,14 +590,23 @@ test('ownersOf: companies as written, people LAST FIRST [MIDDLE], a co-owner onl
   assert.deepEqual(names('SAMPLE JOHN SAMPLE MARY B'), ['John Sample', 'Mary B Sample']);
   assert.deepEqual(names('MC EXAMPLE ANN & MC EXAMPLE BOB'), ['Ann Mc Example', 'Bob Mc Example']);
   assert.deepEqual(names('SAMPLE JANE  ET AL '), ['Jane Sample']);
-  assert.deepEqual(names('SAMPLE JANE MRS & ROE'), ['Mrs. Jane Sample']);
+  assert.deepEqual(names('SAMPLE JANE MRS & MARY'), ['Mrs. Jane Sample', 'Mary Sample']);
   assert.deepEqual(names('EXAMPLE HOLDINGS LLC '), ['EXAMPLE HOLDINGS LLC']);
   assert.deepEqual(names('JANE SAMPLE REVOCABLE TRUST THE '), ['JANE SAMPLE REVOCABLE TRUST THE']);
-  // the surname of "& MARY B" is implied, "& ROE RICHARD" may be a surname or a given name: not written
-  const implied = ownersOf('SAMPLE JOHN Q & MARY B');
-  assert.deepEqual(implied.owners.length, 1);
-  assert.deepEqual(implied.skipped, ['co_owner_surname_not_written']);
-  assert.deepEqual(ownersOf('SAMPLE JOHN & ROE RICHARD').skipped, ['co_owner_surname_not_written']);
+  // a further owner given name first takes the first owner's surname; its own surname first, its own
+  assert.deepEqual(names('SAMPLE JOHN Q & MARY B'), ['John Q Sample', 'Mary B Sample']);
+  assert.deepEqual(names('SAMPLE JOHN & ROE RICHARD'), ['John Sample', 'Richard Roe']);
+  assert.deepEqual(names('SAMPLE JOHN & MC ROE RICHARD A'), ['John Sample', 'Richard A Mc Roe']);
+  assert.deepEqual(names('SAMPLE JOHN & MARY JR'), ['John Sample', 'Mary Sample Jr.']);
+  // which word is the surname cannot be told: not written
+  const unclear = ownersOf('SAMPLE JOHN & MARY ROE');
+  assert.deepEqual(unclear.owners.length, 1);
+  assert.deepEqual(unclear.skipped, ['co_owner_order_unclear']);
+  assert.deepEqual(ownersOf('SAMPLE JOHN & ROE EXAMPLE').skipped, ['co_owner_order_unclear']);
+  assert.deepEqual(ownersOf('SAMPLE JOHN & B').skipped, ['co_owner_order_unclear']);
+  assert.equal(coOwnerForm(['MARY']), 'given_first');
+  assert.equal(coOwnerForm(['ROE', 'RICHARD']), 'surname_first');
+  assert.equal(coOwnerForm(['MARY', 'ROE']), null);
   // not a 1-3 given-name person: not written
   assert.deepEqual(ownersOf('SAMPLE').owners, []);
   assert.deepEqual(ownersOf('SAMPLE A B C D E').owners, []);
