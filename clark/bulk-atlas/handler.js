@@ -1213,7 +1213,7 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
  * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
  */
 export function startsWithHouseNumber(street) {
-  const first = street.split(/\s+/)[0];
+  const first = street.trim().split(/\s+/)[0].toUpperCase(); // `0 5th St` as `0 5TH ST`
   if (!/^\d/.test(first)) return false;
   const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
   if (!m) return true;
@@ -1473,7 +1473,12 @@ export function clarkOwners(line) {
   for (const part of parts.slice(1)) {
     const toks = part.split(/\s+/);
     // given name (and middle) only: the shared last name; otherwise the part is a full LAST FIRST name
-    const o = toks.length <= 2 && !ORG.test(part) ? ownerLine(`${parts[0].split(/\s+/)[0]} ${part}`) : ownerLine(part);
+    let o;
+    if (toks.length <= 2 && !ORG.test(part)) {
+      // the given names parsed after a neutral stand-in surname, then the first owner's whole parsed last name (`DE LA CRUZ`)
+      o = ownerLine(`SURNAME ${part}`);
+      if (o && o.kind === 'person') o = { ...o, last_name: head.last_name };
+    } else o = ownerLine(part);
     if (o && o.kind === 'person') out.push(o);
   }
   return out;
@@ -1664,7 +1669,8 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
     if (!run) throw new Error(`unknown overlay step ${step.step}`);
     run(group, recipe, caps, step, pid, stats);
   }
-  if (pages && (pages.gis || pages.roll)) clarkOverlay(group, pages, stats);
+  // any of the parcel's pages (polygon, roll, Assessor extract, address points) fills what the published group lacks
+  if (pages && (pages.gis || pages.roll || pages.extract || (pages.points && pages.points.length))) clarkOverlay(group, pages, stats);
   if (pages) group.countySitus = countySitus(pages);
   if (h.repair_address !== false) { repairSiteAddress(group, stats); applyCondo(group, stats); }
   addLocation(group, stats);

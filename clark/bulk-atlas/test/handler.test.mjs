@@ -176,6 +176,11 @@ test('option A: a numbered street (0 5TH ST) is the street name; a real house nu
   }
   assert.equal(startsWithHouseNumber('5TH ST'), false);
   assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // the ordinal check is case-insensitive: a lowercase situs keeps its no-number address
+  assert.equal(startsWithHouseNumber('5th St'), false);
+  assert.equal(startsWithHouseNumber('2nd ave'), false);
+  assert.equal(startsWithHouseNumber('2st ave'), true);
+  assert.deepEqual([run('0 5th St, ODESSA, FL 33556').site?.street_number, run('0 5th St, ODESSA, FL 33556').site?.street_name], [null, '5TH']);
   // option A stays limited to LandParcel
   assert.ok(!run('0 5TH ST, ODESSA, FL 33556', 'VacantLand').linked);
 });
@@ -483,6 +488,9 @@ test('situsUnit and clarkOwner read the extract as the Assessor writes it', () =
   const names = (l) => clarkOwners(l).map((o) => o.name || [o.first_name, o.middle_name, o.last_name].filter(Boolean).join(' '));
   assert.deepEqual(names('SCHROEDL ANTHONY B & NANCY'), ['Anthony B Schroedl', 'Nancy Schroedl']);
   assert.deepEqual(names('WILLIAMS ALAN BLAKE & BARRERA ARIANE MARIE'), ['Alan Blake Williams', 'Ariane Marie Barrera']);
+  // a shared multi-word surname is the first owner's whole parsed last name
+  assert.deepEqual(names('DE LA CRUZ JUAN & MARIA'), ['Juan De La Cruz', 'Maria De La Cruz']);
+  assert.deepEqual(names('DE LEON ANA & JOSE L'), ['Ana De Leon', 'Jose L De Leon']);
   assert.deepEqual(names('RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS'), ['RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS']);
 });
 
@@ -543,6 +551,15 @@ test('Clark pages: a condo with no unit in any capture keeps its address without
   // a home that is no condo is untouched
   const home = build({ propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strunit: '' })] }));
   assert.equal(ent(home.g, 'property_1').ownership_estate_type, undefined);
+});
+
+test('Clark pages: the Assessor extract or the address points alone still fill the group (no polygon, no roll)', () => {
+  const extOnly = build({}, pagesOf({ gis: null, roll: null }));
+  assert.equal(ent(extOnly.g, 'address_1').unit_identifier, '2138');
+  assert.equal(ent(extOnly.g, 'property_1').ownership_estate_type, 'Condominium');
+  assert.ok(extOnly.g.entities.some((e) => e.name.startsWith('tax_') && e.obj.tax_year === 2028));
+  const pointsOnly = build({}, pagesOf({ gis: null, roll: null, ext: null, xapo: [pointRow()] }));
+  assert.equal(ent(pointsOnly.g, 'address_1').unit_identifier, '2138');
 });
 
 test('Clark pages: a parcel Atlas published without a site address takes the county situs (extract, else one address point)', () => {
