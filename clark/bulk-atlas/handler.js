@@ -1293,12 +1293,28 @@ function repairSiteAddress(group, stats) {
   }
   const propKey = curPairs[0][0];
   const prop = group.entities[propKey];
-  let parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
-  let noNumber = false;
-  if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop?.property_type === 'LandParcel') {
-    const street = seedAddr.unnormalized_address.replace(/^0+\s+/, '');
-    const again = startsWithHouseNumber(street) ? null : parseAddress(`1 ${street}`, { city: seedAddr.city_name, state: seedAddr.state_code });
-    if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
+  const parseSite = (a) => {
+    let parsed = parseAddress(a.unnormalized_address, { city: a.city_name, state: a.state_code });
+    let noNumber = false;
+    if (parsed.status !== 'parsed' && parsed.reason === 'NO_HOUSE_NUMBER' && prop?.property_type === 'LandParcel') {
+      const street = a.unnormalized_address.replace(/^0+\s+/, '');
+      const again = startsWithHouseNumber(street) ? null : parseAddress(`1 ${street}`, { city: a.city_name, state: a.state_code });
+      if (again && again.status === 'parsed') { parsed = again; noNumber = true; }
+    }
+    return { parsed, noNumber };
+  };
+  let { parsed, noNumber } = parseSite(seedAddr);
+  // Clark: a Seed text the shared rules cannot repair (Atlas published a placeholder such as `0, NORTH LAS VEGAS, NV`,
+  // no street) while the county's own pages give the parcel's situs: use that situs, as for a Seed with no text.
+  const situs = group.countySitus;
+  if (parsed.status !== 'parsed' && situs && situs.unnormalized_address && situs.unnormalized_address !== seedAddr.unnormalized_address) {
+    const alt = { ...seedAddr, unnormalized_address: situs.unnormalized_address, source_http_request: situs.source_http_request,
+      city_name: situs.city_name || seedAddr.city_name || null, state_code: situs.state_code || seedAddr.state_code || null };
+    const again = parseSite(alt);
+    if (again.parsed.status === 'parsed') {
+      seedAddr = alt; ({ parsed, noNumber } = again);
+      bump(stats, 'site_address_from_county_situs_seed_unrepaired');
+    }
   }
   if (parsed.status !== 'parsed') {
     delete group.relationships.property_has_address;

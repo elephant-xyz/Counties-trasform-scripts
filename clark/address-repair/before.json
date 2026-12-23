@@ -1,0 +1,10 @@
+{
+  "scope": "133,958 failed clark-nv parcels of System run 562071d1 loop 1, live handler county-archive-clark-nv-to-elephant-county 1.0.9 (0ff8dd66)",
+  "parcels": 133958,
+  "site_addresses_written": 12,
+  "groups_valid_property_has_address": 12,
+  "classes": {
+    "live_writes_address": 12,
+    "no_address": 133946
+  }
+}
