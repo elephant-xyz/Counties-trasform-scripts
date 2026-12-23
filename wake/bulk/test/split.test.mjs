@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { parseArgs, loadAddressPoints, lexiconRequest, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup, checkNotInRaw, needsGroupCid, registeredWithoutRecords } from '../split.mjs';
+import { parseArgs, loadAddressPoints, lexiconRequest, registeredKey, zipSeed, ownKeys, scanRegistered, checkRegistered, split, openLookup, checkNotInRaw, needsGroupCid, registeredWithoutRecords, zipParcel } from '../split.mjs';
 import { seedFiles, layerPageRequest } from '../handler.js';
 import { seedCid, openRegisteredSeeds } from '../registered-seeds.mjs';
 
@@ -222,4 +222,15 @@ test('address points: pages checked against the receipts, only points with a uni
   // a page that is not the one the receipt lists is refused
   writeFileSync(path.join(dir, 'raw', '00000.json.gz'), gzipSync(page([])));
   await assert.rejects(loadAddressPoints([dir], {}), /sha256/);
+});
+
+test('Seedless County #240: each zip is identified by its key, so accounts sharing a land PIN stay unique', () => {
+  const stats = {};
+  // three extract accounts on one land PIN (condominium units): their Seeds all carry the PIN
+  const zips = ['0007266', '0015318', '0017528'].map((reid) => zipParcel(reid, { parcel_identifier: '0795668894' }, stats));
+  assert.deepEqual(zips.map((p) => p.parcel_identifier), ['0007266', '0015318', '0017528']);
+  assert.equal(new Set(zips.map((p) => p.parcel_identifier)).size, 3);
+  // a GIS parcel keeps its PIN
+  assert.deepEqual(zipParcel('0795668894', { parcel_identifier: '0795668894' }, stats), { parcel_identifier: '0795668894' });
+  assert.equal(stats.identity_key_not_seed_pin, 3);
 });

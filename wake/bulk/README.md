@@ -70,6 +70,13 @@ Not used, and why:
   order only. They are never copied to a second property.
 - An **extract account** that no GIS PIN carries (condominium units, leaseholds, air rights, parcels not in the layer)
   becomes its own property. Its zip is `<REID>.zip`.
+- **Identity (Seedless County, lexicon #240).** The county archive identifies a record by `parcel_identifier`
+  (`hash --identity-field parcel_identifier`), and extract accounts share their land PIN: 18,201 accounts on 1,078
+  PINs in the Dec 2026 run. So every record's `parcel_identifier` (in `parcel.json`, the `parcel` entity and the
+  `property`) is its zip key: the PIN for a GIS parcel, the **REID** for an extract account. Coverage is the same (same
+  keys, same zips); `split-summary.json` counts the accounts whose Seed PIN is not their key
+  (`identity_key_not_seed_pin`). Lexicon #240 has no other field for an account's land PIN: it stays in the embedded
+  extract card (`captures/cama.json`, Parcel Identification, columns 317+).
 - Whole county (with the Dec 2026 registered Seeds): 458,389 ids. 264 of them are layer-only PINs with nothing but
   `OBJECTID, PIN, REID` (no hub row, no feature, no card of their own; none of them was published). They are listed in
   `split-summary.json` (`pins_without_records_not_written`) and get no zip, which leaves 458,125 property zips:
