@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync, inflateRawSync } from 'node:zlib';
-import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, partialAllowed, MAP_LIMIT, ownersOf, coOwnerForm, mailingAddress, outerRings } from '../handler.js';
+import { buildCounty, handler, seedFor, seedRequest, saleDate, taxRows, streetParts, countyStreetParts, writtenUnit, partialAllowed, MAP_LIMIT, ownersOf, coOwnerForm, mailingAddress, outerRings } from '../handler.js';
 import { split, zipFiles, pointInRings } from '../split.mjs';
 import { embed } from '../embed-address.mjs';
 
@@ -219,7 +219,8 @@ test('countyStreetParts: the text decides when the split is not that text or not
     street(streetParts(trc, {})));
   none('312 SAMPLE RD BLDG/STE 1 UNIT 101', { AddrNumber: '312', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: 'BLDG/STE', AddrUnit: '1 UNIT 101' });
   none('0 SAMPLE RD REAR', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'REAR' }); // no house number
-  none('313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }); // street_name pattern
+  // a middle initial is valid under lexicon #240: the county split is used
+  assert.equal(street(countyStreetParts(parcelsCap('X', '313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }), '313 SAMPLE E LANE BLVD NW')).street_name, 'SAMPLE E LANE');
   none("314 SAMPLE'S WAY", { AddrNumber: '314', AddrStreet: "SAMPLE'S", AddrSuffix: 'WAY' });
   none('315 SAMPLE ST', { AddrNumber: '315', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' }, { records: [] });
   const two = parcelsCap('X', '316 SAMPLE ST', { AddrNumber: '316', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' });
@@ -247,6 +248,56 @@ test('site address from the county split: written, mapped to the Tax_Parcels row
   const out2 = buildCounty(c, seedOf(pid, text), {});
   assert.equal(out2.stats.address_from_text, 1);
   assert.equal(byName(out2).address_1.unit_identifier, 'B 3');
+});
+
+test('zero house number on land: the street as the county splits it, street_number null; never on a building', () => {
+  const pid = '01 000100010031';
+  const land = (text, parts, c = caps(pid)) => buildCounty({ ...c, 'gis-parcels': parcelsCap(pid, text, parts) }, seedOf(pid, text), {});
+  // the text alone gives no street ("CA" after the suffix is no unit the rules read); the county's split does
+  let out = land('0 SAMPLE RD CA', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'CA' });
+  assert.deepEqual(street({ fields: byName(out).address_1 }), { street_number: null, street_pre_directional_text: null, street_name: 'SAMPLE',
+    street_suffix_type: 'Rd', street_post_directional_text: null, unit_identifier: 'CA' });
+  assert.equal(out.stats.address_land_street_only_from_county_fields, 1);
+  assert.equal(out.stats.address_partial, 1);
+  assert.equal(relTypes(out).property_has_address, 1);
+  // a street the rules cannot read is taken at the county's field boundaries, still with no number
+  out = land('0 SAMPLE CREEK REFUGE', { AddrNumber: '0', AddrStreet: 'SAMPLE CREEK REFUGE' });
+  assert.deepEqual([byName(out).address_1.street_number, byName(out).address_1.street_name], [null, 'SAMPLE CREEK REFUGE']);
+  // a middle initial is valid under lexicon #240: written, street_number null
+  out = land('0 SAMPLE E NAME BLVD', { AddrNumber: '0', AddrStreet: 'SAMPLE E NAME', AddrSuffix: 'BLVD' });
+  assert.deepEqual([byName(out).address_1.street_number, byName(out).address_1.street_name], [null, 'SAMPLE E NAME']);
+  // a building with house number 0 needs a street number: not written
+  out = land('0 SAMPLE RD CA', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'CA' }, caps(pid, { res: [resCard({ ParcelID: pid })] }));
+  assert.equal(byName(out).address_1, undefined);
+  assert.equal(out.stats.address_not_written_NO_HOUSE_NUMBER, 1);
+  // an address the text already gives is unchanged (the text path, as before)
+  out = land('0 SAMPLE RD NW', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NW' });
+  assert.equal(out.stats.address_from_text, 1);
+  assert.equal(out.stats.address_land_street_only_from_county_fields, undefined);
+  // without landStreetOnly a zero house number gives no county parts
+  assert.equal(countyStreetParts(parcelsCap(pid, '0 SAMPLE RD CA', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'CA' }), '0 SAMPLE RD CA'), null);
+});
+
+test('writtenUnit: slash pairs and spaced-hyphen pairs as the county writes them; fractions, ranges and lists stay unread', () => {
+  for (const [u, want] of [['52/22', '52/22'], ['# 52/22', '52/22'], ['101/1', '101/1'], ['5/51', '5/51'], ['2/1', '2/1'], ['LW1/150', 'LW1/150'],
+    ['70 - D', '70-D'], ['A - 1', 'A-1'], ['1/2', null], ['3/4', null], ['100 - 200', null], ['A & B', null], ['100 & 200', null],
+    ['D--1', null], ['B 3', null], [null, null]]) assert.equal(writtenUnit(u), want, String(u));
+});
+
+test('countyStreetParts: a slash or spaced-hyphen unit is the unit as written', () => {
+  const one = (text, parts) => street(countyStreetParts(parcelsCap('X', text, parts), text));
+  assert.deepEqual(one('5153 SAMPLE RD # 52/22', { AddrNumber: '5153', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: '#', AddrUnit: '52/22' }),
+    { street_number: '5153', street_pre_directional_text: null, street_name: 'SAMPLE', street_suffix_type: 'Rd', street_post_directional_text: null, unit_identifier: '52/22' });
+  assert.equal(one('5141 SAMPLE RD 5/51', { AddrNumber: '5141', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: '5/51' }).unit_identifier, '5/51');
+  assert.equal(one('70 SAMPLE RD NE # 70 - D', { AddrNumber: '70', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrPosDir: 'NE', AddrUntTyp: '#', AddrUnit: '70 - D' }).unit_identifier, '70-D');
+  assert.equal(one('4500 SAMPLE BLVD APT A - 1', { AddrNumber: '4500', AddrStreet: 'SAMPLE', AddrSuffix: 'BLVD', AddrUntTyp: 'APT', AddrUnit: 'A - 1' }).unit_identifier, 'A-1');
+  // the text alone is still unparseable for these; ranges, lists and fractions give no county parts
+  assert.equal(streetParts('5153 SAMPLE RD # 52/22', {}).reason, 'UNPARSEABLE');
+  for (const [text, unit] of [['208 SAMPLE ST 1/2', '1/2'], ['989 SAMPLE AVE UNIT 100 - 200', '100 - 200'], ['90 SAMPLE ST UNIT A & B', 'A & B']])
+    assert.equal(countyStreetParts(parcelsCap('X', text, { AddrNumber: text.split(' ')[0], AddrStreet: 'SAMPLE', AddrSuffix: text.split(' ')[2], AddrUntTyp: /UNIT/.test(text) ? 'UNIT' : null, AddrUnit: unit }), text), null, text);
+  // mapped to the row's AddrUnit
+  const r = countyStreetParts(parcelsCap('X', '5153 SAMPLE RD # 52/22', { AddrNumber: '5153', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: '#', AddrUnit: '52/22' }), '5153 SAMPLE RD # 52/22');
+  assert.deepEqual(r.from.unit_identifier, [['gis-parcels', ['records', 0, 'AddrUnit']]]);
 });
 
 test('commercial with several cards: buildings counted, first card area and year, no utility', () => {

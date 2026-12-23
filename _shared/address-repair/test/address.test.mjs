@@ -1,7 +1,7 @@
 // Real rows from published county address tables (Hillsborough FL, King WA, Travis TX, Wake NC, Lake FL).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAddress, repairCounty, unitRequired } from '../address.mjs';
+import { parseAddress, repairCounty, unitRequired, schemaProblem } from '../address.mjs';
 
 const f = (t) => parseAddress(t).fields;
 
@@ -55,8 +55,8 @@ test('reasons', () => {
   assert.equal(parseAddress(null).reason, 'NO_ADDRESS_TEXT');
   assert.equal(parseAddress('HUMMINGBIRD LN, TX 78732').reason, 'NO_HOUSE_NUMBER');
   assert.equal(parseAddress('EGMONT KEY, ST PETERSBURG, FL 33715').reason, 'NO_HOUSE_NUMBER');
-  // A directional left inside the name breaks the lexicon pattern.
-  assert.equal(parseAddress('12 AVENUE N OF THE PINES, X, FL 33000').reason, 'SCHEMA_PATTERN_FAIL');
+  // Lexicon #240 allows a lone letter inside the name, so a directional word inside it no longer fails the pattern.
+  assert.equal(parseAddress('12 AVENUE N OF THE PINES, X, FL 33000').status, 'parsed');
 });
 
 test('no suffix: named route keeps its post-directional', () => {
@@ -165,8 +165,8 @@ test('Baker FL: repeated city, bare designator and LT after the street', () => {
   assert.equal(f('28 MARTHA DR A, MACCLENNY, FL 32063').unit_identifier, 'A');
 });
 
-test('Baker FL: initials containing E/W stay a lexicon failure (pattern forbids directionals in street_name)', () => {
-  assert.equal(parseAddress('6040 C W WEBB RD, MACCLENNY, FL 32063').reason, 'SCHEMA_PATTERN_FAIL');
+test('Baker FL: initials containing E/W are a valid street name under lexicon #240', () => {
+  assert.equal(f('6040 C W WEBB RD, MACCLENNY, FL 32063').street_name, 'C W WEBB');
 });
 
 test('unit rule: only homes sharing an address need a unit (decision Dec 3)', () => {
@@ -277,8 +277,8 @@ test('"THE" plus a suffix word is the whole street name (Wake)', () => {
 });
 
 test('1,000-parcel samples: cases left as they are, on purpose', () => {
-  // The lexicon street_name pattern forbids a lone E/N/S/W word, so this name cannot be published as written (Bexar 155129).
-  assert.equal(parseAddress('3718 W CESAR E CHAVEZ BLVD, SAN ANTONIO, TX 78207').reason, 'SCHEMA_PATTERN_FAIL');
+  // Lexicon #240 allows a middle initial (Bexar 155129).
+  assert.deepEqual([f('3718 W CESAR E CHAVEZ BLVD, SAN ANTONIO, TX 78207').street_pre_directional_text, f('3718 W CESAR E CHAVEZ BLVD, SAN ANTONIO, TX 78207').street_name], ['W', 'CESAR E CHAVEZ']);
   // RET (Wake roll unit "RET B") is not a Pub 28 word and "RET B" has no number: left rejected.
   assert.equal(parseAddress('702 ABEL ALY RET B, RALEIGH, NC 27604').reason, 'UNPARSEABLE');
   // No suffix and a unit with no designator: not safe to split (Hillsborough).
@@ -292,8 +292,8 @@ test('1,000-parcel samples: cases left as they are, on purpose', () => {
 test('Georgia 1,000-parcel samples: lexicon limits and combined units stay rejected', () => {
   // UN is Pub 28's abbreviation for the suffix Union, not a unit designator.
   assert.equal(parseAddress('3615 BRASELTON HWY UN 204F, BUFORD, GA 30519').reason, 'UNPARSEABLE');
-  // The lexicon street_name pattern refuses a lone E inside the name.
-  assert.equal(parseAddress('575 JOSEPH E LOWERY BLVD NW').reason, 'SCHEMA_PATTERN_FAIL');
+  // Lexicon #240 allows a middle initial.
+  assert.equal(f('575 JOSEPH E LOWERY BLVD NW').street_name, 'JOSEPH E LOWERY');
   // A building and a unit in one slash pair do not fit the one unit_identifier field without inventing a format.
   assert.equal(parseAddress('3225 SHALLOWFORD RD BLDG/UNIT 600/630').reason, 'UNPARSEABLE');
   assert.equal(parseAddress('625 AUNT LUCY LN SUITE/UNIT 4/2').reason, 'UNPARSEABLE');
@@ -340,4 +340,49 @@ test('fallbacks never change an address the rules already parse', () => {
   // No suffix: the whole text is the name, as before.
   assert.deepEqual([f('8960 HUNTCLIFF TRC').street_name, f('8960 HUNTCLIFF TRC').street_suffix_type], ['HUNTCLIFF TRC', null]);
   assert.equal(f('11937 DIETZ DR 1').unit_identifier, '1');
+});
+
+test('street_name follows the lexicon #240 pattern: initials allowed, a leading or trailing direction refused', () => {
+  for (const name of ['JOHN W CARPENTER', 'JOSEPH E LOWERY', 'HARRY S TRUMAN', 'W W M DAVIS', 'E R S BAILEY']) assert.equal(schemaProblem({ street_name: name }), null, name);
+  for (const name of ['N MAIN', 'MAIN N', 'N-MAIN', 'N E 2ND', 'NE MAIN', 'N', 'KENNEDY W-1H']) assert.equal(schemaProblem({ street_name: name }), 'street_name', name);
+  assert.equal(f('100 JOHN W CARPENTER FWY, IRVING, TX 75039').street_name, 'JOHN W CARPENTER');
+});
+
+test('last fallback (#240 rerun): county unit words, Publication 28 suffixes, county type words, (REAR), # #', () => {
+  // BLD/BLG, SU/SUIT are unit designators. UN stays refused: Publication 28 reads it as the suffix Union.
+  assert.notEqual(parseAddress('4483 TENCH RD UN 2841').status, 'parsed');
+  for (const [t, unit] of [['5 OAK DR BLD 3', '3'], ['5 OAK DR BLG D', 'D'], ['5 OAK DR SU 4', '4'], ['5 OAK DR SUIT 100', '100']]) {
+    assert.equal(f(t).unit_identifier, unit, t);
+  }
+  // Publication 28 standard suffixes the main table lacks.
+  assert.deepEqual([f('4212 CANE MILL BLF').street_name, f('4212 CANE MILL BLF').street_suffix_type], ['CANE MILL', 'Blf']);
+  assert.deepEqual([f('100 HYDE PARK HVN').street_name, f('100 HYDE PARK HVN').street_suffix_type], ['HYDE PARK', 'Hvn']);
+  assert.equal(f('100 FOX RUN STA').street_suffix_type, 'Sta');
+  // County type words after a suffix stay in the name, never mapped.
+  for (const [t, name] of [['2683 BACK CREEK CHS', 'BACK CREEK CHS'], ['2681 DEER ISLE COV', 'DEER ISLE COV'], ['10880 S KIMBALL BRIDGE CRS', 'KIMBALL BRIDGE CRS'], ['100 CHESTNUT HILL WYND', 'CHESTNUT HILL WYND']]) {
+    assert.deepEqual([f(t).street_name, f(t).street_suffix_type], [name, null], t);
+  }
+  const rear = f('4845 CAMPBELLTON RD SW (REAR)');
+  assert.deepEqual([rear.street_name, rear.street_post_directional_text, rear.unit_identifier], ['CAMPBELLTON', 'SW', 'REAR']);
+  assert.equal(f('140 WALKER ST SW # # A').unit_identifier, 'A');
+  // Still refused: unit lists and ranges, combined building+unit, other brackets.
+  for (const t of ['2361 JEFFERSON TER UNIT 1 & 2', '3492 WASHINGTON RD SW SUITE 100 - 1100', '4319 DULUTH HWY BLD 3 #4', '100 OLD FIELD (PRIVATE) RD', '208 CAMP ST 1/2']) {
+    assert.notEqual(parseAddress(t).status, 'parsed', t);
+  }
+});
+
+test('a designator word followed only by a suffix is part of the name (TACK ROOM RD)', () => {
+  const x = f('100 TACK ROOM RD');
+  assert.deepEqual([x.street_name, x.street_suffix_type, x.unit_identifier], ['TACK ROOM', 'Rd', null]);
+  assert.equal(f('100 MAIN ST APT 4').unit_identifier, '4');
+  assert.equal(f('100 MAIN ST UNIT B').unit_identifier, 'B');
+});
+
+test('two-letter fallback: Mecklenburg AL (Alley) and RW (Row) as the last word only', () => {
+  const al = parseAddress('830 JAMES WALK AL HUNTERSVILLE NC', { city: 'HUNTERSVILLE', state: 'NC' }).fields;
+  assert.deepEqual([al.street_name, al.street_suffix_type, al.city_name], ['JAMES WALK', 'Aly', 'HUNTERSVILLE']);
+  assert.deepEqual([f('1105 DILWORTH CRESCENT RW').street_name, f('1105 DILWORTH CRESCENT RW').street_suffix_type], ['DILWORTH CRESCENT', 'Row']);
+  // Not right after a number, and an address that parses today is unchanged.
+  assert.notEqual(parseAddress('12 OAK ST 140 AL').status === 'parsed' && f('12 OAK ST 140 AL').street_suffix_type === 'Aly', true);
+  assert.equal(f('100 MAIN ST').street_suffix_type, 'St');
 });

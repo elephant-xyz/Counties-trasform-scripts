@@ -17,10 +17,8 @@
 // normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the property
 // gets its location (property_has_location), both required by the County group since lexicon #238.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
+// master sha256 f978b74003d83d42a4129ebd93901ff9706720163588ee6cd9d8623311da15ba
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -281,11 +279,12 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
 // They are tried only for a text the rules above cannot parse, so no address that parses today changes ("MOCK CR"
 // stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
 // "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
-const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
-const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+// AL (Alley) and RW (Row) are Mecklenburg's codes too ("JAMES WALK AL", "DILWORTH CRESCENT RW").
+const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl'], ['AL', 'Aly'], ['RW', 'Row']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
+const suffixAt = (toks, i, twoLetter, more = false) => SUFFIX.has(toks[i]) || (more && MORE_SUFFIX.has(toks[i]))
   || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
     && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
-const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
+const suffixOf = (t) => SUFFIX.get(t) ?? MORE_SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // USPS Publication 28 secondary unit designators that take no number (C2): the word itself is the secondary
@@ -296,6 +295,20 @@ const NO_RANGE_DESIGNATOR = /^(REAR|FRONT|FRNT|SIDE|UPPER|UPPR|LOWER|LOWR|BASEME
 // it, as a text with no suffix keeps them ("8960 HUNTCLIFF TRC"): "5150 FOREST RUN TRC" is street FOREST RUN TRC,
 // suffix none. Never mapped to a suffix, never dropped. Used only for a text the rules above cannot parse.
 const NAME_WORDS = new Set(['TR', 'TRC', 'PNT', 'PTE', 'OVLK', 'OVRLK', 'OVERLOOK', 'POINTE', 'CRSG', 'PVT']);
+// Last fallback (lexicon #240 rerun): forms the rules above cannot read, tried only for a text still unparseable after
+// every other mode, so an address that parses today never changes.
+// - USPS Publication 28 standard suffixes the table above lacks: BLUFF/BLF, BLUFFS/BLFS, HAVEN/HVN, STATION/STA.
+const MORE_SUFFIX_FORMS = { Blf: ['BLUFF', 'BLF', 'BLUF'], Blfs: ['BLUFFS', 'BLFS'], Hvn: ['HAVEN', 'HVN'], Sta: ['STATION', 'STA', 'STATN', 'STN'] };
+const MORE_SUFFIX = new Map();
+for (const [abbr, forms] of Object.entries(MORE_SUFFIX_FORMS)) if (ALLOWED_SUFFIX.has(abbr)) for (const f of forms) MORE_SUFFIX.set(f, abbr);
+// - County street-type words that are not Publication 28 suffixes (Gwinnett CHS, CLS, COV, PKW, BLV; Fulton CRS; Duval
+//   OKWY; WYND): after a suffix word they stay in the street name, as NAME_WORDS do ("BACK CREEK CHS"). Never mapped.
+const MORE_NAME_WORDS = new Set([...NAME_WORDS, 'CHS', 'CLS', 'COV', 'PKW', 'BLV', 'CRS', 'OKWY', 'WYND']);
+// - Unit designators counties write that Publication 28 spells otherwise: BLD/BLG (building), SU/SUIT (suite). Not UN:
+//   Publication 28 reads UN as the suffix Union, so Gwinnett's "UN 2841" stays refused (ambiguous).
+const MORE_UNIT_DESIGNATOR = /^(BLD|BLG|SU|SUIT)$/;
+// - A trailing bracketed Publication 28 designator that takes no number ("4845 CAMPBELLTON RD SW (REAR)").
+const BRACKET_NO_RANGE = /\s*\((REAR|FRONT|SIDE|UPPER|LOWER|BASEMENT|LOBBY|OFFICE)\)\s*$/;
 // Words a two-part unit with no designator may not contain: route words, state codes, directions, suffixes, designators.
 const ROUTE_WORDS = new Set(['US', 'SR', 'CR', 'FM', 'RM', 'RR', 'HWY', 'STATE', 'COUNTY', 'ROUTE', 'RTE']);
 const SUFFIX_WORDS = new Set([...ALLOWED_SUFFIX].map((x) => x.toUpperCase()));
@@ -372,21 +385,25 @@ function parseAddress(text, hint) {
   const r = parseOne(text, hint, {});
   if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
   // Fallbacks, tried in order only for a text the rules cannot parse, so an address that parses today never changes.
-  for (const mode of [{ twoLetter: true }, { ext: true }, { twoLetter: true, ext: true }]) {
+  for (const mode of [{ twoLetter: true }, { ext: true }, { twoLetter: true, ext: true }, { twoLetter: true, ext: true, more: true }]) {
     const again = parseOne(text, hint, mode);
     if (again.status === 'parsed') return again;
   }
   return r;
 }
 
-function parseOne(text, hint, { twoLetter = false, ext = false }) {
+function parseOne(text, hint, { twoLetter = false, ext = false, more = false }) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  // Last fallback: a trailing bracketed designator that takes no number is that designator ("RD SW (REAR)": unit REAR).
+  if (more) text = String(text).toUpperCase().replace(BRACKET_NO_RANGE, ' $1');
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
   const line = splitLine(String(text), hint);
   // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
   // A backtick is a mistyped apostrophe and is dropped the same way (Denton TX writes suffix "BLVD`"), so it cannot hide a suffix.
-  let toks = line.street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  // Last fallback: a doubled number sign is one ("WALKER ST SW # # A": unit A).
+  const street = more ? line.street.replace(/#(\s*#)+/g, '#') : line.street;
+  let toks = street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
   if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
 
   // House number (keep "1/2" with it).
@@ -399,7 +416,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
     if (t.startsWith('#') && t.length > 1) { unit = t.slice(1); toks = toks.slice(0, i); unitSource = 'designator'; break; }
-    if (UNIT_DESIGNATOR.test(t) && i + 1 < toks.length && i > 0) {
+    // A designator word followed only by a street suffix, with no suffix before it, is part of the street name
+    // ("TACK ROOM RD" is street TACK ROOM, suffix Rd; not street TACK, unit RD).
+    if (UNIT_DESIGNATOR.test(t) && i + 2 === toks.length && i > 0 && SUFFIX.has(toks[i + 1]) && !toks.slice(0, i).some((x) => SUFFIX.has(x))) continue;
+    if ((UNIT_DESIGNATOR.test(t) || (more && MORE_UNIT_DESIGNATOR.test(t))) && i + 1 < toks.length && i > 0) {
       unit = toks.slice(i + 1).join(' ').replace(/^#/, ''); toks = toks.slice(0, i); unitSource = 'designator'; break;
     }
   }
@@ -408,7 +428,7 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter, more) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter, more));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -420,7 +440,7 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter, more)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
     suffix = suffixOf(toks[sIdx]);
@@ -429,7 +449,8 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
     // Fallback: county street-type words after the suffix word are part of the street name ("FOREST RUN TRC").
     if (ext) {
       let j = 0;
-      while (j < rest.length && NAME_WORDS.has(rest[j])) j++;
+      const nameWords = more ? MORE_NAME_WORDS : NAME_WORDS;
+      while (j < rest.length && nameWords.has(rest[j])) j++;
       if (j) { nameToks = toks.slice(0, sIdx + 1 + j); suffix = null; rest = rest.slice(j); }
     }
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
@@ -482,7 +503,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
 /** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
 function schemaProblem(f) {
-  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  // lexicon #240 normalized_address.street_name: a lone N/S/E/W only as an initial inside the name
+  if (f.street_name && !/^(?!.*\b(?:NE|NW|SE|SW)\b)(?!(?:E|N|S|W)\b(?! [A-Z]\b))(?!(?:N|S) (?:E|W)\b)(?!.*\b(?:E|N|S|W)$).*$/.test(f.street_name)) return 'street_name';
+  // A direction joined to the next token by a hyphen (KENNEDY W-1H) is a unit or designator, not part of the name.
+  if (f.street_name && /\b(?:E|N|S|W)-/.test(f.street_name)) return 'street_name';
   if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
   if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
   if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
@@ -925,6 +949,11 @@ function ownershipBlock(caps) {
 // The word after the comma is a unit only when it holds a digit ("4B", "12-A") or is one letter that a master address
 // point of the parcel names as its unit at this street address (txt_addr_unit). Anything else (REAR, FRONT, LOT,
 // BLDG, EXT, a direction, an unconfirmed letter) is no unit: it is dropped from the text and returned as `rejected`.
+// A "(n)" right after the street ("9533 FOREST DR (2) CHARLOTTE NC") is the county's marker for a street name that
+// repeats in the county (Charlotte has more than one FOREST DR): the parcel's master address points never carry it
+// ("9533 FOREST DR", nme_street FOREST, txt_addr_unit empty), nor does the parcel layer's streetname for most parcels,
+// and no normalized_address field holds it (it is neither a unit nor a building). It is dropped from the street text, never folded into street_name, and returned as `marker` (only when present).
+const STREET_MARKER = / \((\d{1,2})\)$/;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function siteText(address, points = []) {
   const t = str(address && address.unnormalized_address);
@@ -932,12 +961,15 @@ export function siteText(address, points = []) {
     for (const c of [str(address.city_name), 'UNINC']) {
       const m = c && t.match(new RegExp(`^(.*?) ${esc(c)} NC(?: -?(\\d{5}))?$`));
       if (!m) continue;
-      const u = m[1].match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
-      const street = u ? u[1].trim() : m[1];
+      const [head, ...tail] = m[1].split(',');
+      const mk = head.trimEnd().match(STREET_MARKER);
+      const body = mk ? [head.trimEnd().slice(0, -mk[0].length), ...tail].join(',') : m[1];
+      const u = body.match(/^([^,]+),\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)$/);
+      const street = u ? u[1].trim() : body;
       const word = u ? u[2].toUpperCase() : null;
       const confirmed = (w) => points.some((p) => { const pu = str(p.attributes.txt_addr_unit); return pu && pu.toUpperCase() === w && str(p.attributes.address) === `${street} ${pu}`; });
       const unit = word && (/\d/.test(word) || (/^[A-Z]$/.test(word) && confirmed(word))) ? word : null;
-      return { text: `${street}${unit ? ` UNIT ${unit}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit, rejected: word && !unit ? word : null };
+      return { text: `${street}${unit ? ` UNIT ${unit}` : ''} ${c} NC${m[2] ? ` ${m[2]}` : ''}`, city: c, street, unit, rejected: word && !unit ? word : null, ...(mk ? { marker: mk[1] } : {}) };
     }
   }
   return { text: t, city: null, street: t && str(t.split(',')[0]), unit: null, rejected: null };
@@ -962,6 +994,7 @@ export function repairSiteAddress(seed, prop, points, stats, from = {}) {
   if (!sa.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
   const st = siteText(sa, points);
   if (st.rejected) bump(stats, 'address_word_after_comma_not_a_unit');
+  if (st.marker) bump(stats, 'address_street_marker_dropped');
   let parsed = parseAddress(st.text, { city: st.city, state: 'NC' });
   // A LandParcel whose site text names only the street ("NANTZ RD UNINC NC", "8TH ST CHARLOTTE NC"): the lexicon's
   // property_has_address rule needs no street_number for a LandParcel, so it is linked to the street with no number.
@@ -1133,7 +1166,15 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   // property
   const usage = P.desc && USAGE_N.has(P.desc) ? USAGE_N.get(P.desc) : null;
   if (P.desc && !USAGE_N.has(P.desc)) bump(stats, 'unmapped_landuse_description');
-  const ptype = propertyType(P.desc, bt, pUnits);
+  // Unimproved vacant land is a LandParcel: the county flags the parcel vacant (vacorimprov VAC), it has no building row
+  // and no building value. Lexicon #238 lets only a LandParcel carry a site street with no house number (option A), as
+  // Harris (#1013), Collin (#1012), Gwinnett (#1010) and Cobb (#1009). Nothing is lost: build_status stays VacantLand and
+  // the land use stays in property_usage_type. A condominium keeps its type; a vacant-flagged parcel with a building keeps
+  // the type its land use gives.
+  const typed = propertyType(P.desc, bt, pUnits);
+  const landRetyped = P.vac === 'VAC' && !buildings.length && !(P.bldg > 0) && typed !== 'LandParcel' && typed !== 'Condominium';
+  const ptype = landRetyped ? 'LandParcel' : typed;
+  if (landRetyped) bump(stats, 'vacant_land_typed_land_parcel');
   // ApartmentUnit only for a parcel that is one unit (condo_town_flag 1 or a condominium land use): a whole lot whose
   // building the Assessor types as a condominium is not an apartment unit, and its site address carries no unit.
   const form = primary ? structureForm(bt, pUnits) : null;
@@ -1158,7 +1199,7 @@ export function buildGroup(caps, pid, stats = {}, seed = null, map = null) {
   const unitsAt = buildings.map((r) => [r.attributes, 'resunits']);
   const propName = ent('property', prop, {
     parcel_identifier: [[PA, 'parcelid']],
-    property_type: [...at('desc'), ...bAt('bldgtype', 'resunits')], property_usage_type: at('desc'), property_legal_description_text: at('legal'),
+    property_type: landRetyped ? at('vac', 'bldg') : [...at('desc'), ...bAt('bldgtype', 'resunits')], property_usage_type: at('desc'), property_legal_description_text: at('legal'),
     structure_form: [...bAt('bldgtype', 'resunits'), ...at('condo', 'desc')], ownership_estate_type: P.condo === 1 ? at('condo') : at('desc'),
     build_status: at('vac'), property_structure_built_year: bAt('yearbuilt'), property_effective_built_year: bAt('effyearblt'),
     livable_floor_area: at('heated'), total_area: bAt('totalarea'), number_of_units: unitsAt, number_of_units_type: unitsAt,
@@ -1388,6 +1429,7 @@ export function recordMapped(map, entities, from, caps) {
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
@@ -1396,6 +1438,9 @@ export async function handler(ctx) {
   const seed = { parcel: ctx.input.parcel || null, address: ctx.input.address || null, request: ctx.input.source_http_request || null };
   const map = typeof ctx.map === 'function' ? ctx.map : null;
   const { entities, relationships, stats } = buildGroup(caps, pid, {}, seed, map);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

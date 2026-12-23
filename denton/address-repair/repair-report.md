@@ -1,65 +1,48 @@
-# Address repair: denton-tx   (2026-12-22, rules origin/main 3c24b0c2 + address.mjs sha256 2b0923d30712efb3…, elephant-cli build-e54ada1a (2.0.0-alpha.0), Counties-trasform-scripts denton@9f20f4c2)
+# Address repair: denton-tx   (2026-12-22, rules origin/main 56b5f4fb (generated block master sha256 151fad74…), elephant-cli build-e54ada1a (2.0.0-alpha.0), Counties-trasform-scripts denton@77298cd6)
 
 ## Verdict
-Ready for the System check run (pending S1, as every county using the shared rules).
+Ready for the System check run (pending S1, as every county using the shared rules). Not live: most of the county's
+failed parcels have no site address the lexicon accepts in the DCAD data (see the county's Asana task).
 
 ## Source
 - Producer: `denton/bulk/handler.js` (package handler, `config/transforms.json` entry `denton-tx`), live in Transform as
-  `county-archive-denton-tx-to-elephant-county` 2.0.6 (built from 3c24b0c2).
-- Inputs: the 91 failed parcels of System run `0172a25b-5ab1-49f7-96ab-27bda7749ca4` (Transform split
-  `spl-c94a9556…/outputs/zips/`, 1.6 MB) and 25 other parcels spread over the same split listing (379,848 zips).
+  `county-archive-denton-tx-to-elephant-county` 2.0.7 (built from 3c59803a, already holding #994).
+- Inputs: all 22,391 failed parcels of System run `042045c3-ed86-4bec-a363-5c5b6cbe8fac` (Transform split
+  `spl-c94a9556…/outputs/zips/`, 498 MB) and 10 working parcels spread over the 379,848-zip split listing.
 
-## Root cause
-Since lexicon #238 `property_has_address` is required in the County group, and its relationship schema allows a missing
-`street_number` only when `property_type` is `LandParcel`. #978 (Option A) keeps a no-number situs for a `LandParcel`,
-but Denton wrote vacant state codes (C1, C2, C3, C5, E4, OA1, OC1–OC5) as `property_type: VacantLand`, a value the
-lexicon lists as deprecated. So a vacant lot whose DCAD situs has a street but no house number ("FM 3163, SANGER, TX 76266")
-got no site address and the whole County group failed validation.
+## Root cause (the part a county script can fix)
+Option A (`streetWithoutNumber`) keeps a no-number situs for a `LandParcel`, but it refused every text that starts
+with a digit, so an ordinal street name ("6TH ST, JUSTIN, TX 76247", "1ST ST", "2ND ST") was read as a house number and
+the land got no site address; `property_has_address` is required, so its County group failed.
 
 ## County change
-`denton/bulk/handler.js` `mapUse`: after the existing "improved vacant code -> Building" rule, a remaining `VacantLand`
-property_type is written as `LandParcel`; `build_status` stays `VacantLand`, so nothing about the lot is lost. The test
-"vacant land" expects `LandParcel`. Generated `_shared/address-repair` block untouched. Branch
-`county-pipeline-repair/denton-tx` from `main`.
+`streetWithoutNumber`: a leading ordinal (`1ST`…`999TH` followed by more text) is the street, unless the street part
+holds `&` or `/` (two streets, "2ND & 3RD ST", stay unwritten). Test: option A test extended (6TH ST written, 2ND & 3RD ST
+not). Generated `_shared/address-repair` block untouched. Branch `county-pipeline-repair/denton-tx` from `main`.
 
-## Before/after (sample: 91 failed + 25 others, live handler vs fix)
-| field | before | after |
+## Before/after (all 22,391 failed parcels, live 2.0.7 vs fix)
+| | live | fix |
 | --- | --- | --- |
-| site addresses written | 23 | 79 |
-| street_number | 23/23 | 23/79 (56 no-number lots, Option A) |
-| street_pre_directional_text | 2/23 | 5/79 |
-| street_name | 23/23 | 79/79 |
-| street_suffix_type | 21/23 | 72/79 |
-| street_post_directional_text | 0/23 | 1/79 |
-| unit_identifier | 0/23 | 0/79 |
-| city_name | 23/23 | 78/79 |
-| state_code | 23/23 | 79/79 |
-| postal_code | 22/23 | 68/79 |
-| plus_four_postal_code | 8/23 | 9/79 |
+| package clean (local-only findings aside) | 7,565 | 7,869 |
+| site addresses written | 7,588 | 7,892 (+304 ordinal streets, street_number null) |
+| parcels passing on live that fail on the fix | – | 0 |
 
-property_type: VacantLand 73 -> LandParcel (the only other change); every other record identical.
+## Checks (sample: 28 failed parcels across every group + 10 working parcels)
+validate (pinned `package`, offline with Transform's County schema `bafkreifo22…`): only the fix's intended change;
+check-county (i)–(iv) PASS; `sync.mjs --check` PASS; denton/bulk tests 30/30; shared tests 34/34; property CIDs
+unchanged 28/28; Seed untouched (the handler never writes it); determinism 28/28; protected links: no drops;
+10 working parcels: identical records.
 
-## Checks (sample)
-- validate (elephant-cli package, offline, the lexicon schemas of 22 Dec 2026): `property_has_address` findings 93 -> 37
-  (54 of 91 failed parcels and the 2 failing varied parcels clear). This CLI build also reports two findings on every
-  Denton parcel with the live handler too (`address_has_parcel` unexpected, `parcel_has_source_http_request` CID
-  pattern) that Transform does not report; they are identical before and after and are not counted.
-- check-county: PASS (i)–(iv) (102 site rows: 23 repaired + 79 NO_HOUSE_NUMBER by the shared rules; the handler writes 56
-  of those 79 through Option A).
-- sync --check: PASS (284 copies, 0 stale); denton/bulk tests 30/30.
-- property IDs: the property CID of all 116 parcels is unchanged.
-- Seed: the handler does not write the Seed; split.mjs unchanged.
-- determinism: two runs of record counts and content hashes, 116/116 identical.
-- counts: 102 site rows = 79 written + 23 not written (19 city/ZIP only, 1 ordinal street "1ST ST", 3 improved without a house number).
-
-## Reasons
-- NO_HOUSE_NUMBER (not written, 23): 19 situs with only city and ZIP (e.g. "SANGER, TX 76266"); 1 "1ST ST, JUSTIN, TX
-  76247" (Option A's helper skips a street starting with a digit); 3 improved parcels (F1/A1) with a street and no number.
-- No Seed address (14): registered property Seeds whose DCAD record has no situs.
+## Reasons (failed parcels still without a site address on the fix)
+- no situs at all: 5,692 · situs city and ZIP only: 5,707 · improved, street but no house number: 2,258
+- vacant land, no usable street name (intersection, highway pair, placeholder "."): 113
+- shared rules UNPARSEABLE: 486 (e.g. "140 BOEING WAY HANGAR 10", "67 HIDDEN VALLEY AIRPARK", "318 W CONGRESS ST & 1/2")
+- SCHEMA_PATTERN_FAIL: 187 (malformed DCAD ZIP+4 such as "76201-40ND", "LITTLE ELM75068-4073")
+- condominium without a unit: 55 · primary situs empty, secondary situs has a street: 1
 
 ## Rules gaps
-- Option A's `streetWithoutNumber` returns null for an ordinal street name ("1ST ST"): 1 parcel (158328).
+UNPARSEABLE and SCHEMA_PATTERN_FAIL rows above (filed in Asana).
 
 ## Next
-A person reviews and merges this pull request; the county's handler is rebuilt at the merge commit with a version above
-the one this run made live.
+A person decides the Asana subtasks; this pull request is merged; the handler is rebuilt and released; a new
+county-pipeline run converts the parcels again.

@@ -1002,3 +1002,27 @@ captured, and needs a licence decision before it is.
 
 The layer has no utility field either. No official Cobb source publishes per-parcel heating, cooling, water or sewer
 facts, so `utility` stays unwritten.
+
+## Assessor parcel layer: lot number, block and missing acreage (2026-12-22)
+
+The use of the Tax Assessor's daily parcel layer was approved on 22 Dec (its copyright text is "Copyright Cobb County.
+All rights reserved."). Captured whole the same day, attributes only, one OBJECTID page of 1,000 at a time:
+`s3://elephant-oracle-prepare/prepare/ga/cobb/gis-taxassessorsdaily/bulk/c8da628ba0d65dcae325271932c11b41fa9096b22df70fd2136cafb0b9966a21/`
+(281 pages, 280,269 features, 6 MB; fields `OBJECTID, OBJECTID_1, PIN, PARID, PARCEL_TYPE, ACRES, ACRE_DEEDED,
+LAND_SQFT, LOTNUM, MLOTNUM, BLOCK, SUBDIVNUM, NBHDSUBD_ID, NBHOOD_NUM, NAME, HAS_MULTIUNIT, BLDG_NUM, UNIT_NUM`).
+
+- **Key.** `PARID` is the tax parcel (qPublic's KeyValue): all 200 sample parcels have a row (`PIN` finds 197). `PIN` is
+  the drawn polygon's; 14,046 rows have a `PIN` other than their `PARID`, most of them condo units drawn on their
+  building's polygon (two units of one building share `PIN` 17100809010 and its `ACRES` 0.0346). So `ACRES` is read only
+  from a row with `PIN` = `PARID`.
+- **Acres.** The report's `Acres` is `ACRES` cut to 3 decimals on 38 of the 40 sample parcels that have both (0.2657 is
+  shown as 0.265). The 2 others differ (4.81 / 4.21, 0.319 / 0.26); the report's value is kept and the difference is
+  noted.
+- **Land square feet.** The report's `LandSquareFootage` follows `ACRES` (29 of 31); the layer's `LAND_SQFT` equals it
+  on 4 of 35, and is once off by a digit (124,581 for 1,245,816). It is not mapped.
+- **Lot and block.** `LOTNUM` is set on 229,881 rows and `BLOCK` on 52,122.
+
+200-parcel proof (same sample, glued handler on elephant-cli 2.10.0, validated offline against lexicon #238):
+`lot` 42 → 73, `lot_size_acre` 42 → 73, `lot_area_sqft` 42 → 42, `location.block` 0 → 45, `location.lot` 0 → 178.
+Validity unchanged: 198 valid both ways, and the same 2 parcels invalid both ways (no situs address). The other
+differences in the records are the layer's own provenance: its source document and work ledger (254 mapped units).

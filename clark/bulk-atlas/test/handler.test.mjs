@@ -176,6 +176,11 @@ test('option A: a numbered street (0 5TH ST) is the street name; a real house nu
   }
   assert.equal(startsWithHouseNumber('5TH ST'), false);
   assert.equal(startsWithHouseNumber('123 5TH ST'), true);
+  // the ordinal check is case-insensitive: a lowercase situs keeps its no-number address
+  assert.equal(startsWithHouseNumber('5th St'), false);
+  assert.equal(startsWithHouseNumber('2nd ave'), false);
+  assert.equal(startsWithHouseNumber('2st ave'), true);
+  assert.deepEqual([run('0 5th St, ODESSA, FL 33556').site?.street_number, run('0 5th St, ODESSA, FL 33556').site?.street_name], [null, '5TH']);
   // option A stays limited to LandParcel
   assert.ok(!run('0 5TH ST, ODESSA, FL 33556', 'VacantLand').linked);
 });
@@ -345,7 +350,7 @@ test('parsers read the layouts of the source types', () => {
   assert.equal(r.row[22], '2'); assert.equal(r.land, 10.5);
 });
 
-test('handler: reads the captures, writes entities then relationships, never the Seed; refuses another parcel\'s capture', async () => {
+test('handler: reads the captures, writes the parcel, entities then relationships, never the Seed address; refuses another parcel\'s capture', async () => {
   const c = caps({ sales: [saleLine({ book: '1234', page: '56', date: '03/01/2019', price: '5000' })], roll26: [rollLine()] });
   const calls = [];
   const ctx = (input, cc) => ({
@@ -355,11 +360,15 @@ test('handler: reads the captures, writes entities then relationships, never the
   await handler(ctx({ parcel: { parcel_identifier: PID }, address: {}, source_http_request: STATE_REQ, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c));
   const firstRel = calls.findIndex((x) => x[0] === 'rel');
   assert.ok(firstRel > 0 && calls.slice(firstRel).every((x) => x[0] === 'rel'));
-  assert.ok(!calls.some((x) => x[1] === 'parcel' || x[1] === 'address'));
+  // elephant-cli transform stages no Seed: the parcel the group links is written first, once; the Seed address never
+  assert.deepEqual(calls[0], ['json', 'parcel']);
+  assert.equal(calls.filter((x) => x[1] === 'parcel').length, 1);
+  assert.ok(!calls.some((x) => x[1] === 'address'));
   assert.ok(calls.some((x) => x[1] === 'source_http_request_1'));
   assert.ok(calls.some((x) => x[1] === 'parcel_has_source_http_request') && !calls.some((x) => x[1] === 'address_has_source_http_request'));
   assert.ok(calls.some((x) => x[1] === 'property_has_location') && calls.some((x) => x[1] === 'normalized_address_has_source_http_request'));
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: 'OTHER' }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /is for/);
+  await assert.rejects(handler(ctx({ parcel: null, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, c)), /parcel/);
   const bad = { ...c, recipe: { ...RECIPE, handler: { ...RECIPE.handler, base: { ...RECIPE.handler.base, sample_detail: true } } } };
   await assert.rejects(handler(ctx({ parcel: { parcel_identifier: PID }, captures: { captures: Object.keys(c).map((name) => ({ name })) } }, bad)), /not ported/);
 });
@@ -479,6 +488,9 @@ test('situsUnit and clarkOwner read the extract as the Assessor writes it', () =
   const names = (l) => clarkOwners(l).map((o) => o.name || [o.first_name, o.middle_name, o.last_name].filter(Boolean).join(' '));
   assert.deepEqual(names('SCHROEDL ANTHONY B & NANCY'), ['Anthony B Schroedl', 'Nancy Schroedl']);
   assert.deepEqual(names('WILLIAMS ALAN BLAKE & BARRERA ARIANE MARIE'), ['Alan Blake Williams', 'Ariane Marie Barrera']);
+  // a shared multi-word surname is the first owner's whole parsed last name
+  assert.deepEqual(names('DE LA CRUZ JUAN & MARIA'), ['Juan De La Cruz', 'Maria De La Cruz']);
+  assert.deepEqual(names('DE LEON ANA & JOSE L'), ['Ana De Leon', 'Jose L De Leon']);
   assert.deepEqual(names('RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS'), ['RINECK FAMILY TRUST & RINECK RONALD L & BEVERLY J TRS']);
 });
 
@@ -527,7 +539,7 @@ test('Clark pages: a condo with no unit in any capture keeps its address without
   assert.equal(ent(held.g, 'property_1').ownership_estate_type, undefined);
   assert.equal(ent(held.g, 'address_1').unit_identifier, null);
   assert.equal(held.stats.condo_estate_held_no_unit, 1);
-  const none = build({ situs: null }, pagesOf());
+  const none = build({ situs: null }, pagesOf({ ext: null }));
   assert.equal(ent(none.g, 'property_1').ownership_estate_type, 'Condominium');
   assert.equal(none.stats.estate_condominium_no_address, 1);
   // a unit of another street is not taken
@@ -539,6 +551,58 @@ test('Clark pages: a condo with no unit in any capture keeps its address without
   // a home that is no condo is untouched
   const home = build({ propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strunit: '' })] }));
   assert.equal(ent(home.g, 'property_1').ownership_estate_type, undefined);
+});
+
+test('Clark pages: the Assessor extract or the address points alone still fill the group (no polygon, no roll)', () => {
+  const extOnly = build({}, pagesOf({ gis: null, roll: null }));
+  assert.equal(ent(extOnly.g, 'address_1').unit_identifier, '2138');
+  assert.equal(ent(extOnly.g, 'property_1').ownership_estate_type, 'Condominium');
+  assert.ok(extOnly.g.entities.some((e) => e.name.startsWith('tax_') && e.obj.tax_year === 2028));
+  const pointsOnly = build({}, pagesOf({ gis: null, roll: null, ext: null, xapo: [pointRow()] }));
+  assert.equal(ent(pointsOnly.g, 'address_1').unit_identifier, '2138');
+});
+
+test('Clark pages: a parcel Atlas published without a site address takes the county situs (extract, else one address point)', () => {
+  // the extract's situs fields, cited by the extract's request; the address point gives the city
+  const fromExt = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strno: 1405, strdir: null, strname: 'MANASSAS', strtype: 'RDG', strunit: null })],
+    xapo: [pointRow({ houseNumberStart: '1405', streetDirection: '', streetName: 'MANASSAS', streetSuffix: 'RDG', unitStart: '', city: 'MESQUITE', zip: '' })] }));
+  const a = ent(fromExt.g, 'address_1');
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.city_name, a.state_code], ['1405', 'MANASSAS', 'Rdg', 'MESQUITE', 'NV']);
+  assert.ok(linked(fromExt.g, 'address_1', 'normalized_address_has_source_http_request').some((r) => r.url === EXT_URL || String(r.url).startsWith(EXT_URL.split('?')[0])));
+  assert.equal(fromExt.stats.site_address_from_county_situs, 1);
+  // the Seed's other fields stay on the site address
+  assert.equal(a.postal_code, '89128');
+  assert.ok(fromExt.g.relationships.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
+  // no extract: the one active address point
+  const fromPoint = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ houseNumberStart: '1130', streetDirection: '', streetName: 'DREAMCATCHER', streetSuffix: 'DR', unitStart: '', city: 'MESQUITE' })] }));
+  assert.deepEqual([ent(fromPoint.g, 'address_1').street_number, ent(fromPoint.g, 'address_1').street_name], ['1130', 'DREAMCATCHER']);
+  // two different situs among the address points: none is taken, no address is invented
+  const two = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '' }), pointRow({ houseNumberStart: '9', streetName: 'OTHER', unitStart: '' })] }));
+  assert.equal(ent(two.g, 'address_1'), undefined); assert.equal(two.stats.address_repair_reason_NO_SITE_ADDRESS, 1);
+  // two units at one street address: none is taken; the same point twice is one situs
+  const units = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '101' }), pointRow({ unitStart: '102' })] }));
+  assert.equal(ent(units.g, 'address_1'), undefined);
+  const dup = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: null, xapo: [pointRow({ unitStart: '101' }), pointRow({ unitStart: '101' })] }));
+  assert.equal(ent(dup.g, 'address_1').unit_identifier, '101');
+  // a LandParcel whose county situs has house number 0 gets its address without a street number (option A)
+  const zero = build({ situs: null, propertyType: 'LandParcel' }, pagesOf({ ext: [extRow({ STATELANDUSE: '12.000', strno: 0, strdir: null, strname: 'RANDON COLE', strtype: 'LN', strunit: null })] }));
+  assert.deepEqual([ent(zero.g, 'address_1').street_number, ent(zero.g, 'address_1').street_name], [null, 'RANDON COLE']);
+  // a published site address is never replaced by the county situs
+  const kept = build({ propertyType: 'LandParcel' }, pagesOf({ ext: [extRow({ STATELANDUSE: '12.000', strno: 1, strname: 'ELSEWHERE', strtype: 'LN', strunit: null })] }));
+  assert.equal(ent(kept.g, 'address_1').street_name, 'BUFFALO'); assert.equal(kept.stats.site_address_from_county_situs, undefined);
+});
+
+test('Clark pages: a situs unit needs the same direction and suffix, from an active address point', () => {
+  // the published situs is 3125 N BUFFALO DR; a point on S BUFFALO DR or BUFFALO AVE gives no unit
+  for (const over of [{ streetDirection: 'S' }, { streetSuffix: 'AVE' }]) {
+    const r = build({}, pagesOf({ ext: [extRow({ strunit: '   ' })], xapo: [pointRow(over)] }));
+    assert.equal(ent(r.g, 'address_1').unit_identifier, null, JSON.stringify(over));
+  }
+  const otherDir = build({}, pagesOf({ ext: [extRow({ strdir: 'S ' })] }));
+  assert.equal(ent(otherDir.g, 'address_1').unit_identifier, null);
+  // a retired address point gives no unit
+  const retired = build({}, pagesOf({ ext: [extRow({ strunit: '   ' })], xapo: [pointRow({ addressStatus: 'R' })] }));
+  assert.equal(ent(retired.g, 'address_1').unit_identifier, null);
 });
 
 test('Clark pages: the address point unit comes first; several units at one street address give none', () => {

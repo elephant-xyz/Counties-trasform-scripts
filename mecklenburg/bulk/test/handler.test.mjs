@@ -219,6 +219,34 @@ test('vacant land: no building, no structure or rooms; square-foot land unit', (
   assert.equal(seedFiles(caps(pid, { gis, cama: [camaRow(pid, { location_address: null, locationcity: 'UNINC' })] }), pid).address.unnormalized_address, null);
 });
 
+test('unimproved vacant land is a LandParcel and keeps a street-only site address; with a building or as a condo it keeps its type', () => {
+  const pid = '10000014';
+  const blank = { bldgtype: ' ', yearbuilt: null, effyearblt: null, finarea: null, totalarea: null, bedrooms: null, fullbath: null, halfbath: null, extwall: ' ', heat: ' ', heatfuel: ' ' };
+  const run = (over, camaOver = {}) => {
+    const gis = [gisRow(pid, { ...blank, vacorimprov: 'VAC', totalbldgval: 0, heatedarea: 0, address: 'EXAMPLE DR CHARLOTTE NC', ...over })];
+    const c = caps(pid, { gis, cama: [camaRow(pid, { location_address: 'EXAMPLE DR CHARLOTTE NC', ...camaOver })] });
+    const stats = {};
+    const g = buildGroup(c, pid, stats, seedFiles(c, pid));
+    return { g, e: byName(g), stats };
+  };
+  const v = run({});
+  assert.equal(v.e.property.property_type, 'LandParcel');
+  assert.equal(v.e.property.build_status, 'VacantLand');
+  assert.equal(v.e.property.property_usage_type, USAGE['SINGLE FAMILY RESIDENTIAL']);
+  assert.equal(v.stats.vacant_land_typed_land_parcel, 1);
+  assert.equal(relsOf(v.g, 'property_has_address').length, 1);
+  assert.equal(v.e.address_1.street_number, null);
+  assert.equal(v.e.address_1.street_name, 'EXAMPLE');
+  // improved, or vacant-flagged with a building value: the land use's type, and no street-only link
+  for (const over of [{ vacorimprov: 'IMP' }, { totalbldgval: 1000 }]) {
+    const r = run(over);
+    assert.equal(r.e.property.property_type, 'SingleFamily');
+    assert.equal(relsOf(r.g, 'property_has_address').length, 0);
+  }
+  // a vacant condominium keeps its type
+  assert.equal(run({ landuse_description: 'CONDOMINIUM', condo_town_flag: 1 }, { landuse_description: 'CONDOMINIUM' }).e.property.property_type, 'Condominium');
+});
+
 test('commercial: LandParcel, company owner, care-of line skipped, no rooms from fixture counts', () => {
   const pid = '10000005';
   const gis = [gisRow(pid, { landuse_description: 'COMMERCIAL', lusecode: 'C700', bldgtype: 'RETAIL FREESTANDING', resunits: 0, bedrooms: 0, fullbath: 6, halfbath: 2, heat: 'PACKAGE ROOF', heatfuel: 'ELECTRIC', foundation: 'SLAB-COMMMERCIAL' })];
@@ -357,6 +385,14 @@ test('siteText: the registered Seed text forms', () => {
     assert.deepEqual([s.text, s.unit, s.rejected], ['100 EXAMPLE LN CORNELIUS NC', null, w], w);
   }
   assert.equal(siteText({ unnormalized_address: '9 ODD PL, SOMEWHERE' }).street, '9 ODD PL');
+  // the county's "(n)" marker of a repeated street name is dropped from the street, never folded into it
+  assert.deepEqual(siteText({ unnormalized_address: '6739 EXAMPLE RD (2) CHARLOTTE NC', city_name: 'CHARLOTTE' }),
+    { text: '6739 EXAMPLE RD CHARLOTTE NC', city: 'CHARLOTTE', street: '6739 EXAMPLE RD', unit: null, rejected: null, marker: '2' });
+  assert.deepEqual(siteText({ unnormalized_address: '636 EXAMPLE ST (3), 4B CHARLOTTE NC -28202', city_name: 'CHARLOTTE' }),
+    { text: '636 EXAMPLE ST UNIT 4B CHARLOTTE NC 28202', city: 'CHARLOTTE', street: '636 EXAMPLE ST', unit: '4B', rejected: null, marker: '3' });
+  assert.equal(siteText({ unnormalized_address: 'EXAMPLE RD (2) UNINC NC' }).text, 'EXAMPLE RD UNINC NC');
+  // a bracket anywhere else is left to the rules (which refuse it)
+  assert.equal(siteText({ unnormalized_address: '472 EXAMPLE LN(472,474 CHARLOTTE NC', city_name: 'CHARLOTTE' }).marker, undefined);
 });
 
 test('condo unit: the unit after the comma of the Seed text, else the one unit of the master address points', () => {
@@ -439,6 +475,20 @@ test('repairSiteAddress: a LandParcel with a street but no house number links th
   const s1 = {};
   assert.equal(repairSiteAddress(seed('0 CHERYL CR UNINC NC'), { property_type: 'SingleFamily' }, [], s1), null);
   assert.equal(s1.address_repair_reason_NO_HOUSE_NUMBER, 1);
+});
+
+test('repairSiteAddress: a "(n)" repeated-street marker is dropped; ZIP from the master points at the plain street', () => {
+  const seed = (t) => ({ address: { unnormalized_address: t, city_name: 'CHARLOTTE', source_http_request: null, request_identifier: '10000017' } });
+  const pt = { attributes: { address: '6739 EXAMPLE RD', txt_addr_unit: null, cde_zip1: '28213', nme_po_city: 'CHARLOTTE' } };
+  const s = {};
+  const a = repairSiteAddress(seed('6739 EXAMPLE RD (2) CHARLOTTE NC'), { property_type: 'SingleFamily' }, [pt], s);
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.unit_identifier, a.city_name, a.postal_code], ['6739', 'EXAMPLE', 'Rd', null, 'CHARLOTTE', '28213']);
+  assert.deepEqual([s.address_street_marker_dropped, s.address_repaired, s.address_postal_code_from_master_address], [1, 1, 1]);
+  // a street-only text: a LandParcel keeps the street; anything else still needs a house number
+  assert.deepEqual([repairSiteAddress(seed('EXAMPLE RD (2) CHARLOTTE NC'), { property_type: 'LandParcel' }, [], {}).street_name], ['EXAMPLE']);
+  const s2 = {};
+  assert.equal(repairSiteAddress(seed('EXAMPLE RD (2) CHARLOTTE NC'), { property_type: 'SingleFamily' }, [], s2), null);
+  assert.equal(s2.address_repair_reason_NO_HOUSE_NUMBER, 1);
 });
 
 test('repairSiteAddress: a street-only LandParcel link is skipped when the street would come out wrong', () => {

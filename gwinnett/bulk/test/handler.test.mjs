@@ -269,8 +269,10 @@ test('handler writes through ctx and refuses a capture for another parcel', asyn
   await handler(ctx(c));
   assert.ok(written.some(([n]) => n === 'property_1'));
   assert.ok(written.some(([n]) => n === 'address_1'));
-  assert.ok(!written.some(([n]) => n === 'parcel' || n === 'address'));
-  for (const r of relsOut) for (const end of [r.from, r.to]) assert.ok(end === 'parcel' || written.some(([n]) => n === end), `${r.name} -> ${end}`);
+  // elephant-cli transform stages no Seed: the handler writes the input's parcel itself, first; never a Seed address
+  assert.deepEqual(written[0], ['parcel', { parcel_identifier: pid }]);
+  assert.ok(!written.some(([n]) => n === 'address'));
+  for (const r of relsOut) for (const end of [r.from, r.to]) assert.ok(written.some(([n]) => n === end), `${r.name} -> ${end}`);
   await assert.rejects(handler(ctx({ ...c, parcel_identifier: 'R9999 061' })), /not R9999 060/);
 });
 

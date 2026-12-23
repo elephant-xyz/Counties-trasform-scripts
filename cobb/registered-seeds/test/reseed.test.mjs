@@ -115,3 +115,50 @@ test('the one known request_identifier difference: a Bexar GIS Seed BCAD<account
   assert.ok(!sameRequest('1383590', { request_identifier: '1383590' }, { request_identifier: 'BCAD1383591-OID699523' }));
   assert.ok(!sameRequest('1383590', { request_identifier: '1383590' }, { request_identifier: 'BCAD1383590' }));
 });
+
+// An arcgis-layer capture (receipt.json + raw/NNNNN.json.gz as served) with rows for 01000100010 (two pieces) only.
+function layerCapture(dir, { tamper = false } = {}) {
+  const cap = path.join(dir, 'layer'); mkdirSync(path.join(cap, 'raw'), { recursive: true });
+  const pages = [
+    { features: [{ attributes: { OBJECTID: 1, PIN: '01000100010', PARID: '01000100010', LOTNUM: '12', BLOCK: 'A', ACRES: 0.3 } }, { attributes: { OBJECTID: 2, PIN: '00000000001', PARID: '00000000001', LOTNUM: '1' } }] },
+    { features: [{ attributes: { OBJECTID: 3, PIN: '01000109010', PARID: '01000100010 ', LOTNUM: '12', BLOCK: 'A', ACRES: 0.3 } }, { attributes: { OBJECTID: 4, PIN: '01000100099', PARID: null } }] },
+  ];
+  const files = pages.map((p, i) => {
+    const name = `raw/${String(i).padStart(5, '0')}.json.gz`;
+    const gz = gzipSync(JSON.stringify(p));
+    writeFileSync(path.join(cap, name), gz);
+    return { name, bytes: gz.length, sha256: createHash('sha256').update(tamper && i ? Buffer.from('x') : gz).digest('hex') };
+  });
+  writeFileSync(path.join(cap, 'receipt.json'), JSON.stringify({ schema: 'oracle.prepare-receipt.v1', state: 'ga', county: 'cobb', source: 'gis-taxassessorsdaily',
+    kind: 'bulk', captureId: 'cap-test', capturedAt: '2026-12-22T00:00:00.000Z', request: { method: 'GET', url: 'https://gis.example/query' }, records: 4, files }));
+  return cap;
+}
+
+test('--source gis-taxassessorsdaily adds the parcel\'s layer rows as a capture of their own; the page is untouched', async () => {
+  const f = fixture();
+  const cap = layerCapture(f.dir);
+  const s = await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--source', `gis-taxassessorsdaily=${cap}`,
+    '--allow-missing', f.allow, '--max-new', '1', '--out', f.out]);
+  const z = path.join(f.out, '01000100010.zip');
+  const captures = JSON.parse(member(z, 'captures.json'));
+  assert.deepEqual(captures.captures, [{ name: 'page', path: 'captures/page.json' }, { name: 'gis-taxassessorsdaily', path: 'captures/gis-taxassessorsdaily.json' }]);
+  const rows = JSON.parse(member(z, 'captures/gis-taxassessorsdaily.json'));
+  assert.deepEqual(rows.features.map((r) => [r.page, r.attributes.OBJECTID]), [[0, 1], [1, 3]]);
+  assert.equal(rows.source.capture_id, 'cap-test');
+  assert.equal(member(z, 'captures/page.json'), prepared('01000100010')[3][1]);
+  // a parcel the layer has no row for: same zip as without the layer
+  const plain = path.join(f.dir, 'plain');
+  await main(['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--allow-missing', f.allow, '--max-new', '1', '--out', plain]);
+  assert.deepEqual(readFileSync(path.join(f.out, '09999999999.zip')), readFileSync(path.join(plain, '09999999999.zip')));
+  assert.deepEqual(readZip(readFileSync(z)).slice(0, -1).filter(([n]) => n !== 'captures.json'), readZip(readFileSync(path.join(plain, '01000100010.zip'))).filter(([n]) => n !== 'captures.json'));
+  assert.deepEqual(s.layers['gis-taxassessorsdaily'].zips_with_rows, 1);
+  assert.deepEqual([s.layers['gis-taxassessorsdaily'].features, s.layers['gis-taxassessorsdaily'].parcels_in_layer], [4, 2]);
+  assert.equal(JSON.parse(readFileSync(path.join(plain, 'split-summary.json'), 'utf8')).layers, undefined);
+});
+
+test('a layer capture whose file does not match its receipt, or an unknown source name, stops the split', async () => {
+  const f = fixture();
+  const base = ['--source', `parcels=${f.parcels}`, '--source', `registered-seeds=${f.seeds}`, '--allow-missing', f.allow, '--max-new', '1', '--out', f.out];
+  await assert.rejects(main([...base, '--source', `gis-taxassessorsdaily=${layerCapture(f.dir, { tamper: true })}`]), /raw\/00001\.json\.gz: sha256 .* is not the receipt's/);
+  await assert.rejects(main([...base, '--source', `other-layer=${f.dir}`]), /--source other-layer: not a layer this split knows/);
+});

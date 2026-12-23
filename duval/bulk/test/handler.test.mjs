@@ -436,7 +436,9 @@ test('handler: reads the captures through ctx and writes entities, relationships
   await handler(ctx);
   assert.equal(out.property.property_type, 'SingleFamily');
   assert.ok(out.address_1 && out.tax_2 && out.deed_2 && out.person_2 && out.mailing_address_1);
-  assert.ok(!('parcel' in out) && !('address' in out));
+  // elephant-cli transform stages no Seed: the handler writes the input's parcel itself; the Seed address is not written
+  assert.deepEqual(out.parcel, { parcel_identifier: RES });
+  assert.ok(!('address' in out));
   assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   assert.ok(rels.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
   assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && out[r.to]));
@@ -485,7 +487,7 @@ test('confidential parcel (00001 field 6 = Y): no owner, no mailing address, no 
   assert.equal(stats.confidential_parcel_owner_and_address_withheld, 1);
 });
 
-test('review fixes: unit "N" is a unit, two homes at one street address need a unit, non-ducted heating, stoop', async () => {
+test('review fixes: unit "N" is a unit, homes sharing a street address need no unit, non-ducted heating, stoop', async () => {
   const { siteAddress, siteParts, homeKey, utilitiesOf, layoutsOf } = await import('../handler.js');
   const re = '9990000077R';
   const req = { method: 'GET', url: 'https://files.example.test/roll.zip', multiValueQueryString: {} };
@@ -494,12 +496,26 @@ test('review fixes: unit "N" is a unit, two homes at one street address need a u
   const a = siteAddress(parts, { property_type: 'SingleFamily' }, req, st);
   assert.equal(a.unit_identifier, 'N');
   assert.equal(a.street_post_directional_text ?? null, null);
-  // the same street address shared by two homes, no unit: no structured address
+  // the same street address shared by two homes, no unit: the lexicon requires no unit of a SingleFamily /
+  // ManufacturedHousing / MultiFamily home, so the address is written as the roll gives it, the same as for one home
   const noUnit = siteParts([`00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]);
-  const st2 = {};
-  assert.equal(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, st2, 2), null);
-  assert.equal(st2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
-  assert.ok(siteAddress(noUnit, { property_type: 'SingleFamily' }, req, {}, 1));
+  for (const property_type of ['SingleFamily', 'ManufacturedHousing', 'MultiFamilyLessThan10', 'MultiFamilyMoreThan10']) {
+    const st2 = {};
+    const shared = siteAddress(noUnit, { property_type }, req, st2, 2);
+    assert.deepEqual(shared, siteAddress(noUnit, { property_type }, req, {}, 1), property_type);
+    assert.equal(shared.street_number, '125');
+    assert.equal(shared.unit_identifier ?? null, null);
+    assert.equal(st2.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, undefined);
+    assert.equal(st2.address_street_address_shared_by_homes, 1);
+  }
+  // the lexicon's unit cases still need a unit, shared or not
+  for (const prop of [{ property_type: 'Unit' }, { property_type: 'SingleFamily', ownership_estate_type: 'Condominium' }, { property_type: 'SingleFamily', structure_form: 'ApartmentUnit' }, { property_type: 'SingleFamily', structure_form: 'Loft' }]) {
+    for (const homes of [1, 2]) {
+      const st3 = {};
+      assert.equal(siteAddress(noUnit, prop, req, st3, homes), null, JSON.stringify(prop));
+      assert.equal(st3.address_repair_reason_UNIT_REQUIRED_NOT_FOUND, 1);
+    }
+  }
   // homeKey: a home with a house number has a key; vacant land has none
   const p1 = (use) => `00001|${re}|01|2S|23E|1|N|||||32210|${use}|||||||||||||||||`;
   assert.ok(homeKey([p1('0100'), `00004|${re}|125||SAMPLE|ST||JACKSONVILLE|32210-    |1`]));

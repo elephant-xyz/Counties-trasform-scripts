@@ -8,7 +8,7 @@ import path from 'node:path';
 import { split, parseArgs, lexiconRequest } from '../split.mjs';
 import { SALES_REQUEST } from '../handler.js';
 import { seedCid } from '../registered-seeds.mjs';
-import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup, rollCapture, rollRecord, rollRequest } from './fixtures.mjs';
+import { parcelRow, saleRecord, pageRequest, arcgisCapture, salesCapture, lookup, rollCapture, rollRecord, rollRequest, rollReceiptRequest, earlyRollRecord, EARLY_ROLL_FIELDS, rollHistoryCapture } from './fixtures.mjs';
 
 const ROOT = mkdtempSync(path.join(tmpdir(), 'hillsborough-split-test-'));
 after(() => rmSync(ROOT, { recursive: true, force: true }));
@@ -157,4 +157,50 @@ test('roll archives: one hcpa-roll-<YYYY> capture per parcel the archive has, ci
   // a receipt whose request is not the postback is refused
   const bad = { ...sources(), 'hcpa-roll-2025': rollCapture(fresh('roll'), 2025, [rollRecord()], { request: { method: 'GET', url: 'https://downloads.hcpafl.org/' } }) };
   await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /postback/);
+});
+
+test('roll archives: the early layout (<YYYY>_10_parcel_4_public.dbf) is read; an unknown layout is refused', async () => {
+  const s = sources();
+  s['hcpa-roll-2004'] = rollCapture(fresh('roll'), 2004, [earlyRollRecord()], { fields: EARLY_ROLL_FIELDS, member: '2004_10_parcel_4_public.dbf', request: rollReceiptRequest('04') });
+  const out = fresh('out');
+  const { stats } = await split({ ...parseArgs(['--out', out, ...Object.entries(s).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+  assert.equal(stats['hcpa-roll-2004_layout'], 'early'); assert.equal(stats['hcpa-roll-2004_records'], 1);
+  const cap = unzip(path.join(out, `${A}.zip`))['captures/hcpa-roll-2004.json'];
+  assert.deepEqual([cap.page.member, cap.rows[0].MARKET_VAL], ['2004_10_parcel_4_public.dbf', '2.47069000000e+005']);
+  // 2022 names its table with a space: `2022_10 parcels_4_GOV.dbf`
+  const s22 = sources();
+  s22['hcpa-roll-2022'] = rollCapture(fresh('roll'), 2022, [rollRecord()], { member: '2022_10 parcels_4_GOV.dbf', request: rollReceiptRequest('40') });
+  const out22 = fresh('out');
+  const r22 = await split({ ...parseArgs(['--out', out22, ...Object.entries(s22).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+  assert.equal(r22.stats['hcpa-roll-2022_layout'], 'current');
+  assert.equal(unzip(path.join(out22, `${A}.zip`))['captures/hcpa-roll-2022.json'].page.member, '2022_10 parcels_4_GOV.dbf');
+  const bad = { ...sources(), 'hcpa-roll-2004': rollCapture(fresh('roll'), 2004, [{ FOLIO: '0000010000', STRAP: A, VALUE: '1' }], { fields: [['FOLIO', 10], ['STRAP', 22], ['VALUE', 10]] }) };
+  await assert.rejects(split({ ...parseArgs(['--out', fresh('out'), ...Object.entries(bad).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) }), /unknown column layout/);
+});
+
+test('hcpa-roll-history: one source holding several roll captures, each read and checked as its own hcpa-roll-<YYYY>', async () => {
+  const run = async (extra) => {
+    const s = { ...sources(), ...extra };
+    const out = fresh('out');
+    const r = await split({ ...parseArgs(['--out', out, ...Object.entries(s).flatMap(([k, v]) => ['--source', `${k}=${v}`])]) });
+    return { ...r, z: unzip(path.join(out, `${A}.zip`)) };
+  };
+  const years = () => [[2025, [rollRecord()]], [2004, [earlyRollRecord()], { fields: EARLY_ROLL_FIELDS, member: '2004_10_parcel_4_public.dbf', request: rollReceiptRequest('04') }]];
+  const h = await run({ 'hcpa-roll-history': rollHistoryCapture(fresh('hist'), years()) });
+  // same captures as the two years given as their own sources
+  const own = await run({ 'hcpa-roll-2025': rollCapture(fresh('roll'), 2025, [rollRecord()]), 'hcpa-roll-2004': rollCapture(fresh('roll'), 2004, [earlyRollRecord()], { fields: EARLY_ROLL_FIELDS, member: '2004_10_parcel_4_public.dbf', request: rollReceiptRequest('04') }) });
+  for (const y of [2004, 2025]) assert.deepEqual(h.z[`captures/hcpa-roll-${y}.json`], own.z[`captures/hcpa-roll-${y}.json`]);
+  assert.deepEqual([h.stats['hcpa-roll-2004_layout'], h.stats['hcpa-roll-2025_layout']], ['early', 'current']);
+  assert.deepEqual(h.z['captures.json'].provenance['hcpa-roll-history'].years, ['hcpa-roll-2004', 'hcpa-roll-2025']);
+  assert.ok(h.z['captures.json'].provenance['hcpa-roll-2025'].prepare_prefix.startsWith('prepare/fl/hillsborough/hcpa-roll-2025/bulk/'));
+  // a year folder whose receipt changed, a folder the receipt does not list, a year also given on its own: refused
+  const bad = rollHistoryCapture(fresh('hist'), years());
+  writeFileSync(path.join(bad, 'hcpa-roll-2025', 'receipt.json'), readFileSync(path.join(bad, 'hcpa-roll-2025', 'receipt.json'), 'utf8').replace('"tool":"test"', '"tool":"x"'));
+  await assert.rejects(run({ 'hcpa-roll-history': bad }), /sha256/);
+  await assert.rejects(run({ 'hcpa-roll-history': rollHistoryCapture(fresh('hist'), years(), { extraFolder: 'hcpa-roll-2010' }) }), /not in the receipt: hcpa-roll-2010/);
+  await assert.rejects(run({ 'hcpa-roll-history': rollHistoryCapture(fresh('hist'), years()), 'hcpa-roll-2025': rollCapture(fresh('roll'), 2025, [rollRecord()]) }), /both on its own/);
+  // a year folder with a broken zip is still caught by that year's own receipt
+  const badZip = rollHistoryCapture(fresh('hist'), years());
+  writeFileSync(path.join(badZip, 'hcpa-roll-2004', '2004_10_parcels.zip'), 'x');
+  await assert.rejects(run({ 'hcpa-roll-history': badZip }), /sha256/);
 });
