@@ -814,8 +814,10 @@ export function buildingsOf(bcap, id, stats = {}) {
     if (SOLAR.test(cd)) { solar = solar || x; continue; }
     const e = EXTRA[cd];
     if (!e) continue;
-    const k = posInt(x.count) || 1;
-    for (let j = 0; j < Math.min(k, MAX_UNITS); j++) extras.push({ type: e[0], exterior: e[1], fields: e[2], row: x });
+    // One layout per row: each extra_features row is one feature (its size is `uts`). HCAD's `count` is the number of
+    // extra_features rows of the account (equal on every row of an account in the 2026 file), not a count of this
+    // feature, so it is not used to repeat the row.
+    extras.push({ type: e[0], exterior: e[1], fields: e[2], row: x });
   }
   bump(stats, 'buildings', buildings.length);
   return { buildings, extras, solar };

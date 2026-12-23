@@ -54,6 +54,9 @@ test('buildingsOf: exact element values only; rooms one per unit; site features 
   assert.equal(b.solar, null);
   assert.deepEqual(stats, { element_not_mapped_XWR: 1, fixture_units_not_a_count_RMB: 1, fixture_building_unknown: 1, buildings: 1 });
   assert.throws(() => buildingsOf(bcap({ building_res: [res('1', { acct: '0999990000002' })] }), ID), /building_res row for account/);
+  // HCAD's count is the account's number of extra_features rows (89 rows, each count 89): one layout per row, not 30 each
+  const many = buildingsOf(bcap({ extra_features: [xf('CRP1', '3'), xf('CRP3', '3'), xf('CSC1', '3')] }), ID);
+  assert.deepEqual(many.extras.map((x) => x.type), ['Open Porch', 'Open Porch', 'Outdoor Pool']);
 });
 
 test('buildGroup: one building -> property structure, utility, rooms; site layouts; citing Real_building_land.zip', () => {
@@ -73,11 +76,11 @@ test('buildGroup: one building -> property structure, utility, rooms; site layou
   const layouts = g.entities.filter((x) => x.name.startsWith('layout_')).map((x) => [x.obj.space_type, x.obj.space_type_index, x.obj.is_exterior, x.obj.pool_type]);
   assert.deepEqual(layouts, [['Bedroom', '1', false, null], ['Bedroom', '2', false, null], ['Bedroom', '3', false, null], ['Full Bathroom', '1', false, null],
     ['Full Bathroom', '2', false, null], ['Half Bathroom / Powder Room', '1', false, null], ['Outdoor Pool', '1', true, 'Concrete'],
-    ['Detached Garage', '1', true, null], ['Shed', '1', true, null], ['Shed', '2', true, null]]);
-  assert.equal(rels(g, 'property_has_layout').length, 10);
+    ['Detached Garage', '1', true, null], ['Shed', '1', true, null]]); // one per extra_features row: count is not repeated
+  assert.equal(rels(g, 'property_has_layout').length, 9);
   const bl = g.entities.find((x) => x.name.startsWith('source_http_request_') && x.obj.url === BL.url).name;
   assert.deepEqual([...new Set(rels(g, 'structure_has_source_http_request').map((r) => r[1]))], [bl]);
-  assert.equal(rels(g, 'layout_has_source_http_request').length, 10);
+  assert.equal(rels(g, 'layout_has_source_http_request').length, 9);
   const strip = (x) => ({ entities: x.entities.filter((v) => !/^(structure|utility|layout)/.test(v.name) && !v.name.startsWith('source_http_request')),
     relationships: x.relationships.filter((r) => !/(structure|utility|layout|source_http_request)/.test(r.type)) });
   assert.deepEqual(strip(g), strip(plain));
