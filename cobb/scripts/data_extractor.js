@@ -435,11 +435,21 @@ const ADDRESS_NULLS = Object.fromEntries(["street_number", "street_pre_direction
 // that does not parse as printed, so no address that parses today changes; nothing is added or dropped.
 const UNIT_WORD = "APT|APARTMENT|UNIT|STE|SUITE|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|LOT|DEPT";
 const SLASH_PAIR = new RegExp(`\\b(${UNIT_WORD})/(${UNIT_WORD})\\s+([A-Z0-9]+)/([A-Z0-9]+)\\b`, "i");
-function streetParts(text, hint) {
+// Cobb's report also prints the assessor layer's building designation after the street when it is the words
+// "LAND ONLY" (BLDG_NUM "LAND ONLY": the tax parcel is the land under a building taxed on another parcel), as in
+// "1205 JOHNSON FERRY RD LAND ONLY"; the county's roll (seeds/cobb.csv situs_address) has "1205 JOHNSON FERRY RD". The
+// words are no part of the postal address. Read without them only when the text does not parse as printed and the
+// parcel's own layer rows carry that BLDG_NUM (`designation`), so no address that parses today changes.
+function streetParts(text, hint, designation) {
   let p = parseAddress(text, hint);
   if (p.status !== "parsed" && SLASH_PAIR.test(String(text || ""))) {
     const q = parseAddress(String(text).replace(SLASH_PAIR, "$1 $3 $2 $4"), hint);
     if (q.status === "parsed") p = q;
+  }
+  if (p.status !== "parsed" && designation === "LAND ONLY") {
+    const m = String(text || "").match(/^(.*\S)\s+LAND\s+ONLY\s*$/i);
+    const q = m ? parseAddress(m[1], hint) : null;
+    if (q && q.status === "parsed") p = q;
   }
   if (p.status === "parsed") return { fields: p.fields, reason: null };
   let fields = {};
@@ -572,6 +582,19 @@ function districtType(code, name) {
 // ---------------------------------------------------------------------------
 const LAYER = "gis-taxassessorsdaily";
 const LAYER_FILES = [`captures/${LAYER}.json`, `${LAYER}.json`];
+// The parcel's BLDG_NUM in the assessor layer (rows whose PARID is the parcel), when all its rows agree; else null.
+// Read for the situs only (streetParts' `designation`); it writes nothing and warns nothing.
+function layerBuildingDesignation(parcelId) {
+  const file = LAYER_FILES.find((f) => fs.existsSync(path.join(process.cwd(), f)));
+  if (!file) return null;
+  const doc = JSON.parse(fs.readFileSync(path.join(process.cwd(), file), "utf8"));
+  const vals = [...new Set((Array.isArray(doc.features) ? doc.features : [])
+    .map((f) => (f && f.attributes) || {})
+    .filter((a) => txt(a.PARID) === parcelId)
+    .map((a) => txt(a.BLDG_NUM).toUpperCase())
+    .filter(Boolean))];
+  return vals.length === 1 ? vals[0] : null;
+}
 function readAssessorLayer(parcelId, warn) {
   const file = LAYER_FILES.find((f) => fs.existsSync(path.join(process.cwd(), f)));
   if (!file) return null;
@@ -774,7 +797,7 @@ function main() {
   // "[cobb] condo_estate_held_no_unit". property_type and usage stay as the source says; a property_type Unit is not
   // changed (it still needs a unit).
   {
-    const s0 = streetParts(txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null);
+    const s0 = streetParts(txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null, undefined, layerBuildingDesignation(pageParcel));
     if (!s0.reason && !s0.fields.unit_identifier && property.property_type !== "Unit" && LEXICON_NEEDS_UNIT(property)) {
       if (["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(property.ownership_estate_type)) property.ownership_estate_type = null;
       if (["ApartmentUnit", "Loft"].includes(property.structure_form)) property.structure_form = null;
@@ -811,7 +834,7 @@ function main() {
   // LandParcel, so a LandParcel whose street is known without its number ("0 SAMPLE RD") gets address_1 with
   // street_number null; any other such parcel gets no address_1 and no property_has_address. Nothing is invented. The
   // outcome is logged as one "[cobb] address <outcome>" line.
-  let { fields: situsFields, reason: situsReason } = streetParts(situs);
+  let { fields: situsFields, reason: situsReason } = streetParts(situs, undefined, layerBuildingDesignation(pageParcel));
   if (
     !situsReason &&
     !situsFields.unit_identifier &&
