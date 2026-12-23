@@ -243,7 +243,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
 /** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
 export function schemaProblem(f) {
-  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  // lexicon #240 normalized_address.street_name: a lone N/S/E/W only as an initial inside the name
+  if (f.street_name && !/^(?!.*\b(?:NE|NW|SE|SW)\b)(?!(?:E|N|S|W)\b(?! [A-Z]\b))(?!(?:N|S) (?:E|W)\b)(?!.*\b(?:E|N|S|W)$).*$/.test(f.street_name)) return 'street_name';
+  // A direction joined to the next token by a hyphen (KENNEDY W-1H) is a unit or designator, not part of the name.
+  if (f.street_name && /\b(?:E|N|S|W)-/.test(f.street_name)) return 'street_name';
   if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
   if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
   if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';

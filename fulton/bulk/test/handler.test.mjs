@@ -219,7 +219,8 @@ test('countyStreetParts: the text decides when the split is not that text or not
     street(streetParts(trc, {})));
   none('312 SAMPLE RD BLDG/STE 1 UNIT 101', { AddrNumber: '312', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUntTyp: 'BLDG/STE', AddrUnit: '1 UNIT 101' });
   none('0 SAMPLE RD REAR', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'REAR' }); // no house number
-  none('313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }); // street_name pattern
+  // a middle initial is valid under lexicon #240: the county split is used
+  assert.equal(street(countyStreetParts(parcelsCap('X', '313 SAMPLE E LANE BLVD NW', { AddrNumber: '313', AddrStreet: 'SAMPLE E LANE', AddrSuffix: 'BLVD', AddrPosDir: 'NW' }), '313 SAMPLE E LANE BLVD NW')).street_name, 'SAMPLE E LANE');
   none("314 SAMPLE'S WAY", { AddrNumber: '314', AddrStreet: "SAMPLE'S", AddrSuffix: 'WAY' });
   none('315 SAMPLE ST', { AddrNumber: '315', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' }, { records: [] });
   const two = parcelsCap('X', '316 SAMPLE ST', { AddrNumber: '316', AddrStreet: 'SAMPLE', AddrSuffix: 'ST' });
@@ -262,9 +263,9 @@ test('zero house number on land: the street as the county splits it, street_numb
   // a street the rules cannot read is taken at the county's field boundaries, still with no number
   out = land('0 SAMPLE CREEK REFUGE', { AddrNumber: '0', AddrStreet: 'SAMPLE CREEK REFUGE' });
   assert.deepEqual([byName(out).address_1.street_number, byName(out).address_1.street_name], [null, 'SAMPLE CREEK REFUGE']);
-  // a lone direction letter inside the name breaks the lexicon street_name pattern: still not written
+  // a middle initial is valid under lexicon #240: written, street_number null
   out = land('0 SAMPLE E NAME BLVD', { AddrNumber: '0', AddrStreet: 'SAMPLE E NAME', AddrSuffix: 'BLVD' });
-  assert.equal(byName(out).address_1, undefined);
+  assert.deepEqual([byName(out).address_1.street_number, byName(out).address_1.street_name], [null, 'SAMPLE E NAME']);
   // a building with house number 0 needs a street number: not written
   out = land('0 SAMPLE RD CA', { AddrNumber: '0', AddrStreet: 'SAMPLE', AddrSuffix: 'RD', AddrUnit: 'CA' }, caps(pid, { res: [resCard({ ParcelID: pid })] }));
   assert.equal(byName(out).address_1, undefined);
