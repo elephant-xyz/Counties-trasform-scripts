@@ -14,7 +14,7 @@
 // every property gets its location (property_has_location), both required by the County group since lexicon #238.
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 5ab38c480512b0d13b4688bcc92bceb0a801dd9cdf4117ed34e4c073b5e7b049
+// master sha256 eb3f533cc12e941ebbf0a43fdc846fde1996fa1e606489dd1166f9e4cfc7fd0d
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -276,10 +276,10 @@ for (const [abbr, forms] of Object.entries(SUFFIX_FORMS)) {
 // stays the name MOCK CR), and only as the street's last word, not right after a number, so a county road ("CR 23D",
 // "SMITH CR 12", "OAK ST 140 CR") never reads as one, nor one that repeats the suffix before it ("RIFLEMAN TRL TL").
 const TWO_LETTER_SUFFIX = new Map([['CR', 'Cir'], ['BV', 'Blvd'], ['PY', 'Pkwy'], ['TL', 'Trl']].filter(([, a]) => ALLOWED_SUFFIX.has(a)));
-const suffixAt = (toks, i, twoLetter) => SUFFIX.has(toks[i])
+const suffixAt = (toks, i, twoLetter, more = false) => SUFFIX.has(toks[i]) || (more && MORE_SUFFIX.has(toks[i]))
   || (twoLetter && TWO_LETTER_SUFFIX.has(toks[i]) && i === toks.length - 1 && !/^\d+$/.test(toks[i - 1])
     && SUFFIX.get(toks[i - 1]) !== TWO_LETTER_SUFFIX.get(toks[i]));
-const suffixOf = (t) => SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
+const suffixOf = (t) => SUFFIX.get(t) ?? MORE_SUFFIX.get(t) ?? TWO_LETTER_SUFFIX.get(t);
 
 const UNIT_DESIGNATOR = /^(APT|APARTMENT|UNIT|STE|SUITE|#|LOT|LT|TRLR|BLDG|RM|ROOM|SPC|SPACE|FL|FLOOR|PH|DEPT)$/;
 // USPS Publication 28 secondary unit designators that take no number (C2): the word itself is the secondary
@@ -290,6 +290,20 @@ const NO_RANGE_DESIGNATOR = /^(REAR|FRONT|FRNT|SIDE|UPPER|UPPR|LOWER|LOWR|BASEME
 // it, as a text with no suffix keeps them ("8960 HUNTCLIFF TRC"): "5150 FOREST RUN TRC" is street FOREST RUN TRC,
 // suffix none. Never mapped to a suffix, never dropped. Used only for a text the rules above cannot parse.
 const NAME_WORDS = new Set(['TR', 'TRC', 'PNT', 'PTE', 'OVLK', 'OVRLK', 'OVERLOOK', 'POINTE', 'CRSG', 'PVT']);
+// Last fallback (lexicon #240 rerun): forms the rules above cannot read, tried only for a text still unparseable after
+// every other mode, so an address that parses today never changes.
+// - USPS Publication 28 standard suffixes the table above lacks: BLUFF/BLF, BLUFFS/BLFS, HAVEN/HVN, STATION/STA.
+const MORE_SUFFIX_FORMS = { Blf: ['BLUFF', 'BLF', 'BLUF'], Blfs: ['BLUFFS', 'BLFS'], Hvn: ['HAVEN', 'HVN'], Sta: ['STATION', 'STA', 'STATN', 'STN'] };
+const MORE_SUFFIX = new Map();
+for (const [abbr, forms] of Object.entries(MORE_SUFFIX_FORMS)) if (ALLOWED_SUFFIX.has(abbr)) for (const f of forms) MORE_SUFFIX.set(f, abbr);
+// - County street-type words that are not Publication 28 suffixes (Gwinnett CHS, CLS, COV, PKW, BLV; Fulton CRS; Duval
+//   OKWY; WYND): after a suffix word they stay in the street name, as NAME_WORDS do ("BACK CREEK CHS"). Never mapped.
+const MORE_NAME_WORDS = new Set([...NAME_WORDS, 'CHS', 'CLS', 'COV', 'PKW', 'BLV', 'CRS', 'OKWY', 'WYND']);
+// - Unit designators counties write that Publication 28 spells otherwise: BLD/BLG (building), SU/SUIT (suite). Not UN:
+//   Publication 28 reads UN as the suffix Union, so Gwinnett's "UN 2841" stays refused (ambiguous).
+const MORE_UNIT_DESIGNATOR = /^(BLD|BLG|SU|SUIT)$/;
+// - A trailing bracketed Publication 28 designator that takes no number ("4845 CAMPBELLTON RD SW (REAR)").
+const BRACKET_NO_RANGE = /\s*\((REAR|FRONT|SIDE|UPPER|LOWER|BASEMENT|LOBBY|OFFICE)\)\s*$/;
 // Words a two-part unit with no designator may not contain: route words, state codes, directions, suffixes, designators.
 const ROUTE_WORDS = new Set(['US', 'SR', 'CR', 'FM', 'RM', 'RR', 'HWY', 'STATE', 'COUNTY', 'ROUTE', 'RTE']);
 const SUFFIX_WORDS = new Set([...ALLOWED_SUFFIX].map((x) => x.toUpperCase()));
@@ -366,21 +380,25 @@ function parseAddress(text, hint) {
   const r = parseOne(text, hint, {});
   if (r.status !== 'reason' || r.reason !== 'UNPARSEABLE') return r;
   // Fallbacks, tried in order only for a text the rules cannot parse, so an address that parses today never changes.
-  for (const mode of [{ twoLetter: true }, { ext: true }, { twoLetter: true, ext: true }]) {
+  for (const mode of [{ twoLetter: true }, { ext: true }, { twoLetter: true, ext: true }, { twoLetter: true, ext: true, more: true }]) {
     const again = parseOne(text, hint, mode);
     if (again.status === 'parsed') return again;
   }
   return r;
 }
 
-function parseOne(text, hint, { twoLetter = false, ext = false }) {
+function parseOne(text, hint, { twoLetter = false, ext = false, more = false }) {
   if (!text || !String(text).trim()) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
+  // Last fallback: a trailing bracketed designator that takes no number is that designator ("RD SW (REAR)": unit REAR).
+  if (more) text = String(text).toUpperCase().replace(BRACKET_NO_RANGE, ' $1');
   // Brackets mean a list of addresses ("472 CANARY LN(472,474,482,484"): not one address.
   if (/[()]/.test(String(text))) return { status: 'reason', reason: 'UNPARSEABLE' };
   const line = splitLine(String(text), hint);
   // USPS Pub 28 drops apostrophes ("HARRY'S PL" -> "HARRYS PL"); a kept "'S" reads as a directional to the lexicon pattern.
   // A backtick is a mistyped apostrophe and is dropped the same way (Denton TX writes suffix "BLVD`"), so it cannot hide a suffix.
-  let toks = line.street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
+  // Last fallback: a doubled number sign is one ("WALKER ST SW # # A": unit A).
+  const street = more ? line.street.replace(/#(\s*#)+/g, '#') : line.street;
+  let toks = street.replace(/['`]/g, '').replace(/\bU S\b/g, 'US').split(' ').filter(Boolean);
   if (!toks.length) return { status: 'reason', reason: 'NO_ADDRESS_TEXT' };
 
   // House number (keep "1/2" with it).
@@ -393,7 +411,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
     if (t.startsWith('#') && t.length > 1) { unit = t.slice(1); toks = toks.slice(0, i); unitSource = 'designator'; break; }
-    if (UNIT_DESIGNATOR.test(t) && i + 1 < toks.length && i > 0) {
+    // A designator word followed only by a street suffix, with no suffix before it, is part of the street name
+    // ("TACK ROOM RD" is street TACK ROOM, suffix Rd; not street TACK, unit RD).
+    if (UNIT_DESIGNATOR.test(t) && i + 2 === toks.length && i > 0 && SUFFIX.has(toks[i + 1]) && !toks.slice(0, i).some((x) => SUFFIX.has(x))) continue;
+    if ((UNIT_DESIGNATOR.test(t) || (more && MORE_UNIT_DESIGNATOR.test(t))) && i + 1 < toks.length && i > 0) {
       unit = toks.slice(i + 1).join(' ').replace(/^#/, ''); toks = toks.slice(0, i); unitSource = 'designator'; break;
     }
   }
@@ -402,7 +423,7 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
   // suffix is the street name itself ("NORTH BLVD W" = name NORTH, suffix Blvd, post W).
   let pre = null;
   const d0 = DIR_WORDS[toks[0]] ?? toks[0];
-  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter));
+  const dirIsName = toks[0] in DIR_WORDS && suffixAt(toks, 1, twoLetter, more) && !toks.slice(2).some((_, j) => suffixAt(toks, j + 2, twoLetter, more));
   if (DIRS.has(d0) && toks.length >= 2 && !dirIsName) { pre = d0; toks.shift(); }
 
   // Numbered routes ("US HIGHWAY 27", "STATE ROAD 50", "FM 1826"): the whole thing is the name.
@@ -414,7 +435,7 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
   // Rightmost suffix with a name before it.
   let sIdx = -1;
-  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter)) { sIdx = i; break; }
+  if (!isRoute) for (let i = toks.length - 1; i >= 1; i--) if (suffixAt(toks, i, twoLetter, more)) { sIdx = i; break; }
   let suffix = null, post = null, nameToks = toks;
   if (sIdx >= 1) {
     suffix = suffixOf(toks[sIdx]);
@@ -423,7 +444,8 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
     // Fallback: county street-type words after the suffix word are part of the street name ("FOREST RUN TRC").
     if (ext) {
       let j = 0;
-      while (j < rest.length && NAME_WORDS.has(rest[j])) j++;
+      const nameWords = more ? MORE_NAME_WORDS : NAME_WORDS;
+      while (j < rest.length && nameWords.has(rest[j])) j++;
       if (j) { nameToks = toks.slice(0, sIdx + 1 + j); suffix = null; rest = rest.slice(j); }
     }
     const r0 = DIR_WORDS[rest[0]] ?? rest[0];
