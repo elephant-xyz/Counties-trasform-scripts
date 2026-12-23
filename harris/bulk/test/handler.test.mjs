@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { buildGroup, handler, seedFiles, jurisdictionType, day, notAPermit, classify, startsWithHouseNumber } from '../handler.js';
+import { buildGroup, handler, seedFiles, jurisdictionType, day, notAPermit, classify, startsWithHouseNumber, unitMarkedText } from '../handler.js';
 import { withBlock } from '../sync-address.mjs';
 import { split } from '../split.mjs';
 
@@ -121,6 +121,22 @@ test('condo unit: unit kept from the situs text; a condo without a unit keeps it
   const s3 = {};
   const g3 = buildGroup(cap(acct({ acct: '0999990000006', state_class: 'Z4', str_unit: '12' })), '0999990000006', s3);
   assert.equal(byName(g3).property.ownership_estate_type, 'Condominium'); assert.equal(s3.condo_estate_held_no_unit, undefined);
+});
+
+test('condo unit with no designator: HCAD str_unit marks the unit for the shared rules; unit lists still fail', () => {
+  const st = {};
+  const e = byName(buildGroup(cap(acct({ acct: '0999990000011', state_class: 'Z4', str_num: '4900', str: 'FLOYD', str_sfx: ' ', str_unit: '9', site_addr_1: '4900 FLOYD 9' })), '0999990000011', st));
+  assert.equal(e.address_1.street_number, '4900'); assert.equal(e.address_1.street_name, 'FLOYD'); assert.equal(e.address_1.unit_identifier, '9');
+  assert.equal(st.address_unit_from_str_unit, 1);
+  const e2 = byName(buildGroup(cap(acct({ acct: '0999990000012', state_class: 'Z4', str_num: '2929', str: 'BUFFALO SPEEDWAY', str_sfx: ' ', str_unit: 'A611', site_addr_1: '2929 BUFFALO SPEEDWAY A611' })), '0999990000012'));
+  assert.equal(e2.address_1.street_name, 'BUFFALO SPEEDWAY'); assert.equal(e2.address_1.unit_identifier, 'A611');
+  // two units in str_unit: still no address (a unit list is not one address)
+  const s3 = {};
+  const g3 = buildGroup(cap(acct({ acct: '0999990000013', state_class: 'Z4', str_num: '1600', str: 'POST OAK', str_sfx: 'BLVD', str_unit: '1702 & 1703', site_addr_1: '1600 POST OAK BLVD 1702 & 1703' })), '0999990000013', s3);
+  assert.ok(!types(g3).includes('property_has_address')); assert.equal(s3.address_unit_from_str_unit, undefined);
+  // an address that parses as written is unchanged (str_unit not at the end of the situs: not used)
+  assert.equal(unitMarkedText({ unnormalized_address: '100 SAMPLE ST 305, HOUSTON, TX 77002', unit_identifier: '305' }), '100 SAMPLE ST UNIT 305, HOUSTON, TX 77002');
+  assert.equal(unitMarkedText({ unnormalized_address: '100 SAMPLE ST, HOUSTON, TX 77002', unit_identifier: '12' }), null);
 });
 
 test('vacant land: no building fields, no address text, new account without prior values', () => {
