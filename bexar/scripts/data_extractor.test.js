@@ -93,6 +93,54 @@ test("option A: a LandParcel situs with a street but no house number keeps its a
   assert.ok(r.files.includes("location.json"));
 });
 
+test("an unimproved parcel with no mapped state code (none, X, G3, C) is a LandParcel, so option A keeps its numberless situs", () => {
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "ANTLER DR, CASTLE HILLS, TX 78213" }));
+  for (const code of [null, "X", "G3", "C"]) {
+    const r = runWith((input) => {
+      for (const k of Object.keys(input)) if (k.startsWith("detail_")) {
+        const d = input[k].response;
+        d.Improvements = [];
+        d.Land = d.Land.map((l) => ({ ...l, StateCode: code }));
+        d.Values = { ...d.Values, StateCode: null };
+        d.Location = { ...d.Location, StreetNumber: "", FullAddress: "ANTLER DR \r\nCASTLE HILLS, TX 78213" };
+      }
+    }, seed);
+    assert.equal(r.read("property").property_type, "LandParcel", String(code));
+    assert.equal(r.read("address_1").street_number, null, String(code));
+    assert.equal(r.read("address_1").street_name, "ANTLER", String(code));
+  }
+});
+
+test("a split-zip Seed (page lines joined with \", \") still gives BCAD's unit after the street the designator UNIT", () => {
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "15370 INTERSTATE 35 S 2, VON ORMY, TX 78073" }));
+  const r = runWith((input) => {
+    for (const k of Object.keys(input)) if (k.startsWith("detail_")) {
+      const d = input[k].response;
+      d.Location = { ...d.Location, StreetNumber: "15370", StreetName: "INTERSTATE 35", StreetSuffix: "S", UnitNumber: "2", FullAddress: "15370 INTERSTATE 35 S 2\r\nVON ORMY, TX 78073" };
+    }
+  }, seed);
+  const a = r.read("address_1");
+  assert.equal(a.street_number, "15370");
+  assert.equal(a.street_name, "INTERSTATE 35");
+  assert.equal(a.unit_identifier, "2");
+  assert.match(r.stderr, /address_unit_number_given_designator/);
+});
+
+test("a registered Seed with no address text: the site address is read from the page's own situs lines", () => {
+  const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: null }));
+  const r = runWith(null, seed);
+  const a = r.read("address_1");
+  assert.equal(a.street_number, "205");
+  assert.equal(a.street_name, "ANTLER");
+  assert.equal(a.city_name, "CASTLE HILLS");
+  // only the street-less city line: no site address
+  const r2 = runWith((input) => {
+    for (const k of Object.keys(input)) if (k.startsWith("detail_")) input[k].response.Location = { ...input[k].response.Location, StreetNumber: null, StreetName: null, FullAddress: "\r\nCASTLE HILLS, TX 78213" };
+  }, seed);
+  assert.ok(!r2.files.includes("address_1.json"));
+  assert.match(r2.stderr, /address_repair_reason_NO_ADDRESS_TEXT/);
+});
+
 test("a vacant C1/O1 lot is a LandParcel (VacantLand is deprecated), so option A keeps its numberless situs", () => {
   const seed = (dir) => fs.writeFileSync(path.join(dir, "address.json"), JSON.stringify({ unnormalized_address: "ANTLER DR CASTLE HILLS, TX 78213" }));
   for (const code of ["C1", "O1"]) {
@@ -391,6 +439,7 @@ test("mapped work: each written field maps to the page paths it was read from; o
   assert.ok(calls.filter((c) => c.entity === "mailing_address").every((c) => c.class === "normalized_address"));
   assert.ok(calls.filter((c) => c.entity === "address_1").every((c) => c.class === "normalized_address"));
   assert.deepEqual(from("mailing_address", "street_name"), ["Owner.AddressLine2"]);
-  assert.deepEqual(from("address_1", "street_name"), []); // the fixture's situs is the Seed's text, not the page's lines
+  // the fixture's Seed text is the page's two situs lines joined with ", " (as Transform's bulk split writes it): read from the page
+  assert.deepEqual(from("address_1", "street_name"), ["Location.FullAddress"]);
   for (const d of [dir, plain.dir, mods]) fs.rmSync(d, { recursive: true, force: true });
 });
