@@ -11,8 +11,6 @@
 // Rules ported from the published conversion (branch collin-tx-scripts, collin/adapter/transform.mjs, Atlas TX/collin):
 // propid is the parcel key; Personal (BPP) and Mineral accounts are not parcels; no sale price (Texas is a
 // non-disclosure state); nothing the roll does not state is inferred.
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1253,6 +1251,7 @@ export function buildGroup(cama, gis, pid, stats = {}, seedLink = null, map = nu
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes(CAMA)) throw new Error(`captures.json lists no ${CAMA}`);
@@ -1273,6 +1272,9 @@ export async function handler(ctx) {
     if (extra[key].parcel_identifier !== pid) throw new Error(`capture ${name} is for ${extra[key].parcel_identifier}, not ${pid}`);
   }
   const { entities, relationships, stats } = buildGroup(cama, gis, pid, {}, seedLink, ctx.map || null, extra);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

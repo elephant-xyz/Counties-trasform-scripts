@@ -25,8 +25,6 @@
 // lookup) gets those geometry objects verbatim, so their CIDs and parcel_has_geometry stay the published ones; an
 // account without falls back to its OD_Parcels polygons.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1506,12 +1504,16 @@ export function mapNoted(map, entities, notes) {
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   const caps = {};
   for (const n of listed) caps[n] = JSON.parse(await ctx.readCapture(n));
   const { entities, relationships, stats, mapped } = buildGroup(caps, pid, {}, { parcel: ctx.input.parcel, address: ctx.input.address, request: ctx.input.source_http_request || null,
     addressRequest: (ctx.input.captures && ctx.input.captures.seed && ctx.input.captures.seed.address_request) || null });
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   mapNoted(ctx.map, entities, mapped);

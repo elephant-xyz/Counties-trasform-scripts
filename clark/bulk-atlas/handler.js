@@ -33,8 +33,6 @@
 // as source_http_request_<n>, linked by <class>_has_source_http_request. The Seed (bare parcel.json/address.json) is
 // linked to the input's source_http_request.json.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1215,7 +1213,7 @@ function hcpaExemptionsOverlay(group, cap, f, pid, stats) {
  * so `0 5TH ST` gets its no-number address; any other leading digit (`123 MAIN ST`, `5 ST`) is never taken as a street.
  */
 export function startsWithHouseNumber(street) {
-  const first = street.split(/\s+/)[0];
+  const first = street.trim().split(/\s+/)[0].toUpperCase(); // `0 5th St` as `0 5TH ST`
   if (!/^\d/.test(first)) return false;
   const m = /^([1-9]\d*)(ST|ND|RD|TH)$/.exec(first);
   if (!m) return true;
@@ -1224,13 +1222,44 @@ export function startsWithHouseNumber(street) {
   return m[2] !== want;
 }
 
+/**
+ * Clark: the parcel's situs from the county's own pages, for a parcel whose published group has no site address: the
+ * Assessor extract's situs fields (strno, strfrac, strdir, strname, strtype, strunit), else the one active address
+ * point (houseNumberStart, streetDirection, streetName, streetSuffix, unitStart). A house number 0 or blank is left
+ * out (the no-number rule then applies). {unnormalized_address, city_name, state_code, source_http_request} or null.
+ */
+export function countySitus(pages) {
+  if (!pages) return null;
+  const line = (parts) => parts.map((v) => str(v)).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const no = (v) => { const t = str(v); return t && !/^0+$/.test(t) ? t : null; };
+  const points = (pages.points || []).filter((p) => str(p.attributes.streetName) && (str(p.attributes.addressStatus) || 'A') === 'A');
+  const pointCity = (() => { const c = [...new Set(points.map((p) => (str(p.attributes.city) || '').toUpperCase()).filter(Boolean))]; return c.length === 1 ? c[0] : null; })();
+  const x = pages.extract ? pages.extract.attributes : null;
+  if (x && str(x.strname)) {
+    const unit = situsUnit(x.strunit);
+    const text = line([no(x.strno), x.strfrac, x.strdir, x.strname, x.strtype, unit ? `UNIT ${unit}` : null]);
+    return { unnormalized_address: text, city_name: pointCity, state_code: 'NV', source_http_request: pages.extract.request };
+  }
+  const pointLine = (a) => { const unit = situsUnit(a.unitStart); return line([no(a.houseNumberStart), a.streetDirection, a.streetName, a.streetSuffix, unit ? `UNIT ${unit}` : null]); };
+  const keys = [...new Set(points.map((p) => pointLine(p.attributes)))];
+  if (keys.length !== 1) return null; // no address point, or several situs (units included): none is the parcel's
+  return { unnormalized_address: keys[0], city_name: pointCity, state_code: 'NV', source_http_request: points[0].request };
+}
+
 function repairSiteAddress(group, stats) {
   const seedKey = group.seed.address;
-  const seedAddr = group.entities[seedKey];
+  let seedAddr = group.entities[seedKey];
   if (!seedAddr || seedAddr.street_name) return;
   const cur = group.relationships.property_has_address;
   const curPairs = pairsOf(cur);
   if (!curPairs.length || !curPairs.some(([, to]) => to === seedKey)) return;
+  if (!seedAddr.unnormalized_address && group.countySitus) { // Clark: the county's own situs for a parcel Atlas published without one
+    // the situs text and its request; the Seed's other fields (ZIP, county, municipality, route) are kept as they are
+    const situs = group.countySitus;
+    seedAddr = { ...seedAddr, unnormalized_address: situs.unnormalized_address, source_http_request: situs.source_http_request,
+      city_name: situs.city_name || seedAddr.city_name || null, state_code: situs.state_code || seedAddr.state_code || null };
+    bump(stats, 'site_address_from_county_situs');
+  }
   if (!seedAddr.unnormalized_address) { // no site address at all: do not link an address that cannot validate
     delete group.relationships.property_has_address;
     bump(stats, 'address_repair_reason_NO_SITE_ADDRESS');
@@ -1410,8 +1439,10 @@ export function situsUnit(v) {
   const u = t.toUpperCase().replace(/^(UT|UNIT|APT|STE|SUITE|SPC|SPACE|#)\s*/, '').replace(/^#\s*/, '').trim();
   return /^[A-Z0-9]+(?:[- ][A-Z0-9]+)*$/.test(u) ? u : null;
 }
+const up = (v) => (str(v) || '').toUpperCase();
+// same house number, street name, pre-direction and suffix (`100 S MAIN ST` is not `100 N MAIN ST`)
 const sameStreet = (f, x) => x && f.street_number != null && String(num(x.strno)) === String(f.street_number)
-  && (str(x.strname) || '').toUpperCase().replace(/\s+/g, ' ') === String(f.street_name || '').toUpperCase().replace(/\s+/g, ' ');
+  && up(x.strname) === up(f.street_name) && up(x.strdir) === up(f.street_pre_directional_text) && up(x.strtype) === up(f.street_suffix_type);
 const yearOk = (v, ahead = 1) => { const n = num(v); return n != null && Number.isInteger(n) && n >= 1700 && n <= new Date().getUTCFullYear() + ahead ? n : null; };
 const isoDate = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(v) || ''); return m ? parseDate(`${Number(m[2])}/${Number(m[3])}/${m[1]}`, 'M/D/YYYY') : null; };
 const acresOf = (v) => { const n = pos(v); return n == null ? null : Math.round(n * 1e4) / 1e4; };
@@ -1444,7 +1475,12 @@ export function clarkOwners(line) {
   for (const part of parts.slice(1)) {
     const toks = part.split(/\s+/);
     // given name (and middle) only: the shared last name; otherwise the part is a full LAST FIRST name
-    const o = toks.length <= 2 && !ORG.test(part) ? ownerLine(`${parts[0].split(/\s+/)[0]} ${part}`) : ownerLine(part);
+    let o;
+    if (toks.length <= 2 && !ORG.test(part)) {
+      // the given names parsed after a neutral stand-in surname, then the first owner's whole parsed last name (`DE LA CRUZ`)
+      o = ownerLine(`SURNAME ${part}`);
+      if (o && o.kind === 'person') o = { ...o, last_name: head.last_name };
+    } else o = ownerLine(part);
     if (o && o.kind === 'person') out.push(o);
   }
   return out;
@@ -1486,8 +1522,10 @@ function clarkOverlay(group, pages, stats) {
   if (condo && prop.ownership_estate_type == null) group.condo = { request: x && /\.C$/.test(str(x.STATELANDUSE) || '') ? xreq : label != null && CONDO_LABEL_CLASSES.has(label) ? pages.gis.request : null };
   // situs units: the address points, then the extract (each {unit, strno, strname, request})
   group.situsUnits = {
-    points: (pages.points || []).map((p) => ({ unit: situsUnit(p.attributes.unitStart), strno: p.attributes.houseNumberStart, strname: p.attributes.streetName, request: p.request })),
-    extract: x ? [{ unit: situsUnit(x.strunit), strno: x.strno, strname: x.strname, request: xreq }] : [],
+    // active address points only, as for the county situs
+    points: (pages.points || []).filter((p) => (str(p.attributes.addressStatus) || 'A') === 'A')
+      .map((p) => ({ unit: situsUnit(p.attributes.unitStart), strno: p.attributes.houseNumberStart, strdir: p.attributes.streetDirection, strname: p.attributes.streetName, strtype: p.attributes.streetSuffix, request: p.request })),
+    extract: x ? [{ unit: situsUnit(x.strunit), strno: x.strno, strdir: x.strdir, strname: x.strname, strtype: x.strtype, request: xreq }] : [],
   };
   // subdivision, year built
   if (a) setProp({ subdivision: str(a.subdivision) }, pages.roll.request, 'property_subdivision');
@@ -1635,7 +1673,9 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
     if (!run) throw new Error(`unknown overlay step ${step.step}`);
     run(group, recipe, caps, step, pid, stats);
   }
-  if (pages && (pages.gis || pages.roll)) clarkOverlay(group, pages, stats);
+  // any of the parcel's pages (polygon, roll, Assessor extract, address points) fills what the published group lacks
+  if (pages && (pages.gis || pages.roll || pages.extract || (pages.points && pages.points.length))) clarkOverlay(group, pages, stats);
+  if (pages) group.countySitus = countySitus(pages);
   if (h.repair_address !== false) { repairSiteAddress(group, stats); applyCondo(group, stats); }
   addLocation(group, stats);
   const cls = { ...cls0, ...classes(group) };
@@ -1662,6 +1702,7 @@ export function buildGroup(recipe, caps, pid, stats = {}, seedLink = null, pages
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   // captures.json may carry the recipe and the JSON sources inline (`inline`: {name: value}). They are read here but
@@ -1685,6 +1726,9 @@ export async function handler(ctx) {
   const stats0 = {};
   const pages = Object.keys(raw).length ? clarkPages(raw, pid, stats0) : null;
   const { entities, relationships, stats } = buildGroup(recipe, caps, pid, stats0, seedLink, pages);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));

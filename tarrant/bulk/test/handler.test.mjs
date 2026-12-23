@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, seedFor, handler, owners, instrument, mailingAddress, streetWithoutNumber, classify, config } from '../handler.js';
+import * as mod from '../handler.js';
+import { buildGroup, seedFor, handler, owners, instrument, mailingAddress, streetWithoutNumber, classify } from '../handler.js';
 import { caps, feature, square } from './fixtures.mjs';
 
 const ent = (g, prefix) => g.entities.filter((e) => e.name.startsWith(prefix)).map((e) => e.obj);
@@ -18,8 +19,8 @@ const RES = {
 };
 const TP_RES = { prop_id: 1234567, prop_type_cd: 'R', sup_num: 0, situs_num: '42', situs_street: 'EXAMPLE', situs_street_suffix: 'DR', situs_city: 'FORT WORTH', situs_zip: '76100', entities: '220,026,905' };
 
-test('config and export shape', () => {
-  assert.equal(config.timeoutMs, 60000);
+test('export shape: handler only, no config (Transform sets the timeout)', () => {
+  assert.equal(mod.config, undefined);
   assert.equal(typeof handler, 'function');
 });
 

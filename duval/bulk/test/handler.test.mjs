@@ -436,7 +436,9 @@ test('handler: reads the captures through ctx and writes entities, relationships
   await handler(ctx);
   assert.equal(out.property.property_type, 'SingleFamily');
   assert.ok(out.address_1 && out.tax_2 && out.deed_2 && out.person_2 && out.mailing_address_1);
-  assert.ok(!('parcel' in out) && !('address' in out));
+  // elephant-cli transform stages no Seed: the handler writes the input's parcel itself; the Seed address is not written
+  assert.deepEqual(out.parcel, { parcel_identifier: RES });
+  assert.ok(!('address' in out));
   assert.ok(rels.some((r) => r.type === 'property_has_parcel' && r.to === 'parcel'));
   assert.ok(rels.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
   assert.ok(rels.some((r) => r.type === 'parcel_has_source_http_request' && r.from === 'parcel' && out[r.to]));

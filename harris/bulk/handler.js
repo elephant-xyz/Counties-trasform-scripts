@@ -27,8 +27,6 @@
 // normalized_address address_1 linked from property_has_address (the Seed itself is never rewritten), and the
 // property gets its location (property_has_location), both required by the County group since lexicon #238.
 
-export const config = { timeoutMs: 60000 };
-
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
 // master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
@@ -1512,6 +1510,7 @@ export function buildGroup(cap, pid, stats = {}, seedLink = null, map = null, pc
 }
 
 export async function handler(ctx) {
+  if (!ctx.input.parcel || !ctx.input.parcel.parcel_identifier) throw new Error('input has no parcel.json with a parcel_identifier');
   const pid = ctx.input.parcel && ctx.input.parcel.parcel_identifier;
   const listed = ((ctx.input.captures && ctx.input.captures.captures) || []).map((c) => c.name);
   if (!listed.includes(SOURCE)) throw new Error(`captures.json lists no ${SOURCE}`);
@@ -1536,6 +1535,9 @@ export async function handler(ctx) {
     if (bcap.parcel_identifier !== pid) throw new Error(`capture ${BUILDINGS} is for ${bcap.parcel_identifier}, not ${pid}`);
   }
   const { entities, relationships, stats } = buildGroup(cap, pid, {}, seedLink, ctx.map || null, pcap, ecap, bcap);
+  // `elephant-cli transform` stages no Seed: the handler writes the parcel entity the group links (the input's parcel.json,
+  // unchanged), so every parcel_identifier in the group is the input's.
+  await ctx.writeJson('parcel', ctx.input.parcel);
   for (const e of entities) await ctx.writeJson(e.name, e.obj);
   for (const r of relationships) await ctx.writeRelationship(r);
   if (ctx.logger && ctx.logger.info) ctx.logger.info(JSON.stringify({ parcel: pid, stats }));
