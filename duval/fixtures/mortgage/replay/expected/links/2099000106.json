@@ -1,0 +1,21 @@
+{
+  "candidates": [],
+  "clerkParcelIds": [
+    "9900070000"
+  ],
+  "docType": "MORTGAGE",
+  "inputs": {
+    "atlasTablesCid": "fixture-tables-v1",
+    "indexSha256": "d6d3e47c67cbd742424f39b09a6fbc47c42fe0524020ba8edc31965948d16f74",
+    "indexSource": "file:FL/duval/2099/2099000106/index.json",
+    "inputsSha256": "fee8cadc3c38e4f3ab35aa01738f8b4d980d7d0f139c95edc61e43af3b0e597e",
+    "transformVersion": "duval-mortgage-transform-v5"
+  },
+  "instrument": "2099000106",
+  "method": "clerk_parcel_id",
+  "parcel": "9900070000R",
+  "propertyCid": "baguqeerayor2weegdcegvaqdbq3a7igl52xio5xf3vamzrqilplav5om2uiq",
+  "reason": null,
+  "recordDate": "2099-03-02",
+  "rule": "clerk_parcel_id_only"
+}
