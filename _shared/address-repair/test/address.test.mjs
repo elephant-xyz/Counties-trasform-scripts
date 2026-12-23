@@ -377,3 +377,12 @@ test('a designator word followed only by a suffix is part of the name (TACK ROOM
   assert.equal(f('100 MAIN ST APT 4').unit_identifier, '4');
   assert.equal(f('100 MAIN ST UNIT B').unit_identifier, 'B');
 });
+
+test('two-letter fallback: Mecklenburg AL (Alley) and RW (Row) as the last word only', () => {
+  const al = parseAddress('830 JAMES WALK AL HUNTERSVILLE NC', { city: 'HUNTERSVILLE', state: 'NC' }).fields;
+  assert.deepEqual([al.street_name, al.street_suffix_type, al.city_name], ['JAMES WALK', 'Aly', 'HUNTERSVILLE']);
+  assert.deepEqual([f('1105 DILWORTH CRESCENT RW').street_name, f('1105 DILWORTH CRESCENT RW').street_suffix_type], ['DILWORTH CRESCENT', 'Row']);
+  // Not right after a number, and an address that parses today is unchanged.
+  assert.notEqual(parseAddress('12 OAK ST 140 AL').status === 'parsed' && f('12 OAK ST 140 AL').street_suffix_type === 'Aly', true);
+  assert.equal(f('100 MAIN ST').street_suffix_type, 'St');
+});
