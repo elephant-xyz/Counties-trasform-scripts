@@ -12,7 +12,7 @@
 // propid is the parcel key; Personal (BPP) and Mineral accounts are not parcels; no sale price (Texas is a
 // non-disclosure state); nothing the roll does not state is inferred.
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
+// master sha256 5ab38c480512b0d13b4688bcc92bceb0a801dd9cdf4117ed34e4c073b5e7b049
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -474,7 +474,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
 /** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
 function schemaProblem(f) {
-  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  // lexicon #240 normalized_address.street_name: a lone N/S/E/W only as an initial inside the name
+  if (f.street_name && !/^(?!.*\b(?:NE|NW|SE|SW)\b)(?!(?:E|N|S|W)\b(?! [A-Z]\b))(?!(?:N|S) (?:E|W)\b)(?!.*\b(?:E|N|S|W)$).*$/.test(f.street_name)) return 'street_name';
+  // A direction joined to the next token by a hyphen (KENNEDY W-1H) is a unit or designator, not part of the name.
+  if (f.street_name && /\b(?:E|N|S|W)-/.test(f.street_name)) return 'street_name';
   if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
   if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
   if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
@@ -634,7 +637,8 @@ export function requestOf(r) {
 
 // ===================================== Seed =====================================
 const DIRECTIONS = new Set(['N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW']);
-const DIRECTION_RE = /\b(E|N|NE|NW|S|SE|SW|W)\b/;
+// lexicon #240 normalized_address.street_name: a lone N/S/E/W only as an initial inside the name
+const STREET_NAME_240 = /^(?!.*\b(?:NE|NW|SE|SW)\b)(?!(?:E|N|S|W)\b(?! [A-Z]\b))(?!(?:N|S) (?:E|W)\b)(?!.*\b(?:E|N|S|W)$).*$/;
 // Lexicon street_suffix_type values as the published conversion matched them (USPS abbreviations only).
 const SUFFIXES = ['Rds','Blvd','Lk','Pike','Ky','Vw','Curv','Psge','Ldg','Mt','Un','Mdw','Via','Cor','Kys','Vl','Pr','Cv','Isle','Lgt','Hbr','Btm','Hl','Mews','Hls','Pnes','Lgts','Strm','Hwy','Trwy','Skwy','Is','Est','Vws','Ave','Exts','Cvs','Row','Rte','Fall','Gtwy','Wls','Clb','Frk','Cpe','Fwy','Knls','Rdg','Jct','Rst','Spgs','Cir','Crst','Expy','Smt','Trfy','Cors','Land','Uns','Jcts','Ways','Trl','Way','Trlr','Aly','Spg','Pkwy','Cmn','Dr','Grns','Oval','Cirs','Pt','Shls','Vly','Hts','Clf','Flt','Mall','Frds','Cyn','Lndg','Mdws','Rd','Xrds','Ter','Prt','Radl','Grvs','Rdgs','Inlt','Trak','Byu','Vlgs','Ctr','Ml','Cts','Arc','Bnd','Riv','Flds','Mtwy','Msn','Shrs','Rue','Crse','Cres','Anx','Drs','Sts','Holw','Vlg','Prts','Sta','Fld','Xrd','Wall','Tpke','Ft','Bg','Knl','Plz','St','Cswy','Bgs','Rnch','Frks','Ln','Mtn','Ctrs','Orch','Iss','Brks','Br','Fls','Trce','Park','Gdns','Rpds','Shl','Lf','Rpd','Lcks','Gln','Pl','Path','Vis','Lks','Run','Frg','Brg','Sqs','Xing','Pln','Glns','Blfs','Plns','Dl','Clfs','Ext','Pass','Gdn','Brk','Grn','Mnr','Cp','Pne','Spur','Opas','Upas','Tunl','Sq','Lck','Ests','Shr','Dm','Mls','Wl','Mnrs','Stra','Frgs','Frst','Flts','Ct','Mtns','Frd','Nck','Ramp','Vlys','Pts','Bch','Loop','Byp','Cmns','Fry','Walk','Hbrs','Dv','Hvn','Blf','Grv','Crk'];
 const SUFFIX_BY_UPPER = new Map(SUFFIXES.map((s) => [s.toUpperCase(), s]));
@@ -661,7 +665,7 @@ export function seedFiles(row, request) {
   let reason = null;
   if (!numb) reason = 'no_street_number';
   else if (!name) reason = 'no_street_name';
-  else if (DIRECTION_RE.test(String(name))) reason = 'direction_inside_street_name';
+  else if (!STREET_NAME_240.test(String(name))) reason = 'direction_inside_street_name';
   else if (prefix && !DIRECTIONS.has(String(prefix).toUpperCase().trim())) reason = 'unmapped_prefix';
   else if (suffix && !sfx) reason = 'unmapped_suffix';
   else if (!city || !postal) reason = 'no_city_or_zip';

@@ -24,7 +24,7 @@
 export const config = { timeoutMs: 60000 };
 
 // === BEGIN GENERATED _shared/address-repair (sync.mjs) ===
-// master sha256 151fad748cfccdf4b202c099c62338216eaa6331c3b3f61c2955c50d23de15fe
+// master sha256 5ab38c480512b0d13b4688bcc92bceb0a801dd9cdf4117ed34e4c073b5e7b049
 const { parseAddress, schemaProblem, isHome, unitRequired, repairCounty, REASONS } = (() => {
 // Deterministic US site-address repair for Elephant county data.
 // Same input -> same output, no network, no model. Every address ends as `repaired` or one reason code.
@@ -486,7 +486,10 @@ function parseOne(text, hint, { twoLetter = false, ext = false }) {
 
 /** Checks the lexicon patterns that the parser can break. Returns the failing field or null. */
 function schemaProblem(f) {
-  if (/\b(E|N|NE|NW|S|SE|SW|W)\b/.test(f.street_name)) return 'street_name';
+  // lexicon #240 normalized_address.street_name: a lone N/S/E/W only as an initial inside the name
+  if (f.street_name && !/^(?!.*\b(?:NE|NW|SE|SW)\b)(?!(?:E|N|S|W)\b(?! [A-Z]\b))(?!(?:N|S) (?:E|W)\b)(?!.*\b(?:E|N|S|W)$).*$/.test(f.street_name)) return 'street_name';
+  // A direction joined to the next token by a hyphen (KENNEDY W-1H) is a unit or designator, not part of the name.
+  if (f.street_name && /\b(?:E|N|S|W)-/.test(f.street_name)) return 'street_name';
   if (f.city_name && !/^[A-Z\s\-']+$/.test(f.city_name)) return 'city_name';
   if (f.state_code && !/^[A-Z]{2}$/.test(f.state_code)) return 'state_code';
   if (f.postal_code && !/^\d{5}$/.test(f.postal_code)) return 'postal_code';
