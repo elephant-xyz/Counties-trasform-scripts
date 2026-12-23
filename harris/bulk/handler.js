@@ -1095,10 +1095,16 @@ export function transfersOf(rows, id, today, stats = {}) {
 // no value is invented here.
 export function repairSiteAddress(seedAddr, prop, stats, req) {
   if (!seedAddr || !seedAddr.unnormalized_address) { bump(stats, 'address_repair_reason_NO_ADDRESS_TEXT'); return null; }
-  const parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  const needUnit = unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 });
+  let parsed = parseAddress(seedAddr.unnormalized_address, { city: seedAddr.city_name, state: seedAddr.state_code });
+  // HCAD's own unit (str_unit), only when the situs alone gives no usable address: see unitMarkedText.
+  if (parsed.status !== 'parsed' || (needUnit && !parsed.fields.unit_identifier)) {
+    const marked = unitMarkedText(seedAddr);
+    const again = marked && parseAddress(marked, { city: seedAddr.city_name, state: seedAddr.state_code });
+    if (again && again.status === 'parsed' && again.fields.unit_identifier === seedAddr.unit_identifier) { parsed = again; bump(stats, 'address_unit_from_str_unit'); }
+  }
   if (parsed.status !== 'parsed') { bump(stats, `address_repair_reason_${parsed.reason}`); return null; }
-  if (unitRequired({ propertyType: prop.property_type, ownershipEstateType: prop.ownership_estate_type, structureForm: prop.structure_form, homesAtStreetAddress: 1 })
-    && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
+  if (needUnit && !parsed.fields.unit_identifier) { bump(stats, 'address_repair_reason_UNIT_REQUIRED_NOT_FOUND'); return null; }
   const f = { ...parsed.fields };
   for (const k of ['city_name', 'state_code', 'postal_code']) {
     if (!f[k] && seedAddr[k] && !schemaProblem({ ...f, [k]: seedAddr[k] })) f[k] = seedAddr[k];
@@ -1111,6 +1117,25 @@ export function repairSiteAddress(seedAddr, prop, stats, req) {
     country_code: seedAddr.country_code || 'US',
     route_number: null,
   };
+}
+
+/**
+ * HCAD writes the account's unit twice: as its own column (str_unit) and at the end of the situs line (site_addr_1),
+ * with no designator ("4900 FLOYD 9", "2929 BUFFALO SPEEDWAY A611", "15240 HIGHWAY 3 202"), so the shared rules cannot
+ * tell the unit from the street. When the situs ends with exactly str_unit, the same text with that unit written as
+ * "UNIT <str_unit>" is given to the shared rules, which then split it (a unit list such as "1702 & 1703" or "5/41"
+ * still fails their unit check). Used only when the situs as written gives no address (or none with the unit the
+ * property needs), and kept only when the rules read back str_unit itself, so no address that repairs today changes.
+ */
+export function unitMarkedText(seedAddr) {
+  const unit = seedAddr && seedAddr.unit_identifier;
+  const text = seedAddr && seedAddr.unnormalized_address;
+  if (!unit || !text) return null;
+  const i = text.indexOf(',');
+  const site1 = i < 0 ? text : text.slice(0, i), rest = i < 0 ? '' : text.slice(i);
+  if (!site1.endsWith(` ${unit}`)) return null;
+  const street = site1.slice(0, -unit.length - 1).trim();
+  return street ? `${street} UNIT ${unit}${rest}` : null;
 }
 
 /**
