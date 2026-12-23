@@ -1,72 +1,76 @@
-# Address repair: bexar-tx   (2026-12-22, rules from `_shared/address-repair` at main e7538840 (sync --check: 0 stale), elephant-cli 2.0.0-alpha.0 build-e54ada1a, Counties-trasform-scripts bexar@7cb2af62)
+# Address repair: bexar-tx   (2026-12-23, rules main 0ff8dd66, master sha256 f978b740…, elephant-cli 2.13.1, Counties-trasform-scripts bexar@county-pipeline-repair/bexar-tx)
 
 ## Verdict
-Ready, pending S1. **Not live**: the go-live gate needs every failed parcel to pass with the new handler, and 4,572 of the
-11,139 still fail for causes outside the county scripts (below, and the county's Asana task).
+Ready for review. Not released in Transform: the go-live gate needs every failed parcel of the run to pass, and 4,095 of
+the 4,317 still fail for causes outside this folder (lexicon rule, shared-rules gaps, no situs street). See the
+county's Asana task.
 
 ## Source
-- Producer: `bexar/scripts/` (five-script bundle glued by county-pipeline-configuration `county-release.mjs`).
-- Inputs: the 11,139 bexar-tx zips of System's loop 1 failed items (invocation 759763e8), all from Transform's bulk split
-  `runs/elephant-splits/spl-58425ae8…/outputs/zips/` (751,356 zips, 5–50 KB each), and 10 working parcels spread over
-  that list (every 75,135th name: 1000001 … 685000). `county-archive-bexar-tx-bulk` lists no version, so these ran on
-  `county-archive-bexar-tx`.
-- Live handler: `county-archive-bexar-tx-to-elephant-county` 1.0.12, a build of f15f30ec (= main's `bexar/scripts`).
+- Failed items: System loop 1, invocation b039c9aa, 4,317 bexar-tx parcels, all from Transform bulk split
+  `spl-58425ae8…` (`county-archive-bexar-tx-bulk` lists no versions, so they ran on `county-archive-bexar-tx`).
+- Live handler: `county-archive-bexar-tx-to-elephant-county` 1.0.15, sha256 2413c285…, a byte-identical build of main 0ff8dd66.
 
-## Cause
-Transform: `ApiGateway.422` `InvalidMappingOutput`, `/relationships missing required property 'property_has_address'`
-(all 100 summary samples). With the live 1.0.12 handler, 6,319 of the 11,139 already write a site address (they sit in the
-middle of the failed list and most likely failed on an earlier version, 1.0.9–1.0.11 were all active today); 4,820 write none.
-Three of those causes are in the county scripts:
-1. Transform's split zips write the Seed text as the page's two situs lines joined with `", "`. The scripts only recognised
-   the page lines when joined with a space, so BCAD's unit after the street (`15370 INTERSTATE 35 S 2`) never got the
-   `UNIT` designator and the street name failed the schema pattern.
-2. Unimproved parcels with no mapped state code (none, X, G3, bare C: exempt land, quarry tracts, commercial lots) were
-   typed `VacantLand`, deprecated in lexicon #238, so Option A (a LandParcel keeps a street-only situs) did not apply.
-3. Twelve parcels have a registered Seed whose `unnormalized_address` is null while BCAD's page shows the situs.
+## Before/after (39-parcel sample: 29 failed parcels + 10 working parcels spread over the split)
+| field | before (live 1.0.15) | after (this branch) |
+| --- | --- | --- |
+| city_name | 9/39 | 27/39 |
+| plus_four_postal_code | 0/39 | 0/39 |
+| postal_code | 9/39 | 27/39 |
+| state_code | 9/39 | 27/39 |
+| street_name | 10/39 | 29/39 |
+| street_number | 9/39 | 14/39 |
+| street_post_directional_text | 0/39 | 5/39 |
+| street_pre_directional_text | 0/39 | 1/39 |
+| street_suffix_type | 6/39 | 17/39 |
+| unit_identifier | 0/39 | 5/39 |
+| site addresses | 10/39 | 29/39 |
+| valid groups | 10/39 | 29/39 |
+
+## All 4,317 failed parcels (each run the way Transform runs them)
+| outcome | parcels |
+| --- | --- |
+| still fails: Building NO_HOUSE_NUMBER | 1505 |
+| still fails: SingleFamily NO_HOUSE_NUMBER | 1390 |
+| still fails: SingleFamily SCHEMA_PATTERN_FAIL | 309 |
+| still fails: SingleFamily UNPARSEABLE | 308 |
+| still fails: MultipleFamily NO_HOUSE_NUMBER | 233 |
+| passes with this fix | 219 |
+| still fails: MobileHome NO_HOUSE_NUMBER | 88 |
+| still fails: LandParcel NO_ADDRESS_TEXT | 71 |
+| still fails: LandParcel NO_HOUSE_NUMBER | 71 |
+| still fails: Building SCHEMA_PATTERN_FAIL | 33 |
+| still fails: Building UNPARSEABLE | 26 |
+| still fails: LandParcel SCHEMA_PATTERN_FAIL | 24 |
+| still fails: LandParcel UNPARSEABLE | 15 |
+| still fails: MultipleFamily UNPARSEABLE | 13 |
+| still fails: Building NO_ADDRESS_TEXT | 4 |
+| live passes | 3 |
+| still fails: VacantLand NO_ADDRESS_TEXT | 2 |
+| still fails: MobileHome UNPARSEABLE | 1 |
+| still fails: VacantLand NO_HOUSE_NUMBER | 1 |
+| still fails: SingleFamily NO_ADDRESS_TEXT | 1 |
+
+## Checks (sample)
+validate (County #240) on every group; CAR validate (29 valid groups, 0 errors); check-county 4/4 PASS (14 repaired rows
+agree field for field with address_1; the 15 NO_HOUSE_NUMBER rows that carry an address are Option A land parcels);
+sync --check (284 copies, 0 stale); parcel identifiers unchanged, one per group; no Seed output; determinism (two runs,
+identical hash-results); counts 14 repaired + 25 reasons = 39.
 
 ## County change
-`bexar/scripts/data_extractor.js`: the page's situs lines are used when the Seed text equals them joined with a space or
-with `", "`, or when the Seed has no text; an unimproved parcel with an unmapped state code is a `LandParcel` (as unimproved
-C1/O1/D/E/F/J already are). `build_status` stays `VacantLand`. Three new unit tests; one mapped-work assertion updated
-(the fixture's Seed text is exactly the page lines joined with `", "`, so the address is now recorded as read from
-`Location.FullAddress`). Branch `county-pipeline-repair/bexar-tx`, base `main`.
+`bexar/scripts/data_extractor.js`: (1) an unimproved parcel with no mapped state code (none, X, G3, bare C) is a
+LandParcel instead of the deprecated VacantLand, so the existing Option A keeps its street-only situs; (2) the
+situs is read from the page's own two lines also when the Seed joins them with ", " (Transform's bulk split) or has no
+text, so BCAD's unit after the street gets the designator UNIT.
 
-## Before/after (the 11,139 failed parcels)
-| | live 1.0.12 | fix |
-| --- | --- | --- |
-| site addresses written | 6,319 | 6,567 (+248) |
-| property_type VacantLand | 193 | 0 (LandParcel) |
-| still no site address | 4,820 | 4,572 |
-Fill rates per field are in `before.json` and `after.json`.
+## Reasons
+See reasons.csv (sample). Still-failing causes, full run: built properties with no house number (lexicon rule
+property_to_normalized_address), shared-rules gaps (UNPARSEABLE, SCHEMA_PATTERN_FAIL), no situs street (NO_ADDRESS_TEXT).
 
-## Checks
-- bexar unit tests 21/21 (`BEXAR_BCAD_FIXTURE=bexar/fixtures/bcad`); shared tests 34/34; `sync.mjs --check`: 284 copies, 0 stale.
-- check-county.mjs on 11,149 rows (failed + controls): 4/4 PASS (coverage, lexicon rules, determinism, property cids).
-  `address_cid` in `reasons.csv` is `seed-address-<parcel>` (no local CAR, see below).
-- No data lost (count-records, live 1.0.12 vs fix, every failed parcel + 10 controls, no file cap, no handler error):
-  253 parcels change; the only changes are `property_type` VacantLand → LandParcel (193) and 248 added `address_1` +
-  `property_has_address` (with the relationships whose hash follows the retyped property). Protected links: no drop.
-- Controls: all 10 record-for-record identical.
-- Determinism: re-counting 50 parcels gives byte-identical counts.
-- Seed / property IDs: the handler writes no Seed file; `parcel` records unchanged on every parcel.
-- elephant-cli package (`--offline --embed-captures`, 512-file cap, 120 s), every failed parcel, both handlers: 6,567 with the fix
-  (6,319 live) have no finding but the two this CLI build raises on **every** Bexar parcel, working ones and controls included,
-  with either handler (`company_has_mailing_address/0/~1` CID pattern, Seed `address_has_parcel`), which Transform does not
-  raise (its 422 bodies list one finding). So no local CAR to compare byte for byte; the record comparison above stands for it.
-  Average 253 ms per parcel, none over 10 s.
-
-## Reasons (shared rules dry run, 11,149 rows)
-NO_HOUSE_NUMBER 4,687 (most are street-only situs: Option A keeps the LandParcel ones), UNPARSEABLE 805, SCHEMA_PATTERN_FAIL 758,
-NO_ADDRESS_TEXT 78, UNIT_REQUIRED_NOT_FOUND 36 and MULTIPLE_PARCEL_MATCH 20 (county-wide rule not applied in Transform).
-
-## Not fixed here (need a person, county Asana task)
-- 3,216 improved properties whose BCAD situs has no house number: the lexicon needs a street_number on any non-LandParcel.
-- Shared rules gaps: a single-letter word in the street name (`W CESAR E CHAVEZ BLVD`, `ROBERT E LEE`, `CLAUDE W BLACK`,
-  `AVENUE E ST`) 657; a city line without city/state or with a 6-digit ZIP 181; house-number ranges (`1712 - 1714 W GRAMERCY PL`) 46;
-  a unit before the street (`18998 #2 SENIOR RD`) 11; other shapes (`MILKY WAY DAWN`, `ROCK MILL DAM`, `VIA SE VILLA`, `10TH ST`
-  with no number) 383.
-- 78 parcels with no situs street at all in BCAD's data.
+## Rules gaps
+Examples (no change made here): "7426 MILKY WAY DAWN" (street name without a suffix word), "1119 VIA SE VILLA"
+(directional inside the name), "15402 MESQUITE TRL LT# B" (lot designator), "700 E HILDEBRAND AVE 101/2" (fraction),
+"21445 PRIEST RD ELMENDORF, TX 782112" (six-digit ZIP in the source).
 
 ## Next
-A person reviews this pull request. Once the problems above are cleared (or the gate is relaxed for them), release the
-handler from the merge commit with a version above 1.0.12 and run the county's failed parcels again.
+A person reviews and merges; the handler is released when the remaining blockers in the Asana task are cleared, and a
+new county-pipeline run converts the parcels again.
