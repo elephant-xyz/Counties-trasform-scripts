@@ -148,7 +148,10 @@ city, state, ZIP; no unnormalized text, no township/range/section/block). The Co
 gives none). The mailing address is `Owner_Address` split by the shared rules, with the city and state of
 `Owner_CityState` and `Owner_Zip(+4)`; a PO box, a foreign or unusable city/state or a line the rules cannot parse
 is not written (counted as `mailing_address_not_written_*`). Option A (18 Dec 2026): a `LandParcel` situs with a
-street but no house number keeps `address_1` with `street_number` null. A condo (class A3, or class A with CONDO in
+street but no house number keeps `address_1` with `street_number` null. An unimproved vacant account (class C1,
+C1C or O1 with no improvement value) is a `LandParcel` (lexicon #238 deprecates `VacantLand` as a property type; as
+Harris #1013, Collin, Denton and Dallas), with `build_status` `VacantLand` and its usage kept, so a vacant lot whose
+situs is `0 <street>` keeps its street; an improved vacant account keeps `VacantLand`. A condo (class A3, or class A with CONDO in
 the legal description) whose situs has no unit keeps `address_1` without a unit, and its `ownership_estate_type` is
 not written (decision of 22 Dec, as Clark #997 and Cobb #1009; counted `condo_estate_held_no_unit`). `property_type`
 and usage stay as the class says, and the legal description's unit is never used. The lexicon accepts no other incomplete

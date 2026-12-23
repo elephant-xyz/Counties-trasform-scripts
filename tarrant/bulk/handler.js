@@ -582,7 +582,8 @@ export function uspsState(v) {
  */
 export function streetWithoutNumber(text, hint) {
   const t = text == null ? '' : String(text).trim().replace(/^0+\s+/, ''); // "0 MAIN ST": a no-number situs
-  if (!t || /^\d/.test(t)) return null;
+  // a bare number left after the zero is a house number, not a street; a numbered street ("0 15TH ST E") is a street
+  if (!t || /^\d+(?=[\s,]|$)/.test(t)) return null;
   // the first segment must be a street: not the city or "ST 12345" of a text with no street ("DALLAS, TX 75201")
   const head = t.split(',')[0].trim().toUpperCase();
   if (hint && hint.city && head === String(hint.city).trim().toUpperCase()) return null;
@@ -783,6 +784,11 @@ export function classify(a, stats = {}) {
     Object.assign(out, { property_type: 'Condominium', ownership_estate_type: 'Condominium' });
   }
   if (!out.build_status && num(a.Improvement_Value) > 0) out.build_status = 'Improved';
+  // A vacant class (C1, C1C, O1) with no improvement value is land: a LandParcel (as Harris #1013, Collin, Denton and
+  // Dallas; lexicon #238 lists VacantLand among property_type's deprecated values, and its property_has_address rule
+  // lets only a LandParcel carry a street with no house number: option A). build_status keeps VacantLand and the usage
+  // is kept. With an improvement value it keeps its type.
+  if (out.property_type === 'VacantLand' && !(num(a.Improvement_Value) > 0)) out.property_type = 'LandParcel';
   return out;
 }
 

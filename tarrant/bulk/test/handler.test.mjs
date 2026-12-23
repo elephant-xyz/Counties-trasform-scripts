@@ -99,11 +99,31 @@ test('vacant land: no improvement, no situs file row -> PropertyData situs line'
   assert.equal(seed.address.unnormalized_address, '0 EXAMPLE RD, TX');
   const g = buildGroup(c, '03000001');
   const [p] = ent(g, 'property_');
-  assert.equal(p.property_type, 'VacantLand');
+  assert.equal(p.property_type, 'LandParcel'); // unimproved vacant class: land (lexicon #238, as Harris #1013)
   assert.equal(p.build_status, 'VacantLand');
+  assert.equal(p.property_usage_type, 'Residential');
   assert.equal(p.livable_floor_area, undefined);
   assert.equal(ent(g, 'company_')[0].name, 'SAMPLE HOLDINGS LLC');
   assert.equal(ent(g, 'lot_')[0].lot_type, 'GreaterThanOneQuarterAcre');
+});
+
+test('vacant classes: unimproved -> LandParcel, improved keeps VacantLand; a "0 <street>" situs keeps its street (option A)', () => {
+  for (const cls of ['C1', 'C1C', 'O1']) {
+    assert.equal(classify({ Property_Class: cls, Improvement_Value: '0' }).property_type, 'LandParcel');
+    assert.equal(classify({ Property_Class: cls, Improvement_Value: '' }).property_type, 'LandParcel');
+    assert.equal(classify({ Property_Class: cls, Improvement_Value: '0' }).build_status, 'VacantLand');
+    assert.equal(classify({ Property_Class: cls, Improvement_Value: '1500' }).property_type, 'VacantLand');
+  }
+  assert.equal(classify({ Property_Class: 'A', Improvement_Value: '0' }).property_type, 'SingleFamily'); // never retyped
+  const pid = '03000002';
+  const pd = { ...RES, Account_Num: '3000002', Property_Class: 'C1', Improvement_Value: '0', Year_Built: '0', Living_Area: '0', Situs_Address: '0 EXAMPLE RD' };
+  const st = {};
+  const c = caps(pid, [pd], [{ ...TP_RES, prop_id: 3000002, situs_num: '0', situs_street: 'EXAMPLE', situs_street_suffix: 'RD' }]);
+  const g = buildGroup(c, pid, st, seedFor(c, pid));
+  assert.deepEqual(rels(g, 'property_has_address'), [['property_1', 'address_1']]);
+  const a = ent(g, 'address_1')[0];
+  assert.equal(a.street_number, null); assert.equal(a.street_name, 'EXAMPLE'); assert.equal(a.street_suffix_type, 'Rd');
+  assert.equal(st.address_option_a_land_no_house_number, 1);
 });
 
 test('commercial: gross building area, no livable area, ag value kept', () => {
@@ -335,6 +355,17 @@ test('lexicon #238 option A: a LandParcel situs without a house number keeps its
   assert.deepEqual(rels(g, 'property_has_address'), []);
   assert.equal(st.address_repair_reason_NO_HOUSE_NUMBER, 1);
   assert.deepEqual(rels(g, 'property_has_location'), [['property_1', 'location_1']]); // the location is always written
+});
+
+test('option A: a numbered street with no house number is a street ("0 15TH ST E"); a second bare number is not', () => {
+  const hint = { city: 'FORT WORTH', state: 'TX' };
+  const a = streetWithoutNumber('0 15TH ST E, FORT WORTH, TX 76100', hint);
+  assert.equal(a.street_number, null); assert.equal(a.street_name, '15TH'); assert.equal(a.street_suffix_type, 'St');
+  assert.equal(a.street_post_directional_text, 'E'); assert.equal(a.postal_code, '76100');
+  assert.equal(streetWithoutNumber('0 111TH ST, ARLINGTON, TX', hint).street_name, '111TH');
+  assert.equal(streetWithoutNumber('0 12 EXAMPLE ST', hint), null);
+  assert.equal(streetWithoutNumber('0 0 EXAMPLE ST', hint), null);
+  assert.equal(streetWithoutNumber('0 FORT WORTH, TX', hint), null);
 });
 
 test('improvements: structure, utility and layouts from the True Prodigy improvement files', () => {
