@@ -781,6 +781,10 @@ export function classify(ay, rd, cd, stats) {
     if (pb != null && pb > 0 && pb < 100) out.build_status = 'UnderConstruction';
     else if (improved) out.build_status = 'Improved';
   }
+  // A vacant class (C11-C14, O10) with no improvement value is land: a LandParcel (as Harris #1013; lexicon #238's
+  // property_has_address rule lets only a LandParcel carry a street with no house number: option A). build_status keeps
+  // VacantLand and the usage is kept. With an improvement value it keeps its type.
+  if (!improved && out.property_type === 'VacantLand') out.property_type = 'LandParcel';
   return out;
 }
 
