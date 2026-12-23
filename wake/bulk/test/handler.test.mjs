@@ -2,7 +2,7 @@
 // Synthetic fixtures only: made-up names, streets and numbers laid out like the raw Wake files (no real records).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines, classifyGis } from '../handler.js';
+import { seedColumns, buildGroup, handler, REG, seedFiles, layerPageRequest, gisSite, cardSite, cardField, cardPin, billField, owner, hubDate, serialDate, CARD, BILL, CAMA, GIS, mailingOfLines, classifyGis } from '../handler.js';
 import { parseCsvLine } from '../split.mjs';
 
 const URLS = {
@@ -546,4 +546,13 @@ test('handler(ctx): records through ctx.map when elephant-cli offers it', async 
     map: (capture, keys, target) => calls.push({ capture, keys, target }),
   });
   assert.ok(calls.some((x) => x.target.entity === 'property' && x.target.field === 'livable_floor_area'));
+});
+
+test('Seedless County #240: an account identified by its REID writes the REID and credits the card line', () => {
+  const c1 = card({ owner1: 'EXAMPLE TRUST', mail1: 'PO BOX 1', mail3: 'RALEIGH NC 27601', reid: '0007266', card: '1', cards: '1', stnum: '12', stname: 'SAMPLE', stype: 'CT', stmisc: '204', city: 'RAL', zip: '27601', pin: '0795.66 88 94 000', landClass: 'N', typeUse: '01', bldg: '150000', land: '0', heated: '900', yearBuilt: '2005', desc: 'UNIT 204 SAMPLE CONDOS' });
+  const desc = { kind: 'account', parcel_identifier: '0007266', request_identifier: '0007266', request: { method: 'GET', url: URLS.extract }, site: cardSite(c1) };
+  const cama = { parcel_identifier: '0007266', cards: [c1], bills: [], roll_2023: [], roll_2019: [], qualified_sales: [] };
+  const r = buildGroup({ key: '0007266', reids: ['0007266'], seed: desc }, null, cama, URLS);
+  assert.equal(byName(r).property.parcel_identifier, '0007266');
+  assert.deepEqual(seedColumns(desc, null, [c1], cama).pid, [[cama.cards, 0]]);
 });

@@ -1427,7 +1427,9 @@ export function seedColumns(desc, g, cards, cama) {
   if (!cards.length || !cama) return none;
   const C = [[cama.cards, cama.cards.indexOf(cards[0])]];
   const same = sameObject(cardSite(cards[0]), desc.site);
-  return { pid: cardPin(cards[0])?.pin === desc.parcel_identifier ? C : [], street: same ? C : [], city: same ? C : [], zip: same ? C : [] };
+  // An extract account's identity is its REID (lexicon #240: accounts share their land PIN); a GIS parcel's is its PIN.
+  const pidHere = cardPin(cards[0])?.pin === desc.parcel_identifier || str(cardField(cards[0], 'reid')) === desc.parcel_identifier;
+  return { pid: pidHere ? C : [], street: same ? C : [], city: same ? C : [], zip: same ? C : [] };
 }
 
 /**

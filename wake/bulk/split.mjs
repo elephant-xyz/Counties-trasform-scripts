@@ -342,6 +342,16 @@ export function ownKeys(reidKey, keys, layerPub, reidPub) {
   return moved;
 }
 
+/**
+ * parcel.json of the zip for key k (Seedless County, lexicon #240): the record's identity is its zip key, unique per zip:
+ * the PIN of a GIS parcel, the REID of an extract account (accounts such as condominium units share their land PIN,
+ * which the archive's identity cannot repeat). Counts the zips whose Seed PIN is not their key.
+ */
+export function zipParcel(k, seedParcel, stats = {}) {
+  if (seedParcel.parcel_identifier !== k) stats.identity_key_not_seed_pin = (stats.identity_key_not_seed_pin ?? 0) + 1;
+  return { ...seedParcel, parcel_identifier: k };
+}
+
 /** A receipt request ({method, url, params}) -> lexicon source_http_request. */
 export const lexiconRequest = (r) => ({ method: r.method || 'GET', url: r.url,
   multiValueQueryString: Object.fromEntries(Object.entries(r.params || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(String) : [String(v)]])) });
@@ -624,7 +634,14 @@ export async function split(opts) {
           const c1 = info.reids.length ? g.card.find((c) => str(cardField(c, 'reid')) === info.reids[0]) : null;
           desc.site = attrs ? gisSite(attrs) : c1 ? cardSite(c1) : {};
         }
-        const { parcel, address, request } = zipSeed(desc, g.registered[0], stats);
+        const seedOut = zipSeed(desc, g.registered[0], stats);
+        // Seedless County (lexicon #240): the county archive identifies a record by parcel_identifier, and Wake numbers
+        // accounts (REID) apart from land parcels (PIN): condominium units, leaseholds and air rights share their land
+        // PIN. The record's identity is its zip key: the PIN for a GIS parcel, the REID for an extract account. The land
+        // PIN of an account stays in its extract card (captures/cama.json); #240 has no other field for it.
+        const parcel = zipParcel(k, seedOut.parcel, stats);
+        const { address, request } = seedOut;
+        desc.parcel_identifier = k;
         const property = { key: k, reids: info.reids, seed: { ...desc, site: Object.fromEntries(Object.entries(address).filter(([x]) => !['source_http_request', 'request_identifier'].includes(x))) } };
         const gisCap = { parcel_identifier: k, hub: g.hub, layer: g.layer, features: g.feature_full };
         g.card.sort((a, b) => (cardField(a, 'reid') + cardField(a, 'card')).localeCompare(cardField(b, 'reid') + cardField(b, 'card')));
