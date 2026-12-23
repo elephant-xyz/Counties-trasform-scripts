@@ -592,6 +592,18 @@ test('Clark pages: a parcel Atlas published without a site address takes the cou
   assert.equal(ent(kept.g, 'address_1').street_name, 'BUFFALO'); assert.equal(kept.stats.site_address_from_county_situs, undefined);
 });
 
+test('Clark pages: a published placeholder site address (no street) takes the county situs; a repairable one never does', () => {
+  // Atlas published `0, NORTH LAS VEGAS, NV`: the shared rules cannot repair it, the extract has the parcel's situs
+  const ph = build({ situs: '0, NORTH LAS VEGAS, NV', propertyType: 'SingleFamily' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strno: 2200, strdir: null, strname: 'BASSLER', strtype: 'ST', strunit: null })] }));
+  const a = ent(ph.g, 'address_1');
+  assert.deepEqual([a.street_number, a.street_name, a.street_suffix_type, a.state_code], ['2200', 'BASSLER', 'St', 'NV']);
+  assert.equal(ph.stats.site_address_from_county_situs_seed_unrepaired, 1);
+  assert.ok(ph.g.relationships.some((r) => r.type === 'property_has_address' && r.to === 'address_1'));
+  // placeholder and no situs in the pages: still no address, none invented
+  const none = build({ situs: '0, NORTH LAS VEGAS, NV', propertyType: 'SingleFamily' }, pagesOf({ gis: gisPage({ label: 703 }), ext: [extRow({ STATELANDUSE: '20.110', strno: null, strdir: null, strname: null, strtype: null, strunit: null })] }));
+  assert.equal(ent(none.g, 'address_1'), undefined); assert.equal(none.stats.site_address_from_county_situs_seed_unrepaired, undefined);
+});
+
 test('Clark pages: a situs unit needs the same direction and suffix, from an active address point', () => {
   // the published situs is 3125 N BUFFALO DR; a point on S BUFFALO DR or BUFFALO AVE gives no unit
   for (const over of [{ streetDirection: 'S' }, { streetSuffix: 'AVE' }]) {
