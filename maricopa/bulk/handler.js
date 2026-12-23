@@ -667,14 +667,35 @@ export function residentialSitusAddress(r) {
  * address_1's text from the Secured Master's situs: the Seed's rule, except that a SitusUnitNumber the SitusAddress
  * already ends with is not appended a second time. Some rows carry the unit in both fields ("... UNIT 170" and "170",
  * "... STE 230" and "STE 230"): that is one unit, and "... UNIT 170 #170" is no address the shared rules can read. The
- * Seed's own text (seedFiles) is unchanged; unit_identifier stays the SitusUnitNumber.
+ * Seed's own text (seedFiles) is unchanged; unit_identifier stays the SitusUnitNumber. Only when the shared rules read
+ * it as the county gives it (repeatedUnitReadAsGiven); otherwise the Seed's text, as before.
  */
 export function securedSitusAddress(s) {
   const street = situs(s.SitusAddress); const rawUnit = situs(s.SitusUnitNumber);
+  const city = situs(s.SitusCity); const zip = situs(s.SitusPostalCode);
+  const seed = situsAddress(street, rawUnit, city, zip);
   const unit = rawUnit?.replace(/^#\s*/, '') || null;
-  const repeated = Boolean(street && unit && street.toUpperCase().endsWith(` ${unit.toUpperCase()}`));
-  const address = situsAddress(street, repeated ? null : rawUnit, situs(s.SitusCity), situs(s.SitusPostalCode));
-  return repeated ? { ...address, unit_identifier: unit } : address;
+  if (!(street && unit && street.toUpperCase().endsWith(` ${unit.toUpperCase()}`))) return seed;
+  const once = situsAddress(street, null, city, zip);
+  return repeatedUnitReadAsGiven(once, situsAddress(street.slice(0, street.length - unit.length - 1), unit, city, zip), unit)
+    ? { ...once, unit_identifier: unit } : seed;
+}
+
+/**
+ * The text with the repeated unit read once is used only when the shared rules read it the way the county gives it:
+ * the unit they find is SitusUnitNumber (or its last words, a designator such as STE or UNIT left off), and the street
+ * they find is the same as when the unit is marked as one ("<street> #<unit>"). Otherwise (for example
+ * "700 W UNIVERSITY DR E 101" with unit "E 101", where the unit's E would be read as the street's post-directional)
+ * the Seed's text is kept: the address stays unrepaired and is reported, never written with a wrong street or unit.
+ */
+function repeatedUnitReadAsGiven(once, marked, unit) {
+  const opts = (a) => ({ city: a.city_name, state: a.state_code });
+  const a = parseAddress(once.unnormalized_address, opts(once)); const b = parseAddress(marked.unnormalized_address, opts(marked));
+  if (a.status !== 'parsed' || b.status !== 'parsed') return false;
+  const got = String(a.fields.unit_identifier ?? '').toUpperCase(); const want = unit.toUpperCase();
+  if (!got || !(got === want || want.endsWith(` ${got}`))) return false;
+  return ['street_number', 'street_pre_directional_text', 'street_name', 'street_suffix_type', 'street_post_directional_text']
+    .every((k) => a.fields[k] === b.fields[k]);
 }
 
 /**
