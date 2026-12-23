@@ -440,7 +440,15 @@ const SLASH_PAIR = new RegExp(`\\b(${UNIT_WORD})/(${UNIT_WORD})\\s+([A-Z0-9]+)/(
 // "1205 JOHNSON FERRY RD LAND ONLY"; the county's roll (seeds/cobb.csv situs_address) has "1205 JOHNSON FERRY RD". The
 // words are no part of the postal address. Read without them only when the text does not parse as printed and the
 // parcel's own layer rows carry that BLDG_NUM (`designation`), so no address that parses today changes.
-function streetParts(text, hint, designation) {
+// Cobb's report prints the word "VACANT" after the street of a vacant lot with no house number, as in
+// "HALL DR VACANT" (class R3, residential vacant); the county's roll (seeds/cobb.csv situs_address) has "HALL DR". The
+// word is no part of the postal address. Read without it only when the text does not parse as printed and the
+// property is a LandParcel (`landParcel`), so no address that parses today changes; nothing is invented.
+function streetParts(text, hint, designation, landParcel) {
+  if (landParcel && parseAddress(text, hint).status !== "parsed") {
+    const m = String(text || "").match(/^(.*\S)\s+VACANT\s*$/i);
+    if (m) text = m[1];
+  }
   let p = parseAddress(text, hint);
   if (p.status !== "parsed" && SLASH_PAIR.test(String(text || ""))) {
     const q = parseAddress(String(text).replace(SLASH_PAIR, "$1 $3 $2 $4"), hint);
@@ -797,7 +805,7 @@ function main() {
   // "[cobb] condo_estate_held_no_unit". property_type and usage stay as the source says; a property_type Unit is not
   // changed (it still needs a unit).
   {
-    const s0 = streetParts(txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null, undefined, layerBuildingDesignation(pageParcel));
+    const s0 = streetParts(txt(summary["PropertyAddress"]) || txt(seedAddr.full_address || seedAddr.unnormalized_address) || null, undefined, layerBuildingDesignation(pageParcel), property.property_type === "LandParcel");
     if (!s0.reason && !s0.fields.unit_identifier && property.property_type !== "Unit" && LEXICON_NEEDS_UNIT(property)) {
       if (["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(property.ownership_estate_type)) property.ownership_estate_type = null;
       if (["ApartmentUnit", "Loft"].includes(property.structure_form)) property.structure_form = null;
@@ -834,7 +842,7 @@ function main() {
   // LandParcel, so a LandParcel whose street is known without its number ("0 SAMPLE RD") gets address_1 with
   // street_number null; any other such parcel gets no address_1 and no property_has_address. Nothing is invented. The
   // outcome is logged as one "[cobb] address <outcome>" line.
-  let { fields: situsFields, reason: situsReason } = streetParts(situs, undefined, layerBuildingDesignation(pageParcel));
+  let { fields: situsFields, reason: situsReason } = streetParts(situs, undefined, layerBuildingDesignation(pageParcel), property.property_type === "LandParcel");
   if (
     !situsReason &&
     !situsFields.unit_identifier &&
