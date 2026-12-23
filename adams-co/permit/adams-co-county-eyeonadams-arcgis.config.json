@@ -1,0 +1,29 @@
+{
+  "key": "adams-co-county-eyeonadams-arcgis",
+  "name": "Adams County Building Permits (Eye On Adams ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "adams",
+  "countyName": "Adams",
+  "fips": "08001",
+  "endpoint": "https://services3.arcgis.com/4PNQOtAivErR7nbT/arcgis/rest/services/Building_Permits_Eye_On_Adams/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#137 adams-co/permit/adams-co-county-eyeonadams-arcgis.js",
+  "fields": {
+    "permit_number": "RecordID_",
+    "parcel": "Parcel_",
+    "address": "CombinedAddress",
+    "status": "ApplicationStatus",
+    "applied": "CaseOpened",
+    "type": [
+      "BuildingUse",
+      "TypeOfWork"
+    ],
+    "action": [
+      "ClassOfWork"
+    ],
+    "description": [
+      "Description"
+    ]
+  },
+  "parcelPattern": "^\\d{13}$"
+}

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MA",
+ "county": "middlesex",
+ "sourceKey": "middlesex-ma-malden-energov",
+ "permitNumber": "ELEC-079652-2026",
+ "requestIdentifier": "middlesex-ma-malden-energov:ELEC-079652-2026",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://maldenma-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ELEC-079652-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:21:36.722Z"
+ }
+}

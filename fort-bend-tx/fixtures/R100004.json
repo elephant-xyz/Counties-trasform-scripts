@@ -1,0 +1,456 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102740,
+  "latestWkid": 2278
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UID",
+   "type": "esriFieldTypeString",
+   "alias": "UID",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "QUICKREFID",
+   "type": "esriFieldTypeString",
+   "alias": "QUICKREFID",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "PROPNUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "XREFOFLOT",
+   "type": "esriFieldTypeString",
+   "alias": "XREFOFLOT",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "INSTRUNUM",
+   "type": "esriFieldTypeString",
+   "alias": "INSTRUNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAPNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNUMBER",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERNAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "OADDR1",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "OADDR2",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OADDR3",
+   "type": "esriFieldTypeString",
+   "alias": "OADDR3",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERCITY",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERSTATE",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNERZIP",
+   "type": "esriFieldTypeString",
+   "alias": "OWNERZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTALVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "IMPVALUE",
+   "type": "esriFieldTypeDouble",
+   "alias": "IMPVALUE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUS",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSSNO",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSNO",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSPRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSPRDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSSNM",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSNM",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSPODIR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSPODIR",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSSTP",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSTP",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSAPT",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSAPT",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL",
+   "sqlType": "sqlTypeOther",
+   "length": 2000,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGALLOC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGALLOC",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDDATE",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDBOOK",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDBOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEEDPAGE",
+   "type": "esriFieldTypeString",
+   "alias": "DEEDPAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YEARBUILT",
+   "type": "esriFieldTypeInteger",
+   "alias": "YEARBUILT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTSQFTLVG",
+   "type": "esriFieldTypeDouble",
+   "alias": "TOTSQFTLVG",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDSIZEFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDSIZEFT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDSIZEAC",
+   "type": "esriFieldTypeDouble",
+   "alias": "LANDSIZEAC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBHDCODE",
+   "type": "esriFieldTypeString",
+   "alias": "NBHDCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXUNITS",
+   "type": "esriFieldTypeString",
+   "alias": "TAXUNITS",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXEMPTIONS",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTIONS",
+   "sqlType": "sqlTypeOther",
+   "length": 256,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_State_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Land State Code",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Land Type",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_AG_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Land AG Code",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Land_Access",
+   "type": "esriFieldTypeString",
+   "alias": "Land_Access",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Building_SPTB_Code",
+   "type": "esriFieldTypeString",
+   "alias": "Building SPTB Code",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Building_Class",
+   "type": "esriFieldTypeString",
+   "alias": "Building Class",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 8,
+    "UID": "50094",
+    "QUICKREFID": "R100004",
+    "PROPNUMBER": "5910-04-022-1100-907",
+    "XREFOFLOT": "5910-04-022-1100-907",
+    "INSTRUNUM": "2004058825",
+    "MAPNUMBER": "A-103-E",
+    "OWNERNAME": "Rentz Steven",
+    "OADDR1": "2038  Hilton Head DR",
+    "OADDR2": "2038 Hilton Head DR",
+    "OADDR3": null,
+    "OWNERCITY": "Missouri City",
+    "OWNERSTATE": "TX",
+    "OWNERZIP": "77459-3310",
+    "TOTALVALUE": 275736,
+    "LANDVALUE": 29900,
+    "IMPVALUE": 245836,
+    "SITUS": "2038 Hilton Head DR, Missouri City, TX  77459",
+    "SITUSSNO": "2038",
+    "SITUSPRDIR": null,
+    "SITUSSNM": "Hilton Head",
+    "SITUSPODIR": null,
+    "SITUSSTP": "DR",
+    "SITUSAPT": null,
+    "LEGAL": "QUAIL VALLEY EAST  SEC 4, BLOCK 22, LOT 11",
+    "LEGALLOC": "5910-04",
+    "DEEDDATE": "May 14 2004 12:00AM",
+    "DEEDBOOK": null,
+    "DEEDPAGE": null,
+    "YEARBUILT": 1974,
+    "TOTSQFTLVG": 2470,
+    "LANDSIZEFT": 9179,
+    "LANDSIZEAC": 0.2107,
+    "NBHDCODE": "4595",
+    "TAXUNITS": "C09,D01,G01,J07,M27,S07,CAD",
+    "EXEMPTIONS": "HS;OA",
+    "Land_State_Code": null,
+    "Land_Type": "RI",
+    "Land_AG_Code": null,
+    "Land_Access": null,
+    "Building_SPTB_Code": "A1",
+    "Building_Class": "RA2+",
+    "Shape__Area": 9179.34765625,
+    "Shape__Length": 418.2888908285804
+   }
+  }
+ ]
+}

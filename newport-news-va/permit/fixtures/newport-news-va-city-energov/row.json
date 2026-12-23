@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "VA",
+ "county": "newport-news",
+ "sourceKey": "newport-news-va-city-energov",
+ "permitNumber": "ROW-2026-2128",
+ "requestIdentifier": "newport-news-va-city-energov:ROW-2026-2128",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://cssprod.nnva.gov/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"ROW-2026-2128\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:59:15.959Z"
+ }
+}

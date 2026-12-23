@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TN",
+ "county": "davidson",
+ "sourceKey": "davidson-tn-nashville-permits-issued-arcgis",
+ "permitNumber": "2026032722",
+ "requestIdentifier": "davidson-tn-nashville-permits-issued-arcgis:2026032722",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Building_Permits_Issued_2/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "Permit__='2026032722'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:01:23.472Z"
+ }
+}

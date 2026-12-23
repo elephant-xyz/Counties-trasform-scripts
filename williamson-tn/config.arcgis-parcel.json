@@ -1,0 +1,25 @@
+{
+  "countyName": "Williamson",
+  "state": "TN",
+  "fips": "47187",
+  "layer": "https://services8.arcgis.com/hkhKI6Qq7rjvBjZU/arcgis/rest/services/Parcels/FeatureServer/0/query",
+  "idField": "LRSN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "living_area": "SQFT_ASSES",
+    "acres": "Calculated",
+    "land_value": "LAND_MARKE",
+    "building_value": "IMP_VAL",
+    "market_value": "TOTAL_MARK",
+    "assessed_value": "TOTAL_ASSE",
+    "sale_price": "CONSIDER_L",
+    "deed_book": "DEED_BK_LT",
+    "deed_page": "DEED_PG_LT",
+    "owner": ["OWNER_1", "OWNER_2"],
+    "mail_street": ["OWN_STREET"],
+    "mail_city": "OWN_CITY",
+    "mail_state": "OWN_STATE",
+    "mail_zip": "OWN_ZIP",
+    "situs": "ADDRESS"
+  }
+}

@@ -1,0 +1,27 @@
+county: osceola
+state: FL
+fips: "12097"
+sources:
+  - name: Osceola County Property Appraiser parcel API
+    data_group: county
+    vendor: Osceola County Property Appraiser (own ASP.NET site with an OData v4 API)
+    portal: https://search.property-appraiser.org/
+    api_base: https://search.property-appraiser.org/api/v1/
+    endpoints:  # all GET, $filter=strap eq '<18-character parcel id>'
+      ParcelInformation: ParcelMarket
+      Land: Lnd_c
+      ValuesAndTax: PropertyValues
+      SalesHistory: sales
+      Building: Bld
+      BuildingSubAreas: BldSubAreas
+      ExtraFeatures: xfob
+      StructureElements: struct_el
+    access:
+      checked: 2026-12-16
+      robots_txt: only comment lines (Cloudflare content-signal preamble), no Disallow and no content signal
+      login: none
+      token: none needed (the page's AjaxHelper sends "Bearer <localStorage Token>"; the API answers without it)
+      captcha: reCAPTCHA only on the feedback form, not on search or the API
+      cloudflare: served through Cloudflare; plain requests answered 200 with JSON, no challenge
+      user_agent: client default, not changed
+    pacing: one request at a time, 1 s between parcels

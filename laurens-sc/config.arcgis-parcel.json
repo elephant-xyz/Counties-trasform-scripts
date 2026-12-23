@@ -1,0 +1,25 @@
+{
+  "countyName": "Laurens",
+  "state": "SC",
+  "fips": "45059",
+  "layer": "https://www.laurenscountygis.org/arcgis/rest/services/Pebble/TaxParcel/MapServer/5/query",
+  "idField": "TMS",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "Neighborhood",
+    "acres": "Acres",
+    "sale_date": "Sale_Date",
+    "sale_price": "Sale_Price",
+    "deed_book": "Deed_Book",
+    "deed_page": "Deed_Page",
+    "owner": [
+      "Name1",
+      "Name2"
+    ],
+    "mail_street": [
+      "Mailing_Address"
+    ],
+    "mail_city": "Mailing_City_State_ZIP",
+    "situs": "Property_Address"
+  }
+}

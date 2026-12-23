@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "lubbock",
+ "sourceKey": "lubbock-tx-lubbock-energov",
+ "permitNumber": "MECH-224522-2026",
+ "requestIdentifier": "lubbock-tx-lubbock-energov:MECH-224522-2026",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://egovaccess.ci.lubbock.tx.us/EnerGov_Prod/SelfService/api/energov/search/search",
+  "body": "{\"Keyword\":\"MECH-224522-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:19:12.779Z"
+ }
+}

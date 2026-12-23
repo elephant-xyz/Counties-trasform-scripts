@@ -1,0 +1,13 @@
+{
+  "key": "sacramento-ca-sacramento-arcgis-issued",
+  "name": "City of Sacramento Building Permits Issued (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "CA",
+  "county": "sacramento",
+  "countyName": "Sacramento",
+  "fips": "06067",
+  "endpoint": "https://services5.arcgis.com/54falWtcpty3V47Z/ArcGIS/rest/services/BldgPermitIssued_Archive/FeatureServer/0/query/query",
+  "script": "elephant-xyz/county-scripts#106 sacramento-ca/permit/sacramento-ca-sacramento-arcgis-issued.js",
+  "status": "recorded",
+  "reason": "The script pages the whole BldgPermitIssued_Archive layer by Application (58,000+ rows, 1,000 per request) before it can choose a window; the 60-request test budget was spent on the first window. Not tested further."
+}

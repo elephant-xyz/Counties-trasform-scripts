@@ -1,0 +1,18 @@
+{
+  "countyName": "McLennan",
+  "state": "TX",
+  "fips": "48309",
+  "layer": "https://gis.wacotx.gov/server/rest/services/PublicMap/PublicMap_Property/FeatureServer/2/query",
+  "idField": "PROP_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "legal_acreage",
+    "lot_sqft": "land_total_sqft",
+    "owner": [
+      "file_as_name"
+    ],
+    "sale_date": "DATE_DOC",
+    "instrument": "CURRENT_DOC",
+    "situs": "situs_display"
+  }
+}

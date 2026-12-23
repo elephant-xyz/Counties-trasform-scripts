@@ -1,0 +1,19 @@
+{
+  "harris-tx": {
+    "submission": "new: Harris Central Appraisal District public data (2026 certified Real_acct_owner.zip real_acct.txt + GIS Parcels.zip); no prior submission",
+    "transform": "transforms/harris-tx/transform.mjs",
+    "source": {
+      "file": "full",
+      "url": "local: node repair/harris-tx/fetch.mjs, then repair/harris-tx/prepare-parcels.py source/full (not yet on IPFS)"
+    },
+    "sampler": "transform",
+    "data_groups": [
+      "Seed",
+      "County"
+    ],
+    "decisions": "2026-11-13 (agent, needs confirmation): one property per 2026 real_acct account (1,628,388, incl. minerals, utilities, personal-property mobile homes, exempt); geometry only for accounts with their own GIS polygon; '0 <street>' situs kept as null address; tax = land/building/market/assessed (appraised-capped and taxable not mapped); owners, mailing, deeds, permits, building detail not written; permits out of scope"
+  },
+  "harris-tx-permits-v4": {
+    "publish_hold": "2026-11-30 owner decision: pause permit publishes until they run through Oracle"
+  }
+}

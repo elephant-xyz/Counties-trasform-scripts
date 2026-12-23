@@ -1,0 +1,39 @@
+{
+  "key": "multnomah-or-portland-demolition-permits-arcgis",
+  "name": "Portland Residential Demolition Permits",
+  "vendor": "arcgis",
+  "state": "OR",
+  "county": "multnomah",
+  "countyName": "Multnomah",
+  "fips": "41051",
+  "endpoint": "https://www.portlandmaps.com/od/rest/services/COP_OpenData_PlanningDevelopment/MapServer/126/query",
+  "script": "elephant-xyz/county-scripts#107 multnomah-or/permit/multnomah-or-portland-demolition-permits-arcgis.js",
+  "fields": {
+    "permit_number": "APPLICATION",
+    "address_number": "HOUSE",
+    "address_predir": "DIRECTION",
+    "address_street": "PROPSTREET",
+    "address_suffix": "STREETTYPE",
+    "city": "CITY",
+    "status": "STATUS",
+    "applied": "INTAKECOMPLETEDATE",
+    "issued": "ISSUED",
+    "finaled": "FINALED",
+    "type": [
+      "WORK_DESCRIPTION",
+      "TYPE",
+      "PERMIT"
+    ],
+    "action": [
+      "WORK_DESCRIPTION"
+    ],
+    "description": [
+      "DESCRIPTION"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://www3.multco.us/gisagspublic/rest/services/DART/Taxlots_Orion_Public/MapServer/0/query",
+    "idField": "PROPID",
+    "situs": "SITUSADDR"
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "rowan",
+ "sourceKey": "rowan-nc-salisbury-energov",
+ "permitNumber": "COA2026-12-00510",
+ "requestIdentifier": "rowan-nc-salisbury-energov:COA2026-12-00510",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://eplweb.salisburync.gov/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"COA2026-12-00510\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:27:05.008Z"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TN",
+ "county": "davidson",
+ "sourceKey": "davidson-tn-nashville-trade-permits-arcgis",
+ "permitNumber": "2026086589",
+ "requestIdentifier": "davidson-tn-nashville-trade-permits-arcgis:2026086589",
+ "recordDate": "2026-10-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Trade_Permits_View/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNumber='2026086589'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:01:33.179Z"
+ }
+}

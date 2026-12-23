@@ -1,0 +1,428 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 103133,
+  "latestWkid": 6553
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "account",
+   "type": "esriFieldTypeString",
+   "alias": "Account",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "a_number",
+   "type": "esriFieldTypeString",
+   "alias": "A Number",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_id",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel ID",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_size",
+   "type": "esriFieldTypeSingle",
+   "alias": "Parcel Size",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "parcel_size_units",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Size Units",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "owners_name",
+   "type": "esriFieldTypeString",
+   "alias": "Owner's Name",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_info",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Information",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_info2",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Information 2",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_address",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing Address",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_city",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing City",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_state",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing State",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mail_zip",
+   "type": "esriFieldTypeString",
+   "alias": "Mailing ZIP Code",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_area",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Tax Area Code",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_area_desc",
+   "type": "esriFieldTypeString",
+   "alias": "Tax Area Description",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "prop_class",
+   "type": "esriFieldTypeString",
+   "alias": "Property Class",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Description",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdiv_code",
+   "type": "esriFieldTypeInteger",
+   "alias": "Subdivision Code",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdiv_name",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivision Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdiv_block",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Subdivision Block Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "subdiv_lot",
+   "type": "esriFieldTypeInteger",
+   "alias": "Subdivision Lot Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "township",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Township Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "range",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Range Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "section",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Section Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "quarter_sec",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Quarter Section Code",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs",
+   "type": "esriFieldTypeString",
+   "alias": "Situs Address",
+   "sqlType": "sqlTypeOther",
+   "length": 75,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_city",
+   "type": "esriFieldTypeString",
+   "alias": "Situs City",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "situs_zip",
+   "type": "esriFieldTypeString",
+   "alias": "Situs ZIP Code",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "land_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Land Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "bldg_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Building Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "outbldg_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Outbuilding Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mh_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Manufactured Home Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "total_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Total Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "cap_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Total Capped Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "total_assess",
+   "type": "esriFieldTypeInteger",
+   "alias": "Total Assessed Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "hs_ex_amount",
+   "type": "esriFieldTypeInteger",
+   "alias": "Homestead Exempt Amount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "other_ex_amount",
+   "type": "esriFieldTypeInteger",
+   "alias": "Other Exempt Amount",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "frozen_value",
+   "type": "esriFieldTypeInteger",
+   "alias": "Frozen Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "frozen_year",
+   "type": "esriFieldTypeInteger",
+   "alias": "Freeze Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "frozen_year_remove",
+   "type": "esriFieldTypeInteger",
+   "alias": "Freeze Remove Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "taxable_val",
+   "type": "esriFieldTypeInteger",
+   "alias": "Taxable Value",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tax_rate",
+   "type": "esriFieldTypeSingle",
+   "alias": "Tax Rate",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 20001,
+    "account": "090108416",
+    "a_number": null,
+    "parcel_id": "060557-001043-000000",
+    "parcel_size": 1,
+    "parcel_size_units": "Lots",
+    "owners_name": "HUNTER,LINDSAY",
+    "mail_info": null,
+    "mail_info2": null,
+    "mail_address": "10028 SW 25TH ST",
+    "mail_city": "YUKON",
+    "mail_state": "OK",
+    "mail_zip": "73099",
+    "tax_area": 3,
+    "tax_area_desc": "I-69 OC",
+    "prop_class": "UR",
+    "legal": "THORNBERRY PLACE LOT 43 BLK 1",
+    "subdiv_code": 60557,
+    "subdiv_name": "THORNBERRY PLACE",
+    "subdiv_block": 1,
+    "subdiv_lot": 43,
+    "township": 11,
+    "range": 5,
+    "section": 11,
+    "quarter_sec": 4,
+    "situs": "10028 SW 25TH ST",
+    "situs_city": "OKLAHOMA CITY",
+    "situs_zip": null,
+    "land_val": 27500,
+    "bldg_val": 193947,
+    "outbldg_val": 0,
+    "mh_val": 0,
+    "total_val": 221447,
+    "cap_val": 183938,
+    "total_assess": 22073,
+    "hs_ex_amount": 1000,
+    "other_ex_amount": 0,
+    "frozen_value": 0,
+    "frozen_year": 0,
+    "frozen_year_remove": 0,
+    "taxable_val": 21073,
+    "tax_rate": 117.3,
+    "GlobalID": "a6def0ea-89e4-4269-a854-3e3a3071e113"
+   }
+  }
+ ]
+}

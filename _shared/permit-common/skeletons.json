@@ -1,0 +1,24 @@
+{
+ "company": {
+  "name": true,
+  "sunbiz_document_number": true
+ },
+ "property_improvement": {
+  "application_received_date": true,
+  "completion_date": true,
+  "contractor_type": true,
+  "fee": false,
+  "final_inspection_date": true,
+  "improvement_action": true,
+  "improvement_status": true,
+  "improvement_type": true,
+  "is_disaster_recovery": true,
+  "is_owner_builder": true,
+  "permit_close_date": true,
+  "permit_issue_date": true,
+  "permit_number": true,
+  "permit_required": false,
+  "private_provider_inspections": true,
+  "private_provider_plan_review": true
+ }
+}

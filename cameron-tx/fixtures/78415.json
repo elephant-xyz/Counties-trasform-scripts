@@ -1,0 +1,389 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 103162,
+  "latestWkid": 6586
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GEO_ID",
+   "type": "esriFieldTypeString",
+   "alias": "GEO_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_ID",
+   "type": "esriFieldTypeInteger",
+   "alias": "PROP_ID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "exms",
+   "type": "esriFieldTypeString",
+   "alias": "exms",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "acres",
+   "type": "esriFieldTypeDouble",
+   "alias": "acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "volume",
+   "type": "esriFieldTypeString",
+   "alias": "volume",
+   "sqlType": "sqlTypeOther",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "page",
+   "type": "esriFieldTypeString",
+   "alias": "page",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situs_",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situs_",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ00",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ00",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ01",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ01",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ02",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ02",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ03",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ03",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ04",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ04",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CAD_Situ05",
+   "type": "esriFieldTypeString",
+   "alias": "CAD_Situ05",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 70,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Business_N",
+   "type": "esriFieldTypeString",
+   "alias": "Business_N",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Addres",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Addres",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Addr00",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Addr00",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Addr01",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Addr01",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Addr02",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Addr02",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Addr03",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Addr03",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Jurisd",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Jurisd",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Subdivisio",
+   "type": "esriFieldTypeString",
+   "alias": "Subdivisio",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LT",
+   "type": "esriFieldTypeString",
+   "alias": "LT",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BK",
+   "type": "esriFieldTypeString",
+   "alias": "BK",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal",
+   "type": "esriFieldTypeString",
+   "alias": "legal",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legal_2",
+   "type": "esriFieldTypeString",
+   "alias": "legal_2",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Deed_Type",
+   "type": "esriFieldTypeString",
+   "alias": "Deed_Type",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Document_N",
+   "type": "esriFieldTypeString",
+   "alias": "Document_N",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Parcel_Dat",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel_Dat",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Commission",
+   "type": "esriFieldTypeString",
+   "alias": "Commission",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Tax_Link",
+   "type": "esriFieldTypeString",
+   "alias": "Tax_Link",
+   "sqlType": "sqlTypeOther",
+   "length": 254,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROP_ID_",
+   "type": "esriFieldTypeDouble",
+   "alias": "PROP_ID_",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape_Leng",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Leng",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "City",
+   "type": "esriFieldTypeString",
+   "alias": "City",
+   "sqlType": "sqlTypeOther",
+   "length": 70,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 42,
+    "GEO_ID": "22-4370-0230-0000-00",
+    "PROP_ID": 78415,
+    "exms": "HS",
+    "acres": 0.1825,
+    "volume": " ",
+    "page": " ",
+    "CAD_Situs_": "509",
+    "CAD_Situ00": " ",
+    "CAD_Situ01": "ORANGE HEIGHTS DR",
+    "CAD_Situ02": " ",
+    "CAD_Situ03": " ",
+    "CAD_Situ04": " ",
+    "CAD_Situ05": " ",
+    "Tax_Owner": "MEDINA ANNA KAREN",
+    "Business_N": " ",
+    "Tax_Addres": "509 Orange Heights Dr",
+    "Tax_Addr00": " ",
+    "Tax_Addr01": "Harlingen",
+    "Tax_Addr02": "TX",
+    "Tax_Addr03": "78550-4114",
+    "Tax_Jurisd": "CAD,CHG,GCC,IHG,SAN,SD5,SST",
+    "Subdivisio": "PITTMAN SUBDIVISION 1",
+    "LT": "0000",
+    "BK": "0230",
+    "legal": "HARLINGEN- PITTMAN-1 LOT 23",
+    "legal_2": "https://cameron.tx.publicsearch.us/results?department=RP&page= &recordedDateRange=18000101%2C20260204&searchType=advancedSearch&volume=",
+    "Deed_Type": "WDL",
+    "Document_N": "202037401",
+    "Parcel_Dat": "2025-12-30",
+    "Commission": "Precinct 4",
+    "Tax_Link": "https://cameron.prodigycad.com/property-detail/78415/2026",
+    "PROP_ID_": 0,
+    "Shape_Leng": 375.97805214,
+    "City": "CITY OF HARLINGEN",
+    "Shape__Area": 7153.982421875,
+    "Shape__Length": 375.9780521233441
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "countyName": "Cochise",
+  "state": "AZ",
+  "fips": "04003",
+  "layer": "https://azwatermaps.azwater.gov/arcgis/rest/services/General/Parcels/MapServer/1/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "acres": "ACRES_US",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "situs": "SITE_ADDRESS",
+    "situs_city": "SITE_CITY",
+    "situs_zip": "SITE_ZIP"
+  }
+}

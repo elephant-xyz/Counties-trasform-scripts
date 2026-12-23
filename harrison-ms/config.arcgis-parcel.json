@@ -1,0 +1,22 @@
+{
+  "countyName": "Harrison",
+  "state": "MS",
+  "fips": "28047",
+  "layer": "https://geo.co.harrison.ms.us/server/rest/services/AGO/HarrisonCounty_ApprovedParcels/FeatureServer/0/query",
+  "idField": "PARCELID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "LUCODECLAS",
+    "market_value": "TOTALVALUE",
+    "owner": [
+      "NAME"
+    ],
+    "mail_street": [
+      "ADDRESS_1"
+    ],
+    "mail_city": "CITY",
+    "mail_state": "STATEABBR",
+    "mail_zip": "ZIP",
+    "situs": "PHYSADDR"
+  }
+}

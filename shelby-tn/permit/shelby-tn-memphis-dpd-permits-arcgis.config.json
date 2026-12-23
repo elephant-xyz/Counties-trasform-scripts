@@ -1,0 +1,25 @@
+{
+  "key": "shelby-tn-memphis-dpd-permits-arcgis",
+  "name": "Memphis DPD Building Permits (Memphis Data Hub)",
+  "vendor": "arcgis",
+  "state": "TN",
+  "county": "shelby",
+  "countyName": "Shelby",
+  "fips": "47157",
+  "endpoint": "https://services2.arcgis.com/saWmpKJIUAjyyNVc/arcgis/rest/services/DPD_Building_Permits/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 shelby-tn/permit/shelby-tn-memphis-dpd-permits-arcgis.js",
+  "fields": {
+    "permit_number": "Record_ID",
+    "address": "Address",
+    "city": "City",
+    "state": "State",
+    "zip": "ZIP_Code",
+    "issued": "Issued_Date",
+    "type": [
+      "Sub_Type"
+    ],
+    "description": [
+      "Description"
+    ]
+  }
+}

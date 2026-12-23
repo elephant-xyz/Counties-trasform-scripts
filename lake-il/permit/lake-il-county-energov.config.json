@@ -1,0 +1,11 @@
+{
+  "key": "lake-il-county-energov",
+  "name": "Lake County IL Civic Access (EnerGov)",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "lake",
+  "countyName": "Lake",
+  "fips": "17097",
+  "endpoint": "https://lakecountyil-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 lake-il/permit/lake-il-county-energov.js"
+}

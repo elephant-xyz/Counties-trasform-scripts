@@ -1,0 +1,54 @@
+{
+  "countyName": "Pinal",
+  "state": "AZ",
+  "fips": "04021",
+  "layer": "https://app1.pinal.gov/Search/Parcel-Details.aspx",
+  "answer": "html",
+  "idField": "Parcel NUMBER",
+  "ownerNameOrder": "last-first",
+  "situsCities": [
+    "Apache Junction",
+    "Casa Grande",
+    "Coolidge",
+    "Eloy",
+    "Florence",
+    "Kearny",
+    "Mammoth",
+    "Maricopa",
+    "Queen Creek",
+    "Superior",
+    "Marana",
+    "San Tan Valley",
+    "Arizona City",
+    "Gold Canyon",
+    "Oracle",
+    "San Manuel",
+    "Saddlebrooke",
+    "Red Rock",
+    "Stanfield",
+    "Picacho",
+    "Hayden",
+    "Winkelman",
+    "Dudleyville",
+    "Valley Farms",
+    "Toltec",
+    "Sacaton",
+    "Arizona City"
+  ],
+  "fields": {
+    "situs": "PROPERTY ADDRESS(LOCATION)",
+    "owner": [
+      "PRIMARY OWNER"
+    ],
+    "legal": [
+      "PROPERTY DESCRIPTION"
+    ],
+    "subdivision": "SUBDIVISION",
+    "use_code": "Use Code",
+    "market_value": "FULL CASH VALUE",
+    "sale_date": "DATE OF RECORDING",
+    "sale_price": "SALE AMOUNT",
+    "year_built": "row:CONST YEAR",
+    "living_area": "row:TOTAL SQ. FT."
+  }
+}

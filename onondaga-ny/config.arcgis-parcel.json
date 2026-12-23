@@ -1,0 +1,85 @@
+{
+  "countyName": "Onondaga",
+  "state": "NY",
+  "fips": "36067",
+  "layer": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Tax_Parcels_Public/FeatureServer/1/query",
+  "idField": "SWIS_SBL_ID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "PROP_CLASS",
+    "year_built": "YR_BLT",
+    "living_area": "SQFT_LIVING",
+    "acres": [
+      "ACRES",
+      "CALC_ACRES"
+    ],
+    "tax_year": "ROLL_YR",
+    "land_value": "LAND_AV",
+    "assessed_value": "TOTAL_AV",
+    "deed_book": "BOOK",
+    "deed_page": "PAGE",
+    "owner": [
+      "PRIMARY_OWNER",
+      "ADD_OWNER"
+    ],
+    "mail_street": [
+      "MAIL_ADDR"
+    ],
+    "mail_city": "MAIL_CITY",
+    "mail_state": "MAIL_STATE",
+    "mail_zip": "MAIL_ZIP",
+    "situs": "PARCEL_ADDR",
+    "situs_zip": "LOC_ZIP",
+    "market_value": "FULL_MARKET_VAL"
+  },
+  "useCodes": {
+    "210": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached",
+      "property_type": "Building"
+    },
+    "215": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached",
+      "property_type": "Building"
+    },
+    "220": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex",
+      "property_type": "Building"
+    },
+    "230": {
+      "property_usage_type": "Residential",
+      "structure_form": "Triplex",
+      "property_type": "Building"
+    },
+    "240": {
+      "property_usage_type": "Residential"
+    },
+    "241": {
+      "property_usage_type": "Residential"
+    },
+    "250": {
+      "property_usage_type": "Residential"
+    },
+    "270": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "280": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "311": {
+      "property_usage_type": "Residential",
+      "property_type": "LandParcel"
+    },
+    "312": {
+      "property_usage_type": "Residential"
+    },
+    "411": {
+      "property_usage_type": "Residential"
+    }
+  }
+}

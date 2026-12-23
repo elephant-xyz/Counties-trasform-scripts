@@ -1,0 +1,477 @@
+{
+ "displayFieldName": "NAME",
+ "fieldAliases": {
+  "ETLRecordUpdateDtTm": "ETLRecordUpdateDtTm",
+  "MAPTAXLOT": "MAPTAXLOT",
+  "PROPID": "PROPID",
+  "ALTACCTNUM": "ALTACCTNUM",
+  "NAME": "NAME",
+  "NAME2": "NAME2",
+  "ADDR1": "ADDR1",
+  "ADDR2": "ADDR2",
+  "CITY": "CITY",
+  "STATE": "STATE",
+  "ZIP": "ZIP",
+  "SITUSNUM": "SITUSNUM",
+  "SITUSDIR": "SITUSDIR",
+  "SITUSNAME": "SITUSNAME",
+  "SITUSSUFFIX": "SITUSSUFFIX",
+  "SITUSSUFFIX2": "SITUSSUFFIX2",
+  "SITUSUNITTYPE": "SITUSUNITTYPE",
+  "SITUSUNITNUM": "SITUSSUFFIXUNIT",
+  "SITUSADDR": "SITUSADDR",
+  "SITUSCITY": "SITUSCITY",
+  "SITUSSTATE": "SITUSSTATE",
+  "SITUSZIP": "SITUSZIP",
+  "MAPID": "MAPID",
+  "LEGAL": "LEGAL",
+  "TRACTLOT": "TRACTLOT",
+  "BLOCK": "BLOCK",
+  "ADDLEGAL": "ADDLEGAL",
+  "LOC_CODE": "LOC_CODE",
+  "ACCOUNT_STATUS": "ACCOUNT_STATUS",
+  "LEVYCODE": "LEVYCODE",
+  "NBOCODE": "NBOCODE",
+  "IMP_COUNT": "IMP_COUNT",
+  "PROPCLASS": "PROPCLASS",
+  "PROP_CODE": "PROP_CODE",
+  "DEED_TYPE": "DEED_TYPE",
+  "INST_NUM": "INST_NUM",
+  "DEED_DATE": "DEED_DATE",
+  "SALE_PRICE": "SALE_PRICE",
+  "SALE_DATE": "SALE_DATE",
+  "EXEMPTION": "EXEMPTION",
+  "ZONING": "ZONING",
+  "SIZEACRES": "SIZEACRES",
+  "SIZESQFT": "SIZESQFT",
+  "IMPTYPE": "IMP_TYPE",
+  "ACTYEARBUILT": "ACTYEARBUILT",
+  "MAINAREA": "MAINAREA",
+  "UNITS": "UNITS",
+  "MAIN_SQFT": "MAIN_SQFT",
+  "ROLLYEAR": "ROLLYEAR",
+  "ROLLLAND": "ROLLLAND",
+  "ROLLIMP": "ROLLIMP",
+  "ROLLM50": "ROLLM50",
+  "Shape_Length": "SHAPE_Length",
+  "Shape_Area": "SHAPE_Area",
+  "xCentroid": "xCentroid",
+  "yCentroid": "yCentroid",
+  "PROPERTY_TYPE": "PROPERTY_TYPE",
+  "APPRAISER": "APPRAISER",
+  "ROLLMAV": "ROLLMAV",
+  "OBJECTID": "OBJECTID"
+ },
+ "fields": [
+  {
+   "name": "ETLRecordUpdateDtTm",
+   "type": "esriFieldTypeDate",
+   "alias": "ETLRecordUpdateDtTm",
+   "length": 8
+  },
+  {
+   "name": "MAPTAXLOT",
+   "type": "esriFieldTypeString",
+   "alias": "MAPTAXLOT",
+   "length": 25
+  },
+  {
+   "name": "PROPID",
+   "type": "esriFieldTypeString",
+   "alias": "PROPID",
+   "length": 20
+  },
+  {
+   "name": "ALTACCTNUM",
+   "type": "esriFieldTypeString",
+   "alias": "ALTACCTNUM",
+   "length": 20
+  },
+  {
+   "name": "NAME",
+   "type": "esriFieldTypeString",
+   "alias": "NAME",
+   "length": 255
+  },
+  {
+   "name": "NAME2",
+   "type": "esriFieldTypeString",
+   "alias": "NAME2",
+   "length": 255
+  },
+  {
+   "name": "ADDR1",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR1",
+   "length": 255
+  },
+  {
+   "name": "ADDR2",
+   "type": "esriFieldTypeString",
+   "alias": "ADDR2",
+   "length": 255
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "length": 30
+  },
+  {
+   "name": "STATE",
+   "type": "esriFieldTypeString",
+   "alias": "STATE",
+   "length": 20
+  },
+  {
+   "name": "ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP",
+   "length": 100
+  },
+  {
+   "name": "SITUSNUM",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSNUM",
+   "length": 20
+  },
+  {
+   "name": "SITUSDIR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSDIR",
+   "length": 2
+  },
+  {
+   "name": "SITUSNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSNAME",
+   "length": 30
+  },
+  {
+   "name": "SITUSSUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSUFFIX",
+   "length": 4
+  },
+  {
+   "name": "SITUSSUFFIX2",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSUFFIX2",
+   "length": 1
+  },
+  {
+   "name": "SITUSUNITTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSUNITTYPE",
+   "length": 4
+  },
+  {
+   "name": "SITUSUNITNUM",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSUFFIXUNIT",
+   "length": 20
+  },
+  {
+   "name": "SITUSADDR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSADDR",
+   "length": 255
+  },
+  {
+   "name": "SITUSCITY",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSCITY",
+   "length": 13
+  },
+  {
+   "name": "SITUSSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSSTATE",
+   "length": 2
+  },
+  {
+   "name": "SITUSZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSZIP",
+   "length": 5
+  },
+  {
+   "name": "MAPID",
+   "type": "esriFieldTypeString",
+   "alias": "MAPID",
+   "length": 20
+  },
+  {
+   "name": "LEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL",
+   "length": 8000
+  },
+  {
+   "name": "TRACTLOT",
+   "type": "esriFieldTypeString",
+   "alias": "TRACTLOT",
+   "length": 100
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "length": 20
+  },
+  {
+   "name": "ADDLEGAL",
+   "type": "esriFieldTypeString",
+   "alias": "ADDLEGAL",
+   "length": 8000
+  },
+  {
+   "name": "LOC_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "LOC_CODE",
+   "length": 20
+  },
+  {
+   "name": "ACCOUNT_STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "ACCOUNT_STATUS",
+   "length": 20
+  },
+  {
+   "name": "LEVYCODE",
+   "type": "esriFieldTypeString",
+   "alias": "LEVYCODE",
+   "length": 20
+  },
+  {
+   "name": "NBOCODE",
+   "type": "esriFieldTypeString",
+   "alias": "NBOCODE",
+   "length": 20
+  },
+  {
+   "name": "IMP_COUNT",
+   "type": "esriFieldTypeString",
+   "alias": "IMP_COUNT",
+   "length": 20
+  },
+  {
+   "name": "PROPCLASS",
+   "type": "esriFieldTypeString",
+   "alias": "PROPCLASS",
+   "length": 20
+  },
+  {
+   "name": "PROP_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "PROP_CODE",
+   "length": 20
+  },
+  {
+   "name": "DEED_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "DEED_TYPE",
+   "length": 20
+  },
+  {
+   "name": "INST_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "INST_NUM",
+   "length": 20
+  },
+  {
+   "name": "DEED_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "DEED_DATE",
+   "length": 8
+  },
+  {
+   "name": "SALE_PRICE",
+   "type": "esriFieldTypeDouble",
+   "alias": "SALE_PRICE"
+  },
+  {
+   "name": "SALE_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "SALE_DATE",
+   "length": 8
+  },
+  {
+   "name": "EXEMPTION",
+   "type": "esriFieldTypeString",
+   "alias": "EXEMPTION",
+   "length": 8000
+  },
+  {
+   "name": "ZONING",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "length": 30
+  },
+  {
+   "name": "SIZEACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "SIZEACRES"
+  },
+  {
+   "name": "SIZESQFT",
+   "type": "esriFieldTypeString",
+   "alias": "SIZESQFT",
+   "length": 255
+  },
+  {
+   "name": "IMPTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "IMP_TYPE",
+   "length": 10
+  },
+  {
+   "name": "ACTYEARBUILT",
+   "type": "esriFieldTypeInteger",
+   "alias": "ACTYEARBUILT"
+  },
+  {
+   "name": "MAINAREA",
+   "type": "esriFieldTypeInteger",
+   "alias": "MAINAREA"
+  },
+  {
+   "name": "UNITS",
+   "type": "esriFieldTypeInteger",
+   "alias": "UNITS"
+  },
+  {
+   "name": "MAIN_SQFT",
+   "type": "esriFieldTypeDouble",
+   "alias": "MAIN_SQFT"
+  },
+  {
+   "name": "ROLLYEAR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "ROLLYEAR"
+  },
+  {
+   "name": "ROLLLAND",
+   "type": "esriFieldTypeDouble",
+   "alias": "ROLLLAND"
+  },
+  {
+   "name": "ROLLIMP",
+   "type": "esriFieldTypeDouble",
+   "alias": "ROLLIMP"
+  },
+  {
+   "name": "ROLLM50",
+   "type": "esriFieldTypeDouble",
+   "alias": "ROLLM50"
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE_Area"
+  },
+  {
+   "name": "xCentroid",
+   "type": "esriFieldTypeDouble",
+   "alias": "xCentroid"
+  },
+  {
+   "name": "yCentroid",
+   "type": "esriFieldTypeDouble",
+   "alias": "yCentroid"
+  },
+  {
+   "name": "PROPERTY_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "PROPERTY_TYPE",
+   "length": 100
+  },
+  {
+   "name": "APPRAISER",
+   "type": "esriFieldTypeString",
+   "alias": "APPRAISER",
+   "length": 20
+  },
+  {
+   "name": "ROLLMAV",
+   "type": "esriFieldTypeDouble",
+   "alias": "ROLLMAV"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "ETLRecordUpdateDtTm": 1796442868000,
+    "MAPTAXLOT": "1N1E02BC  -01151",
+    "PROPID": "R262892",
+    "ALTACCTNUM": "R730002120",
+    "NAME": "DUNCAN,BRIAN L & DUNCAN,OKSANA N",
+    "NAME2": "",
+    "ADDR1": "10718 NE 5TH AVE",
+    "ADDR2": "",
+    "CITY": "PORTLAND",
+    "STATE": "OR",
+    "ZIP": "97211",
+    "SITUSNUM": "10718",
+    "SITUSDIR": "NE",
+    "SITUSNAME": "5TH",
+    "SITUSSUFFIX": "AVE",
+    "SITUSSUFFIX2": "",
+    "SITUSUNITTYPE": "",
+    "SITUSUNITNUM": "",
+    "SITUSADDR": "10718 NE 5TH AVE ",
+    "SITUSCITY": "PORTLAND",
+    "SITUSSTATE": "OR",
+    "SITUSZIP": "97211",
+    "MAPID": "1931",
+    "LEGAL": "ROTH ESTATES, LOT 102",
+    "TRACTLOT": "102",
+    "BLOCK": "",
+    "ADDLEGAL": "",
+    "LOC_CODE": "5878",
+    "ACCOUNT_STATUS": "A",
+    "LEVYCODE": "710",
+    "NBOCODE": "RB3093",
+    "IMP_COUNT": "1",
+    "PROPCLASS": "121",
+    "PROP_CODE": "X",
+    "DEED_TYPE": "WD",
+    "INST_NUM": "2025032101",
+    "DEED_DATE": 1747987200000,
+    "SALE_PRICE": 399999,
+    "SALE_DATE": 1747814400000,
+    "EXEMPTION": " SA, SA, SA, SA, SA, SA, SA, SA, SA",
+    "ZONING": "CM2",
+    "SIZEACRES": 0.04,
+    "SIZESQFT": "1742",
+    "IMPTYPE": "ROW",
+    "ACTYEARBUILT": 1997,
+    "MAINAREA": 705,
+    "UNITS": 1,
+    "MAIN_SQFT": 1611,
+    "ROLLYEAR": 2026,
+    "ROLLLAND": 192500,
+    "ROLLIMP": 190140,
+    "ROLLM50": 249320,
+    "Shape_Length": 0.0007062353930741374,
+    "Shape_Area": 1.9595882483496823e-08,
+    "xCentroid": -122.66003678540497,
+    "yCentroid": 45.60037173391628,
+    "PROPERTY_TYPE": "RP Residential",
+    "APPRAISER": "",
+    "ROLLMAV": 249320,
+    "OBJECTID": 1
+   }
+  }
+ ]
+}

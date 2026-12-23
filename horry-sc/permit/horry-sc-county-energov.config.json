@@ -1,0 +1,11 @@
+{
+  "key": "horry-sc-county-energov",
+  "name": "Horry County Citizen Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "horry",
+  "countyName": "Horry",
+  "fips": "45051",
+  "endpoint": "https://egweb.horrycounty.org/EnerGov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 horry-sc/permit/horry-sc-county-energov.js"
+}

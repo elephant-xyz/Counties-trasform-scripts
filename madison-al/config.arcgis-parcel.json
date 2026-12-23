@@ -1,0 +1,31 @@
+{
+  "countyName": "Madison",
+  "state": "AL",
+  "fips": "01089",
+  "layer": "https://maps.madisonal.gov/server/rest/services/Development_Dashboard_Base_MIL1/MapServer/1/query",
+  "idField": "ParcelNum",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "subdivision": "Subdivision",
+    "acres": "Acres",
+    "tax_year": "TaxYear",
+    "land_value": "TotalLandValue",
+    "building_value": "TotalBuildingValue",
+    "market_value": "TotalAppraisedValue",
+    "assessed_value": "TotalAssessedValue",
+    "sale_date": "DeedDate",
+    "deed_book": "DeedBook",
+    "deed_page": "DeedPage",
+    "owner": [
+      "PropertyOwner"
+    ],
+    "mail_street": [
+      "MailingAddress"
+    ],
+    "situs": "PropertyAddress",
+    "legal": [
+      "PropertyDescription"
+    ],
+    "ag_value": "TotalUseValue"
+  }
+}

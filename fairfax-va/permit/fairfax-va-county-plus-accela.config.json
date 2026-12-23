@@ -1,0 +1,12 @@
+{
+  "key": "fairfax-va-county-plus-accela",
+  "name": "Fairfax County PLUS Accela Citizen Access",
+  "vendor": "accela",
+  "state": "VA",
+  "county": "fairfax",
+  "fips": "51059",
+  "endpoint": "https://plus.fairfaxcounty.gov/CitizenAccess",
+  "script": "elephant-xyz/county-scripts#100 fairfax-va/permit/fairfax-va-county-plus-accela.js",
+  "status": "recorded",
+  "reason": "Accela answered with a human check (CAPTCHA). Not bypassed: blocked."
+}

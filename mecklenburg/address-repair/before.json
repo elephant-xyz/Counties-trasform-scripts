@@ -1,0 +1,11 @@
+{
+ "handler": "build of main 05333bbf (mecklenburg/bulk/handler.js unchanged since 948c2eed)",
+ "site_address": {
+  "failed_parcels": 27037,
+  "NO_HOUSE_NUMBER": 6044,
+  "SCHEMA_PATTERN_FAIL": 393,
+  "UNIT_REQUIRED_NOT_FOUND": 12875,
+  "UNPARSEABLE": 854,
+  "linked": 6871
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "howard-md-county-accela",
+  "name": "Howard County Accela Citizen Access",
+  "vendor": "accela",
+  "state": "MD",
+  "county": "howard",
+  "fips": "24027",
+  "endpoint": "https://dilp.howardcountymd.gov/CitizenAccess",
+  "script": "elephant-xyz/county-scripts#100 howard-md/permit/howard-md-county-accela.js",
+  "status": "recorded",
+  "reason": "A one-day list window needed more than the 14 list requests the test allows; not tested further."
+}

@@ -1,0 +1,278 @@
+{
+ "objectIdFieldName": "objectid",
+ "globalIdFieldName": "globalid",
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 26915,
+  "latestWkid": 26915
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "alias": "OBJECTID",
+   "type": "esriFieldTypeOID"
+  },
+  {
+   "name": "countyfips",
+   "alias": "CountyFips",
+   "type": "esriFieldTypeString",
+   "length": 5
+  },
+  {
+   "name": "countyid",
+   "alias": "CountyId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcelid",
+   "alias": "ParcelId",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "parcellgl",
+   "alias": "ParcelLgl",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "sourceref",
+   "alias": "SourceRef",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "sourcedate",
+   "alias": "SourceDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "ownername",
+   "alias": "OwnerName",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrnum",
+   "alias": "AdrNum",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "predir",
+   "alias": "PreDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "pstrnam",
+   "alias": "PstrNam",
+   "type": "esriFieldTypeString",
+   "length": 72
+  },
+  {
+   "name": "pstrtype",
+   "alias": "PstrType",
+   "type": "esriFieldTypeString",
+   "length": 4
+  },
+  {
+   "name": "psufdir",
+   "alias": "PsufDir",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "adrcity",
+   "alias": "AdrCity",
+   "type": "esriFieldTypeString",
+   "length": 50
+  },
+  {
+   "name": "adrzip5",
+   "alias": "AdrZip5",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "adrlabel",
+   "alias": "AdrLabel",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "parceltype",
+   "alias": "ParcelType",
+   "type": "esriFieldTypeString",
+   "length": 2
+  },
+  {
+   "name": "assessvalue",
+   "alias": "AssessValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "impvalue",
+   "alias": "ImpValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "landvalue",
+   "alias": "LandValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "totalvalue",
+   "alias": "TotalValue",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "subdivision",
+   "alias": "Subdivision",
+   "type": "esriFieldTypeString",
+   "length": 255
+  },
+  {
+   "name": "nbhd",
+   "alias": "NBHD",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "section",
+   "alias": "Section",
+   "type": "esriFieldTypeInteger"
+  },
+  {
+   "name": "township",
+   "alias": "Townshio",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "range",
+   "alias": "Range",
+   "type": "esriFieldTypeString",
+   "length": 3
+  },
+  {
+   "name": "str",
+   "alias": "STR",
+   "type": "esriFieldTypeString",
+   "length": 20
+  },
+  {
+   "name": "taxcode",
+   "alias": "TaxCode",
+   "type": "esriFieldTypeString",
+   "length": 6
+  },
+  {
+   "name": "taxarea",
+   "alias": "TaxArea",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camakey",
+   "alias": "CAMA Key",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "camaprov",
+   "alias": "CAMAProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "county",
+   "alias": "County",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "dataprov",
+   "alias": "DataProv",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "camadate",
+   "alias": "CAMADate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "pubdate",
+   "alias": "PubDate",
+   "type": "esriFieldTypeDate",
+   "length": 8
+  },
+  {
+   "name": "natcoordsys",
+   "alias": "NatCoordSys",
+   "type": "esriFieldTypeString",
+   "length": 25
+  },
+  {
+   "name": "globalid",
+   "alias": "globalid",
+   "type": "esriFieldTypeGlobalID",
+   "length": 38
+  },
+  {
+   "name": "Shape__Area",
+   "alias": "st_area(shape)",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "name": "Shape__Length",
+   "alias": "st_length(shape)",
+   "type": "esriFieldTypeDouble"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 38088,
+    "countyfips": "007",
+    "countyid": "007-02-13045-000",
+    "parcelid": "02-13045-000",
+    "parcellgl": null,
+    "sourceref": null,
+    "sourcedate": null,
+    "ownername": "SHOFFNER FAMILY REVOCABLE TRUST, PAULA",
+    "adrnum": 1704,
+    "predir": "S",
+    "pstrnam": "43RD",
+    "pstrtype": "ST",
+    "psufdir": null,
+    "adrcity": "ROGERS",
+    "adrzip5": null,
+    "adrlabel": "1704 S 43RD ST",
+    "parceltype": "RI",
+    "assessvalue": 117302.0,
+    "impvalue": 491510.0,
+    "landvalue": 95000.0,
+    "totalvalue": 586510.0,
+    "subdivision": "BLOOMFIELD SUB PH 2-ROGERS",
+    "nbhd": "RGSLF0",
+    "section": 16,
+    "township": "19",
+    "range": "30",
+    "str": "16-19-30",
+    "taxcode": "C30",
+    "taxarea": 0.27,
+    "camakey": 1702538.0,
+    "camaprov": "AIS",
+    "county": "Benton",
+    "dataprov": "Benton",
+    "camadate": 1789448400000,
+    "pubdate": 1790830800000,
+    "natcoordsys": "North",
+    "globalid": "{440F16D4-720B-438F-A7AC-A31AC508C48C}",
+    "Shape__Area": 1076.17428832,
+    "Shape__Length": 134.8996795639301
+   }
+  }
+ ]
+}

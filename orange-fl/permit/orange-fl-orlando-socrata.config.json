@@ -1,0 +1,14 @@
+{
+  "key": "orange-fl-orlando-socrata",
+  "name": "City of Orlando Permit Applications (Socrata)",
+  "vendor": "socrata",
+  "state": "FL",
+  "county": "orange",
+  "countyName": "Orange",
+  "fips": "12095",
+  "endpoint": "https://data.cityoforlando.net/resource/ryhf-m453.json",
+  "script": "elephant-xyz/county-scripts#102 orange-fl/permit/orange-fl-orlando-socrata.js",
+  "skip": "county already has property_improvement on Atlas",
+  "status": "recorded",
+  "reason": "Skipped: the county's Atlas page already has property_improvement (work/atlas_groups.json)."
+}

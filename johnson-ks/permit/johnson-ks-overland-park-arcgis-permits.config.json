@@ -1,0 +1,12 @@
+{
+  "key": "johnson-ks-overland-park-arcgis-permits",
+  "name": "City of Overland Park Building Permits",
+  "vendor": "arcgis",
+  "state": "KS",
+  "county": "johnson",
+  "fips": "20091",
+  "endpoint": "https://maps.opkansas.org/mapping/rest/services/WHMN/MapServer/2/query",
+  "script": "elephant-xyz/county-scripts#97 johnson-ks/permit/johnson-ks-overland-park-arcgis-permits.js",
+  "status": "recorded",
+  "reason": "maps.opkansas.org answered the first list query with HTTP 403; the test host treats that as a bot check and stopped. Not retried."
+}

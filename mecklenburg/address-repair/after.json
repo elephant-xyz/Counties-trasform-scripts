@@ -1,0 +1,11 @@
+{
+ "handler": "build of county-pipeline-repair/mecklenburg-nc",
+ "site_address": {
+  "failed_parcels": 27037,
+  "NO_HOUSE_NUMBER": 4144,
+  "SCHEMA_PATTERN_FAIL": 400,
+  "UNIT_REQUIRED_NOT_FOUND": 12876,
+  "UNPARSEABLE": 864,
+  "linked": 8753
+ }
+}

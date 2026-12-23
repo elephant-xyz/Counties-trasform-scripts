@@ -1,0 +1,346 @@
+{
+ "displayFieldName": "GisFile_AreaName",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "GisFile_PIN": "GisFile.PIN",
+  "GisFile_AIN": "GisFile.AIN",
+  "GisFile_Status": "GisFile.Status",
+  "GisFile_TAG": "GisFile.TAG",
+  "GisFile_LEGRES": "GisFile_LEGRES",
+  "GisFile_SitusAddre": "GisFile_SitusAddre",
+  "GisFile_AreaCode": "GisFile_AreaCode",
+  "GisFile_AreaName": "GisFile.AreaName",
+  "GisFile_ClassCd": "GisFile.ClassCd",
+  "GisFile_ClassCode": "GisFile.ClassCode",
+  "GisFile_Owner1": "GisFile.Owner1",
+  "GisFile_Owner2": "GisFile.Owner2",
+  "GisFile_MailingAdd": "GisFile.MailingAdd",
+  "GisFile_City": "GisFile.City",
+  "GisFile_State": "GisFile.State",
+  "GisFile_ZIP": "GisFile.ZIP",
+  "GisFile_SaleDate": "GisFile.SaleDate",
+  "GisFile_RecordDate": "GisFile.RecordDate",
+  "GisFile_Book": "GisFile.Book",
+  "GisFile_Page": "GisFile.Page",
+  "GisFile_SalePrice": "GisFile.SalePrice",
+  "GisFile_SaleQualCo": "GisFile.SaleQualCo",
+  "GisFile_SaleQualif": "GisFile.SaleQualif",
+  "GisFile_EventType": "GisFile.EventType",
+  "GisFile_EventTypeD": "GisFile_EventTypeD",
+  "GisFile_EventDate": "GisFile.EventDate",
+  "GisFile_Acres": "GisFile.Acres",
+  "GisFile_ResSquareF": "GisFile_ResSquareF",
+  "GisFile_ComSquareF": "GisFile.ComSquareF",
+  "GisFile_Bldgs": "GisFile.Bldgs",
+  "GisFile_MinYrBuilt": "GisFile.MinYrBuilt",
+  "GisFile_MaxYrBuilt": "GisFile.MaxYrBuilt",
+  "GisFile_Land": "GisFile.Land",
+  "GisFile_Improvemen": "GisFile.Improvemen",
+  "GisFile_Appraised": "GisFile.Appraised",
+  "GisFile_Capped": "GisFile.Capped",
+  "GisFile_Assessed": "GisFile.Assessed",
+  "GisFile_Exemption": "GisFile.Exemption",
+  "GisFile_Taxable": "GisFile.Taxable",
+  "GisFile_LegalDescr": "GisFile.LegalDescr",
+  "ParcelPIN": "ParcelPIN",
+  "SHAPE.STArea()": "SHAPE.STArea()",
+  "SHAPE.STLength()": "SHAPE.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "GisFile_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.PIN",
+   "length": 254
+  },
+  {
+   "name": "GisFile_AIN",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.AIN",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Status",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Status",
+   "length": 254
+  },
+  {
+   "name": "GisFile_TAG",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.TAG"
+  },
+  {
+   "name": "GisFile_LEGRES",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile_LEGRES",
+   "length": 254
+  },
+  {
+   "name": "GisFile_SitusAddre",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile_SitusAddre",
+   "length": 254
+  },
+  {
+   "name": "GisFile_AreaCode",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile_AreaCode"
+  },
+  {
+   "name": "GisFile_AreaName",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.AreaName",
+   "length": 254
+  },
+  {
+   "name": "GisFile_ClassCd",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.ClassCd"
+  },
+  {
+   "name": "GisFile_ClassCode",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.ClassCode",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Owner1",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Owner1",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Owner2",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Owner2",
+   "length": 254
+  },
+  {
+   "name": "GisFile_MailingAdd",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.MailingAdd",
+   "length": 254
+  },
+  {
+   "name": "GisFile_City",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.City",
+   "length": 254
+  },
+  {
+   "name": "GisFile_State",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.State",
+   "length": 254
+  },
+  {
+   "name": "GisFile_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.ZIP",
+   "length": 254
+  },
+  {
+   "name": "GisFile_SaleDate",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.SaleDate",
+   "length": 254
+  },
+  {
+   "name": "GisFile_RecordDate",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.RecordDate",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Book",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Book",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Page",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Page",
+   "length": 254
+  },
+  {
+   "name": "GisFile_SalePrice",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.SalePrice",
+   "length": 254
+  },
+  {
+   "name": "GisFile_SaleQualCo",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.SaleQualCo"
+  },
+  {
+   "name": "GisFile_SaleQualif",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.SaleQualif",
+   "length": 254
+  },
+  {
+   "name": "GisFile_EventType",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.EventType"
+  },
+  {
+   "name": "GisFile_EventTypeD",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile_EventTypeD",
+   "length": 254
+  },
+  {
+   "name": "GisFile_EventDate",
+   "type": "esriFieldTypeDate",
+   "alias": "GisFile.EventDate",
+   "length": 8
+  },
+  {
+   "name": "GisFile_Acres",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Acres",
+   "length": 254
+  },
+  {
+   "name": "GisFile_ResSquareF",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile_ResSquareF"
+  },
+  {
+   "name": "GisFile_ComSquareF",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.ComSquareF"
+  },
+  {
+   "name": "GisFile_Bldgs",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Bldgs"
+  },
+  {
+   "name": "GisFile_MinYrBuilt",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.MinYrBuilt"
+  },
+  {
+   "name": "GisFile_MaxYrBuilt",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.MaxYrBuilt"
+  },
+  {
+   "name": "GisFile_Land",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Land"
+  },
+  {
+   "name": "GisFile_Improvemen",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Improvemen"
+  },
+  {
+   "name": "GisFile_Appraised",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Appraised"
+  },
+  {
+   "name": "GisFile_Capped",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Capped"
+  },
+  {
+   "name": "GisFile_Assessed",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Assessed"
+  },
+  {
+   "name": "GisFile_Exemption",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.Exemption",
+   "length": 254
+  },
+  {
+   "name": "GisFile_Taxable",
+   "type": "esriFieldTypeInteger",
+   "alias": "GisFile.Taxable"
+  },
+  {
+   "name": "GisFile_LegalDescr",
+   "type": "esriFieldTypeString",
+   "alias": "GisFile.LegalDescr",
+   "length": 254
+  },
+  {
+   "name": "ParcelPIN",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelPIN",
+   "length": 25
+  },
+  {
+   "name": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STArea()"
+  },
+  {
+   "name": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 41482747,
+    "GisFile_PIN": "R300 030 000 0033 0000",
+    "GisFile_AIN": "310666",
+    "GisFile_Status": "A",
+    "GisFile_TAG": 300,
+    "GisFile_LEGRES": "LegRes",
+    "GisFile_SitusAddre": "23 THUNDER BAY DR",
+    "GisFile_AreaCode": 359,
+    "GisFile_AreaName": "ST. HELENA ISLAND RURAL",
+    "GisFile_ClassCd": 1025000,
+    "GisFile_ClassCode": "ResVac Platted&Unplatted",
+    "GisFile_Owner1": "MACK WALTER",
+    "GisFile_Owner2": " ",
+    "GisFile_MailingAdd": "1257 SEASIDE RD",
+    "GisFile_City": "ST HELENA ISLAND",
+    "GisFile_State": "SC",
+    "GisFile_ZIP": "29920",
+    "GisFile_SaleDate": "1/1/1980",
+    "GisFile_RecordDate": "1/1/1980",
+    "GisFile_Book": "241",
+    "GisFile_Page": "515",
+    "GisFile_SalePrice": "0",
+    "GisFile_SaleQualCo": null,
+    "GisFile_SaleQualif": null,
+    "GisFile_EventType": 0,
+    "GisFile_EventTypeD": " ",
+    "GisFile_EventDate": null,
+    "GisFile_Acres": "1.3",
+    "GisFile_ResSquareF": 2277,
+    "GisFile_ComSquareF": 0,
+    "GisFile_Bldgs": 1,
+    "GisFile_MinYrBuilt": 1977,
+    "GisFile_MaxYrBuilt": 1977,
+    "GisFile_Land": 87400,
+    "GisFile_Improvemen": 285500,
+    "GisFile_Appraised": 372900,
+    "GisFile_Capped": 240465,
+    "GisFile_Assessed": 9620,
+    "GisFile_Exemption": "0",
+    "GisFile_Taxable": 9620,
+    "GisFile_LegalDescr": "POR HENRY MCTUREOUS PLANT 5/98 0.30 AC DEDUCTED 30/62 PB61 P92",
+    "ParcelPIN": "R300 030 000 0033 0000",
+    "SHAPE.STArea()": 145823.18631069554,
+    "SHAPE.STLength()": 2827.5376346761677
+   }
+  }
+ ]
+}

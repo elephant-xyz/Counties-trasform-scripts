@@ -1,0 +1,28 @@
+{
+  "key": "denver-co-denver-commercial-permits",
+  "name": "Denver Commercial Construction Permits (Open Data)",
+  "vendor": "arcgis",
+  "state": "CO",
+  "county": "denver",
+  "countyName": "Denver",
+  "fips": "08031",
+  "endpoint": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_DEV_COMMERCIALCONSTPERMIT_P/FeatureServer/317/query",
+  "script": "elephant-xyz/county-scripts#107 denver-co/permit/denver-co-denver-commercial-permits.js",
+  "fields": {
+    "permit_number": "PERMIT_NUM",
+    "address": "ADDRESS",
+    "address_number": "ADDRESS_NUMBER",
+    "applied": "DATE_RECEIVED",
+    "issued": "DATE_ISSUED",
+    "finaled": "FINAL_DATE",
+    "fee": "PERMIT_FEE",
+    "type": [
+      "CLASS"
+    ],
+    "contractor": [
+      "CONTRACTOR_NAME"
+    ],
+    "parcel": "SCHEDNUM",
+    "completed": "DATE_CO_ISSUED"
+  }
+}

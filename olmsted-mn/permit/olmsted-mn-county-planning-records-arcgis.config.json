@@ -1,0 +1,27 @@
+{
+  "key": "olmsted-mn-county-planning-records-arcgis",
+  "name": "Olmsted County Building Permits (ArcGIS layer)",
+  "vendor": "arcgis",
+  "state": "MN",
+  "county": "olmsted",
+  "countyName": "Olmsted",
+  "fips": "27109",
+  "endpoint": "https://services7.arcgis.com/tC18nF87RnYBtzwI/arcgis/rest/services/Olmsted_County_Permits_Planner_Map_View/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#137 olmsted-mn/permit/olmsted-mn-county-planning-records-arcgis.js",
+  "fields": {
+    "permit_number": "RECORD_ID",
+    "parcel": "PARCEL",
+    "address": "ADDRESS",
+    "status": "RECORD_STATUS",
+    "applied": "DATE_OPENED",
+    "type": [
+      "RECORD_TYPE",
+      "RECORD_TYPE_CAT"
+    ],
+    "action": [
+      "RECORD_TYPE_SUB"
+    ]
+  },
+  "parcelPattern": "^\\d{12}$",
+  "linkNote": "parcelPattern: Olmsted county_pin in the MnGeo open parcels layer county.js reads is 12 digits (all 67,064 rows with co_code 27109 have 12 characters, counted 2026-12-17); county.js idPattern is generic."
+}

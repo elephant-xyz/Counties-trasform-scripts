@@ -1,0 +1,445 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "fields": [
+  {
+   "name": "FID",
+   "type": "esriFieldTypeOID",
+   "alias": "FID",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pid",
+   "type": "esriFieldTypeInteger",
+   "alias": "pid",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "valueyear",
+   "type": "esriFieldTypeInteger",
+   "alias": "valueyear",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "pyear",
+   "type": "esriFieldTypeInteger",
+   "alias": "pyear",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "fileasname",
+   "type": "esriFieldTypeString",
+   "alias": "fileasname",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "secondname",
+   "type": "esriFieldTypeString",
+   "alias": "secondname",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "refid2",
+   "type": "esriFieldTypeString",
+   "alias": "refid2",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legalacre",
+   "type": "esriFieldTypeDouble",
+   "alias": "legalacre",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "marketarea",
+   "type": "esriFieldTypeString",
+   "alias": "marketarea",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "schoolcode",
+   "type": "esriFieldTypeString",
+   "alias": "schoolcode",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "citycode",
+   "type": "esriFieldTypeString",
+   "alias": "citycode",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "countycode",
+   "type": "esriFieldTypeString",
+   "alias": "countycode",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "esdcode",
+   "type": "esriFieldTypeString",
+   "alias": "esdcode",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legaldesc",
+   "type": "esriFieldTypeString",
+   "alias": "legaldesc",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 158,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "legaldesc2",
+   "type": "esriFieldTypeString",
+   "alias": "legaldesc2",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 97,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "block",
+   "type": "esriFieldTypeString",
+   "alias": "block",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 40,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "lot",
+   "type": "esriFieldTypeString",
+   "alias": "lot",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 55,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "tract",
+   "type": "esriFieldTypeString",
+   "alias": "tract",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ascode",
+   "type": "esriFieldTypeString",
+   "alias": "ascode",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerland",
+   "type": "esriFieldTypeDouble",
+   "alias": "ownerland",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerimpro",
+   "type": "esriFieldTypeDouble",
+   "alias": "ownerimpro",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownermarke",
+   "type": "esriFieldTypeDouble",
+   "alias": "ownermarke",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "mapid",
+   "type": "esriFieldTypeString",
+   "alias": "mapid",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "geoid",
+   "type": "esriFieldTypeString",
+   "alias": "geoid",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetnum",
+   "type": "esriFieldTypeString",
+   "alias": "streetnum",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetpre",
+   "type": "esriFieldTypeString",
+   "alias": "streetpre",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetnam",
+   "type": "esriFieldTypeString",
+   "alias": "streetnam",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetsuf",
+   "type": "esriFieldTypeString",
+   "alias": "streetsuf",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetcity",
+   "type": "esriFieldTypeString",
+   "alias": "streetcity",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 32,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetstat",
+   "type": "esriFieldTypeString",
+   "alias": "streetstat",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 32,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "streetzip",
+   "type": "esriFieldTypeString",
+   "alias": "streetzip",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "owneraddr",
+   "type": "esriFieldTypeString",
+   "alias": "owneraddr",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownersuite",
+   "type": "esriFieldTypeString",
+   "alias": "ownersuite",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownercity",
+   "type": "esriFieldTypeString",
+   "alias": "ownercity",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerstate",
+   "type": "esriFieldTypeString",
+   "alias": "ownerstate",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 32,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ownerzip",
+   "type": "esriFieldTypeString",
+   "alias": "ownerzip",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deedorder",
+   "type": "esriFieldTypeInteger",
+   "alias": "deedorder",
+   "sqlType": "sqlTypeInteger",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "deeddt",
+   "type": "esriFieldTypeDate",
+   "alias": "deeddt",
+   "sqlType": "sqlTypeTimestamp2",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "volume",
+   "type": "esriFieldTypeString",
+   "alias": "volume",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "page",
+   "type": "esriFieldTypeString",
+   "alias": "page",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "instrument",
+   "type": "esriFieldTypeString",
+   "alias": "instrument",
+   "sqlType": "sqlTypeNVarchar",
+   "length": 45,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeFloat",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "FID": 12,
+    "pid": 20420,
+    "valueyear": 2026,
+    "pyear": 2027,
+    "fileasname": "GRISWOLD THOMAS G JR & TAMMY A",
+    "secondname": null,
+    "refid2": "R20420",
+    "legalacre": 0,
+    "marketarea": "N4550-2017",
+    "schoolcode": "SRW",
+    "citycode": "CRW",
+    "countycode": "GRW",
+    "esdcode": " ",
+    "legaldesc": "NORTHSHORE #1, BLOCK F, LOT 19A",
+    "legaldesc2": null,
+    "block": "F",
+    "lot": "19A",
+    "tract": " ",
+    "ascode": "S4560",
+    "ownerland": 202000,
+    "ownerimpro": 284419,
+    "ownermarke": 486419,
+    "mapid": "2-3",
+    "geoid": "4560-000F-0019-A0-0R",
+    "streetnum": "609",
+    "streetpre": " ",
+    "streetnam": "WESTWAY",
+    "streetsuf": "DR",
+    "streetcity": " ",
+    "streetstat": "TX",
+    "streetzip": " ",
+    "owneraddr": "609 WESTWAY DR",
+    "ownersuite": null,
+    "ownercity": null,
+    "ownerstate": null,
+    "ownerzip": null,
+    "deedorder": 1,
+    "deeddt": 815119200000,
+    "volume": "1058",
+    "page": "183",
+    "instrument": "0",
+    "Shape__Area": 1540.1796875,
+    "Shape__Length": 157.27860742926327
+   }
+  }
+ ]
+}

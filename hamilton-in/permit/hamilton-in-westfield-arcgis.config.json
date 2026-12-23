@@ -1,0 +1,12 @@
+{
+  "key": "hamilton-in-westfield-arcgis",
+  "name": "City of Westfield Building Permits 2009-2018 (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "IN",
+  "county": "hamilton",
+  "fips": "18057",
+  "endpoint": "https://maps.westfield.in.gov/arcgis/rest/services/CommunityDev/BuildingPermits/MapServer/0/query",
+  "script": "elephant-xyz/county-scripts#101 hamilton-in/permit/hamilton-in-westfield-arcgis.js",
+  "status": "recorded",
+  "reason": "Static 2009-2018 layers: no rows in the last year nor in 2018 (windows up to 366 days ending 2018-12-31). Not tested further."
+}

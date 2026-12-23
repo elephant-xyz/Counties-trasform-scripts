@@ -1,0 +1,82 @@
+{
+  "countyName": "Union",
+  "state": "NJ",
+  "fips": "34039",
+  "layer": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer/0/query",
+  "idField": "PAMS_PIN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "use_code": "PROP_CLASS",
+    "year_built": "YR_CONSTR",
+    "units": "DWELL",
+    "acres": "CALC_ACRE",
+    "land_value": "LAND_VAL",
+    "building_value": "IMPRVT_VAL",
+    "taxable_value": "NET_VALUE",
+    "tax_amount": "LAST_YR_TX",
+    "sale_date": "DEED_DATE",
+    "sale_price": "SALE_PRICE",
+    "deed_book": "DEED_BOOK",
+    "deed_page": "DEED_PAGE",
+    "owner": [
+      "OWNER_NAME"
+    ],
+    "mail_street": [
+      "ST_ADDRESS"
+    ],
+    "mail_city": "CITY_STATE",
+    "mail_zip": "ZIP_CODE",
+    "situs": "PROP_LOC"
+  },
+  "useCodes": {
+    "1": {
+      "property_type": "LandParcel"
+    },
+    "2": {
+      "property_usage_type": "Residential",
+      "property_type": "Building"
+    },
+    "3A": {
+      "property_usage_type": "Agricultural"
+    },
+    "3B": {
+      "property_usage_type": "Agricultural",
+      "property_type": "LandParcel"
+    },
+    "4A": {
+      "property_usage_type": "Commercial"
+    },
+    "4B": {
+      "property_usage_type": "Industrial"
+    },
+    "4C": {
+      "property_usage_type": "Residential",
+      "structure_form": "MultiFamily5Plus",
+      "property_type": "Building"
+    },
+    "5A": {
+      "property_usage_type": "Railroad"
+    },
+    "5B": {
+      "property_usage_type": "Railroad"
+    },
+    "15A": {
+      "property_usage_type": "PublicSchool"
+    },
+    "15B": {
+      "property_usage_type": "PrivateSchool"
+    },
+    "15C": {
+      "property_usage_type": "GovernmentProperty"
+    },
+    "15D": {
+      "property_usage_type": "Church"
+    },
+    "15E": {
+      "property_usage_type": "MortuaryCemetery"
+    }
+  },
+  "dateFormats": {
+    "sale_date": "YYMMDD"
+  }
+}

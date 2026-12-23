@@ -32,9 +32,16 @@
  * shared per process. Ready ONLY when the title contains `Report: <PARID>`
  * AND the body contains `Assessed Values`.
  *
- * Outcomes: `captured`; `dead` when qPublic answers with a page that is not
- * this parcel's report (blank or not-found); a thrown error (retryable) when
- * the challenge never clears or the browser fails.
+ * Outcomes: `captured`; `dead` only for an invalid PARID or a ready report
+ * with no `Composite Summary` section (qPublic's blank shell for a retired or
+ * unknown key); a thrown error (retryable) for every page that never became
+ * ready: the challenge never cleared, or the page is still the generic
+ * `qPublic - Cobb County, GA - Report` page or a partial report when the ready
+ * wait ends (run `full-20261126` filed 298 such slow pages as dead). Attempts
+ * use a fresh context each and back off between them; the last not-ready page
+ * is kept as `page.not-ready.html.gz` with its outcome in
+ * `capture-receipt.json`. The runtime retries the thrown error with backoff
+ * and pauses the invocation at its retry limit: never a dead marker.
  *
  * Environment:
  * - `COBB_QPUBLIC_CHROME`: chrome-headless-shell executable (required).
@@ -63,15 +70,25 @@ const BROWSER_ARGS = ["--no-sandbox", "--disable-web-security", "--disable-featu
 const BLOCKED_TYPES = new Set(["image", "stylesheet", "font", "media", "websocket"]);
 const SEED_FILES = ["parcel.json", "address.json", "property_seed.json", "unnormalized_address.json"];
 const NAVIGATION_TIMEOUT_MS = 30_000;
-const READY_TIMEOUT_MS = 15_000;
+/**
+ * Good reports are ready in 2-3 s; the 298 pages `full-20261126` filed as
+ * dead were still loading at 15 s. 45 s per attempt, 3 attempts and the
+ * backoff stay well under the runtime's 10-minute capture timeout
+ * (worst case 3 x (30 s navigation + 45 s ready) + 20 s backoff).
+ */
+export const READY_TIMEOUT_MS = 45_000;
 /** A real report is ~100-400 KB; anything this small is not one. */
 const MIN_REPORT_BYTES = 20_000;
-const ATTEMPTS = 2;
+export const ATTEMPTS = 3;
+/** Wait before attempt 2 and 3 (plus up to 1 s jitter). */
+export const RETRY_BACKOFF_MS = Object.freeze([5_000, 15_000]);
 /** The element that holds every report module, and the modules inside it. */
 export const TRIM_SELECTOR = "main#maincontent";
 const MODULE_SELECTOR = 'section[id^="ctlBodyPane_"][id$="_mSection"]';
 /** The full page, kept beside capture.zip (not inside it). */
 export const FULL_PAGE_FILE = "page.full.html.gz";
+/** The last page that never became ready, kept for diagnosis. */
+export const NOT_READY_PAGE_FILE = "page.not-ready.html.gz";
 
 export function reportUrl(parid) {
   const query = new URLSearchParams({ ...REPORT_QUERY, KeyValue: parid });
@@ -123,13 +140,43 @@ export function hasSummarySection(html) {
   return /class="title"[^>]*>\s*Composite Summary\s*</.test(html);
 }
 
-/** Classify a non-ready page: Cloudflare still challenging, or a qPublic non-report. */
+/**
+ * Classify a page that never became ready. Every kind is retryable:
+ * - `challenge`: Cloudflare is still challenging;
+ * - `partial-report`: the title names a report, but the body is incomplete;
+ * - `not-ready`: anything else, such as the generic
+ *   `qPublic - Cobb County, GA - Report` page of a report still loading.
+ * A retired or unknown key is not among them: qPublic answers it with a ready
+ * blank shell, which `capture()` files as dead (`hasSummarySection`).
+ */
 export function classifyPage({ title, html }) {
   const text = `${title}\n${html.slice(0, 20_000)}`;
   if (/just a moment|cf-chl|challenge-platform|cf_chl_opt|attention required|cloudflare/i.test(text) && !/qpublic|schneider/i.test(title)) {
     return "challenge";
   }
-  return "not-report";
+  if (/Report:/.test(title)) return "partial-report";
+  return "not-ready";
+}
+
+/** Backoff before attempt `attempt` (2, 3, ...), with up to 1 s jitter. */
+export function retryDelayMs(attempt, random = Math.random) {
+  const base = RETRY_BACKOFF_MS[Math.min(attempt - 2, RETRY_BACKOFF_MS.length - 1)] ?? 0;
+  return base + Math.floor(random() * 1_000);
+}
+
+function sleep(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason ?? new Error("capture aborted"));
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason ?? new Error("capture aborted"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -248,9 +295,24 @@ async function seedFiles(parid, situsAddress, sourceIdentifier, scratch) {
 
 /**
  * Capture-plugin contract (services/lib/county-config.ts): write the prepared
- * ZIP to `input.dest`; return `{status: "captured"}` or `{status: "dead", reason}`.
+ * ZIP to `input.dest`; return `{status: "captured"}` or `{status: "dead", reason}`,
+ * or throw (retryable).
  */
-export async function capture(input) {
+export async function capture(input, ctx = {}) {
+  return captureWith(input, { signal: ctx?.signal });
+}
+
+/**
+ * `capture()` with its effects injectable (tests): `loadPage(parid)` returns
+ * `{ready, html, title, firstStatus, finalStatus, elapsedMs}`,
+ * `sleep(ms, signal)` waits between attempts, `buildSeedFiles(...)` returns the
+ * four seed files.
+ */
+export async function captureWith(input, deps = {}) {
+  const loadPage = deps.loadPage ?? loadOnce;
+  const wait = deps.sleep ?? sleep;
+  const buildSeedFiles = deps.buildSeedFiles ?? seedFiles;
+  const signal = deps.signal;
   const parid = String(input.parcel_id ?? "").trim();
   if (!/^\d{11}$/.test(parid)) return { status: "dead", reason: `invalid-parid: not 11 digits` };
   // The runtime does not create the parcel directory before capture.
@@ -258,15 +320,18 @@ export async function capture(input) {
   let result = null;
   const attempts = [];
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
-    result = await loadOnce(parid);
-    attempts.push({
+    if (attempt > 1) await wait(retryDelayMs(attempt), signal);
+    result = await loadPage(parid);
+    const entry = {
       attempt,
       firstStatus: result.firstStatus,
       finalStatus: result.finalStatus,
       ready: result.ready,
       elapsedMs: result.elapsedMs,
       bytes: Buffer.byteLength(result.html),
-    });
+    };
+    if (!result.ready) entry.outcome = classifyPage(result);
+    attempts.push(entry);
     if (result.ready) break;
   }
   const receiptPath = path.join(input.parcelDir, "capture-receipt.json");
@@ -279,12 +344,27 @@ export async function capture(input) {
     recordedAt: new Date().toISOString(),
   };
   if (!result.ready) {
+    // Never dead: a page that did not become ready is slow, partial or still
+    // challenged. Keep it for diagnosis and throw, so the runtime retries.
     const kind = classifyPage(result);
-    await writeFile(receiptPath, `${JSON.stringify({ ...receipt, outcome: kind, title: result.title.slice(0, 200) }, null, 2)}\n`);
+    const page = Buffer.from(result.html, "utf8");
+    let notReadyPage = null;
+    if (page.length) {
+      const gzipped = gzipSync(page, { level: 9 });
+      await writeAtomic(path.join(input.parcelDir, NOT_READY_PAGE_FILE), gzipped);
+      notReadyPage = { file: NOT_READY_PAGE_FILE, attempt: attempts.length, bytes: page.length, sha256: sha256(page), gzipBytes: gzipped.length };
+    }
+    await writeFile(
+      receiptPath,
+      `${JSON.stringify({ ...receipt, outcome: kind, retryable: true, title: result.title.slice(0, 200), notReadyPage }, null, 2)}\n`,
+    );
     if (kind === "challenge") {
       throw new Error(`qpublic-challenge-not-cleared after ${ATTEMPTS} fresh contexts (first ${result.firstStatus})`);
     }
-    return { status: "dead", reason: `qpublic-not-a-report: ${result.title.slice(0, 120) || "untitled page"}` };
+    throw new Error(
+      `qpublic-${kind}: not ready after ${ATTEMPTS} fresh contexts of ${READY_TIMEOUT_MS / 1000} s ` +
+        `(title "${result.title.slice(0, 120) || "untitled page"}", ${page.length} bytes); retryable, not dead`,
+    );
   }
   if (!hasSummarySection(result.html)) {
     // qPublic renders a "Report: <PARID>" shell with the Assessed Values
@@ -311,7 +391,7 @@ export async function capture(input) {
   await writeAtomic(path.join(input.parcelDir, FULL_PAGE_FILE), gzipped);
   const scratch = await mkdtemp(path.join(input.parcelDir, ".capture-"));
   try {
-    const files = await seedFiles(parid, input.situs_address, input.source_identifier, scratch);
+    const files = await buildSeedFiles(parid, input.situs_address, input.source_identifier, scratch);
     const zip = new AdmZip();
     for (const name of SEED_FILES) zip.addFile(name, files[name]);
     zip.addFile(`${parid}.html`, trimmed);

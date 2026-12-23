@@ -1,0 +1,17 @@
+{
+  "key": "montgomery-tn-clarksville-energov",
+  "name": "City of Clarksville EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "TN",
+  "county": "montgomery",
+  "countyName": "Montgomery",
+  "fips": "47125",
+  "endpoint": "https://clarksvilletn-energovweb.tylerhost.net/apps/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#141 montgomery-tn/permit/montgomery-tn-clarksville-energov.js",
+  "parcelPattern": "^[1-9]\\d{0,9}$",
+  "parcelLookup": {
+    "layer": "https://gis.mcgtn.org/arcgis/rest/services/ParcelMapForWebApplication/MapServer/0/query",
+    "idField": "ParcelID",
+    "situs": "PropertyAddress"
+  }
+}

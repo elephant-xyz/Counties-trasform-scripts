@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "new-hanover",
+ "sourceKey": "new-hanover-nc-county-coast-energov",
+ "permitNumber": "LNDP-26-00228",
+ "requestIdentifier": "new-hanover-nc-county-coast-energov:LNDP-26-00228",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://newhanovercountync-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"LNDP-26-00228\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:22:30.753Z"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "MN",
+ "county": "ramsey",
+ "sourceKey": "ramsey-mn-saint-paul-opendata",
+ "permitNumber": "25-037445",
+ "requestIdentifier": "ramsey-mn-saint-paul-opendata:25-037445",
+ "recordDate": "2025-06-30",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/9meaaHE3uiba0zr8/arcgis/rest/services/Building_Permits_/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMITNUMBER='25-037445'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:10:44.459Z"
+ }
+}

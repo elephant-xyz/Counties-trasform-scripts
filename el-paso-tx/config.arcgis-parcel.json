@@ -1,0 +1,17 @@
+{
+  "countyName": "El Paso",
+  "state": "TX",
+  "fips": "48141",
+  "layer": "https://gis.elpasotexas.gov/arcgis/rest/services/EPParcels/MapServer/0/query",
+  "idField": "PropID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL_DESC"
+    ],
+    "owner": [
+      "NAMEREAL"
+    ],
+    "situs": "LOCADDRESS"
+  }
+}

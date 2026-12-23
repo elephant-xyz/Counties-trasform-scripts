@@ -1,0 +1,11 @@
+{
+  "key": "clark-wa-battle-ground-energov",
+  "name": "City of Battle Ground EnerGov Self-Service",
+  "vendor": "energov",
+  "state": "WA",
+  "county": "clark",
+  "countyName": "Clark",
+  "fips": "53011",
+  "endpoint": "https://battlegroundwa-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 clark-wa/permit/clark-wa-battle-ground-energov.js"
+}

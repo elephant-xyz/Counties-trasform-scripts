@@ -1,0 +1,28 @@
+{
+  "key": "chatham-ga-savannah-arcgis",
+  "name": "City of Savannah Commercial Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "GA",
+  "county": "chatham",
+  "countyName": "Chatham",
+  "fips": "13051",
+  "endpoint": "https://pub.sagis.org/arcgis/rest/services/Savannah/BuildingPermit_FC/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#100 chatham-ga/permit/chatham-ga-savannah-arcgis.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "parcel": "PIN",
+    "address": "Address",
+    "status": "PermitStatus",
+    "issued": "IssuedDate",
+    "finaled": "FinalizedDate",
+    "type": [
+      "PermitType"
+    ],
+    "action": [
+      "WorkClass"
+    ],
+    "description": [
+      "Description"
+    ]
+  }
+}

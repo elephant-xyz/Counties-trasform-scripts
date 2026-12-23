@@ -1,0 +1,160 @@
+{
+ "displayFieldName": "Name",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "ParcelOID": "ParcelOID",
+  "NH_GIS_ID": "NH_GIS_ID",
+  "OID_1": "OID_1",
+  "PID": "PID",
+  "TownID": "TownID",
+  "Town": "Town",
+  "U_ID": "U_ID",
+  "DisplayId": "DisplayId",
+  "CountyId": "CountyId",
+  "SLU": "SLU",
+  "SLUC": "SLUC",
+  "SLUM": "SLUM",
+  "StreetAddress": "StreetAddress",
+  "LocalNBC": "LocalNBC",
+  "NBC": "NBC",
+  "Name": "Name",
+  "Shape_Length": "Shape_Length",
+  "Shape_Area": "Shape_Area"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ParcelOID",
+   "type": "esriFieldTypeInteger",
+   "alias": "ParcelOID"
+  },
+  {
+   "name": "NH_GIS_ID",
+   "type": "esriFieldTypeString",
+   "alias": "NH_GIS_ID",
+   "length": 100
+  },
+  {
+   "name": "OID_1",
+   "type": "esriFieldTypeString",
+   "alias": "OID_1",
+   "length": 100
+  },
+  {
+   "name": "PID",
+   "type": "esriFieldTypeString",
+   "alias": "PID",
+   "length": 100
+  },
+  {
+   "name": "TownID",
+   "type": "esriFieldTypeString",
+   "alias": "TownID",
+   "length": 4
+  },
+  {
+   "name": "Town",
+   "type": "esriFieldTypeString",
+   "alias": "Town",
+   "length": 25
+  },
+  {
+   "name": "U_ID",
+   "type": "esriFieldTypeString",
+   "alias": "U_ID",
+   "length": 30
+  },
+  {
+   "name": "DisplayId",
+   "type": "esriFieldTypeString",
+   "alias": "DisplayId",
+   "length": 200
+  },
+  {
+   "name": "CountyId",
+   "type": "esriFieldTypeString",
+   "alias": "CountyId",
+   "length": 2
+  },
+  {
+   "name": "SLU",
+   "type": "esriFieldTypeString",
+   "alias": "SLU",
+   "length": 5
+  },
+  {
+   "name": "SLUC",
+   "type": "esriFieldTypeString",
+   "alias": "SLUC",
+   "length": 5
+  },
+  {
+   "name": "SLUM",
+   "type": "esriFieldTypeString",
+   "alias": "SLUM",
+   "length": 5
+  },
+  {
+   "name": "StreetAddress",
+   "type": "esriFieldTypeString",
+   "alias": "StreetAddress",
+   "length": 50
+  },
+  {
+   "name": "LocalNBC",
+   "type": "esriFieldTypeString",
+   "alias": "LocalNBC",
+   "length": 50
+  },
+  {
+   "name": "NBC",
+   "type": "esriFieldTypeInteger",
+   "alias": "NBC"
+  },
+  {
+   "name": "Name",
+   "type": "esriFieldTypeString",
+   "alias": "Name",
+   "length": 250
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Length"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape_Area"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 86408,
+    "ParcelOID": 195709,
+    "NH_GIS_ID": "084011-000018000104000000",
+    "OID_1": null,
+    "PID": "000018000104000000",
+    "TownID": "4011",
+    "Town": "Atkinson",
+    "U_ID": "4011-000018000104000000",
+    "DisplayId": "18-104-000",
+    "CountyId": "8",
+    "SLU": "11",
+    "SLUC": "11",
+    "SLUM": null,
+    "StreetAddress": "12 STONE POUND LN",
+    "LocalNBC": "N-H",
+    "NBC": 7,
+    "Name": "CamaID: 18-104-000",
+    "Shape_Length": 1407.7266181048408,
+    "Shape_Area": 89141.4806018677
+   }
+  }
+ ]
+}

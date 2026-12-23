@@ -1,0 +1,12 @@
+{
+  "key": "orange-nc-carrboro-piper-energov",
+  "name": "Town of Carrboro PIPER permit portal",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "orange",
+  "countyName": "Orange",
+  "fips": "37135",
+  "endpoint": "https://piper.carrboronc.gov/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#148 orange-nc/permit/orange-nc-carrboro-piper-energov.js",
+  "parcelPattern": "^[0-9.]{10,16}$"
+}

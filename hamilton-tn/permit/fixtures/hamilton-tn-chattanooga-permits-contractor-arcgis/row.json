@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TN",
+ "county": "hamilton",
+ "sourceKey": "hamilton-tn-chattanooga-permits-contractor-arcgis",
+ "permitNumber": "E-26-2369",
+ "requestIdentifier": "hamilton-tn-chattanooga-permits-contractor-arcgis:E-26-2369",
+ "recordDate": "2026-11-30",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/OIAIimblRxPs0xxc/arcgis/rest/services/Permits_Permitted_to_Contractor/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "permitnum='E-26-2369'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:01:50.447Z"
+ }
+}

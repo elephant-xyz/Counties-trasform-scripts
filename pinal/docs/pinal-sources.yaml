@@ -1,0 +1,16 @@
+county: pinal
+state: AZ
+fips: "04021"
+sources:
+  - name: Pinal County Assessor parcel details page
+    data_group: county
+    url: https://app1.pinal.gov/Search/Parcel-Details.aspx
+    request: GET ?parcel_ID=<9-character parcel id>
+    prepare_script: elephant-xyz/county-scripts pinal-az/county.js (feat/parcel-packages)
+    access:
+      checked: 2026-12-16
+      robots_txt: none (HTTP 404)
+      login: none
+      captcha: none met
+      user_agent: client default, not changed
+    pacing: one request at a time, 1 s between parcels

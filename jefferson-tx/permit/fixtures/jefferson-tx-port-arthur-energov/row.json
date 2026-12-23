@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "TX",
+ "county": "jefferson",
+ "sourceKey": "jefferson-tx-port-arthur-energov",
+ "permitNumber": "26-01627-BLDR",
+ "requestIdentifier": "jefferson-tx-port-arthur-energov:26-01627-BLDR",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://portarthurtx-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"26-01627-BLDR\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:28:51.460Z"
+ }
+}

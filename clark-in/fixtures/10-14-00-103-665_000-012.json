@@ -1,0 +1,305 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "tax_special": "JEFFERSONVILLE FLOOD CONTROL;CLARK COUNTY SOLID WASTE MANAGEMENT DIST",
+    "esri_zip": "47129",
+    "latitude": 38.28799267,
+    "dlgf_prop_address_zip": null,
+    "state_parcel_id": "101400103665000012",
+    "nguid": "urn:emergency:uid:gis:PCL:62413:clarkcounty.in.gov",
+    "tax_township": "JEFFERSONVILLE TOWNSHIP",
+    "valid_tax_code": "Yes",
+    "tax_city": "CLARKSVILLE CIVIL TOWN",
+    "prop_zip": null,
+    "prop_add": "129 RANDOLPH AVENUE, NORTH",
+    "esri_poname": "Clarksville",
+    "source_featureid": "821117010080305230",
+    "source_originator": "Clark County",
+    "county_fips": "18019",
+    "county_id": "10",
+    "prop_city": null,
+    "dlgf_prop_address": null,
+    "tax_school": "CLARKSVILLE COMMUNITY SCHOOL CORPORATION",
+    "loaddate": 1755820800000,
+    "SHAPE__Area": 2.4396115160000006e-08,
+    "dlgf_prop_address_state": "IN",
+    "longitude": -85.76273117,
+    "local_id": "821117010080305230",
+    "tax_library": "JEFFERSONVILLE TOWNSHIP PUBLIC LIBRARY",
+    "parcel_id": "10-14-00-103-665.000-012",
+    "prop_state": null,
+    "dlgf_prop_address_city": null,
+    "tax_county": "CLARK COUNTY",
+    "dlgf_prop_class_code": null,
+    "SHAPE__Length": 0.0007569355298794055,
+    "objectid": 17644,
+    "cnty_tax_dist_cd": "10012"
+   }
+  }
+ ],
+ "exceededTransferLimit": false,
+ "objectIdFieldName": "objectid",
+ "fields": [
+  {
+   "defaultValue": null,
+   "length": 4,
+   "type": "esriFieldTypeOID",
+   "modelName": "objectid",
+   "name": "objectid",
+   "alias": "OBJECTID"
+  },
+  {
+   "modelName": "state_parcel_id",
+   "defaultValue": null,
+   "name": "state_parcel_id",
+   "length": 55,
+   "alias": "STATE_PARCEL_ID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "parcel_id",
+   "defaultValue": null,
+   "name": "parcel_id",
+   "length": 200,
+   "alias": "PARCEL_ID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "nguid",
+   "defaultValue": null,
+   "name": "nguid",
+   "length": 254,
+   "alias": "NGUID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "prop_add",
+   "defaultValue": null,
+   "name": "prop_add",
+   "length": 150,
+   "alias": "PROP_ADD",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "prop_city",
+   "defaultValue": null,
+   "name": "prop_city",
+   "length": 30,
+   "alias": "PROP_CITY",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "prop_state",
+   "defaultValue": null,
+   "name": "prop_state",
+   "length": 2,
+   "alias": "PROP_STATE",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "prop_zip",
+   "defaultValue": null,
+   "name": "prop_zip",
+   "length": 10,
+   "alias": "PROP_ZIP",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "local_id",
+   "defaultValue": null,
+   "name": "local_id",
+   "length": 255,
+   "alias": "LOCAL_ID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "dlgf_prop_address",
+   "defaultValue": null,
+   "name": "dlgf_prop_address",
+   "length": 50,
+   "alias": "DLGF_PROP_ADDRESS",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "dlgf_prop_address_city",
+   "defaultValue": null,
+   "name": "dlgf_prop_address_city",
+   "length": 25,
+   "alias": "DLGF_PROP_ADDRESS_CITY",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "dlgf_prop_address_state",
+   "defaultValue": null,
+   "name": "dlgf_prop_address_state",
+   "length": 2,
+   "alias": "DLGF_PROP_ADDRESS_STATE",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "dlgf_prop_address_zip",
+   "defaultValue": null,
+   "name": "dlgf_prop_address_zip",
+   "length": 11,
+   "alias": "DLGF_PROP_ADDRESS_ZIP",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "dlgf_prop_class_code",
+   "defaultValue": null,
+   "name": "dlgf_prop_class_code",
+   "length": 3,
+   "alias": "DLGF_PROP_CLASS_CODE",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "county_fips",
+   "defaultValue": null,
+   "name": "county_fips",
+   "length": 5,
+   "alias": "COUNTY_FIPS",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "county_id",
+   "defaultValue": null,
+   "name": "county_id",
+   "length": 2,
+   "alias": "COUNTY_ID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "esri_zip",
+   "defaultValue": null,
+   "name": "esri_zip",
+   "length": 10,
+   "alias": "ESRI_ZIP",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "esri_poname",
+   "defaultValue": null,
+   "name": "esri_poname",
+   "length": 100,
+   "alias": "ESRI_PONAME",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "latitude",
+   "defaultValue": null,
+   "name": "latitude",
+   "alias": "LATITUDE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "modelName": "longitude",
+   "defaultValue": null,
+   "name": "longitude",
+   "alias": "LONGITUDE",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "modelName": "valid_tax_code",
+   "defaultValue": null,
+   "name": "valid_tax_code",
+   "length": 200,
+   "alias": "VALID_TAX_CODE",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "cnty_tax_dist_cd",
+   "defaultValue": null,
+   "name": "cnty_tax_dist_cd",
+   "length": 200,
+   "alias": "CNTY_TAX_DIST_CD",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_county",
+   "defaultValue": null,
+   "name": "tax_county",
+   "length": 20,
+   "alias": "TAX_COUNTY",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_township",
+   "defaultValue": null,
+   "name": "tax_township",
+   "length": 50,
+   "alias": "TAX_TOWNSHIP",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_city",
+   "defaultValue": null,
+   "name": "tax_city",
+   "length": 70,
+   "alias": "TAX_CITY",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_school",
+   "defaultValue": null,
+   "name": "tax_school",
+   "length": 100,
+   "alias": "TAX_SCHOOL",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_library",
+   "defaultValue": null,
+   "name": "tax_library",
+   "length": 50,
+   "alias": "TAX_LIBRARY",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "tax_special",
+   "defaultValue": null,
+   "name": "tax_special",
+   "length": 360,
+   "alias": "TAX_SPECIAL",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "source_featureid",
+   "defaultValue": null,
+   "name": "source_featureid",
+   "length": 40,
+   "alias": "SOURCE_FEATUREID",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "source_originator",
+   "defaultValue": null,
+   "name": "source_originator",
+   "length": 130,
+   "alias": "SOURCE_ORIGINATOR",
+   "type": "esriFieldTypeString"
+  },
+  {
+   "modelName": "loaddate",
+   "defaultValue": null,
+   "name": "loaddate",
+   "length": 29,
+   "alias": "LOADDATE",
+   "type": "esriFieldTypeDate"
+  },
+  {
+   "virtual": true,
+   "defaultValue": null,
+   "name": "SHAPE__Length",
+   "alias": "SHAPE__Length",
+   "type": "esriFieldTypeDouble"
+  },
+  {
+   "virtual": true,
+   "defaultValue": null,
+   "name": "SHAPE__Area",
+   "alias": "SHAPE__Area",
+   "type": "esriFieldTypeDouble"
+  }
+ ]
+}

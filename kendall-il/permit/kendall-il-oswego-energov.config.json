@@ -1,0 +1,11 @@
+{
+  "key": "kendall-il-oswego-energov",
+  "name": "Village of Oswego EnerGov self service",
+  "vendor": "energov",
+  "state": "IL",
+  "county": "kendall",
+  "countyName": "Kendall",
+  "fips": "17093",
+  "endpoint": "https://oswegoil-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 kendall-il/permit/kendall-il-oswego-energov.js"
+}

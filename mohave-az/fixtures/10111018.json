@@ -1,0 +1,137 @@
+{
+ "displayFieldName": "OWNER_NAME",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "ID": "ID",
+  "COUNTY": "COUNTY",
+  "APN": "APN",
+  "BOOK": "BOOK",
+  "MAP": "MAP",
+  "PARCEL": "PARCEL",
+  "SUFFIX": "SUFFIX",
+  "SITE_ADDRESS": "SITE_ADDRESS",
+  "SITE_CITY": "SITE_CITY",
+  "SITE_ZIP": "SITE_ZIP",
+  "OWNER_NAME": "OWNER_NAME",
+  "URL": "URL",
+  "SHAPE.AREA": "SHAPE.AREA",
+  "SHAPE.LEN": "SHAPE.LEN",
+  "ACRES_US": "ACRES_US"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "ID",
+   "type": "esriFieldTypeString",
+   "alias": "ID",
+   "length": 20
+  },
+  {
+   "name": "COUNTY",
+   "type": "esriFieldTypeString",
+   "alias": "COUNTY",
+   "length": 10
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "APN",
+   "length": 11
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "BOOK",
+   "length": 3
+  },
+  {
+   "name": "MAP",
+   "type": "esriFieldTypeString",
+   "alias": "MAP",
+   "length": 2
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 3
+  },
+  {
+   "name": "SUFFIX",
+   "type": "esriFieldTypeString",
+   "alias": "SUFFIX",
+   "length": 1
+  },
+  {
+   "name": "SITE_ADDRESS",
+   "type": "esriFieldTypeString",
+   "alias": "SITE_ADDRESS",
+   "length": 150
+  },
+  {
+   "name": "SITE_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "SITE_CITY",
+   "length": 150
+  },
+  {
+   "name": "SITE_ZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITE_ZIP",
+   "length": 10
+  },
+  {
+   "name": "OWNER_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER_NAME",
+   "length": 150
+  },
+  {
+   "name": "URL",
+   "type": "esriFieldTypeString",
+   "alias": "URL",
+   "length": 255
+  },
+  {
+   "name": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.AREA"
+  },
+  {
+   "name": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.LEN"
+  },
+  {
+   "name": "ACRES_US",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES_US"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 37,
+    "ID": "MOH10111018",
+    "COUNTY": "MOHAVE",
+    "APN": "10111018",
+    "BOOK": "101",
+    "MAP": "11",
+    "PARCEL": "018",
+    "SUFFIX": " ",
+    "SITE_ADDRESS": "31502 S LOVES CAMP RD",
+    "SITE_CITY": " ",
+    "SITE_ZIP": " ",
+    "OWNER_NAME": "ANDERSON JENNIFER R",
+    "URL": " ",
+    "SHAPE.AREA": 27994.05748971,
+    "SHAPE.LEN": 913.156664966058,
+    "ACRES_US": 6.91
+   }
+  }
+ ]
+}

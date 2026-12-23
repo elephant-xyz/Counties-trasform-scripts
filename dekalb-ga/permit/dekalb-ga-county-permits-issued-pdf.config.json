@@ -1,0 +1,69 @@
+{
+  "key": "dekalb-ga-county-permits-issued-pdf",
+  "name": "DeKalb County Permits Issued Reports",
+  "vendor": "report",
+  "state": "GA",
+  "county": "dekalb",
+  "fips": "13089",
+  "endpoint": "https://dekalbcountyga.gov/departments/planning-and-sustainability/permits-plan-review-and-inspections",
+  "script": "elephant-xyz/county-scripts#100 dekalb-ga/permit/dekalb-ga-county-permits-issued-pdf.js",
+  "countyName": "DeKalb",
+  "capture": "pdf",
+  "addressClass": "normalized_address",
+  "report": {
+    "start": "^APNO:",
+    "drop": [
+      "^Department of Planning",
+      "^Permits Issued$",
+      "^Date Range Between",
+      "^AP Type:",
+      "^Work Type: ALL$",
+      "^T.pe of residence",
+      "^Print Date:"
+    ],
+    "fields": {
+      "APNO": "APNO:\\s*(\\d+)",
+      "SITE": "Site Property:\\s*(.+)$",
+      "CITY": "Site Property:.*\\n\\s*([A-Za-z][A-Za-z .'-]*?),\\s*GA",
+      "ZIP": "Site Property:.*\\n[^\\n]*?GA\\s*(\\d{5})",
+      "ISSUED": "Issue Date:\\s*(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "SUBDIV": "Subdivision:\\s*(.+)$",
+      "STRUCT": "Structure Type:\\s*(.+)$",
+      "WORKTYPE": "Work Type:\\s*(.+)$",
+      "PROPTYPE": "Property Type:\\s*(.+)$",
+      "CONTRACTOR": "Contractor:\\s*(.+)$"
+    },
+    "pages": 2,
+    "take": 3
+  },
+  "fields": {
+    "permit_number": "APNO",
+    "address": "SITE",
+    "city": "CITY",
+    "zip": "ZIP",
+    "issued": "ISSUED",
+    "type": [
+      "STRUCT",
+      "PROPTYPE"
+    ],
+    "action": [
+      "WORKTYPE"
+    ],
+    "description": [
+      "SUBDIV"
+    ],
+    "contractor": [
+      "CONTRACTOR"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://services2.arcgis.com/IxVN2oUE9EYLSnPE/arcgis/rest/services/TaxParcelsOD/FeatureServer/0/query",
+    "idField": "PARCELID",
+    "situs": [
+      "ADDRESS_NUMBER",
+      "FULL_STREET_NAME"
+    ],
+    "numberNumeric": true,
+    "zip": "ZIP"
+  }
+}

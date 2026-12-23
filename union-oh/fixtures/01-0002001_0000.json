@@ -1,0 +1,239 @@
+{
+ "displayFieldName": "camano",
+ "fieldAliases": {
+  "ACCOUNT": "account",
+  "OBJECTID": "OBJECTID",
+  "camano": "CAMANo",
+  "GISNO": "GISNO",
+  "Owner": "Owner",
+  "Acreage": "ACREAGE",
+  "NeighborhoodCode": "NEIGHBORHOODCODE",
+  "ParcelClass": "PARCELCLASS",
+  "SaleDate": "SaleDate",
+  "TIF": "TIF",
+  "Address": "Address",
+  "township": "township",
+  "city": "city",
+  "ZipCode": "ZipCode",
+  "schoolDistrict": "schoolDistrict",
+  "PARCELTYPE": "ParcelType",
+  "taxDistrictName": "taxDistrictName",
+  "PropertyCard": "PropertyCard",
+  "last_edited_date": "last_edited_date",
+  "isVisible": "isvisible",
+  "OBJECTID_1": "OBJECTID_1",
+  "SUBD_NUMB": "SUBD_NUMB",
+  "houseNumber": "houseNumber",
+  "StreetName": "StreetName",
+  "EventMostRecent": "EventMostRecent",
+  "OwnerCurrent": "OwnerCurrent",
+  "SaleMostRecent": "SaleMostRecent",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "ACCOUNT",
+   "type": "esriFieldTypeString",
+   "alias": "account",
+   "length": 15
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "camano",
+   "type": "esriFieldTypeString",
+   "alias": "CAMANo",
+   "length": 13
+  },
+  {
+   "name": "GISNO",
+   "type": "esriFieldTypeString",
+   "alias": "GISNO",
+   "length": 13
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "length": 100
+  },
+  {
+   "name": "Acreage",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACREAGE"
+  },
+  {
+   "name": "NeighborhoodCode",
+   "type": "esriFieldTypeString",
+   "alias": "NEIGHBORHOODCODE",
+   "length": 8
+  },
+  {
+   "name": "ParcelClass",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELCLASS",
+   "length": 3
+  },
+  {
+   "name": "SaleDate",
+   "type": "esriFieldTypeDate",
+   "alias": "SaleDate",
+   "length": 8
+  },
+  {
+   "name": "TIF",
+   "type": "esriFieldTypeString",
+   "alias": "TIF",
+   "length": 100
+  },
+  {
+   "name": "Address",
+   "type": "esriFieldTypeString",
+   "alias": "Address",
+   "length": 59
+  },
+  {
+   "name": "township",
+   "type": "esriFieldTypeString",
+   "alias": "township",
+   "length": 55
+  },
+  {
+   "name": "city",
+   "type": "esriFieldTypeString",
+   "alias": "city",
+   "length": 50
+  },
+  {
+   "name": "ZipCode",
+   "type": "esriFieldTypeString",
+   "alias": "ZipCode",
+   "length": 35
+  },
+  {
+   "name": "schoolDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "schoolDistrict",
+   "length": 50
+  },
+  {
+   "name": "PARCELTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelType",
+   "length": 1
+  },
+  {
+   "name": "taxDistrictName",
+   "type": "esriFieldTypeString",
+   "alias": "taxDistrictName",
+   "length": 50
+  },
+  {
+   "name": "PropertyCard",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyCard",
+   "length": 155
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "length": 8
+  },
+  {
+   "name": "isVisible",
+   "type": "esriFieldTypeString",
+   "alias": "isvisible",
+   "length": 10
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeDouble",
+   "alias": "OBJECTID_1"
+  },
+  {
+   "name": "SUBD_NUMB",
+   "type": "esriFieldTypeString",
+   "alias": "SUBD_NUMB",
+   "length": 20
+  },
+  {
+   "name": "houseNumber",
+   "type": "esriFieldTypeInteger",
+   "alias": "houseNumber"
+  },
+  {
+   "name": "StreetName",
+   "type": "esriFieldTypeString",
+   "alias": "StreetName",
+   "length": 50
+  },
+  {
+   "name": "EventMostRecent",
+   "type": "esriFieldTypeString",
+   "alias": "EventMostRecent",
+   "length": 250
+  },
+  {
+   "name": "OwnerCurrent",
+   "type": "esriFieldTypeString",
+   "alias": "OwnerCurrent",
+   "length": 250
+  },
+  {
+   "name": "SaleMostRecent",
+   "type": "esriFieldTypeDate",
+   "alias": "SaleMostRecent",
+   "length": 8
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "ACCOUNT": "01-0002001.0000",
+    "OBJECTID": 40,
+    "camano": "0100020010000",
+    "GISNO": "0740000012000",
+    "Owner": "MATHYS SIERRA B, MATHYS JAROD M",
+    "Acreage": 5.01,
+    "NeighborhoodCode": "0359035",
+    "ParcelClass": "190",
+    "SaleDate": 1637568000000,
+    "TIF": "No",
+    "Address": "26057 STOKES RD",
+    "township": "ALLEN",
+    "city": "EAST LIBERTY",
+    "ZipCode": "EAST LIBERTY OH 43319",
+    "schoolDistrict": "BENJAMIN LOGAN LSD",
+    "PARCELTYPE": "p",
+    "taxDistrictName": "BENJAMIN LOGAN LSD",
+    "PropertyCard": "https://unionparcel.appraisalresearchcorp.com/Union/PDF/0100020010000.pdf",
+    "last_edited_date": -2208988800000,
+    "isVisible": "Yes",
+    "OBJECTID_1": 40,
+    "SUBD_NUMB": null,
+    "houseNumber": 26057,
+    "StreetName": "STOKES RD",
+    "EventMostRecent": "",
+    "OwnerCurrent": null,
+    "SaleMostRecent": null,
+    "Shape.STArea()": 34860.1374594,
+    "Shape.STLength()": 751.6440249603612
+   }
+  }
+ ]
+}

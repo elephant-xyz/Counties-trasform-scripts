@@ -1,0 +1,29 @@
+{
+  "key": "st-louis-city-mo-sldc-arcgis-building-permits",
+  "name": "City of St. Louis SLDC Building Permits",
+  "vendor": "arcgis",
+  "state": "MO",
+  "county": "st-louis-city",
+  "countyName": "St. Louis city",
+  "fips": "29510",
+  "endpoint": "https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Building_Permits/FeatureServer/1/query",
+  "script": "elephant-xyz/county-scripts#97 st-louis-city-mo/permit/st-louis-city-mo-sldc-arcgis-building-permits.js",
+  "fields": {
+    "permit_number": "OBJECTID",
+    "parcel": "Handle",
+    "address": "OrigAddress",
+    "applied": "AppDate",
+    "issued": "IssueDate",
+    "completed": "CompleteDate",
+    "type": [
+      "ProjectType",
+      "MainStrucType"
+    ],
+    "action": [
+      "ProjectType"
+    ],
+    "description": [
+      "OccName"
+    ]
+  }
+}

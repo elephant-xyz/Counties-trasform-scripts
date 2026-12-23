@@ -17,7 +17,8 @@
 // of another source for a parcel the anchor does not have is counted, not written. The anchor's type names the
 // step that writes the Seed (parcel.json, address.json); that step is the same code the handler runs.
 //
-// Each zip: parcel.json, address.json, captures.json, captures/recipe.json (the county's handler steps and each
+// Each zip: parcel.json, address.json (the Seed without request_identifier and source_http_request, lexicon #225),
+// source_http_request.json (the Seed's request), captures.json, captures/recipe.json (the county's handler steps and each
 // source's fields), and captures/<source>.json ({parcel_identifier, source, records}) per source. Every archived
 // file is checked against its receipt's sha256 before it is read. Grouping goes through hash buckets on disk, so
 // no source has to be sorted and memory holds one bucket at a time. Same inputs, same bytes.
@@ -340,7 +341,11 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
     for (const pid of [...anchorKeys].sort()) {
       found.add(pid);
       const anchorRecs = per[cfg.anchor].get(pid) || (fallbackAnchor ? per[fallbackAnchor].get(pid) : null);
-      const { parcel, address } = seedStep(anchorRecs, pid, handlerCfg.base);
+      // lexicon #225: the Seed is written without request_identifier and source_http_request; its request (the
+      // parcel's) is the input's source_http_request.json
+      const seed = seedStep(anchorRecs, pid, handlerCfg.base);
+      const bare = ({ source_http_request, request_identifier, ...fields }) => fields;
+      const parcel = bare(seed.parcel); const address = bare(seed.address);
       const captures = [{ name: 'recipe', path: 'captures/recipe.json' }];
       const body = [['captures/recipe.json', JSON.stringify(recipe)]];
       for (const n of captureNames) {
@@ -348,6 +353,7 @@ export async function split({ county, sources, out, parcels = null, buckets = 64
         body.push([`captures/${n}.json`, JSON.stringify({ parcel_identifier: pid, source: provenance[n], records: per[n].get(pid) || [] })]);
       }
       const zip = zipFiles([['parcel.json', JSON.stringify(parcel)], ['address.json', JSON.stringify(address)],
+        ['source_http_request.json', JSON.stringify(seed.parcel.source_http_request ?? null)],
         ['captures.json', JSON.stringify({ captures })], ...body]);
       writeFileSync(path.join(out, `${pid.replace(/[^A-Za-z0-9._-]/g, '_')}.zip`), zip);
       stats.parcels_written++; stats.bytes_written += zip.length;

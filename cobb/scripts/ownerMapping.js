@@ -128,25 +128,28 @@ function parseCityStZip(s) {
 }
 
 // page: the parsed report from data_extractor.js ({ $, section, grid, ... }).
+// Each value is noted with the page element it was read from (page.note), so data_extractor.js can record what
+// every written field was mapped from.
 function mapOwners(page) {
   const { $ } = page;
+  const note = page.note || ((obj) => obj);
   const result = { parser_version: PARSER_VERSION, owner: null, sales_parties: [] };
 
   const ownerSec = page.section("Owner");
   if (ownerSec) {
+    const spanEl = (suffix) => ownerSec.find(`span[id$="${suffix}"]`).first();
     const span = (suffix) => {
-      const el = ownerSec.find(`span[id$="${suffix}"]`).first();
+      const el = spanEl(suffix);
       return el.length ? txt(el.text()) : "";
     };
     // Owner name 1 renders as a <span> (..._lblSearch) or, when it links to an
     // owner search, as an <a> (..._lnkSearch).
-    const name1 = txt(
-      ownerSec
-        .find('[id*="sprLnkOwnerName1"], [id$="lblOwnerName1"]')
-        .filter((i, el) => txt($(el).text()) !== "")
-        .first()
-        .text(),
-    );
+    const name1El = ownerSec
+      .find('[id*="sprLnkOwnerName1"], [id$="lblOwnerName1"]')
+      .filter((i, el) => txt($(el).text()) !== "")
+      .first();
+    const name1 = txt(name1El.text());
+    const name2El = spanEl("sprLblOwnerName2_lblSuppressed");
     const extraLabels = ["sprLblOwnerTitle_lblSuppressed", "sprLblOwnerMultiple_lblSuppressed", "sprLblJanuaryOwner_lblSuppressed"]
       .map((k) => [k.replace(/^sprLbl|_lblSuppressed$/g, ""), span(k)])
       .filter(([, v]) => v);
@@ -165,24 +168,31 @@ function mapOwners(page) {
       else secondOwnerLine = name2;
     }
     const parsed = parseParties(fullName, { truncated: false });
+    const fullNameFrom = fullName === name1 ? name1El.get() : [...name1El.get(), ...name2El.get()];
+    parsed.parties.forEach((p) => note(p, "name", fullNameFrom));
     // parties of the owner name (an independent second owner line is not included)
     const fullNameParties = [...parsed.parties];
     if (secondOwnerLine) {
       const p2 = parseParties(secondOwnerLine, { truncated: false });
+      p2.parties.forEach((p) => note(p, "name", name2El.get()));
       parsed.parties.push(...p2.parties);
       parsed.unparsed.push(...p2.unparsed);
     }
+    const mailing = {
+      line_1: addr1 || null,
+      line_2: addr2 || null,
+      city_state_zip: cityStZip || null,
+      ...parseCityStZip(cityStZip),
+    };
+    note(mailing, "line_1", spanEl("lblAddress1").get());
+    note(mailing, "line_2", spanEl("lblAddress2").get());
+    note(mailing, "city_state_zip", spanEl("lblCityStZip").get());
     result.owner = {
       name_line_1: name1,
       name_line_2: name2 || null,
       full_name: fullName,
       care_of: careOf,
-      mailing_address: {
-        line_1: addr1 || null,
-        line_2: addr2 || null,
-        city_state_zip: cityStZip || null,
-        ...parseCityStZip(cityStZip),
-      },
+      mailing_address: mailing,
       owner_info_last_updated: updated,
       other_lines: Object.fromEntries(extraLabels),
       parties: parsed.parties,
@@ -198,6 +208,7 @@ function mapOwners(page) {
         const grantee = r["Grantee"] || "";
         const grantor = r["Grantor"] || "";
         const parsed = parseParties(grantee, { truncated: grantee.length >= NAME_FIELD_WIDTH });
+        if (page.at) parsed.parties.forEach((p) => note(p, "name", page.at(r, "Grantee")));
         result.sales_parties.push({
           index: idx + 1,
           sale_date: r["Sale Date"] || null,

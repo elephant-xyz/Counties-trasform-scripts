@@ -1,0 +1,33 @@
+{
+  "key": "ramsey-mn-saint-paul-opendata",
+  "name": "City of Saint Paul Building Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "MN",
+  "county": "ramsey",
+  "countyName": "Ramsey",
+  "fips": "27123",
+  "endpoint": "https://services1.arcgis.com/9meaaHE3uiba0zr8/arcgis/rest/services/Building_Permits_/FeatureServer/0/query",
+  "script": "elephant-xyz/county-scripts#101 ramsey-mn/permit/ramsey-mn-saint-paul-opendata.js",
+  "fields": {
+    "permit_number": "PERMITNUMBER",
+    "parcel": "PIN",
+    "address": "ADDRESS",
+    "status": "STATUS",
+    "issued": "ISSUEDATE",
+    "finaled": "FINALDATE",
+    "type": [
+      "FOLDER_TYPE",
+      "SUB_TYPE",
+      "WORK_TYPE"
+    ],
+    "action": [
+      "WORK_TYPE"
+    ],
+    "description": [
+      "FOLDERDESCRIPTION"
+    ],
+    "contractor": [
+      "CONTRACTORNAME"
+    ]
+  }
+}

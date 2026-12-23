@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "guilford",
+ "sourceKey": "guilford-nc-greensboro-arcgis",
+ "permitNumber": "202415475",
+ "requestIdentifier": "guilford-nc-greensboro-arcgis:202415475",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gis.greensboro-nc.gov/arcgis/rest/services/EngineeringInspections/BuildingPermits_MS/MapServer/6/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNum=202415475"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:41:07.622Z"
+ }
+}

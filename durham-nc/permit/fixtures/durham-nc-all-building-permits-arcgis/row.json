@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "NC",
+ "county": "durham",
+ "sourceKey": "durham-nc-all-building-permits-arcgis",
+ "permitNumber": "26102379",
+ "requestIdentifier": "durham-nc-all-building-permits-arcgis:26102379",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/Inspections/FeatureServer/12/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitNum='26102379'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:26:44.380Z"
+ }
+}

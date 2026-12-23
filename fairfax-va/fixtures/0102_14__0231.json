@@ -1,0 +1,201 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARID",
+   "type": "esriFieldTypeString",
+   "alias": "Parcel Identifier",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXYR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Tax Year",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "Deeded Land Area in Acres",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRPRE",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Prefix",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRNO",
+   "type": "esriFieldTypeInteger",
+   "alias": "Legal Address Number",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRADD",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Number Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRDIR",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Street Directional",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRSTR",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Street Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRSUF",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Street Type",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ADRSUF2",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Address Second Suffix",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITYNAME",
+   "type": "esriFieldTypeString",
+   "alias": "City Name",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZIP1",
+   "type": "esriFieldTypeString",
+   "alias": "ZIP Code",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQFT",
+   "type": "esriFieldTypeInteger",
+   "alias": "Deeded Land Area in Sq Feet",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL1",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Info Line 1",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL2",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Info Line 2",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL3",
+   "type": "esriFieldTypeString",
+   "alias": "Legal Info Line 3",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDIST_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "Tax District Description",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 205012,
+    "PARID": "0102 14  0231",
+    "TAXYR": 2027,
+    "ACRES": null,
+    "ADRPRE": null,
+    "ADRNO": 1449,
+    "ADRADD": null,
+    "ADRDIR": null,
+    "ADRSTR": "POWELLS TAVERN",
+    "ADRSUF": "PL",
+    "ADRSUF2": null,
+    "CITYNAME": "HERNDON",
+    "ZIP1": "20170",
+    "SQFT": 9654,
+    "TAXDIST": "20000",
+    "LEGAL1": "HASTINGS HUNT",
+    "LEGAL2": "LT 231 SEC 5     ",
+    "LEGAL3": null,
+    "TAXDIST_DESC": null
+   }
+  }
+ ]
+}

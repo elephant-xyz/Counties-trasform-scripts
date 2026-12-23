@@ -1,0 +1,12 @@
+{
+  "key": "allegheny-pa-pittsburgh-wprdc-ckan",
+  "name": "City of Pittsburgh PLI Permits (WPRDC)",
+  "vendor": "ckan",
+  "state": "PA",
+  "county": "allegheny",
+  "fips": "42003",
+  "endpoint": "https://data.wprdc.org/api/3/action/datastore_search_sql",
+  "script": "elephant-xyz/county-scripts#107 allegheny-pa/permit/allegheny-pa-pittsburgh-wprdc-ckan.js",
+  "status": "recorded",
+  "reason": "Blocked by robots.txt: data.wprdc.org for User-agent * says \"Disallow: /api/\" (the script reads /api/3/action/datastore_search_sql)."
+}

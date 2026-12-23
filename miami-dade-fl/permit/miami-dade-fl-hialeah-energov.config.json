@@ -1,0 +1,11 @@
+{
+  "key": "miami-dade-fl-hialeah-energov",
+  "name": "City of Hialeah EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "FL",
+  "county": "miami-dade",
+  "countyName": "Miami Dade",
+  "fips": "12086",
+  "endpoint": "https://hialeahfl-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 miami-dade-fl/permit/miami-dade-fl-hialeah-energov.js"
+}

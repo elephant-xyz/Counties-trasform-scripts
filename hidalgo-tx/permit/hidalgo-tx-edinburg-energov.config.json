@@ -1,0 +1,11 @@
+{
+  "key": "hidalgo-tx-edinburg-energov",
+  "name": "City of Edinburg EnerGov Self Service",
+  "vendor": "energov",
+  "state": "TX",
+  "county": "hidalgo",
+  "countyName": "Hidalgo",
+  "fips": "48215",
+  "endpoint": "https://development.cityofedinburg.com/EnerGov_Prod/SelfService/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 hidalgo-tx/permit/hidalgo-tx-edinburg-energov.js"
+}

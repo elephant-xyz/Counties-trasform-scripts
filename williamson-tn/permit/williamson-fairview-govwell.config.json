@@ -1,0 +1,21 @@
+{
+  "key": "williamson-fairview-govwell",
+  "name": "City of Fairview Issued Permits (GovWell public dashboard)",
+  "vendor": "govwell",
+  "state": "TN",
+  "county": "williamson",
+  "countyName": "Williamson",
+  "fips": "47187",
+  "endpoint": "https://app.govwell.com/api/graphql",
+  "script": "elephant-xyz/county-scripts#144 williamson-tn/permit/williamson-fairview-govwell.js",
+  "utcOffsetHours": -6,
+  "parcelField": "LRSN",
+  "parcelPattern": "^[1-9]\\d{0,9}$",
+  "parcelPatternSource": "county-scripts williamson-tn/county.js (Williamson Parcels layer, idField LRSN, idPattern ^[1-9]\\d{0,9}$); the record's location field LRSN prints it",
+  "parcelLookup": {
+    "layer": "https://services8.arcgis.com/hkhKI6Qq7rjvBjZU/arcgis/rest/services/Parcels/FeatureServer/0/query",
+    "idField": "LRSN",
+    "situs": "ADDRESS",
+    "source": "county-scripts williamson-tn/county.js parcel layer; situs ADDRESS"
+  }
+}

@@ -1,0 +1,81 @@
+{
+ "displayFieldName": "TOWNSHIP",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "TOWNSHIP": "TOWNSHIP",
+  "MAPNUMBER": "MAPNUMBER",
+  "PARID": "PARID",
+  "IAS_TAXYEAR": "IAS_TAXYEAR",
+  "OWNER": "OWNER",
+  "LOCATION": "LOCATION",
+  "SHAPE.STArea()": "SHAPE.STArea()",
+  "SHAPE.STLength()": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "length": 4
+  },
+  {
+   "name": "MAPNUMBER",
+   "type": "esriFieldTypeString",
+   "alias": "MAPNUMBER",
+   "length": 20
+  },
+  {
+   "name": "PARID",
+   "type": "esriFieldTypeString",
+   "alias": "PARID",
+   "length": 25
+  },
+  {
+   "name": "IAS_TAXYEAR",
+   "type": "esriFieldTypeDouble",
+   "alias": "IAS_TAXYEAR"
+  },
+  {
+   "name": "OWNER",
+   "type": "esriFieldTypeString",
+   "alias": "OWNER",
+   "length": 100
+  },
+  {
+   "name": "LOCATION",
+   "type": "esriFieldTypeString",
+   "alias": "LOCATION",
+   "length": 50
+  },
+  {
+   "name": "SHAPE.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.STArea()"
+  },
+  {
+   "name": "SHAPE.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 49325,
+    "TOWNSHIP": "06",
+    "MAPNUMBER": "06622502781646",
+    "PARID": "06.10C.2.21",
+    "IAS_TAXYEAR": 2026,
+    "OWNER": "CHRISTMAN LORI A ETAL",
+    "LOCATION": "103 WOODRIDGE RD ",
+    "SHAPE.STArea()": 47875.270446777344,
+    "SHAPE.STLength()": 897.799833690538
+   }
+  }
+ ]
+}

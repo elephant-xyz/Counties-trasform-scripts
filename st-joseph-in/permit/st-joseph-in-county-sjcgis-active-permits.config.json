@@ -1,0 +1,34 @@
+{
+  "key": "st-joseph-in-county-sjcgis-active-permits",
+  "name": "St. Joseph County Active Building Permits (SJCGIS ArcGIS Online)",
+  "vendor": "arcgis",
+  "state": "IN",
+  "county": "st-joseph",
+  "countyName": "St. Joseph",
+  "fips": "18141",
+  "endpoint": "https://services.arcgis.com/OjftlhRHkAABcyiF/arcgis/rest/services/active_permits_gdb2/FeatureServer/1/query",
+  "script": "elephant-xyz/county-scripts#152 st-joseph-in/permit/st-joseph-in-county-sjcgis-active-permits.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "parcel": "PIN",
+    "address": "Address",
+    "type": [
+      "PermitType"
+    ],
+    "issued": "PermitDate"
+  },
+  "parcelPattern": "^71-\\d{2}-\\d{2}-\\d{3}-\\d{3}\\.\\d{3}-\\d{3}$",
+  "linkNote": "parcelPattern: the St. Joseph County transform keys parcels by the state parcel number (71-03-34-480-009.000-026). The permit table prints PIN as the county key number (018-2153-5666); it is linked through SJCGIS Parcel25 (PARCELID key number -> PARCELSTAT state number) only when exactly one parcel has that key number, else by the exact-address lookup in the Indiana statewide layer.",
+  "parcelLookup": {
+    "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+    "idField": "parcel_id",
+    "situs": "prop_add",
+    "where": "county_fips='18141'",
+    "byParcel": {
+      "layer": "https://services.arcgis.com/OjftlhRHkAABcyiF/arcgis/rest/services/Parcel25/FeatureServer/0/query",
+      "field": "PARCELID",
+      "idField": "PARCELSTAT",
+      "source": "St. Joseph County GIS (SJCGIS) Parcel25, the county's own parcel layer: PARCELID is the key number the permit table prints (018-1030-1340), PARCELSTAT the state parcel number (71-08-02-460-009.000-026) the county transform keys on"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "SC",
+ "county": "beaufort",
+ "sourceKey": "beaufort-sc-bluffton-arcgis",
+ "permitNumber": "12585e8c-d21a-4dc0-b855-d1f35393db0f",
+ "requestIdentifier": "beaufort-sc-bluffton-arcgis:12585e8c-d21a-4dc0-b855-d1f35393db0f",
+ "recordDate": "2026-11-24",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services2.arcgis.com/emqdvAOVfTSmahz0/arcgis/rest/services/Permits/FeatureServer/0/query",
+  "multiValueQueryString": {
+   "where": [
+    "PermitID='12585e8c-d21a-4dc0-b855-d1f35393db0f'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:20:49.978Z"
+ }
+}

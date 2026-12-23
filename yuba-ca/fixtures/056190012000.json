@@ -1,0 +1,479 @@
+{
+ "displayFieldName": "APN",
+ "fieldAliases": {
+  "OBJECTID": "OBJECTID",
+  "APN": "Assessor Parcel Number",
+  "BKPG": "BKPG",
+  "PARCEL": "PARCEL",
+  "MH": "MH",
+  "ROW": "ROW",
+  "StatedArea": "Stated Area",
+  "StatedAreaUnit": "Stated Area Unit",
+  "CalculatedArea": "CalculatedArea",
+  "HistoryType": "Reason Historic",
+  "Split": "Split",
+  "CreatingDocNum_Parcel": "CreatingDocNum",
+  "CreatingDocDate_Parcel": "CreatingDocDate",
+  "CurrentDocNum_Parcel": "CurrentDocNum",
+  "CurrentDocDate_Parcel": "CurrentDocDate",
+  "AsmtCategory": "Asmt Category",
+  "AsmtStatus": "Asmt Status",
+  "StatusDate": "Status Date",
+  "BaseDate": "BaseDate",
+  "TRA_ASMT": "TRA",
+  "Zoning1": "Zoning1",
+  "Zoning2": "Zoning2",
+  "LandUse1": "LandUse1",
+  "LandUse2": "LandUse2",
+  "DwellingUnits": "DwellingUnits",
+  "NeighborhoodCode": "NeighborhoodCode",
+  "Acres_Asmt": "Acres",
+  "SizeType_Asmt": "SizeType",
+  "AsmtDescription": "AsmtDescription",
+  "Notes": "Notes",
+  "CurrentDocNum_Asmt": "CurrentDocNum_Asmt",
+  "CurrentDocDate_Asmt": "CurrentDocDate_Asmt",
+  "CreatingDocNum_Asmt": "CreatingDocNum_Asmt",
+  "CreatingDocDate_Asmt": "CreatingDocDate_Asmt",
+  "InactivatedRollYear": "InactivatedRollYear",
+  "KillingDocNum": "KillingDocNum",
+  "KillingDocDate": "KillingDocDate",
+  "TaxYear": "Tax Year",
+  "FeeParcel": "FeeParcel",
+  "Status": "Status",
+  "TRA_Tax": "TRA",
+  "Acres_Tax": "Acres",
+  "SizeAcresFtType": "SizeAcresFtType",
+  "UseCode": "UseCode",
+  "OwnershipFrom": "OwnershipFrom",
+  "OwnershipThru": "OwnershipThru",
+  "Situs1": "Situs1",
+  "Situs2": "Situs2",
+  "AsmtRollYear": "AsmtRollYear",
+  "ParcelDescription": "ParcelDescription",
+  "IsFormattedAddress": "IsFormattedAddress",
+  "CreatedByRecord": "CreatedByRecord",
+  "RetiredByRecord": "RetiredByRecord",
+  "Shape.STArea()": "Shape.STArea()",
+  "Shape.STLength()": "Shape.STLength()",
+  "GlobalID": "GlobalID",
+  "created_user": "created_user",
+  "created_date": "created_date",
+  "last_edited_user": "last_edited_user",
+  "last_edited_date": "last_edited_date"
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeString",
+   "alias": "Assessor Parcel Number",
+   "length": 12
+  },
+  {
+   "name": "BKPG",
+   "type": "esriFieldTypeString",
+   "alias": "BKPG",
+   "length": 6
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "length": 3
+  },
+  {
+   "name": "MH",
+   "type": "esriFieldTypeString",
+   "alias": "MH",
+   "length": 2
+  },
+  {
+   "name": "ROW",
+   "type": "esriFieldTypeString",
+   "alias": "ROW",
+   "length": 3
+  },
+  {
+   "name": "StatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "Stated Area"
+  },
+  {
+   "name": "StatedAreaUnit",
+   "type": "esriFieldTypeInteger",
+   "alias": "Stated Area Unit"
+  },
+  {
+   "name": "CalculatedArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "CalculatedArea"
+  },
+  {
+   "name": "HistoryType",
+   "type": "esriFieldTypeString",
+   "alias": "Reason Historic",
+   "length": 255
+  },
+  {
+   "name": "Split",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Split"
+  },
+  {
+   "name": "CreatingDocNum_Parcel",
+   "type": "esriFieldTypeString",
+   "alias": "CreatingDocNum",
+   "length": 12
+  },
+  {
+   "name": "CreatingDocDate_Parcel",
+   "type": "esriFieldTypeDate",
+   "alias": "CreatingDocDate",
+   "length": 8
+  },
+  {
+   "name": "CurrentDocNum_Parcel",
+   "type": "esriFieldTypeString",
+   "alias": "CurrentDocNum",
+   "length": 12
+  },
+  {
+   "name": "CurrentDocDate_Parcel",
+   "type": "esriFieldTypeDate",
+   "alias": "CurrentDocDate",
+   "length": 8
+  },
+  {
+   "name": "AsmtCategory",
+   "type": "esriFieldTypeString",
+   "alias": "Asmt Category",
+   "length": 255
+  },
+  {
+   "name": "AsmtStatus",
+   "type": "esriFieldTypeString",
+   "alias": "Asmt Status",
+   "length": 255
+  },
+  {
+   "name": "StatusDate",
+   "type": "esriFieldTypeDate",
+   "alias": "Status Date",
+   "length": 8
+  },
+  {
+   "name": "BaseDate",
+   "type": "esriFieldTypeDate",
+   "alias": "BaseDate",
+   "length": 8
+  },
+  {
+   "name": "TRA_ASMT",
+   "type": "esriFieldTypeString",
+   "alias": "TRA",
+   "length": 255
+  },
+  {
+   "name": "Zoning1",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning1",
+   "length": 255
+  },
+  {
+   "name": "Zoning2",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning2",
+   "length": 255
+  },
+  {
+   "name": "LandUse1",
+   "type": "esriFieldTypeString",
+   "alias": "LandUse1",
+   "length": 255
+  },
+  {
+   "name": "LandUse2",
+   "type": "esriFieldTypeString",
+   "alias": "LandUse2",
+   "length": 255
+  },
+  {
+   "name": "DwellingUnits",
+   "type": "esriFieldTypeInteger",
+   "alias": "DwellingUnits"
+  },
+  {
+   "name": "NeighborhoodCode",
+   "type": "esriFieldTypeString",
+   "alias": "NeighborhoodCode",
+   "length": 255
+  },
+  {
+   "name": "Acres_Asmt",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "SizeType_Asmt",
+   "type": "esriFieldTypeString",
+   "alias": "SizeType",
+   "length": 255
+  },
+  {
+   "name": "AsmtDescription",
+   "type": "esriFieldTypeString",
+   "alias": "AsmtDescription",
+   "length": 255
+  },
+  {
+   "name": "Notes",
+   "type": "esriFieldTypeString",
+   "alias": "Notes",
+   "length": 1073741822
+  },
+  {
+   "name": "CurrentDocNum_Asmt",
+   "type": "esriFieldTypeString",
+   "alias": "CurrentDocNum_Asmt",
+   "length": 255
+  },
+  {
+   "name": "CurrentDocDate_Asmt",
+   "type": "esriFieldTypeDate",
+   "alias": "CurrentDocDate_Asmt",
+   "length": 8
+  },
+  {
+   "name": "CreatingDocNum_Asmt",
+   "type": "esriFieldTypeString",
+   "alias": "CreatingDocNum_Asmt",
+   "length": 255
+  },
+  {
+   "name": "CreatingDocDate_Asmt",
+   "type": "esriFieldTypeDate",
+   "alias": "CreatingDocDate_Asmt",
+   "length": 8
+  },
+  {
+   "name": "InactivatedRollYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "InactivatedRollYear"
+  },
+  {
+   "name": "KillingDocNum",
+   "type": "esriFieldTypeString",
+   "alias": "KillingDocNum",
+   "length": 255
+  },
+  {
+   "name": "KillingDocDate",
+   "type": "esriFieldTypeDate",
+   "alias": "KillingDocDate",
+   "length": 8
+  },
+  {
+   "name": "TaxYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "Tax Year"
+  },
+  {
+   "name": "FeeParcel",
+   "type": "esriFieldTypeString",
+   "alias": "FeeParcel",
+   "length": 255
+  },
+  {
+   "name": "Status",
+   "type": "esriFieldTypeString",
+   "alias": "Status",
+   "length": 255
+  },
+  {
+   "name": "TRA_Tax",
+   "type": "esriFieldTypeString",
+   "alias": "TRA",
+   "length": 255
+  },
+  {
+   "name": "Acres_Tax",
+   "type": "esriFieldTypeDouble",
+   "alias": "Acres"
+  },
+  {
+   "name": "SizeAcresFtType",
+   "type": "esriFieldTypeString",
+   "alias": "SizeAcresFtType",
+   "length": 255
+  },
+  {
+   "name": "UseCode",
+   "type": "esriFieldTypeString",
+   "alias": "UseCode",
+   "length": 255
+  },
+  {
+   "name": "OwnershipFrom",
+   "type": "esriFieldTypeDate",
+   "alias": "OwnershipFrom",
+   "length": 8
+  },
+  {
+   "name": "OwnershipThru",
+   "type": "esriFieldTypeDate",
+   "alias": "OwnershipThru",
+   "length": 8
+  },
+  {
+   "name": "Situs1",
+   "type": "esriFieldTypeString",
+   "alias": "Situs1",
+   "length": 255
+  },
+  {
+   "name": "Situs2",
+   "type": "esriFieldTypeString",
+   "alias": "Situs2",
+   "length": 255
+  },
+  {
+   "name": "AsmtRollYear",
+   "type": "esriFieldTypeInteger",
+   "alias": "AsmtRollYear"
+  },
+  {
+   "name": "ParcelDescription",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelDescription",
+   "length": 255
+  },
+  {
+   "name": "IsFormattedAddress",
+   "type": "esriFieldTypeInteger",
+   "alias": "IsFormattedAddress"
+  },
+  {
+   "name": "CreatedByRecord",
+   "type": "esriFieldTypeGUID",
+   "alias": "CreatedByRecord",
+   "length": 38
+  },
+  {
+   "name": "RetiredByRecord",
+   "type": "esriFieldTypeGUID",
+   "alias": "RetiredByRecord",
+   "length": 38
+  },
+  {
+   "name": "Shape.STArea()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape.STLength()",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "length": 38
+  },
+  {
+   "name": "created_user",
+   "type": "esriFieldTypeString",
+   "alias": "created_user",
+   "length": 255
+  },
+  {
+   "name": "created_date",
+   "type": "esriFieldTypeDate",
+   "alias": "created_date",
+   "length": 8
+  },
+  {
+   "name": "last_edited_user",
+   "type": "esriFieldTypeString",
+   "alias": "last_edited_user",
+   "length": 255
+  },
+  {
+   "name": "last_edited_date",
+   "type": "esriFieldTypeDate",
+   "alias": "last_edited_date",
+   "length": 8
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 44395322,
+    "APN": "056190012000",
+    "BKPG": "056190",
+    "PARCEL": "012",
+    "MH": " ",
+    "ROW": " ",
+    "StatedArea": null,
+    "StatedAreaUnit": null,
+    "CalculatedArea": 4.18104205,
+    "HistoryType": null,
+    "Split": null,
+    "CreatingDocNum_Parcel": "1975R5960259",
+    "CreatingDocDate_Parcel": null,
+    "CurrentDocNum_Parcel": "2009R004347 ",
+    "CurrentDocDate_Parcel": 1238572800000,
+    "AsmtCategory": "056",
+    "AsmtStatus": "A",
+    "StatusDate": null,
+    "BaseDate": 926668800000,
+    "TRA_ASMT": "064152",
+    "Zoning1": "        ",
+    "Zoning2": "        ",
+    "LandUse1": "302 ",
+    "LandUse2": "    ",
+    "DwellingUnits": 0,
+    "NeighborhoodCode": "056 ",
+    "Acres_Asmt": 4.46,
+    "SizeType_Asmt": "A",
+    "AsmtDescription": "PCL 4 PCL MP #4.22",
+    "Notes": "56-190-012- -  CONVERTED08/01/90",
+    "CurrentDocNum_Asmt": "2009R004347 ",
+    "CurrentDocDate_Asmt": 1238572800000,
+    "CreatingDocNum_Asmt": "1975R5960259",
+    "CreatingDocDate_Asmt": null,
+    "InactivatedRollYear": 0,
+    "KillingDocNum": "            ",
+    "KillingDocDate": null,
+    "TaxYear": 2026,
+    "FeeParcel": "056190012000",
+    "Status": "C",
+    "TRA_Tax": "064152",
+    "Acres_Tax": 4.46,
+    "SizeAcresFtType": null,
+    "UseCode": "302 ",
+    "OwnershipFrom": null,
+    "OwnershipThru": null,
+    "Situs1": "16373 FRENCHTOWN RD",
+    "Situs2": "DOBBINS CA",
+    "AsmtRollYear": 2026,
+    "ParcelDescription": "PCL 4 PCL MP #4.22",
+    "IsFormattedAddress": 1,
+    "CreatedByRecord": "{0EE27B30-8505-485C-BAF2-25DFB13BB9D2}",
+    "RetiredByRecord": null,
+    "Shape.STArea()": 182126.19156520077,
+    "Shape.STLength()": 1994.5512942864589,
+    "GlobalID": "{033475E1-4F49-4873-B3A9-7880EF4CC4CB}",
+    "created_user": "GIS_CREATE",
+    "created_date": 1797519870000,
+    "last_edited_user": "GIS_CREATE",
+    "last_edited_date": 1797519870000
+   }
+  }
+ ]
+}

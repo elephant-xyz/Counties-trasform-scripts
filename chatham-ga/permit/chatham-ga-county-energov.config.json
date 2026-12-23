@@ -1,0 +1,11 @@
+{
+  "key": "chatham-ga-county-energov",
+  "name": "Chatham County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "GA",
+  "county": "chatham",
+  "countyName": "Chatham",
+  "fips": "13051",
+  "endpoint": "https://chathamcountyga-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#100 chatham-ga/permit/chatham-ga-county-energov.js"
+}

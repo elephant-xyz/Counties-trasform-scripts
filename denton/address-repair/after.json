@@ -1,0 +1,7 @@
+{
+ "scope": "same parcels, fix 77298cd6",
+ "site_addresses_written": 7892,
+ "new_addresses": 304,
+ "street_number_null_new": 304,
+ "regressions": 0
+}

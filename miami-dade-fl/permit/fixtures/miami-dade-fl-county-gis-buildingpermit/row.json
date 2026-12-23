@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "FL",
+ "county": "miami-dade",
+ "sourceKey": "miami-dade-fl-county-gis-buildingpermit",
+ "permitNumber": "C2024177575",
+ "requestIdentifier": "miami-dade-fl-county-gis-buildingpermit:C2024177575",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://gisweb.miamidade.gov/arcgis/rest/services/MD_LandInformation/MapServer/1/query",
+  "multiValueQueryString": {
+   "where": [
+    "PROCNUM='C2024177575'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:21:17.200Z"
+ }
+}

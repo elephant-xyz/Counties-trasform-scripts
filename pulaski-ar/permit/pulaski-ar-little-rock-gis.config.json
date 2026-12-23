@@ -1,0 +1,44 @@
+{
+  "key": "pulaski-ar-little-rock-gis",
+  "name": "City of Little Rock Permits (ArcGIS)",
+  "vendor": "arcgis",
+  "state": "AR",
+  "county": "pulaski",
+  "countyName": "Pulaski",
+  "fips": "05119",
+  "endpoint": "https://maps.littlerock.gov/server/rest/services/Permits/MapServer/0/query",
+  "script": "elephant-xyz/county-scripts#107 pulaski-ar/permit/pulaski-ar-little-rock-gis.js",
+  "fields": {
+    "permit_number": "PermitNumber",
+    "address": "PropertyAddress",
+    "city": "PropertyCity",
+    "state": "PropertyState",
+    "zip": "PropertyZip",
+    "status": "PermitStatus",
+    "applied": "AppDate",
+    "issued": "PermitIssueDate",
+    "completed": "CertificateofOccupancyDate",
+    "type": [
+      "PermitType",
+      "PermitDesc"
+    ],
+    "action": [
+      "WorkClass",
+      "WorkClassMapped"
+    ],
+    "description": [
+      "ProjectDesc"
+    ],
+    "contractor": [
+      "Contractor"
+    ]
+  },
+  "parcelLookup": {
+    "layer": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6/query",
+    "idField": "parcelid",
+    "situs": "adrlabel",
+    "zip": "adrzip5",
+    "zipNumber": true,
+    "where": "countyfips = '119'"
+  }
+}

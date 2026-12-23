@@ -1,1 +1,1 @@
-{"parcel_identifier": "348368", "request_identifier": "348368", "source_http_request": {"method": "GET", "url": "https://maps.bexar.org/arcgis/rest/services/Parcels/MapServer/0/query", "multiValueQueryString": {"f": ["json"], "geometryPrecision": ["7"], "orderByFields": ["OBJECTID ASC"], "outFields": ["*"], "outSR": ["4326"], "resultOffset": ["424000"], "resultRecordCount": ["1000"], "returnGeometry": ["true"], "where": ["1=1"]}}}
+{"parcel_identifier": "348368"}

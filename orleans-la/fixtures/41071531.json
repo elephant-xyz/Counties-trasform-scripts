@@ -1,0 +1,86 @@
+{
+ "displayFieldName": "PERIMETER",
+ "fieldAliases": {
+  "GEOPIN": "GEOPIN",
+  "OBJECTID": "OBJECTID",
+  "PERIMETER": "PERIMETER",
+  "ACRES": "ACRES",
+  "SITUS_DIR": "SITUS_DIR",
+  "SITUS_STREET": "SITUS_STREET",
+  "SITUS_TYPE": "SITUS_TYPE",
+  "SITUS_NUMBER": "SITUS_NUMBER",
+  "Shape_Area": "Shape.STArea()",
+  "Shape_Length": "Shape.STLength()"
+ },
+ "fields": [
+  {
+   "name": "GEOPIN",
+   "type": "esriFieldTypeInteger",
+   "alias": "GEOPIN"
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "PERIMETER",
+   "type": "esriFieldTypeDouble",
+   "alias": "PERIMETER"
+  },
+  {
+   "name": "ACRES",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACRES"
+  },
+  {
+   "name": "SITUS_DIR",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_DIR",
+   "length": 4
+  },
+  {
+   "name": "SITUS_STREET",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_STREET",
+   "length": 50
+  },
+  {
+   "name": "SITUS_TYPE",
+   "type": "esriFieldTypeString",
+   "alias": "SITUS_TYPE",
+   "length": 8
+  },
+  {
+   "name": "SITUS_NUMBER",
+   "type": "esriFieldTypeInteger",
+   "alias": "SITUS_NUMBER"
+  },
+  {
+   "name": "Shape_Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STArea()"
+  },
+  {
+   "name": "Shape_Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape.STLength()"
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "GEOPIN": 41071531,
+    "OBJECTID": 50000,
+    "PERIMETER": 297.2337661152181,
+    "ACRES": 0.08448718270579933,
+    "SITUS_DIR": " ",
+    "SITUS_STREET": "FELICIANA",
+    "SITUS_TYPE": "ST",
+    "SITUS_NUMBER": 2222,
+    "Shape_Area": 3680.246957632624,
+    "Shape_Length": 297.2337661152181
+   }
+  }
+ ]
+}

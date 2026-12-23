@@ -1,0 +1,28 @@
+{
+  "countyName": "McHenry",
+  "state": "IL",
+  "fips": "17111",
+  "layer": "https://services1.arcgis.com/6iYC5AXXYapRVNzl/arcgis/rest/services/McHenry_County_TaxParcels/FeatureServer/0/query",
+  "idField": "ParcelNumber",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SiteAddress",
+    "situs_zip": "SiteZip",
+    "owner": [
+      "Owner"
+    ],
+    "mail_street": [
+      "MailToAddress1"
+    ],
+    "mail_city": "MailToCity",
+    "mail_state": "MailToState",
+    "mail_zip": "MailToZip",
+    "legal": [
+      "LegalDescription"
+    ],
+    "use_code": "PropertyClass",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "situs_city": "SiteCity"
+  }
+}

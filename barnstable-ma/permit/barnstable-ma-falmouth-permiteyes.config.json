@@ -1,0 +1,41 @@
+{
+  "key": "barnstable-ma-falmouth-permiteyes",
+  "name": "Town of Falmouth PermitEyes public portal",
+  "vendor": "permiteyes",
+  "state": "MA",
+  "county": "barnstable",
+  "countyName": "Barnstable",
+  "fips": "25001",
+  "endpoint": "https://permiteyes.us/falmouth/ajax/getbuildingpublichome.php",
+  "script": "elephant-xyz/county-scripts#104 barnstable-ma/permit/barnstable-ma-falmouth-permiteyes.js",
+  "columns": [
+    "App.",
+    "Permit",
+    "COC",
+    "Insp.",
+    "Ap. No.",
+    "Appl. Date",
+    "Issue Date",
+    "Unit No.",
+    "Parcel No.",
+    "Street No.",
+    "Street Name",
+    "Applicant",
+    "Owner",
+    "Brief Description",
+    "Appl. Type",
+    "Permit Number",
+    "Appl. Status",
+    "Att."
+  ],
+  "city": "FALMOUTH",
+  "columns_from": "the town's publicview.php table headers (read 2026-12-16)",
+  "parcelLookup": {
+    "layer": "https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassachusettsPropertyTaxParcels/FeatureServer/4/query",
+    "idField": "LOC_ID",
+    "situs": "SITE_ADDR",
+    "where": "TOWN_ID=96",
+    "source": "county-scripts barnstable-ma/county.js (MassGIS L3_ASSESS, idField LOC_ID); town TOWN_ID 96"
+  },
+  "parcelPattern": "^[FM]_[0-9]{4,7}_[0-9]{5,8}$"
+}

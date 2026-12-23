@@ -1,0 +1,66 @@
+{
+  "countyName": "Fort Bend",
+  "state": "TX",
+  "fips": "48157",
+  "layer": "https://services2.arcgis.com/D4saGHECICkCeoJm/arcgis/rest/services/FBCAD_Public_Data/FeatureServer/0/query",
+  "idField": "QUICKREFID",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "legal": [
+      "LEGAL"
+    ],
+    "year_built": "YEARBUILT",
+    "living_area": "TOTSQFTLVG",
+    "acres": "LANDSIZEAC",
+    "lot_sqft": "LANDSIZEFT",
+    "land_value": "LANDVALUE",
+    "building_value": "IMPVALUE",
+    "market_value": "TOTALVALUE",
+    "use_code": "Building_SPTB_Code",
+    "sale_date": "DEEDDATE",
+    "instrument": "INSTRUNUM",
+    "owner": [
+      "OWNERNAME"
+    ],
+    "mail_street": [
+      "OADDR2"
+    ],
+    "mail_city": "OWNERCITY",
+    "mail_state": "OWNERSTATE",
+    "mail_zip": "OWNERZIP",
+    "situs": "SITUS"
+  },
+  "useCodes": {
+    "A1": {
+      "property_usage_type": "Residential",
+      "structure_form": "SingleFamilyDetached"
+    },
+    "A2": {
+      "property_usage_type": "Residential",
+      "structure_form": "ManufacturedHomeOnLand",
+      "property_type": "ManufacturedHome"
+    },
+    "B1": {
+      "property_usage_type": "Residential",
+      "property_type": "MultipleFamily"
+    },
+    "B2": {
+      "property_usage_type": "Residential",
+      "structure_form": "Duplex",
+      "property_type": "Duplex"
+    },
+    "C1": {
+      "property_type": "VacantLand"
+    },
+    "D1": {
+      "property_usage_type": "Agricultural",
+      "property_type": "LandParcel"
+    },
+    "F1": {
+      "property_usage_type": "Commercial"
+    },
+    "F2": {
+      "property_usage_type": "Industrial"
+    }
+  }
+}

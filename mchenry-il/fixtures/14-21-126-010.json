@@ -1,0 +1,550 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GlobalID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102671,
+  "latestWkid": 3435
+ },
+ "fields": [
+  {
+   "name": "ParcelNumber",
+   "type": "esriFieldTypeString",
+   "alias": "ParcelNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Township",
+   "type": "esriFieldTypeString",
+   "alias": "Township",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxCode",
+   "type": "esriFieldTypeString",
+   "alias": "TaxCode",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TaxStatus",
+   "type": "esriFieldTypeString",
+   "alias": "TaxStatus",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PropertyClass",
+   "type": "esriFieldTypeString",
+   "alias": "PropertyClass",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Owner",
+   "type": "esriFieldTypeString",
+   "alias": "Owner",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailToAddress1",
+   "type": "esriFieldTypeString",
+   "alias": "MailToAddress1",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailToAddress2",
+   "type": "esriFieldTypeString",
+   "alias": "MailToAddress2",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailToCity",
+   "type": "esriFieldTypeString",
+   "alias": "MailToCity",
+   "sqlType": "sqlTypeOther",
+   "length": 128,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailToZip",
+   "type": "esriFieldTypeString",
+   "alias": "MailToZip",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MailToState",
+   "type": "esriFieldTypeString",
+   "alias": "MailToState",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddress",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 200,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteCity",
+   "type": "esriFieldTypeString",
+   "alias": "SiteCity",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteZip",
+   "type": "esriFieldTypeString",
+   "alias": "SiteZip",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteState",
+   "type": "esriFieldTypeString",
+   "alias": "SiteState",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Location",
+   "type": "esriFieldTypeString",
+   "alias": "Location",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Airport",
+   "type": "esriFieldTypeString",
+   "alias": "Airport",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CommunityCollege",
+   "type": "esriFieldTypeString",
+   "alias": "CommunityCollege",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "County",
+   "type": "esriFieldTypeString",
+   "alias": "County",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Drainage",
+   "type": "esriFieldTypeString",
+   "alias": "Drainage",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ForestPreserve",
+   "type": "esriFieldTypeString",
+   "alias": "ForestPreserve",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FireDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "FireDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GradeSchool",
+   "type": "esriFieldTypeString",
+   "alias": "GradeSchool",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HighSchool",
+   "type": "esriFieldTypeString",
+   "alias": "HighSchool",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NonHighSchool",
+   "type": "esriFieldTypeString",
+   "alias": "NonHighSchool",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HospitalDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "HospitalDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LibraryDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "LibraryDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Library",
+   "type": "esriFieldTypeString",
+   "alias": "Library",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MultiTownshipDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "MultiTownshipDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParkDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "ParkDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RoadDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "RoadDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SanitaryDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "SanitaryDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SpecialDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "SpecialDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "StreetLightDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "StreetLightDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TifDistrict",
+   "type": "esriFieldTypeString",
+   "alias": "TifDistrict",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UnitSchool",
+   "type": "esriFieldTypeString",
+   "alias": "UnitSchool",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LegalDescription",
+   "type": "esriFieldTypeString",
+   "alias": "LegalDescription",
+   "sqlType": "sqlTypeOther",
+   "length": 1073741822,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Latitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Latitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Longitude",
+   "type": "esriFieldTypeDouble",
+   "alias": "Longitude",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ParcelArea",
+   "type": "esriFieldTypeDouble",
+   "alias": "ParcelArea",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GlobalID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GlobalID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressHouseNumber",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressHouseNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressPrefixDirectional",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressPrefixDirectional",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressStreetName",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressStreetName",
+   "sqlType": "sqlTypeOther",
+   "length": 1073741822,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressStreetSuffix",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressStreetSuffix",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressPostDirectional",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressPostDirectional",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressUnitNumber",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressUnitNumber",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressCity",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressCity",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressZip",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressZip",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SiteAddressZip4",
+   "type": "esriFieldTypeString",
+   "alias": "SiteAddressZip4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "ParcelNumber": "14-21-126-010",
+    "Township": "NUNDA",
+    "TaxCode": "14014",
+    "TaxStatus": "T",
+    "PropertyClass": "0040",
+    "Owner": "WEST JAMES A ",
+    "MailToAddress1": "3308 SHADOWOOD DR",
+    "MailToAddress2": "",
+    "MailToCity": "CRYSTAL LAKE",
+    "MailToZip": "60012",
+    "MailToState": "IL",
+    "SiteAddress": "3308  SHADOWOOD DR",
+    "SiteCity": "CRYSTAL LAKE",
+    "SiteZip": "60012",
+    "SiteState": "IL",
+    "Location": "",
+    "Airport": "",
+    "CommunityCollege": "COLLEGE DISTRICT 528 MCC",
+    "County": "MCHENRY COUNTY",
+    "Drainage": "",
+    "ForestPreserve": "",
+    "FireDistrict": "CRYSTAL LAKE RURAL FIRE",
+    "GradeSchool": "SCHOOL DIST 47",
+    "HighSchool": "SCHOOL DIST 155",
+    "NonHighSchool": "",
+    "HospitalDistrict": "",
+    "LibraryDistrict": "",
+    "Library": "",
+    "MultiTownshipDistrict": "",
+    "ParkDistrict": "CRYSTAL LAKE PARK",
+    "RoadDistrict": "NUNDA TWP RD & BR",
+    "SanitaryDistrict": "",
+    "SpecialDistrict": "",
+    "StreetLightDistrict": "",
+    "TifDistrict": "",
+    "UnitSchool": "",
+    "LegalDescription": "DOC 2015R0038725LT 48 THE SPRINGS 4TH ADDN",
+    "Latitude": 42.281227788450735,
+    "Longitude": -88.30786238159402,
+    "ParcelArea": 53556.8,
+    "OBJECTID": 75141583,
+    "GlobalID": "00000000-0000-0000-0000-000000000000",
+    "SiteAddressHouseNumber": "3308",
+    "SiteAddressPrefixDirectional": "",
+    "SiteAddressStreetName": "SHADOWOOD",
+    "SiteAddressStreetSuffix": "DR",
+    "SiteAddressPostDirectional": "",
+    "SiteAddressUnitNumber": "",
+    "SiteAddressCity": "CRYSTAL LAKE",
+    "SiteAddressZip": "60012",
+    "SiteAddressZip4": "",
+    "Shape__Area": 53556.755615234375,
+    "Shape__Length": 1012.7726856692548
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "AL",
+ "county": "mobile",
+ "sourceKey": "mobile-al-mobile-energov",
+ "permitNumber": "FGCR-182672-2026",
+ "requestIdentifier": "mobile-al-mobile-energov:FGCR-182672-2026",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://mobileal-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"FGCR-182672-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:58:56.404Z"
+ }
+}

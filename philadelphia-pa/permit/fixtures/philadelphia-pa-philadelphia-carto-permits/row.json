@@ -1,0 +1,23 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "PA",
+ "county": "philadelphia",
+ "sourceKey": "philadelphia-pa-philadelphia-carto-permits",
+ "permitNumber": "AP-2026-008058",
+ "requestIdentifier": "philadelphia-pa-philadelphia-carto-permits:AP-2026-008058",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://phl.carto.com/api/v2/sql",
+  "multiValueQueryString": {
+   "q": [
+    "SELECT * FROM \"permits\" WHERE \"permitnumber\" = 'AP-2026-008058'"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "carto",
+  "capturedAt": "2026-12-17T08:02:09.486Z"
+ }
+}

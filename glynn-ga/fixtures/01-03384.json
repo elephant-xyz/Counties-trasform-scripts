@@ -1,0 +1,954 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "GLOBALID",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriFeet"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102666,
+  "latestWkid": 2239
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID_1",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBDNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBDNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_ID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_ID",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FRONTAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "FRONTAGE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEPTH",
+   "type": "esriFieldTypeDouble",
+   "alias": "DEPTH",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNITS",
+   "type": "esriFieldTypeDouble",
+   "alias": "UNITS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DIST_CITY",
+   "type": "esriFieldTypeString",
+   "alias": "DIST_CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 15,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MASTER_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "MASTER_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARENT_PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PARENT_PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL_TYP",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL_TYP",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMMENTS",
+   "type": "esriFieldTypeString",
+   "alias": "COMMENTS",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDTRANS",
+   "type": "esriFieldTypeString",
+   "alias": "LANDTRANS",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "VERIFIED",
+   "type": "esriFieldTypeString",
+   "alias": "VERIFIED",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AUTH",
+   "type": "esriFieldTypeString",
+   "alias": "AUTH",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DATECREATED",
+   "type": "esriFieldTypeDate",
+   "alias": "DATECREATED",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTMODIFIED",
+   "type": "esriFieldTypeDate",
+   "alias": "LASTMODIFIED",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GOV_P_ID",
+   "type": "esriFieldTypeDouble",
+   "alias": "GOV_P_ID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LOT_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "LOT_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 30,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCK_NUM",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK_NUM",
+   "sqlType": "sqlTypeOther",
+   "length": 60,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGAL_DESC",
+   "type": "esriFieldTypeString",
+   "alias": "LEGAL_DESC",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DOCUMENTS",
+   "type": "esriFieldTypeString",
+   "alias": "DOCUMENTS",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBDIVISION_YEAR",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SUBDIVISION_YEAR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONE_1",
+   "type": "esriFieldTypeString",
+   "alias": "ZONE_1",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONE_2",
+   "type": "esriFieldTypeString",
+   "alias": "ZONE_2",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONE_3",
+   "type": "esriFieldTypeString",
+   "alias": "ZONE_3",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "COMM_DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "COMM_DISTRICT",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZONE_4",
+   "type": "esriFieldTypeString",
+   "alias": "ZONE_4",
+   "sqlType": "sqlTypeOther",
+   "length": 12,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DRAIN_DISTRICT",
+   "type": "esriFieldTypeString",
+   "alias": "DRAIN_DISTRICT",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCLKEY",
+   "type": "esriFieldTypeInteger",
+   "alias": "PRCLKEY",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ELEM_SCH_DIST",
+   "type": "esriFieldTypeString",
+   "alias": "ELEM_SCH_DIST",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MID_SCH_DIST",
+   "type": "esriFieldTypeString",
+   "alias": "MID_SCH_DIST",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HS_SCH_DIST",
+   "type": "esriFieldTypeString",
+   "alias": "HS_SCH_DIST",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "GLOBALID",
+   "type": "esriFieldTypeGlobalID",
+   "alias": "GLOBALID",
+   "sqlType": "sqlTypeOther",
+   "length": 38,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EDITOR_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "EDITOR_NAME",
+   "sqlType": "sqlTypeOther",
+   "length": 25,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EDIT_DATE",
+   "type": "esriFieldTypeDate",
+   "alias": "EDIT_DATE",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SOURCE_DOC",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "SOURCE_DOC",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCLID",
+   "type": "esriFieldTypeString",
+   "alias": "PRCLID",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PRCLVER",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "PRCLVER",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCELID",
+   "type": "esriFieldTypeString",
+   "alias": "PARCELID",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARDAT",
+   "type": "esriFieldTypeString",
+   "alias": "PARDAT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARDAT1",
+   "type": "esriFieldTypeString",
+   "alias": "PARDAT1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARDAT2",
+   "type": "esriFieldTypeString",
+   "alias": "PARDAT2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARDAT3",
+   "type": "esriFieldTypeString",
+   "alias": "PARDAT3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT1",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT2",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT3",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT4",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT5",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT5",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT6",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT6",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARDAT4",
+   "type": "esriFieldTypeString",
+   "alias": "PARDAT4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LEGDAT7",
+   "type": "esriFieldTypeString",
+   "alias": "LEGDAT7",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT1",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT2",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT3",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT4",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT5",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT5",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OWNDAT6",
+   "type": "esriFieldTypeString",
+   "alias": "OWNDAT6",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASMT",
+   "type": "esriFieldTypeString",
+   "alias": "ASMT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASMT1",
+   "type": "esriFieldTypeString",
+   "alias": "ASMT1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ASMT2",
+   "type": "esriFieldTypeString",
+   "alias": "ASMT2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALES",
+   "type": "esriFieldTypeString",
+   "alias": "SALES",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALES1",
+   "type": "esriFieldTypeString",
+   "alias": "SALES1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT1",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT1",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT2",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT2",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT3",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT3",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT4",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT4",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT5",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT5",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT6",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT6",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT7",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT7",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT8",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT8",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT9",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT9",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT10",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT10",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT11",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT11",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT12",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT12",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT13",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT13",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT14",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT14",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT15",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT15",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT16",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT16",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT17",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT17",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT18",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT18",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT19",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT19",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT20",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT20",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT21",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT21",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT22",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT22",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DWELDAT23",
+   "type": "esriFieldTypeString",
+   "alias": "DWELDAT23",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBY",
+   "type": "esriFieldTypeString",
+   "alias": "OBY",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "EXADMN",
+   "type": "esriFieldTypeString",
+   "alias": "EXADMN",
+   "sqlType": "sqlTypeOther",
+   "length": 255,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OBJECTID_1",
+   "type": "esriFieldTypeInteger",
+   "alias": "ObjectID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 1,
+    "SUBDNAME": "NEW TOWN",
+    "PARCEL_ID": "01-03384",
+    "PIN": "B02202097014",
+    "FRONTAGE": 0,
+    "DEPTH": 0,
+    "UNITS": 0,
+    "DIST_CITY": "01",
+    "MASTER_PIN": " ",
+    "PARENT_PIN": " ",
+    "PARCEL_TYP": "1",
+    "COMMENTS": " ",
+    "LANDTRANS": " ",
+    "VERIFIED": "2",
+    "AUTH": "MLP",
+    "DATECREATED": -2209161600000,
+    "LASTMODIFIED": 1273795200000,
+    "GOV_P_ID": 3288,
+    "LOT_NUM": "097-014",
+    "BLOCK_NUM": "B022-02",
+    "LEGAL_DESC": " 2502,2503,2504 NT",
+    "DOCUMENTS": "City Plate No. 5",
+    "SUBDIVISION_YEAR": 2001,
+    "ZONE_1": "GR",
+    "ZONE_2": null,
+    "ZONE_3": null,
+    "COMM_DISTRICT": "5",
+    "ZONE_4": null,
+    "DRAIN_DISTRICT": null,
+    "PRCLKEY": 4124,
+    "ELEM_SCH_DIST": "GOE",
+    "MID_SCH_DIST": "RMS",
+    "HS_SCH_DIST": "GA",
+    "GLOBALID": "deef8e3a-cca0-493d-9f9c-32aea106207e",
+    "EDITOR_NAME": "ASTRICKLAND",
+    "EDIT_DATE": 1642678995000,
+    "SOURCE_DOC": null,
+    "PRCLID": null,
+    "PRCLVER": 1,
+    "PARCELID": "0103384",
+    "PARDAT": "0103384",
+    "PARDAT1": "GR",
+    "PARDAT2": "R3:Residential Lots",
+    "PARDAT3": "VL:VL",
+    "LEGDAT": "B02202097014",
+    "LEGDAT1": "2502,2503,2504 NT",
+    "LEGDAT2": "2319",
+    "LEGDAT3": "WOLFE",
+    "LEGDAT4": "ST",
+    "LEGDAT5": "",
+    "LEGDAT6": "31520",
+    "PARDAT4": "1",
+    "LEGDAT7": "0.25",
+    "OWNDAT": "RUSSELL JAMES",
+    "OWNDAT1": "",
+    "OWNDAT2": "2620 ALBANY ST",
+    "OWNDAT3": "",
+    "OWNDAT4": "BRUNSWICK",
+    "OWNDAT5": "GA",
+    "OWNDAT6": "31520",
+    "ASMT": "12000",
+    "ASMT1": "0",
+    "ASMT2": "12000",
+    "SALES": "",
+    "SALES1": "",
+    "DWELDAT": "",
+    "DWELDAT1": ":",
+    "DWELDAT2": "",
+    "DWELDAT3": "",
+    "DWELDAT4": "",
+    "DWELDAT5": ":",
+    "DWELDAT6": ":",
+    "DWELDAT7": ":",
+    "DWELDAT8": ":",
+    "DWELDAT9": ":",
+    "DWELDAT10": ":",
+    "DWELDAT11": ":",
+    "DWELDAT12": "",
+    "DWELDAT13": "",
+    "DWELDAT14": "",
+    "DWELDAT15": "",
+    "DWELDAT16": "",
+    "DWELDAT17": "",
+    "DWELDAT18": "",
+    "DWELDAT19": "",
+    "DWELDAT20": "",
+    "DWELDAT21": "",
+    "DWELDAT22": "",
+    "DWELDAT23": "",
+    "OBY": ":",
+    "EXADMN": "",
+    "OBJECTID_1": 3199,
+    "Shape__Area": 10402.8720703125,
+    "Shape__Length": 494.02187108167016
+   }
+  }
+ ]
+}

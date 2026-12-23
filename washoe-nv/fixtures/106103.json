@@ -1,0 +1,717 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryProperties": {
+  "shapeAreaFieldName": "Shape__Area",
+  "shapeLengthFieldName": "Shape__Length",
+  "units": "esriMeters"
+ },
+ "geometryType": "esriGeometryPolygon",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857,
+  "vcsWkid": 105790,
+  "latestVcsWkid": 3855
+ },
+ "fields": [
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null,
+   "required": true
+  },
+  {
+   "name": "APN",
+   "type": "esriFieldTypeInteger",
+   "alias": "APN",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "REGION",
+   "type": "esriFieldTypeString",
+   "alias": "REGION",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PIN",
+   "type": "esriFieldTypeString",
+   "alias": "PIN",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RECMAP",
+   "type": "esriFieldTypeString",
+   "alias": "RECMAP",
+   "sqlType": "sqlTypeOther",
+   "length": 6,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BOOK",
+   "type": "esriFieldTypeString",
+   "alias": "BOOK",
+   "sqlType": "sqlTypeOther",
+   "length": 3,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PAGE",
+   "type": "esriFieldTypeString",
+   "alias": "PAGE",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BLOCK",
+   "type": "esriFieldTypeString",
+   "alias": "BLOCK",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PARCEL",
+   "type": "esriFieldTypeString",
+   "alias": "PARCEL",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SUBNAME",
+   "type": "esriFieldTypeString",
+   "alias": "SUBNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWNSHIP",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNSHIP",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "RANGE",
+   "type": "esriFieldTypeString",
+   "alias": "RANGE",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SECTION_",
+   "type": "esriFieldTypeString",
+   "alias": "SECTION",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLOOR",
+   "type": "esriFieldTypeDouble",
+   "alias": "FLOOR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAPLINK",
+   "type": "esriFieldTypeString",
+   "alias": "MAPLINK",
+   "sqlType": "sqlTypeOther",
+   "length": 80,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FLR",
+   "type": "esriFieldTypeDouble",
+   "alias": "FLR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETNUM",
+   "type": "esriFieldTypeString",
+   "alias": "STREETNUM",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREETDIR",
+   "type": "esriFieldTypeString",
+   "alias": "STREETDIR",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STREET",
+   "type": "esriFieldTypeString",
+   "alias": "STREET",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "CITY",
+   "type": "esriFieldTypeString",
+   "alias": "CITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SITUSZIP",
+   "type": "esriFieldTypeString",
+   "alias": "SITUSZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FIRSTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "FIRSTNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LASTNAME",
+   "type": "esriFieldTypeString",
+   "alias": "LASTNAME",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING1",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING1",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILING2",
+   "type": "esriFieldTypeString",
+   "alias": "MAILING2",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILCITY",
+   "type": "esriFieldTypeString",
+   "alias": "MAILCITY",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILSTATE",
+   "type": "esriFieldTypeString",
+   "alias": "MAILSTATE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "MAILZIP",
+   "type": "esriFieldTypeString",
+   "alias": "MAILZIP",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_USE",
+   "type": "esriFieldTypeString",
+   "alias": "LAND_USE",
+   "sqlType": "sqlTypeOther",
+   "length": 16,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "WATER",
+   "type": "esriFieldTypeString",
+   "alias": "WATER",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SEWER",
+   "type": "esriFieldTypeString",
+   "alias": "SEWER",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ACREAGE",
+   "type": "esriFieldTypeDouble",
+   "alias": "ACREAGE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXDIST",
+   "type": "esriFieldTypeString",
+   "alias": "TAXDIST",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BEDROOMS",
+   "type": "esriFieldTypeInteger",
+   "alias": "BEDROOMS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BATHS",
+   "type": "esriFieldTypeDouble",
+   "alias": "BATHS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "YEARBLT",
+   "type": "esriFieldTypeInteger",
+   "alias": "YEARBLT",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDASS",
+   "type": "esriFieldTypeInteger",
+   "alias": "LANDASS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BUILDASS",
+   "type": "esriFieldTypeInteger",
+   "alias": "BUILDASS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALASS",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTALASS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LANDAPR",
+   "type": "esriFieldTypeInteger",
+   "alias": "LANDAPR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BUILDAPR",
+   "type": "esriFieldTypeInteger",
+   "alias": "BUILDAPR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOTALAPR",
+   "type": "esriFieldTypeInteger",
+   "alias": "TOTALAPR",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "DEPRECIATION",
+   "type": "esriFieldTypeDouble",
+   "alias": "DEPRECIATION",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEDATE",
+   "type": "esriFieldTypeString",
+   "alias": "SALEDATE",
+   "sqlType": "sqlTypeOther",
+   "length": 10,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SALEPRICE",
+   "type": "esriFieldTypeInteger",
+   "alias": "SALEPRICE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "OCCUPANCY",
+   "type": "esriFieldTypeString",
+   "alias": "OCCUPANCY",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "PROPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "PROPCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TAXYEAR",
+   "type": "esriFieldTypeString",
+   "alias": "TAXYEAR",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STORIES",
+   "type": "esriFieldTypeString",
+   "alias": "STORIES",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "TOWNHOUSE",
+   "type": "esriFieldTypeString",
+   "alias": "TOWNHOUSE",
+   "sqlType": "sqlTypeOther",
+   "length": 1,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SQFEET",
+   "type": "esriFieldTypeInteger",
+   "alias": "SQFEET",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "UNITS",
+   "type": "esriFieldTypeInteger",
+   "alias": "UNITS",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AVCONSYEAR",
+   "type": "esriFieldTypeString",
+   "alias": "AVCONSYEAR",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "BUILDINGTYPE",
+   "type": "esriFieldTypeString",
+   "alias": "BUILDINGTYPE",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBHD",
+   "type": "esriFieldTypeString",
+   "alias": "NBHD",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SPECPROPCODE",
+   "type": "esriFieldTypeString",
+   "alias": "SPECPROPCODE",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "QC",
+   "type": "esriFieldTypeString",
+   "alias": "QC",
+   "sqlType": "sqlTypeOther",
+   "length": 4,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "LAND_BASE",
+   "type": "esriFieldTypeInteger",
+   "alias": "LAND_BASE",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "NBC",
+   "type": "esriFieldTypeString",
+   "alias": "NBC",
+   "sqlType": "sqlTypeOther",
+   "length": 2,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Fireplaces",
+   "type": "esriFieldTypeSmallInteger",
+   "alias": "Fireplaces",
+   "sqlType": "sqlTypeOther",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Agency",
+   "type": "esriFieldTypeString",
+   "alias": "Agency",
+   "sqlType": "sqlTypeOther",
+   "length": 64,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "AG_ABBR",
+   "type": "esriFieldTypeString",
+   "alias": "AG_ABBR",
+   "sqlType": "sqlTypeOther",
+   "length": 5,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "FullAddress",
+   "type": "esriFieldTypeString",
+   "alias": "FullAddress",
+   "sqlType": "sqlTypeOther",
+   "length": 91,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "ZoningWithDetail",
+   "type": "esriFieldTypeString",
+   "alias": "ZoningWithDetail",
+   "sqlType": "sqlTypeOther",
+   "length": 100,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "HeatType",
+   "type": "esriFieldTypeString",
+   "alias": "HeatType",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "SecHeatType",
+   "type": "esriFieldTypeString",
+   "alias": "SecHeatType",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zoning",
+   "type": "esriFieldTypeString",
+   "alias": "ZONING",
+   "sqlType": "sqlTypeOther",
+   "length": 50,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Zoning_GIS",
+   "type": "esriFieldTypeString",
+   "alias": "Zoning_GIS",
+   "sqlType": "sqlTypeOther",
+   "length": 20,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "STRAP",
+   "type": "esriFieldTypeString",
+   "alias": "STRAP",
+   "sqlType": "sqlTypeOther",
+   "length": 8,
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Area",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Area",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  },
+  {
+   "name": "Shape__Length",
+   "type": "esriFieldTypeDouble",
+   "alias": "Shape__Length",
+   "sqlType": "sqlTypeDouble",
+   "domain": null,
+   "defaultValue": null
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 151,
+    "APN": 106103,
+    "REGION": "NWTM",
+    "PIN": "001-061-03",
+    "RECMAP": "0",
+    "BOOK": "001",
+    "PAGE": "06",
+    "BLOCK": "1",
+    "PARCEL": "03",
+    "SUBNAME": "SIERRA VISTA VILLAS OF RENO 3",
+    "TOWNSHIP": "19",
+    "RANGE": "19",
+    "SECTION_": "4",
+    "FLOOR": 1,
+    "MAPLINK": "https://gis.washoecounty.us/wrms/adocs/001/01_06",
+    "FLR": 1,
+    "STREETNUM": "3210",
+    "STREETDIR": "",
+    "STREET": "CORONADO WAY",
+    "CITY": "RENO",
+    "SITUSZIP": "89503",
+    "FIRSTNAME": "AUSTIN",
+    "LASTNAME": "PARKERSON et al",
+    "MAILING1": "3210 CORONADO WAY",
+    "MAILING2": "",
+    "MAILCITY": "RENO",
+    "MAILSTATE": "NV",
+    "MAILZIP": "89503",
+    "LAND_USE": "200",
+    "WATER": "W01 ",
+    "SEWER": "S01 ",
+    "ACREAGE": 0.20576216,
+    "TAXDIST": "1000",
+    "BEDROOMS": 4,
+    "BATHS": 3,
+    "YEARBLT": 1973,
+    "LANDASS": 59143,
+    "BUILDASS": 33862,
+    "TOTALASS": 93005,
+    "LANDAPR": 168980,
+    "BUILDAPR": 96748,
+    "TOTALAPR": 265728,
+    "DEPRECIATION": 75,
+    "SALEDATE": "05/31/2023",
+    "SALEPRICE": 575000,
+    "OCCUPANCY": "001 ",
+    "PROPCODE": "",
+    "TAXYEAR": "2027",
+    "STORIES": "1 Story",
+    "TOWNHOUSE": " ",
+    "SQFEET": 1464,
+    "UNITS": 1,
+    "AVCONSYEAR": "1973",
+    "BUILDINGTYPE": "001 ",
+    "NBHD": "BAGC",
+    "SPECPROPCODE": "",
+    "QC": "R25 ",
+    "LAND_BASE": 120700,
+    "NBC": "BA",
+    "Fireplaces": 1,
+    "Agency": "",
+    "AG_ABBR": "",
+    "FullAddress": "3210 CORONADO WAY",
+    "ZoningWithDetail": "MF30",
+    "HeatType": "FORCED AIR",
+    "SecHeatType": "",
+    "Zoning": "MF30",
+    "Zoning_GIS": "MF30",
+    "STRAP": "00106103",
+    "Shape__Area": 1401.26171875,
+    "Shape__Length": 163.60480418323138
+   }
+  }
+ ]
+}

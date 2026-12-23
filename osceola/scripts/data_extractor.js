@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const fs = require("fs");
 const path = require("path");
+const { parseAddress } = require("./address-repair"); // generated copy of _shared/address-repair (sync.mjs); never edit
 
 // Working directory constants
 const WORKING_DIR = process.cwd();
@@ -3165,6 +3166,17 @@ function createLayoutGeometries(csvContent) {
 // End of CSV and Polygon Geometry Helpers
 // ============================================================================
 
+// Condo-like parcels need a unit in their site address (lexicon property_to_address). Use the
+// property type the use-code table gives; never take a unit from anywhere but the address text.
+function unitOk(fields, parcelInfo) {
+  const m = mapPropertyTypeFromUseCode(parcelInfo.dorCode || parcelInfo.prevDorCode || null);
+  const condoLike =
+    m && (m.property_type === "Unit" ||
+      ["Condominium", "Cooperative", "Timeshare", "NonWarrantableCondo"].includes(m.ownership_estate_type) ||
+      ["ApartmentUnit", "Loft"].includes(m.structure_form));
+  return !condoLike || Boolean(fields.unit_identifier);
+}
+
 function extractAddress(parcelInfo, unnorm) {
   let hasOwnerMailingAddress = false;
   let inputCounty = (unnorm.county_jurisdiction || "").trim();
@@ -3186,24 +3198,32 @@ function extractAddress(parcelInfo, unnorm) {
   if (siteAddress) {
     const latitude = parcelInfo["lat"] ? parcelInfo["lat"] : (unnorm && unnorm.latitude ? unnorm.latitude : null);
     const longitude = parcelInfo["lon"] ? parcelInfo["lon"] : (unnorm && unnorm.longitude ? unnorm.longitude : null);
-    const addressObj = {
-      county_name,
-      unnormalized_address: siteAddress,
-    };
-    writeJSON(path.join("data", "address.json"), addressObj);
-    writeJSON(path.join("data", "relationship_property_has_address.json"), {
-                to: { "/": `./address.json` },
-                from: { "/": `./property.json` },
-              });
+    // The Seed's address.json stays exactly as published (it fixes the property CID). The lexicon wants a
+    // structured site address for property_has_address: parse the Seed's text with the shared rules and link
+    // that as a new entity. When the rules give a reason code (no house number, unit not found), link none.
+    const seedText = String((unnorm && (unnorm.unnormalized_address || unnorm.full_address)) || "").trim();
+    const parsed = seedText ? parseAddress(seedText) : { status: "NO_ADDRESS_TEXT" };
+    if (parsed.status === "parsed" && unitOk(parsed.fields, parcelInfo)) {
+      writeJSON(path.join("data", "address_1.json"), {
+        ...parsed.fields,
+        county_name,
+        country_code: "US",
+        route_number: null,
+        township: null,
+        range: null,
+        section: null,
+        block: null,
+      });
+      writeJSON(path.join("data", "relationship_property_has_address.json"), {
+        from: { "/": `./property.json` },
+        to: { "/": `./address_1.json` },
+      });
+    } else {
+      console.error(`site address not linked: ${parsed.status === "parsed" ? "UNIT_REQUIRED_NOT_FOUND" : parsed.status}`);
+    }
 
     // Create geometry.json with latitude/longitude
-    const parcelIdentifier = parcelInfo.strap || parcelInfo.Strap || null;
     const geometry = {
-      source_http_request: {
-        method: "GET",
-        url: ""
-      },
-      request_identifier: parcelIdentifier || "",
       latitude: latitude,
       longitude: longitude
     };
@@ -3341,8 +3361,10 @@ function writePersonCompaniesSalesRelationships(record, sales, hasOwnerMailingAd
         companyNames.add((o.name || "").trim().toUpperCase());
     });
   });
-  companies = Array.from(companyNames).map((n) => ({ 
+  // The lexicon requires sunbiz_document_number; the appraiser record carries none, so it is null.
+  companies = Array.from(companyNames).map((n) => ({
     name: n,
+    sunbiz_document_number: null,
   }));
   companies.forEach((c, idx) => {
     writeJSON(path.join("data", `company_${idx + 1}.json`), c);
@@ -3508,7 +3530,6 @@ function main() {
         throw new Error("Property type not found");
       }
       const out = {
-        source_http_request: isMulti ? pReq : undefined,
         parcel_identifier: strap,
         property_legal_description_text: pResp.Legals || null,
         property_type: propertyMapping.property_type,
@@ -3543,24 +3564,7 @@ function main() {
     }
   }
 
-  // Create parcel.json
-  if (pResp) {
-    const strap = cleanText(pResp.dsp_strap) || cleanText(pResp.strap) || null;
-    const parcelObj = {
-      source_http_request: isMulti ? parcelInfo.source_http_request : {
-        method: "GET",
-        url: ""
-      },
-      request_identifier: strap || "",
-      parcel_identifier: strap || ""
-    };
-    // Clean undefined to satisfy additionalProperties false
-    Object.keys(parcelObj).forEach((k) => parcelObj[k] === undefined && delete parcelObj[k]);
-    fs.writeFileSync(
-      path.join(dataDir, "parcel.json"),
-      JSON.stringify(parcelObj, null, 2),
-    );
-  }
+  // parcel.json is the Seed's and stays as published.
 
   // 2. Create parcel polygon geometries from CSV (if available)
   const geometryCsv = loadGeometryCsvContent();
@@ -3599,7 +3603,6 @@ function main() {
     let lot_area_sqft = null;
     if (acres != null) lot_area_sqft = Math.round(acres * 43560);
     const lotOut = {
-      source_http_request: isMulti ? landReq : undefined,
       lot_type: acres != null ? (acres > 0.25 ? "GreaterThanOneQuarterAcre" : "LessThanOrEqualToOneQuarterAcre") : null,
       lot_length_feet: null,
       lot_width_feet: null,
@@ -3630,7 +3633,6 @@ function main() {
   let taxIndex = 1;
   for (const row of taxRows) {
     const taxOut = {
-      source_http_request: isMulti ? taxReq : undefined,
       tax_year: row.tax_yr ?? null,
       property_assessed_value_amount: numOrNull(row.asd_val),
       property_market_value_amount: numOrNull(row.jst_val),
@@ -3662,7 +3664,6 @@ function main() {
   for (const row of salesRows) {
     const dateOnly = toDateOnly(row.dos);
     const saleOut = {
-      source_http_request: isMulti ? salesReq : undefined,
       ownership_transfer_date: dateOnly,
     };
     // Include price only if > 0 to satisfy currency format
@@ -3683,7 +3684,6 @@ function main() {
     const row = salesRows[i];
     const deedType = mapDeedType(row.trns_cd, row.trans_dscr);
     const deedOut = {
-      source_http_request: isMulti ? salesReq : undefined,
       deed_type: deedType,
     };
     if (row.or_bk) {

@@ -1,0 +1,41 @@
+{
+  "key": "fayette-county-permits-issued",
+  "name": "Fayette County Building Permits Issued (monthly PDF)",
+  "vendor": "report",
+  "state": "GA",
+  "county": "fayette",
+  "countyName": "Fayette",
+  "fips": "13113",
+  "endpoint": "https://fayettecountyga.gov/departments/building_safety/building_permits_issued.php",
+  "script": null,
+  "capture": "pdf",
+  "addressClass": "normalized_address",
+  "report": {
+    "start": "^[A-Z]{4}-\\d{2}-\\d{2}-\\d{6}\\b",
+    "drop": [
+      "^Totals For",
+      "^Permit # Location",
+      "Pages \\d+ of \\d+",
+      "^Permits Issued",
+      "^From \\d"
+    ],
+    "fields": {
+      "PERMIT": "^([A-Z]{4}-\\d{2}-\\d{2}-\\d{6})\\b",
+      "ADDR": "^[A-Z]{4}-\\d{2}-\\d{2}-\\d{6}\\s+(.+?)\\s+\\d{1,2}/\\d{1,2}/\\d",
+      "ISSUED": "^[A-Z]{4}-\\d{2}-\\d{2}-\\d{6}\\s+.+?\\s+(\\d{1,2}/\\d{1,2}/\\d{4})(?![0-9])"
+    },
+    "pages": 2,
+    "take": 3
+  },
+  "fields": {
+    "permit_number": "PERMIT",
+    "address": "ADDR",
+    "issued": "ISSUED"
+  },
+  "parcelLookup": {
+    "layer": "https://services5.arcgis.com/Hg5aLg4LtSINzVWa/arcgis/rest/services/TaxParcels_public/FeatureServer/0/query",
+    "idField": "PARCELID",
+    "situs": "SITEADDRESS"
+  },
+  "note": "No county-scripts prepare script yet: lane V2 saved the November 2026 report through the permit test host (test only). The report prints no parcel number and the location without street type, city or ZIP."
+}

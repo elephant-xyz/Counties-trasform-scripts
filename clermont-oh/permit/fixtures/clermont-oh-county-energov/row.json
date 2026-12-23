@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "OH",
+ "county": "clermont",
+ "sourceKey": "clermont-oh-county-energov",
+ "permitNumber": "B-080092-2026",
+ "requestIdentifier": "clermont-oh-county-energov:B-080092-2026",
+ "recordDate": "2026-12-16",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://clermontcountyoh-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"B-080092-2026\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T07:56:34.833Z"
+ }
+}

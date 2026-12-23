@@ -1,0 +1,19 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "IL",
+ "county": "lake",
+ "sourceKey": "lake-il-highland-park-energov",
+ "permitNumber": "ROW-2026-00537",
+ "requestIdentifier": "lake-il-highland-park-energov:ROW-2026-00537",
+ "recordDate": "2026-12-09",
+ "dataGroup": "permit",
+ "request": {
+  "method": "POST",
+  "url": "https://selfservice.cityhpil.com/energov_prod/selfservice/api/energov/search/search",
+  "body": "{\"Keyword\":\"ROW-2026-00537\",\"ExactMatch\":true}"
+ },
+ "source": {
+  "vendor": "energov",
+  "capturedAt": "2026-12-17T08:18:45.434Z"
+ }
+}

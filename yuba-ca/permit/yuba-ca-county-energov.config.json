@@ -1,0 +1,11 @@
+{
+  "key": "yuba-ca-county-energov",
+  "name": "Yuba County Self Service (Tyler EnerGov)",
+  "vendor": "energov",
+  "state": "CA",
+  "county": "yuba",
+  "countyName": "Yuba",
+  "fips": "06115",
+  "endpoint": "https://yubacountyca-energovweb.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 yuba-ca/permit/yuba-ca-county-energov.js"
+}

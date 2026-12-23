@@ -1,0 +1,16 @@
+{
+  "countyName": "Johnson",
+  "state": "IN",
+  "fips": "18081",
+  "layer": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query",
+  "idField": "parcel_id",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "prop_add",
+    "situs_zip": "prop_zip",
+    "use_code": "dlgf_prop_class_code",
+    "latitude": "latitude",
+    "longitude": "longitude",
+    "situs_city": "prop_city"
+  }
+}

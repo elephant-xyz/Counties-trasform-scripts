@@ -1,0 +1,11 @@
+{
+  "key": "wayne-nc-county-energov",
+  "name": "Wayne County EnerGov Citizen Self Service",
+  "vendor": "energov",
+  "state": "NC",
+  "county": "wayne",
+  "countyName": "Wayne",
+  "fips": "37191",
+  "endpoint": "https://energovweb.waynegov.com/energov_prod/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#104 wayne-nc/permit/wayne-nc-county-energov.js"
+}

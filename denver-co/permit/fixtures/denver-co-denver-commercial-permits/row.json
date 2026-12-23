@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "elephant.permit-index.v1",
+ "state": "CO",
+ "county": "denver",
+ "sourceKey": "denver-co-denver-commercial-permits",
+ "permitNumber": "2026-COMMCON-0000485",
+ "requestIdentifier": "denver-co-denver-commercial-permits:2026-COMMCON-0000485",
+ "recordDate": "2026-12-15",
+ "dataGroup": "permit",
+ "request": {
+  "method": "GET",
+  "url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_DEV_COMMERCIALCONSTPERMIT_P/FeatureServer/317/query",
+  "multiValueQueryString": {
+   "where": [
+    "PERMIT_NUM='2026-COMMCON-0000485'"
+   ],
+   "outFields": [
+    "*"
+   ],
+   "returnGeometry": [
+    "false"
+   ],
+   "f": [
+    "json"
+   ]
+  }
+ },
+ "source": {
+  "vendor": "arcgis",
+  "capturedAt": "2026-12-17T08:01:20.443Z"
+ }
+}

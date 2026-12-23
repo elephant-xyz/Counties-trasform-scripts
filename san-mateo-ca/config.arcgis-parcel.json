@@ -1,0 +1,11 @@
+{
+  "countyName": "San Mateo",
+  "state": "CA",
+  "fips": "06081",
+  "layer": "https://services.arcgis.com/yq3FgOI44hYHAFVZ/arcgis/rest/services/Active__Parcels_2/FeatureServer/32/query",
+  "idField": "APN",
+  "ownerNameOrder": "last-first",
+  "fields": {
+    "situs": "SITUS_ADDR"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "lexington-sc-west-columbia-energov",
+  "name": "City of West Columbia EnerGov Customer Self-Service",
+  "vendor": "energov",
+  "state": "SC",
+  "county": "lexington",
+  "countyName": "Lexington",
+  "fips": "45063",
+  "endpoint": "https://westcolumbiasc-energovpub.tylerhost.net/apps/selfservice/api/energov/search/search",
+  "script": "elephant-xyz/county-scripts#103 lexington-sc/permit/lexington-sc-west-columbia-energov.js"
+}

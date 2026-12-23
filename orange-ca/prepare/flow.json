@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {
+      "key": "Parcel",
+      "request": {
+        "method": "GET",
+        "url": "https://www.ocgis.com/arcpub/rest/services/Map_Layers/Parcels/MapServer/0/query",
+        "multiValueQueryString": {
+          "where": [
+            "ASSESSMENT_NO='{{=it.request_identifier}}'"
+          ],
+          "outFields": [
+            "*"
+          ],
+          "returnGeometry": [
+            "false"
+          ],
+          "f": [
+            "json"
+          ]
+        }
+      }
+    }
+  ]
+}
