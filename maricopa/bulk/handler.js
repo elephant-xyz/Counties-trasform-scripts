@@ -663,6 +663,35 @@ export function residentialSitusAddress(r) {
   return situsAddress(street, situs(r.SitusSuite), situs(r.SitusCity), situs(r.SitusZipCode));
 }
 
+/**
+ * address_1's text from the Secured Master's situs: the Seed's rule, except that a SitusUnitNumber the SitusAddress
+ * already ends with is not appended a second time. Some rows carry the unit in both fields ("... UNIT 170" and "170",
+ * "... STE 230" and "STE 230"): that is one unit, and "... UNIT 170 #170" is no address the shared rules can read. The
+ * Seed's own text (seedFiles) is unchanged; unit_identifier stays the SitusUnitNumber.
+ */
+export function securedSitusAddress(s) {
+  const street = situs(s.SitusAddress); const rawUnit = situs(s.SitusUnitNumber);
+  const unit = rawUnit?.replace(/^#\s*/, '') || null;
+  const repeated = Boolean(street && unit && street.toUpperCase().endsWith(` ${unit.toUpperCase()}`));
+  const address = situsAddress(street, repeated ? null : rawUnit, situs(s.SitusCity), situs(s.SitusPostalCode));
+  return repeated ? { ...address, unit_identifier: unit } : address;
+}
+
+/**
+ * The site address from the parcel's GIS parcel feature (StreetNumb, StreetDir, StreetName, StreetType, StPostDir,
+ * UnitNumber, City, ZipCode), by the same rule as the Seed's; {} without a street name, or when the parcel's features
+ * give different streets. Used for address_1 only when neither the Secured Master nor the Residential Master gives a
+ * situs street.
+ */
+export function gisSitusAddress(feats) {
+  const all = (feats || []).map((r) => r.attributes || {}).filter((a) => situs(a.StreetName)).map((a) => {
+    const street = [a.StreetNumb, a.StreetDir, a.StreetName, a.StreetType, a.StPostDir].map(situs).filter(Boolean).join(' ');
+    return situsAddress(street, situs(a.UnitNumber), situs(a.City), situs(a.ZipCode));
+  });
+  const texts = new Set(all.map((x) => x.unnormalized_address));
+  return texts.size === 1 ? all[0] : {};
+}
+
 /** The site address key the split joins county address points on: "<street>|<CITY>|<zip5>" (null without a street). */
 export function situsKey(s) {
   const street = situs(s.SitusAddress);
@@ -1705,14 +1734,18 @@ export function buildGroup(caps, pid, stats = {}, seedLink = null, map = null) {
   // ---------- property ----------
   const c = classify(s.PUC, str(s.PropertyType));
   if (c.property_type === 'LandParcel' && c.property_usage_type == null) bump(stats, `unmapped_puc_${str(s.PUC) ?? 'blank'}`);
-  // the site address (address_1 below): the Secured Master's situs (the Seed's) first; without a street there, the
-  // Residential Master row's situs, citing it
+  // the site address (address_1 below): the Secured Master's situs (the Seed's, a unit it repeats read once) first;
+  // without a street there, the Residential Master row's situs, then the GIS parcel feature's, citing the file read
   const seed = seedFiles(s, req.secured);
-  let siteAddr = seed.address; let siteReq = seed.request;
+  let siteAddr = { ...seed.address, ...securedSitusAddress(s) }; let siteReq = seed.request;
   if (!siteAddr.unnormalized_address) {
     const res = one(cama, 'residential').find((x) => str(x.ParcelNumber) === apn);
     const alt = residentialSitusAddress(res);
     if (alt.unnormalized_address && req.residential) { siteAddr = alt; siteReq = req.residential; bump(stats, 'address_from_residential_master'); }
+  }
+  if (!siteAddr.unnormalized_address && caps['gis-parcels']) {
+    const alt = gisSitusAddress(caps['gis-parcels'].records);
+    if (alt.unnormalized_address) { siteAddr = alt; siteReq = sourceRequest(caps['gis-parcels'].source.request.url); bump(stats, 'address_from_gis_parcel'); }
   }
   if (holdCondoEstateWithoutUnit(c, siteAddr)) { c.ownership_estate_type = null; bump(stats, 'condo_estate_held_no_unit'); }
   const yr = int(s.ConstrYear); const living = int(s.LivingArea); const nu = int(s.NumUnits); const impr = money(s.ImprovementValue);
